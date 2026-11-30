@@ -17,13 +17,15 @@ Git workflow and branching best practices for Claude Code.
 
 [Secretive](https://github.com/maxgoedjen/secretive) gates every SSH signature behind Touch ID, so an unattended `git fetch`, `pull`, or `push` gets `agent refused operation` and then `Permission denied (publickey)`, exiting 128. Ordinary fetches and pulls fail the same way.
 
-The `PostToolUseFailure` hook watches failing `git` commands for that signature. When the repository (or the command) names an SSH remote on a host whose CLI holds HTTPS credentials (the `https_hosts` option, default `github.com=gh,gitlab.com=glab`), it returns the same command rewritten to go over HTTPS:
+The `PostToolUseFailure` hook watches failing `git` commands for that signature. When the repository (or the command) names an SSH remote on a host whose CLI holds HTTPS credentials (the `https_hosts` option, default `github.com=gh,gitlab.com=glab`), it returns the same command with the remote named by its HTTPS URL:
 
 ```
-git -c credential.helper= -c 'credential.helper=!gh auth git-credential' -c 'url.https://github.com/.insteadOf=git@github.com:' -c 'url.https://github.com/.insteadOf=ssh://git@github.com/' fetch origin
+git push https://GITHUB.COM/owner/repo.git HEAD
 ```
 
-The hook suggests, it does not retry. Rewriting the URL through `insteadOf` rather than substituting the remote with a bare URL keeps the remote name, its refspecs, and its remote-tracking ref updates identical to the SSH attempt. The provider CLI's `auth git-credential` helper supplies the token for the duration of that one command, so nothing is written to the repository's config and no credential is stored or echoed. The leading `credential.helper=` resets the helper list so a stale keychain entry cannot win.
+The hook suggests, it does not retry. Claude Code's worktree isolation refuses any `git -c`. The retry changes only the URL. The host is uppercased because `url.<base>.insteadOf` matches its prefix case-sensitively, so a rule that rewrites `https://github.com/` to SSH leaves `https://GITHUB.COM/` alone, while credential helper matching ignores host case. For a fetch, the hint spells out the remote's default refspec, `'+refs/heads/*:refs/remotes/origin/*'`, and remote-tracking refs update as they would have. Pushes and pulls leave them as they were, and the hint names that fetch to refresh them. The rewritten push omits `-u`, which would record the URL as the upstream.
+
+The credentials come from the helper git config already runs for `https://<host>`, such as the `credential.https://github.com.helper` entry `gh auth setup-git` writes. The hook returns no hint when no helper for the host runs `<cli> auth git-credential`, since the retry could not authenticate.
 
 A host outside `https_hosts` doesn't get a suggestion, since no known CLI could authenticate the retry. Add a self-hosted forge or enterprise domain as another `host=cli` pair whose CLI provides `auth git-credential`.
 

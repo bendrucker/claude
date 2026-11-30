@@ -9,7 +9,11 @@ import {
   gitNetworkSubcommand,
   hasSshAuthFailure,
   processInput,
-  readRemoteUrls,
+  type GitReader,
+  parseRepoState,
+  type RepoState,
+  readCredentialHelper,
+  readRepoState,
   rewriteCommand,
   sshProviderOf,
 } from "./https-fallback";
@@ -153,49 +157,94 @@ describe("sshProviderOf", () => {
   });
 });
 
+const githubRepo: RepoState = {
+  remotes: { origin: "git@github.com:bendrucker/claude.git" },
+  upstream: { remote: "origin", merge: "refs/heads/topic" },
+};
+const emptyRepo: RepoState = { remotes: {}, upstream: null };
+
 describe("rewriteCommand", () => {
-  test.each<{ name: string; command: string; target?: typeof gitlab }>([
+  test.each<{ name: string; command: string; target?: typeof gitlab; repo?: RepoState }>([
     { name: "bare pull", command: "git pull" },
+    { name: "bare push", command: "git push" },
     { name: "fetch with remote", command: "git fetch origin" },
+    { name: "fetch with refspec", command: "git fetch -q origin main" },
     { name: "push with upstream", command: "git push -u origin HEAD" },
+    { name: "push with option value", command: "git push -o ci.skip origin topic" },
     { name: "clone over ssh", command: "git clone git@github.com:owner/repo.git" },
-    { name: "-C prefix preserved", command: "git -C /repo fetch --all" },
+    { name: "ssh:// url", command: "git fetch ssh://git@github.com/owner/repo.git main" },
+    { name: "-C prefix preserved", command: "git -C /repo fetch origin" },
     { name: "chained after cd", command: "cd /repo && git push origin main" },
+    { name: "unknown remote", command: "git push origin main", repo: emptyRepo },
     {
       name: "targets the network op, not an earlier git",
-      command: "git status && git push origin main",
+      command: "git status && git push origin main && gh pr create",
     },
     {
-      name: "gitlab push routes through glab",
+      name: "gitlab push",
       command: "git push -u origin HEAD",
       target: gitlab,
+      repo: { remotes: { origin: "git@gitlab.com:owner/repo.git" }, upstream: null },
     },
-  ])("$name", ({ command, target }) => {
-    expect(rewriteCommand(command, target ?? github)).toMatchSnapshot();
+  ])("$name", ({ command, target, repo }) => {
+    expect(
+      rewriteCommand(command, target ?? github, repo ?? githubRepo)?.command,
+    ).toMatchSnapshot();
   });
 
-  test("returns null when the line has no git invocation", () => {
-    expect(rewriteCommand("gh pr create", github)).toBeNull();
+  test.each<{ name: string; command: string; repo?: RepoState }>([
+    { name: "the line has no git invocation", command: "gh pr create" },
+    { name: "a word merely contains git", command: "legit fetch" },
+    { name: "no segment runs a network operation", command: "git add -A && git commit -m x" },
+    { name: "a bare push has no readable remote", command: "git push", repo: emptyRepo },
+    {
+      name: "the remote points at another host",
+      command: "git push origin",
+      repo: { remotes: { origin: "git@gitlab.com:o/r.git" }, upstream: null },
+    },
+    {
+      name: "a bare pull has no upstream",
+      command: "git pull",
+      repo: { ...githubRepo, upstream: null },
+    },
+    { name: "submodule update names no remote", command: "git submodule update" },
+    { name: "fetch --all names every remote", command: "git fetch --all" },
+  ])("returns null when $name", ({ command, repo }) => {
+    expect(rewriteCommand(command, github, repo ?? githubRepo)).toBeNull();
   });
 
-  test("does not match a word merely containing git", () => {
-    expect(rewriteCommand("legit fetch", github)).toBeNull();
-  });
-
-  test("returns null when no segment runs a network operation", () => {
-    expect(rewriteCommand("git add -A && git commit -m x", github)).toBeNull();
+  test("drops --set-upstream, which would record the URL as the upstream", () => {
+    expect(rewriteCommand("git push --set-upstream origin HEAD", github, githubRepo)?.command).toBe(
+      "git push https://GITHUB.COM/bendrucker/claude.git HEAD",
+    );
   });
 });
 
 describe("formatContext", () => {
-  test("names the retry command and forbids mutating remotes", () => {
-    expect(formatContext("git -c foo=bar fetch origin", "gh")).toMatchSnapshot();
+  test.each<{ name: string; command: string; repo?: RepoState }>([
+    { name: "push names the tracking-ref refresh", command: "git push -u origin HEAD" },
+    { name: "fetch already refreshes tracking refs", command: "git fetch origin" },
+    { name: "clone has no remote to refresh", command: "git clone git@github.com:owner/repo.git" },
+    {
+      name: "unknown remote asks for its path",
+      command: "cd /repo && git push origin main",
+      repo: emptyRepo,
+    },
+  ])("$name", ({ command, repo }) => {
+    const retry = rewriteCommand(command, github, repo ?? githubRepo);
+    if (!retry) throw new Error("expected a retry");
+    expect(formatContext(retry, github)).toMatchSnapshot();
   });
 });
 
-const noRemotes = () => Promise.resolve("");
-const githubSshRemote = () =>
-  Promise.resolve("remote.origin.url git@github.com:bendrucker/claude.git\n");
+function reader(
+  repo: RepoState,
+  helper = "!gh auth git-credential\n!glab auth git-credential",
+): GitReader {
+  return { repo: () => Promise.resolve(repo), credentialHelper: () => Promise.resolve(helper) };
+}
+const noRemotes = reader(emptyRepo);
+const githubSshRemote = reader(githubRepo);
 
 describe("processInput", () => {
   test("suggests the HTTPS retry for a Secretive refusal on a GitHub SSH clone", async () => {
@@ -208,7 +257,7 @@ describe("processInput", () => {
 
   test("suggests the glab-backed retry for a GitLab SSH push", async () => {
     const result = await processInput(
-      mockInput("git push -u origin HEAD git@gitlab.com:owner/repo.git", SECRETIVE_FAILURE),
+      mockInput("git push -u git@gitlab.com:owner/repo.git HEAD", SECRETIVE_FAILURE),
       noRemotes,
     );
     expect(result).toMatchSnapshot();
@@ -271,7 +320,7 @@ describe("processInput", () => {
       const specific = result?.hookSpecificOutput;
       expect(
         specific?.hookEventName === "PostToolUseFailure" && specific.additionalContext,
-      ).toContain("url.https://github.com/.insteadOf=git@github.com:");
+      ).toContain("https://GITHUB.COM/");
     },
   );
 
@@ -307,21 +356,26 @@ describe("processInput", () => {
   });
 
   test("stays silent when a bare pull fails against an unrecognized remote", async () => {
-    const unknownRemote = () =>
-      Promise.resolve("remote.origin.url git@git.example.com:owner/repo.git\n");
+    const unknownRemote = reader({
+      remotes: { origin: "git@git.example.com:owner/repo.git" },
+      upstream: null,
+    });
     expect(await processInput(mockInput("git pull", HOSTLESS_FAILURE), unknownRemote)).toBeNull();
   });
 
-  test.each<{ name: string; remotes: () => Promise<string>; expected: string }>([
+  test.each<{ name: string; remotes: GitReader; expected: string }>([
     {
       name: "github remote routes through gh",
       remotes: githubSshRemote,
-      expected: "url.https://github.com/.insteadOf=git@github.com:",
+      expected: "git pull https://GITHUB.COM/bendrucker/claude.git refs/heads/topic",
     },
     {
       name: "gitlab remote routes through glab",
-      remotes: () => Promise.resolve("remote.origin.url git@gitlab.com:owner/repo.git\n"),
-      expected: "url.https://gitlab.com/.insteadOf=git@gitlab.com:",
+      remotes: reader({
+        remotes: { origin: "git@gitlab.com:owner/repo.git" },
+        upstream: { remote: "origin", merge: "refs/heads/main" },
+      }),
+      expected: "git pull https://GITLAB.COM/owner/repo.git refs/heads/main",
     },
   ])(
     "resolves the remote from the repo when the command names none: $name",
@@ -336,16 +390,62 @@ describe("processInput", () => {
   );
 });
 
-describe("readRemoteUrls", () => {
-  test("returns empty outside a repository", async () => {
-    expect(await readRemoteUrls(tmpdir())).toBe("");
+describe("credential helper", () => {
+  test("stays silent when no helper for the host runs the provider CLI", async () => {
+    const stages: string[] = [];
+    const result = await processInput(
+      mockInput("git push -u origin HEAD", SECRETIVE_FAILURE),
+      reader(githubRepo, "osxkeychain"),
+      (s) => {
+        stages.push(s);
+      },
+    );
+    expect(result).toBeNull();
+    expect(stages).toEqual(["no-credential-helper"]);
   });
 
-  test("reads a configured remote", async () => {
+  test("reads empty for a host with no helper", async () => {
+    expect(await readCredentialHelper("git.invalid")).not.toContain("auth git-credential");
+  });
+});
+
+describe("parseRepoState", () => {
+  test("reads remotes and the current branch's upstream, including dotted branch names", () => {
+    const config = [
+      "remote.origin.url git@github.com:owner/repo.git",
+      "remote.fork.url git@github.com:me/repo.git",
+      "branch.main.remote origin",
+      "branch.main.merge refs/heads/main",
+      "branch.feat.x.remote fork",
+      "branch.feat.x.merge refs/heads/feat.x",
+    ].join("\n");
+    expect(parseRepoState(config, "feat.x")).toEqual({
+      remotes: { origin: "git@github.com:owner/repo.git", fork: "git@github.com:me/repo.git" },
+      upstream: { remote: "fork", merge: "refs/heads/feat.x" },
+    });
+  });
+
+  test("has no upstream for a detached HEAD", () => {
+    const config = "branch.main.remote origin\nbranch.main.merge refs/heads/main";
+    expect(parseRepoState(config, "").upstream).toBeNull();
+  });
+});
+
+describe("readRepoState", () => {
+  test("returns nothing outside a repository", async () => {
+    expect(await readRepoState(tmpdir())).toEqual({ remotes: {}, upstream: null });
+  });
+
+  test("reads a configured remote and upstream", async () => {
     const dir = await mkdtemp(join(tmpdir(), "https-fallback-"));
-    await $`git init -q ${dir}`.quiet();
+    await $`git init -q -b main ${dir}`.quiet();
     await $`git -C ${dir} remote add origin git@github.com:owner/repo.git`.quiet();
-    expect(await readRemoteUrls(dir)).toContain("git@github.com:owner/repo.git");
+    await $`git -C ${dir} config branch.main.remote origin`.quiet();
+    await $`git -C ${dir} config branch.main.merge refs/heads/main`.quiet();
+    expect(await readRepoState(dir)).toEqual({
+      remotes: { origin: "git@github.com:owner/repo.git" },
+      upstream: { remote: "origin", merge: "refs/heads/main" },
+    });
     await rm(dir, { recursive: true, force: true });
   });
 });

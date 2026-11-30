@@ -355,6 +355,7 @@
         "~/.local/share/uv",
         "~/.local/share/graphite",
         "~/.plannotator",
+        "~/.local/share/plannotator",
         "~/.local/share/atuin",
         "~/.local/state/vm",
         "~/.local/state/nvim",

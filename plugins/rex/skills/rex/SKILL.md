@@ -46,10 +46,10 @@ Close a block with `rex block close <block>`, and only blocks you opened. A pane
 
 ## Collaborative File Viewing
 
-Open the file beside this pane so the user watches it change. Use `markless --watch` for markdown and `$EDITOR` for everything else:
+Open the file beside this pane so the user watches it change. Use `mdd` for markdown and `$EDITOR` for everything else:
 
 ```bash
-rex split --split=right --ratio 40 --focus=false -c <cwd> --json -- markless --watch path/to/file.md
+rex split --split=right --ratio 40 --focus=false -c <cwd> --json -- mdd path/to/file.md
 ```
 
 Confirm the viewer started before telling the user to look at it:
@@ -57,6 +57,8 @@ Confirm the viewer started before telling the user to look at it:
 ```bash
 rex capture -b <block> --trim --unwrap
 ```
+
+`mdd` draws the body as images, which a capture cannot show. A running viewer shows only its status line, such as `file.md ? help / find t toc e edit 0%`.
 
 ## Web Pages
 

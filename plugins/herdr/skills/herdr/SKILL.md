@@ -161,7 +161,7 @@ When working through a file with the user, open it beside this pane so they watc
 
 ```bash
 pane=$(herdr pane split --current --direction right --ratio 0.4 --cwd "$PWD" --no-focus | jq -r '.result.pane.pane_id')
-herdr pane run "$pane" markless --watch path/to/file.md
+herdr pane run "$pane" mdd path/to/file.md
 ```
 
 Use `$EDITOR` for anything other than markdown.
@@ -173,6 +173,8 @@ That shell also inherits the new pane's directory, and mise activates tools per 
 ```bash
 herdr pane read "$pane" --source visible --lines 8
 ```
+
+`mdd` draws the body as images, which a capture cannot show. A running viewer shows only its status line, such as `file.md ? help / find t toc e edit 0%`.
 
 Fall back to `glow -w 0` or `bat --paging always`, both installed outside mise.
 

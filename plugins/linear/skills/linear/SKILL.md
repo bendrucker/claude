@@ -27,7 +27,7 @@ The connector and MCP paths need no CLI. Before a CLI-only operation (relations 
 
 ## Saving an Issue
 
-`save_issue` creates when `id` is absent and updates when it is present. An update sends only the fields that change. Relation params are append-only, so a save never removes a relation you did not name. Pass `duplicateOf`, `parentId`, `project`, or `cycle` as `null` to clear one. `milestone` and `dueDate` have no `null` clear.
+`save_issue` creates when `id` is absent and updates when it is present. An update sends only the fields that change. Relation params are append-only, so a save never removes a relation you did not name. Pass `duplicateOf`, `parentId`, `project`, or `cycle` as `null` to clear one. `milestone` and `dueDate` have no `null` clear. Pass a cycle number as a string (`"cycle": "43"`), because the connector rejects a numeric `cycle`.
 
 The `description` body is GFM and renders Linear's first-class constructs directly. Author them inline instead of using a workaround:
 

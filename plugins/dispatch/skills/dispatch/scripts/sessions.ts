@@ -98,14 +98,16 @@ const SessionListSchema = z.object({
   sessions: z.array(z.object({ session_id: z.string(), label: z.string() })),
 });
 const SessionViewSchema = z.object({
-  windows: z.array(
-    z.object({
-      label: z.string().optional(),
-      layers: z
-        .array(z.object({ blocks: z.array(z.object({ block_id: z.string() })).default([]) }))
-        .default([]),
-    }),
-  ),
+  windows: z
+    .array(
+      z.object({
+        label: z.string().optional(),
+        layers: z
+          .array(z.object({ blocks: z.array(z.object({ block_id: z.string() })).default([]) }))
+          .default([]),
+      }),
+    )
+    .default([]),
 });
 const ProcessSchema = z.object({
   foreground: z.object({ cwd: z.string().optional() }).nullish(),

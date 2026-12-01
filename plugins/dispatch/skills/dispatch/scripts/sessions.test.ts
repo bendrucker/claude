@@ -76,7 +76,20 @@ test("ordered sessions sort first and move to the top of Rex's list", async () =
   ]);
 });
 
-function fakeRex(options: { failServer?: string } = {}): { run: RexRunner; calls: string[][] } {
+const twoTabView = {
+  windows: [
+    {
+      label: "Tab One",
+      layers: [{ blocks: [{ block_id: "block:1" }, { block_id: "block:2" }] }],
+    },
+    { label: "Tab Two", layers: [{ blocks: [{ block_id: "block:3" }] }] },
+  ],
+};
+
+function fakeRex(options: { failServer?: string; view?: unknown } = {}): {
+  run: RexRunner;
+  calls: string[][];
+} {
   const calls: string[][] = [];
   const run: RexRunner = (argv) => Promise.resolve(respond(argv));
   const respond = (argv: readonly string[]): { code: number; stdout: string; stderr: string } => {
@@ -86,16 +99,7 @@ function fakeRex(options: { failServer?: string } = {}): { run: RexRunner; calls
       return { code: 1, stdout: "", stderr: "dial failed" };
     const ok = (value: unknown) => ({ code: 0, stdout: JSON.stringify(value), stderr: "" });
     if (args[0] === "ls") return ok({ sessions: [{ session_id: "session:1", label: "Area A" }] });
-    if (args[0] === "api")
-      return ok({
-        windows: [
-          {
-            label: "Tab One",
-            layers: [{ blocks: [{ block_id: "block:1" }, { block_id: "block:2" }] }],
-          },
-          { label: "Tab Two", layers: [{ blocks: [{ block_id: "block:3" }] }] },
-        ],
-      });
+    if (args[0] === "api") return ok(options.view ?? twoTabView);
     if (args.at(-1) === "process") {
       const id = args[args.indexOf("-b") + 1];
       if (id === "block:3") return ok({ foreground: null });
@@ -115,6 +119,15 @@ test("live sessions gather tabs and distinct foreground cwds, falling back to pw
       tabs: ["Tab One", "Tab Two"],
       cwds: ["/work/a", "/work/home"],
     },
+  ]);
+});
+
+test("a session with no windows lists with no tabs or directories", async () => {
+  const { run } = fakeRex({
+    view: { label: "Empty", revision: 1, session_id: "session:1" },
+  });
+  expect(await listLiveSessions(run)).toEqual([
+    { id: "session:1", label: "Area A", tabs: [], cwds: [] },
   ]);
 });
 

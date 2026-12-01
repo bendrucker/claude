@@ -93,7 +93,7 @@ Group the brief by project. Resolve each item to its project through the tracker
 
 Within a group, order blocking items first, then oldest. Each item gets an identifier with a link, a one-line state, and a recommended action. The mode's phases set what to surface and label each item's role within its project.
 
-When the config names a decision inbox, the chat brief is one line per group: the count of items for the user, the count filtered out, whether it is proposed for dispatch, and the link to its project thread. Each group's full entries go in its project thread's opening message, per [references/dispatch.md](references/dispatch.md#threads). Without a decision inbox, the full brief goes in chat.
+When the config names a decision inbox, the chat brief is the group lines, the stated goal, and the links to the threads. A group line is one line: the group name, the count of items for the user, the count filtered out, and whether it is proposed for dispatch. Entries, `decided:` lines, and agent lines go only in threads: a group's entries in its project thread's opening message once that thread opens, and in the triage thread until then, per [references/dispatch.md](references/dispatch.md#threads). Without a decision inbox, the full brief goes in chat.
 
 #### Next actor
 

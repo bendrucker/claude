@@ -7,7 +7,7 @@ description: >
   mode clears the outbox, surfaces review debt, sweeps worktrees for
   unpushed work, and tidies tracker state for tomorrow. Use via /job,
   /job start, /job end, or /job setup.
-argument-hint: "[start | end | setup]"
+argument-hint: "[start | end | setup] [--dry-run]"
 disable-model-invocation: true
 allowed-tools:
   - Read(${CLAUDE_SKILL_DIR}/references/*)
@@ -40,6 +40,10 @@ Requested mode: `$0`. Local time: !`date "+%A %H:%M"`.
 With no argument, suggest a mode from the local time above: before the midpoint of the configured working hours (about 13:00 by default) suggests start, after suggests end. On a weekend, suggest nothing and ask. Confirm the suggestion with AskUserQuestion before proceeding.
 
 Arguments beyond the mode are a focus hint ($ARGUMENTS). Weight the brief toward what they name.
+
+## Dry Run
+
+`--dry-run` among the arguments runs gather, Decide, and the brief as usual, and changes nothing. Prefix every decision inbox thread name with `[dry run] ` so it never joins a real project thread. Ask the questions as usual, and treat their answers as feedback rather than approval. Leave the multiplexer layout as it is. In place of each safe action, dispatch, hand-off, and wrap-up step, list what the run would do in the triage thread, with each dispatch's thread name and the first lines of its prompt. The dry run is done when that list covers every item in the brief.
 
 ## Delegation
 

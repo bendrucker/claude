@@ -4,6 +4,7 @@
 # Usage:
 #   ./dev.sh                           # Test the local settings
 #   ./dev.sh --plugin-dir ./plugins/x  # Also test a local plugin
+#   ./dev.sh --user-skills             # Also load user/skills as /dev:<skill>
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -22,7 +23,24 @@ jq --slurp '
   merge(.[0]; .[1])
 ' "$SCRIPT_DIR/user/settings.json" "$SCRIPT_DIR/managed/settings.json" >"$settings"
 
+args=()
+for arg in "$@"; do
+  if [[ "$arg" == "--user-skills" ]]; then
+    # Load this checkout's user/skills as a plugin named "dev", so /dev:<skill>
+    # runs the branch's version beside the deployed one.
+    plugin="$(mktemp -d)"
+    mkdir -p "$plugin/.claude-plugin" "$plugin/skills"
+    echo '{"name":"dev","description":"Skills from a bendrucker/claude checkout"}' >"$plugin/.claude-plugin/plugin.json"
+    for skill in "$SCRIPT_DIR"/user/skills/*/; do
+      ln -s "${skill%/}" "$plugin/skills/$(basename "$skill")"
+    done
+    args+=(--plugin-dir "$plugin")
+  else
+    args+=("$arg")
+  fi
+done
+
 exec claude \
   --setting-sources local,project \
   --settings "$settings" \
-  "$@"
+  "${args[@]}"

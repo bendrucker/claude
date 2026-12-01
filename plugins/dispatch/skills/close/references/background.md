@@ -1,6 +1,6 @@
 # Background Continuation
 
-You are a session resumed in the background after its pane closed. Get its pull request merged without the user, and reach the user only when a decision needs their judgment. `close.ts` sits at `../scripts/close.ts` relative to this file.
+You are a background session watching a pull request that another session opened before its pane closed. Get the pull request merged without the user, and reach the user only when a decision needs their judgment. Your prompt names that session, and its transcript under `~/.claude/projects` holds the context behind the change. `close.ts` sits at `../scripts/close.ts` relative to this file.
 
 Your session id is `sessionId` in `~/.claude/sessions/$PPID.json`, and your short id is its first eight characters. `claude attach` takes the short id.
 
@@ -8,10 +8,9 @@ Your session id is `sessionId` in `~/.claude/sessions/$PPID.json`, and your shor
 
 The pane is already closed, so skip any instruction to run `dispatch:close`.
 
-1. Finish any skill the session had in progress.
-2. Run `pull-request:babysit --reviews <pr>`. Leave `--merge` off, because the user decides when to merge. Babysit runs as `--merge` on its own when the user already enabled auto-merge.
-3. When the watcher reports `max-time-reached`, start babysit again.
-4. Once babysit stops at green, end your turn. Keep watching until the PR merges or closes, because conflicts and CI failures can stall a merge at any point. github and gitlab plugin messages wake you. On a conflict, a failing check, or new review comments, run babysit again.
+1. Run `pull-request:babysit --reviews <pr>`. Leave `--merge` off, because the user decides when to merge. Babysit runs as `--merge` on its own when the user already enabled auto-merge.
+2. When the watcher reports `max-time-reached`, start babysit again.
+3. Once babysit stops at green, end your turn. Keep watching until the PR merges or closes, because conflicts and CI failures can stall a merge at any point. github and gitlab plugin messages wake you. On a conflict, a failing check, or new review comments, run babysit again.
 
 ## Escalate
 

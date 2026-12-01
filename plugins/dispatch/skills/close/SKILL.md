@@ -1,7 +1,7 @@
 ---
 name: close
 description: >-
-  Use when the user says to close yourself, close your pane or tab, or that you're done, and when your dispatch prompt says to close once the PR is open. Closes this session's Rex or herdr pane and resumes the session in the background to watch an open pull request, or minimizes the pane while CI is still running. Also closes a child pane this session dispatched.
+  Use when the user says to close yourself, close your pane or tab, or that you're done, and when your dispatch prompt says to close once the PR is open. Closes this session's Rex or herdr pane and starts a background session to watch an open pull request, or minimizes the pane while CI is still running. Also closes a child pane this session dispatched.
 argument-hint: "[--target <name>]"
 allowed-tools:
   - Bash(claude-dispatch-close:*)
@@ -10,7 +10,7 @@ allowed-tools:
 
 # Close
 
-Get a finished session out of the user's way without losing work. The pane closes. The worktree and branch stay on disk, where the nightly prune removes them once the PR merges. An open PR keeps a watcher: this same session, resumed in the background once its pane closes, that keeps CI green and conflicts resolved until the PR merges or closes.
+Get a finished session out of the user's way without losing work. The pane closes. The worktree and branch stay on disk, where the nightly prune removes them once the PR merges. An open PR keeps a watcher: a new background session, started once this session's process exits, that keeps CI green and conflicts resolved until the PR merges or closes.
 
 ## Context
 
@@ -55,4 +55,4 @@ Run `claude-dispatch-close close --target <name>`. It refuses a pane this sessio
 
 ## Ledger
 
-Every close and park appends a row to the dispatch ledger. `claude-dispatch-close report --count` counts them per event. `claude-dispatch-close report --left-behind` lists closed sessions that left uncommitted or unpushed work. A failed handoff resume logs to `close-resume-<session>.log` in the dispatch data directory and appends an `ended` row whose summary starts with `resume failed:`.
+Every close and park appends a row to the dispatch ledger. `claude-dispatch-close report --count` counts them per event. `claude-dispatch-close report --left-behind` lists closed sessions that left uncommitted or unpushed work. A failed handoff logs to `close-resume-<session>.log` in the dispatch data directory and appends an `ended` row whose summary starts with `resume failed:`.

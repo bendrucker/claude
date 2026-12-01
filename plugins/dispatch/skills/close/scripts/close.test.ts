@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
@@ -21,7 +21,7 @@ import {
 } from "./close";
 import { CloseError } from "./errors";
 import { hostMuxer } from "./muxers";
-import { recordEnded, resumerLog, resumeSession } from "./resume";
+import { recordEnded, resumerLog, resumeSession, watcherName } from "./resume";
 import { closedRows, leftBehind } from "./rows";
 
 const ok = (stdout = ""): CommandResult => ({ code: 0, stdout, stderr: "" });
@@ -387,13 +387,23 @@ describe("spawnDetached", () => {
   });
 });
 
+test.each<{ pr: string; name: string }>([
+  { pr: "https://gitlab.com/g/app/api/-/merge_requests/1558", name: "watch-api-1558" },
+  { pr: "https://github.com/bendrucker/claude/pull/2192", name: "watch-claude-2192" },
+  { pr: "https://example.com/x", name: "watch-pr" },
+])("watcherName($pr) is $name", ({ pr, name }) => {
+  expect(watcherName(pr)).toBe(name);
+});
+
 describe("resumeSession", () => {
   const options = { session: "sess-1", pr: "https://github.com/o/r/pull/1", pid: 9 };
-  const SAME = ok("backgrounded · sess-1\n  claude attach sess-1\n");
+  const STARTED = ok("backgrounded · bg-1\n  claude attach bg-1\n");
+  const agents = (state: string): CommandResult =>
+    ok(JSON.stringify([{ id: "bg-1", kind: "background", state }]));
 
-  test("waits for the process to exit, then resumes under the same id with a detached env", async () => {
+  test("waits for the process to exit, then starts a new watcher with a detached env", async () => {
     const { deps, calls, dataDir } = makeDeps(
-      { "claude --bg": SAME },
+      { "claude --bg": STARTED, "claude agents": agents("working") },
       { CLAUDE_PID: "9", CLAUDE_CODE_SSE_PORT: "1" },
     );
     let checks = 0;
@@ -401,12 +411,13 @@ describe("resumeSession", () => {
       expect(pid).toBe(9);
       return ++checks < 3;
     };
-    expect(await resumeSession(options, deps)).toBe("sess-1");
+    expect(await resumeSession(options, deps)).toBe("bg-1");
     expect(checks).toBe(3);
     const bg = calls.find((call) => call.argv[1] === "--bg");
-    expect(bg?.argv.slice(0, 4)).toEqual(["claude", "--bg", "--resume", "sess-1"]);
-    expect(bg?.argv[4]).toContain("background.md");
-    expect(bg?.argv[4]).toContain(options.pr);
+    expect(bg?.argv.slice(0, 5)).toEqual(["claude", "--bg", "--name", "watch-r-1", "--"]);
+    expect(bg?.argv[5]).toContain("background.md");
+    expect(bg?.argv[5]).toContain(options.pr);
+    expect(bg?.argv[5]).toContain(options.session);
     expect(bg?.options?.env).toMatchObject({
       CLAUDE_PID: undefined,
       CLAUDE_CODE_SSE_PORT: undefined,
@@ -428,6 +439,31 @@ describe("resumeSession", () => {
     const { deps, dataDir } = makeDeps({ "claude --bg": fail("daemon down") }, {});
     await failureOf(resumeSession(options, deps));
     expect(JSON.stringify(readLedger(dataDir).at(-1))).toContain("daemon down");
+  });
+
+  test("records a watcher that fails to start, with the job's detail", async () => {
+    const { deps, dataDir } = makeDeps(
+      { "claude --bg": STARTED, "claude agents": agents("failed") },
+      {},
+    );
+    const jobs = join(deps.env.CLAUDE_CONFIG_DIR ?? "", "jobs", "bg-1");
+    mkdirSync(jobs, { recursive: true });
+    await Bun.write(join(jobs, "state.json"), JSON.stringify({ detail: "exit 1 ×3 — Code Mode" }));
+    expect((await failureOf(resumeSession(options, deps))).message).toContain(
+      "bg-1 failed: exit 1 ×3 — Code Mode",
+    );
+    expect(readLedger(dataDir).at(-1)).toMatchObject({ event: "ended", outcome: "stopped" });
+  });
+
+  test("keeps polling while the watcher's state is unknown", async () => {
+    const { deps, calls } = makeDeps(
+      { "claude --bg": STARTED, "claude agents": agents("starting") },
+      {},
+    );
+    expect(await resumeSession(options, deps)).toBe("bg-1");
+    expect(argvs(calls).filter((line) => line.startsWith("claude agents")).length).toBeGreaterThan(
+      1,
+    );
   });
 
   test("records output with no background id", async () => {

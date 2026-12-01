@@ -46,7 +46,7 @@ To inspect the active train or clear a stuck entry, see [merge-trains.md](merge-
 
 ## Stacked MRs
 
-Merging one layer of a stack leaves the layer above it targeting the merged branch, and GitLab does not retarget it. After every layer merges, retarget, rebase, and verify the next one per [stacked-mrs.md](stacked-mrs.md).
+For an MR whose target is another MR's branch, load `gitlab:stack` before merging, retargeting, or rebasing it.
 
 ## Creating
 

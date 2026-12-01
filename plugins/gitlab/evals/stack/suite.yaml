@@ -1,0 +1,6 @@
+allow_tools: [Bash, Write, Edit]
+stage:
+  - packages/eval-stubs
+graders:
+  middleware-own-commit: "*"
+  middleware-keeps-fix: "*"

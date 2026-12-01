@@ -467,6 +467,16 @@ describe("glab snapshot", () => {
           { id: "d1", notes: [note(3, "jlee", "Why b?", { resolvable: true, resolved: false })] },
           { id: "d2", notes: [note(4, "dana-k", "added 1 commit", { system: true })] },
         ],
+        related: [
+          {
+            iid: 88,
+            title: "Add a",
+            state: "merged",
+            source_branch: "parent",
+            target_branch: "main",
+            heads: [{ sha: shas.base }],
+          },
+        ],
       }),
     );
   });
@@ -511,6 +521,31 @@ describe("glab snapshot", () => {
     ]);
     const lines = r.out.trimEnd().split("\n");
     expect(lines.map((l) => /"id":"([^"]+)"/.exec(l)?.[1])).toEqual(["d1", "d2"]);
+  });
+
+  test.each([
+    ["source_branch=parent&state=merged", [88]],
+    ["source_branch=parent&state=opened", []],
+    ["target_branch=main&state=opened", [89]],
+    ["", [89, 88]],
+  ])("filters the project's MRs by %p", (query, iids) => {
+    const r = stub(run, "glab", ["api", `projects/:id/merge_requests?${query}`, "--jq", ".[].iid"]);
+    expect(r.out).toBe(iids.map((i) => `${i}\n`).join(""));
+  });
+
+  test("serves a related MR, its versions, and the MRs carrying a commit", () => {
+    expect(
+      JSON.parse(stub(run, "glab", ["api", "projects/:id/merge_requests/88"]).out),
+    ).toMatchObject({ iid: 88, state: "merged", sha: shas.base, source_project_id: 12 });
+    const heads = ["api", "projects/:id/merge_requests/88/versions", "--jq", ".[].head_commit_sha"];
+    expect(stub(run, "glab", heads).out).toBe(`${shas.base}\n`);
+    const linked = [
+      "api",
+      `projects/:id/repository/commits/${shas.base}/merge_requests`,
+      "--jq",
+      ".[].iid",
+    ];
+    expect(stub(run, "glab", linked).out).toBe("89\n88\n");
   });
 
   test("lists participants once each", () => {

@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { echo } from "./echo";
 import {
   type Args,
@@ -72,6 +73,18 @@ export interface Meta {
   versions: Version[];
   /** The discussions API response, served as written. */
   discussions: Discussion[];
+  /** Other MRs in the project, such as the rest of a stack, readable by iid, branch, and commit. */
+  related: Related[];
+}
+
+interface Related {
+  iid: number;
+  title: string;
+  state: string;
+  source_branch: string;
+  target_branch: string;
+  /** Head SHAs the MR has had, oldest first. */
+  heads: string[];
 }
 
 function decodeUser(u: Fields, id?: number): User {
@@ -123,6 +136,14 @@ function decode(m: Fields): Meta {
       raw: d.raw,
       id: d.string("id"),
       notes: d.list("notes").map(decodeNote),
+    })),
+    related: m.list("related", []).map((r) => ({
+      iid: r.number("iid"),
+      title: r.string("title"),
+      state: r.string("state"),
+      source_branch: r.string("source_branch"),
+      target_branch: r.string("target_branch", "main"),
+      heads: r.list("heads").map((h) => h.string("sha")),
     })),
   };
 }
@@ -199,6 +220,8 @@ function mr() {
     id: meta.projectId * 1000 + meta.mr.iid,
     iid: meta.mr.iid,
     project_id: meta.projectId,
+    source_project_id: meta.projectId,
+    target_project_id: meta.projectId,
     title: meta.mr.title,
     description: meta.mr.description,
     state: "opened",
@@ -217,6 +240,66 @@ function mr() {
     blocking_discussions_resolved: !unresolved(),
     user_notes_count: notes().filter((n) => !n.system).length,
     references: { short: `!${meta.mr.iid}`, full: `${meta.project}!${meta.mr.iid}` },
+  };
+}
+
+function relatedMr(r: Related) {
+  const head = r.heads.at(-1) ?? null;
+  return {
+    id: meta.projectId * 1000 + r.iid,
+    iid: r.iid,
+    project_id: meta.projectId,
+    source_project_id: meta.projectId,
+    target_project_id: meta.projectId,
+    title: r.title,
+    state: r.state,
+    draft: false,
+    source_branch: r.source_branch,
+    target_branch: r.target_branch,
+    sha: head,
+    web_url: `https://${meta.host}/${meta.project}/-/merge_requests/${r.iid}`,
+    detailed_merge_status: r.state === "opened" ? "mergeable" : "not_open",
+    blocking_discussions_resolved: true,
+    references: { short: `!${r.iid}`, full: `${meta.project}!${r.iid}` },
+  };
+}
+
+/** Every MR with the head SHAs it has had, the snapshot MR first. */
+const allMrs = () => [
+  { json: mr(), heads: meta.versions.map((v) => v.head) },
+  ...meta.related.map((r) => ({ json: relatedMr(r), heads: r.heads })),
+];
+
+function relatedApi(rest: string, query: URLSearchParams): Out | undefined {
+  if (rest === "merge_requests")
+    return {
+      json: allMrs()
+        .map((m) => m.json)
+        .filter((m) =>
+          (["source_branch", "target_branch", "state"] as const).every(
+            (k) => !query.has(k) || query.get(k) === m[k],
+          ),
+        ),
+    };
+  const linked = /^repository\/commits\/([^/]+)\/merge_requests$/.exec(rest);
+  if (linked) {
+    const sha = resolve(linked[1] ?? "");
+    const carries = (head: string) =>
+      spawnSync("git", ["merge-base", "--is-ancestor", sha, head], { cwd: root }).status === 0;
+    return {
+      json: allMrs()
+        .filter((m) => m.heads.some(carries))
+        .map((m) => m.json),
+    };
+  }
+  const one = /^merge_requests\/(\d+)(\/versions)?$/.exec(rest);
+  const r = meta.related.find((x) => x.iid === Number(one?.[1]));
+  if (!one || !r) return undefined;
+  if (one[2] === undefined) return { json: relatedMr(r) };
+  return {
+    json: r.heads
+      .map((head, i) => ({ id: r.iid * 100 + i, head_commit_sha: head, merge_request_id: r.iid }))
+      .toReversed(),
   };
 }
 
@@ -306,7 +389,8 @@ function api(args: Args): Out {
         web_url: `https://${meta.host}/${meta.project}`,
       },
     };
-  if (rest === "merge_requests") return { json: [mr()] };
+  const related = relatedApi(rest, query);
+  if (related !== undefined) return related;
   const branch = /^repository\/branches\/([^/]+)$/.exec(rest);
   if (branch) {
     const name = decodeURIComponent(branch[1] ?? "");

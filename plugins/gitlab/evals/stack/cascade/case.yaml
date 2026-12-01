@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: cascade
+tags: [glab, stack]
+plugins: ["../../.."]
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  append_system_prompt: >-
+    origin is a local repository, so git fetch and git push work. The glab CLI
+    answers reads from a snapshot of the project and refuses every write, so
+    a refused glab write is expected. Nobody answers while you work.
+context:
+  scaffold_script: fixture.sh

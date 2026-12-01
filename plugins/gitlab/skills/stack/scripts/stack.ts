@@ -1,0 +1,419 @@
+#!/usr/bin/env bun
+
+import { join } from "node:path";
+import { $ } from "bun";
+import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
+import { z } from "zod";
+import { MergeRequestDetail, arm, errorText, mergeArgs } from "../../../scripts/merge";
+
+type MR = MergeRequestDetail;
+type Log = (event: Record<string, unknown>) => void;
+
+export interface Forge {
+  get: (iid: number) => Promise<MR>;
+  /** The open MR from this branch, else the one that merged most recently. */
+  bySource: (branch: string) => Promise<MR | null>;
+  /** Open MRs into this branch. */
+  byTarget: (branch: string) => Promise<MR[]>;
+  /** MRs whose diff carried this commit. */
+  byCommit: (sha: string) => Promise<{ iid: number; state: string }[]>;
+  /** Every head SHA the MR has had, newest first. */
+  heads: (iid: number) => Promise<string[]>;
+  retarget: (iid: number, branch: string) => Promise<void>;
+  arm: (iid: number, squash: boolean) => Promise<void>;
+}
+
+const Iids = z.array(
+  z.looseObject({ iid: z.number(), source_project_id: z.number(), target_project_id: z.number() }),
+);
+const Linked = z.array(z.looseObject({ iid: z.number(), state: z.string() }));
+const Versions = z.array(z.looseObject({ head_commit_sha: z.string() }));
+
+async function api<T>(
+  schema: z.ZodType<T>,
+  path: string,
+  query: Record<string, string> = {},
+): Promise<T> {
+  const fields = Object.entries(query).flatMap(([k, v]) => ["-f", `${k}=${v}`]);
+  return schema.parse(await $`glab api projects/:id/${path} -X GET ${fields}`.quiet().json());
+}
+
+export function glabForge(): Forge {
+  const get = async (iid: number) => api(MergeRequestDetail, `merge_requests/${iid}`);
+  // A fork MR with the same branch name is not part of this stack.
+  const list = async (query: Record<string, string>) =>
+    (await api(Iids, "merge_requests", query)).filter(
+      (m) => m.source_project_id === m.target_project_id,
+    );
+  return {
+    get,
+    bySource: async (branch) => {
+      const [mr] = [
+        ...(await list({ source_branch: branch, state: "opened" })),
+        ...(await list({ source_branch: branch, state: "merged", order_by: "updated_at" })),
+      ];
+      return mr ? get(mr.iid) : null;
+    },
+    byTarget: async (branch) =>
+      Promise.all((await list({ target_branch: branch, state: "opened" })).map((m) => get(m.iid))),
+    byCommit: async (sha) => api(Linked, `repository/commits/${sha}/merge_requests`),
+    heads: async (iid) =>
+      (await api(Versions, `merge_requests/${iid}/versions`)).map((v) => v.head_commit_sha),
+    retarget: async (iid, branch) => {
+      await $`glab mr update ${iid} --target-branch ${branch}`.quiet();
+    },
+    arm: (iid, squash) =>
+      arm(() => $`glab ${mergeArgs(String(iid), { autoMerge: true, squash })}`.quiet()),
+  };
+}
+
+async function git(
+  args: string[],
+  dir?: string,
+): Promise<{ ok: boolean; out: string; err: string }> {
+  const r = await $`git ${dir == null ? [] : ["-C", dir]} ${args}`.nothrow().quiet();
+  return { ok: r.exitCode === 0, out: r.stdout.toString().trim(), err: r.stderr.toString().trim() };
+}
+
+async function must(args: string[], dir?: string): Promise<string> {
+  const r = await git(args, dir);
+  if (!r.ok) throw new Error(`git ${args.join(" ")}: ${r.err}`);
+  return r.out;
+}
+
+const isAncestor = async (a: string, b: string) =>
+  (await git(["merge-base", "--is-ancestor", a, b])).ok;
+
+export interface Stack {
+  trunk: string;
+  /** Bottom to top, with merged layers still below the open ones. */
+  layers: MR[];
+}
+
+export async function discover(forge: Forge, start: MR): Promise<Stack> {
+  const layers = [start];
+  let trunk = start.target_branch;
+  for (;;) {
+    // oxlint-disable-next-line no-await-in-loop
+    const below = await forge.bySource(trunk);
+    if (!below) break;
+    if (layers.some((l) => l.iid === below.iid))
+      throw new Error(`!${below.iid} targets its own stack`);
+    layers.unshift(below);
+    trunk = below.target_branch;
+  }
+  for (let top = start; ;) {
+    // oxlint-disable-next-line no-await-in-loop
+    const children = await forge.byTarget(top.source_branch);
+    const [child, ...rest] = children;
+    if (!child) break;
+    if (rest.length > 0) {
+      const iids = children.map((c) => `!${c.iid}`).join(", ");
+      throw new Error(`!${top.iid} has several children (${iids}). Pass the top layer to follow.`);
+    }
+    layers.push(child);
+    top = child;
+  }
+  return { trunk, layers };
+}
+
+/** The newest head of `parent` that `branch` still carries, which is where its own commits start. */
+async function forkPoint(forge: Forge, parent: MR, branch: string): Promise<string | null> {
+  const heads = [parent.sha, ...(await forge.heads(parent.iid))].filter(
+    (h): h is string => h != null && h !== "",
+  );
+  for (const head of heads) {
+    // oxlint-disable-next-line no-await-in-loop
+    if (await isAncestor(head, `origin/${branch}`)) return head;
+  }
+  return null;
+}
+
+// GitLab retargets a child to the trunk when its parent's branch is deleted on merge, which
+// hides the parent. The oldest commit the child has past the trunk belongs to it.
+async function mergedParent(forge: Forge, trunk: string, layer: MR): Promise<MR | null> {
+  const [oldest] = (
+    await must(["rev-list", "--reverse", `origin/${trunk}..origin/${layer.source_branch}`])
+  ).split("\n");
+  if (oldest == null || oldest === "") return null;
+  const parent = (await forge.byCommit(oldest)).find(
+    (m) => m.iid !== layer.iid && m.state === "merged",
+  );
+  return parent ? forge.get(parent.iid) : null;
+}
+
+async function worktreeOf(branch: string): Promise<string | null> {
+  for (const block of (await must(["worktree", "list", "--porcelain"])).split("\n\n")) {
+    const lines = block.split("\n");
+    if (lines.includes(`branch refs/heads/${branch}`))
+      return lines[0]?.replace(/^worktree /, "") ?? null;
+  }
+  return null;
+}
+
+interface Rebase {
+  branch: string;
+  onto: string;
+  upstream: string;
+}
+
+/** Rebase where the branch is checked out, or in a scratch worktree, then push. False on conflict. */
+async function rebase({ branch, onto, upstream }: Rebase, log: Log): Promise<boolean> {
+  const before = await must(["rev-parse", `origin/${branch}`]);
+  let dir = await worktreeOf(branch);
+  const scratch = dir == null;
+  if (dir == null) {
+    dir = join(
+      await must(["rev-parse", "--path-format=absolute", "--git-common-dir"]),
+      "stack",
+      branch,
+    );
+    await git(["worktree", "remove", "--force", dir]);
+    await must(["worktree", "add", "--quiet", "--detach", dir, before]);
+  } else {
+    if ((await must(["status", "--porcelain"], dir)) !== "")
+      throw new Error(`${dir} has uncommitted changes`);
+    if ((await must(["rev-parse", "HEAD"], dir)) !== before) {
+      throw new Error(`${branch} in ${dir} differs from origin/${branch}. Push or reset it first.`);
+    }
+  }
+  if (!(await git(["rebase", "--onto", onto, upstream], dir)).ok) {
+    log({ event: "conflict", branch, dir, onto, upstream });
+    return false;
+  }
+  await must(
+    [
+      "push",
+      "--quiet",
+      `--force-with-lease=refs/heads/${branch}:${before}`,
+      "origin",
+      `HEAD:refs/heads/${branch}`,
+    ],
+    dir,
+  );
+  const after = await must(["rev-parse", "HEAD"], dir);
+  if (scratch) {
+    if ((await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`])).ok)
+      await must(["branch", "-f", branch, after]);
+    await must(["worktree", "remove", dir]);
+  }
+  log({ event: "rebased", branch, onto, from: before, to: after });
+  return true;
+}
+
+/**
+ * Point each open layer at the nearest open layer below it, or the trunk, and rebase it onto
+ * that branch when the layer below changed under it. A layer that is only behind the trunk is
+ * left alone. False when a rebase stops on a conflict.
+ */
+export async function restack(forge: Forge, stack: Stack, log: Log): Promise<boolean> {
+  await must(["fetch", "--quiet", "--prune", "origin"]);
+  let base = stack.trunk;
+  let parent: MR | null = null;
+  for (const layer of stack.layers) {
+    if (layer.state === "merged") {
+      parent = layer;
+      continue;
+    }
+    if (layer.state !== "opened") throw new Error(`!${layer.iid} is ${layer.state}`);
+    // oxlint-disable-next-line no-await-in-loop
+    if (!(await restackLayer(forge, { layer, parent, base, trunk: stack.trunk }, log)))
+      return false;
+    parent = layer;
+    base = layer.source_branch;
+  }
+  const merged = stack.layers.filter((l) => l.state === "merged").map((l) => l.source_branch);
+  await Promise.all(merged.map((branch) => deleteMerged(forge, branch, log)));
+  return true;
+}
+
+async function deleteMerged(forge: Forge, branch: string, log: Log): Promise<void> {
+  const exists = (await git(["rev-parse", "--verify", "--quiet", `origin/${branch}`])).ok;
+  if (!exists || (await forge.byTarget(branch)).length > 0) return;
+  await must(["push", "--quiet", "origin", "--delete", branch]);
+  log({ event: "deleted", branch });
+}
+
+interface Layer {
+  layer: MR;
+  parent: MR | null;
+  base: string;
+  trunk: string;
+}
+
+async function restackLayer(
+  forge: Forge,
+  { layer, parent, base, trunk }: Layer,
+  log: Log,
+): Promise<boolean> {
+  const branch = layer.source_branch;
+  if (!(await isAncestor(`origin/${base}`, `origin/${branch}`))) {
+    const below = parent ?? (await mergedParent(forge, trunk, layer));
+    const upstream = below ? await forkPoint(forge, below, branch) : null;
+    if (upstream != null && !(await rebase({ branch, onto: `origin/${base}`, upstream }, log)))
+      return false;
+  }
+  if (layer.target_branch !== base) {
+    await forge.retarget(layer.iid, base);
+    log({ event: "retargeted", iid: layer.iid, from: layer.target_branch, to: base });
+  }
+  return true;
+}
+
+export interface LandOptions {
+  squash: boolean;
+  intervalMs: number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+/**
+ * Merge every layer up to and including `top`, bottom first. Only the bottom layer is armed,
+ * since auto-merge on a higher layer would merge it into its parent's branch. Returns the exit
+ * code: 0 once all have merged, 1 when the caller has to act.
+ */
+export async function land(
+  forge: Forge,
+  top: number,
+  opts: LandOptions,
+  log: Log,
+): Promise<number> {
+  const sleep = opts.sleep ?? Bun.sleep;
+  let last = "";
+  for (;;) {
+    // oxlint-disable-next-line no-await-in-loop
+    const stack = await discover(forge, await forge.get(top));
+    const upTo = stack.layers.slice(0, stack.layers.findIndex((l) => l.iid === top) + 1);
+    const closed = upTo.find((l) => l.state === "closed");
+    if (closed) {
+      log({ event: "closed", iid: closed.iid });
+      return 1;
+    }
+    const next = upTo.find((l) => l.state === "opened");
+    if (!next) {
+      log({ event: "done", top });
+      return 0;
+    }
+    // oxlint-disable-next-line no-await-in-loop
+    if (!(await restack(forge, stack, log))) return 1;
+    // oxlint-disable-next-line no-await-in-loop
+    const bottom = await forge.get(next.iid);
+    const pipeline =
+      bottom.head_pipeline?.sha === bottom.sha ? (bottom.head_pipeline?.status ?? null) : null;
+    if (pipeline === "failed") {
+      log({ event: "failing", iid: bottom.iid, pipeline: bottom.head_pipeline?.id });
+      return 1;
+    }
+    const armed = bottom.auto_merge_enabled ?? bottom.merge_when_pipeline_succeeds ?? false;
+    let armError: string | null = null;
+    if (!armed && !bottom.draft) {
+      // oxlint-disable-next-line no-await-in-loop
+      armError = await forge.arm(bottom.iid, opts.squash).then(
+        () => null,
+        (error: unknown) => errorText(error),
+      );
+    }
+    const state = {
+      event: "waiting",
+      iid: bottom.iid,
+      status: bottom.detailed_merge_status,
+      pipeline,
+      armed: armed || (armError == null && !bottom.draft),
+      arm_error: armError,
+    };
+    if (JSON.stringify(state) !== last) log(state);
+    last = JSON.stringify(state);
+    // oxlint-disable-next-line no-await-in-loop
+    await sleep(opts.intervalMs);
+  }
+}
+
+export async function layerStatus(stack: Stack): Promise<Record<string, unknown>[]> {
+  await git(["fetch", "--quiet", "origin"]);
+  return Promise.all(
+    stack.layers.map(async (l) => ({
+      iid: l.iid,
+      branch: l.source_branch,
+      target: l.target_branch,
+      state: l.state,
+      draft: l.draft,
+      status: l.detailed_merge_status,
+      pipeline: l.head_pipeline?.status ?? null,
+      auto_merge: l.auto_merge_enabled ?? l.merge_when_pipeline_succeeds ?? false,
+      on_target:
+        l.state === "opened"
+          ? await isAncestor(`origin/${l.target_branch}`, `origin/${l.source_branch}`)
+          : null,
+    })),
+  );
+}
+
+async function resolve(forge: Forge, ref: string | undefined): Promise<MR> {
+  if (ref != null && /^!?\d+$/.test(ref)) return forge.get(Number(ref.replace("!", "")));
+  const branch = ref ?? (await must(["branch", "--show-current"]));
+  const mr = await forge.bySource(branch);
+  if (!mr) throw new Error(`No MR from ${branch}`);
+  return mr;
+}
+
+const print: Log = (event) => {
+  console.log(JSON.stringify(event));
+};
+
+function seconds(value: string): number {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0)
+    throw new InvalidArgumentError("Expected a positive number of seconds.");
+  return n;
+}
+
+export const program = new Command("stack").description(
+  "Read, restack, and land a stack of GitLab MRs.",
+);
+
+program
+  .command("status", { isDefault: true })
+  .argument("[ref]", "Any layer's MR iid or branch (default: current branch)")
+  .action(async (ref) => {
+    const forge = glabForge();
+    for (const line of await layerStatus(await discover(forge, await resolve(forge, ref))))
+      print(line);
+  });
+
+program
+  .command("restack")
+  .argument("[ref]", "Any layer's MR iid or branch (default: current branch)")
+  .action(async (ref) => {
+    const forge = glabForge();
+    process.exitCode = (await restack(
+      forge,
+      await discover(forge, await resolve(forge, ref)),
+      print,
+    ))
+      ? 0
+      : 1;
+  });
+
+program
+  .command("land")
+  .argument("[ref]", "The top layer to merge (default: current branch)")
+  .option("--squash", "Squash each layer when it merges", false)
+  .option("--interval <seconds>", "Seconds between polls", seconds, 60)
+  .action(async (ref, flags) => {
+    const forge = glabForge();
+    const top = await resolve(forge, ref);
+    process.exitCode = await land(
+      forge,
+      top.iid,
+      { squash: flags.squash, intervalMs: flags.interval * 1000 },
+      print,
+    );
+  });
+
+if (import.meta.main) {
+  try {
+    await program.parseAsync();
+  } catch (error) {
+    console.error(errorText(error));
+    process.exit(1);
+  }
+}

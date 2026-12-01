@@ -7,6 +7,7 @@ GitLab workflow best practices and glab CLI usage for Claude Code.
 ### Skills
 
 - The `merge-request` skill covers working with merge requests, plus raw `glab api` usage
+- The `stack` skill restacks and merges stacked MRs bottom-up, which `glab` has no command for
 - The `ci-monitor` skill watches an MR's CI and streams state events, invoking the logs agent on failures. It also covers `.gitlab-ci.yml` authoring and linting
 
 ### Agents

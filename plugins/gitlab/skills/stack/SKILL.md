@@ -38,9 +38,9 @@ One line per layer, bottom first: `iid`, `branch`, `target`, `state`, `draft`, `
 
 The fork point is the newest of the parent's MR version heads that the child contains. The rebase then replays only the child's own commits, even after the parent was force-pushed. Run `restack` instead of picking SHAs for `git rebase --onto` by hand, and instead of `glab mr rebase`, which replays a squash-merged parent's commits and conflicts.
 
-It rebases in the worktree where the branch is checked out, which must be clean and match `origin`. Otherwise it uses a scratch worktree under the git common dir and removes it after pushing with `--force-with-lease`. It then deletes each merged parent branch that no open MR targets. Rerunning is safe: a layer that already contains its base is skipped.
+It replays commits with `git merge-tree` and needs no checkout or worktree, then pushes with `--force-with-lease`. A local branch that matched `origin` moves to the new head, and a worktree holding the branch must be clean. It then deletes each merged parent branch that no open MR targets. Rerunning is safe: a layer that already contains its base is skipped.
 
-On a `conflict` event the rebase stays in progress in `dir`. Resolve it there with `git:conflicts`, run `git rebase --continue`, push with `git -C <dir> push --force-with-lease origin HEAD:refs/heads/<branch>`, then rerun `restack` for the layers above.
+A `conflict` event leaves the branch untouched and names `onto`, `upstream`, and the `worktree` holding the branch, if any. Check the branch out there, run `git rebase --onto <onto> <upstream>`, resolve it with `git:conflicts`, push with `--force-with-lease`, then rerun `restack` for the layers above.
 
 Retargeting resets approvals, and a push resets them when the project has `reset_approvals_on_push`. Re-request reviewers per `gitlab:merge-request` after either.
 

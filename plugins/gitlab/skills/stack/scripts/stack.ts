@@ -1,6 +1,5 @@
 #!/usr/bin/env bun
 
-import { join } from "node:path";
 import { $ } from "bun";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { z } from "zod";
@@ -157,45 +156,69 @@ interface Rebase {
   upstream: string;
 }
 
-/** Rebase where the branch is checked out, or in a scratch worktree, then push. False on conflict. */
-async function rebase({ branch, onto, upstream }: Rebase, log: Log): Promise<boolean> {
-  const before = await must(["rev-parse", `origin/${branch}`]);
-  let dir = await worktreeOf(branch);
-  const scratch = dir == null;
-  if (dir == null) {
-    dir = join(
-      await must(["rev-parse", "--path-format=absolute", "--git-common-dir"]),
-      "stack",
-      branch,
-    );
-    await git(["worktree", "remove", "--force", dir]);
-    await must(["worktree", "add", "--quiet", "--detach", dir, before]);
-  } else {
-    if ((await must(["status", "--porcelain"], dir)) !== "")
-      throw new Error(`${dir} has uncommitted changes`);
-    if ((await must(["rev-parse", "HEAD"], dir)) !== before) {
-      throw new Error(`${branch} in ${dir} differs from origin/${branch}. Push or reset it first.`);
-    }
+/**
+ * Replay the commits in `upstream..branch` onto `onto` with `git merge-tree` and `git commit-tree`,
+ * which need no worktree. Commits that become empty are dropped, as `git rebase` does. Returns
+ * the new head, or null on a conflict.
+ */
+async function replay({ branch, onto, upstream }: Rebase): Promise<string | null> {
+  const range = await must([
+    "rev-list",
+    "--reverse",
+    "--no-merges",
+    `${upstream}..origin/${branch}`,
+  ]);
+  let tip = await must(["rev-parse", onto]);
+  for (const commit of range.split("\n").filter((c) => c !== "")) {
+    // oxlint-disable-next-line no-await-in-loop
+    const merged = await git([
+      "merge-tree",
+      "--write-tree",
+      `--merge-base=${commit}^`,
+      tip,
+      commit,
+    ]);
+    if (!merged.ok) return null;
+    const [tree = ""] = merged.out.split("\n");
+    // oxlint-disable-next-line no-await-in-loop
+    if (tree === (await must(["rev-parse", `${tip}^{tree}`]))) continue;
+    // oxlint-disable-next-line no-await-in-loop
+    const meta = await must(["log", "-1", "--format=%an%x00%ae%x00%aI%x00%B", commit]);
+    const [name = "", email = "", date = "", message = ""] = meta.split("\0");
+    const env = {
+      ...process.env,
+      GIT_AUTHOR_NAME: name,
+      GIT_AUTHOR_EMAIL: email,
+      GIT_AUTHOR_DATE: date,
+    };
+    const body = Buffer.from(message);
+    const created = $`git commit-tree ${tree} -p ${tip} -F - < ${body}`.env(env).quiet();
+    // oxlint-disable-next-line no-await-in-loop
+    tip = (await created.text()).trim();
   }
-  if (!(await git(["rebase", "--onto", onto, upstream], dir)).ok) {
-    log({ event: "conflict", branch, dir, onto, upstream });
+  return tip;
+}
+
+/** Replay the branch, push it with a lease, and move any local copy that matched origin. False on conflict. */
+async function rebase(target: Rebase, log: Log): Promise<boolean> {
+  const { branch, onto, upstream } = target;
+  const before = await must(["rev-parse", `origin/${branch}`]);
+  const dir = await worktreeOf(branch);
+  if (dir != null && (await must(["status", "--porcelain"], dir)) !== "") {
+    throw new Error(`${dir} has uncommitted changes`);
+  }
+  const after = await replay(target);
+  if (after == null) {
+    log({ event: "conflict", branch, onto, upstream, worktree: dir });
     return false;
   }
-  await must(
-    [
-      "push",
-      "--quiet",
-      `--force-with-lease=refs/heads/${branch}:${before}`,
-      "origin",
-      `HEAD:refs/heads/${branch}`,
-    ],
-    dir,
-  );
-  const after = await must(["rev-parse", "HEAD"], dir);
-  if (scratch) {
-    if ((await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`])).ok)
-      await must(["branch", "-f", branch, after]);
-    await must(["worktree", "remove", dir]);
+  const lease = `--force-with-lease=refs/heads/${branch}:${before}`;
+  await must(["push", "--quiet", lease, "origin", `${after}:refs/heads/${branch}`]);
+  const local = await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
+  if (local.out === before) {
+    await (dir == null
+      ? must(["update-ref", `refs/heads/${branch}`, after, before])
+      : must(["reset", "--quiet", "--keep", after], dir));
   }
   log({ event: "rebased", branch, onto, from: before, to: after });
   return true;

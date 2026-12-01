@@ -84,11 +84,21 @@ Reserve `run_in_background` for work the user has no reason to see. `rex wait <b
 
 Read with `rex capture -b <block> --trim --unwrap`. A block ID lasts only as long as its pane, so take IDs from the listing above or a fresh `rex block ls`.
 
+Inside a Rex pane, `-b` resolves only within this pane's session, even for a full block ID. Add `-s <session>` to `capture`, `send`, or `send-key` for a block in another session.
+
 The `❯` line at the bottom of a Claude pane shows Claude Code's own prompt suggestion, ghost text the harness wrote rather than input the user typed. Take a pane's content from above that line and leave the line out of what you report.
 
 ## Sessions
 
 Move a tab to another session with `rex window move <window> --to <session>`. Its panes keep running with their scrollback. Move a tab you opened, or one the user asks you to move. A pane moves with its tab.
+
+To give one pane a tab of its own, open a placeholder tab, move the pane beside the placeholder's block, then close that block:
+
+```bash
+rex window new -s <session> <label> --focus=false --json
+rex block move -s <session> <block> right <placeholder-block>
+rex block close -s <session> <placeholder-block>
+```
 
 Keep at most 4 tiled panes visible in a tab. Float an extra pane, then minimize its layer:
 
@@ -116,7 +126,16 @@ When more than one Rex app is connected, client actions such as `rex do` need `-
 
 ## Peers
 
-Talk to Claude sessions with `SendMessage` and `ListAgents`. Use `rex send` and `rex send-key` only for non-Claude programs and for keys the user asked for. Read another session's approval dialog and hand it to the user, who answers it.
+Talk to Claude sessions with `SendMessage` and `ListAgents`. Reserve `rex send` and `rex send-key` for non-Claude programs, keys the user asked for, and Claude sessions on another host. Read another session's approval dialog and hand it to the user, who answers it.
+
+`SendMessage` reaches only Claude sessions on this machine. To message one on another host, type into its pane, then submit:
+
+```bash
+rex -S <label> send -b <block> '<text>'
+rex -S <label> send-key -b <block> enter
+```
+
+A sandboxed `rex -S` call needs the host's endpoint from `rex hosts` in `allowed_domains` on both `:443` and `:7297`. Rex dials both, and which one answers depends on how the host serves.
 
 ## Worktrees
 

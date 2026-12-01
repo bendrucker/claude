@@ -321,8 +321,10 @@ export function createProgram(deps: Deps): Command {
     );
 
   const resume = new Command("resume")
-    .description("Wait for a closed session's process to exit, then resume it in the background.")
-    .requiredOption("--session <id>", "session id to resume")
+    .description(
+      "Wait for a closed session's process to exit, then start a background session to watch its PR.",
+    )
+    .requiredOption("--session <id>", "session that opened the PR")
     .requiredOption("--pr <url>", "pull request the background session watches")
     .requiredOption("--pid <pid>", "process id of the session's foreground claude", (value) => {
       const pid = processId(value);

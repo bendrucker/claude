@@ -1,7 +1,10 @@
 import { mkdirSync } from "node:fs";
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { z } from "zod";
 import { backgroundId, detachedEnv, type Runner } from "../../dispatch/scripts/dispatch";
 import { appendDispatch, type ClosedRow } from "../../dispatch/scripts/ledger";
+import { readBackgroundStatus, type Status } from "../../dispatch/scripts/status";
 import { CloseError } from "./errors";
 import { gitFacts } from "./git";
 import { endedRow, type Outcome } from "./rows";
@@ -26,6 +29,8 @@ export interface ResumeDeps {
 
 const EXIT_ATTEMPTS = 600;
 const EXIT_INTERVAL_MS = 500;
+const START_ATTEMPTS = 45;
+const START_INTERVAL_MS = 2000;
 const BACKGROUND_REFERENCE = resolve(import.meta.dirname, "..", "references", "background.md");
 const RESUME_SCRIPT = join(import.meta.dirname, "close.ts");
 
@@ -85,14 +90,19 @@ export function processId(value: string): number | null {
 }
 
 export function handoffPrompt(session: string, pr: string): string {
-  return `You are the background continuation of session ${session}. Its pane has closed. Follow ${BACKGROUND_REFERENCE} for PR ${pr}.`;
+  return `You watch PR ${pr}, which session ${session} opened before its pane closed. Follow ${BACKGROUND_REFERENCE}.`;
+}
+
+export function watcherName(pr: string): string {
+  const match = /\/([^/]+)\/(?:-\/merge_requests|pull)\/(\d+)/.exec(pr);
+  return match == null ? "watch-pr" : `watch-${match[1]}-${match[2]}`;
 }
 
 export function resumerLog(dataDir: string, session: string): string {
   return join(dataDir, `close-resume-${session}.log`);
 }
 
-// Resuming after the foreground process exits keeps the session id. Resuming while it runs starts a copy.
+// The watcher starts once the foreground process exits, so two sessions never work the branch at once.
 export function startResumer(
   deps: ResumeDeps,
   session: string,
@@ -159,6 +169,34 @@ async function awaitExit(
   return awaitExit(deps, pid, attempts - 1);
 }
 
+async function awaitStart(
+  deps: ResumeDeps,
+  id: string,
+  attempts = START_ATTEMPTS,
+): Promise<Status> {
+  const listed = await deps.run(["claude", "agents", "--json", "--all"], { cwd: deps.cwd });
+  const status =
+    listed.code === 0
+      ? (readBackgroundStatus(listed.stdout, id, "")?.status ?? "unknown")
+      : "unknown";
+  if (status !== "unknown" || attempts <= 1) return status;
+  await deps.wait(START_INTERVAL_MS);
+  return awaitStart(deps, id, attempts - 1);
+}
+
+const JobState = z.object({ detail: z.string() });
+
+// `claude agents` reports only the state, and the job's state file holds why it failed.
+export async function jobDetail(env: ResumeDeps["env"], id: string): Promise<string | null> {
+  const path = join(env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"), "jobs", id, "state.json");
+  try {
+    return JobState.parse(await Bun.file(path).json()).detail;
+  } catch {
+    // A missing or unreadable state file leaves only the failed state to report.
+    return null;
+  }
+}
+
 export interface ResumeOptions {
   session: string;
   pr: string;
@@ -174,8 +212,9 @@ export async function resumeSession(options: ResumeOptions, deps: ResumeDeps): P
 
   if (!(await awaitExit(deps, pid)))
     return failed(`session process ${pid} was still running, so it was not resumed`);
+  // A session started in Code Mode cannot resume as a background job, so the watcher is a new session.
   const started = await deps.run(
-    ["claude", "--bg", "--resume", session, handoffPrompt(session, pr)],
+    ["claude", "--bg", "--name", watcherName(pr), "--", handoffPrompt(session, pr)],
     { cwd: deps.cwd, env: detachedEnv(deps.env) },
   );
   if (started.code !== 0)
@@ -184,5 +223,9 @@ export async function resumeSession(options: ResumeOptions, deps: ResumeDeps): P
   if (fork == null)
     return failed(`claude --bg printed no background session id: ${started.stdout.trim()}`);
   deps.out(started.stdout.trim());
+  if ((await awaitStart(deps, fork)) === "failed")
+    return failed(
+      `background session ${fork} failed: ${(await jobDetail(deps.env, fork)) ?? "no detail recorded"}`,
+    );
   return fork;
 }

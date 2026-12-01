@@ -95,7 +95,7 @@ test("every excluded plugin command has a shim", async () => {
   const settings = await decodeFile(Settings, join(root, "user/settings.json"));
   const names = new Set(shims.map((path) => basename(path)));
   const missing = settings.sandbox.excludedCommands
-    .map((entry) => entry.replace(/:\*$/, ""))
+    .map((entry) => entry.replace(/:\*$/, "").split(" ")[0] ?? "")
     .filter((name) => !SYSTEM_COMMANDS.has(name) && !names.has(name));
   expect(missing).toEqual([]);
 });

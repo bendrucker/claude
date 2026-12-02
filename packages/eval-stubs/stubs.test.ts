@@ -626,7 +626,8 @@ describe("glab snapshot", () => {
     { name: "by source branch", args: ["-A", "--source-branch", "parent"], iids: [88] },
   ])("mr list filters $name", ({ args, iids }) => {
     const r = stub(run, "glab", ["mr", "list", ...args]);
-    expect(r.out.match(/^!\d+/gm)).toEqual(iids.map((iid) => `!${iid}`));
+    const listed: string[] = r.out.match(/^!\d+/gm) ?? [];
+    expect(listed).toEqual(iids.map((iid) => `!${iid}`));
   });
 
   test("logs each write and answers it under acceptWrites", async () => {

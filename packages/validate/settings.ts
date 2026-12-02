@@ -1,3 +1,4 @@
+import { checkShadowedPlugins } from "./managed";
 import { runEntry, runValidation } from "./run";
 
 runEntry(() =>
@@ -11,5 +12,6 @@ runEntry(() =>
     schema: { overlay: "settings" },
     warnAdditional: true,
     successMessage: "All validations passed.",
+    check: (files) => checkShadowedPlugins("managed/settings.json", files),
   }),
 );

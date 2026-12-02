@@ -1,0 +1,34 @@
+# evidence: a suggestion. 1.7 to 2.6/10k across model drafts, PR bodies, and chat replies against 0.5/10k in the user's pre-AI writing (lift about 4.5), with about 4 of 15 sampled hits reading better active ("`scripts/install-topics` is deleted" for "Deletes `scripts/install-topics`"). Statements of state ("Nothing was removed") read fine.
+# retire when: judged precision on a fresh sample falls under 0.2.
+extends: existence
+message: "'%s' is passive voice in PR-style writing. Rewrite so something is doing the verb."
+link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/PassivePrSummary.yml
+level: suggestion
+ignorecase: true
+tokens:
+  - '(?:is|was|are|were)\s+(?:added|updated|removed|refactored|introduced|created|deleted|modified|improved)'
+tests:
+  - name: "flags Retry logic is added to the HTTP client."
+    input: |
+      Retry logic is added to the HTTP client.
+    contains: [Writing.PassivePrSummary]
+  - name: "flags The cache layer was refactored for clarity."
+    input: |
+      The cache layer was refactored for clarity.
+    contains: [Writing.PassivePrSummary]
+  - name: "flags Both helpers were removed."
+    input: |
+      Both helpers were removed.
+    contains: [Writing.PassivePrSummary]
+  - name: "allows The server handles retries."
+    input: |
+      The server handles retries.
+    absent: Writing.PassivePrSummary
+  - name: "allows We refactored the cache layer."
+    input: |
+      We refactored the cache layer.
+    absent: Writing.PassivePrSummary
+  - name: "allows The added logic retries twice."
+    input: |
+      The added logic retries twice.
+    absent: Writing.PassivePrSummary

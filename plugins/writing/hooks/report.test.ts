@@ -94,21 +94,23 @@ describe("report", () => {
       {
         "hookSpecificOutput": {
           "additionalContext": 
-      "Vale found 3 alerts in \`docs/a.md\`.
+      "Vale found 2 alerts in \`docs/a.md\`.
 
       Errors are high-confidence. Fix each one:
       - 1:1 Writing.Splice: Cut the filler.
 
       Warnings are likely problems. Fix each one unless it is wrong for this text:
-      - 2:1 Writing.Filler: Cut the filler.
-
-      Suggestions are low-confidence. Apply one only where it makes the text better, and leave the rest as written:
-      - 3:1 Writing.Hedge: Cut the filler."
+      - 2:1 Writing.Filler: Cut the filler."
       ,
           "hookEventName": "PostToolUse",
         },
       }
-    `);
+      `);
+  });
+
+  test("leaves suggestions out of the hook", () => {
+    const alerts = [makeAlert({ check: "Writing.Hedge", severity: "suggestion" })];
+    expect(report(alerts, { event: "PreToolUse" })).toBeNull();
   });
 
   test("caps the list and counts the rest", () => {

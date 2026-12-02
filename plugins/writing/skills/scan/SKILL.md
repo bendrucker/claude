@@ -17,6 +17,8 @@ allowed-tools:
 
 Detect AI writing tropes already present in prose. Every mode lints through Vale with the plugin's `.vale.ini`, the same checks the hook enforces on new edits. Scan reports only. Fix alerts with `writing:no-diary` or direct edits at the reported positions.
 
+Scan also reports `suggestion` alerts, which the hook leaves out. About one in five reads better rewritten, so judge each one in context and apply it only where the rewrite reads better.
+
 ## Audit
 
 Pass files or directories. Vale walks directories and skips `node_modules` and `.git`.

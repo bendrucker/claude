@@ -1,9 +1,9 @@
-# evidence: 0.05/1k across model drafts, PR bodies, and chat replies against 0.016/1k in the user's pre-AI writing (lift 2.9, 5.1 on drafts), with 12 of 20 sampled hits reading better with the adverb cut. The misses are concessives the sentence needs ("Commands ran anyway.").
-# retire when: judged precision on a fresh sample falls under 0.5.
+# evidence: a suggestion. 0.05/1k across model drafts, PR bodies, and chat replies against 0.016/1k in the user's pre-AI writing (lift 2.9, 5.1 on drafts), with 12 of 20 sampled hits reading better with the adverb cut. The misses are concessives the sentence needs ("Commands ran anyway.").
+# retire when: judged precision on a fresh sample falls under 0.2.
 extends: existence
 message: "'%s' dangles at sentence end as AI hedging. Drop it or rewrite the clause."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/TrailingHedge.yml
-level: warning
+level: suggestion
 ignorecase: true
 nonword: true
 tokens:

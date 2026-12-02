@@ -52,9 +52,14 @@ async function buildIndex(): Promise<void> {
 }
 
 async function run(script: string, ...args: string[]) {
+  return runWith({}, script, ...args);
+}
+
+async function runWith(env: Record<string, string>, script: string, ...args: string[]) {
   const proc = Bun.spawn(["bun", join(import.meta.dirname, script), ...args], {
     env: {
       ...process.env,
+      ...env,
       NODE_ENV: "production",
       CLAUDE_SESSION_INDEX_DIR: dataDir,
       CLAUDE_PROJECTS_DIR: join(tmpDir, "projects"),
@@ -115,6 +120,81 @@ describe("import.ts", () => {
     expect(await Bun.file(join(dataDir, "last-refresh")).exists()).toBe(true);
     const [event] = await refreshEvents();
     expect(event?.attributes).toMatchObject({ outcome: "indexed", trigger: "import" });
+  });
+});
+
+describe("pull.ts", () => {
+  // Records its arguments and copies the fixture corpus into the destination, its last argument.
+  async function fakeRsync(): Promise<{ path: string; log: string }> {
+    const bin = join(tmpDir, "bin");
+    const log = join(tmpDir, "rsync.log");
+    await Bun.write(
+      join(bin, "rsync"),
+      `#!/bin/sh\necho "$*" >> ${log}\nfor last; do :; done\ncp ${corpusFile} "$last"\n`,
+    );
+    await $`chmod +x ${join(bin, "rsync")}`.quiet();
+    return { path: `${bin}:${process.env.PATH ?? ""}`, log };
+  }
+
+  async function register(label: string, source: string) {
+    const manifest = {
+      host: label,
+      source,
+      imported_at: "2026-01-01T00:00:00Z",
+      policy: { block_egress: true },
+    };
+    await Bun.write(join(importsDir, label, "manifest.json"), JSON.stringify(manifest));
+  }
+
+  it("rsyncs a host's source into its projects dir and re-indexes it", async () => {
+    const { path, log } = await fakeRsync();
+    await register("box", "me@box.example:.claude/projects/");
+
+    const { exitCode, stderr } = await runWith({ PATH: path }, "pull.ts", "--host", "box");
+    expect(stderr).toBe("box: synced\n");
+    expect(exitCode).toBe(0);
+
+    const dest = join(importsDir, "box", "projects");
+    expect(await Bun.file(log).text()).toBe(
+      `-a --update me@box.example:.claude/projects/ ${dest}/\n`,
+    );
+    const [event] = await refreshEvents();
+    expect(event?.attributes).toMatchObject({ outcome: "indexed", trigger: "pull" });
+    const db = await getDb(dataDir);
+    try {
+      const rows = await db.query(
+        "SELECT count(*)::INT AS n FROM raw WHERE host = 'box'",
+        z.object({ n: z.number() }),
+      );
+      expect(rows[0]?.n).toBeGreaterThan(0);
+    } finally {
+      db.close();
+    }
+  });
+
+  it("pulls every host with a source when --host is omitted", async () => {
+    const { path, log } = await fakeRsync();
+    await register("a", "a.example:.claude/projects/");
+    await register("b", "me@b.example:.claude/projects/");
+    await register("manual", "");
+
+    const { exitCode } = await runWith({ PATH: path }, "pull.ts");
+    expect(exitCode).toBe(0);
+    const sources = (await Bun.file(log).text())
+      .trim()
+      .split("\n")
+      .map((line) => line.split(" ")[2]);
+    expect(sources.toSorted((x, y) => (x ?? "").localeCompare(y ?? ""))).toEqual([
+      "a.example:.claude/projects/",
+      "me@b.example:.claude/projects/",
+    ]);
+  });
+
+  it("rejects a host with no pullable source", async () => {
+    await register("manual", "/some/local/path");
+    const { exitCode, stderr } = await run("pull.ts", "--host", "manual");
+    expect(exitCode).toBe(1);
+    expect(stderr).toStartWith('No imported host "manual" with an s3:// or rsync source');
   });
 });
 

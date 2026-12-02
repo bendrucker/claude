@@ -2,7 +2,16 @@ import { expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { localFiles, plan, s3Location, uploadStaleness } from "./pull";
+import type { ImportedHost } from "./db";
+import {
+  localFiles,
+  parseSource,
+  plan,
+  pullHosts,
+  s3Location,
+  type Source,
+  uploadStaleness,
+} from "./pull";
 
 const DAY = 86_400_000;
 
@@ -71,4 +80,82 @@ test("uploadStaleness holds a host at exactly the threshold fresh", () => {
 
 test("uploadStaleness flags a prefix that never received an upload", () => {
   expect(uploadStaleness([], 10 * DAY, 3)).toEqual({ newest: undefined, stale: true });
+});
+
+test.each<{ name: string; source: string; kind: Source["kind"] | undefined }>([
+  { name: "s3 prefix", source: "s3://bucket/sessions/", kind: "s3" },
+  { name: "user@host remote", source: "me@box.example:.claude/projects/", kind: "rsync" },
+  { name: "bare host remote", source: "box.example:.claude/projects/", kind: "rsync" },
+  { name: "absolute local path", source: "/Users/me/.claude/projects/", kind: undefined },
+  { name: "relative path with a colon after a slash", source: "./a:b", kind: undefined },
+  { name: "empty", source: "", kind: undefined },
+])("parseSource classifies a $name", ({ source, kind }) => {
+  expect(parseSource(source)?.kind).toBe(kind);
+});
+
+function makeHost(label: string, source: string): ImportedHost {
+  return {
+    label,
+    root: `/imports/${label}`,
+    manifestPath: `/imports/${label}/manifest.json`,
+    manifest: {
+      host: label,
+      source,
+      imported_at: "2026-01-01T00:00:00Z",
+      policy: { block_egress: true },
+    },
+  };
+}
+
+function recordingPullers(fail: string[] = []) {
+  const calls: string[] = [];
+  return {
+    calls,
+    pullers: {
+      s3: (host: ImportedHost, bucket: string, prefix: string, days: number) => {
+        calls.push(`s3 ${host.label} ${bucket} ${prefix} ${days}`);
+        return Promise.resolve();
+      },
+      rsync: (host: ImportedHost, source: string) => {
+        calls.push(`rsync ${host.label} ${source}`);
+        return fail.includes(host.label)
+          ? Promise.reject(new Error("rsync failed"))
+          : Promise.resolve();
+      },
+      reindex: () => {
+        calls.push("reindex");
+        return Promise.resolve();
+      },
+    },
+  };
+}
+
+test("pullHosts sends each source to its puller and re-indexes once after rsync", async () => {
+  const { calls, pullers } = recordingPullers();
+  const hosts = [
+    makeHost("cloud", "s3://bucket/raw/"),
+    makeHost("a", "me@a.example:.claude/projects/"),
+    makeHost("b", "b.example:.claude/projects/"),
+    makeHost("none", ""),
+  ];
+  expect(await pullHosts(hosts, 30, pullers)).toEqual([]);
+  expect(calls).toEqual([
+    "s3 cloud bucket raw/ 30",
+    "rsync a me@a.example:.claude/projects/",
+    "rsync b b.example:.claude/projects/",
+    "reindex",
+  ]);
+});
+
+test("pullHosts skips the re-index when only s3 hosts pulled", async () => {
+  const { calls, pullers } = recordingPullers();
+  await pullHosts([makeHost("cloud", "s3://bucket/raw/")], 90, pullers);
+  expect(calls).toEqual(["s3 cloud bucket raw/ 90"]);
+});
+
+test("pullHosts reports a failed host and still pulls the rest", async () => {
+  const { calls, pullers } = recordingPullers(["a"]);
+  const hosts = [makeHost("a", "a.example:p/"), makeHost("b", "b.example:p/")];
+  expect(await pullHosts(hosts, 90, pullers)).toEqual(["a"]);
+  expect(calls).toEqual(["rsync a a.example:p/", "rsync b b.example:p/", "reindex"]);
 });

@@ -8,7 +8,7 @@ Procedures for listing, importing, re-syncing, and forgetting another machine's 
 bun <skill-dir>/scripts/hosts.ts
 ```
 
-Shows each host with its import time, egress policy, last index, newest upload, rsync source, and a ready-to-run re-sync command. For an `s3://` host it lists the bucket through the `aws` CLI, and when the newest object is older than `--stale-days` (default 3) or the listing fails, it prints a `stale: <host> ...` line to stderr and exits 1, so a scheduled check can key on either. This catches an uploader that stopped, which `index-health`'s `host-staleness` cannot tell apart from a host nobody pulled.
+Shows each host with its import time, egress policy, last index, newest upload, source, and a ready-to-run re-sync command. For an `s3://` host it lists the bucket through the `aws` CLI, and when the newest object is older than `--stale-days` (default 3) or the listing fails, it prints a `stale: <host> ...` line to stderr and exits 1, so a scheduled check can key on either. This catches an uploader that stopped, which `index-health`'s `host-staleness` cannot tell apart from a host nobody pulled.
 
 ## Importing a Machine
 
@@ -25,14 +25,14 @@ bun <skill-dir>/scripts/import.ts --host <label> --source '<user@host>:.claude/p
 
 ## Re-syncing
 
-The source stored in the manifest doubles as the re-sync input, so refreshing is the same rsync line followed by `import.ts`:
+The source stored in the manifest doubles as the re-sync input:
 
 ```bash
-rsync -av --update <source> ~/.claude/session-imports/<label>/projects/
-bun <skill-dir>/scripts/import.ts --host <label>
+session-index-pull --host <label>   # one host
+session-index-pull                  # every host with an s3:// or [user@]host:path source
 ```
 
-Re-running `import.ts` on a registered host leaves its manifest intact and re-indexes only the changed files. Change detection is a per-file catalog keyed on path plus (mtime, size), so `rsync -a` preserving old source mtimes is not a problem: a newly delivered file is a new path, and an updated file differs in mtime or size. `hosts.ts` prints the exact line per host.
+For a `[user@]host:path` source it runs `rsync -a --update <source> ~/.claude/session-imports/<label>/projects/`, then re-indexes the way `import.ts` does. `session-index-pull` is a `sandbox.excludedCommands` entry, so ssh can resolve the host and use the SSH agent socket. One host failing does not stop the rest, and the exit status is 1 when any failed. A host with no source or a local path re-syncs by hand: copy into its `projects/`, then re-run `import.ts --host <label>`, which leaves the manifest intact and re-indexes only the changed files. Change detection is a per-file catalog keyed on path plus (mtime, size), so `rsync -a` preserving old source mtimes is not a problem: a newly delivered file is a new path, and an updated file differs in mtime or size. `hosts.ts` prints the exact line per host.
 
 ## Forgetting a Machine
 

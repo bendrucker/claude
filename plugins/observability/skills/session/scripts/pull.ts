@@ -1,17 +1,21 @@
 #!/usr/bin/env bun
-// Refreshes an S3-backed host's local copy to a trailing window of sessions.
-// The bucket keeps every session, and the Mac keeps only the ones uploaded to
-// within `--days`, the way `cleanupPeriodDays` bounds `local`. The next
-// refresh imports what arrived and reaps the rows of what left. A session's
-// `mod-events/` objects land in the host's own mod-events directory, laid out
-// as `local`'s is, rather than among its transcripts.
+// Refreshes imported hosts from the source in their manifests. An rsync host
+// (`[user@]host:path`) is copied with `rsync -a --update` and re-indexed.
+// An S3-backed host keeps a trailing window of sessions: the bucket keeps every
+// session, and the Mac keeps only the ones uploaded to within `--days`, the way
+// `cleanupPeriodDays` bounds `local`. The next refresh imports what arrived and
+// reaps the rows of what left. A session's `mod-events/` objects land in the
+// host's own mod-events directory, laid out as `local`'s is, rather than among
+// its transcripts.
 import { readdirSync } from "node:fs";
-import { rm } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { $ } from "bun";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { z } from "zod";
-import { getImportsDir, listImportedHosts } from "./db";
+import { getDataDir, getImportsDir, type ImportedHost, listImportedHosts } from "./db";
+import { errorClass } from "./events";
+import { refreshIndex } from "./index-writer";
 
 export interface S3Object {
   key: string;
@@ -75,6 +79,19 @@ export function s3Location(source: string): { bucket: string; prefix: string } |
   return { bucket, prefix: base === "" ? "" : `${base}/` };
 }
 
+export type Source =
+  | { kind: "s3"; bucket: string; prefix: string }
+  | { kind: "rsync"; source: string };
+
+// An rsync remote is `[user@]host:path` with no slash before the colon, which
+// keeps a local path out. s3:// is checked first since `s3:` also matches that pattern.
+export function parseSource(source: string): Source | undefined {
+  const location = s3Location(source);
+  if (location !== undefined) return { kind: "s3", ...location };
+  if (/^(?:[^@\s/:]+@)?[^@\s/:]+:/.test(source)) return { kind: "rsync", source };
+  return undefined;
+}
+
 export interface Staleness {
   /** When the newest object was uploaded, or undefined for an empty prefix. */
   newest: number | undefined;
@@ -125,57 +142,120 @@ function number(value: string): number {
   return n;
 }
 
+async function pullS3(host: ImportedHost, bucket: string, prefix: string, days: number) {
+  const root = join(host.root, "projects");
+  const events = join(host.root, MOD_EVENTS);
+
+  const objects = await list(bucket, prefix);
+  const localSessions = readdirSync(root, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+  const { fetch, drop } = plan(
+    objects,
+    localFiles(root, events),
+    localSessions,
+    Date.now() - days * 86_400_000,
+  );
+
+  await Promise.all(
+    drop.flatMap((session) => [
+      rm(join(root, session), { recursive: true, force: true }),
+      rm(join(events, session), { recursive: true, force: true }),
+    ]),
+  );
+  for (const session of fetch) {
+    const source = `s3://${bucket}/${prefix}${session}`;
+    // oxlint-disable-next-line no-await-in-loop -- one aws process at a time
+    await $`aws s3 sync --only-show-errors --exclude ${`${MOD_EVENTS}/*`} ${source}/ ${join(root, session)}/`;
+    // oxlint-disable-next-line no-await-in-loop -- one aws process at a time
+    await $`aws s3 sync --only-show-errors ${source}/${MOD_EVENTS}/ ${join(events, session)}/`;
+  }
+  console.error(`${host.label}: fetched ${fetch.length} session(s), dropped ${drop.length}`);
+}
+
+async function pullRsync(host: ImportedHost, source: string) {
+  const dest = join(host.root, "projects");
+  await mkdir(dest, { recursive: true });
+  await $`rsync -a --update ${source} ${dest}/`;
+  console.error(`${host.label}: synced`);
+}
+
+export interface Pullers {
+  s3: typeof pullS3;
+  rsync: typeof pullRsync;
+  reindex: () => Promise<void>;
+}
+
+// Waits out a held lock as import.ts does, so the synced files are indexed before exit.
+const defaultPullers: Pullers = {
+  s3: pullS3,
+  rsync: pullRsync,
+  reindex: async () => {
+    await refreshIndex(getDataDir(), { trigger: "pull", lockWaitMs: 60_000 });
+  },
+};
+
+/** Pulls each host from its source and returns the labels that failed. */
+export async function pullHosts(
+  hosts: ImportedHost[],
+  days: number,
+  pullers: Pullers = defaultPullers,
+): Promise<string[]> {
+  const failed: string[] = [];
+  let synced = false;
+  for (const host of hosts) {
+    const source = parseSource(host.manifest.source);
+    try {
+      if (source?.kind === "s3") {
+        // oxlint-disable-next-line no-await-in-loop -- one host at a time, so each host's transfer output prints together
+        await pullers.s3(host, source.bucket, source.prefix, days);
+      } else if (source?.kind === "rsync") {
+        // oxlint-disable-next-line no-await-in-loop -- one host at a time, so each host's transfer output prints together
+        await pullers.rsync(host, source.source);
+        synced = true;
+      }
+    } catch (error) {
+      console.error(`${host.label}: ${errorClass(error)}`);
+      failed.push(host.label);
+    }
+  }
+  if (synced) await pullers.reindex();
+  return failed;
+}
+
 export const program = new Command("pull")
-  .option("--host <label>", "Imported host with an s3:// source")
+  .option(
+    "--host <label>",
+    "Imported host to pull (default: every host with an s3:// or rsync source)",
+  )
   .option(
     "--days <n>",
-    "Keep sessions uploaded to within this many days (matches cleanupPeriodDays)",
+    "Keep S3 sessions uploaded to within this many days (matches cleanupPeriodDays)",
     number,
     90,
   )
   .action(async (flags) => {
     const hosts = await listImportedHosts();
-    const host = hosts.find((h) => h.label === flags.host);
-    const location = s3Location(host?.manifest.source ?? "");
-    if (host === undefined || location === undefined) {
+    const pullable = hosts.filter((h) => parseSource(h.manifest.source) !== undefined);
+    const targets =
+      flags.host === undefined ? pullable : pullable.filter((h) => h.label === flags.host);
+    if (targets.length === 0) {
       const found =
         hosts.length === 0
           ? "none"
-          : hosts.map((h) => `${h.label} (${h.manifest.source})`).join(", ");
+          : hosts
+              .map(
+                (h) => `${h.label} (${h.manifest.source === "" ? "no source" : h.manifest.source})`,
+              )
+              .join(", ");
+      const wanted = flags.host === undefined ? "imported host" : `imported host "${flags.host}"`;
       console.error(
-        `No imported host "${flags.host}" with an s3:// source in ${getImportsDir()}; found ${found}. Run import.ts first.`,
+        `No ${wanted} with an s3:// or rsync source in ${getImportsDir()}; found ${found}. Run import.ts first.`,
       );
       process.exit(1);
     }
-    const { bucket, prefix } = location;
-    const root = join(host.root, "projects");
-    const events = join(host.root, MOD_EVENTS);
-
-    const objects = await list(bucket, prefix);
-    const localSessions = readdirSync(root, { withFileTypes: true })
-      .filter((e) => e.isDirectory())
-      .map((e) => e.name);
-    const { fetch, drop } = plan(
-      objects,
-      localFiles(root, events),
-      localSessions,
-      Date.now() - flags.days * 86_400_000,
-    );
-
-    await Promise.all(
-      drop.flatMap((session) => [
-        rm(join(root, session), { recursive: true, force: true }),
-        rm(join(events, session), { recursive: true, force: true }),
-      ]),
-    );
-    for (const session of fetch) {
-      const source = `s3://${bucket}/${prefix}${session}`;
-      // oxlint-disable-next-line no-await-in-loop -- one aws process at a time
-      await $`aws s3 sync --only-show-errors --exclude ${`${MOD_EVENTS}/*`} ${source}/ ${join(root, session)}/`;
-      // oxlint-disable-next-line no-await-in-loop -- one aws process at a time
-      await $`aws s3 sync --only-show-errors ${source}/${MOD_EVENTS}/ ${join(events, session)}/`;
-    }
-    console.error(`${flags.host}: fetched ${fetch.length} session(s), dropped ${drop.length}`);
+    const failed = await pullHosts(targets, flags.days);
+    if (failed.length > 0) process.exitCode = 1;
   });
 
 if (import.meta.main) {

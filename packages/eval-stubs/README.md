@@ -11,6 +11,7 @@ source "$stubs/preamble.sh" https://github.com/acme/api-server.git
 ```
 
 - [`install.sh`](install.sh) bundles [`gh.ts`](gh.ts), [`glab.ts`](glab.ts), [`rex.ts`](rex.ts), [`wt.ts`](wt.ts), and [`claude.ts`](claude.ts) into `$HOME/.eval-stubs/` and puts them first on `PATH` through `$HOME/.zshenv` and `$HOME/.bashrc`, the startup files the Bash tool's zsh and bash read in an eval run. The sources import only runtime builtins, since the staged tree has no `node_modules`.
+- [`hook-bin/`](hook-bin/) holds `gh` and `glab` shims that `evals/native/run.ts` puts first on the session's `PATH`. A plugin hook's shell reads neither startup file, so the shims forward its calls to `$HOME/.eval-stubs/bin` when the case installed stand-ins, and to the real CLI otherwise.
 - [`preamble.sh`](preamble.sh) starts the repo on `main` with the given origin and defines `commit DATE MESSAGE` and `commit_as NAME EMAIL DATE MESSAGE`, which print the new SHA.
 
 ## Dispatch stand-ins

@@ -2,5 +2,5 @@ allow_tools: [Bash, Write, Edit]
 stage:
   - packages/eval-stubs
 graders:
-  middleware-own-commit: "*"
+  middleware-own-commit: [squash-parent, cascade, fanout, rewritten-parent, after-retarget]
   middleware-keeps-fix: "*"

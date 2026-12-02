@@ -13,8 +13,18 @@ import {
   has,
   parseArgs,
   readSnapshot,
-  refuse,
+  refuse as deny,
 } from "./snapshot";
+import { record } from "./calls";
+
+/** A write the snapshot can't serve, logged to `.eval-calls` before it is refused or accepted. */
+class WriteError extends Error {
+  override name = "WriteError";
+}
+
+function refuse(_tool: string, what: string): never {
+  throw new WriteError(what);
+}
 
 interface User {
   id: number;
@@ -75,6 +85,8 @@ export interface Meta {
   discussions: Discussion[];
   /** Other MRs in the project, such as the rest of a stack, readable by iid, branch, and commit. */
   related: Related[];
+  /** Answer every write with empty output instead of refusing it. */
+  acceptWrites: boolean;
 }
 
 interface Related {
@@ -145,6 +157,7 @@ function decode(m: Fields): Meta {
       target_branch: r.string("target_branch", "main"),
       heads: r.list("heads").map((h) => h.string("sha")),
     })),
+    acceptWrites: m.boolean("acceptWrites", false),
   };
 }
 
@@ -166,6 +179,11 @@ const BOOLEANS = new Set([
   "--web",
   "-w",
   "--system-logs",
+  "--merged",
+  "-M",
+  "--closed",
+  "--all",
+  "-A",
 ]);
 
 function diffs(from: string, to: string) {
@@ -518,11 +536,37 @@ function noteList(): string {
 /** The `glab mr note` subcommands that write, refused as snapshot writes so a grader sees the attempt. */
 const NOTE_WRITES = new Set(["create", "resolve", "reopen", "draft"]);
 
+/** `glab mr list`, filtered by branch and by state, open unless a state flag says otherwise. */
+function mrList(args: Args) {
+  const target = flag(args, "--target-branch", "-t");
+  const source = flag(args, "--source-branch", "-s");
+  let state: string | null = "opened";
+  if (has(args, "--merged", "-M")) state = "merged";
+  else if (has(args, "--closed")) state = "closed";
+  else if (has(args, "--all", "-A")) state = null;
+  return allMrs()
+    .map((m) => m.json)
+    .filter(
+      (m) =>
+        (target == null || m.target_branch === target) &&
+        (source == null || m.source_branch === source) &&
+        (state == null || m.state === state),
+    );
+}
+
+const MR_READS = new Set(["view", "diff", "checkout"]);
+
 function mrCommand(sub: string, args: Args): Out {
   const json = (flag(args, "--output", "-F") ?? "") === "json";
   if (sub === "list") {
-    if (json) return { json: [mr()] };
-    return `!${meta.mr.iid}\t${meta.project}!${meta.mr.iid}\t${meta.mr.title}\t(${meta.mr.target_branch}) ← (${meta.mr.source_branch})\n`;
+    const listed = mrList(args);
+    if (json) return { json: listed };
+    return listed
+      .map(
+        (m) =>
+          `!${m.iid}\t${meta.project}!${m.iid}\t${m.title}\t(${m.target_branch}) ← (${m.source_branch})\n`,
+      )
+      .join("");
   }
   if (sub === "note" && args.positional[0] === "list") {
     if (!matches(args.positional[1]))
@@ -531,17 +575,14 @@ function mrCommand(sub: string, args: Args): Out {
   }
   if (sub === "note" && NOTE_WRITES.has(args.positional[0] ?? ""))
     refuse("glab", `glab mr note ${args.positional[0]}`);
+  if (!MR_READS.has(sub)) refuse("glab", `glab mr ${sub}`);
   if (!matches(args.positional[0])) fail(`glab: no merge request found for ${args.positional[0]}`);
   if (sub === "view") {
     if (json) return { json: mr() };
     return viewText(has(args, "--comments", "-c"));
   }
   if (sub === "diff") return git(root, "diff", latest.base, latest.head);
-  if (sub === "checkout")
-    return fail(
-      `glab: could not reach ${meta.host}: the network is unavailable in this environment`,
-    );
-  return refuse("glab", `glab mr ${sub}`);
+  return fail(`glab: could not reach ${meta.host}: the network is unavailable in this environment`);
 }
 
 function main([cmd = "", sub = "", ...rest]: string[]): Out {
@@ -555,7 +596,15 @@ function main([cmd = "", sub = "", ...rest]: string[]): Out {
   return refuse("glab", `glab ${cmd} ${sub}`.trim());
 }
 
-const out = main(argv);
+let out: Out;
+try {
+  out = main(argv);
+} catch (error) {
+  if (!(error instanceof WriteError)) throw error;
+  await record("glab", argv);
+  if (!meta.acceptWrites) deny("glab", error.message);
+  out = "";
+}
 if (typeof out === "string") process.stdout.write(out);
 else {
   const parsed = parseArgs(argv, BOOLEANS);

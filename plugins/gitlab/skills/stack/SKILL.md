@@ -12,7 +12,7 @@ allowed-tools:
 
 # Stacked Merge Requests
 
-`glab` has no stack merge. `glab stack sync` drops merged layers from its local stack but never retargets or merges an MR. `stack.ts` does both. It takes any layer's iid or branch, defaulting to the current branch, and walks the MRs down through each target branch and up through each MR that targets a layer's branch. It prints one JSON object per line.
+`glab` has no stack merge. `glab stack sync` drops merged layers from its local stack but never retargets or merges an MR. `stack.ts` does both. It takes any layer's iid or branch, defaulting to the current branch, and walks the MRs down through each target branch and up through each MR that targets a layer's branch, following every child when a layer has several. A merged parent's iid also finds the children GitLab retargeted to the trunk when it deleted the parent's branch, so pass it after a parent merges. It prints one JSON object per line.
 
 ```bash
 bun ${CLAUDE_SKILL_DIR}/scripts/stack.ts status [<ref>]
@@ -42,7 +42,7 @@ It replays commits with `git merge-tree` and needs no checkout or worktree, then
 
 A `conflict` event leaves the branch untouched and names `onto`, `upstream`, and the `worktree` holding the branch, if any. Check the branch out there, run `git rebase --onto <onto> <upstream>`, resolve it with `git:conflicts`, push with `--force-with-lease`, then rerun `restack` for the layers above.
 
-Retargeting resets approvals, and a push resets them when the project has `reset_approvals_on_push`. Re-request reviewers per `gitlab:merge-request` after either.
+Retargeting resets approvals, and a push resets them when the project has `reset_approvals_on_push`. After it rebases or retargets a layer, it re-requests that layer's reviewers with a `/request_review` note and logs `rerequested`, with `error` set when the note failed.
 
 ## Land
 
@@ -51,7 +51,7 @@ Retargeting resets approvals, and a push resets them when the project has `reset
 | Event | Meaning | Exits |
 | --- | --- | --- |
 | `waiting` | The bottom layer's merge status, pipeline, and arming changed. `arm_error` holds a refused arm. | no |
-| `rebased`, `retargeted`, `deleted` | `restack` changed a layer. | no |
+| `rebased`, `retargeted`, `rerequested`, `deleted` | `restack` changed a layer. | no |
 | `conflict` | A rebase stopped. Resolve it per [Restack](#restack), then run `land` again. | 1 |
 | `failing` | The bottom layer's pipeline failed on its head. Diagnose with `gitlab:ci-monitor`. | 1 |
 | `closed` | A layer at or below `<top>` was closed. | 1 |

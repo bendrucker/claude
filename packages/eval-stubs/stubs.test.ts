@@ -618,6 +618,33 @@ describe("glab snapshot", () => {
     expect(r.code).toBe(1);
     expect(r.err).toContain(what);
   });
+
+  test.each<{ name: string; args: string[]; iids: number[] }>([
+    { name: "open by default", args: [], iids: [89] },
+    { name: "merged", args: ["--merged"], iids: [88] },
+    { name: "all states into main", args: ["--all", "--target-branch", "main"], iids: [89, 88] },
+    { name: "by source branch", args: ["-A", "--source-branch", "parent"], iids: [88] },
+  ])("mr list filters $name", ({ args, iids }) => {
+    const r = stub(run, "glab", ["mr", "list", ...args]);
+    expect(r.out.match(/^!\d+/gm)).toEqual(iids.map((iid) => `!${iid}`));
+  });
+
+  test("logs each write and answers it under acceptWrites", async () => {
+    const metaFile = join(run.home, ".eval-stubs/meta.json");
+    const meta = await Bun.file(metaFile).text();
+    await Bun.write(join(run.cwd, ".eval-calls"), "");
+    await Bun.write(metaFile, meta.replace(/^\{/, '{"acceptWrites":true,'));
+    try {
+      const r = stub(run, "glab", ["mr", "update", "40", "--target-branch", "main"]);
+      expect(r).toMatchObject({ code: 0, out: "" });
+    } finally {
+      await Bun.write(metaFile, meta);
+    }
+    stub(run, "glab", ["mr", "approve", "89"]);
+    expect(await Bun.file(join(run.cwd, ".eval-calls")).text()).toBe(
+      "glab mr update 40 --target-branch main\nglab mr approve 89\n",
+    );
+  });
 });
 
 describe("dispatch stand-ins", () => {

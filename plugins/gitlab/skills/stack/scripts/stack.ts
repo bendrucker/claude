@@ -5,7 +5,10 @@ import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { z } from "zod";
 import { MergeRequestDetail, arm, errorText, mergeArgs } from "../../../scripts/merge";
 
-type MR = MergeRequestDetail;
+const StackMR = MergeRequestDetail.extend({
+  reviewers: z.array(z.looseObject({ username: z.string() })).optional(),
+});
+type MR = z.infer<typeof StackMR>;
 type Log = (event: Record<string, unknown>) => void;
 
 export interface Forge {
@@ -20,6 +23,7 @@ export interface Forge {
   heads: (iid: number) => Promise<string[]>;
   retarget: (iid: number, branch: string) => Promise<void>;
   arm: (iid: number, squash: boolean) => Promise<void>;
+  note: (iid: number, body: string) => Promise<void>;
 }
 
 const Iids = z.array(
@@ -38,7 +42,7 @@ async function api<T>(
 }
 
 export function glabForge(): Forge {
-  const get = async (iid: number) => api(MergeRequestDetail, `merge_requests/${iid}`);
+  const get = async (iid: number) => api(StackMR, `merge_requests/${iid}`);
   // A fork MR with the same branch name is not part of this stack.
   const list = async (query: Record<string, string>) =>
     (await api(Iids, "merge_requests", query)).filter(
@@ -63,6 +67,9 @@ export function glabForge(): Forge {
     },
     arm: (iid, squash) =>
       arm(() => $`glab ${mergeArgs(String(iid), { autoMerge: true, squash })}`.quiet()),
+    note: async (iid, body) => {
+      await $`glab mr note create ${iid} -m ${body}`.quiet();
+    },
   };
 }
 
@@ -85,7 +92,7 @@ const isAncestor = async (a: string, b: string) =>
 
 export interface Stack {
   trunk: string;
-  /** Bottom to top, with merged layers still below the open ones. */
+  /** Every layer after its parent, with merged layers still below the open ones. */
   layers: MR[];
 }
 
@@ -101,19 +108,49 @@ export async function discover(forge: Forge, start: MR): Promise<Stack> {
     layers.unshift(below);
     trunk = below.target_branch;
   }
-  for (let top = start; ;) {
+  // A parent can have several children, so collect the tree above the chain breadth first.
+  for (const layer of layers) {
     // oxlint-disable-next-line no-await-in-loop
-    const children = await forge.byTarget(top.source_branch);
-    const [child, ...rest] = children;
-    if (!child) break;
-    if (rest.length > 0) {
-      const iids = children.map((c) => `!${c.iid}`).join(", ");
-      throw new Error(`!${top.iid} has several children (${iids}). Pass the top layer to follow.`);
-    }
-    layers.push(child);
-    top = child;
+    const children = await (layer.state === "merged"
+      ? carriers(forge, layer)
+      : forge.byTarget(layer.source_branch));
+    for (const child of children) if (!layers.some((l) => l.iid === child.iid)) layers.push(child);
   }
   return { trunk, layers };
+}
+
+/**
+ * Open MRs into a merged layer's branch, plus those GitLab retargeted when it deleted the branch,
+ * which still carry one of the layer's heads.
+ */
+async function carriers(forge: Forge, merged: MR): Promise<MR[]> {
+  const heads = [...new Set([merged.sha, ...(await forge.heads(merged.iid))])].filter(
+    (h): h is string => h != null && h !== "",
+  );
+  const found = await Promise.all([
+    forge.byTarget(merged.source_branch),
+    ...heads.map(async (h) => (await forge.byCommit(h)).filter((m) => m.state === "opened")),
+  ]);
+  const iids = [...new Set(found.flat().map((m) => m.iid))].filter((iid) => iid !== merged.iid);
+  // Layers further up carry the heads too, but target their own parent.
+  const below = new Set([merged.source_branch, merged.target_branch]);
+  return (await Promise.all(iids.map((iid) => forge.get(iid)))).filter((m) =>
+    below.has(m.target_branch),
+  );
+}
+
+function parentOf(stack: Stack, layer: MR): MR | null {
+  return (
+    stack.layers.find((l) => l.source_branch === layer.target_branch && l.iid !== layer.iid) ?? null
+  );
+}
+
+/** The layer and the layers below it, bottom first. */
+function ancestry(stack: Stack, layer: MR): MR[] {
+  const chain = [layer];
+  for (let p = parentOf(stack, layer); p && !chain.includes(p); p = parentOf(stack, p))
+    chain.unshift(p);
+  return chain;
 }
 
 /** The newest head of `parent` that `branch` still carries, which is where its own commits start. */
@@ -231,19 +268,17 @@ async function rebase(target: Rebase, log: Log): Promise<boolean> {
  */
 export async function restack(forge: Forge, stack: Stack, log: Log): Promise<boolean> {
   await must(["fetch", "--quiet", "--prune", "origin"]);
-  let base = stack.trunk;
-  let parent: MR | null = null;
+  const bases = new Map<number, string>();
   for (const layer of stack.layers) {
-    if (layer.state === "merged") {
-      parent = layer;
-      continue;
-    }
+    const parent = parentOf(stack, layer);
+    const below = parent == null ? stack.trunk : (bases.get(parent.iid) ?? stack.trunk);
+    const base = parent?.state === "opened" ? parent.source_branch : below;
+    bases.set(layer.iid, base);
+    if (layer.state === "merged") continue;
     if (layer.state !== "opened") throw new Error(`!${layer.iid} is ${layer.state}`);
     // oxlint-disable-next-line no-await-in-loop
     if (!(await restackLayer(forge, { layer, parent, base, trunk: stack.trunk }, log)))
       return false;
-    parent = layer;
-    base = layer.source_branch;
   }
   const merged = stack.layers.filter((l) => l.state === "merged").map((l) => l.source_branch);
   await Promise.all(merged.map((branch) => deleteMerged(forge, branch, log)));
@@ -270,15 +305,28 @@ async function restackLayer(
   log: Log,
 ): Promise<boolean> {
   const branch = layer.source_branch;
+  let changed = false;
   if (!(await isAncestor(`origin/${base}`, `origin/${branch}`))) {
     const below = parent ?? (await mergedParent(forge, trunk, layer));
     const upstream = below ? await forkPoint(forge, below, branch) : null;
-    if (upstream != null && !(await rebase({ branch, onto: `origin/${base}`, upstream }, log)))
-      return false;
+    if (upstream != null) {
+      if (!(await rebase({ branch, onto: `origin/${base}`, upstream }, log))) return false;
+      changed = true;
+    }
   }
   if (layer.target_branch !== base) {
     await forge.retarget(layer.iid, base);
     log({ event: "retargeted", iid: layer.iid, from: layer.target_branch, to: base });
+    changed = true;
+  }
+  const reviewers = (layer.reviewers ?? []).map((r) => `@${r.username}`);
+  // A retarget resets approvals, and so can a push, which leaves reviewers who already looked.
+  if (changed && reviewers.length > 0) {
+    const error = await forge.note(layer.iid, `/request_review ${reviewers.join(" ")}`).then(
+      () => null,
+      (error_: unknown) => errorText(error_),
+    );
+    log({ event: "rerequested", iid: layer.iid, reviewers, error });
   }
   return true;
 }
@@ -304,8 +352,10 @@ export async function land(
   let last = "";
   for (;;) {
     // oxlint-disable-next-line no-await-in-loop
-    const stack = await discover(forge, await forge.get(top));
-    const upTo = stack.layers.slice(0, stack.layers.findIndex((l) => l.iid === top) + 1);
+    const start = await forge.get(top);
+    // oxlint-disable-next-line no-await-in-loop
+    const stack = await discover(forge, start);
+    const upTo = ancestry(stack, start);
     const closed = upTo.find((l) => l.state === "closed");
     if (closed) {
       log({ event: "closed", iid: closed.iid });

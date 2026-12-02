@@ -108,6 +108,10 @@ function forge(mrs: MergeRequestDetail[], onArm?: (m: MergeRequestDetail) => Pro
       calls.push(`arm !${iid}`);
       await onArm?.(find(iid));
     },
+    note: (iid, body) => {
+      calls.push(`note !${iid} ${body}`);
+      return Promise.resolve();
+    },
   };
   return { api, calls, find, heads };
 }
@@ -176,6 +180,7 @@ describe("restack", () => {
     const mrs = await stack();
     await squashMerge("a", { deleteBranch: false });
     mrs[0]!.state = "merged";
+    mrs[1]!.reviewers = [{ username: "priya" }];
     const { api, calls } = forge(mrs);
     const { events, push } = log();
 
@@ -183,7 +188,7 @@ describe("restack", () => {
     expect(found.trunk).toBe("main");
     expect(await restack(api, found, push)).toBe(true);
 
-    expect(calls).toEqual(["retarget !2 main"]);
+    expect(calls).toEqual(["retarget !2 main", "note !2 /request_review @priya"]);
     expect(await subjects("origin/main..origin/b")).toEqual(["b.txt: bee"]);
     expect(events.at(-1)).toEqual({ event: "deleted", branch: "a" });
     expect(await git(clone, "ls-remote", "--heads", "origin", "a")).toBe("");
@@ -221,6 +226,47 @@ describe("restack", () => {
       "b.txt: bee",
       "c.txt: sea",
     ]);
+  });
+
+  test("restacks every child of a merged parent", async () => {
+    const mrs = await stack();
+    await git(clone, "checkout", "-qb", "d", "origin/a");
+    const d = mr(4, "d", "a", await commit(clone, "d.txt", "dee\n"));
+    await git(clone, "push", "-q", "origin", "d");
+    mrs.push(d);
+    await squashMerge("a", { deleteBranch: false });
+    mrs[0]!.state = "merged";
+    const { api, calls } = forge(mrs);
+    const { events, push } = log();
+
+    const found = await discover(api, mrs[2]!);
+    expect(found.layers.map((l) => l.iid)).toEqual([1, 2, 3, 4]);
+    expect(await restack(api, found, push)).toBe(true);
+
+    expect(calls.toSorted()).toEqual(["retarget !2 main", "retarget !4 main"]);
+    expect(await subjects("origin/main..origin/b")).toEqual(["b.txt: bee"]);
+    expect(await subjects("origin/main..origin/c")).toEqual(["b.txt: bee", "c.txt: sea"]);
+    expect(await subjects("origin/main..origin/d")).toEqual(["d.txt: dee"]);
+    expect(events.at(-1)).toEqual({ event: "deleted", branch: "a" });
+  });
+
+  test("finds the children GitLab retargeted from a merged parent's deleted branch", async () => {
+    const mrs = await stack();
+    await git(clone, "checkout", "-qb", "d", "origin/a");
+    const d = mr(4, "d", "main", await commit(clone, "d.txt", "dee\n"));
+    await git(clone, "push", "-q", "origin", "d");
+    mrs.push(d);
+    await squashMerge("a", { deleteBranch: true });
+    mrs[0]!.state = "merged";
+    mrs[1]!.target_branch = "main";
+    const { api } = forge(mrs);
+    const { push } = log();
+
+    const found = await discover(api, await api.get(1));
+    expect(found.layers.map((l) => l.iid).toSorted((x, y) => x - y)).toEqual([1, 2, 3, 4]);
+    expect(await restack(api, found, push)).toBe(true);
+    expect(await subjects("origin/main..origin/c")).toEqual(["b.txt: bee", "c.txt: sea"]);
+    expect(await subjects("origin/main..origin/d")).toEqual(["d.txt: dee"]);
   });
 
   test("stops on a conflict and leaves the rebase for the caller", async () => {

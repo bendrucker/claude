@@ -1,6 +1,6 @@
-import type { On, TurnStepInput } from "claude-code";
+import type { AgentInfo, On, TurnStepInput } from "claude-code";
 import { describe, expect, test, type Engine } from "claude-code/testing";
-import { hintOf } from "./register";
+import { dialOf, hintOf } from "./register.tsx";
 
 const START = { surface: "terminal", isInteractive: true, cwd: "/work" } as const;
 
@@ -12,7 +12,6 @@ const IDLE_AUTO = "(shift+tab to cycle) · ← for agents";
 function worldOf(on: On, model: string) {
   const events: { event: string; detail?: Readonly<Record<string, unknown>> | undefined }[] = [];
   const hints: string[] = [];
-  const modes: (readonly string[])[] = [];
   const invalidations: unknown[] = [];
   on("engine.create", async ($, e, next) => ({
     ...(await next(e)),
@@ -32,10 +31,10 @@ function worldOf(on: On, model: string) {
     hints.push(e.props.hint);
     return $.ui.resolve(e).Text({ children: e.props.hint });
   });
-  on("ui.render", { component: "SessionMode" }, ($, e) => {
-    modes.push(e.props.modes);
-    return $.ui.resolve(e).Text({ children: e.props.modes.join(" & ") });
-  });
+  on("ui.render", { component: "SessionMode" }, ($, e) =>
+    $.ui.resolve(e).Text({ children: e.props.modes.join(" & ") }),
+  );
+  on("session.measure", ($, e) => ({ changed: e.changed }));
   on("turn.step", async function* () {
     yield* await Promise.resolve([]);
     return {
@@ -57,16 +56,51 @@ function worldOf(on: On, model: string) {
     });
     return hints.at(-1);
   };
-  const right = async ($: Engine, current: readonly string[] = []) => {
-    await $.ui.mount({
+  const right = async ($: Engine, current: readonly string[] = [], columns = 120) => {
+    const ui = await $.ui.mount({
       plugin: "session-config",
       surface: "terminal",
       component: "SessionMode",
       props: { modes: current },
+      viewport: { columns, rows: 40 },
     });
-    return modes.at(-1);
+    const texts = await ui.findAll({ type: "Text" });
+    await ui.unmount();
+    return texts.map((t) => ({ text: t.text, color: t.props.color })).filter((t) => t.text !== "");
   };
   return { events, invalidations, shown, right };
+}
+
+const measure = (percent: number | undefined, tokens = 0) => ({
+  context: { window: 1_000_000, tokens, ...(percent !== undefined && { percent }) },
+  rateLimits: [],
+  changed: ["context" as const],
+});
+
+function makeAgentRow(overrides: Partial<AgentInfo> = {}) {
+  return {
+    id: "a1",
+    description: "",
+    type: "Explore",
+    status: "running",
+    kind: "local_agent",
+    taskStatus: "running",
+    label: "",
+    startTime: 0,
+    cwd: "/work",
+    tokenCount: 0,
+    tokenSamples: [],
+    hasRow: true,
+    rowIds: ["a1"],
+    isHidden: false,
+    ...overrides,
+  } satisfies AgentInfo & { rowIds: string[]; isHidden: boolean };
+}
+
+function rowWorldOf(on: On) {
+  on("ui.render", { component: "AgentRow" }, ($, e) =>
+    $.ui.resolve(e).Text({ children: e.props.isHidden ? "hidden" : "shown" }),
+  );
 }
 
 async function step($: Engine, model: string, effort?: TurnStepInput["effort"]) {
@@ -122,7 +156,9 @@ describe("register", () => {
     expect(await w.shown($, "esc to interrupt · ↓ to manage")).toBe(
       "esc to interrupt · ↓ to manage",
     );
-    expect(await w.right($, ["focus"])).toEqual(["focus", "sonnet · low"]);
+    expect(await w.right($, ["focus"])).toEqual([
+      { text: "focus & sonnet · low", color: undefined },
+    ]);
   });
 
   test("a label carried by the hint stays out of the mode labels", async ($, on) => {
@@ -130,6 +166,56 @@ describe("register", () => {
     await $.session.start(START);
     expect(await w.shown($)).toBe("opus");
     expect(await w.right($)).toEqual([]);
+  });
+
+  test("the dial leads the mode labels and tracks the context", async ($, on) => {
+    const w = worldOf(on, OPUS);
+    await $.session.start(START);
+    await w.shown($, "esc to interrupt");
+    await $.session.measure(measure(30));
+    expect(await w.right($)).toEqual([
+      { text: "\u{f0aa0}", color: "success" },
+      { text: " opus", color: undefined },
+    ]);
+    await $.session.measure(measure(85));
+    expect((await w.right($))[0]).toEqual({ text: "\u{f0aa3}", color: "error" });
+  });
+
+  test("a label in the hint carries the dial ahead of it", async ($, on) => {
+    worldOf(on, OPUS);
+    await $.session.start(START);
+    await $.session.measure(measure(30));
+    const ui = await $.ui.mount({
+      plugin: "session-config",
+      surface: "terminal",
+      component: "PromptHint",
+      props: { isDraft: false, isWorking: false, hint: IDLE_AUTO },
+      viewport: { columns: 80, rows: 40 },
+    });
+    const texts = await ui.findAll({ type: "Text" });
+    expect(texts.map((t) => [t.text, t.props.color])).toEqual([
+      ["\u{f0aa0} ", "success"],
+      ["opus", undefined],
+    ]);
+  });
+
+  test("a narrow row keeps the dial and drops the label", async ($, on) => {
+    const w = worldOf(on, OPUS);
+    await $.session.start(START);
+    await w.shown($, "esc to interrupt");
+    await $.session.measure(measure(30));
+    expect(await w.right($, [], 45)).toEqual([{ text: "\u{f0aa0}", color: "success" }]);
+  });
+
+  test("agent rows are hidden", async ($, on) => {
+    rowWorldOf(on);
+    const ui = await $.ui.mount({
+      plugin: "session-config",
+      surface: "terminal",
+      component: "AgentRow",
+      props: makeAgentRow(),
+    });
+    expect((await ui.find({ type: "Text" }))?.text).toBe("hidden");
   });
 
   test("a numeric effort adds no level", async ($, on) => {
@@ -153,6 +239,35 @@ describe("register", () => {
     await step($, OPUS, "low");
     await step($, OPUS, "low");
     expect(w.invalidations).toHaveLength(2);
+  });
+
+  test("dialOf fills in eighths and colors by fill, earlier past 200k tokens", () => {
+    const cases = [
+      { name: "unknown", percent: undefined, tokens: 0, want: undefined },
+      { name: "empty", percent: 0, tokens: 0, want: { glyph: "\u{f0a9e}", color: "success" } },
+      { name: "low", percent: 39, tokens: 0, want: { glyph: "\u{f0aa0}", color: "success" } },
+      { name: "mid", percent: 40, tokens: 0, want: { glyph: "\u{f0aa0}", color: "warning" } },
+      { name: "high", percent: 65, tokens: 0, want: { glyph: "\u{f0aa2}", color: "claude" } },
+      { name: "critical", percent: 80, tokens: 0, want: { glyph: "\u{f0aa3}", color: "error" } },
+      { name: "full", percent: 100, tokens: 0, want: { glyph: "\u{f0aa5}", color: "error" } },
+      {
+        name: "low past 200k",
+        percent: 25,
+        tokens: 250_000,
+        want: { glyph: "\u{f0a9f}", color: "warning" },
+      },
+      {
+        name: "mid past 200k",
+        percent: 45,
+        tokens: 450_000,
+        want: { glyph: "\u{f0aa1}", color: "error" },
+      },
+    ];
+    for (const { name, percent, tokens, want } of cases)
+      expect([name, dialOf({ tokens, ...(percent !== undefined && { percent }) })]).toEqual([
+        name,
+        want,
+      ]);
   });
 
   test("hintOf drops key help and fits a lone label to the row", () => {

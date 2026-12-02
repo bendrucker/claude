@@ -1,4 +1,4 @@
-import type { EngineInterface, On } from "claude-code";
+import type { Color, EngineInterface, On, SessionContextUsage } from "claude-code";
 
 const MOD = "session-config";
 
@@ -22,6 +22,9 @@ const ROW_RESERVE = 25;
 
 const SEPARATOR = " · ";
 
+// Below this width the mode labels wrap under the hint, so only the dial stays.
+const NARROW = 60;
+
 const graphemes = new Intl.Segmenter();
 
 function cells(text: string): number {
@@ -44,10 +47,37 @@ export function hintOf(
   return { hint: parts.join(SEPARATOR), hasLabel: parts.length > 0 };
 }
 
+// Nerd Font md-circle-slice-1 through 8, an eight-step fill ramp.
+const DIAL_BASE = 0xf0a9e;
+
+export interface Dial {
+  glyph: string;
+  color: Color;
+}
+
+// Past 200k tokens a long-context model degrades before the window fills. The
+// color therefore runs ahead of the fill there.
+export function dialOf({
+  tokens,
+  percent,
+}: Pick<SessionContextUsage, "tokens" | "percent">): Dial | undefined {
+  if (percent === undefined) return undefined;
+  const pct = Math.round(percent);
+  const exceeds = (tokens ?? 0) > 200_000;
+  let color: Color;
+  if (pct >= 80 || (exceeds && pct >= 45)) color = "error";
+  else if (pct >= 65) color = "claude";
+  else if (pct >= 40 || exceeds) color = "warning";
+  else color = "success";
+  const glyph = String.fromCodePoint(DIAL_BASE + Math.min(7, Math.floor((pct * 7) / 100)));
+  return { glyph, color };
+}
+
 interface Config {
   family?: string | undefined;
   effort?: string | number | undefined;
   label: string[];
+  dial?: Dial | undefined;
   /** Whether the last prompt hint carried the label, so the mode labels leave it out. */
   isInHint: boolean;
 }
@@ -71,6 +101,13 @@ function refresh($: EngineInterface, config: Config) {
   });
 }
 
+function redial($: EngineInterface, config: Config, context: SessionContextUsage) {
+  const dial = dialOf(context);
+  if (dial?.glyph === config.dial?.glyph && dial?.color === config.dial?.color) return;
+  config.dial = dial;
+  $.ui.invalidate("ui.render");
+}
+
 export function register(on: On): void {
   const config: Config = { label: [], isInHint: false };
 
@@ -78,8 +115,14 @@ export function register(on: On): void {
     config.family = modelFamily(await $.session.model());
     void $.modEvents.emit({ mod: MOD, event: "session.start" });
     refresh($, config);
+    redial($, config, (await $.session.usage()).context);
     return next(e);
   }).catch(($, e, next) => next(e));
+
+  on("session.measure", ($, e, next) => {
+    if (e.changed.includes("context")) redial($, config, e.context);
+    return next(e);
+  });
 
   on("session.model", async ($, e, next) => {
     const result = await next(e);
@@ -99,18 +142,45 @@ export function register(on: On): void {
 
   // The engine draws a separator after the mode pill even for an empty hint,
   // so an otherwise empty hint carries the label.
-  on("ui.render", { component: "PromptHint" }, ($, e, next) => {
-    const { hint, hasLabel } = hintOf(e.props.hint, config.label, e.viewport?.columns);
+  // A label in the hint takes the dial with it, two cells ahead of the text.
+  on("ui.render", { component: "PromptHint" }, async ($, e, next) => {
+    const { dial } = config;
+    const columns = e.viewport?.columns;
+    const room = columns === undefined || dial === undefined ? columns : columns - 2;
+    const { hint, hasLabel } = hintOf(e.props.hint, config.label, room);
     if (hasLabel !== config.isInHint) {
       config.isInHint = hasLabel;
       $.ui.invalidate("ui.render");
     }
-    return hint === e.props.hint ? next(e) : next({ ...e, props: { ...e.props, hint } });
+    const drawn = hint === e.props.hint ? next(e) : next({ ...e, props: { ...e.props, hint } });
+    if (!hasLabel || dial === undefined) return drawn;
+    const { Box, Text } = $.ui.resolve(e);
+    return (
+      <Box flexDirection="row">
+        <Text color={dial.color}>{`${dial.glyph} `}</Text>
+        {await drawn}
+      </Box>
+    );
   });
 
+  // Agent rows repeat what the hint's task counts already say.
+  on("ui.render", { component: "AgentRow" }, ($, e, next) =>
+    next({ ...e, props: { ...e.props, isHidden: true } }),
+  );
+
   on("ui.render", { component: "SessionMode" }, ($, e, next) => {
-    if (config.isInHint || config.label.length === 0) return next(e);
-    const modes = [...e.props.modes, config.label.join(SEPARATOR)];
-    return next({ ...e, props: { ...e.props, modes } });
+    const isNarrow = (e.viewport?.columns ?? Infinity) < NARROW;
+    if (config.isInHint) return next(e);
+    const label = isNarrow ? [] : config.label;
+    const { dial } = config;
+    if (dial === undefined && label.length === 0) return next(e);
+    const modes = [...e.props.modes, label.join(SEPARATOR)].filter((m) => m !== "").join(" & ");
+    const { Box, Text } = $.ui.resolve(e);
+    return (
+      <Box>
+        {dial === undefined ? null : <Text color={dial.color}>{dial.glyph}</Text>}
+        {modes === "" ? null : <Text dimColor>{dial === undefined ? modes : ` ${modes}`}</Text>}
+      </Box>
+    );
   });
 }

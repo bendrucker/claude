@@ -104,6 +104,15 @@
             "type": "command"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${ZSH:-$HOME/.dotfiles}/claude/shims-path.sh\"; [ -z \"$CLAUDE_ENV_FILE\" ] || [ ! -f \"$f\" ] || [ \"$CLAUDE_ENV_FILE\" -ef \"$f\" ] || grep -qsF \"$f\" \"$CLAUDE_ENV_FILE\" || echo \". '$f'\" >> \"$CLAUDE_ENV_FILE\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "Stop": [

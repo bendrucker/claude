@@ -21,7 +21,7 @@ allowed-tools:
 
 # Job
 
-Run a daily work routine: gather state read-only, settle what the evidence decides, hand the user only the decisions that are theirs, and put agents on the work. The run is done when every item that reached the brief is handled, dispatched to an owner, deferred, or archived, and the workspace is tidied.
+Run a daily work routine: gather state read-only, settle what the evidence decides, hand the user only the decisions that are theirs, and put agents on the work. The triage session is an orchestrator: it routes work to other sessions and keeps only a reference to each. The run is done when the checklist in [references/close.md](references/close.md) passes and the session posts `Brief closed`.
 
 ## Config
 
@@ -37,7 +37,7 @@ Requested mode: `$0`. Local time: !`date "+%A %H:%M"`.
 - `end`: read [references/end.md](references/end.md)
 - `setup`: read [references/setup.md](references/setup.md)
 
-With no argument, suggest a mode from the local time above: before the midpoint of the configured working hours (about 13:00 by default) suggests start, after suggests end. On a weekend, suggest nothing and ask. Confirm the suggestion with AskUserQuestion before proceeding.
+With no argument, suggest a mode from the local time above: before the midpoint of the configured working hours (about 13:00 by default) suggests start, after suggests end. On a weekend, suggest nothing and ask. Confirm the suggestion through the channel in [Questions](#questions) before proceeding.
 
 Arguments beyond the mode are a focus hint ($ARGUMENTS). Weight the brief toward what they name.
 
@@ -49,13 +49,13 @@ Arguments beyond the mode are a focus hint ($ARGUMENTS). Weight the brief toward
 
 This skill never names platforms. The config declares which version-control platform, issue tracker, worktree tool, terminal multiplexer, decision inbox, messaging platform, email account, and optional personal capture inbox the user works with. For each task, find the installed skill covering the configured tool's task and load it for mechanics, falling back to the configured CLI or MCP directly. Stay read-only until the user confirms actions.
 
-Load each delegated skill before the first call to its platform, in the orchestrator and in every gather sub-agent. Name the skill in each gather prompt, and dispatch gather with an agent type that has the `Skill` tool. Connector calls made without the skill fail argument validation.
+Load each delegated skill before the first call to its platform, in the orchestrator and in every gather sub-agent. Name the skill in each gather prompt, and dispatch gather with an agent type that has the `Skill` tool. Connector calls made without the skill fail argument validation. Take each connector tool's name from its loaded schema, since connectors for the same platform name their write tools differently, such as `save_comment` where another has `create_comment`.
 
 Platforms, hostnames, and usernames come only from the config or the user, never from this skill. The user's own instructions describe their workspace conventions, such as which multiplexer session takes scratch work and which hold areas of work. Those conventions take precedence over this skill's defaults.
 
 ## Workspace
 
-When the config names a multiplexer, run triage in a new tab of the inbox session and rename it `Morning Triage` or `Evening Wrap` before gather starts. Dispatches open in area sessions, and every run ends with the wrap-up in [references/dispatch.md](references/dispatch.md#wrap-up).
+When the config names a multiplexer, run triage in a new tab of the inbox session and rename it `Morning Triage` or `Evening Wrap` before gather starts. Dispatches open in area sessions, and every run ends with [references/close.md](references/close.md).
 
 ## Brief, then act
 
@@ -75,7 +75,7 @@ Sub-agents run in the background, and each report arrives as a task notification
 
 Background Claude sessions may already be working items in the brief. Run `claude agents --json --all` inline in the orchestrator, since the join needs the raw records a sub-agent summary would flatten. Records join on `sessionId`. A `background` record carries `state` (`working`, `blocked`, `done`, or `failed`, plus `waitingFor` when blocked), and an `interactive` record carries `status` instead. Keep live records and `done` or `failed` records since the last working day. Older ones bury the live ones.
 
-When the config names a multiplexer, load its skill to map live sessions to the panes running them by `sessionId`, and record the matched pane on the brief item. Match panes only by `sessionId`, never by title or `cwd`.
+When the config names a multiplexer, load its skill to map live sessions to the panes running them, and record the matched pane on the brief item. Join on `sessionId` when the pane records include one. When they lack it, list panes one multiplexer session at a time, since a structured listing may require a session argument. Then capture each agent pane's screen and match the session name it shows against the record's `name`, confirmed by the pane's directory against the record's `cwd`. A pane that matches on directory alone stays unmatched.
 
 Join a record to a brief item by a full PR URL in its `name`, or by an issue key or `#`-prefixed PR number bounded by non-alphanumeric characters and confirmed against the repo `cwd` resolves to. Match whole identifiers only, since `#42` occurs inside `#142`. Failing that, narrow candidates to the repo `cwd` resolves to and match the name text against item titles. `cwd` is the directory the session launched from, so use it to scope by repo and never report it as the work.
 
@@ -132,11 +132,11 @@ Split recommended actions into two groups:
 
 Closing a tracker issue is safe only on evidence the orchestrator checked itself: that issue's own MR merged, or its acceptance criteria met in the code. A sub-agent reporting a merged MR is evidence about the MR. Confirm the MR belongs to the issue before it becomes evidence about the issue, since a linked MR may belong to a sibling.
 
-Drive inbound to zero. Everything that reached the brief leaves the run with a terminal disposition: handled, dispatched, reacted to or briefly acknowledged, deferred to the work tracker as a team-backlog item or to the personal inbox when one is configured, or archived. Route to the personal inbox only the kinds of item the config's `inbox.routes` lists, and ask about anything else. When the user says "my inbox", route to the personal inbox, never a tracker issue. Where a reaction or brief acknowledgement closes a thread, prefer that over a filler reply. Draft a reply only when it carries real content, and keep it terse.
+Drive inbound to zero. Everything that reached the brief leaves the run with a terminal disposition: handled, dispatched, reacted to or briefly acknowledged, deferred to the work tracker as a team-backlog item or to the personal inbox when one is configured, or archived. Assign each entry its disposition when the brief is written, as its recommended action. Entries outside the focus items and dispatches, such as mail tasks, unslotted review requests, direct messages, bot threads, stale MRs, and stale tracker issues, get theirs executed or asked in the first execution pass, beside the dispatch card. Route to the personal inbox only the kinds of item the config's `inbox.routes` lists, and ask about anything else. When the user says "my inbox", route to the personal inbox, never a tracker issue. Where a reaction or brief acknowledgement closes a thread, prefer that over a filler reply. Draft a reply only when it carries real content, and keep it terse.
 
 #### Questions
 
-Ask through the decision inbox when the config names one, one question per decision, each with a recommendation. [references/dispatch.md](references/dispatch.md#threads) says which thread each question goes in. Without one, use AskUserQuestion and ask the questions that block a dispatch in one pass, top blockers first. There, a background agent's idle notification arrives as a user turn and cancels an open question. Re-ask it, since the interrupt is not an answer.
+Ask through the decision inbox when the config names one or the session context says one is on, one question per decision, each with a recommendation. The mode confirmation and the dispatch card go there too. [references/dispatch.md](references/dispatch.md#threads) says which thread each question goes in. When the user writes in chat while a question waits in the inbox, state the question and link its thread rather than asking it again. Without a decision inbox, use AskUserQuestion and ask the questions that block a dispatch in one pass, top blockers first. There, a background agent's idle notification arrives as a user turn and cancels an open question. Re-ask it, since the interrupt is not an answer.
 
 Everything a question does not block keeps moving while it waits.
 
@@ -148,4 +148,12 @@ Send the dispatch card next, and dispatch each approved workstream per [referenc
 
 Never dispatch over an item with a live session. Hand the work to that session instead, per [references/dispatch.md](references/dispatch.md#hand-off). A prior session that is `done` or `failed` does not block a fresh dispatch.
 
-End with the wrap-up.
+End with [references/close.md](references/close.md).
+
+#### New Work
+
+Work that comes up mid-run, from the user, a finding, or a peer, goes to its own session as soon as it needs more than a few tool calls. Dispatch it per [references/dispatch.md](references/dispatch.md), or hand it to a live session that holds the area, and record the session on the brief. The triage session stays the orchestrator. Leading a workstream keeps it from reaching the close.
+
+#### Peer Requests
+
+A peer session may ask triage to run an action it was denied. Report the request to the user as a question carrying the peer's reasoning, and leave the action to the peer once the user approves.

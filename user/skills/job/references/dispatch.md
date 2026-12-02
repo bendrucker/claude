@@ -4,7 +4,7 @@ Every workstream leaves the run with one owner and one thread where the user ans
 
 ## Threads
 
-These rules apply when the config names a decision inbox. Load its skill for the mechanics.
+These rules apply when a decision inbox is on. Load its skill or read its own help for the mechanics before the first send. Start a thread with its heading in `subject`. Reply into a thread with `reply_to` set to the id of its latest message, and pass `thread` only as a thread name. A thread checklist call takes `thread_id`.
 
 - Triage thread: named `Morning Triage` or `Evening Wrap` with the date, filed under the triage session's own project. It holds the dispatch card, the `decided:` list, the safe-action results, the day order, and status notes. Each project's items go in that project's thread.
 - Project thread: one per project group that still has items for the user, named for the project and filed under that project's repository. Its opening message carries the group's brief detail. An open thread with that name from an earlier run is the same thread. Post the new detail into it rather than opening another.
@@ -48,12 +48,10 @@ Follow the user's multiplexer conventions. By default:
 
 ## Wrap-up
 
-This is the last step of every run, once the dispatches have started and their status is checked.
+The [close](close.md) runs this step once the dispatches have started and their status is checked.
 
 - Label every tab the run touched with two to four Title Case words naming its task, and every pane with the name of the session running in it.
 - Split a tab that holds unrelated panes into one tab per task.
 - Move each tab in the inbox session that belongs to an area into that area's session.
 - Close only panes this run opened that have finished, and panes of `done` sessions. Leave the user's own panes and any pane waiting on the user, and name them in the report.
 - Report the final layout as a short list of each session and its tabs.
-
-The triage session closes its own pane after the wrap-up, once nothing waits on an answer to a question it asked. While one is still open, it stays and reports what it is waiting for.

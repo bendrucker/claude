@@ -1,0 +1,30 @@
+# evidence: judged on shareable prose by any author, since the rule targets weak writing rather than AI authorship. 6 of 9 judgeable hits across the user's pre-AI writing and model output read better rewritten, nearly all of them "in terms of" and "as mentioned"; "more importantly" mostly reads fine. Model output hits it at 0.05/10k, the user's mail at 1.4/10k.
+# retire when: judged precision on a fresh sample falls under 0.5. Drop "importantly" first if it alone drags precision down.
+extends: existence
+message: "'%s' is filler. Cut it."
+link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/FillerWords.yml
+level: warning
+ignorecase: true
+tokens:
+  - '\b(?:importantly|interestingly|it should be noted|as mentioned|in terms of)\b'
+tests:
+  - name: "flags an interestingly opener"
+    input: |
+      Interestingly, the cache is cold.
+    contains: [Writing.FillerWords]
+  - name: "flags an importantly opener"
+    input: |
+      Importantly, the test was skipped.
+    contains: [Writing.FillerWords]
+  - name: "flags the it-should-be-noted frame"
+    input: |
+      It should be noted that the flag is off.
+    contains: [Writing.FillerWords]
+  - name: "allows a bare statement"
+    input: |
+      The cache is cold.
+    absent: Writing.FillerWords
+  - name: "allows a direct note-that imperative"
+    input: |
+      Note that the test was skipped.
+    absent: Writing.FillerWords

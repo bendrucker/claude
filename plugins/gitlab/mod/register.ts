@@ -691,7 +691,7 @@ async function inject(
     attempt,
   };
   try {
-    const result = await $.prompt.submit({ text });
+    const result = await $.prompt.submit({ text, wait: false });
     if (result.drop !== undefined) {
       emit($, "inject", { ...detail, dropped: result.drop }, false);
       return false;
@@ -909,7 +909,7 @@ function apply(
   for (const { action, ...detail } of withheld) {
     emit($, "withheld", { mr: next.mr, head: next.head, ...detail });
   }
-  // The send waits for an idle session, so the next poll is not held on it.
+  // The send resolves when the prompt reaches the model, so the next poll is not held on it.
   if (sent.length > 0) {
     void send($, watch, t, next, sent, t.held, attempt, isCurrent);
     t.held = [];

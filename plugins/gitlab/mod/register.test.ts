@@ -100,6 +100,7 @@ function worldOf(on: On, world: World) {
   const events: Recorded[] = [];
   const tails: (string | undefined)[] = [];
   const submits: string[] = [];
+  const waits: (boolean | undefined)[] = [];
   const views: string[] = [];
   on("clock.every", { ms: TICK_MS }, async ($, e, next) => {
     if (world.isTickRefused === true) throw new Error("refused");
@@ -158,6 +159,7 @@ function worldOf(on: On, world: World) {
   });
   on("prompt.submit", async ($, e) => {
     submits.push(e.text);
+    waits.push(e.wait);
     if (world.submitMs !== undefined) await clock.sleep(world.submitMs);
     return world.drop === undefined ? { text: e.text } : { drop: world.drop };
   });
@@ -240,7 +242,7 @@ function worldOf(on: On, world: World) {
     });
     return tails.at(-1);
   };
-  return { events, named, shown, submits, views, apis, graphql, hosted, clock };
+  return { events, named, shown, submits, waits, views, apis, graphql, hosted, clock };
 }
 
 const HINT = { isDraft: false, isWorking: false, hint: "? for shortcuts" };
@@ -287,6 +289,7 @@ describe("register", () => {
     await w.clock.advance(POLL_MS.pending);
     expect(w.submits.length).toBe(1);
     expect(w.submits[0]).toContain("Pipeline failed on MR !7 at aaaaaaa: test.");
+    expect(w.waits).toEqual([false]);
     expect(w.submits[0]).toContain("`glab ci trace <job> --pipeline-id 50`");
     expect(w.named("promote").map((e) => e.detail?.kind)).toEqual(["ci.failed"]);
     expect(w.named("inject")[0]).toEqual(

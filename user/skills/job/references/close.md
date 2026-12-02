@@ -4,7 +4,7 @@ The run ends here, at a point the user can see. Start the close as soon as the d
 
 ## Checklist
 
-Work through every line. Fix a failing line now, or turn it into a question to the user. Settle each one before the close ends.
+Work through every line. Fix a failing line now, or turn it into a question to the user. Settle each one before the close ends. Record a session or pane as waiting on the user only after finding the question itself, in its decision inbox thread or in the pane's captured text, and quote it. A recap saying a question was asked is not enough. Without the question, classify the pane from what its text shows.
 
 - Dispositions: every brief entry, including each item filtered into a group's count line only by the next-actor rule, has a terminal disposition from [Act](../SKILL.md#act). List any entry without one and settle it.
 - Dispatches: check each dispatch's session right now, per [dispatch.md](dispatch.md#hand-off), and record its state: working, waiting on the user, done, or failed.

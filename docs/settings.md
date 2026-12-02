@@ -187,10 +187,10 @@ Why a hook entry in `user/settings.json` or `managed/settings.json` earns its pl
 
 Keep the deny to a broad root with no depth bound. A blanket timeout on every `find` would kill fast, narrowly rooted searches. A `known/path || find / ...` fallback stays denied, because its fallback runs.
 
-**Delete it** if the behavior stops. Around 2026-12-01, re-run the matcher over the corpus from the day this shipped. If it fires fewer than about 15 times a month, the model has stopped running disk-wide `find` and the `user/CLAUDE.md` line alone is enough. **Narrow it** instead if the fast denials grow past roughly one in ten, which would mean scoped searches are being caught and the root test needs tightening.
+**Delete it** once the model stops trying. Re-run the matcher over the corpus from the day after it landed. A denied call is still recorded, so the count is attempts. Retire it when attempts fall under about two a month. A miss costs a minute or more and no CLAUDE.md line backs the hook up, so a handful a month still earns the spawn ([#2212](https://github.com/bendrucker/claude/pull/2212) has the counts). Durations after landing time the denial rather than the search, so the audit can no longer show whether the root test catches scoped searches.
 
 ```
-bun user/hooks/find-scope/audit.ts --since <ship-date>
+bun user/hooks/find-scope/audit.ts --since 2026-09-10
 ```
 
 `moshi-hook claude-hook` takes ten entries across eight events: one each on `PermissionRequest`, `SessionStart`, `SessionEnd`, `Stop`, and `UserPromptSubmit`, a `permission_prompt` match on `Notification`, and an `AskUserQuestion` and `ExitPlanMode` pair on each of `PreToolUse` and `PostToolUse`. They carry approvals and session state to Moshi, which is what lets a permission prompt be answered away from the machine. `moshi-hook install --target claude` writes all ten, so treat them as generated output and regenerate rather than hand-edit. The `async` flags are the generator's. `PermissionRequest` alone stays synchronous, blocking to return a remote `permissionDecision`. The other nine run fire-and-forget, `Stop` included. Claude Code kills a backgrounded `Stop` hook's process before it finishes, so Moshi's `Stop` entry can drop its push, and changing it by hand lasts only until the next `install`.

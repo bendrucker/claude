@@ -8,27 +8,27 @@ ignorecase: true
 tokens:
   - '(?:is|was|are|were)\s+(?:added|updated|removed|refactored|introduced|created|deleted|modified|improved)'
 tests:
-  - name: "flags Retry logic is added to the HTTP client."
+  - name: "flags a present-tense passive change"
     input: |
       Retry logic is added to the HTTP client.
     contains: [Writing.PassivePrSummary]
-  - name: "flags The cache layer was refactored for clarity."
+  - name: "flags a past-tense passive change"
     input: |
       The cache layer was refactored for clarity.
     contains: [Writing.PassivePrSummary]
-  - name: "flags Both helpers were removed."
+  - name: "flags a plural passive change"
     input: |
       Both helpers were removed.
     contains: [Writing.PassivePrSummary]
-  - name: "allows The server handles retries."
+  - name: "allows an active verb outside the list"
     input: |
       The server handles retries.
     absent: Writing.PassivePrSummary
-  - name: "allows We refactored the cache layer."
+  - name: "allows the active form of a listed verb"
     input: |
       We refactored the cache layer.
     absent: Writing.PassivePrSummary
-  - name: "allows The added logic retries twice."
+  - name: "allows a listed participle used as an adjective"
     input: |
       The added logic retries twice.
     absent: Writing.PassivePrSummary

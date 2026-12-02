@@ -14,6 +14,7 @@ import {
   type Meter,
   resolveTier,
   runCopilot,
+  runWithFallback,
   type Snapshot,
   type Spawn,
   splitPaths,
@@ -160,7 +161,7 @@ describe("angles", () => {
 
 describe("copilotArgs", () => {
   const args = (agentic: boolean) =>
-    copilotArgs({ model: "gpt-5.6-terra", cap: 30, cwd: ".", agentic, env: {} });
+    copilotArgs({ model: "gpt-6.1-terra", cap: 30, cwd: ".", agentic, env: {} });
 
   // The cap is the only per-session ceiling, and the preflight guard reserves exactly this
   // number before the spawn. A shape that omits it can bill past what was reserved.
@@ -212,7 +213,7 @@ describe("copilotArgs", () => {
 describe("runCopilot", () => {
   const angle: Angle = { id: "all", title: "All defect classes", focus: "FOCUS" };
   const options = {
-    model: "gpt-5.6-terra",
+    model: "gpt-6.1-terra",
     cap: 30,
     cwd: "/",
     agentic: false,
@@ -274,6 +275,86 @@ describe("runCopilot", () => {
     const { spawn } = record("boom", 1);
 
     expect((await runCopilot("p", angle, options, spawn)).exitCode).toBe(1);
+  });
+});
+
+describe("runWithFallback", () => {
+  const angle: Angle = { id: "all", title: "All defect classes", focus: "FOCUS" };
+  const options = { cap: 30, cwd: "/", agentic: false, env: {} };
+  const rejected = (model: string) =>
+    `Execution failed: Model "${model}" is not available.\n\nAI Credits 0 (1s)`;
+
+  const replay = (outputs: Record<string, [string, number]>) => {
+    const models: string[] = [];
+    const spawn: Spawn = (args) => {
+      const model = args[args.indexOf("--model") + 1] ?? "";
+      models.push(model);
+      const [output, exitCode] = outputs[model] ?? ["unexpected model", 1];
+      return {
+        stdout: new Blob([output]).stream(),
+        stderr: new Blob([]).stream(),
+        exited: Promise.resolve(exitCode),
+      };
+    };
+    return { models, spawn };
+  };
+
+  test.each<{
+    name: string;
+    outputs: Record<string, [string, number]>;
+    tried: string[];
+    model: string;
+  }>([
+    {
+      name: "retries once on the next model when the first is rejected for free",
+      outputs: {
+        "gpt-6.2-terra": [rejected("gpt-6.2-terra"), 1],
+        "gpt-6.1-terra": ["NO DEFECTS FOUND\nAI Credits 7.4", 0],
+      },
+      tried: ["gpt-6.2-terra", "gpt-6.1-terra"],
+      model: "gpt-6.1-terra",
+    },
+    {
+      name: "keeps a billed failure rather than paying again",
+      outputs: { "gpt-6.2-terra": ['Model "x" is not available\nAI Credits 3.1', 1] },
+      tried: ["gpt-6.2-terra"],
+      model: "gpt-6.2-terra",
+    },
+    {
+      name: "keeps a rejection with no credit footer, which could have been billed",
+      outputs: {
+        "gpt-6.2-terra": [`Execution failed: Model "gpt-6.2-terra" is not available.`, 1],
+      },
+      tried: ["gpt-6.2-terra"],
+      model: "gpt-6.2-terra",
+    },
+    {
+      name: "keeps an unrelated failure",
+      outputs: { "gpt-6.2-terra": ["network down", 1] },
+      tried: ["gpt-6.2-terra"],
+      model: "gpt-6.2-terra",
+    },
+  ])("$name", async ({ outputs, tried, model }) => {
+    const { models, spawn } = replay(outputs);
+
+    const result = await runWithFallback(
+      "p",
+      angle,
+      ["gpt-6.2-terra", "gpt-6.1-terra"],
+      options,
+      spawn,
+    );
+
+    expect(models).toEqual(tried);
+    expect(result.model).toBe(model);
+  });
+
+  test("reports the last rejection when every candidate is unavailable", async () => {
+    const { spawn } = replay({ "gpt-6.1-terra": [rejected("gpt-6.1-terra"), 1] });
+
+    const result = await runWithFallback("p", angle, ["gpt-6.1-terra"], options, spawn);
+
+    expect(result.exitCode).toBe(1);
   });
 });
 

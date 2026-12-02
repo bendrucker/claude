@@ -171,7 +171,7 @@ The `env` block exports into every session. `NODE_USE_ENV_PROXY` is covered unde
 
 **Drop it** if no session records a `REPL` call within two weeks, if it regresses latency or tokens per task, or when Code Mode leaves experimental status.
 
-`PLANNOTATOR_INBOX_NOTES=0` keeps an Inbox that an agent starts from writing its note to `~/.claude/rules/plannotator-inbox.md`. That path is this repo's `user/rules`, and the note would load into every session and steer decisions away from `AskUserQuestion`, which blocks in Rex and Moshi where Ben can answer it. Agents keep the `plannotator_inbox` tool. It is in user settings because the Inbox runs only on local machines. The launchd agent in dotfiles sets the same variable for the Inbox it starts. **Drop it** to have agents send decisions to the Inbox unprompted.
+`PLANNOTATOR_INBOX_NOTES=0` keeps an Inbox that an agent starts from writing its note to `~/.claude/rules/plannotator-inbox.md`. That path is this repo's `user/rules`, and the note would load into every session and steer decisions away from `AskUserQuestion`, which Ben can answer in Rex or from the Claude app over Remote Control. Agents keep the `plannotator_inbox` tool. It is in user settings because the Inbox runs only on local machines. The launchd agent in dotfiles sets the same variable for the Inbox it starts. **Drop it** to have agents send decisions to the Inbox unprompted.
 
 ## Compaction
 
@@ -199,23 +199,7 @@ The inline `SessionStart` entry that names `shims-path.sh` appends a line sourci
 
 **Delete it** when Claude Code sources the user's shell rc files into its snapshot, or when mise stops resolving install directories into the launching shell's `PATH`.
 
-`moshi-hook claude-hook` takes ten entries across eight events: one each on `PermissionRequest`, `SessionStart`, `SessionEnd`, `Stop`, and `UserPromptSubmit`, a `permission_prompt` match on `Notification`, and an `AskUserQuestion` and `ExitPlanMode` pair on each of `PreToolUse` and `PostToolUse`. They carry approvals and session state to Moshi, which is what lets a permission prompt be answered away from the machine. `moshi-hook install --target claude` writes all ten, so treat them as generated output and regenerate rather than hand-edit. The `async` flags are the generator's. `PermissionRequest` alone stays synchronous, blocking to return a remote `permissionDecision`. The other nine run fire-and-forget, `Stop` included. Claude Code kills a backgrounded `Stop` hook's process before it finishes, so Moshi's `Stop` entry can drop its push, and changing it by hand lasts only until the next `install`.
-
-Regenerate against a scratch config directory. A plain `install` writes `~/.claude/settings.json` through the symlink into the deployed `~/.claude-repo` clone, and re-sorts every key in the file on its way through. `moshi-hook` honors `CLAUDE_CONFIG_DIR`, and `jq -S` sorts away the reordering that would otherwise swamp the comparison:
-
-```sh
-mkdir -p "$TMPDIR/cc" && cp user/settings.json "$TMPDIR/cc/settings.json"
-CLAUDE_CONFIG_DIR="$TMPDIR/cc" moshi-hook install --target claude
-jq -S .hooks user/settings.json > "$TMPDIR/before.json"
-jq -S .hooks "$TMPDIR/cc/settings.json" > "$TMPDIR/after.json"
-diff "$TMPDIR/before.json" "$TMPDIR/after.json"
-```
-
-`moshi-hook status` calls these entries stale whenever an event it owns also holds a hook it did not write, because it compares the event's whole group list against its own generated output. Re-running `install` does not clear the report, because it leaves the foreign group in place and re-appends its own entry last. Read `status` against a scratch copy of the tracked file before acting on it, where the same command reports `claude current`.
-
-**Delete them** when a permission prompt no longer needs answering off the machine, which `moshi-hook unpair` and `moshi-hook uninstall --target claude` would follow. Re-run the regeneration above when a `moshi-hook` release changes the hook set, and take the generator's output for the entries it owns. Verified against 0.3.22.
-
-Keep each command exactly as `install` writes it. `claude-sync` treats hooks matching `moshi-hook'? claude-hook` as installer-owned and strips them from both sides before its gate compares the deployed file. A wrapped command would read as drift. The entries therefore fire in Claude desktop app sessions too.
+The Claude app is the one remote approver and the one remote attention channel. No hook sends prompts or session state to a phone. Ben answers permission prompts over Remote Control, and `inputNeededNotifEnabled` and `agentPushNotifEnabled` push to the phone. `preferredNotifChannel` stays on the terminal bell, which never leaves the Mac. A second notifier on the same events duplicates every push, and a second synchronous `PermissionRequest` hook races the first ([evidence](https://github.com/bendrucker/claude/pull/2214#evidence)). **Add a hook-based approver** only if the session index shows prompts waiting on Ben while no Remote Control session was attached.
 
 Rex's `SessionStart` entry is absent from the tracked file. `rex skill setup` adds it to the deployed copy, as [`user/README.md`](../user/README.md#rex) describes. Rex is on trial as a second multiplexer beside herdr, which keeps sibling-agent dispatch, pane metadata, and review attention.
 

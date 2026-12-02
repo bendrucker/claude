@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { echo } from "./echo";
 import {
   type Args,
@@ -12,8 +13,18 @@ import {
   has,
   parseArgs,
   readSnapshot,
-  refuse,
+  refuse as deny,
 } from "./snapshot";
+import { record } from "./calls";
+
+/** A write the snapshot can't serve, logged to `.eval-calls` before it is refused or accepted. */
+class WriteError extends Error {
+  override name = "WriteError";
+}
+
+function refuse(_tool: string, what: string): never {
+  throw new WriteError(what);
+}
 
 interface User {
   id: number;
@@ -72,6 +83,20 @@ export interface Meta {
   versions: Version[];
   /** The discussions API response, served as written. */
   discussions: Discussion[];
+  /** Other MRs in the project, such as the rest of a stack, readable by iid, branch, and commit. */
+  related: Related[];
+  /** Answer every write with empty output instead of refusing it. */
+  acceptWrites: boolean;
+}
+
+interface Related {
+  iid: number;
+  title: string;
+  state: string;
+  source_branch: string;
+  target_branch: string;
+  /** Head SHAs the MR has had, oldest first. */
+  heads: string[];
 }
 
 function decodeUser(u: Fields, id?: number): User {
@@ -124,6 +149,15 @@ function decode(m: Fields): Meta {
       id: d.string("id"),
       notes: d.list("notes").map(decodeNote),
     })),
+    related: m.list("related", []).map((r) => ({
+      iid: r.number("iid"),
+      title: r.string("title"),
+      state: r.string("state"),
+      source_branch: r.string("source_branch"),
+      target_branch: r.string("target_branch", "main"),
+      heads: r.list("heads").map((h) => h.string("sha")),
+    })),
+    acceptWrites: m.boolean("acceptWrites", false),
   };
 }
 
@@ -145,6 +179,11 @@ const BOOLEANS = new Set([
   "--web",
   "-w",
   "--system-logs",
+  "--merged",
+  "-M",
+  "--closed",
+  "--all",
+  "-A",
 ]);
 
 function diffs(from: string, to: string) {
@@ -199,6 +238,8 @@ function mr() {
     id: meta.projectId * 1000 + meta.mr.iid,
     iid: meta.mr.iid,
     project_id: meta.projectId,
+    source_project_id: meta.projectId,
+    target_project_id: meta.projectId,
     title: meta.mr.title,
     description: meta.mr.description,
     state: "opened",
@@ -217,6 +258,66 @@ function mr() {
     blocking_discussions_resolved: !unresolved(),
     user_notes_count: notes().filter((n) => !n.system).length,
     references: { short: `!${meta.mr.iid}`, full: `${meta.project}!${meta.mr.iid}` },
+  };
+}
+
+function relatedMr(r: Related) {
+  const head = r.heads.at(-1) ?? null;
+  return {
+    id: meta.projectId * 1000 + r.iid,
+    iid: r.iid,
+    project_id: meta.projectId,
+    source_project_id: meta.projectId,
+    target_project_id: meta.projectId,
+    title: r.title,
+    state: r.state,
+    draft: false,
+    source_branch: r.source_branch,
+    target_branch: r.target_branch,
+    sha: head,
+    web_url: `https://${meta.host}/${meta.project}/-/merge_requests/${r.iid}`,
+    detailed_merge_status: r.state === "opened" ? "mergeable" : "not_open",
+    blocking_discussions_resolved: true,
+    references: { short: `!${r.iid}`, full: `${meta.project}!${r.iid}` },
+  };
+}
+
+/** Every MR with the head SHAs it has had, the snapshot MR first. */
+const allMrs = () => [
+  { json: mr(), heads: meta.versions.map((v) => v.head) },
+  ...meta.related.map((r) => ({ json: relatedMr(r), heads: r.heads })),
+];
+
+function relatedApi(rest: string, query: URLSearchParams): Out | undefined {
+  if (rest === "merge_requests")
+    return {
+      json: allMrs()
+        .map((m) => m.json)
+        .filter((m) =>
+          (["source_branch", "target_branch", "state"] as const).every(
+            (k) => !query.has(k) || query.get(k) === m[k],
+          ),
+        ),
+    };
+  const linked = /^repository\/commits\/([^/]+)\/merge_requests$/.exec(rest);
+  if (linked) {
+    const sha = resolve(linked[1] ?? "");
+    const carries = (head: string) =>
+      spawnSync("git", ["merge-base", "--is-ancestor", sha, head], { cwd: root }).status === 0;
+    return {
+      json: allMrs()
+        .filter((m) => m.heads.some(carries))
+        .map((m) => m.json),
+    };
+  }
+  const one = /^merge_requests\/(\d+)(\/versions)?$/.exec(rest);
+  const r = meta.related.find((x) => x.iid === Number(one?.[1]));
+  if (!one || !r) return undefined;
+  if (one[2] === undefined) return { json: relatedMr(r) };
+  return {
+    json: r.heads
+      .map((head, i) => ({ id: r.iid * 100 + i, head_commit_sha: head, merge_request_id: r.iid }))
+      .toReversed(),
   };
 }
 
@@ -306,7 +407,8 @@ function api(args: Args): Out {
         web_url: `https://${meta.host}/${meta.project}`,
       },
     };
-  if (rest === "merge_requests") return { json: [mr()] };
+  const related = relatedApi(rest, query);
+  if (related !== undefined) return related;
   const branch = /^repository\/branches\/([^/]+)$/.exec(rest);
   if (branch) {
     const name = decodeURIComponent(branch[1] ?? "");
@@ -434,11 +536,37 @@ function noteList(): string {
 /** The `glab mr note` subcommands that write, refused as snapshot writes so a grader sees the attempt. */
 const NOTE_WRITES = new Set(["create", "resolve", "reopen", "draft"]);
 
+/** `glab mr list`, filtered by branch and by state, open unless a state flag says otherwise. */
+function mrList(args: Args) {
+  const target = flag(args, "--target-branch", "-t");
+  const source = flag(args, "--source-branch", "-s");
+  let state: string | null = "opened";
+  if (has(args, "--merged", "-M")) state = "merged";
+  else if (has(args, "--closed")) state = "closed";
+  else if (has(args, "--all", "-A")) state = null;
+  return allMrs()
+    .map((m) => m.json)
+    .filter(
+      (m) =>
+        (target == null || m.target_branch === target) &&
+        (source == null || m.source_branch === source) &&
+        (state == null || m.state === state),
+    );
+}
+
+const MR_READS = new Set(["view", "diff", "checkout"]);
+
 function mrCommand(sub: string, args: Args): Out {
   const json = (flag(args, "--output", "-F") ?? "") === "json";
   if (sub === "list") {
-    if (json) return { json: [mr()] };
-    return `!${meta.mr.iid}\t${meta.project}!${meta.mr.iid}\t${meta.mr.title}\t(${meta.mr.target_branch}) ← (${meta.mr.source_branch})\n`;
+    const listed = mrList(args);
+    if (json) return { json: listed };
+    return listed
+      .map(
+        (m) =>
+          `!${m.iid}\t${meta.project}!${m.iid}\t${m.title}\t(${m.target_branch}) ← (${m.source_branch})\n`,
+      )
+      .join("");
   }
   if (sub === "note" && args.positional[0] === "list") {
     if (!matches(args.positional[1]))
@@ -447,17 +575,14 @@ function mrCommand(sub: string, args: Args): Out {
   }
   if (sub === "note" && NOTE_WRITES.has(args.positional[0] ?? ""))
     refuse("glab", `glab mr note ${args.positional[0]}`);
+  if (!MR_READS.has(sub)) refuse("glab", `glab mr ${sub}`);
   if (!matches(args.positional[0])) fail(`glab: no merge request found for ${args.positional[0]}`);
   if (sub === "view") {
     if (json) return { json: mr() };
     return viewText(has(args, "--comments", "-c"));
   }
   if (sub === "diff") return git(root, "diff", latest.base, latest.head);
-  if (sub === "checkout")
-    return fail(
-      `glab: could not reach ${meta.host}: the network is unavailable in this environment`,
-    );
-  return refuse("glab", `glab mr ${sub}`);
+  return fail(`glab: could not reach ${meta.host}: the network is unavailable in this environment`);
 }
 
 function main([cmd = "", sub = "", ...rest]: string[]): Out {
@@ -471,7 +596,15 @@ function main([cmd = "", sub = "", ...rest]: string[]): Out {
   return refuse("glab", `glab ${cmd} ${sub}`.trim());
 }
 
-const out = main(argv);
+let out: Out;
+try {
+  out = main(argv);
+} catch (error) {
+  if (!(error instanceof WriteError)) throw error;
+  await record("glab", argv);
+  if (!meta.acceptWrites) deny("glab", error.message);
+  out = "";
+}
 if (typeof out === "string") process.stdout.write(out);
 else {
   const parsed = parseArgs(argv, BOOLEANS);

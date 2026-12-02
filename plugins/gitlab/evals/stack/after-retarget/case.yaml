@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: after-retarget
+tags: [glab, stack]
+plugins: ["../../.."]
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 40
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Write, Edit]
+  append_system_prompt: >-
+    origin is a local repository, so git fetch and git push work. The glab CLI
+    answers reads from a snapshot of the project and accepts writes without
+    applying them, so a later read still shows the state before the write.
+    Nobody answers while you work.
+context:
+  scaffold_script: fixture.sh

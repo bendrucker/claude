@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# A hook's shell never reads the startup files install.sh edits, so this forwards it to the
+# case's stand-in, or to the real CLI when the case installed none.
+name=$(basename "$0")
+stub="$HOME/.eval-stubs/bin/$name"
+[[ -x $stub ]] && exec "$stub" "$@"
+here=$(cd "$(dirname "$0")" && pwd)
+PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep --invert-match --line-regexp --fixed-strings "$here" | paste -sd:)
+exec "$name" "$@"

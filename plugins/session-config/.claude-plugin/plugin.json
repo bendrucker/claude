@@ -1,6 +1,6 @@
 {
   "name": "session-config",
-  "description": "Shows the session model, and off-default effort, in the prompt footer",
+  "description": "Shows the context dial, the session model, and off-default effort in the prompt footer, and hides the agent list",
   "dependencies": ["mod-events"],
   "author": {
     "name": "Ben Drucker",

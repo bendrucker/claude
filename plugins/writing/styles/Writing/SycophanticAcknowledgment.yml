@@ -1,5 +1,5 @@
-# evidence: assistant replies open a correction by agreeing with the user, which reads as sycophancy and delays the fix.
-# retire when: corrective-feedback moments stop citing acknowledgment phrases, or the pattern fires on non-sycophantic usage in corpus spot-checks.
+# evidence: 0.03/1k in Claude's chat replies against 0.01/1k in the user's pre-AI writing (lift 2.6), and 9 of 10 judgeable sampled hits opened a correction with agreement that read better cut.
+# retire when: judged precision on a fresh sample falls under 0.7, or the pattern fires mostly on non-sycophantic usage.
 extends: existence
 message: "'%s' is a sycophantic acknowledgment. Move directly to the correction."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/SycophanticAcknowledgment.yml

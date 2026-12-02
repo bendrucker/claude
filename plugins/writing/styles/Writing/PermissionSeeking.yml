@@ -1,7 +1,5 @@
-# evidence: none recorded; pre-dates the curation principle. Kept because the construction
-#   reliably signals permission-seeking in a message.
-# retire when: the pattern no longer appears in corrective-feedback moments, or real
-#   permission-seeking phrases shift to a different form.
+# evidence: 0.11/1k in Claude's chat replies (2026-10 to 2026-11, 749k words) against 0.02/1k in the user's pre-AI PRs, issues, and mail (lift 6.1), and 14 of 20 sampled reply hits judged better as an action taken or a choice offered. It runs only on message bodies, where none of 199k words of PR bodies hit it.
+# retire when: judged precision on a fresh message-body sample falls under 0.7, or the phrase stops appearing in assistant output.
 extends: existence
 message: "'%s' reads as permission-seeking. Just do it, or describe options."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/PermissionSeeking.yml

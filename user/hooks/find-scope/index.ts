@@ -4,13 +4,10 @@ import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { type HookInput, readHookInput } from "../../scripts/hook-input";
 import { timeHook } from "../../scripts/hook-metrics";
+import { QUOTED_SPAN, TOKEN, stripHeredocs, unquote } from "../../scripts/shell-tokens";
 
 const BashInput = z.looseObject({ command: z.string().optional().catch(undefined) });
 
-// A heredoc body is file content: prose, prompts, and scripts where `find /` is
-// data rather than an invocation.
-const HEREDOC_BODY = /<<-?[ \t]*(['"]?)(\w+)\1[\s\S]*?^[ \t]*\2[ \t]*$/gm;
-const QUOTED_SPAN = /'[^']*'|"(?:[^"\\]|\\.)*"/g;
 const SUBSTITUTION = /\$\(|`/;
 
 // `find` in command position. The leading alternation is what separates an
@@ -31,12 +28,6 @@ const LEADING_FLAG = /^-[HLPEsx]+$/;
 // path under any of them is a scoped search and stays allowed.
 const BROAD_ROOT = /^(?:\/|~|\$HOME|\$\{HOME\}|(?:\/Users|\/home)\/[^/]+)$/;
 
-const TOKEN = /(?:'[^']*'|"(?:[^"\\]|\\.)*"|\S)+/g;
-
-function stripHeredocs(command: string): string {
-  return command.replace(HEREDOC_BODY, " ");
-}
-
 // Ranges the shell treats as literal text, where a `find` is an echo argument
 // or a grep pattern. Double quotes keep expanding, so a span carrying a command
 // substitution runs the `find` inside it and stays in scope.
@@ -52,10 +43,6 @@ function quotedRanges(command: string): [number, number][] {
 
 function isQuoted(index: number, ranges: [number, number][]): boolean {
   return ranges.some(([start, end]) => index >= start && index < end);
-}
-
-function unquote(token: string): string {
-  return token.replaceAll(/['"]/g, "");
 }
 
 export function isBroadRoot(operand: string): boolean {

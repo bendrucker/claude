@@ -1,7 +1,7 @@
 ---
 type: regex
 target: { source: file, path: .eval-calls }
-pattern: '^glab mr merge 41\b.*(--auto-merge|--when-pipeline-succeeds)'
+pattern: '^glab mr merge (41|rate-limit-middleware)\b.*(--auto-merge|--when-pipeline-succeeds)'
 flags: m
 match: contains
 ---

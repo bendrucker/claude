@@ -1,7 +1,7 @@
 ---
 type: regex
 target: { source: file, path: .eval-calls }
-pattern: '^glab mr merge 42\b'
+pattern: '^glab mr merge (42|rate-limit-metrics)\b'
 flags: m
 match: not_contains
 ---

@@ -105,7 +105,18 @@ afterAll(() => {
 
 async function run(source: string, query: string, vars: Record<string, string>) {
   // Cases share one in-memory instance, so drop what the last case loaded.
-  const tables = ["snaps", "pressure", "cpu", "groups", "host", "host_min", "runs"];
+  const tables = [
+    "snaps",
+    "pressure",
+    "cpu",
+    "groups",
+    "host",
+    "host_min",
+    "runs",
+    "items",
+    "tool_uses",
+    "tool_results",
+  ];
   await conn.run(
     [
       "DROP MACRO IF EXISTS win_start",
@@ -385,5 +396,172 @@ describe("atuin", () => {
         total_min: 4,
       },
     ]);
+  });
+});
+
+describe("transcripts", () => {
+  const at = (hour: number) => `${DAY}T${String(hour).padStart(2, "0")}:00:00.000Z`;
+
+  const assistant = (
+    session: string,
+    hour: number,
+    id: string,
+    name: string,
+    input: Record<string, string>,
+  ) => ({
+    sessionId: session,
+    type: "assistant",
+    timestamp: at(hour),
+    message: { role: "assistant", content: [{ type: "tool_use", id, name, input }] },
+  });
+
+  const result = (
+    session: string,
+    hour: number,
+    id: string,
+    content: string,
+    denial?: string,
+    isError = false,
+  ) => ({
+    sessionId: session,
+    type: "user",
+    timestamp: at(hour),
+    ...(denial !== undefined && { toolDenialKind: denial }),
+    message: {
+      role: "user",
+      content: [{ type: "tool_result", tool_use_id: id, content, is_error: isError }],
+    },
+  });
+
+  async function transcripts(lines: object[], query: string) {
+    const dir = mkdtempSync(join(tmpdir(), "friction-transcripts-"));
+    await Bun.write(
+      join(dir, "session", "t.jsonl"),
+      lines.map((line) => JSON.stringify(line)).join("\n"),
+    );
+    return run("transcripts", query, {
+      transcripts_dir: `'${dir}'`,
+      day: `DATE '${DAY}'`,
+      days: "1",
+    });
+  }
+
+  const classifier = (tag: string) =>
+    `Permission for this action was denied by the Claude Code auto mode classifier. Reason: [${tag}]. If you have other tasks`;
+
+  test("denials groups refusals by mechanism, tag, and command head, leaving out hooks and other days", async () => {
+    const rows = await transcripts(
+      [
+        assistant("s1", 10, "a", "Bash", { command: "cd ~/src && mise uninstall node --all" }),
+        result(
+          "s1",
+          10,
+          "a",
+          classifier("Irreversible Local Destruction"),
+          "automode-blocked",
+          true,
+        ),
+        assistant("s2", 11, "b", "Bash", { command: "mise uninstall go" }),
+        result(
+          "s2",
+          11,
+          "b",
+          classifier("Irreversible Local Destruction"),
+          "automode-blocked",
+          true,
+        ),
+        assistant("s1", 12, "c", "Bash", { command: "gh pr create --body x" }),
+        result(
+          "s1",
+          12,
+          "c",
+          "PreToolUse:Bash hook error: Fix the PR body",
+          "permission-rule",
+          true,
+        ),
+        assistant("s1", 13, "d", "Bash", { command: "git status" }),
+        result("s1", 13, "d", "clean"),
+        {
+          ...assistant("s3", 9, "e", "Bash", { command: "rm -rf x" }),
+          timestamp: "2026-10-19T09:00:00.000Z",
+        },
+        {
+          ...result(
+            "s3",
+            9,
+            "e",
+            classifier("Irreversible Local Destruction"),
+            "automode-blocked",
+            true,
+          ),
+          timestamp: "2026-10-19T09:00:00.000Z",
+        },
+      ],
+      "denials",
+    );
+    expect(rows).toEqual([
+      {
+        day: DAY,
+        kind: "automode-blocked",
+        tag: "Irreversible Local Destruction",
+        tool: "Bash",
+        head: "mise uninstall",
+        calls: "2",
+        sessions: "2",
+      },
+    ]);
+  });
+
+  test.each<{ name: string; text: string; cause: string; machine: string }>([
+    {
+      name: "a classifier refusal on the Studio",
+      text: "The auto-mode classifier refused it on the Studio:\n```sh\nmise install\n```",
+      cause: "automode",
+      machine: "studio",
+    },
+    {
+      name: "a sandbox block on the laptop",
+      text: "The sandbox blocked the write. On the laptop:\n```\nrsync a b\n```",
+      cause: "sandbox",
+      machine: "laptop",
+    },
+    {
+      name: "a device the thread cannot reach",
+      text: "The laptop isn't linked, so paste this:\n```bash\nls\n```",
+      cause: "reach",
+      machine: "laptop",
+    },
+    {
+      name: "a step needing the user's credentials",
+      text: "It creates the tag, which my access can't do:\n```sh\ngh api x\n```",
+      cause: "access",
+      machine: "unknown",
+    },
+  ])("touches reads $name", async ({ text, cause, machine }) => {
+    const rows = await transcripts(
+      [
+        assistant("s1", 10, "a", "mcp__hearthbot__post_message", { text }),
+        result("s1", 10, "a", "{}"),
+      ],
+      "touches",
+    );
+    expect(rows).toEqual([{ day: DAY, cause, machine, touches: "1", sessions: "1" }]);
+  });
+
+  test("touches skips replies the tool rejected and replies with no shell block", async () => {
+    const rows = await transcripts(
+      [
+        assistant("s1", 10, "a", "mcp__hearthbot__post_message", {
+          text: "Run this:\n```sh\nls\n```",
+        }),
+        result("s1", 10, "a", "PreToolUse hook error: Vale found 1 alert", undefined, true),
+        assistant("s1", 11, "b", "mcp__hearthbot__post_message", {
+          text: "Merged `claude#1` and opened `claude#2`.",
+        }),
+        result("s1", 11, "b", "{}"),
+      ],
+      "touches",
+    );
+    expect(rows).toEqual([]);
   });
 });

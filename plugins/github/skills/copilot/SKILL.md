@@ -21,7 +21,7 @@ A second model, GPT through the Copilot CLI, reviews the diff to catch defects C
 
 Credits come from a fixed monthly entitlement that does not roll over. Run `--status` first. It is free and prints the current tier, the gate that tier applies, and each band's criteria, shape, and cost. Spend only on a change the printed gate admits, and leave the rest unspent.
 
-Each angle re-pays its whole prompt, because calls don't share a cache. `gpt-5.6-luna` costs a tenth of the default `gpt-5.6-terra`.
+Each angle re-pays its whole prompt, because calls don't share a cache. Luna costs about a tenth of terra.
 
 The script enforces the hard stops: it refuses `--agentic` outside the abundant tier, degrades to luna when credits run low, refuses a run that could reach billed overage, and stops when it cannot read the meter. It reads the meter once with no lock, so run one review at a time.
 
@@ -35,9 +35,9 @@ The script resolves the diff, inlines the changed files, and prints each angle's
 
 - `--base <ref>`: diff base. Defaults to the upstream tracking ref, then `origin/main`.
 - `--angles <1-3>`: independent calls over disjoint defect classes. Defaults to 1.
-- `--model <name>`: defaults to `gpt-5.6-terra`. `copilot help config` lists accepted names.
+- `--model <name>`: a family, `terra` (default) or `luna`, or an exact name such as `gpt-6.1-terra`. A family resolves to its newest model on this account's model list. When Copilot rejects the model as unavailable, which bills nothing, the run retries once on the next-newest of that family. `copilot help config` is a catalog that keeps retired names, so pick exact names from `--status`.
 - `--agentic`: one capped tool-using session. Refuses `--angles` above 1.
-- `--status`: print tier and bands, free.
+- `--status`: print tier, bands, and the model each family resolves to, free.
 - `--dry-run`: print the assembled prompts and their size, free.
 - `--max-bytes <n>`: move the 120 KB prompt cap, a spend guard.
 - `--force`: run past the cap. Narrow with `--base` first, then `--max-bytes`.

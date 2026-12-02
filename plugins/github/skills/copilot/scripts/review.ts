@@ -7,9 +7,17 @@ import { $ } from "bun";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { getBorderCharacters, table } from "table";
 import { z } from "zod";
+import {
+  fetchModels,
+  isFamily,
+  isUnavailableModel,
+  type ModelList,
+  modelCandidates,
+} from "./models";
 
-const DEFAULT_MODEL = "gpt-5.6-terra";
-const CHEAP_MODEL = "gpt-5.6-luna";
+// Families, resolved per run to the newest model of each this account can use.
+const DEFAULT_MODEL = "terra";
+const CHEAP_MODEL = "luna";
 const MAX_ANGLES = 3;
 
 /**
@@ -103,6 +111,10 @@ const Snapshot = z.looseObject({
 export type Snapshot = z.infer<typeof Snapshot>;
 
 const CopilotUser = z.looseObject({
+  endpoints: z
+    .looseObject({ api: z.string().optional().catch(undefined) })
+    .optional()
+    .catch(undefined),
   quota_reset_date: z.string().optional().catch(undefined),
   quota_snapshots: z.looseObject({ premium_interactions: z.unknown() }).optional().catch(undefined),
 });
@@ -131,7 +143,7 @@ export function deriveUsage(
  * thing governing spend. That fail-closed default is also what keeps a machine without
  * personal Copilot entitlement inert: no premium_interactions quota, no run.
  */
-export function readMeter(now: Date): Meter {
+function readCopilotUser(): z.infer<typeof CopilotUser> {
   const result = Bun.spawnSync(["gh", "api", "/copilot_internal/user"], {
     stdout: "pipe",
     stderr: "pipe",
@@ -146,8 +158,10 @@ export function readMeter(now: Date): Meter {
   } catch {
     throw new Error("gh api /copilot_internal/user returned output that is not JSON.");
   }
-  const payload = CopilotUser.parse(raw);
+  return CopilotUser.parse(raw);
+}
 
+export function readMeter(payload: z.infer<typeof CopilotUser>, now: Date): Meter {
   const snapshot = Snapshot.safeParse(payload.quota_snapshots?.premium_interactions);
   if (!snapshot.success) {
     throw new Error("No premium_interactions quota on this account.");
@@ -224,7 +238,7 @@ const TIER_GATES: Record<Tier, string> = {
     "terra one-shot on any substantial human change, 3 angles on the risk class, agentic available",
 };
 
-function printStatus(meter: Meter): void {
+function printStatus(meter: Meter, models: Record<string, string>): void {
   console.error(`${CYAN}copilot budget${RESET}`);
   console.error(`  tier       ${BOLD}${meter.tier}${RESET}`);
   console.error(`  remaining  ${meter.remaining} of ${meter.entitlement} (${meter.used} used)`);
@@ -235,6 +249,9 @@ function printStatus(meter: Meter): void {
     `  pace       ${meter.pace.toFixed(1)}/day against a nominal ${(meter.entitlement / 31).toFixed(1)}`,
   );
   console.error(`${DIM}  gate       ${TIER_GATES[meter.tier]}${RESET}`);
+  for (const [family, resolved] of Object.entries(models)) {
+    console.error(`  ${family.padEnd(11)}${resolved}`);
+  }
   console.error("");
 
   console.error(
@@ -540,6 +557,91 @@ const spawnCopilot: Spawn = (args, stdin, cwd, env) =>
     stderr: "pipe",
   });
 
+const DEFAULT_API = "https://api.individual.githubcopilot.com";
+
+/** The token Copilot itself will use, in the CLI's own precedence order. */
+function apiToken(auth: Record<string, string>): string | null {
+  for (const name of TOKEN_VARS) {
+    const value = auth[name] ?? process.env[name] ?? "";
+    if (value !== "") return value;
+  }
+  return null;
+}
+
+/**
+ * Candidates for the requested model on this account. A failed lookup still runs an exact name,
+ * which Copilot rejects for free if unavailable, while a family needs the lookup to name anything.
+ */
+async function resolveCandidates(
+  requested: string,
+  apiBase: string | undefined,
+  auth: Record<string, string>,
+): Promise<string[]> {
+  const token = apiToken(auth);
+  let list: ModelList;
+  try {
+    if (token === null) throw new Error("No GitHub token to list models with.");
+    list = await fetchModels(apiBase ?? DEFAULT_API, token);
+  } catch (error) {
+    if (!isFamily(requested)) return [requested];
+    throw error;
+  }
+  const candidates = modelCandidates(requested, list);
+  if (candidates.length === 0) {
+    throw new Error(`This account has no usable ${requested} model.`);
+  }
+  return candidates;
+}
+
+async function describeFamilies(
+  apiBase: string | undefined,
+  auth: Record<string, string>,
+): Promise<Record<string, string>> {
+  const entries = await Promise.all(
+    [DEFAULT_MODEL, CHEAP_MODEL].map(async (family) => {
+      try {
+        const resolved = await resolveCandidates(family, apiBase, auth);
+        return [family, resolved.join(", then ")] as const;
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        return [family, `${RED}unresolved: ${reason}${RESET}`] as const;
+      }
+    }),
+  );
+  return Object.fromEntries(entries);
+}
+
+/**
+ * Runs the first candidate, and the next only when Copilot rejects the model before inference.
+ * That rejection bills nothing. The retry therefore stays inside what the guard reserved.
+ */
+export async function runWithFallback(
+  prompt: string,
+  angle: Angle,
+  candidates: string[],
+  options: Omit<RunOptions, "model">,
+  spawn: Spawn = spawnCopilot,
+): Promise<Result & { model: string }> {
+  for (const [index, model] of candidates.entries()) {
+    // oxlint-disable-next-line no-await-in-loop -- the next candidate runs only if this one was rejected.
+    const result = await runCopilot(prompt, angle, { ...options, model }, spawn);
+    const next = candidates[index + 1];
+    if (
+      next !== undefined &&
+      result.exitCode !== 0 &&
+      result.credits === 0 &&
+      isUnavailableModel(result.output)
+    ) {
+      console.error(
+        `${YELLOW}${model} is not available on this account. Retrying on ${next}.${RESET}`,
+      );
+      continue;
+    }
+    return { ...result, model };
+  }
+  throw new Error("No model candidates to run.");
+}
+
 export async function runCopilot(
   prompt: string,
   angle: Angle,
@@ -650,7 +752,9 @@ async function main(flags: {
   const argv = { flags };
 
   if (argv.flags.status) {
-    printStatus(readMeter(new Date()));
+    const user = readCopilotUser();
+    const auth = copilotAuth(process.env, ghAuthToken) ?? {};
+    printStatus(readMeter(user, new Date()), await describeFamilies(user.endpoints?.api, auth));
     return;
   }
 
@@ -703,6 +807,7 @@ async function main(flags: {
   let plannedAngles = angleCount;
   let meter: Meter | null = null;
   let auth: Record<string, string> = {};
+  let apiBase: string | undefined;
 
   // A dry run spends nothing, so it neither needs the meter nor should fail without one.
   if (!argv.flags.dryRun) {
@@ -717,7 +822,9 @@ async function main(flags: {
     auth = resolved;
 
     try {
-      meter = readMeter(new Date());
+      const user = readCopilotUser();
+      apiBase = user.endpoints?.api;
+      meter = readMeter(user, new Date());
     } catch (error) {
       console.error(`${RED}Cannot read the Copilot credit meter, so refusing to spend.${RESET}`);
       console.error(`${YELLOW}${error instanceof Error ? error.message : String(error)}${RESET}`);
@@ -758,6 +865,29 @@ async function main(flags: {
     }
   }
 
+  // After the degrade, which can change the family. A dry run looks the model up too, since the
+  // list is free, and reports a failure rather than stopping on it.
+  let candidates: string[];
+  let unresolved = "";
+  try {
+    const lookupAuth = argv.flags.dryRun ? (copilotAuth(process.env, ghAuthToken) ?? {}) : auth;
+    if (argv.flags.dryRun) apiBase = readCopilotUser().endpoints?.api;
+    candidates = await resolveCandidates(model, apiBase, lookupAuth);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    if (!argv.flags.dryRun) {
+      console.error(
+        `${RED}Cannot resolve ${model} to a model this account can use: ${reason}${RESET}`,
+      );
+      console.error(
+        `${YELLOW}Pass an exact name with --model, or --status to see what resolves.${RESET}`,
+      );
+      process.exit(1);
+    }
+    candidates = [model];
+    unresolved = ` ${RED}(unresolved: ${reason})${RESET}`;
+  }
+
   // Agentic opens the files itself, so inlining their bodies would pay cache_write for text
   // it can read for free.
   const { contents, skipped } = argv.flags.agentic
@@ -780,7 +910,9 @@ async function main(flags: {
   const cap = argv.flags.agentic ? AGENTIC_CAP : ONE_SHOT_CAP;
 
   console.error(`${CYAN}copilot review${RESET}`);
-  console.error(`  model      ${model}`);
+  console.error(
+    `  model      ${candidates[0]}${candidates[1] === undefined ? "" : `, falling back to ${candidates[1]}`}${unresolved}`,
+  );
   console.error(`  shape      ${argv.flags.agentic ? "agentic, capped session" : "one-shot"}`);
   console.error(`  base       ${base}`);
   console.error(
@@ -830,17 +962,18 @@ async function main(flags: {
   // nothing to read, and Copilot's default path restriction stays pointed away from the code.
   const spawnAll = async (workdir: string) => {
     const results: Result[] = [];
+    let remaining = candidates;
     for (const { angle, prompt } of prompts) {
-      results.push(
-        // oxlint-disable-next-line no-await-in-loop -- every spawn shares COPILOT_HOME and the session ledger written there.
-        await runCopilot(prompt, angle, {
-          model,
-          cap,
-          cwd: workdir,
-          agentic: argv.flags.agentic,
-          env: auth,
-        }),
-      );
+      // oxlint-disable-next-line no-await-in-loop -- every spawn shares COPILOT_HOME and the session ledger written there.
+      const result = await runWithFallback(prompt, angle, remaining, {
+        cap,
+        cwd: workdir,
+        agentic: argv.flags.agentic,
+        env: auth,
+      });
+      // A model rejected on one angle is rejected on the next, so later angles start past it.
+      remaining = remaining.slice(remaining.indexOf(result.model));
+      results.push(result);
     }
     return results;
   };

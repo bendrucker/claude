@@ -11,6 +11,7 @@ The query lines are generated from those headers. Edit the header, then regenera
 - `already-allowed-still-prompting` [`allow_glob`]: Bash permission prompts whose command matches a `permissions.allow` pattern you pass as `allow_glob`.
 - `bare-refs` [`per`]: How often main-thread assistant prose cites a PR, issue, or ticket as a bare ID (`#N`, `repo#N`, `!N`, `ENG-123`) instead of a markdown link or URL.
 - `catalog-reinjection-thrash-sessions` [`min_injections`]: Sessions re-injecting the full skill catalog and deferred-tools delta, cumulatively re-billing the same context.
+- `classifier-denial-origin` [`origin`, `limit`]: Auto-mode classifier denials, each with where the prompt before it came from and whether a typed prompt followed.
 - `classifier`: Auto-mode classifier volume and latency, the permission stall on every dispatched call, and the allow rules auto mode dropped.
 - `cli-health` [`min_calls`, `limit`]: Bash calls grouped by the program they run, with error rates that count SQL errors a zero exit hid, latency, retries, and the top error signatures.
 - `delegation`: Whether expensive orchestrator sessions push work down to cheaper models on Agent/Task spawns.

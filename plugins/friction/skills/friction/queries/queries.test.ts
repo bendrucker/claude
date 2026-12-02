@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { Database } from "bun:sqlite";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type DuckDBConnection, DuckDBInstance } from "@duckdb/node-api";
@@ -408,8 +408,7 @@ describe("transcripts", () => {
 
   async function transcripts(lines: object[], query: string) {
     const dir = mkdtempSync(join(tmpdir(), "friction-transcripts-"));
-    mkdirSync(join(dir, "session"));
-    writeFileSync(join(dir, "session", "t.jsonl"), lines.map((line) => JSON.stringify(line)).join("\n"));
+    await Bun.write(join(dir, "session", "t.jsonl"), lines.map((line) => JSON.stringify(line)).join("\n"));
     return run("transcripts", query, { transcripts_dir: `'${dir}'`, day: `DATE '${DAY}'`, days: "1" });
   }
 

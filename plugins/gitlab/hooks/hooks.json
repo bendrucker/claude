@@ -1,5 +1,5 @@
 {
-  "description": "GitLab URL transforms, auth expiration recovery, gh-ism linting, and a push guard for an MR whose stack parent already merged. Also watches the current branch's merge request, showing its pipeline and approval state at the end of the prompt footer (function hooks)",
+  "description": "GitLab URL transforms, auth expiration recovery, gh-ism linting, and a push guard for an MR whose stack parent already merged. Also watches the current branch's merge request, showing its pipeline and approval state at the end of the prompt footer, and refuses a Bash call that waits on a watched MR (function hooks)",
   "hooks": {
     "PreToolUse": [
       {

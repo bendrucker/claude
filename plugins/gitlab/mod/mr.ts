@@ -407,6 +407,7 @@ export type Decision =
   | { action: "promote"; kind: "behind" }
   | { action: "promote"; kind: "push.foreign"; from: string }
   | { action: "promote"; kind: "ci.failed"; failed: string[] }
+  | { action: "promote"; kind: "ci.passed" }
   | { action: "promote"; kind: "changes_requested" }
   | { action: "promote"; kind: "feedback"; author: string; approval: Approval; notes: Quote[] }
   | { action: "promote"; kind: "merge.dropped"; from: "auto" | "queued" }
@@ -595,6 +596,13 @@ const isBlocked = (block: Block | undefined): block is "conflict" | "behind" =>
   block === "conflict" || block === "behind";
 
 /** What an MR first seen already blocked has to say. Nothing else counts at baseline. */
+/** Promotes a pipeline turning green, which `decide` drops, for a session waiting on it. */
+export function awaitedOf(decisions: Decision[]): Decision[] {
+  return decisions.map((d) =>
+    d.action === "drop" && d.kind === "ci.passing" ? { action: "promote", kind: "ci.passed" } : d,
+  );
+}
+
 export function baselineOf(snapshot: Snapshot): Promoted[] {
   if (!isOpen(snapshot) || !isBlocked(snapshot.block)) return [];
   return [{ action: "promote", kind: snapshot.block }];
@@ -698,7 +706,13 @@ function approvalOf(carried: Approval, fresh: Approval): Approval {
 
 // Fixing a conflict, a failure, or feedback is the author's job, so another's MR
 // promotes only what changes the checkout itself.
-const UNOWNED: ReadonlySet<Promoted["kind"]> = new Set(["mr.merged", "mr.closed", "push.foreign"]);
+// A pass is sent only to a session that waited on it, whoever opened the MR.
+const UNOWNED: ReadonlySet<Promoted["kind"]> = new Set([
+  "mr.merged",
+  "mr.closed",
+  "push.foreign",
+  "ci.passed",
+]);
 
 /** Splits promotions into those sent for this MR and those withheld because the session did not author it. */
 export function ownedOf(
@@ -731,6 +745,8 @@ export function combine(carried: Promoted[], fresh: Promoted[]): Promoted[] {
   const failed = all.flatMap((d) => (d.kind === "ci.failed" ? d.failed : []));
   if (failed.length > 0) {
     out.push({ action: "promote", kind: "ci.failed", failed: [...new Set(failed)].toSorted() });
+  } else if (all.some((d) => d.kind === "ci.passed")) {
+    out.push({ action: "promote", kind: "ci.passed" });
   }
   if (all.some((d) => d.kind === "changes_requested")) {
     out.push({ action: "promote", kind: "changes_requested" });
@@ -857,6 +873,8 @@ function paragraphOf(
         `${mr}'s branch moved from ${short(decision.from)} to ${short(snapshot.head)}, a commit this checkout does not have.`,
         "Pull it before committing or pushing again.",
       ].join("\n");
+    case "ci.passed":
+      return `Pipeline passed on ${mr} at ${short(snapshot.head)}.`;
     case "ci.failed":
       return [
         `Pipeline failed on ${mr} at ${short(snapshot.head)}: ${decision.failed.map(shown).join(", ")}.`,
@@ -865,6 +883,25 @@ function paragraphOf(
     default:
       return decision satisfies never;
   }
+}
+
+function pipelineOf(snapshot: Snapshot): string {
+  if (snapshot.phase === "pending") {
+    return `running, ${snapshot.pending} of ${snapshot.total} jobs pending`;
+  }
+  if (snapshot.phase === "failing") return `failing: ${snapshot.failed.map(shown).join(", ")}`;
+  return snapshot.phase === "passing" ? "passing" : "not started";
+}
+
+/** Why a call that waits on a watched MR is refused: its pipeline now, and what the watch sends. */
+export function pollReasonOf(snapshot: Snapshot, named: Named | undefined): string {
+  const mr = named?.name ?? `MR !${snapshot.mr}`;
+  const repo = named === undefined ? "" : ` -R ${named.repo}`;
+  return [
+    `This call waits on ${mr}, which the gitlab plugin already watches. Its pipeline is ${pipelineOf(snapshot)} at ${short(snapshot.head)}.`,
+    "The plugin tells this session when the MR merges or closes, conflicts, moves to a foreign commit, gets a review or comment, or a job fails, and, since this call, when its pipeline passes.",
+    `End the turn to wait for that, or read the state once with \`glab ci get --merge-request=${snapshot.mr}${repo}\`, without a sleep, a loop, or \`--live\`.`,
+  ].join("\n");
 }
 
 /** `trusted` holds the lowercased usernames whose comments are quoted. */
@@ -894,6 +931,7 @@ export function messageOf(
       case "behind":
       case "push.foreign":
       case "ci.failed":
+      case "ci.passed":
         paragraphs.push(paragraphOf(snapshot, decision, named));
         break;
       default:

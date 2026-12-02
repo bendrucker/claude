@@ -183,6 +183,16 @@ Idle compaction compacts a 200K+ session shortly before its 1h prompt cache expi
 
 Why a hook entry in `user/settings.json` or `managed/settings.json` earns its place, and what would retire it, for the entries that ship no `README.md` of their own. The hook scripts live in [`user/hooks/`](../user/hooks).
 
+[`find-scope`](../user/hooks/find-scope) denies, on a `PreToolUse` matching `Bash`, a `find` whose first operand is `/`, `~`, `$HOME`, or a bare home directory and which carries no `-maxdepth`. Those runs take minutes and often hit the Bash timeout. It is a hook because the native instruction to prefer Grep and Glob does not stop them.
+
+Keep the deny to a broad root with no depth bound. A blanket timeout on every `find` would kill fast, narrowly rooted searches. A `known/path || find / ...` fallback stays denied, because its fallback runs.
+
+**Delete it** if the behavior stops. Around 2026-12-01, re-run the matcher over the corpus from the day this shipped. If it fires fewer than about 15 times a month, the model has stopped running disk-wide `find` and the `user/CLAUDE.md` line alone is enough. **Narrow it** instead if the fast denials grow past roughly one in ten, which would mean scoped searches are being caught and the root test needs tightening.
+
+```
+bun user/hooks/find-scope/audit.ts --since <ship-date>
+```
+
 `moshi-hook claude-hook` takes ten entries across eight events: one each on `PermissionRequest`, `SessionStart`, `SessionEnd`, `Stop`, and `UserPromptSubmit`, a `permission_prompt` match on `Notification`, and an `AskUserQuestion` and `ExitPlanMode` pair on each of `PreToolUse` and `PostToolUse`. They carry approvals and session state to Moshi, which is what lets a permission prompt be answered away from the machine. `moshi-hook install --target claude` writes all ten, so treat them as generated output and regenerate rather than hand-edit. The `async` flags are the generator's. `PermissionRequest` alone stays synchronous, blocking to return a remote `permissionDecision`. The other nine run fire-and-forget, `Stop` included. Claude Code kills a backgrounded `Stop` hook's process before it finishes, so Moshi's `Stop` entry can drop its push, and changing it by hand lasts only until the next `install`.
 
 Regenerate against a scratch config directory. A plain `install` writes `~/.claude/settings.json` through the symlink into the deployed `~/.claude-repo` clone, and re-sorts every key in the file on its way through. `moshi-hook` honors `CLAUDE_CONFIG_DIR`, and `jq -S` sorts away the reordering that would otherwise swamp the comparison:

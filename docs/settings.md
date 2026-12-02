@@ -289,7 +289,7 @@ The `Plannotator Inbox replies` `environment` entry makes an answer the user giv
 
 Trust rests on who can post a reply to the Inbox. Re-check the entry if anything other than the user's own devices gains a way to post one.
 
-The `classifier-denial-origin` session query measures it: `automode-blocked` denials whose prompt came from `plugin:plannotator`, and how many of them a `human` turn followed within minutes, which is the retype this entry removes. The same query's `peer` and other `plugin:<name>` rows show whether trust leaked to other channels.
+The `classifier-denial-origin` session query measures it ([evidence](https://github.com/bendrucker/claude/pull/2216#evidence)): `automode-blocked` denials whose prompt came from `plugin:plannotator`, and how many of them a `human` turn followed within minutes, which is the retype this entry removes. The same query's `peer` and other `plugin:<name>` rows show whether trust leaked to other channels.
 
 **Retire the entry** if `plugin:plannotator` denials followed by a `human` turn still occur at the pre-merge rate four weeks after the merge, since the classifier is then ignoring it, or once Claude Code treats a plugin prompt's origin as consent on its own. **Narrow or revert it** if `peer` or other `plugin:<name>` denial counts fall after the merge without a matching settings change.
 

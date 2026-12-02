@@ -6,7 +6,10 @@ import { fetchModels, isUnavailableModel, modelCandidates } from "./models";
 // Free: listing models bills nothing, and Copilot rejects an unavailable model before inference.
 const token = Bun.spawnSync(["gh", "auth", "token"]).stdout.toString().trim();
 
-describe("against this account", () => {
+// CI's token has no Copilot seat and the runner has no copilot CLI.
+const ready = process.env.GITHUB_ACTIONS !== "true" && Bun.which("copilot") !== null;
+
+describe.skipIf(!ready)("against this account", () => {
   test("terra and luna each resolve to a usable model", async () => {
     const list = await fetchModels("https://api.individual.githubcopilot.com", token);
     for (const family of ["terra", "luna"]) {

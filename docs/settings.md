@@ -189,10 +189,10 @@ Why a hook entry in `user/settings.json` or `managed/settings.json` earns its pl
 
 Keep the deny to a broad root with no depth bound. A blanket timeout on every `find` would kill fast, narrowly rooted searches. A `known/path || find / ...` fallback stays denied, because its fallback runs.
 
-**Delete it** if the behavior stops. Around 2026-12-01, re-run the matcher over the corpus from the day this shipped. If it fires fewer than about 15 times a month, the model has stopped running disk-wide `find` and the `user/CLAUDE.md` line alone is enough. **Narrow it** instead if the fast denials grow past roughly one in ten, which would mean scoped searches are being caught and the root test needs tightening.
+**Delete it** once the model stops trying. Re-run the matcher over the corpus from the day after it landed. A denied call is still recorded, so the count is attempts. Retire it when attempts fall under about two a month. A miss costs a minute or more and no CLAUDE.md line backs the hook up, so a handful a month still earns the spawn ([#2212](https://github.com/bendrucker/claude/pull/2212) has the counts). Durations after landing time the denial rather than the search, so the audit can no longer show whether the root test catches scoped searches.
 
 ```
-bun user/hooks/find-scope/audit.ts --since <ship-date>
+bun user/hooks/find-scope/audit.ts --since 2026-09-10
 ```
 
 The inline `SessionStart` entry that names `shims-path.sh` appends a line sourcing dotfiles' `claude/shims-path.sh` to the hook's `CLAUDE_ENV_FILE`. Every Bash call then swaps the mise install directories in its snapshot's `PATH` for the shims. It is a hook rather than a shell export of `CLAUDE_ENV_FILE`, because every process Claude Code starts inherits an exported path and any of them can overwrite the tracked script. The entry skips a `CLAUDE_ENV_FILE` that is the script itself. A session launched from a shell that still exports that path cannot make the script source itself. It is working while `echo $PATH` in a Bash call starts with the mise shims directory.

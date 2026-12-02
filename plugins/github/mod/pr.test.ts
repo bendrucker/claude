@@ -9,6 +9,7 @@ import {
   type Quote,
   type Snapshot,
   type Span,
+  awaitedOf,
   baselineOf,
   combine,
   decide,
@@ -587,6 +588,21 @@ describe("merging", () => {
   });
 });
 
+describe("awaitedOf", () => {
+  test("promotes checks turning green and keeps every other decision", () => {
+    const decisions: Decision[] = [
+      { action: "drop", kind: "ci.passing" },
+      { action: "drop", kind: "ci.pending" },
+      { action: "promote", kind: "conflict" },
+    ];
+    expect(awaitedOf(decisions)).toEqual([
+      { action: "promote", kind: "ci.passed" },
+      { action: "drop", kind: "ci.pending" },
+      { action: "promote", kind: "conflict" },
+    ]);
+  });
+});
+
 describe("combine", () => {
   const feedback = (author: string, states: string[], comments = 0): Promoted => ({
     action: "promote",
@@ -595,6 +611,13 @@ describe("combine", () => {
     states,
     comments,
     quotes: [],
+  });
+
+  test("a pass is sent only when no check failed", () => {
+    const passed: Promoted = { action: "promote", kind: "ci.passed" };
+    const failed: Promoted = { action: "promote", kind: "ci.failed", failed: ["a"] };
+    expect(combine([passed], [])).toEqual([passed]);
+    expect(combine([passed], [failed])).toEqual([failed]);
   });
 
   test("folds a retry into fresh decisions without repeating anything", () => {

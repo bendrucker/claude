@@ -27,6 +27,13 @@ GitHub Actions monitoring and pull request tooling for Claude Code.
   - **Merging**: auto-merge and a merge queue entry show as `merging` with the queue position. Leaving the queue or auto-merge without merging wakes the model, since a merge group's failing checks never reach the PR.
   - **Pane**: `/pr` opens a pane with the PR title as a link, the footer status in color, then checks (failing and running ones listed, passing ones counted), review, merge state, and when it polled and polls next. Muted chatter sits behind a collapsed row (`m` toggles it), and `r` reads the PR in full at once. Esc or a second `/pr` closes the pane.
   - **Polling**: a timer chain used to poll every 1 to 10 minutes forever, and one lost timer ended the watch. A wall-clock ticker now runs an overdue poll on the first tick after a wake, backs off to every two hours while nothing changes, and returns to minutes on a change or a turn. An open PR's unchanged poll is four conditional requests that spend no rate limit.
+  - **Waiting**: a Bash call that waits on an open PR the watch tracks is refused with the PR's checks as they stand. That covers `gh pr checks --watch`, a `sleep` before `gh pr checks` or `gh pr view`, and a loop around either. That PR then also reports its checks passing, which the watch otherwise keeps quiet. A single read, a subagent's wait, and a PR the watch doesn't track run as before. Each match is logged as `wait` with `verdict` `deny` or `pass`. Remove it once denies stay at zero for four weeks.
+
+    ```text
+    This call waits on PR #7, which the github plugin already watches. Its checks are running, 1 of 1 pending at aaaaaaa.
+    The plugin tells this session when the PR merges or closes, conflicts, moves to a foreign commit, gets a review or comment, or a check fails, and, since this call, when its checks pass.
+    End the turn to wait for that, or read the state once with `gh pr checks 7`, without a sleep, a loop, or `--watch`.
+    ```
   - Every decision, send, muted item, turn change, backoff, and late or revived poll is logged to `mod-events`. Needs a signed-in `gh`. Set the `watch` option to false to turn it off
 
 ## Testing

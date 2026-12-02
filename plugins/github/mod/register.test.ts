@@ -278,6 +278,86 @@ const other = (conclusion: string, fields: Record<string, unknown> = {}) => ({
 });
 
 describe("register", () => {
+  describe("polling", () => {
+    const bash = ($: Engine, command: string, agentId?: string) =>
+      $.tool.call({ tool: "Bash", command, tool_use_id: "toolu_1", ...(agentId && { agentId }) });
+
+    test("a wait on the watched PR is refused with its state, and its checks passing is then sent", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = { branch: "topic", gh: GH_OK, view: pr("") };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      const result = await bash($, "sleep 20; gh pr checks 7 --watch --fail-fast");
+      expect(ran).toEqual([]);
+      expect(JSON.stringify(result)).toContain(
+        "This call waits on PR #7, which the github plugin already watches. Its checks are running, 1 of 1 pending at aaaaaaa.",
+      );
+      expect(w.named("wait").map((e) => e.detail)).toEqual([
+        { kind: "watch", target: "number", verdict: "deny", pr: 7, phase: "pending" },
+      ]);
+
+      world.view = pr("SUCCESS");
+      await w.clock.advance(POLL_MS.pending);
+      expect(w.submits.length).toBe(1);
+      expect(w.submits[0]).toContain("Checks passed on PR #7 at aaaaaaa.");
+
+      world.view = { ...pr(""), headRefOid: "bbbbbbb2222" };
+      await w.clock.advance(POLL_MS.settled);
+      world.view = { ...pr("SUCCESS"), headRefOid: "bbbbbbb2222" };
+      await w.clock.advance(POLL_MS.pending);
+      expect(w.submits.length).toBe(1);
+    });
+
+    test("a wait on another author's PR runs", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = {
+        branch: "topic",
+        gh: GH_OK,
+        view: { ...pr(""), author: { login: "someone" } },
+      };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      await bash($, "gh pr checks --watch");
+      expect(ran.length).toBe(1);
+      expect(w.named("wait").map((e) => e.detail?.reason)).toEqual(["unowned"]);
+    });
+
+    test("a read once, a subagent's wait, and a wait on another PR all run", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = { branch: "topic", gh: GH_OK, view: pr("") };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      await bash($, "gh pr checks 7");
+      await bash($, "gh pr checks --watch", "agent-1");
+      await bash($, "until gh pr view 99 --json state; do sleep 10; done");
+      await bash($, "gh pr checks feature-x --watch");
+      expect(ran.length).toBe(4);
+      expect(w.named("wait").map((e) => e.detail?.reason)).toEqual([
+        "subagent",
+        "untracked",
+        "selector",
+      ]);
+    });
+  });
+
   test("a new failure wakes the model once; the baseline and green stay quiet", async ($, on) => {
     const world: World = { branch: "topic", gh: GH_OK, view: pr("") };
     const w = worldOf(on, world);

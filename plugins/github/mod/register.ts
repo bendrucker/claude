@@ -9,6 +9,7 @@ import {
 } from "./discover.ts";
 import { type Chip, drawFooter } from "./footer.tsx";
 import { drawPane, MUTED, PANE, REFRESH, type Seen } from "./pane.tsx";
+import { type Target, commandOf, isRepoOf, pollOf } from "./poll.ts";
 import {
   type Noise,
   type Promoted,
@@ -18,6 +19,7 @@ import {
   type Extras,
   type PrView,
   VIEW_FIELDS,
+  awaitedOf,
   baselineOf,
   combine,
   decide,
@@ -27,6 +29,7 @@ import {
   noiseOf,
   ownedOf,
   parseView,
+  pollReasonOf,
   snapshotOf,
   statusOf,
   statusPartsOf,
@@ -113,6 +116,8 @@ interface Tracked {
   none: string | undefined;
   /** Polls that found the PR ended with nothing left to send. */
   endedPolls: number;
+  /** A refused poll waits on this PR, so its checks passing is sent too. */
+  isAwaited: boolean;
 }
 
 interface Ended {
@@ -179,6 +184,7 @@ function trackedOf(origin: Origin, isBranch: boolean, ref?: PrRef): Tracked {
     streak: 0,
     none: undefined,
     endedPolls: 0,
+    isAwaited: false,
   };
 }
 
@@ -560,6 +566,9 @@ function stillDue(
       return decided === decision.kind ? [decision] : [];
     }
     if (decision.kind === "push.foreign") return next.isHeadKnown ? [] : [decision];
+    if (decision.kind === "ci.passed") {
+      return undelivered.head === next.head && next.phase === "passing" ? [decision] : [];
+    }
     if (decision.kind !== "ci.failed") return [decision];
     if (undelivered.head !== next.head) return [];
     const failed = decision.failed.filter((label) => next.failed.includes(label));
@@ -679,6 +688,7 @@ function apply(
     t.undelivered = undefined;
     t.held = [];
     t.endedPolls = 0;
+    t.isAwaited = false;
     mute($, t, undefined, next);
     due = baselineOf(next);
     for (const { action, ...detail } of due) {
@@ -686,7 +696,8 @@ function apply(
     }
   } else {
     mute($, t, prev, next);
-    const decisions = decide(prev, next);
+    const raw = decide(prev, next);
+    const decisions = t.isAwaited ? awaitedOf(raw) : raw;
     for (const { action, ...detail } of decisions) {
       emit($, action, { pr: next.pr, head: next.head, ...detail });
     }
@@ -706,6 +717,9 @@ function apply(
   }
   t.snapshot = next;
   render($, watch);
+  if (next.state !== "OPEN" || due.some((d) => d.kind === "ci.passed" || d.kind === "ci.failed")) {
+    t.isAwaited = false;
+  }
   const { sent, withheld } = ownedOf(next, due);
   for (const { action, ...detail } of withheld) {
     emit($, "withheld", { pr: next.pr, head: next.head, ...detail });
@@ -951,6 +965,15 @@ async function restore($: EngineInterface, watch: Watch): Promise<void> {
   }
 }
 
+function isTargetOf(watch: Watch, t: Tracked, target: Target): boolean {
+  const url = t.snapshot?.url;
+  if (url === undefined) return false;
+  if (target.kind === "branch") return t === watch.branch;
+  if (target.kind === "url") return t.key === target.ref.key;
+  if (target.kind === "other") return false;
+  return t.snapshot?.pr === target.pr && (target.repo === undefined || isRepoOf(url, target.repo));
+}
+
 async function hasGh($: EngineInterface): Promise<boolean> {
   try {
     return (await $.process.run(["gh", "--version"], { timeoutMs: 5000 })).exitCode === 0;
@@ -1112,6 +1135,46 @@ export function register(on: On, options: PluginOptions): void {
     }
     return next(e);
   }).catch(($, e, next) => next(e));
+
+  // tool.check decides before the call runs, so the hook never holds a running command.
+  on("tool.check", { tool: "Bash" }, ($, e, next) => {
+    const command = commandOf(e.input);
+    if (watch.isStopped || e.tool_use_id === undefined || command === undefined) return next(e);
+    const wait = pollOf(command);
+    if (wait === undefined) return next(e);
+    const t = entriesOf(watch).find(
+      (entry) =>
+        isLive(watch, entry) &&
+        entry.snapshot?.state === "OPEN" &&
+        isTargetOf(watch, entry, wait.target),
+    );
+    const snapshot = t?.snapshot;
+    // A subagent's turn ending hands back to its caller, which the watch does not wake,
+    // and another author's PR withholds its failures and feedback.
+    if (
+      t === undefined ||
+      snapshot === undefined ||
+      e.agentId !== undefined ||
+      !snapshot.isAuthor
+    ) {
+      let reason = e.agentId === undefined ? "unowned" : "subagent";
+      if (t === undefined) reason = wait.target.kind === "other" ? "selector" : "untracked";
+      emit($, "wait", { kind: wait.kind, target: wait.target.kind, verdict: "pass", reason });
+      return next(e);
+    }
+    t.isAwaited = true;
+    emit($, "wait", {
+      kind: wait.kind,
+      target: wait.target.kind,
+      verdict: "deny",
+      pr: snapshot.pr,
+      phase: snapshot.phase,
+    });
+    return { decision: "deny", reason: pollReasonOf(snapshot, isNamedOf(watch, t)) };
+  }).catch(($, e, next) => {
+    emit($, "wait", { error: next.error.message ?? next.error.kind }, false);
+    return next(e);
+  });
 
   on("turn.start", async ($, e, next) => {
     // Every span is kept: a full read rescans every post, old ones included.

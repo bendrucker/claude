@@ -193,7 +193,7 @@ Keep the deny to a broad root with no depth bound. A blanket timeout on every `f
 bun user/hooks/find-scope/audit.ts --since <ship-date>
 ```
 
-The Claude app is the one remote approver and the one remote attention channel. No hook sends prompts or session state to a phone. Ben answers permission prompts over Remote Control, and `inputNeededNotifEnabled` and `agentPushNotifEnabled` push to the phone. `preferredNotifChannel` stays on the terminal bell, which never leaves the Mac. A second notifier on the same events duplicates every push, and a second synchronous `PermissionRequest` hook races the first ([evidence](PR_EVIDENCE)). **Add a hook-based approver** only if the session index shows prompts waiting on Ben while no Remote Control session was attached.
+The Claude app is the one remote approver and the one remote attention channel. No hook sends prompts or session state to a phone. Ben answers permission prompts over Remote Control, and `inputNeededNotifEnabled` and `agentPushNotifEnabled` push to the phone. `preferredNotifChannel` stays on the terminal bell, which never leaves the Mac. A second notifier on the same events duplicates every push, and a second synchronous `PermissionRequest` hook races the first ([evidence](https://github.com/bendrucker/claude/pull/2214#evidence)). **Add a hook-based approver** only if the session index shows prompts waiting on Ben while no Remote Control session was attached.
 
 Rex's `SessionStart` entry is absent from the tracked file. `rex skill setup` adds it to the deployed copy, as [`user/README.md`](../user/README.md#rex) describes. Rex is on trial as a second multiplexer beside herdr, which keeps sibling-agent dispatch, pane metadata, and review attention.
 

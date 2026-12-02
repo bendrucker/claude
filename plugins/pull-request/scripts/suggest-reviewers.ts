@@ -10,6 +10,8 @@ function git(args: string, cwd?: string): string {
     return execSync(`git ${args}`, {
       encoding: "utf-8",
       cwd,
+      // Porcelain blame of a large file runs past the 1 MiB default.
+      maxBuffer: 256 * 1024 * 1024,
       stdio: ["pipe", "pipe", "pipe"],
     }).trim();
   } catch {
@@ -20,17 +22,28 @@ function git(args: string, cwd?: string): string {
   }
 }
 
+/** Blamed lines this old or newer count in full. */
+const GRACE_DAYS = 30;
+/** Past the grace period, a blamed line's weight halves every this many days. */
+const HALF_LIFE_DAYS = 90;
+/** Owners with no commit on the base branch in this window are dropped. */
+const ACTIVE_DAYS = 60;
+
+const DAY_SECONDS = 86_400;
+
 export interface Owner {
   name: string;
   email: string;
   /** Surviving blamed lines across the changed files. */
   lines: number;
+  /** Blamed lines weighted by age, the ranking key. */
+  score: number;
 }
 
 export interface Suggestion {
-  /** Blame owners of the changed files, ranked by lines owned, you excluded. */
+  /** Active blame owners of the changed files, ranked by score, you excluded. */
   owners: Owner[];
-  /** True when you're the only author of the area: fall back to areaRefs. */
+  /** True when no active owner but you remains: fall back to areaRefs. */
   soleAuthor: boolean;
   /** Recent PR/MR refs (#123, !45) from commits touching these files. */
   areaRefs: string[];
@@ -67,25 +80,48 @@ export function changedFiles(cwd?: string, base?: string): string[] {
   return [...new Set(files)];
 }
 
-/** Tally blame line ownership across the changed files, excluding your own identities. */
-export function blameOwners(files: string[], self: Set<string>, cwd?: string): Owner[] {
+/** Weight of a line last changed at `time` (epoch seconds), decaying after the grace period. */
+export function lineWeight(time: number, now: number): number {
+  const days = (now - time) / DAY_SECONDS - GRACE_DAYS;
+  return days <= 0 ? 1 : 0.5 ** (days / HALF_LIFE_DAYS);
+}
+
+/** Tally age-weighted blame ownership across the changed files, excluding your own identities. */
+export function blameOwners(
+  files: string[],
+  self: Set<string>,
+  cwd?: string,
+  now = Date.now() / 1000,
+): Owner[] {
   const byEmail = new Map<string, Owner>();
   for (const file of files) {
     let name = "";
+    let email = "";
     for (const line of git(`blame --line-porcelain HEAD -- "${file}"`, cwd).split("\n")) {
       if (line.startsWith("author ")) {
         name = line.slice("author ".length).trim();
       } else if (line.startsWith("author-mail ")) {
-        const email = line.slice("author-mail ".length).trim().replaceAll(/^<|>$/g, "");
+        email = line.slice("author-mail ".length).trim().replaceAll(/^<|>$/g, "");
+      } else if (line.startsWith("author-time ")) {
         const key = email.toLowerCase();
         if (self.has(key) || self.has(name.toLowerCase())) continue;
-        const owner = byEmail.get(key) ?? { name, email, lines: 0 };
+        const owner = byEmail.get(key) ?? { name, email, lines: 0, score: 0 };
         owner.lines += 1;
+        owner.score += lineWeight(Number(line.slice("author-time ".length)), now);
         byEmail.set(key, owner);
       }
     }
   }
-  return [...byEmail.values()].toSorted((a, b) => b.lines - a.lines);
+  return [...byEmail.values()]
+    .map((o) => ({ ...o, score: Math.round(o.score * 10) / 10 }))
+    .toSorted((a, b) => b.score - a.score);
+}
+
+/** Lowercased emails and names of everyone who committed to the base branch recently. */
+export function activeAuthors(cwd?: string, base?: string): Set<string> {
+  const ref = baseRef(cwd, base) ?? "HEAD";
+  const log = git(`log ${ref} --since=${ACTIVE_DAYS}.days --format=%aE%n%aN`, cwd);
+  return new Set(log.toLowerCase().split("\n").filter(Boolean));
 }
 
 /** PR/MR refs parsed from recent commits touching the changed files on the base branch. */
@@ -99,7 +135,10 @@ export function areaRefs(files: string[], cwd?: string, base?: string): string[]
 
 export function suggestReviewers(cwd?: string, base?: string): Suggestion {
   const files = changedFiles(cwd, base);
-  const owners = blameOwners(files, selfIdentities(cwd), cwd);
+  const active = activeAuthors(cwd, base);
+  const owners = blameOwners(files, selfIdentities(cwd), cwd).filter(
+    (o) => active.has(o.email.toLowerCase()) || active.has(o.name.toLowerCase()),
+  );
   return { owners, soleAuthor: owners.length === 0, areaRefs: areaRefs(files, cwd, base) };
 }
 

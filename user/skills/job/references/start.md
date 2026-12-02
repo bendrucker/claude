@@ -54,7 +54,7 @@ Group everything gathered by project, with a `Misc` group for project-less items
 
 In-flight agents shape this list. Work that already has a live session is underway, so it never becomes a fresh focus item. Where it needs your attention, the focus item is unblocking the session, not starting the work.
 
-Confirm two things with the user. First, the focus items. Second, the sequence across projects, because working a project at a time and clearing every review first are both reasonable, and only the user knows which they want today.
+Each focus item that is multi-step work is a dispatch candidate. Propose those on the dispatch card in [dispatch.md](dispatch.md#dispatch-card). Ask the sequence across projects as one card beside it, because working a project at a time and clearing every review first are both reasonable, and only the user knows which they want today.
 
 Queue tracker corrections as safe actions: stale statuses, items marked in-progress that are not, done work not closed, and issues with no project.
 

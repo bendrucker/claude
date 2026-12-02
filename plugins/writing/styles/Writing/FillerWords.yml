@@ -1,5 +1,5 @@
-# evidence: pre-dates the curation principle with no corpus evidence recorded. Kept as a filler gate for common AI preamble phrases.
-# retire when: a per-entry corpus audit shows an entry lacks distinctiveness. Remove or migrate that entry.
+# evidence: judged on shareable prose by any author, since the rule targets weak writing rather than AI authorship. 6 of 9 judgeable hits across the user's pre-AI writing and model output read better rewritten, nearly all of them "in terms of" and "as mentioned"; "more importantly" mostly reads fine. Model output hits it at 0.05/10k, the user's mail at 1.4/10k.
+# retire when: judged precision on a fresh sample falls under 0.5. Drop "importantly" first if it alone drags precision down.
 extends: existence
 message: "'%s' is filler. Cut it."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/FillerWords.yml

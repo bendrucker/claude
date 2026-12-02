@@ -1,5 +1,5 @@
-# evidence: none recorded; pre-dates the curation principle. Kept as a low-false-positive opener pattern.
-# retire when: the opener stops appearing in deliverable prose, or corrective-feedback moments stop citing it.
+# evidence: 9 hits in 1.17M words of model drafts, PR bodies, and replies, none in the user's 750k pre-AI words, each a PR or reply line the user's "Added tests covering X" form replaces.
+# retire when: the opener stops appearing in deliverable prose.
 extends: existence
 message: "'%s' elides the subject. Use 'Added tests covering ...' or describe the change."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/TestsCoverPreamble.yml

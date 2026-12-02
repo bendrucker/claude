@@ -57,4 +57,4 @@ A `working` agent can be left running overnight. That is a choice, so record it 
 
 ## Brief and Act
 
-Assemble the brief and execute per `SKILL.md`.
+Assemble the brief and execute per `SKILL.md`. Then run [close.md](close.md).

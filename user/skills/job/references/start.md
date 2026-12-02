@@ -62,4 +62,4 @@ End with a one-line stated goal for the day.
 
 ## Brief and Act
 
-Assemble the brief and execute per `SKILL.md`, drawing each item's role from the phases above.
+Assemble the brief and execute per `SKILL.md`, drawing each item's role from the phases above. Then run [close.md](close.md).

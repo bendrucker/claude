@@ -4,6 +4,7 @@ import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { type HookInput, readHookInput } from "../../scripts/hook-input";
 import { timeHook } from "../../scripts/hook-metrics";
+import { QUOTED_SPAN, TOKEN, stripHeredocs, unquote } from "../../scripts/shell-tokens";
 
 const BashInput = z.looseObject({ command: z.string().optional().catch(undefined) });
 
@@ -13,27 +14,8 @@ const TMP_TARGET = /(^|\/)tmp\//;
 const UNEXPANDED_VAR_TARGET = /^\$\{?\w+\}?\//;
 const AGENT_WORKTREE_TARGET = /(^|\/)\.worktrees\//;
 
-// A heredoc body is file content: prose, prompts, and scripts where the literal
-// text `git worktree` is data rather than an invocation. Stripping runs before
-// quotes because the quoted delimiter (`<<'BRIEF'`) anchors the body.
-const HEREDOC_BODY = /<<-?[ \t]*(['"]?)(\w+)\1[\s\S]*?^[ \t]*\2[ \t]*$/gm;
-const QUOTED_SPAN = /'[^']*'|"(?:[^"\\]|\\.)*"/g;
-
-// A token is a run of non-space characters in which a quoted span counts as
-// part of the token, so a target path containing spaces stays whole.
-const TOKEN = /(?:'[^']*'|"(?:[^"\\]|\\.)*"|\S)+/g;
-
-function stripHeredocs(command: string): string {
-  return command.replace(HEREDOC_BODY, " ");
-}
-
 function stripQuoted(command: string): string {
   return command.replace(QUOTED_SPAN, " ");
-}
-
-// Quote characters delimit the token, they are not part of the path.
-function unquote(token: string): string {
-  return token.replaceAll(/['"]/g, "");
 }
 
 function tokensAfter(command: string, invocation: RegExp): string[] {

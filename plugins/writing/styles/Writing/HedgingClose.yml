@@ -1,9 +1,9 @@
-# evidence: a suggestion. It matches chat replies at the user's own rate and no Claude PR body, and about 4 of 11 sampled hits read better as a stated next step. The rest are real either/or questions. The user asks for an action taken or a choice offered over an open question.
-# retire when: judged precision on a fresh sample falls under 0.2.
+# evidence: it matches chat replies at the user's own rate and no Claude PR body. Under the user's bar about 8 of 11 sampled hits read better as a stated next step, and the user labeled every 2026-12-02 spot-check hit of this rule poor writing, including a real either/or ("Which would you like first?"). The misses quote the pattern.
+# retire when: judged precision on a fresh sample falls under 0.7.
 extends: existence
 message: "'%s' is a hedging close. State the next step directly."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/HedgingClose.yml
-level: suggestion
+level: warning
 ignorecase: true
 tokens:
   - 'would\s+you\s+like'

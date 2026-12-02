@@ -1,9 +1,9 @@
-# evidence: a suggestion. 13.9 to 17.7/10k across model drafts, PR bodies, and chat replies against 1.9/10k in the user's pre-AI writing (lift about 8), but only about 3 of 15 sampled hits read better with the verb negated ("holds no token", "needs none of it"). The rest are plain statements ("returns no budgets") that the writing skill keeps.
-# retire when: judged precision on a fresh sample falls under 0.2.
+# evidence: 13.9 to 17.7/10k across model drafts, PR bodies, and chat replies against 1.9/10k in the user's pre-AI writing (lift about 8). Under the user's bar about 13 of 15 sampled hits read better with the verb negated, and the user labeled every 2026-12-02 spot-check hit of this rule poor writing, including plain statements such as "returns no budgets".
+# retire when: judged precision on a fresh sample falls under 0.7.
 extends: sequence
 message: "This puts the negation on the noun. Negate the verb with a contraction ('doesn't cost an extra query', 'doesn't add anything'), or use a positive term that names the state exactly ('a no-op', 'unchanged')."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/NoNegation.yml
-level: suggestion
+level: warning
 scope: ~table
 # The indefinite is case-sensitive: capitalized, it opens the sentence as a subject.
 tokens:

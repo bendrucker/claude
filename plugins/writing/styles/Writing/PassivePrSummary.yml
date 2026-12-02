@@ -1,9 +1,9 @@
-# evidence: a suggestion. 1.7 to 2.6/10k across model drafts, PR bodies, and chat replies against 0.5/10k in the user's pre-AI writing (lift about 4.5), with about 4 of 15 sampled hits reading better active ("`scripts/install-topics` is deleted" for "Deletes `scripts/install-topics`"). Statements of state ("Nothing was removed") read fine.
-# retire when: judged precision on a fresh sample falls under 0.2.
+# evidence: 1.7 to 2.6/10k across model drafts, PR bodies, and chat replies against 0.5/10k in the user's pre-AI writing (lift about 4.5). Under the user's bar about 12 of 15 sampled hits read better active, and the user labeled every 2026-12-02 spot-check hit of this rule poor writing, including statements of state such as "Nothing was removed".
+# retire when: judged precision on a fresh sample falls under 0.7.
 extends: existence
 message: "'%s' is passive voice in PR-style writing. Rewrite so something is doing the verb."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/PassivePrSummary.yml
-level: suggestion
+level: warning
 ignorecase: true
 tokens:
   - '(?:is|was|are|were)\s+(?:added|updated|removed|refactored|introduced|created|deleted|modified|improved)'

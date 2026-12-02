@@ -26,7 +26,7 @@ bun ${CLAUDE_SKILL_DIR}/scripts/stack.ts land [<top>] [--squash] [--interval <se
 
 ## Status
 
-One line per layer, bottom first: `iid`, `branch`, `target`, `state`, `draft`, `status` (`detailed_merge_status`), `pipeline`, `auto_merge`, and `on_target`, which is whether the layer's branch contains its target. Merged layers below the open ones still appear while GitLab keeps their branches.
+One line per layer, bottom first: `iid`, `branch`, `target`, `state`, `draft`, `status` (`detailed_merge_status`), `pipeline`, `auto_merge`, `on_target`, which is whether the layer's branch contains its target, and `merged_parent`, the iid of a merged MR whose commits the layer still carries. A layer with `merged_parent` needs `restack` before anything else is pushed to it. Merged layers below the open ones still appear while GitLab keeps their branches.
 
 ## Restack
 

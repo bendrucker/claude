@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import type { MergeRequestDetail } from "../../../scripts/merge";
-import { type Forge, discover, land, restack } from "./stack";
+import { type Forge, discover, land, layerStatus, restack } from "./stack";
 
 Object.assign(process.env, {
   GIT_CONFIG_GLOBAL: "/dev/null",
@@ -167,7 +167,10 @@ describe("restack", () => {
 
     const found = await discover(api, mrs[2]!);
     expect(found.layers.map((l) => l.iid)).toEqual([2, 3]);
+    const carried = async () => (await layerStatus(api, found)).map((l) => l.merged_parent);
+    expect(await carried()).toEqual([1, 1]);
     expect(await restack(api, found, push)).toBe(true);
+    expect(await carried()).toEqual([null, null]);
 
     expect(await subjects("origin/main..origin/b")).toEqual(["b.txt: bee"]);
     expect(await subjects("origin/main..origin/c")).toEqual(["b.txt: bee", "c.txt: sea"]);

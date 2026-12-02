@@ -48,7 +48,7 @@ To inspect the active train or clear a stuck entry, see [merge-trains.md](merge-
 
 For an MR whose target is another MR's branch, load `gitlab:stack` before merging, retargeting, or rebasing it.
 
-A stacked MR can target the default branch after its parent merged and still carry the parent's commits. Before pushing to an MR branch, list `git log --oneline origin/<target>..HEAD`. Commits that are not this MR's own mean its parent merged under it: run `gitlab:stack` `restack` before pushing.
+A stacked MR can target the default branch after its parent merged and still carry the parent's commits. Before pushing to an MR branch, run `gitlab:stack` `status` on it. When a layer shows `merged_parent`, run `restack` first.
 
 ## Creating
 

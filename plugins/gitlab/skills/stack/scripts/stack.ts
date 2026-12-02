@@ -400,7 +400,7 @@ export async function land(
   }
 }
 
-export async function layerStatus(stack: Stack): Promise<Record<string, unknown>[]> {
+export async function layerStatus(forge: Forge, stack: Stack): Promise<Record<string, unknown>[]> {
   await git(["fetch", "--quiet", "origin"]);
   return Promise.all(
     stack.layers.map(async (l) => ({
@@ -416,6 +416,8 @@ export async function layerStatus(stack: Stack): Promise<Record<string, unknown>
         l.state === "opened"
           ? await isAncestor(`origin/${l.target_branch}`, `origin/${l.source_branch}`)
           : null,
+      merged_parent:
+        l.state === "opened" ? ((await mergedParent(forge, stack.trunk, l))?.iid ?? null) : null,
     })),
   );
 }
@@ -448,7 +450,7 @@ program
   .argument("[ref]", "Any layer's MR iid or branch (default: current branch)")
   .action(async (ref) => {
     const forge = glabForge();
-    for (const line of await layerStatus(await discover(forge, await resolve(forge, ref))))
+    for (const line of await layerStatus(forge, await discover(forge, await resolve(forge, ref))))
       print(line);
   });
 

@@ -71,7 +71,7 @@ DuckDB parses `data->>'$.x' = 'y'` as `data->>('$.x' = 'y')` because `=` binds t
 
 Every open this skill makes or documents is resource-capped, because DuckDB's defaults (80% of RAM, every core, spill up to 90% of free disk) apply per process and a fan-out of readers multiplies them past the machine. Readers load `resources/limits.sql` through `-init` (60% of RAM up to 4 GiB, 4 threads, a per-process spill dir under `$TMPDIR`), and queries that need extensions add `-cmd ".read extensions.sql"`. The writer passes `WRITER_CONFIG` to `DuckDBInstance.create`. A query that outgrows its cap spills or fails with an out-of-memory error instead of swapping the machine.
 
-The writers run sandboxed. `filesystem.allowWrite` in `user/settings.json` grants the index directory and `~/.claude/session-imports`, and the sandbox already allows `~/.claude/debug` and `~/.claude/mod-events`, which `refresh.ts` prunes. `pull.ts` also reaches S3 through the `aws` CLI, so it escapes through a `sandbox.excludedCommands` entry naming its deployed path. The legacy-index move out of `~/.claude/plugins` is the one write the sandbox still denies, and it fires only when an old index exists there.
+The writers run sandboxed. `filesystem.allowWrite` in `user/settings.json` grants the index directory and `~/.claude/session-imports`, and the sandbox already allows `~/.claude/debug` and `~/.claude/mod-events`, which `refresh.ts` prunes. `pull.ts` also reaches S3 through the `aws` CLI and other machines through `rsync` over ssh, so it escapes through a `sandbox.excludedCommands` entry naming its shim, `session-index-pull`. The legacy-index move out of `~/.claude/plugins` is the one write the sandbox still denies, and it fires only when an old index exists there.
 
 ### Lake
 

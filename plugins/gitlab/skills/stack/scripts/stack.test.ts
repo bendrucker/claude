@@ -272,6 +272,21 @@ describe("restack", () => {
     expect(await subjects("origin/main..origin/d")).toEqual(["d.txt: dee"]);
   });
 
+  test("carries local commits that are not pushed yet", async () => {
+    const mrs = await stack();
+    await squashMerge("a", { deleteBranch: true });
+    mrs[0]!.state = "merged";
+    mrs[1]!.target_branch = "main";
+    await git(clone, "checkout", "-qB", "b", "origin/b");
+    await commit(clone, "b.txt", "bee, fixed\n");
+    const { api } = forge(mrs);
+    const { push } = log();
+
+    expect(await restack(api, await discover(api, mrs[1]!), push)).toBe(true);
+    expect(await subjects("origin/main..origin/b")).toEqual(["b.txt: bee", "b.txt: bee, fixed"]);
+    expect(await sha(clone, "HEAD")).toBe(await sha(clone, "origin/b"));
+  });
+
   test("stops on a conflict and leaves the rebase for the caller", async () => {
     const mrs = await stack();
     await squashMerge("a", { deleteBranch: true });

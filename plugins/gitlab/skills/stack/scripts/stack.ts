@@ -167,15 +167,31 @@ async function forkPoint(forge: Forge, parent: MR, branch: string): Promise<stri
 
 // GitLab retargets a child to the trunk when its parent's branch is deleted on merge, which
 // hides the parent. The oldest commit the child has past the trunk belongs to it.
-async function mergedParent(forge: Forge, trunk: string, layer: MR): Promise<MR | null> {
-  const [oldest] = (
-    await must(["rev-list", "--reverse", `origin/${trunk}..origin/${layer.source_branch}`])
-  ).split("\n");
+async function mergedParent(
+  forge: Forge,
+  trunk: string,
+  layer: MR,
+  head = `origin/${layer.source_branch}`,
+): Promise<MR | null> {
+  const [oldest] = (await must(["rev-list", "--reverse", `origin/${trunk}..${head}`])).split("\n");
   if (oldest == null || oldest === "") return null;
   const parent = (await forge.byCommit(oldest)).find(
     (m) => m.iid !== layer.iid && m.state === "merged",
   );
   return parent ? forge.get(parent.iid) : null;
+}
+
+/** The open MR from `branch` and the merged MR whose commits `head` still carries, if any. */
+export async function carriedMerge(
+  forge: Forge,
+  trunk: string,
+  branch: string,
+  head: string,
+): Promise<{ iid: number; parent: number } | null> {
+  const mr = await forge.bySource(branch);
+  if (mr?.state !== "opened") return null;
+  const parent = await mergedParent(forge, trunk, mr, head);
+  return parent ? { iid: mr.iid, parent: parent.iid } : null;
 }
 
 async function worktreeOf(branch: string): Promise<string | null> {
@@ -191,6 +207,8 @@ interface Rebase {
   branch: string;
   onto: string;
   upstream: string;
+  /** The commit whose history is replayed: the local branch when it is ahead of origin. */
+  source?: string;
 }
 
 /**
@@ -198,13 +216,13 @@ interface Rebase {
  * which need no worktree. Commits that become empty are dropped, as `git rebase` does. Returns
  * the new head, or null on a conflict.
  */
-async function replay({ branch, onto, upstream }: Rebase): Promise<string | null> {
-  const range = await must([
-    "rev-list",
-    "--reverse",
-    "--no-merges",
-    `${upstream}..origin/${branch}`,
-  ]);
+async function replay({
+  branch,
+  onto,
+  upstream,
+  source = `origin/${branch}`,
+}: Rebase): Promise<string | null> {
+  const range = await must(["rev-list", "--reverse", "--no-merges", `${upstream}..${source}`]);
   let tip = await must(["rev-parse", onto]);
   for (const commit of range.split("\n").filter((c) => c !== "")) {
     // oxlint-disable-next-line no-await-in-loop
@@ -244,17 +262,19 @@ async function rebase(target: Rebase, log: Log): Promise<boolean> {
   if (dir != null && (await must(["status", "--porcelain"], dir)) !== "") {
     throw new Error(`${dir} has uncommitted changes`);
   }
-  const after = await replay(target);
+  // Local commits not pushed yet, such as a review fix, ride along instead of being dropped.
+  const local = (await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`])).out;
+  const ahead = local !== "" && local !== before && (await isAncestor(before, local));
+  const after = await replay({ ...target, source: ahead ? local : `origin/${branch}` });
   if (after == null) {
     log({ event: "conflict", branch, onto, upstream, worktree: dir });
     return false;
   }
   const lease = `--force-with-lease=refs/heads/${branch}:${before}`;
   await must(["push", "--quiet", lease, "origin", `${after}:refs/heads/${branch}`]);
-  const local = await git(["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`]);
-  if (local.out === before) {
+  if (local === before || ahead) {
     await (dir == null
-      ? must(["update-ref", `refs/heads/${branch}`, after, before])
+      ? must(["update-ref", `refs/heads/${branch}`, after, local])
       : must(["reset", "--quiet", "--keep", after], dir));
   }
   log({ event: "rebased", branch, onto, from: before, to: after });

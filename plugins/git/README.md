@@ -49,7 +49,7 @@ A worktree-to-worktree deny tells the model to recover natively. `ExitWorktree({
 
 **Delete it** once Claude Code's own `is not under` rejection names `ExitWorktree`, or if two weeks pass with no `ExitWorktree` call following a deny.
 
-The hook self-times into `~/.claude/hook-metrics/` through `scripts/hook-metrics.ts`, a checked copy of `user/scripts/hook-metrics.ts` that `scripts/copies.test.ts` keeps identical.
+The hook self-times into `~/.claude/hook-metrics/` through `scripts/hook-metrics.ts`, which `user/scripts/hook-metrics.ts` links to.
 
 ## Testing
 

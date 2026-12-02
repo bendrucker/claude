@@ -1,5 +1,5 @@
-# evidence: assistant replies open with "I understand" as a preamble before the substance, a marker of sycophantic filler.
-# retire when: corrective-feedback moments stop citing sycophantic preambles, or the phrase stops appearing in assistant output.
+# evidence: model output matched it once in 1.17M words, and the user's pre-AI mail 42 times in 746k. Under the user's bar most of those hits are throat-clearing before a concession ("I understand that things can get pushed back, but my request is urgent") that reads better cut. It runs only on message bodies.
+# retire when: judged precision on a fresh sample falls under 0.7.
 extends: existence
 message: "'%s' is a sycophantic preamble. Move to the substance."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/IUnderstand.yml

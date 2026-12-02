@@ -15,6 +15,8 @@ export interface ValidationTarget {
   warnAdditional?: boolean;
   extraSchemas?: { schema: string; key: string }[];
   successMessage?: string;
+  /** Checks spanning files, run after each file validates. Returns errors. */
+  check?: (files: string[]) => Promise<string[]>;
 }
 
 export async function runValidation(target: ValidationTarget): Promise<void> {
@@ -49,6 +51,8 @@ export async function runValidation(target: ValidationTarget): Promise<void> {
     result.errors.push(...r.errors);
     result.warnings.push(...r.warnings);
   }
+
+  if (target.check) result.errors.push(...(await target.check(target.files)));
 
   console.log("");
   reportAndExit(result);

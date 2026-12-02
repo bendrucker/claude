@@ -1,5 +1,5 @@
-# evidence: none recorded; pre-dates the curation principle. Kept because the "not just X, but Y" structure is a consistent AI tell.
-# retire when: corpus analysis shows the pattern fires at low lift, or a tagger-based replacement matches its precision.
+# evidence: judged on shareable prose by any author. 5 of 7 judgeable hits in the user's pre-AI writing read better as a plain "and" ("fixes the bug and catches legacy splat expressions"). Model output never hit it in 1.17M words.
+# retire when: judged precision on a fresh sample falls under 0.5.
 extends: existence
 message: "'%s' is a not-just-but-also parallelism. Simplify the sentence."
 link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/NotOnlyBut.yml

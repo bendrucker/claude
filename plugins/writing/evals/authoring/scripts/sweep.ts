@@ -101,6 +101,8 @@ export interface SweepRow {
   drafts: number;
   lift: number;
   level: Level;
+  /** Rate per 1k words and lift for each drafts file, so a check is judged on the surface it runs on. */
+  surfaces: Record<string, { drafts: number; lift: number }>;
 }
 
 /** How much more often a check fires on drafts than on the voice baseline, with add-half smoothing. */
@@ -167,9 +169,19 @@ export async function sweep(
   draftsDir: string,
 ): Promise<SweepRow[]> {
   const voice = await tallyChecks(sampleChunks(await readVoice(voiceDir), budget));
-  const drafts = await tallyChecks(
-    sampleChunks(await readDrafts(draftsDir), Number.POSITIVE_INFINITY),
+  const surfaces = await Promise.all(
+    (await readDrafts(draftsDir)).map(async (file) => ({
+      name: file.name,
+      tally: await tallyChecks(sampleChunks([file], Number.POSITIVE_INFINITY)),
+    })),
   );
+  const drafts = {
+    words: surfaces.reduce((sum, { tally }) => sum + tally.words, 0),
+    hits: new Map<string, number>(),
+  };
+  for (const { tally } of surfaces) {
+    for (const [check, n] of tally.hits) drafts.hits.set(check, (drafts.hits.get(check) ?? 0) + n);
+  }
   const checks = new Set([...voice.hits.keys(), ...drafts.hits.keys(), ...(await aiTellsChecks())]);
   return [...checks]
     .map((check) => {
@@ -183,6 +195,16 @@ export async function sweep(
         drafts: per1k(draftHits, drafts.words),
         lift: Math.round(liftValue * 100) / 100,
         level: levelFor(liftValue, voicePer1k, voiceHits + draftHits),
+        surfaces: Object.fromEntries(
+          surfaces.map(({ name, tally }) => {
+            const hits = tally.hits.get(check) ?? 0;
+            const surfaceLift = lift(hits, tally.words, voiceHits, voice.words);
+            return [
+              name,
+              { drafts: per1k(hits, tally.words), lift: Math.round(surfaceLift * 100) / 100 },
+            ];
+          }),
+        ),
       };
     })
     .toSorted((a, b) => b.lift - a.lift);
@@ -213,14 +235,17 @@ export const program = new Command("sweep.ts")
     await mkdir(RESULTS, { recursive: true });
     await Bun.write(join(RESULTS, "sweep.json"), `${JSON.stringify(rows, null, 2)}\n`);
     await Bun.write(join(RESULTS, "levels.ini"), `${levelLines(rows).join("\n")}\n`);
+    const surfaces = Object.keys(rows[0]?.surfaces ?? {});
     const body = rows.map((row) => [
       row.check,
       String(row.voice),
       String(row.drafts),
       String(row.lift),
+      ...surfaces.map((name) => String(row.surfaces[name]?.lift ?? "")),
       row.level,
     ]);
-    console.log(table([["check", "voice/1k", "drafts/1k", "lift", "level"], ...body]));
+    const head = ["check", "voice/1k", "drafts/1k", "lift", ...surfaces.map((s) => `${s} lift`)];
+    console.log(table([[...head, "level"], ...body]));
   });
 
 if (import.meta.main) {

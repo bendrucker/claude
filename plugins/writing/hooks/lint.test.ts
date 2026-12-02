@@ -358,7 +358,7 @@ describe("Bash calls", () => {
       event: "PostToolUse",
       outcome: "context",
       target: targetOf(join(repo, "doc.md")),
-      unedited_alerts: 1,
+      unedited_alerts: 2,
     });
   });
 

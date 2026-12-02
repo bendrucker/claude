@@ -1,0 +1,34 @@
+# evidence: 1.7 to 2.6/10k across model drafts, PR bodies, and chat replies against 0.5/10k in the user's pre-AI writing (lift about 4.5). Under the user's bar about 12 of 15 sampled hits read better active, and the user labeled every 2026-12-02 spot-check hit of this rule poor writing, including statements of state such as "Nothing was removed".
+# retire when: judged precision on a fresh sample falls under 0.7.
+extends: existence
+message: "'%s' is passive voice in PR-style writing. Rewrite so something is doing the verb."
+link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/PassivePrSummary.yml
+level: warning
+ignorecase: true
+tokens:
+  - '(?:is|was|are|were)\s+(?:added|updated|removed|refactored|introduced|created|deleted|modified|improved)'
+tests:
+  - name: "flags a present-tense passive change"
+    input: |
+      Retry logic is added to the HTTP client.
+    contains: [Writing.PassivePrSummary]
+  - name: "flags a past-tense passive change"
+    input: |
+      The cache layer was refactored for clarity.
+    contains: [Writing.PassivePrSummary]
+  - name: "flags a plural passive change"
+    input: |
+      Both helpers were removed.
+    contains: [Writing.PassivePrSummary]
+  - name: "allows an active verb outside the list"
+    input: |
+      The server handles retries.
+    absent: Writing.PassivePrSummary
+  - name: "allows the active form of a listed verb"
+    input: |
+      We refactored the cache layer.
+    absent: Writing.PassivePrSummary
+  - name: "allows a listed participle used as an adjective"
+    input: |
+      The added logic retries twice.
+    absent: Writing.PassivePrSummary

@@ -17,6 +17,15 @@
             "async": true
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${ZSH:-$HOME/.dotfiles}/claude/shims-path.sh\"; [ -z \"$CLAUDE_ENV_FILE\" ] || [ ! -f \"$f\" ] || [ \"$CLAUDE_ENV_FILE\" -ef \"$f\" ] || grep -qsF \"$f\" \"$CLAUDE_ENV_FILE\" || echo \". '$f'\" >> \"$CLAUDE_ENV_FILE\"",
+            "timeout": 5
+          }
+        ]
       }
     ]
   },
@@ -93,7 +102,6 @@
     "writing@bendrucker": true,
     "type-ignore@bendrucker": true,
     "worktrunk@worktrunk": true,
-    "mod-events@bendrucker": true,
     "linear-cli@linear-cli": true,
     "bun@bendrucker": true,
     "mermaid@bendrucker": true,

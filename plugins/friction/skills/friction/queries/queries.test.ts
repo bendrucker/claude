@@ -331,17 +331,17 @@ describe("atuin", () => {
   const ns = (s: number) => BigInt(Math.round(s * 1e9));
 
   async function atuin(
-    runs: [command: string, exit: number, seconds: number, at?: number][],
+    runs: [command: string, exit: number, seconds: number, at?: number, kind?: number][],
     query: string,
   ) {
     const path = join(mkdtempSync(join(tmpdir(), "friction-atuin-")), "history.db");
     const db = new Database(path);
     db.run(
-      "CREATE TABLE history (id TEXT, timestamp INTEGER, duration INTEGER, exit INTEGER, command TEXT, deleted_at INTEGER)",
+      "CREATE TABLE history (id TEXT, timestamp INTEGER, duration INTEGER, exit INTEGER, command TEXT, deleted_at INTEGER, author_kind INTEGER)",
     );
-    const insert = db.prepare("INSERT INTO history VALUES (?, ?, ?, ?, ?, NULL)");
-    for (const [i, [command, exit, seconds, at = T0]] of runs.entries()) {
-      insert.run(String(i), ns(at + i), ns(seconds), exit, command);
+    const insert = db.prepare("INSERT INTO history VALUES (?, ?, ?, ?, ?, NULL, ?)");
+    for (const [i, [command, exit, seconds, at = T0, kind = null]] of runs.entries()) {
+      insert.run(String(i), ns(at + i), ns(seconds), exit, command, kind);
     }
     db.close();
     return run("atuin", query, {
@@ -372,6 +372,17 @@ describe("atuin", () => {
       Array.from(
         { length: 6 },
         () => ["cloudsmith auth", 1, 1, YESTERDAY] as [string, number, number, number],
+      ),
+      "failing",
+    );
+    expect(rows).toEqual([]);
+  });
+
+  test("failing ignores agent-run commands", async () => {
+    const rows = await atuin(
+      Array.from(
+        { length: 6 },
+        () => ["bun test", 1, 1, T0, 2] as [string, number, number, number, number],
       ),
       "failing",
     );

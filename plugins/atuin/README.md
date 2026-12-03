@@ -5,7 +5,6 @@ Shell history for Claude Code, from [atuin](https://atuin.sh)'s local capture.
 ## Contents
 
 - **Skill `history`**: answer "what did I run" questions from atuin's local capture.
-- **Hooks**: record each Bash tool call in atuin history with author `claude-code`, so `atuin search --author '$all-agent'` lists what Claude ran. They do nothing where `atuin` is not on `PATH`.
 
 ## How It Works
 
@@ -13,8 +12,4 @@ Atuin records every shell command (with directory, exit code, duration, and host
 
 ## Capture Setup
 
-Shell capture is provisioned separately by the `atuin` dotfiles topic. The plugin ships the agent hooks itself because `atuin setup --only --agent-history` writes an absolute binary path into `~/.claude/settings.json`, which links into this repo.
-
-## Tests
-
-`bun test ./plugins/atuin/hooks/hooks.integration.ts` fires the hooks at the real `atuin` pinned in `mise.toml`.
+Capture is provisioned separately by the `atuin` dotfiles topic. This plugin is read-only and assumes capture is already running.

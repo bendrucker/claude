@@ -199,6 +199,10 @@ The inline `SessionStart` entry that names `shims-path.sh` appends a line sourci
 
 **Delete it** when Claude Code sources the user's shell rc files into its snapshot, or when mise stops resolving install directories into the launching shell's `PATH`.
 
+The three `^Bash$` entries that run `/opt/homebrew/bin/atuin hook claude-code` are the hooks `atuin setup --only --agent-history --agents claude-code` installs, copied as it writes them. They record each Bash tool call in atuin history with author `claude-code`. They are tracked because setup writes through the `~/.claude/settings.json` link into the deployed clone, and it leaves the file untouched when it finds these entries. Keep them byte-identical to what setup writes, including the absolute path. Setup rewrites any other command string. It is working while `atuin search --author claude-code` lists recent commands.
+
+**Delete them** when `atuin search --author claude-code` stays empty for a month, which means agent history is no longer read or no longer captured.
+
 The Claude app is the one remote approver and the one remote attention channel. No hook sends prompts or session state to a phone. Ben answers permission prompts over Remote Control, and `inputNeededNotifEnabled` and `agentPushNotifEnabled` push to the phone. `preferredNotifChannel` stays on the terminal bell, which never leaves the Mac. A second notifier on the same events duplicates every push, and a second synchronous `PermissionRequest` hook races the first ([evidence](https://github.com/bendrucker/claude/pull/2214#evidence)). **Add a hook-based approver** only if the session index shows prompts waiting on Ben while no Remote Control session was attached.
 
 Rex's `SessionStart` entry is absent from the tracked file. `rex skill setup` adds it to the deployed copy, as [`user/README.md`](../user/README.md#rex) describes. Rex is on trial as a second multiplexer beside herdr, which keeps sibling-agent dispatch, pane metadata, and review attention.

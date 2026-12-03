@@ -23,8 +23,21 @@ function command(event: string): string {
 
 async function fire(event: string, payload: Record<string, unknown>): Promise<number> {
   const proc = Bun.spawn(["sh", "-c", command(event)], {
-    env: { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, ".config"), XDG_DATA_HOME: join(home, ".local/share") },
-    stdin: new Blob([JSON.stringify({ hook_event_name: event, session_id: "s1", cwd: home, tool_name: "Bash", ...payload })]),
+    env: {
+      ...process.env,
+      HOME: home,
+      XDG_CONFIG_HOME: join(home, ".config"),
+      XDG_DATA_HOME: join(home, ".local/share"),
+    },
+    stdin: new Blob([
+      JSON.stringify({
+        hook_event_name: event,
+        session_id: "s1",
+        cwd: home,
+        tool_name: "Bash",
+        ...payload,
+      }),
+    ]),
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -32,7 +45,12 @@ async function fire(event: string, payload: Record<string, unknown>): Promise<nu
   return proc.exited;
 }
 
-const Row = z.object({ command: z.string(), exit: z.number(), author: z.string(), author_kind: z.number() });
+const Row = z.object({
+  command: z.string(),
+  exit: z.number(),
+  author: z.string(),
+  author_kind: z.number(),
+});
 
 describe("atuin agent hooks", () => {
   let rows: z.infer<typeof Row>[];
@@ -47,7 +65,11 @@ describe("atuin agent hooks", () => {
     await run("t2", "false", { error: "Exit code 3" });
 
     const db = new Database(join(home, ".atuin/data/history.db"), { readonly: true });
-    rows = z.array(Row).parse(db.query("SELECT command, exit, author, author_kind FROM history ORDER BY timestamp").all());
+    rows = z
+      .array(Row)
+      .parse(
+        db.query("SELECT command, exit, author, author_kind FROM history ORDER BY timestamp").all(),
+      );
     db.close();
   });
 

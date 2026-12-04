@@ -267,7 +267,7 @@ Seatbelt matches resolved paths, so a rule spelled `/var/...` matches nothing on
 
 #### Chromium
 
-Headless Chromium dies at startup under the sandbox because it registers Mach services, and `allowMachLookup` grants only lookups. An `org.chromium.*` entry does not help (Claude Code 2.1.301). `agent-browser` runs escaped for this reason. A Playwright test run needs the sandbox disabled.
+Headless Chromium dies at startup under the sandbox because it registers Mach services, and `allowMachLookup` grants only lookups. An `org.chromium.*` entry does not help (Claude Code 2.1.301). `agent-browser` runs escaped for this reason. Screenshots go through it with the recipe in its skill. A Playwright test run needs the sandbox disabled.
 
 #### `/dev/fd`
 

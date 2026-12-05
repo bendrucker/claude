@@ -83,6 +83,7 @@ const SYSTEM_COMMANDS = new Set([
   "claude-sync",
   "dotfiles-sync",
   "agent-browser",
+  "brew",
   "open",
   "osascript",
 ]);

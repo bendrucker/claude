@@ -6,7 +6,7 @@ Why each sandbox grant and hook in `settings.json` exists and what would retire 
 
 Sandbox entries live in `user/settings.json` and `WebFetch` grants in `managed/settings.json` unless noted. `sandbox.network.allowedDomains` opens a host to sandboxed Bash. A `WebFetch(domain:...)` permission lets the `WebFetch` tool fetch it without a prompt, and the sandbox also admits it. A host gets a `WebFetch` entry only when the session index shows the tool fetching it, and an `allowedDomains` entry when a CLI reaches it.
 
-- Package registries: `registry.npmjs.org` and `pypi.org` (both), `www.npmjs.com` (`WebFetch`), `rubygems.org`, `proxy.golang.org`, `sum.golang.org`, `bun.sh` (`allowedDomains`), and `community-extensions.duckdb.org` (both, the DuckDB `markdown` and `yaml` extensions, fetched on first `INSTALL ... FROM community`).
+- Package registries: `registry.npmjs.org` and `pypi.org` (both), `www.npmjs.com` (`WebFetch`), `rubygems.org`, `proxy.golang.org`, `sum.golang.org`, `bun.sh`, `crates.io`, `index.crates.io`, `static.crates.io` (`allowedDomains`), and `community-extensions.duckdb.org` (both, the DuckDB `markdown` and `yaml` extensions, fetched on first `INSTALL ... FROM community`).
 - Docs: `platform.claude.com`, `code.claude.com`, `modelcontextprotocol.io`, `pkg.go.dev`, `bun.com` (`WebFetch`).
 - Source and credentialed APIs, `WebFetch` and `allowedDomains` both: `github.com`, `raw.githubusercontent.com`, `api.github.com`, `gitlab.com`, `claude.ai`, `*.greptile.com`, `*.coderabbit.ai`.
 - Credentialed APIs no tool fetches, `allowedDomains` only: `api.individual.githubcopilot.com`, `api.linear.app`, `api.anthropic.com`, `api.cloudflare.com`, `dash.cloudflare.com`.

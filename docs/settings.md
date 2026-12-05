@@ -73,6 +73,8 @@ Three grants are deliberate exceptions to the credential-store clause. Each hold
 
 The `~/src/*/*/.git/worktrees/*/…` entries cover the files git writes in a linked worktree's admin directory. They name files rather than the directory so `commondir`, `gitdir`, and `config.worktree`, which steer what config git loads, stay denied. **Drop them** if `.git/worktrees/` write denials hold steady three weeks after merge.
 
+The `~/src/*/*/.git/objects`, `refs/heads`, `refs/remotes`, and matching `logs/refs` entries cover the shared store that a linked worktree's `git add`, `commit`, and `fetch` write through: new loose objects and packs, the branch ref and its lock, remote-tracking refs, and their reflogs. They stop at those subtrees so `config`, `hooks/`, and `info/` in the common directory remain unwritable, since they steer what git loads and runs. `packed-refs` is also left out, so `fetch --prune` and branch deletion of a packed ref still fail sandboxed. **Drop them** together with the `.git/worktrees/*` entries.
+
 `~/.herdr/worktrees` covers deleting a worktree rather than working in one. The session's own worktree is already writable through the sandbox's `.` entry, and removing a *different* one is what fails. `git worktree remove` checks for uncommitted changes, deregisters the admin entry, and only then deletes the files. A denied delete then orphans the directory: absent from `git worktree list`, no admin entry, and beyond git's reach. **Drop it** when herdr stops placing worktrees under `~/.herdr`.
 
 The rest are tool caches and state directories holding no credential material:

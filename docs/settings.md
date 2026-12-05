@@ -292,6 +292,16 @@ Two `allow` entries narrow it where nothing can be lost. Conflict Side Selection
 
 Retire each entry when the session index shows it inert. Count `automode-blocked` rows whose command starts with the matching verb, before and after the merge. If `reset --hard` denials hold steady three weeks out, the CLAUDE.md line is not steering and comes out.
 
+#### Plannotator Inbox Replies
+
+The `Plannotator Inbox replies` `environment` entry makes an answer the user gives in the Plannotator Inbox count as user intent, the same as a typed message. Claude Code frames every plugin-submitted prompt as `The <name> plugin sent a message:` and records its `origin` as `plugin` with that plugin's name, so a plugin cannot submit under another plugin's name. A peer session's message arrives as a `<teammate-message>` or task notification, which the built-in Multi-Agent Coordination entry already denies consent. The entry covers only the plannotator frame, and it excludes the same wording quoted in a tool result, a file, a teammate message, or the agent's own text, so text inside a tool result cannot forge an approval.
+
+Trust rests on who can post a reply to the Inbox. Re-check the entry if anything other than the user's own devices gains a way to post one.
+
+The `classifier-denial-origin` session query measures it ([evidence](https://github.com/bendrucker/claude/pull/2216#evidence)): `automode-blocked` denials whose prompt came from `plugin:plannotator`, and how many of them a `human` turn followed within minutes, which is the retype this entry removes. The same query's `peer` and other `plugin:<name>` rows show whether trust leaked to other channels.
+
+**Retire the entry** if `plugin:plannotator` denials followed by a `human` turn still occur at the pre-merge rate four weeks after the merge, since the classifier is then ignoring it, or once Claude Code treats a plugin prompt's origin as consent on its own. **Narrow or revert it** if `peer` or other `plugin:<name>` denial counts fall after the merge without a matching settings change.
+
 #### AWS SSO Login
 
 An expired SSO session strands every sandboxed `aws --profile` call, and only Ben can approve the login that fixes it. The local platform notes tell Claude to run `aws sso login --use-device-code` and relay the URL, because the default PKCE flow redirects to `localhost` and a phone that finishes it never reaches the CLI. The sandbox already covers the login through the `oidc` and `portal.sso` hosts and the `~/.aws/sso/cache` write grant.

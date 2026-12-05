@@ -49,6 +49,8 @@ node_modules/
 # Claude Code syncs account-level skills into ~/.claude/skills, which is this
 # repo's user/skills. They belong to that install, not here.
 /user/skills/synced/
+# It moves a removed account-synced skill into ~/.claude/skills/.trash.
+/user/skills/.trash/
 
 # The similarity scorer's corpora and cached profile live in the plugin data
 # dir outside the repo. A --data-dir or --out pointed inside it would otherwise

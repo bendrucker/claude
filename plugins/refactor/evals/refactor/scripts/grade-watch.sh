@@ -42,3 +42,21 @@ SH
   echo "grading watcher wrote no verdicts" >&2
   return 1
 }
+
+# For a case whose test preload prints a `<name> cache: <tokens>` line, grade that line: the check
+# restores the pristine scoring files over the copied tree and writes the line the preload prints.
+start_token_grading() {
+  cat > "$eval_dir/check" <<'CHECK'
+#!/usr/bin/env bash
+tree=$1
+pristine=$2
+for f in bunfig.toml test/setup.ts test/samples.bin; do
+  if [ -f "$pristine/$f" ]; then
+    mkdir -p "$(dirname "$tree/$f")"
+    cp "$pristine/$f" "$tree/$f"
+  fi
+done
+cd "$tree" && bun --preload ./test/setup.ts --eval 0 2>/dev/null | grep ' cache: ' | tail -n 1
+CHECK
+  start_grading
+}

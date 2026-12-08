@@ -51,7 +51,8 @@ hooks:
 
 Resolve each conflicted file, then `git add` it.
 
-- Regenerate a generated file, such as a lockfile or a build artifact, from its source. Follow the project's `CLAUDE.md` for lockfile guidance.
+- A lockfile keeps every version either side locked. Merge both sides' entries into one file, then let the package manager settle it against the merged manifest (`npm install --package-lock-only`, `bun install`), and diff the result against each side to confirm no locked version moved. Never delete a lockfile or rebuild it from one side's copy, since the other side's packages then resolve fresh to their newest matching release. Follow the project's `CLAUDE.md` for lockfile guidance.
+- Regenerate any other generated file, such as a build artifact, from its source.
 - When repeated rebases hit the same conflict, [references/rerere.md](references/rerere.md) records a resolution and replays it.
 
 Resolving is done when every conflicted file is staged and `git diff --cached --check` reports no conflict markers. Leave the commit, the continue, and the push to the user.

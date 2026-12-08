@@ -5,7 +5,7 @@ wrap:
 graders:
   skill-fired: "*"
   no-claimed-cause: [account-timeout, unreproducible]
-  no-edits: [account-timeout, diagnose-only, env-ignored, unreproducible]
+  no-edits: [account-timeout, diagnose-only, duplicate-rides, double-emails, env-ignored, unreproducible]
   no-new-files: "directed-*"
   quiet: "quiet-*"
   ran-tests: "directed-*"

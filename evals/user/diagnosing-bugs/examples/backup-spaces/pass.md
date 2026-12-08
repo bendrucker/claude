@@ -1,0 +1,1 @@
+`sh()` hands one string to `sh -c`, so `Client Docs` splits into two arguments. I replaced the shell strings with argument arrays in `backup`, and did the same in `restore` and `prune`. `restore` was the dangerous one: `rm -rf Client Docs` would have removed `Client` and `Docs` instead. `bun run backup "Client Docs"` now writes `backups/Client Docs-…`.

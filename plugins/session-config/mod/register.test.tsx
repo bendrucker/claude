@@ -9,7 +9,7 @@ const SONNET = "claude-sonnet-5-5";
 
 const IDLE_AUTO = "(shift+tab to cycle) · ← for agents";
 
-function worldOf(on: On, model: string) {
+function worldOf(on: On, model: string, term?: string) {
   const events: { event: string; detail?: Readonly<Record<string, unknown>> | undefined }[] = [];
   const hints: string[] = [];
   const invalidations: unknown[] = [];
@@ -23,6 +23,7 @@ function worldOf(on: On, model: string) {
   });
   on("session.start", ($, e) => ({ cwd: e.cwd }));
   on("session.model", () => ({ value: model }));
+  on("env.get", () => ({ value: term }));
   on("ui.invalidate", ($, e) => {
     invalidations.push(e);
     return { value: undefined };
@@ -56,10 +57,15 @@ function worldOf(on: On, model: string) {
     });
     return hints.at(-1);
   };
-  const right = async ($: Engine, current: readonly string[] = [], columns = 120) => {
+  const right = async (
+    $: Engine,
+    current: readonly string[] = [],
+    columns = 120,
+    surface: "terminal" | "desktop" = "terminal",
+  ) => {
     const ui = await $.ui.mount({
       plugin: "session-config",
-      surface: "terminal",
+      surface,
       component: "SessionMode",
       props: { modes: current },
       viewport: { columns, rows: 40 },
@@ -207,6 +213,29 @@ describe("register", () => {
     expect(await w.right($, [], 45)).toEqual([{ text: "\u{f0aa0}", color: "success" }]);
   });
 
+  test("the desktop app draws the dial as a percentage", async ($, on) => {
+    const w = worldOf(on, OPUS);
+    await $.session.start(START);
+    await w.shown($, "esc to interrupt");
+    await $.session.measure(measure(30));
+    expect(await w.right($, [], 120, "desktop")).toEqual([
+      { text: "30%", color: "success" },
+      { text: " opus", color: undefined },
+    ]);
+  });
+
+  test(
+    "a terminal named in plainTerminals draws the dial as a percentage",
+    { options: { plainTerminals: "Apple_Terminal, rex" } },
+    async ($, on) => {
+      const w = worldOf(on, OPUS, "rex");
+      await $.session.start(START);
+      await w.shown($, "esc to interrupt");
+      await $.session.measure(measure(30));
+      expect((await w.right($))[0]).toEqual({ text: "30%", color: "success" });
+    },
+  );
+
   test("agent rows are hidden", async ($, on) => {
     rowWorldOf(on);
     const ui = await $.ui.mount({
@@ -244,23 +273,53 @@ describe("register", () => {
   test("dialOf fills in eighths and colors by fill, earlier past 200k tokens", () => {
     const cases = [
       { name: "unknown", percent: undefined, tokens: 0, want: undefined },
-      { name: "empty", percent: 0, tokens: 0, want: { glyph: "\u{f0a9e}", color: "success" } },
-      { name: "low", percent: 39, tokens: 0, want: { glyph: "\u{f0aa0}", color: "success" } },
-      { name: "mid", percent: 40, tokens: 0, want: { glyph: "\u{f0aa0}", color: "warning" } },
-      { name: "high", percent: 65, tokens: 0, want: { glyph: "\u{f0aa2}", color: "claude" } },
-      { name: "critical", percent: 80, tokens: 0, want: { glyph: "\u{f0aa3}", color: "error" } },
-      { name: "full", percent: 100, tokens: 0, want: { glyph: "\u{f0aa5}", color: "error" } },
+      {
+        name: "empty",
+        percent: 0,
+        tokens: 0,
+        want: { glyph: "\u{f0a9e}", percent: 0, color: "success" },
+      },
+      {
+        name: "low",
+        percent: 39,
+        tokens: 0,
+        want: { glyph: "\u{f0aa0}", percent: 39, color: "success" },
+      },
+      {
+        name: "mid",
+        percent: 40,
+        tokens: 0,
+        want: { glyph: "\u{f0aa0}", percent: 40, color: "warning" },
+      },
+      {
+        name: "high",
+        percent: 65,
+        tokens: 0,
+        want: { glyph: "\u{f0aa2}", percent: 65, color: "claude" },
+      },
+      {
+        name: "critical",
+        percent: 80,
+        tokens: 0,
+        want: { glyph: "\u{f0aa3}", percent: 80, color: "error" },
+      },
+      {
+        name: "full",
+        percent: 100,
+        tokens: 0,
+        want: { glyph: "\u{f0aa5}", percent: 100, color: "error" },
+      },
       {
         name: "low past 200k",
         percent: 25,
         tokens: 250_000,
-        want: { glyph: "\u{f0a9f}", color: "warning" },
+        want: { glyph: "\u{f0a9f}", percent: 25, color: "warning" },
       },
       {
         name: "mid past 200k",
         percent: 45,
         tokens: 450_000,
-        want: { glyph: "\u{f0aa1}", color: "error" },
+        want: { glyph: "\u{f0aa1}", percent: 45, color: "error" },
       },
     ];
     for (const { name, percent, tokens, want } of cases)

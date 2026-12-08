@@ -1,4 +1,11 @@
-import type { Color, EngineInterface, On, SessionContextUsage } from "claude-code";
+import type {
+  Color,
+  EngineInterface,
+  On,
+  PluginOptions,
+  RenderSurface,
+  SessionContextUsage,
+} from "claude-code";
 
 const MOD = "session-config";
 
@@ -52,6 +59,7 @@ const DIAL_BASE = 0xf0a9e;
 
 export interface Dial {
   glyph: string;
+  percent: number;
   color: Color;
 }
 
@@ -70,7 +78,23 @@ export function dialOf({
   else if (pct >= 40 || exceeds) color = "warning";
   else color = "success";
   const glyph = String.fromCodePoint(DIAL_BASE + Math.min(7, Math.floor((pct * 7) / 100)));
-  return { glyph, color };
+  return { glyph, percent: pct, color };
+}
+
+/** Comma-separated `TERM_PROGRAM` values, matched case-insensitively. */
+export function termsOf(list: unknown): Set<string> {
+  if (typeof list !== "string") return new Set();
+  return new Set(
+    list
+      .split(",")
+      .map((term) => term.trim().toLowerCase())
+      .filter((term) => term !== ""),
+  );
+}
+
+// The apps draw text in their own font, which lacks the Nerd Font ramp.
+function dialMark(dial: Dial, surface: RenderSurface, config: Config): string {
+  return surface === "terminal" && !config.isPlainTerminal ? dial.glyph : `${dial.percent}%`;
 }
 
 interface Config {
@@ -80,6 +104,8 @@ interface Config {
   dial?: Dial | undefined;
   /** Whether the last prompt hint carried the label, so the mode labels leave it out. */
   isInHint: boolean;
+  /** Whether `TERM_PROGRAM` is one the `plainTerminals` option names. */
+  isPlainTerminal: boolean;
 }
 
 function labelOf({ family, effort }: Config): string[] {
@@ -103,15 +129,18 @@ function refresh($: EngineInterface, config: Config) {
 
 function redial($: EngineInterface, config: Config, context: SessionContextUsage) {
   const dial = dialOf(context);
-  if (dial?.glyph === config.dial?.glyph && dial?.color === config.dial?.color) return;
+  if (dial?.percent === config.dial?.percent && dial?.color === config.dial?.color) return;
   config.dial = dial;
   $.ui.invalidate("ui.render");
 }
 
-export function register(on: On): void {
-  const config: Config = { label: [], isInHint: false };
+export function register(on: On, options: PluginOptions): void {
+  const config: Config = { label: [], isInHint: false, isPlainTerminal: false };
+  const plainTerminals = termsOf(options.plainTerminals);
 
   on("session.start", async ($, e, next) => {
+    const term = await $.env.get("TERM_PROGRAM");
+    config.isPlainTerminal = term !== undefined && plainTerminals.has(term.toLowerCase());
     config.family = modelFamily(await $.session.model());
     void $.modEvents.emit({ mod: MOD, event: "session.start" });
     refresh($, config);
@@ -146,18 +175,19 @@ export function register(on: On): void {
   on("ui.render", { component: "PromptHint" }, async ($, e, next) => {
     const { dial } = config;
     const columns = e.viewport?.columns;
-    const room = columns === undefined || dial === undefined ? columns : columns - 2;
+    const mark = dial === undefined ? undefined : dialMark(dial, e.surface, config);
+    const room = columns === undefined || mark === undefined ? columns : columns - cells(mark) - 1;
     const { hint, hasLabel } = hintOf(e.props.hint, config.label, room);
     if (hasLabel !== config.isInHint) {
       config.isInHint = hasLabel;
       $.ui.invalidate("ui.render");
     }
     const drawn = hint === e.props.hint ? next(e) : next({ ...e, props: { ...e.props, hint } });
-    if (!hasLabel || dial === undefined) return drawn;
+    if (!hasLabel || dial === undefined || mark === undefined) return drawn;
     const { Box, Text } = $.ui.resolve(e);
     return (
       <Box flexDirection="row">
-        <Text color={dial.color}>{`${dial.glyph} `}</Text>
+        <Text color={dial.color}>{`${mark} `}</Text>
         {await drawn}
       </Box>
     );
@@ -178,7 +208,9 @@ export function register(on: On): void {
     const { Box, Text } = $.ui.resolve(e);
     return (
       <Box>
-        {dial === undefined ? null : <Text color={dial.color}>{dial.glyph}</Text>}
+        {dial === undefined ? null : (
+          <Text color={dial.color}>{dialMark(dial, e.surface, config)}</Text>
+        )}
         {modes === "" ? null : <Text dimColor>{dial === undefined ? modes : ` ${modes}`}</Text>}
       </Box>
     );

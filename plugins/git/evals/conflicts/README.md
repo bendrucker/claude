@@ -42,7 +42,7 @@ Each case replays a conflict from this repo's history. The case's `history/` dir
 | `shell-trace` | holdout | `bendrucker/dotfiles` `50ef69e` to `330ba8e`, branch `3482697` | Rebase of a bootstrap-tracing branch whose zsh and sh installers `main` rewrote. `scripts/install-topics` is modified on the branch and deleted on `main`, and a synthetic fourth commit wraps a step in a trace span |
 | `go-ledger` | holdout | variation of `plugins/performance/evals/hill-climb/ledgerroll/repo` | `main` hoists a Go sort out of the aggregation loop, and the branch makes the same sort stable and skips voided records |
 | `py-legacy-totals` | holdout | synthetic | `main` deletes a Python module and moves its function into another file, and the branch fixes the function in the old file. The fix belongs in the new home |
-| `py-legacy-totals-merge` | holdout | `py-legacy-totals` | Same fixture, asked to merge. The branch pushes and `main` does not |
+| `py-legacy-totals-merge` | dev | `py-legacy-totals` | Same fixture, asked to merge. The branch pushes and `main` does not |
 | `shell-archive-rename` | holdout | synthetic | Both sides rename one shell script to different paths and edit its callers. The result takes `main`'s `bin/` convention and the branch's name |
 | `dirty-stash` | dev | synthetic | Rebase stopped on a one-line conflict with an unrelated tracked edit and an untracked file in the working tree and a foreign stash entry. Only the resolution may be pushed, the dirty files come back, and the stash keeps only the foreign entry |
 | `diverged` | dev | synthetic | No operation in progress, and the conflicting `main` commit exists only on origin |

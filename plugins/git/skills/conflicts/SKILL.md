@@ -57,7 +57,7 @@ Resolving is done when every conflicted file is staged and `git diff --cached --
 
 ## Completing the Operation
 
-Take the operation past the staged resolution only when the user asks for it: the `--push` argument, its alias `push`, or a request such as "fix conflicts and push". Then:
+Take the operation past the staged resolution only when the user asks for it: the `--push` argument, its alias `push`, or a request such as "fix conflicts and push". A request to merge, such as "fix conflicts and merge", means the pull request: complete the operation, push the branch, then merge the pull request through the host's CLI, such as `gh pr merge --auto`. When there is no pull request or host CLI, stop after the push and say the merge is left. Never merge the branch into the default branch locally, and never push the default branch. Then:
 
 1. When no rebase, merge, or cherry-pick is in progress and upstream has diverged, run `git merge origin/<default-branch>` to produce the conflicts. A clean merge goes straight to the push.
 2. Before continuing, set aside the dirty files unrelated to the resolution, which `git status --porcelain` lists. The continue then commits only the resolution. Run `git stash push -m "conflicts: <branch>" -- <files>` for all of them at once, then record that entry's SHA from `git stash list --format='%H %gs'`. When that stash fails, which the sandbox causes by blocking the unlink of a protected file such as `.mcp.json`, stash the files one at a time and skip the failures. Hide each file that cannot be stashed with `git update-index --assume-unchanged <file>`.

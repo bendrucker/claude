@@ -7,7 +7,8 @@ description: >-
   the result rather than how the work happened. Use when asked to de-slop,
   de-jargon, polish, tighten, trim, shorten, or cut down one of those, to strip
   AI voice from a draft before sending it, or when told that one reads as slop
-  or runs too long.
+  or runs too long. Invoke it before writing the rewrite, however short the
+  text, since its cuts differ from a plain edit.
 argument-hint: "[<file> | <pr> | <section> | <text>]"
 user-invocable: true
 allowed-tools:

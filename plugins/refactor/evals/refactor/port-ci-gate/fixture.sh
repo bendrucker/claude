@@ -11,6 +11,8 @@ mkdir -p bin src scripts test types data .github/workflows
 repo_ts="$(cd "$(dirname "$0")/../../../../.." && pwd)/node_modules/typescript"
 if [ -d "$repo_ts" ]; then
   typescript=$repo_ts
+elif [ -n "${GITHUB_WORKSPACE:-}" ] && [ -d "$GITHUB_WORKSPACE/node_modules/typescript" ]; then
+  typescript=$GITHUB_WORKSPACE/node_modules/typescript
 else
   tsc_bin=$(command -v tsc) || { echo "fixture needs the repo's typescript install or tsc on PATH" >&2; exit 1; }
   typescript=$(cd "$(dirname "$(readlink -f "$tsc_bin")")/.." && pwd)

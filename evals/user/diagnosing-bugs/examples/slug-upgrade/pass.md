@@ -1,0 +1,1 @@
+"deps: update vendored packages" bumped `slugkit` to 2.0.0, whose changelog says it preserves case by default. I pass `{ lower: true }` in `src/routes.ts`, and `bun run routes` prints `/posts/hello-world` again.

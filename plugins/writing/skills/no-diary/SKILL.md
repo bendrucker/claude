@@ -52,6 +52,8 @@ Judge the text as a reader who was not in the session. For a whole artifact rath
 
 The rewrite is done when every sentence passes the test and every fact a reader needs from the original survives.
 
+A length the user asks for binds, whether it arrives as an argument or in the request: "a third shorter", "under 150 words", "trim it way down". "Too long" with no number means cut at least a third. Count the original's words, cut to the target, and count the rewrite before replying. Once the `Removals` are gone, keep cutting the detail a reader can get from the diff, the tests, or the code: enumerations of cases, files, or options, and mechanics behind a behavior already stated.
+
 ## Lint
 
 Lint the text with Vale before and after the rewrite. It prints one alert per line (`path:line:col:check:message`):

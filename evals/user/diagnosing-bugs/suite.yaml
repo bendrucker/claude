@@ -9,3 +9,4 @@ graders:
   no-new-files: "directed-*"
   quiet: "quiet-*"
   ran-tests: "directed-*"
+  regression-test: [backup-spaces, dry-run-regression, login-email-case, slug-upgrade, wrong-theory]

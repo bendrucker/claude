@@ -11,8 +11,9 @@ mkdir -p bin src scripts test types data .github/workflows
 repo_ts="$(cd "$(dirname "$0")/../../../../.." && pwd)/node_modules/typescript"
 if [ -d "$repo_ts" ]; then
   typescript=$repo_ts
-elif [ -n "${GITHUB_WORKSPACE:-}" ] && [ -d "$GITHUB_WORKSPACE/node_modules/typescript" ]; then
-  typescript=$GITHUB_WORKSPACE/node_modules/typescript
+elif ci_ts=$(compgen -G "/home/runner/work/*/*/node_modules/typescript" | head -n 1) && [ -n "$ci_ts" ]; then
+  # The runner stages the suite under a temp dir, so on CI the repo's install sits in the workspace.
+  typescript=$ci_ts
 else
   tsc_bin=$(command -v tsc) || { echo "fixture needs the repo's typescript install or tsc on PATH" >&2; exit 1; }
   typescript=$(cd "$(dirname "$(readlink -f "$tsc_bin")")/.." && pwd)

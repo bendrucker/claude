@@ -22,10 +22,10 @@ Put each dashboard in a directory of its own, since ah reloads the page whenever
 
 Pick the layout from what the user will do with the page:
 
-- Numbers that move across runs, candidates, or time: a chart, one mark per step in order. Draw small SVG charts inline: bars, lines, dot strips, heatmap grids.
-- A queue being worked down (PRs, files, sessions, tests): one row or card per item with its state and its blocker, items that need the user sorted first, and failures grouped by cause with a count per group.
-- A comparison: the change per item next to its run-to-run spread, so noise reads differently from a real change.
-- A few headline numbers in tiles across the top, and an item's detail in a panel when it is clicked.
+- Values that change from step to step: a chart with one mark per step, in order. Draw small SVG charts inline: bars, lines, dot strips, heatmap grids.
+- A set of items, each with its own status: one row or card per item with its status and next action, and the items that need the user first. Collapse items that share an error into one group with a count.
+- Two versions measured side by side: each item's difference beside its variance across repeats, so a real difference stands apart from measurement variance.
+- Summary tiles across the top, and an item's detail in a panel when it is clicked.
 
 Show state with color from theme variables. Define colors on `:root` and redefine them under `@media (prefers-color-scheme: dark)`, and use the same variables in SVG.
 

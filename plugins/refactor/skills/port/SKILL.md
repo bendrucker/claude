@@ -20,7 +20,7 @@ Run old and new on the same inputs and diff the results before declaring done. W
 bun ${CLAUDE_PLUGIN_ROOT}/skills/port/scripts/diff-run.ts --old '<old command> {}' --new '<new command> {}' --out tmp/<task> <inputs...>
 ```
 
-It compares exit code, then stdout, then stderr, and writes `ledger.json` and `ledger.md` under `--out`. `{}` becomes the quoted input path, or pass `--stdin`. `--normalize <regex>` masks a field in both outputs, and each normalization is an exemption. Record nondeterministic or side-effecting calls once and replay them to both sides. For checkpoints, generated inputs, wrappers, fingerprints, and a pre-merge review, read [references/harness.md](references/harness.md).
+It compares exit code, then stdout, then stderr, and writes `ledger.json` and `ledger.md` under `--out`. Before trusting a harness someone else built, confirm it carries each signal it claims to compare: every wrapper around a side exits with that side's own exit status. Plant one known exit-status difference and check that the harness reports it. `{}` becomes the quoted input path, or pass `--stdin`. `--normalize <regex>` masks a field in both outputs, and each normalization is an exemption. Record nondeterministic or side-effecting calls once and replay them to both sides. For checkpoints, generated inputs, wrappers, fingerprints, and a pre-merge review, read [references/harness.md](references/harness.md).
 
 ## Ledger
 

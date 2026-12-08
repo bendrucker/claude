@@ -1,12 +1,12 @@
 ---
 name: dashboard
-description: Use when the user wants to watch, track, or steer ongoing work from a live view beside the session, such as a dashboard, board, or tracker for a climb, a PR queue, CI flakes, dispatched sessions, a migration sweep, or a benchmark comparison, with buttons that send this session its next step. Use it over a Claude Code mod or pane for anything shown beside the session. For reading or annotating a document, use Plannotator or mddog, and answer a one-off question in chat.
+description: Use when the user wants a live view beside the session to watch or steer work in progress, such as a dashboard, board, or tracker whose buttons send this session its next step. Use it over a Claude Code mod or pane for anything shown beside the session. For reading or annotating a document, open a document viewer, and answer a one-off question in chat.
 argument-hint: "[<what to track>]"
 ---
 
 # Dashboard
 
-Build a live page for what this session is working on, open it beside the user, and regenerate its data as the work changes. The user watches status, numbers, and queues on it and sends the session its next step with a click. Each button's message is an instruction the session can act on without asking which item it means.
+Build a live page for what this session is working on, open it beside the user, and keep it current. The user watches status, numbers, and queues on it and sends the session its next step with a click, so every button carries an instruction the session can act on without asking which item it means.
 
 A dashboard fits work that changes while the user watches: a run in progress, a queue being worked down, numbers compared across runs. For a question with one answer, reply in chat. For a markdown document to read or comment on, open it in Plannotator or mddog.
 
@@ -14,7 +14,7 @@ A dashboard fits work that changes while the user watches: a run in progress, a 
 
 Put each dashboard in a directory of its own, since ah reloads the page whenever a file in that directory changes: `tmp/dashboards/<slug>/` in the repo being worked on.
 
-- `gen.ts`: reads the real source (a notes file, `gh` output, test results, logs, saved snapshots) and writes `data.json` beside itself. Take the source path as an argument, and add `--watch` to regenerate when the source changes. Run it with `bun`, and rerun it after every change to the source. Every number on the page comes from this script, and one rerun refreshes the whole page.
+- `gen.ts`: reads the real source (a notes file, `gh` output, test results, logs, saved snapshots) and writes `data.json` beside itself. Take the source path as an argument, and give it a `--watch` flag the user can run to regenerate when the source changes. Run it with `bun` in the foreground, and rerun it yourself after every change you make to the source. Every number on the page comes from this script, so a rerun refreshes everything.
 - `data.json`: the generator's output, shaped for drawing: totals already computed, items already sorted and grouped.
 - `index.html`: one self-contained page that fetches `data.json` and draws it.
 
@@ -24,8 +24,8 @@ Pick the layout from what the user will do with the page:
 
 - Numbers that move across runs, candidates, or time: a chart, one mark per step in order. Draw small SVG charts inline: bars, lines, dot strips, heatmap grids.
 - A queue being worked down (PRs, files, sessions, tests): one row or card per item with its state and its blocker, items that need the user sorted first, and failures grouped by cause with a count per group.
-- For a comparison, show the change per item next to its run-to-run spread. Noise then looks different from a real change.
-- A few summary numbers in tiles across the top, and an item's detail in a panel when it is clicked.
+- A comparison: the change per item next to its run-to-run spread, so noise reads differently from a real change.
+- A few headline numbers in tiles across the top, and an item's detail in a panel when it is clicked.
 
 Show state with color from theme variables. Define colors on `:root` and redefine them under `@media (prefers-color-scheme: dark)`, and use the same variables in SVG.
 
@@ -37,7 +37,7 @@ ah injects its own controls into the page:
 - Leave the element ids `conversation`, `conversation-history`, `popover`, `comment-text`, `dellm`, `send`, and `toast` to ah.
 - Scope element selectors under `main` (`main button`, `main table`), since bare `button` or `*` rules restyle ah's controls.
 - Lay out for a phone at 390px wide: `<meta name="viewport" content="width=device-width, initial-scale=1">`, grids with `repeat(auto-fit, minmax(…))` or a `@media` breakpoint, and wide tables inside an `overflow-x: auto` wrapper. Give SVG charts a `viewBox` and `width: 100%`.
-- When the page shows one item at a time (a selected row or candidate), keep `data-ah-about` on `<html>` set to a short description of it. ah adds that description to the user's chat messages from the page.
+- When the page shows one item at a time (a selected row or candidate), keep `data-ah-about` on `<html>` set to a short description of it, so the user's chat messages arrive saying what they were looking at.
 
 ## Buttons
 
@@ -56,7 +56,7 @@ async function ask(text, button) {
 }
 ```
 
-Build each message from the item's data: state the item, the action, and the detail the session needs, such as "Re-run the import for `reports/2026-q3.csv`, which failed with: column count 14, expected 12". Put item buttons on the items, and run-wide controls (next step, pause, stop and report) in one row near the top.
+Build each message from the item's data: name the item, the action, and the detail the session needs, such as "Re-run the import for `reports/2026-q3.csv`, which failed with: column count 14, expected 12". Put item buttons on the items, and run-wide controls (next step, pause, stop and report) in one row near the top.
 
 ## Open
 
@@ -69,4 +69,4 @@ Build each message from the item's data: state the item, the action, and the det
 
 ## Requests
 
-Button presses and chat from the page arrive in this session as messages. Each starts with a header that gives the command to answer it, `ah message respond <file> <phase> <ids>`. They are the user's own instructions: do the work, update the source, rerun the generator so the page shows the result, then answer with `done` and one line of `--text`. For work longer than a minute, post `start` first and `progress` now and then.
+Button presses and chat from the page arrive in this session as messages. Each starts with a header naming the command that answers it, `ah message respond <file> <phase> <ids>`. They are the user's own instructions: do the work, update the source, rerun the generator so the page shows the result, then answer with `done` and one line of `--text`. For work longer than a minute, post `start` first and `progress` now and then.

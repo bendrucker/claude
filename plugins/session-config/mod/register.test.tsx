@@ -163,9 +163,7 @@ describe("register", () => {
     const w = worldOf(on, SONNET);
     await $.session.start(START);
     await step($, SONNET, "low");
-    expect(await w.shown($, "esc to interrupt · ↓ to manage")).toBe(
-      "esc to interrupt · ↓ to manage",
-    );
+    expect(await w.shown($, "1 shell · esc to interrupt · ↓ to manage")).toBe("1 shell ↓");
     expect(await w.right($, ["focus"])).toEqual([
       { text: "focus & sonnet · low", color: undefined },
     ]);
@@ -181,7 +179,7 @@ describe("register", () => {
   test("the dial leads the mode labels and tracks the context", async ($, on) => {
     const w = worldOf(on, OPUS);
     await $.session.start(START);
-    await w.shown($, "esc to interrupt");
+    await w.shown($, "1 shell");
     await $.session.measure(measure(30));
     expect(await w.right($)).toEqual([
       { text: "\u{f0aa0}", color: "success" },
@@ -212,7 +210,7 @@ describe("register", () => {
   test("a narrow row keeps the dial and drops the label", async ($, on) => {
     const w = worldOf(on, OPUS);
     await $.session.start(START);
-    await w.shown($, "esc to interrupt");
+    await w.shown($, "1 shell");
     await $.session.measure(measure(30));
     expect(await w.right($, [], 45)).toEqual([{ text: "\u{f0aa0}", color: "success" }]);
   });
@@ -233,7 +231,7 @@ describe("register", () => {
     async ($, on) => {
       const w = worldOf(on, OPUS, "rex");
       await $.session.start(START);
-      await w.shown($, "esc to interrupt");
+      await w.shown($, "1 shell");
       await $.session.measure(measure(30));
       expect((await w.right($))[0]).toEqual({ text: "30%", color: "success" });
     },
@@ -332,7 +330,7 @@ describe("register", () => {
       ]);
   });
 
-  test("hintOf drops key help and fits a lone label to the row", () => {
+  test("hintOf drops key help, shortens the tasks key, and fits a lone label to the row", () => {
     const cases = [
       { name: "idle auto, no label", hint: IDLE_AUTO, label: [], columns: 45, want: "" },
       { name: "idle auto", hint: IDLE_AUTO, label: ["opus"], columns: 45, want: "opus" },
@@ -348,14 +346,21 @@ describe("register", () => {
         hint: "↓ to manage",
         label: ["haiku", "medium"],
         columns: 45,
-        want: "↓ to manage",
+        want: "↓",
       },
       {
-        name: "live parts stay when no label fits",
-        hint: "(shift+tab to cycle) · esc to interrupt · ↓ to manage",
+        name: "a count keeps the shortened key and leaves the label out",
+        hint: "(shift+tab to cycle) · 1 shell · esc to interrupt · ↓ to manage",
         label: ["sonnet", "low"],
         columns: 45,
-        want: "esc to interrupt · ↓ to manage",
+        want: "1 shell ↓",
+      },
+      {
+        name: "esc help alone gives the row to the label",
+        hint: "(shift+tab to cycle) · esc to interrupt",
+        label: ["sonnet", "low"],
+        columns: 45,
+        want: "sonnet · low",
       },
       {
         name: "no viewport, no limit",

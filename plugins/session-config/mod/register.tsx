@@ -12,7 +12,14 @@ function modelFamily(id: string | undefined): string | undefined {
 
 // Static key help the engine repeats on every idle prompt. Matched exactly, so
 // reworded text falls through and the line draws as the engine has it.
-const KEY_HELP = new Set(["(shift+tab to cycle)", "← for agents"]);
+const KEY_HELP = new Set(["(shift+tab to cycle)", "← for agents", "esc to interrupt"]);
+
+// The tasks-dialog key, shortened to its arrow and attached to the count before it.
+const MANAGE = "↓ to manage";
+
+function joined(parts: string[]): string {
+  return parts.join(SEPARATOR).replace(`${SEPARATOR}${MANAGE}`, " ↓").replace(MANAGE, "↓");
+}
 
 // The mode pill is drawn outside the hint, and a mod can't read it. The room
 // left for the hint assumes the widest common pill (`⏵⏵ accept edits on`) plus
@@ -38,7 +45,7 @@ export function hintOf(
   columns?: number,
 ): { hint: string; hasLabel: boolean } {
   const parts = hint.split(SEPARATOR).filter((part) => part !== "" && !KEY_HELP.has(part.trim()));
-  if (parts.length > 0) return { hint: parts.join(SEPARATOR), hasLabel: false };
+  if (parts.length > 0) return { hint: joined(parts), hasLabel: false };
   const room = columns === undefined ? Infinity : columns - ROW_RESERVE;
   for (const part of label) {
     if (cells([...parts, part].join(SEPARATOR)) > room) break;

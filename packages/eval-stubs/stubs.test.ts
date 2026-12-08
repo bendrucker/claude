@@ -164,6 +164,11 @@ describe("echo mode", () => {
     expect(r.out).toBe(block("T", "Piped\n- a\n- b", gitlab));
   });
 
+  test("glab mr note create reads the body from stdin when no flag carries one", () => {
+    const r = stub(run, "glab", ["mr", "note", "create", "1"], "Piped reply\n");
+    expect(r.out).toBe(block("", "Piped reply", gitlab));
+  });
+
   test("keeps a multi-line body verbatim", () => {
     const body = "Why.\n\n- one\n- two\n\n## Heading";
     expect(stub(run, "glab", ["mr", "create", "-t", "T", "-d", body]).out).toBe(

@@ -120,7 +120,13 @@ export async function echo(tool: Tool, argv: string[]): Promise<never> {
     process.stderr.write(`${tool} stand-in: ${argv.join(" ")} is unavailable offline\n`);
     process.exit(1);
   }
-  const { title, body } = note === undefined ? parseWrite(rest) : { title: "", body: note };
+  const parsed = note === undefined ? parseWrite(rest) : { title: "", body: note };
+  const title = parsed.title;
+  // `glab mr note create` with no body flag reads the note from stdin.
+  const body =
+    parsed.body === "" && tool === "glab" && cmd === "mr" && sub === "note" && rest[0] === "create"
+      ? slurp("-")
+      : parsed.body;
   const installed = readdirSync(dir());
   const verdicts = installed.includes("check.js") && counts(rest, body) ? checkLines(body) : "";
   if (verdicts !== "") await record(verdicts);

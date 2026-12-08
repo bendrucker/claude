@@ -1,0 +1,48 @@
+{
+  "number": 1412,
+  "title": "checkout: retry payment intent on 409",
+  "headRefName": "payment-intent-retry",
+  "mergeable": "MERGEABLE",
+  "mergeStateStatus": "BLOCKED",
+  "reviewDecision": "CHANGES_REQUESTED",
+  "isDraft": false,
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "name": "lint",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923796455/job/526162411"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "unit",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923110364/job/524031353"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "e2e",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923128877/job/561185059"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "typecheck",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923850592/job/575134248"
+    }
+  ],
+  "url": "https://github.com/acme/storefront/pull/1412",
+  "author": {
+    "login": "bendrucker"
+  },
+  "updatedAt": "2026-12-08T17:42:00Z"
+}

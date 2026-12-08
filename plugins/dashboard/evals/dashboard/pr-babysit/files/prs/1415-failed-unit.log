@@ -1,0 +1,3 @@
+FAIL src/search/facets.test.ts > counts respect the active filters
+  AssertionError: expected { shoes: 14, bags: 3 } to deeply equal { shoes: 12, bags: 3 }
+  replica lag: test seeds the primary and reads the replica before it catches up

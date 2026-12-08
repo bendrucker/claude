@@ -1,0 +1,2 @@
+ah tool page .claude/notes/2026-12-08-prs/index.html --in tab
+terminal-browser open http://127.0.0.1:7420/page/eval-1 --split right

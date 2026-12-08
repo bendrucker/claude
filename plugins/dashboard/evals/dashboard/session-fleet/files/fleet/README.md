@@ -1,0 +1,1 @@
+`sessions.json` is `claude agents --json` for the sessions dispatched on the oxlint rule expansion. `prs.json` is `gh pr list --search "head:lint-" --state all --json ...` with checks summarized. `fleet/refresh.sh` rewrites both.

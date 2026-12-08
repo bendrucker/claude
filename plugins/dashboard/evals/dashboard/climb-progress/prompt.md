@@ -1,0 +1,1 @@
+I'm partway through the perf climb whose notes are in bench/CLIMB.md. Put something up beside me that I can keep open while it runs: how each candidate landed, what it's compounded to so far, and what's left to try, with a way to send you after the next lead from there.

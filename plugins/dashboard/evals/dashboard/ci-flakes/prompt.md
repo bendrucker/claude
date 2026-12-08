@@ -1,0 +1,1 @@
+CI on main has been flaky for a couple of weeks. I pulled the last 60 runs into ci/ since gh can't reach GitHub from here. Give me a flake tracker I can leave open beside me: which tests fail intermittently, how often, and since when, and let me send you after one to fix or quarantine it.

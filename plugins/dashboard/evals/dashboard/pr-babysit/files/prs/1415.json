@@ -1,0 +1,48 @@
+{
+  "number": 1415,
+  "title": "search: move facet counts to the read replica",
+  "headRefName": "facets-replica",
+  "mergeable": "MERGEABLE",
+  "mergeStateStatus": "UNSTABLE",
+  "reviewDecision": "APPROVED",
+  "isDraft": false,
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "name": "lint",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923585846/job/549853058"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "unit",
+      "status": "COMPLETED",
+      "conclusion": "FAILURE",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923853557/job/515554168"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "e2e",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923257261/job/514395625"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "typecheck",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/192318213/job/532082748"
+    }
+  ],
+  "url": "https://github.com/acme/storefront/pull/1415",
+  "author": {
+    "login": "bendrucker"
+  },
+  "updatedAt": "2026-12-08T17:45:00Z"
+}

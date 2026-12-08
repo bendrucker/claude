@@ -1,0 +1,1 @@
+`bun migrate/run.ts <file>...` rewrites each test file from Jest to Vitest, runs it, and appends one JSON line per file to `results.jsonl`: `status` is `done`, `failed` (with `error` and `line`), or `skipped` (with `reason`). Rerunning a file appends a new line, so the last line per file wins.

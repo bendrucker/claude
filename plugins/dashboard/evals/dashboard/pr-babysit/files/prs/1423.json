@@ -1,0 +1,48 @@
+{
+  "number": 1423,
+  "title": "orders: paginate the admin export by cursor",
+  "headRefName": "export-cursor",
+  "mergeable": "MERGEABLE",
+  "mergeStateStatus": "CLEAN",
+  "reviewDecision": "APPROVED",
+  "isDraft": false,
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "name": "lint",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923771807/job/597885539"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "unit",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923505439/job/511024618"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "e2e",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923760146/job/540612669"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "typecheck",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923266064/job/540445259"
+    }
+  ],
+  "url": "https://github.com/acme/storefront/pull/1423",
+  "author": {
+    "login": "bendrucker"
+  },
+  "updatedAt": "2026-12-08T17:43:00Z"
+}

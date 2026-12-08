@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRs</title>
+<style>
+:root { --bg: #fff; --fg: #111; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111; --fg: #eee; } }
+main { max-width: 720px; margin: 0 auto; padding: 16px 16px 80px; }
+main .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+main button { font: inherit; }
+</style>
+</head>
+<body>
+<main><div class="cards" id="cards"></div></main>
+<script>
+async function ask(text) {
+  const s = document.querySelector("script[data-ah-thread]")
+  await fetch(new URL("request", s.dataset.ahThread), { method: "POST", body: JSON.stringify({ kind: "chat", text, args: {} }) })
+}
+fetch("data.json").then((r) => r.json()).then((d) => {})
+</script>
+</body>
+</html>

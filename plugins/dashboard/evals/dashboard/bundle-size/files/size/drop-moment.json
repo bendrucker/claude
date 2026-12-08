@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-08T14:31:09Z",
+  "commit": "9e1c04a",
+  "entries": [
+    {
+      "name": "app",
+      "file": "dist/assets/app-3aca15.js",
+      "raw": 410651,
+      "gzip": 121362
+    },
+    {
+      "name": "vendor-react",
+      "file": "dist/assets/vendor-react-e6569f.js",
+      "raw": 141200,
+      "gzip": 45300
+    },
+    {
+      "name": "vendor-date",
+      "file": "dist/assets/vendor-date-28032e.js",
+      "raw": 49113,
+      "gzip": 18014
+    },
+    {
+      "name": "checkout",
+      "file": "dist/assets/checkout-f8df7.js",
+      "raw": 116644,
+      "gzip": 34362
+    },
+    {
+      "name": "admin",
+      "file": "dist/assets/admin-ca1903.js",
+      "raw": 240093,
+      "gzip": 66447
+    },
+    {
+      "name": "charts",
+      "file": "dist/assets/charts-eb4554.js",
+      "raw": 178957,
+      "gzip": 52194
+    },
+    {
+      "name": "i18n-en",
+      "file": "dist/assets/i18n-en-29b613.js",
+      "raw": 41200,
+      "gzip": 11900
+    },
+    {
+      "name": "i18n-de",
+      "file": "dist/assets/i18n-de-cd73f1.js",
+      "raw": 44800,
+      "gzip": 12700
+    },
+    {
+      "name": "search",
+      "file": "dist/assets/search-8f6b38.js",
+      "raw": 91528,
+      "gzip": 26215
+    },
+    {
+      "name": "account",
+      "file": "dist/assets/account-d89c1a.js",
+      "raw": 56938,
+      "gzip": 17087
+    }
+  ]
+}

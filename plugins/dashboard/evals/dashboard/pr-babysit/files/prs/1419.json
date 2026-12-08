@@ -1,0 +1,48 @@
+{
+  "number": 1419,
+  "title": "deps: bump vitest to 4.1",
+  "headRefName": "renovate/vitest-4.x",
+  "mergeable": "CONFLICTING",
+  "mergeStateStatus": "DIRTY",
+  "reviewDecision": "REVIEW_REQUIRED",
+  "isDraft": false,
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "name": "lint",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923598277/job/526676149"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "unit",
+      "status": "IN_PROGRESS",
+      "conclusion": "",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923420564/job/583670817"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "e2e",
+      "status": "QUEUED",
+      "conclusion": "",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923903727/job/546821342"
+    },
+    {
+      "__typename": "CheckRun",
+      "name": "typecheck",
+      "status": "COMPLETED",
+      "conclusion": "SUCCESS",
+      "workflowName": "CI",
+      "detailsUrl": "https://github.com/acme/storefront/actions/runs/1923179207/job/523504815"
+    }
+  ],
+  "url": "https://github.com/acme/storefront/pull/1419",
+  "author": {
+    "login": "bendrucker"
+  },
+  "updatedAt": "2026-12-08T17:49:00Z"
+}

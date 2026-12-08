@@ -1,0 +1,141 @@
+{"file":"packages/api/src/jobs/price-format.test.ts","status":"done","ms":536,"at":"2026-12-08T15:02:11.000Z"}
+{"file":"packages/api/src/lib/cart-format.test.ts","status":"skipped","ms":1098,"reason":"already on vitest","at":"2026-12-08T15:02:13.300Z"}
+{"file":"packages/api/src/handlers/tax-sync.test.ts","status":"done","ms":975,"at":"2026-12-08T15:02:15.600Z"}
+{"file":"packages/api/src/lib/facet.test.ts","status":"failed","ms":871,"error":"vi.mock factory references a variable declared later (hoisting)","line":66,"at":"2026-12-08T15:02:17.900Z"}
+{"file":"packages/api/src/handlers/token-client.test.ts","status":"done","ms":632,"at":"2026-12-08T15:02:20.200Z"}
+{"file":"packages/api/src/lib/facet-client.test.ts","status":"done","ms":914,"at":"2026-12-08T15:02:22.500Z"}
+{"file":"packages/api/src/routes/user-format.test.ts","status":"done","ms":374,"at":"2026-12-08T15:02:24.800Z"}
+{"file":"packages/api/src/handlers/order-format.test.ts","status":"failed","ms":319,"error":"vi.mock factory references a variable declared later (hoisting)","line":70,"at":"2026-12-08T15:02:27.100Z"}
+{"file":"packages/api/src/jobs/order.test.ts","status":"done","ms":1085,"at":"2026-12-08T15:02:29.400Z"}
+{"file":"packages/api/src/routes/session.test.ts","status":"done","ms":724,"at":"2026-12-08T15:02:31.700Z"}
+{"file":"packages/api/src/handlers/report.test.ts","status":"done","ms":528,"at":"2026-12-08T15:02:34.000Z"}
+{"file":"packages/api/src/utils/session-format.test.ts","status":"failed","ms":509,"error":"vi.mock factory references a variable declared later (hoisting)","line":121,"at":"2026-12-08T15:02:36.300Z"}
+{"file":"packages/api/src/models/invoice-client.test.ts","status":"skipped","ms":846,"reason":"no tests in file","at":"2026-12-08T15:02:38.600Z"}
+{"file":"packages/api/src/models/facet.test.ts","status":"done","ms":883,"at":"2026-12-08T15:02:40.900Z"}
+{"file":"packages/api/src/routes/facet-client.test.ts","status":"done","ms":391,"at":"2026-12-08T15:02:43.200Z"}
+{"file":"packages/api/src/jobs/report-client.test.ts","status":"failed","ms":258,"error":"vi.mock factory references a variable declared later (hoisting)","line":101,"at":"2026-12-08T15:02:45.500Z"}
+{"file":"packages/api/src/jobs/token.test.ts","status":"done","ms":968,"at":"2026-12-08T15:02:47.800Z"}
+{"file":"packages/api/src/handlers/session.test.ts","status":"done","ms":1066,"at":"2026-12-08T15:02:50.100Z"}
+{"file":"packages/api/src/lib/facet-store.test.ts","status":"done","ms":312,"at":"2026-12-08T15:02:52.400Z"}
+{"file":"packages/api/src/utils/report.test.ts","status":"failed","ms":443,"error":"vi.mock factory references a variable declared later (hoisting)","line":75,"at":"2026-12-08T15:02:54.700Z"}
+{"file":"packages/api/src/handlers/queue-sync.test.ts","status":"done","ms":296,"at":"2026-12-08T15:02:57.000Z"}
+{"file":"packages/api/src/models/token-client.test.ts","status":"done","ms":275,"at":"2026-12-08T15:02:59.300Z"}
+{"file":"packages/web/src/components/token-format.test.ts","status":"done","ms":747,"at":"2026-12-08T15:03:01.600Z"}
+{"file":"packages/web/src/lib/report-format.test.ts","status":"failed","ms":816,"error":"vi.mock factory references a variable declared later (hoisting)","line":81,"at":"2026-12-08T15:03:03.900Z"}
+{"file":"packages/web/src/routes/report.test.ts","status":"done","ms":511,"at":"2026-12-08T15:03:06.200Z"}
+{"file":"packages/web/src/models/report-store.test.ts","status":"done","ms":662,"at":"2026-12-08T15:03:08.500Z"}
+{"file":"packages/web/src/routes/order-store.test.ts","status":"done","ms":386,"at":"2026-12-08T15:03:10.800Z"}
+{"file":"packages/web/src/jobs/tax-store.test.ts","status":"failed","ms":380,"error":"vi.mock factory references a variable declared later (hoisting)","line":30,"at":"2026-12-08T15:03:13.100Z"}
+{"file":"packages/web/src/jobs/report-format.test.ts","status":"done","ms":702,"at":"2026-12-08T15:03:15.400Z"}
+{"file":"packages/web/src/routes/cart-client.test.ts","status":"done","ms":795,"at":"2026-12-08T15:03:17.700Z"}
+{"file":"packages/web/src/jobs/token.test.ts","status":"done","ms":762,"at":"2026-12-08T15:03:20.000Z"}
+{"file":"packages/web/src/models/session-client.test.ts","status":"failed","ms":430,"error":"vi.mock factory references a variable declared later (hoisting)","line":106,"at":"2026-12-08T15:03:22.300Z"}
+{"file":"packages/web/src/utils/queue.test.ts","status":"done","ms":1033,"at":"2026-12-08T15:03:24.600Z"}
+{"file":"packages/web/src/handlers/queue-sync.test.ts","status":"done","ms":210,"at":"2026-12-08T15:03:26.900Z"}
+{"file":"packages/web/src/components/token-client.test.ts","status":"skipped","ms":905,"reason":"already on vitest","at":"2026-12-08T15:03:29.200Z"}
+{"file":"packages/web/src/utils/session-store.test.ts","status":"failed","ms":667,"error":"vi.mock factory references a variable declared later (hoisting)","line":48,"at":"2026-12-08T15:03:31.500Z"}
+{"file":"packages/web/src/utils/order.test.ts","status":"done","ms":774,"at":"2026-12-08T15:03:33.800Z"}
+{"file":"packages/web/src/lib/cart-sync.test.ts","status":"done","ms":234,"at":"2026-12-08T15:03:36.100Z"}
+{"file":"packages/web/src/utils/price-format.test.ts","status":"done","ms":224,"at":"2026-12-08T15:03:38.400Z"}
+{"file":"packages/web/src/components/invoice-format.test.ts","status":"failed","ms":807,"error":"test uses the done callback, which vitest removed","line":57,"at":"2026-12-08T15:03:40.700Z"}
+{"file":"packages/web/src/lib/facet-store.test.ts","status":"done","ms":218,"at":"2026-12-08T15:03:43.000Z"}
+{"file":"packages/web/src/handlers/tax-client.test.ts","status":"done","ms":537,"at":"2026-12-08T15:03:45.300Z"}
+{"file":"packages/web/src/routes/token-format.test.ts","status":"done","ms":563,"at":"2026-12-08T15:03:47.600Z"}
+{"file":"packages/web/src/jobs/invoice.test.ts","status":"failed","ms":1055,"error":"test uses the done callback, which vitest removed","line":32,"at":"2026-12-08T15:03:49.900Z"}
+{"file":"packages/web/src/utils/user-sync.test.ts","status":"done","ms":919,"at":"2026-12-08T15:03:52.200Z"}
+{"file":"packages/worker/src/jobs/cart-client.test.ts","status":"skipped","ms":956,"reason":"generated file","at":"2026-12-08T15:03:54.500Z"}
+{"file":"packages/worker/src/routes/order.test.ts","status":"done","ms":494,"at":"2026-12-08T15:03:56.800Z"}
+{"file":"packages/worker/src/models/cart-format.test.ts","status":"failed","ms":367,"error":"test uses the done callback, which vitest removed","line":88,"at":"2026-12-08T15:03:59.100Z"}
+{"file":"packages/worker/src/jobs/invoice.test.ts","status":"done","ms":726,"at":"2026-12-08T15:04:01.400Z"}
+{"file":"packages/worker/src/routes/session-format.test.ts","status":"done","ms":388,"at":"2026-12-08T15:04:03.700Z"}
+{"file":"packages/worker/src/routes/invoice-client.test.ts","status":"done","ms":1047,"at":"2026-12-08T15:04:06.000Z"}
+{"file":"packages/worker/src/lib/report-format.test.ts","status":"failed","ms":1024,"error":"test uses the done callback, which vitest removed","line":123,"at":"2026-12-08T15:04:08.300Z"}
+{"file":"packages/worker/src/routes/queue-store.test.ts","status":"done","ms":320,"at":"2026-12-08T15:04:10.600Z"}
+{"file":"packages/worker/src/lib/tax-client.test.ts","status":"done","ms":292,"at":"2026-12-08T15:04:12.900Z"}
+{"file":"packages/worker/src/lib/facet-client.test.ts","status":"done","ms":373,"at":"2026-12-08T15:04:15.200Z"}
+{"file":"packages/worker/src/models/price-client.test.ts","status":"failed","ms":811,"error":"test uses the done callback, which vitest removed","line":38,"at":"2026-12-08T15:04:17.500Z"}
+{"file":"packages/worker/src/utils/invoice-client.test.ts","status":"skipped","ms":794,"reason":"already on vitest","at":"2026-12-08T15:04:19.800Z"}
+{"file":"packages/worker/src/models/export-format.test.ts","status":"done","ms":474,"at":"2026-12-08T15:04:22.100Z"}
+{"file":"packages/worker/src/models/session-client.test.ts","status":"done","ms":327,"at":"2026-12-08T15:04:24.400Z"}
+{"file":"packages/worker/src/routes/session-sync.test.ts","status":"failed","ms":499,"error":"test uses the done callback, which vitest removed","line":101,"at":"2026-12-08T15:04:26.700Z"}
+{"file":"packages/worker/src/models/token-store.test.ts","status":"done","ms":333,"at":"2026-12-08T15:04:29.000Z"}
+{"file":"packages/worker/src/routes/report-store.test.ts","status":"done","ms":265,"at":"2026-12-08T15:04:31.300Z"}
+{"file":"packages/worker/src/handlers/session-sync.test.ts","status":"done","ms":446,"at":"2026-12-08T15:04:33.600Z"}
+{"file":"packages/worker/src/handlers/queue.test.ts","status":"failed","ms":526,"error":"custom snapshot serializer not registered (expect.addSnapshotSerializer)","line":66,"at":"2026-12-08T15:04:35.900Z"}
+{"file":"packages/worker/src/jobs/report-format.test.ts","status":"done","ms":798,"at":"2026-12-08T15:04:38.200Z"}
+{"file":"packages/worker/src/handlers/price-sync.test.ts","status":"done","ms":605,"at":"2026-12-08T15:04:40.500Z"}
+{"file":"packages/worker/src/models/facet.test.ts","status":"done","ms":935,"at":"2026-12-08T15:04:42.800Z"}
+{"file":"packages/worker/src/handlers/token-format.test.ts","status":"failed","ms":376,"error":"custom snapshot serializer not registered (expect.addSnapshotSerializer)","line":90,"at":"2026-12-08T15:04:45.100Z"}
+{"file":"packages/worker/src/routes/export-format.test.ts","status":"done","ms":806,"at":"2026-12-08T15:04:47.400Z"}
+{"file":"packages/billing/src/handlers/order-format.test.ts","status":"done","ms":721,"at":"2026-12-08T15:04:49.700Z"}
+{"file":"packages/billing/src/utils/queue-format.test.ts","status":"done","ms":243,"at":"2026-12-08T15:04:52.000Z"}
+{"file":"packages/billing/src/utils/tax-format.test.ts","status":"failed","ms":666,"error":"custom snapshot serializer not registered (expect.addSnapshotSerializer)","line":68,"at":"2026-12-08T15:04:54.300Z"}
+{"file":"packages/billing/src/routes/export-client.test.ts","status":"done","ms":511,"at":"2026-12-08T15:04:56.600Z"}
+{"file":"packages/billing/src/models/order-sync.test.ts","status":"done","ms":210,"at":"2026-12-08T15:04:58.900Z"}
+{"file":"packages/billing/src/lib/token-sync.test.ts","status":"done","ms":748,"at":"2026-12-08T15:05:01.200Z"}
+{"file":"packages/billing/src/handlers/report-store.test.ts","status":"failed","ms":720,"error":"custom snapshot serializer not registered (expect.addSnapshotSerializer)","line":98,"at":"2026-12-08T15:05:03.500Z"}
+{"file":"packages/billing/src/components/cart-sync.test.ts","status":"done","ms":984,"at":"2026-12-08T15:05:05.800Z"}
+{"file":"packages/billing/src/lib/user.test.ts","status":"done","ms":222,"at":"2026-12-08T15:05:08.100Z"}
+{"file":"packages/billing/src/components/export.test.ts","status":"skipped","ms":938,"reason":"already on vitest","at":"2026-12-08T15:05:10.400Z"}
+{"file":"packages/billing/src/jobs/price-sync.test.ts","status":"failed","ms":657,"error":"jest.requireActual has no codemod rule","line":39,"at":"2026-12-08T15:05:12.700Z"}
+{"file":"packages/billing/src/utils/order-client.test.ts","status":"done","ms":899,"at":"2026-12-08T15:05:15.000Z"}
+{"file":"packages/billing/src/handlers/user-store.test.ts","status":"done","ms":1038,"at":"2026-12-08T15:05:17.300Z"}
+{"file":"packages/billing/src/handlers/session-sync.test.ts","status":"done","ms":1089,"at":"2026-12-08T15:05:19.600Z"}
+{"file":"packages/billing/src/jobs/tax.test.ts","status":"failed","ms":768,"error":"jest.requireActual has no codemod rule","line":68,"at":"2026-12-08T15:05:21.900Z"}
+{"file":"packages/billing/src/lib/user-sync.test.ts","status":"done","ms":408,"at":"2026-12-08T15:05:24.200Z"}
+{"file":"packages/billing/src/handlers/report-sync.test.ts","status":"done","ms":554,"at":"2026-12-08T15:05:26.500Z"}
+{"file":"packages/billing/src/routes/token.test.ts","status":"done","ms":851,"at":"2026-12-08T15:05:28.800Z"}
+{"file":"packages/billing/src/utils/report-store.test.ts","status":"failed","ms":896,"error":"jest.requireActual has no codemod rule","line":6,"at":"2026-12-08T15:05:31.100Z"}
+{"file":"packages/billing/src/utils/cart-sync.test.ts","status":"done","ms":525,"at":"2026-12-08T15:05:33.400Z"}
+{"file":"packages/billing/src/models/facet-sync.test.ts","status":"skipped","ms":859,"reason":"generated file","at":"2026-12-08T15:05:35.700Z"}
+{"file":"packages/billing/src/jobs/invoice-client.test.ts","status":"done","ms":426,"at":"2026-12-08T15:05:38.000Z"}
+{"file":"packages/billing/src/routes/price-format.test.ts","status":"done","ms":724,"at":"2026-12-08T15:05:40.300Z"}
+{"file":"packages/billing/src/routes/invoice-format.test.ts","status":"done","ms":711,"at":"2026-12-08T15:05:42.600Z"}
+{"file":"packages/search/src/handlers/token-client.test.ts","status":"done","ms":422,"at":"2026-12-08T15:05:44.900Z"}
+{"file":"packages/search/src/lib/facet-client.test.ts","status":"done","ms":849,"at":"2026-12-08T15:05:47.200Z"}
+{"file":"packages/search/src/lib/order-format.test.ts","status":"done","ms":949,"at":"2026-12-08T15:05:49.500Z"}
+{"file":"packages/search/src/components/queue-store.test.ts","status":"done","ms":948,"at":"2026-12-08T15:05:51.800Z"}
+{"file":"packages/search/src/jobs/facet-sync.test.ts","status":"done","ms":664,"at":"2026-12-08T15:05:54.100Z"}
+{"file":"packages/search/src/lib/invoice-sync.test.ts","status":"done","ms":671,"at":"2026-12-08T15:05:56.400Z"}
+{"file":"packages/search/src/models/export-sync.test.ts","status":"done","ms":866,"at":"2026-12-08T15:05:58.700Z"}
+{"file":"packages/search/src/jobs/invoice-store.test.ts","status":"skipped","ms":226,"reason":"generated file","at":"2026-12-08T15:06:01.000Z"}
+{"file":"packages/search/src/models/price.test.ts","status":"done","ms":851,"at":"2026-12-08T15:06:03.300Z"}
+{"file":"packages/search/src/components/token.test.ts","status":"done","ms":741,"at":"2026-12-08T15:06:05.600Z"}
+{"file":"packages/search/src/components/price-store.test.ts","status":"done","ms":452,"at":"2026-12-08T15:06:07.900Z"}
+{"file":"packages/search/src/routes/order.test.ts","status":"done","ms":420,"at":"2026-12-08T15:06:10.200Z"}
+{"file":"packages/search/src/components/facet.test.ts","status":"done","ms":1063,"at":"2026-12-08T15:06:12.500Z"}
+{"file":"packages/search/src/routes/report-store.test.ts","status":"done","ms":883,"at":"2026-12-08T15:06:14.800Z"}
+{"file":"packages/search/src/models/user-sync.test.ts","status":"done","ms":641,"at":"2026-12-08T15:06:17.100Z"}
+{"file":"packages/search/src/components/tax-sync.test.ts","status":"done","ms":277,"at":"2026-12-08T15:06:19.400Z"}
+{"file":"packages/search/src/components/tax-format.test.ts","status":"done","ms":686,"at":"2026-12-08T15:06:21.700Z"}
+{"file":"packages/search/src/models/order.test.ts","status":"done","ms":1083,"at":"2026-12-08T15:06:24.000Z"}
+{"file":"packages/search/src/routes/tax-format.test.ts","status":"skipped","ms":912,"reason":"no tests in file","at":"2026-12-08T15:06:26.300Z"}
+{"file":"packages/search/src/routes/tax-client.test.ts","status":"done","ms":1091,"at":"2026-12-08T15:06:28.600Z"}
+{"file":"packages/search/src/routes/export-format.test.ts","status":"done","ms":487,"at":"2026-12-08T15:06:30.900Z"}
+{"file":"packages/search/src/components/cart.test.ts","status":"done","ms":865,"at":"2026-12-08T15:06:33.200Z"}
+{"file":"packages/search/src/jobs/token.test.ts","status":"done","ms":465,"at":"2026-12-08T15:06:35.500Z"}
+{"file":"packages/search/src/routes/price-sync.test.ts","status":"done","ms":687,"at":"2026-12-08T15:06:37.800Z"}
+{"file":"packages/admin/src/components/tax-store.test.ts","status":"done","ms":1095,"at":"2026-12-08T15:06:40.100Z"}
+{"file":"packages/admin/src/components/queue-sync.test.ts","status":"done","ms":477,"at":"2026-12-08T15:06:42.400Z"}
+{"file":"packages/admin/src/handlers/export.test.ts","status":"done","ms":307,"at":"2026-12-08T15:06:44.700Z"}
+{"file":"packages/admin/src/components/tax.test.ts","status":"done","ms":903,"at":"2026-12-08T15:06:47.000Z"}
+{"file":"packages/admin/src/models/invoice-client.test.ts","status":"done","ms":587,"at":"2026-12-08T15:06:49.300Z"}
+{"file":"packages/admin/src/utils/token.test.ts","status":"done","ms":267,"at":"2026-12-08T15:06:51.600Z"}
+{"file":"packages/admin/src/lib/export-format.test.ts","status":"done","ms":827,"at":"2026-12-08T15:06:53.900Z"}
+{"file":"packages/admin/src/lib/order-sync.test.ts","status":"done","ms":671,"at":"2026-12-08T15:06:56.200Z"}
+{"file":"packages/admin/src/utils/user-format.test.ts","status":"done","ms":1063,"at":"2026-12-08T15:06:58.500Z"}
+{"file":"packages/admin/src/models/order-format.test.ts","status":"done","ms":970,"at":"2026-12-08T15:07:00.800Z"}
+{"file":"packages/admin/src/lib/queue-format.test.ts","status":"done","ms":284,"at":"2026-12-08T15:07:03.100Z"}
+{"file":"packages/admin/src/utils/cart-store.test.ts","status":"done","ms":797,"at":"2026-12-08T15:07:05.400Z"}
+{"file":"packages/admin/src/routes/queue-sync.test.ts","status":"done","ms":834,"at":"2026-12-08T15:07:07.700Z"}
+{"file":"packages/admin/src/handlers/report-format.test.ts","status":"done","ms":383,"at":"2026-12-08T15:07:10.000Z"}
+{"file":"packages/admin/src/routes/session-format.test.ts","status":"done","ms":484,"at":"2026-12-08T15:07:12.300Z"}
+{"file":"packages/admin/src/routes/report-client.test.ts","status":"done","ms":643,"at":"2026-12-08T15:07:14.600Z"}
+{"file":"packages/admin/src/handlers/export-format.test.ts","status":"done","ms":996,"at":"2026-12-08T15:07:16.900Z"}
+{"file":"packages/admin/src/components/invoice.test.ts","status":"done","ms":853,"at":"2026-12-08T15:07:19.200Z"}
+{"file":"packages/admin/src/utils/tax-store.test.ts","status":"done","ms":762,"at":"2026-12-08T15:07:21.500Z"}
+{"file":"packages/admin/src/components/user-sync.test.ts","status":"done","ms":207,"at":"2026-12-08T15:07:23.800Z"}
+{"file":"packages/admin/src/utils/invoice-format.test.ts","status":"done","ms":320,"at":"2026-12-08T15:07:26.100Z"}
+{"file":"packages/admin/src/lib/cart-sync.test.ts","status":"done","ms":552,"at":"2026-12-08T15:07:28.400Z"}
+{"file":"packages/admin/src/handlers/queue-store.test.ts","status":"done","ms":964,"at":"2026-12-08T15:07:30.700Z"}
+{"file":"packages/admin/src/jobs/token-store.test.ts","status":"done","ms":408,"at":"2026-12-08T15:07:33.000Z"}

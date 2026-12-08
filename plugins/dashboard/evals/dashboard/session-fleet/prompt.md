@@ -1,0 +1,1 @@
+I've dispatched seven sessions on the oxlint rule expansion. fleet/sessions.json is `claude agents --json` and fleet/prs.json is their PRs, both snapshots since nothing's reachable from here. Put a fleet board up beside me: what each one is doing, which are stuck or waiting on me, and their PR state, with buttons to nudge or close each.

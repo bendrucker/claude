@@ -5,13 +5,16 @@ import { join } from "node:path";
 import { $ } from "bun";
 
 const SOURCES = [
+  "ah.ts",
   "calls.ts",
   "claude.ts",
   "echo.ts",
   "gh.ts",
   "glab.ts",
+  "page.ts",
   "rex.ts",
   "snapshot.ts",
+  "terminal-browser.ts",
   "wt.ts",
   "install.sh",
   "preamble.sh",
@@ -906,5 +909,74 @@ describe("dispatch stand-ins", () => {
       `launch eval-x ${join(repo, ".worktrees/eval-x")} place=tab title=Eval X`,
     );
     expect((await calls(r)).some((l) => l.startsWith("wt "))).toBe(true);
+  });
+});
+
+describe("page stand-ins", () => {
+  async function dashboard(cwd: string): Promise<string> {
+    const dir = join(cwd, "dash");
+    await Bun.write(join(dir, "index.html"), "<main>hi</main>\n");
+    await Bun.write(join(dir, "data.json"), '{"n":1}\n');
+    await Bun.write(join(dir, "gen.ts"), "console.log(1)\n");
+    await Bun.write(join(dir, ".hidden.js"), "secret\n");
+    return dir;
+  }
+
+  test("--page starts empty captures", async () => {
+    const { cwd } = await install(["--page"]);
+    const texts = await Promise.all(
+      ["page.html", "data.json", "bundle.txt"].map(async (f) =>
+        Bun.file(join(cwd, ".eval-page", f)).text(),
+      ),
+    );
+    expect(texts).toEqual(["", "", ""]);
+  });
+
+  test("ah tool page records the call, prints a URL, and captures the page's directory", async () => {
+    const home = await install(["--page"]);
+    await dashboard(home.cwd);
+    const res = stub(home, "ah", ["tool", "page", "dash/index.html", "--in", "tab"]);
+    expect(res.code).toBe(0);
+    expect(res.out).toBe("http://127.0.0.1:7420/page/eval-1\n");
+    const page = join(home.cwd, ".eval-page");
+    expect(await Bun.file(join(page, "page.html")).text()).toBe("<main>hi</main>\n");
+    expect(await Bun.file(join(page, "data.json")).text()).toBe('{"n":1}\n');
+    const bundle = await Bun.file(join(page, "bundle.txt")).text();
+    expect(bundle).toContain("=== gen.ts ===\nconsole.log(1)");
+    expect(bundle).toContain("=== index.html ===");
+    expect(bundle).not.toContain("data.json");
+    expect(bundle).not.toContain("secret");
+    expect(await Bun.file(join(home.cwd, ".eval-calls")).text()).toBe(
+      "ah tool page dash/index.html --in tab\n",
+    );
+  });
+
+  test("ah refuses a page that is not an HTML file", async () => {
+    const home = await install(["--page"]);
+    expect(stub(home, "ah", ["tool", "page", "missing.html"]).code).toBe(1);
+  });
+
+  test("terminal-browser open records a URL and captures a file", async () => {
+    const home = await install(["--page"]);
+    await dashboard(home.cwd);
+    expect(
+      stub(home, "terminal-browser", [
+        "open",
+        "http://127.0.0.1:7420/page/eval-1",
+        "--split",
+        "right",
+      ]).code,
+    ).toBe(0);
+    expect(await Bun.file(join(home.cwd, ".eval-page/page.html")).text()).toBe("");
+    expect(stub(home, "terminal-browser", ["open", "dash/index.html"]).code).toBe(0);
+    expect(await Bun.file(join(home.cwd, ".eval-page/page.html")).text()).toBe("<main>hi</main>\n");
+    expect(await Bun.file(join(home.cwd, ".eval-calls")).text()).toBe(
+      "terminal-browser open http://127.0.0.1:7420/page/eval-1 --split right\nterminal-browser open dash/index.html\n",
+    );
+  });
+
+  test("other ah calls fail offline", async () => {
+    const home = await install();
+    expect(stub(home, "ah", ["doc", "x.md"]).code).toBe(1);
   });
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the gh, glab, rex, wt, and claude stand-ins into the run's home, each bundled into one file so it runs
+# Installs the gh, glab, rex, wt, claude, ah, and terminal-browser stand-ins into the run's home, each bundled into one file so it runs
 # after the staged tree is gone. Case sessions inherit PATH from the operator's shell, and the
 # Bash tool's zsh sources only .zshenv from the run's home and its bash .bashrc, so those files put
 # the stand-ins first for both eval arms. A fixture that writes $HOME/.eval-stubs/meta.json gets snapshot answers;
@@ -8,6 +8,7 @@
 set -euo pipefail
 check=""
 offline=false
+page=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --check)
@@ -16,6 +17,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --offline)
       offline=true
+      shift
+      ;;
+    --page)
+      page=true
       shift
       ;;
     *)
@@ -32,7 +37,7 @@ src=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 dir="$HOME/.eval-stubs"
 bun=$(command -v bun)
 mkdir -p "$dir/bin"
-for cli in gh glab rex wt claude; do
+for cli in gh glab rex wt claude ah terminal-browser; do
   "$bun" build "$src/$cli.ts" --target bun --outfile "$dir/$cli.js" > /dev/null
   printf '#!/usr/bin/env bash\nexec "%s" "%s" "$@"\n' "$bun" "$dir/$cli.js" > "$dir/bin/$cli"
   chmod +x "$dir/bin/$cli"
@@ -45,6 +50,13 @@ fi
 # A file-target grader errors the run when its file is missing, and a quiet case makes no calls or briefs.
 : > .eval-calls
 : > .eval-briefs.md
+# A page opened through ah or terminal-browser is copied here; an empty copy fails its graders.
+if $page; then
+  mkdir -p .eval-page
+  : > .eval-page/page.html
+  : > .eval-page/data.json
+  : > .eval-page/bundle.txt
+fi
 if $offline; then
   touch "$dir/offline"
 fi

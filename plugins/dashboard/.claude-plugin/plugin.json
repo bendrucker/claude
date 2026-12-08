@@ -1,0 +1,8 @@
+{
+  "name": "dashboard",
+  "description": "Live, interactive dashboards for whatever the session is doing, served by ah and shown beside the session in Rex",
+  "author": {
+    "name": "Ben Drucker",
+    "email": "bvdrucker@gmail.com"
+  }
+}

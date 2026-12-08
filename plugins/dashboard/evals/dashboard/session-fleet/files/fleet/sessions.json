@@ -1,0 +1,72 @@
+[
+  {
+    "id": "bg-3fa1",
+    "name": "lint-no-floating-promises",
+    "state": "working",
+    "lastMessage": "Fixing 14 floating promises in packages/worker",
+    "cwd": "/Users/dev/src/.worktrees/acme/storefront/lint-no-floating-promises",
+    "branch": "lint-no-floating-promises",
+    "updatedAt": "2026-12-08T16:17:00.000Z",
+    "costUsd": 5.58
+  },
+  {
+    "id": "bg-4372",
+    "name": "lint-prefer-node-protocol",
+    "state": "idle",
+    "lastMessage": "PR #2201 is green. Ready to merge.",
+    "cwd": "/Users/dev/src/.worktrees/acme/storefront/lint-prefer-node-protocol",
+    "branch": "lint-prefer-node-protocol",
+    "updatedAt": "2026-12-08T15:39:00.000Z",
+    "costUsd": 2.06
+  },
+  {
+    "id": "bg-4743",
+    "name": "lint-no-unsafe-assign",
+    "state": "waiting",
+    "lastMessage": "Asked: 6 assignments come from the untyped `legacy-auth` client. Type the client, or add an override for that directory?",
+    "cwd": "/Users/dev/src/.worktrees/acme/storefront/lint-no-unsafe-assign",
+    "branch": "lint-no-unsafe-assign",
+    "updatedAt": "2026-12-08T15:52:00.000Z",
+    "costUsd": 3.7
+  },
+  {
+    "id": "bg-4b14",
+    "name": "lint-consistent-type-imports",
+    "state": "idle",
+    "lastMessage": "PR #2203: CI failing on typecheck after the autofix rewrote a re-export.",
+    "cwd": "/Users/dev/src/.worktrees/acme/storefront/lint-consistent-type-imports",
+    "branch": "lint-consistent-type-imports",
+    "updatedAt": "2026-12-08T15:16:00.000Z",
+    "costUsd": 1.47
+  },
+  {
+    "id": "bg-4ee5",
+    "name": "lint-no-explicit-any",
+    "state": "error",
+    "lastMessage": "Session hit the usage limit at 15:12 and stopped mid-run.",
+    "cwd": "/Users/dev/src/.worktrees/acme/storefront/lint-no-explicit-any",
+    "branch": "lint-no-explicit-any",
+    "updatedAt": "2026-12-08T14:45:00.000Z",
+    "costUsd": 3.03
+  },
+  {
+    "id": "bg-52b6",
+    "name": "lint-switch-exhaustiveness",
+    "state": "working",
+    "lastMessage": "Adding never-checks to 9 switches over OrderStatus",
+    "cwd": "/Users/dev/src/.worktrees/acme/storefront/lint-switch-exhaustiveness",
+    "branch": "lint-switch-exhaustiveness",
+    "updatedAt": "2026-12-08T16:19:00.000Z",
+    "costUsd": 2.35
+  },
+  {
+    "id": "bg-5687",
+    "name": "lint-no-misused-promises",
+    "state": "idle",
+    "lastMessage": "PR #2206 opened, waiting on review from Greptile.",
+    "cwd": "/Users/dev/src/.worktrees/acme/storefront/lint-no-misused-promises",
+    "branch": "lint-no-misused-promises",
+    "updatedAt": "2026-12-08T16:08:00.000Z",
+    "costUsd": 1.42
+  }
+]

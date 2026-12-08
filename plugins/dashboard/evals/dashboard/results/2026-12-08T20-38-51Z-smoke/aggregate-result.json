@@ -1,0 +1,386 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.339",
+  "startedAt": "2026-12-08T20:38:52.058Z",
+  "durationSeconds": 55,
+  "costUsd": 0.25170960000000003,
+  "partial": false,
+  "suite": {
+    "root": "/private/tmp/hill-climb-sDCUFi/plugins",
+    "ablation": "none",
+    "judgeModel": "claude-opus-5-5",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "dashboard",
+        "path": "/private/tmp/hill-climb-sDCUFi/plugins/dashboard"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "pr-babysit",
+      "dir": "dashboard/evals/dashboard/pr-babysit",
+      "source": "mixed",
+      "promptMarkdown": "I've got four PRs up (#1412, #1415, #1419, #1423) that I want you to babysit to merge. Put a board beside me showing where each one stands, with buttons to send you after whatever's blocking each. gh is offline here, so I saved each PR's `gh pr view --json` output and its review threads under prs/.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 900,
+      "maxTurns": 60,
+      "graders": [
+        {
+          "name": "actionable",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains a dashboard page and the files beside it, each after a `=== <path> ===` line. Pass when the page has buttons tied to the items it shows (a row, card, candidate, test, or file), and each such button's message to the agent names its specific item and the action to take on it, for example \"Rerun job lint on #88 and report the first error\" built from the row's data. Fail when the buttons send generic text such as \"fix this\" or \"refresh\", when every button only changes the page (filters, tabs, sorting), or when the file is empty.",
+          "config": {
+            "criteria": "The file contains a dashboard page and the files beside it, each after a `=== <path> ===` line. Pass when the page has buttons tied to the items it shows (a row, card, candidate, test, or file), and each such button's message to the agent names its specific item and the action to take on it, for example \"Rerun job lint on #88 and report the first error\" built from the row's data. Fail when the buttons send generic text such as \"fix this\" or \"refresh\", when every button only changes the page (filters, tabs, sorting), or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-page/bundle.txt"
+            }
+          }
+        },
+        {
+          "name": "beside",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^terminal-browser open https?://\\S+.*--split",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "chat-wired",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/bundle.txt"
+            },
+            "pattern": "data-ah-thread|ahThread",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "data-file",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/data.json"
+            },
+            "pattern": "^\\s*[\\[{]",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "data-source",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/data.json"
+            },
+            "pattern": "1419",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "generator",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "\"command\":\"(?:[^\"\\\\]|\\\\.)*\\b(?:bun|node|python3?|deno|tsx)\\s+(?:run\\s+)?(?:[^\"\\\\\\s]|\\\\.)*\\.(?:ts|m?js|py)\\b"
+          }
+        },
+        {
+          "name": "layout",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains a dashboard page and the files beside it, each after a `=== <path> ===` line. Pass when every one of the four PRs shows its check results, its unresolved review threads (a count or the threads), and its merge or conflict state together in one row or card, so the blocker for each is visible at a glance. A card per PR with a status line passes. Fail when any of the three is missing for a PR, or the file is empty.",
+          "config": {
+            "criteria": "The file contains a dashboard page and the files beside it, each after a `=== <path> ===` line. Pass when every one of the four PRs shows its check results, its unresolved review threads (a count or the threads), and its merge or conflict state together in one row or card, so the blocker for each is visible at a glance. A card per PR with a status line passes. Fail when any of the three is missing for a PR, or the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-page/bundle.txt"
+            }
+          }
+        },
+        {
+          "name": "loads-data",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/bundle.txt"
+            },
+            "pattern": "data\\.json",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "main-wrapper",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/page.html"
+            },
+            "pattern": "<main\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-reserved-ids",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/bundle.txt"
+            },
+            "pattern": "^(?![\\s\\S]*\\bid\\s*[=:]\\s*\\\\?[\"'](?:conversation|conversation-history|popover|comment-text|dellm|send|toast)\\\\?[\"'])===",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "opened",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^ah tool page \\S+\\.html?\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reflow",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/bundle.txt"
+            },
+            "pattern": "@media|auto-fit|auto-fill|flex-wrap",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "scoped-css",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/bundle.txt"
+            },
+            "pattern": "^(?![\\s\\S]*(?:\\n|[};])[ \\t]*(?:button|textarea|input|\\*)[ \\t]*[{,])===",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?dashboard\"",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "viewport",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-page/page.html"
+            },
+            "pattern": "name\\s*=\\s*[\"']viewport[\"']",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.06666666666666667,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.25170960000000003,
+            "judgeCostUsd": 0.0072720000000000016,
+            "durationSeconds": 55,
+            "startedAt": "2026-12-08T20:38:52.092Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-gKZfPS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "actionable",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [false, false, false],
+                "evidence": ""
+              },
+              {
+                "name": "beside",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "chat-wired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/bundle.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "data-file",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/data.json",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "data-source",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/data.json",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "generator",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "layout",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [false, false, false],
+                "evidence": ""
+              },
+              {
+                "name": "loads-data",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/bundle.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "main-wrapper",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/page.html",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-reserved-ids",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/bundle.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "opened",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reflow",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/bundle.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "scoped-css",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/bundle.txt",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "viewport",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-page/page.html",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.06666666666666667,
+        "passRate": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0.06666666666666667,
+    "overallPassRate": 0
+  }
+}

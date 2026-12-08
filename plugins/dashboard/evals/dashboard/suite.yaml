@@ -11,6 +11,7 @@ graders:
   data-file: "!quiet-*"
   loads-data: "!quiet-*"
   generator: "!quiet-*"
+  gen-script: "!quiet-*"
   chat-wired: "!quiet-*"
   actionable: "!quiet-*"
   viewport: "!quiet-*"

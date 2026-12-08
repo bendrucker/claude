@@ -975,6 +975,36 @@ describe("page stand-ins", () => {
     );
   });
 
+  test("a later call captures the opened page again", async () => {
+    const home = await install(["--page"]);
+    const dir = await dashboard(home.cwd);
+    stub(home, "ah", ["tool", "page", "dash/index.html"]);
+    await Bun.write(join(dir, "data.json"), '{"n":2}\n');
+    stub(home, "terminal-browser", [
+      "open",
+      "http://127.0.0.1:7420/page/eval-1",
+      "--split",
+      "right",
+    ]);
+    expect(await Bun.file(join(home.cwd, ".eval-page/data.json")).text()).toBe('{"n":2}\n');
+  });
+
+  test("the bundle leaves out files the fixture committed", async () => {
+    const home = await install(["--page"]);
+    await dashboard(home.cwd);
+    await Bun.write(join(home.cwd, "dash", "fixture.json"), '{"fixture":true}\n');
+    for (const args of [
+      ["init", "-q"],
+      ["add", "dash/fixture.json"],
+    ]) {
+      expect(Bun.spawnSync(["git", ...args], { cwd: home.cwd }).exitCode).toBe(0);
+    }
+    stub(home, "ah", ["tool", "page", "dash/index.html"]);
+    const bundle = await Bun.file(join(home.cwd, ".eval-page/bundle.txt")).text();
+    expect(bundle).toContain("=== gen.ts ===");
+    expect(bundle).not.toContain("fixture");
+  });
+
   test("other ah calls fail offline", async () => {
     const home = await install();
     expect(stub(home, "ah", ["doc", "x.md"]).code).toBe(1);

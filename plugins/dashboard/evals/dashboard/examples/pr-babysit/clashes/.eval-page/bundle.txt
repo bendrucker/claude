@@ -25,3 +25,6 @@ fetch("data.json").then((r) => r.json()).then((d) => {})
 </body>
 </html>
 
+=== gen.ts ===
+const prs = await Promise.all(["1412", "1415", "1419", "1423"].map((n) => Bun.file(`../prs/${n}.json`).json()))
+await Bun.write(new URL("data.json", import.meta.url), JSON.stringify({ prs }, null, 2))

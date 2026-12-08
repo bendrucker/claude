@@ -1,5 +1,5 @@
 import { record, unavailable } from "./calls";
-import { capture } from "./page";
+import { capture, recapture } from "./page";
 
 const argv = process.argv.slice(2);
 await record("ah", argv);
@@ -14,6 +14,7 @@ if (first === "tool" && second === "page" && third !== undefined) {
   process.stdout.write(`${host}/page/eval-1\n`);
   process.exit(0);
 }
+await recapture();
 if (first === "message" && (second === "respond" || second === "pending")) process.exit(0);
 if (first === "window" && second === "close") process.exit(0);
 if (first === "server") process.exit(0);

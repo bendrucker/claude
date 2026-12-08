@@ -29,7 +29,6 @@ A doc describes the system as it stands.
 
 - Cut research provenance: what was read, benchmarked, or evaluated on the way to the design earns a footnote at most.
 - Answer only objections a reader would raise.
-- A rejected alternative survives only as the constraint that ruled it out, stated in a clause.
 - Point at the script rather than narrating mechanics it already enforces.
 - Prefer the durable framing: what this is and what it is worth, independent of the change that introduced it.
 - Say a temporary shim is temporary, including what removes it.

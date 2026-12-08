@@ -1,6 +1,6 @@
 ---
 name: dashboard
-description: Use when the user wants a live view beside the session to watch or steer work in progress, such as a dashboard, board, or tracker whose buttons send this session its next step. Use it over a Claude Code mod or pane for anything shown beside the session. For reading or annotating a document, open a document viewer, and answer a one-off question in chat.
+description: Use when the user wants a live view beside the session to watch or steer work in progress, such as a dashboard whose buttons send this session its next step. Use it over a Claude Code mod or pane for anything shown beside the session. For reading or annotating a document, open a document viewer, and answer a one-off question in chat.
 argument-hint: "[<what to track>]"
 ---
 
@@ -14,7 +14,7 @@ A dashboard fits work that changes while the user watches: a run in progress, a 
 
 Put each dashboard in a directory of its own, since ah reloads the page whenever a file in that directory changes: `tmp/dashboards/<slug>/` in the repo being worked on.
 
-- `gen.ts`: reads the real source (a notes file, `gh` output, test results, logs, saved snapshots) and writes `data.json` beside itself. Take the source path as an argument, and give it a `--watch` flag the user can run to regenerate when the source changes. Run it with `bun` in the foreground, and rerun it yourself after every change you make to the source. Every number on the page comes from this script, so a rerun refreshes everything.
+- `gen.ts`: reads the real source (files on disk, command output, logs) and writes `data.json` beside itself. Take the source path as an argument, and give it a `--watch` flag the user can run to regenerate when the source changes. Run it with `bun` in the foreground, and rerun it yourself after every change you make to the source. Every number on the page comes from this script, so a rerun refreshes everything.
 - `data.json`: the generator's output, shaped for drawing: totals already computed, items already sorted and grouped.
 - `index.html`: one self-contained page that fetches `data.json` and draws it.
 

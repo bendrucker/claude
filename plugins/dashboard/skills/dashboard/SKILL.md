@@ -12,7 +12,7 @@ A dashboard fits work that changes while the user watches: a run in progress, a 
 
 ## Files
 
-Put each dashboard in a directory of its own, since ah reloads the page whenever a file in that directory changes: `.claude/notes/<YYYY-MM-DD>-<slug>/` in the repo being worked on.
+Put each dashboard in a directory of its own, since ah reloads the page whenever a file in that directory changes: `tmp/dashboards/<slug>/` in the repo being worked on.
 
 - `gen.ts`: reads the real source (a notes file, `gh` output, test results, logs, saved snapshots) and writes `data.json` beside itself. Take the source path as an argument, and add `--watch` to regenerate when the source changes. Run it with `bun`, and rerun it after every change to the source. Every number on the page comes from this script, so a rerun refreshes everything.
 - `data.json`: the generator's output, shaped for drawing: totals already computed, items already sorted and grouped.

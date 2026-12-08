@@ -14,6 +14,7 @@ allowed-tools:
   - Bash(git show :*:*)
   - Bash(git add:*)
   - Bash(git log:*)
+  - Bash(git merge-base:*)
   - Bash(git rebase:*)
   - Bash(git merge:*)
   - Bash(git cherry-pick:*)
@@ -61,6 +62,7 @@ Take the operation past the staged resolution only when the user asks for it: th
 
 1. When no rebase, merge, or cherry-pick is in progress and upstream has diverged, run `git merge origin/<default-branch>` to produce the conflicts. A clean merge goes straight to the push.
 2. Before continuing, set aside the dirty files unrelated to the resolution, which `git status --porcelain` lists. The continue then commits only the resolution. Run `git stash push -m "conflicts: <branch>" -- <files>` for all of them at once, then record that entry's SHA from `git stash list --format='%H %gs'`. When that stash fails, which the sandbox causes by blocking the unlink of a protected file such as `.mcp.json`, stash the files one at a time and skip the failures. Hide each file that cannot be stashed with `git update-index --assume-unchanged <file>`.
-3. Continue the operation and run `git push`, with `--force-with-lease` after a rebase, then restore the files you set aside: `git update-index --no-assume-unchanged <file>` for each hidden file, and `git stash apply <sha>` then `git stash drop <sha>` for a stash you created. Restore by the SHA you recorded, because the stash stack is shared with every other worktree on the repo and the top entry may belong to another session.
+3. Continue the operation. A local default branch can lag `origin`, so the branch must also end on top of `origin/<default-branch>`. When `git merge-base --is-ancestor origin/<default-branch> HEAD` fails, rebase onto `origin/<default-branch>`, or merge it after a merge, and resolve any new conflicts the same way.
+4. Run `git push`, with `--force-with-lease` after a rebase, then restore the files you set aside: `git update-index --no-assume-unchanged <file>` for each hidden file, and `git stash apply <sha>` then `git stash drop <sha>` for a stash you created. Restore by the SHA you recorded, because the stash stack is shared with every other worktree on the repo and the top entry may belong to another session.
 
-The operation is done when git reports no operation in progress, the branch is pushed, and every file you set aside is back in the working tree.
+The operation is done when git reports no operation in progress, the branch contains `origin/<default-branch>` and is pushed, and every file you set aside is back in the working tree.

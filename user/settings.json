@@ -246,6 +246,7 @@
         "~/.local/state/vm",
         "~/.docker/run/docker.sock",
         "~/.agent-browser",
+        "~/.local/state/terminal-browser-dd87bccd",
         "/tmp/claude"
       ]
     },
@@ -274,6 +275,7 @@
         "~/.local/state/rex-try",
         "~/.local/state/ah",
         "~/.local/share/terminal-browser-*/**/*",
+        "~/.local/state/terminal-browser-*/**/*",
         "~/Library/Caches/go-build",
         "~/Library/Caches/ms-playwright",
         "~/Library/Caches/golangci-lint",

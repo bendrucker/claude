@@ -24,7 +24,7 @@ Pick the layout from what the user will do with the page:
 
 - Values that change from step to step: a chart with one mark per step, in order. Draw small SVG charts inline: bars, lines, dot strips, heatmap grids.
 - A set of items, each with its own status: one row or card per item with its status and next action, and the items that need the user first. Collapse items that share an error into one group with a count.
-- Two versions measured side by side: each item's difference beside its variance across repeats, so a real difference stands apart from measurement variance.
+- Two versions measured side by side: each item's difference beside its variance across repeats, so the user can tell a difference from measurement variance.
 - Summary tiles across the top, and an item's detail in a panel when it is clicked.
 
 Show state with color from theme variables. Define colors on `:root` and redefine them under `@media (prefers-color-scheme: dark)`, and use the same variables in SVG.
@@ -37,7 +37,7 @@ ah injects its own controls into the page:
 - Leave the element ids `conversation`, `conversation-history`, `popover`, `comment-text`, `dellm`, `send`, and `toast` to ah.
 - Scope element selectors under `main` (`main button`, `main table`), since bare `button` or `*` rules restyle ah's controls.
 - Lay out for a phone at 390px wide: `<meta name="viewport" content="width=device-width, initial-scale=1">`, grids with `repeat(auto-fit, minmax(…))` or a `@media` breakpoint, and wide tables inside an `overflow-x: auto` wrapper. Give SVG charts a `viewBox` and `width: 100%`.
-- When the page shows one item at a time (a selected row or candidate), keep `data-ah-about` on `<html>` set to a short description of it, so the user's chat messages arrive saying what they were looking at.
+- When the page shows one item at a time (a selected row), keep `data-ah-about` on `<html>` set to a short description of it, so the user's chat messages arrive saying what they were looking at.
 
 ## Buttons
 
@@ -56,7 +56,7 @@ async function ask(text, button) {
 }
 ```
 
-Build each message from the item's data: name the item, the action, and the detail the session needs, such as "Re-run the import for `reports/2026-q3.csv`, which failed with: column count 14, expected 12". Put item buttons on the items, and run-wide controls (next step, pause, stop and report) in one row near the top.
+Build each message from the item's data: name the item, the action, and the detail the session needs, such as "Re-run the import for `reports/2026-q3.csv`, which failed with: column count 14, expected 12". Put item buttons on the items, and buttons that act on every item at once in one row near the top.
 
 ## Open
 

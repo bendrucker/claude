@@ -272,6 +272,8 @@
         "~/.cache",
         "~/.local/state/friction",
         "~/.local/state/rex-try",
+        "~/.local/state/ah",
+        "~/.local/share/terminal-browser-*/**/*",
         "~/Library/Caches/go-build",
         "~/Library/Caches/ms-playwright",
         "~/Library/Caches/golangci-lint",

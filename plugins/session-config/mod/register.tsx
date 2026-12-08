@@ -1,11 +1,4 @@
-import type {
-  Color,
-  EngineInterface,
-  On,
-  PluginOptions,
-  RenderSurface,
-  SessionContextUsage,
-} from "claude-code";
+import type { Color, EngineInterface, On, PluginOptions, SessionContextUsage } from "claude-code";
 
 const MOD = "session-config";
 
@@ -92,9 +85,8 @@ export function termsOf(list: unknown): Set<string> {
   );
 }
 
-// The apps draw text in their own font, which lacks the Nerd Font ramp.
-function dialMark(dial: Dial, surface: RenderSurface, config: Config): string {
-  return surface === "terminal" && !config.isPlainTerminal ? dial.glyph : `${dial.percent}%`;
+function dialMark(dial: Dial, config: Config): string {
+  return config.isPlainTerminal ? `${dial.percent}%` : dial.glyph;
 }
 
 interface Config {
@@ -172,10 +164,16 @@ export function register(on: On, options: PluginOptions): void {
   // The engine draws a separator after the mode pill even for an empty hint,
   // so an otherwise empty hint carries the label.
   // A label in the hint takes the dial with it, two cells ahead of the text.
+  // The apps show the model and context in their own controls, so off the
+  // terminal only the key help goes.
   on("ui.render", { component: "PromptHint" }, async ($, e, next) => {
+    if (e.surface !== "terminal") {
+      const { hint } = hintOf(e.props.hint, []);
+      return hint === e.props.hint ? next(e) : next({ ...e, props: { ...e.props, hint } });
+    }
     const { dial } = config;
     const columns = e.viewport?.columns;
-    const mark = dial === undefined ? undefined : dialMark(dial, e.surface, config);
+    const mark = dial === undefined ? undefined : dialMark(dial, config);
     const room = columns === undefined || mark === undefined ? columns : columns - cells(mark) - 1;
     const { hint, hasLabel } = hintOf(e.props.hint, config.label, room);
     if (hasLabel !== config.isInHint) {
@@ -200,7 +198,7 @@ export function register(on: On, options: PluginOptions): void {
 
   on("ui.render", { component: "SessionMode" }, ($, e, next) => {
     const isNarrow = (e.viewport?.columns ?? Infinity) < NARROW;
-    if (config.isInHint) return next(e);
+    if (config.isInHint || e.surface !== "terminal") return next(e);
     const label = isNarrow ? [] : config.label;
     const { dial } = config;
     if (dial === undefined && label.length === 0) return next(e);
@@ -208,9 +206,7 @@ export function register(on: On, options: PluginOptions): void {
     const { Box, Text } = $.ui.resolve(e);
     return (
       <Box>
-        {dial === undefined ? null : (
-          <Text color={dial.color}>{dialMark(dial, e.surface, config)}</Text>
-        )}
+        {dial === undefined ? null : <Text color={dial.color}>{dialMark(dial, config)}</Text>}
         {modes === "" ? null : <Text dimColor>{dial === undefined ? modes : ` ${modes}`}</Text>}
       </Box>
     );

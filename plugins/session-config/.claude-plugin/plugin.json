@@ -10,7 +10,7 @@
     "plainTerminals": {
       "type": "string",
       "title": "Terminals without a Nerd Font",
-      "description": "Comma-separated TERM_PROGRAM values (ghostty, rex, Apple_Terminal) whose font lacks Nerd Font glyphs. The context dial shows a percentage there, as it does in the desktop and mobile apps.",
+      "description": "Comma-separated TERM_PROGRAM values (rex, Apple_Terminal) whose font lacks Nerd Font glyphs. The context dial shows a percentage there.",
       "default": ""
     }
   }

@@ -48,10 +48,14 @@ function worldOf(on: On, model: string, term?: string) {
       usage: null,
     };
   });
-  const shown = async ($: Engine, hint = IDLE_AUTO) => {
+  const shown = async (
+    $: Engine,
+    hint = IDLE_AUTO,
+    surface: "terminal" | "desktop" = "terminal",
+  ) => {
     await $.ui.mount({
       plugin: "session-config",
-      surface: "terminal",
+      surface,
       component: "PromptHint",
       props: { isDraft: false, isWorking: false, hint },
     });
@@ -213,14 +217,13 @@ describe("register", () => {
     expect(await w.right($, [], 45)).toEqual([{ text: "\u{f0aa0}", color: "success" }]);
   });
 
-  test("the desktop app draws the dial as a percentage", async ($, on) => {
+  test("the desktop app gets neither the dial nor the label", async ($, on) => {
     const w = worldOf(on, OPUS);
     await $.session.start(START);
-    await w.shown($, "esc to interrupt");
     await $.session.measure(measure(30));
-    expect(await w.right($, [], 120, "desktop")).toEqual([
-      { text: "30%", color: "success" },
-      { text: " opus", color: undefined },
+    expect(await w.shown($, IDLE_AUTO, "desktop")).toBe("");
+    expect(await w.right($, ["focus"], 120, "desktop")).toEqual([
+      { text: "focus", color: undefined },
     ]);
   });
 

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { regrade } from "./regrade";
@@ -55,6 +55,26 @@ test.each<{ name: string; script: string | undefined; expected: [string, boolean
   const { suite, results } = await fixture(script);
   await scoreSuite(suite, results);
   expect(await verdicts(results)).toEqual(expected);
+});
+
+test("scoreSuite hands the score script a relative TMPDIR resolved from its own cwd", async () => {
+  const { suite, results } = await fixture("bun tmp.ts");
+  await Bun.write(
+    join(suite, "tmp.ts"),
+    `await Bun.write(process.argv[2] + "/tmpdir", process.env.TMPDIR ?? "");`,
+  );
+  const base = mkdtempSync(join(tmpdir(), "score-cwd-"));
+  const before = { cwd: process.cwd(), tmp: process.env.TMPDIR };
+  process.chdir(base);
+  process.env.TMPDIR = "spill";
+  try {
+    await scoreSuite(suite, results);
+  } finally {
+    process.chdir(before.cwd);
+    if (before.tmp === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = before.tmp;
+  }
+  expect(await Bun.file(join(results, "tmpdir")).text()).toBe(join(realpathSync(base), "spill"));
 });
 
 test("regrade carries artifacts over and reports the score script's flips", async () => {

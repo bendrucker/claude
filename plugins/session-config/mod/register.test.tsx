@@ -9,7 +9,7 @@ const SONNET = "claude-sonnet-5-5";
 
 const IDLE_AUTO = "(shift+tab to cycle) · ← for agents";
 
-function worldOf(on: On, model: string) {
+function worldOf(on: On, model: string, term?: string) {
   const events: { event: string; detail?: Readonly<Record<string, unknown>> | undefined }[] = [];
   const hints: string[] = [];
   const invalidations: unknown[] = [];
@@ -23,6 +23,7 @@ function worldOf(on: On, model: string) {
   });
   on("session.start", ($, e) => ({ cwd: e.cwd }));
   on("session.model", () => ({ value: model }));
+  on("env.get", () => ({ value: term }));
   on("ui.invalidate", ($, e) => {
     invalidations.push(e);
     return { value: undefined };
@@ -47,19 +48,28 @@ function worldOf(on: On, model: string) {
       usage: null,
     };
   });
-  const shown = async ($: Engine, hint = IDLE_AUTO) => {
+  const shown = async (
+    $: Engine,
+    hint = IDLE_AUTO,
+    surface: "terminal" | "desktop" = "terminal",
+  ) => {
     await $.ui.mount({
       plugin: "session-config",
-      surface: "terminal",
+      surface,
       component: "PromptHint",
       props: { isDraft: false, isWorking: false, hint },
     });
     return hints.at(-1);
   };
-  const right = async ($: Engine, current: readonly string[] = [], columns = 120) => {
+  const right = async (
+    $: Engine,
+    current: readonly string[] = [],
+    columns = 120,
+    surface: "terminal" | "desktop" = "terminal",
+  ) => {
     const ui = await $.ui.mount({
       plugin: "session-config",
-      surface: "terminal",
+      surface,
       component: "SessionMode",
       props: { modes: current },
       viewport: { columns, rows: 40 },
@@ -153,9 +163,7 @@ describe("register", () => {
     const w = worldOf(on, SONNET);
     await $.session.start(START);
     await step($, SONNET, "low");
-    expect(await w.shown($, "esc to interrupt · ↓ to manage")).toBe(
-      "esc to interrupt · ↓ to manage",
-    );
+    expect(await w.shown($, "1 shell · esc to interrupt · ↓ to manage")).toBe("1 shell ↓");
     expect(await w.right($, ["focus"])).toEqual([
       { text: "focus & sonnet · low", color: undefined },
     ]);
@@ -171,7 +179,7 @@ describe("register", () => {
   test("the dial leads the mode labels and tracks the context", async ($, on) => {
     const w = worldOf(on, OPUS);
     await $.session.start(START);
-    await w.shown($, "esc to interrupt");
+    await w.shown($, "1 shell");
     await $.session.measure(measure(30));
     expect(await w.right($)).toEqual([
       { text: "\u{f0aa0}", color: "success" },
@@ -202,10 +210,32 @@ describe("register", () => {
   test("a narrow row keeps the dial and drops the label", async ($, on) => {
     const w = worldOf(on, OPUS);
     await $.session.start(START);
-    await w.shown($, "esc to interrupt");
+    await w.shown($, "1 shell");
     await $.session.measure(measure(30));
     expect(await w.right($, [], 45)).toEqual([{ text: "\u{f0aa0}", color: "success" }]);
   });
+
+  test("the desktop app gets neither the dial nor the label", async ($, on) => {
+    const w = worldOf(on, OPUS);
+    await $.session.start(START);
+    await $.session.measure(measure(30));
+    expect(await w.shown($, IDLE_AUTO, "desktop")).toBe("");
+    expect(await w.right($, ["focus"], 120, "desktop")).toEqual([
+      { text: "focus", color: undefined },
+    ]);
+  });
+
+  test(
+    "a terminal named in plainTerminals draws the dial as a percentage",
+    { options: { plainTerminals: "Apple_Terminal, rex" } },
+    async ($, on) => {
+      const w = worldOf(on, OPUS, "rex");
+      await $.session.start(START);
+      await w.shown($, "1 shell");
+      await $.session.measure(measure(30));
+      expect((await w.right($))[0]).toEqual({ text: "30%", color: "success" });
+    },
+  );
 
   test("agent rows are hidden", async ($, on) => {
     rowWorldOf(on);
@@ -244,23 +274,53 @@ describe("register", () => {
   test("dialOf fills in eighths and colors by fill, earlier past 200k tokens", () => {
     const cases = [
       { name: "unknown", percent: undefined, tokens: 0, want: undefined },
-      { name: "empty", percent: 0, tokens: 0, want: { glyph: "\u{f0a9e}", color: "success" } },
-      { name: "low", percent: 39, tokens: 0, want: { glyph: "\u{f0aa0}", color: "success" } },
-      { name: "mid", percent: 40, tokens: 0, want: { glyph: "\u{f0aa0}", color: "warning" } },
-      { name: "high", percent: 65, tokens: 0, want: { glyph: "\u{f0aa2}", color: "claude" } },
-      { name: "critical", percent: 80, tokens: 0, want: { glyph: "\u{f0aa3}", color: "error" } },
-      { name: "full", percent: 100, tokens: 0, want: { glyph: "\u{f0aa5}", color: "error" } },
+      {
+        name: "empty",
+        percent: 0,
+        tokens: 0,
+        want: { glyph: "\u{f0a9e}", percent: 0, color: "success" },
+      },
+      {
+        name: "low",
+        percent: 39,
+        tokens: 0,
+        want: { glyph: "\u{f0aa0}", percent: 39, color: "success" },
+      },
+      {
+        name: "mid",
+        percent: 40,
+        tokens: 0,
+        want: { glyph: "\u{f0aa0}", percent: 40, color: "warning" },
+      },
+      {
+        name: "high",
+        percent: 65,
+        tokens: 0,
+        want: { glyph: "\u{f0aa2}", percent: 65, color: "claude" },
+      },
+      {
+        name: "critical",
+        percent: 80,
+        tokens: 0,
+        want: { glyph: "\u{f0aa3}", percent: 80, color: "error" },
+      },
+      {
+        name: "full",
+        percent: 100,
+        tokens: 0,
+        want: { glyph: "\u{f0aa5}", percent: 100, color: "error" },
+      },
       {
         name: "low past 200k",
         percent: 25,
         tokens: 250_000,
-        want: { glyph: "\u{f0a9f}", color: "warning" },
+        want: { glyph: "\u{f0a9f}", percent: 25, color: "warning" },
       },
       {
         name: "mid past 200k",
         percent: 45,
         tokens: 450_000,
-        want: { glyph: "\u{f0aa1}", color: "error" },
+        want: { glyph: "\u{f0aa1}", percent: 45, color: "error" },
       },
     ];
     for (const { name, percent, tokens, want } of cases)
@@ -270,7 +330,7 @@ describe("register", () => {
       ]);
   });
 
-  test("hintOf drops key help and fits a lone label to the row", () => {
+  test("hintOf drops key help, shortens the tasks key, and fits a lone label to the row", () => {
     const cases = [
       { name: "idle auto, no label", hint: IDLE_AUTO, label: [], columns: 45, want: "" },
       { name: "idle auto", hint: IDLE_AUTO, label: ["opus"], columns: 45, want: "opus" },
@@ -286,14 +346,21 @@ describe("register", () => {
         hint: "↓ to manage",
         label: ["haiku", "medium"],
         columns: 45,
-        want: "↓ to manage",
+        want: "↓",
       },
       {
-        name: "live parts stay when no label fits",
-        hint: "(shift+tab to cycle) · esc to interrupt · ↓ to manage",
+        name: "a count keeps the shortened key and leaves the label out",
+        hint: "(shift+tab to cycle) · 1 shell · esc to interrupt · ↓ to manage",
         label: ["sonnet", "low"],
         columns: 45,
-        want: "esc to interrupt · ↓ to manage",
+        want: "1 shell ↓",
+      },
+      {
+        name: "esc help alone gives the row to the label",
+        hint: "(shift+tab to cycle) · esc to interrupt",
+        label: ["sonnet", "low"],
+        columns: 45,
+        want: "sonnet · low",
       },
       {
         name: "no viewport, no limit",

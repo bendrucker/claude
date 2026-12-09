@@ -186,19 +186,32 @@ export interface ExceededLimit {
   label: string;
   measured: number;
   limit: number;
+  /** Whether the PR's current body set the limit above the default. */
+  fromPr: boolean;
 }
 
-export function exceededLimits(structure: Pick<Structure, LimitKey>): ExceededLimit[] {
-  return LIMIT_KEYS.flatMap((key) =>
-    structure[key] > LIMITS[key]
-      ? [{ label: LIMIT_LABELS[key], measured: structure[key], limit: LIMITS[key] }]
-      : [],
-  );
+/**
+ * Limits the structure exceeds. A limit the PR's current body already exceeds
+ * holds at that body's value, so an edit is denied only for raising it.
+ */
+export function exceededLimits(
+  structure: Pick<Structure, LimitKey>,
+  current: Pick<Structure, LimitKey> | null = null,
+): ExceededLimit[] {
+  return LIMIT_KEYS.flatMap((key) => {
+    const limit = Math.max(LIMITS[key], current?.[key] ?? 0);
+    return structure[key] > limit
+      ? [{ label: LIMIT_LABELS[key], measured: structure[key], limit, fromPr: limit > LIMITS[key] }]
+      : [];
+  });
 }
 
 export function limitsReason(exceeded: ExceededLimit[]): string {
   const detail = exceeded
     .map(({ label, measured, limit }) => `${label} ${measured} > ${limit}, cut ${measured - limit}`)
     .join("; ");
-  return `The body is over its structure limits (${detail}). Tables, fenced output, and \`<details>\` don't count. Make every cut in one rewrite.`;
+  const raised = exceeded.some(({ fromPr }) => fromPr)
+    ? " A limit the PR's current body already exceeds holds at that body's count."
+    : "";
+  return `The body is over its structure limits (${detail}).${raised} Tables, fenced output, and \`<details>\` don't count. Make every cut in one rewrite.`;
 }

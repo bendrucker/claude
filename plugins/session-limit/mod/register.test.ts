@@ -1,6 +1,6 @@
 import type { On, SessionRateLimit, UsageUnit } from "claude-code";
 import { type Engine, describe, expect, mock, test } from "claude-code/testing";
-import { BANDS, crossedBand, evaluate, formatResetTime } from "./bands";
+import { BANDS, crossedBand, evaluate, formatDuration, formatResetTime } from "./bands";
 
 const FIVE_RESETS = "2026-10-06T21:00:00.000Z";
 const SEVEN_RESETS = "2026-10-12T06:00:00.000Z";
@@ -109,6 +109,38 @@ describe("bands", () => {
       evaluate(limits(100), {}, NOW, overage).crossings[0]?.message ?? "";
     expect(message(false)).not.toContain("overage");
     expect(message(true)).toContain("spends overage credits");
+  });
+
+  test("states the time left before the reset", () => {
+    const message = evaluate(limits(90), {}, NOW).crossings[0]?.message ?? "";
+    expect(message).toContain(`resets in 5 h, at ${formatResetTime(FIVE_RESETS)}`);
+  });
+
+  test("formats durations at a useful grain", () => {
+    expect(
+      [30_000, 7 * 60_000, 65 * 60_000, 3 * 3_600_000, 26 * 3_600_000, 80 * 3_600_000].map(
+        formatDuration,
+      ),
+    ).toEqual(["1 min", "7 min", "1 h 5 min", "3 h", "26 h", "3 days"]);
+  });
+
+  test("keeps working normally when the block resets before it runs out", () => {
+    const at = (pct: number, minutesLeft: number) =>
+      evaluate(limits(pct, 0, new Date(NOW + minutesLeft * 60_000).toISOString()), {}, NOW)
+        .crossings[0]?.message ?? "";
+    const near = at(90, 7);
+    expect(near).toContain("resets in 7 min");
+    expect(near).toContain("Keep working as planned");
+    expect(near).not.toContain("avoid starting");
+    expect(at(95, 7)).toContain("Keep working as planned");
+    expect(at(90, 60)).toContain("avoid starting");
+    expect(at(95, 30)).toContain("Prefer finishing in-flight work");
+  });
+
+  test("falls back to cutting back when the reset time is unknown", () => {
+    const { crossings } = evaluate([{ kind: "five_hour", percentUsed: 90 }], {}, NOW);
+    expect(crossings[0]?.message).toContain("resets at an unknown time");
+    expect(crossings[0]?.message).toContain("avoid starting");
   });
 
   test("warns on the 7-day window alone", () => {

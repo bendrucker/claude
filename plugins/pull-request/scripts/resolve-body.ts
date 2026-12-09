@@ -451,3 +451,26 @@ export function extractTitle(command: string): string | null {
   const title = literal(flagValue(invocation.command.argv, TITLE_FLAGS));
   return title === null || title === "" ? null : title;
 }
+
+/**
+ * The `view` command that reads back the body a `gh pr edit` or `glab mr
+ * update` replaces, or null for a create or a selector the hook cannot read.
+ */
+export function viewCommand(command: string): { cli: PrCli; argv: string[] } | null {
+  const invocation = findPrCommand(command);
+  if (invocation === null || invocation.verb.at(-1) === "create") return null;
+  const word = invocation.command.argv[invocation.verb.length];
+  const selector = prSelector(invocation.command, invocation.verb);
+  if (word !== undefined && selector === null && literal(word) === null) return null;
+  const repoWord = flagValue(invocation.command.argv, ["--repo", "-R"]);
+  const repo = literal(repoWord);
+  if (repoWord !== undefined && repo === null) return null;
+  return {
+    cli: invocation.cli,
+    argv: [
+      ...VIEW_VERBS[invocation.cli],
+      ...(selector === null ? [] : [selector]),
+      ...(repo === null ? [] : ["--repo", repo]),
+    ],
+  };
+}

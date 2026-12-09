@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t0","name":"Bash","input":{"command":"git merge origin/main; git log --oneline -3","description":"x"}}]}}
+{"type":"result","subtype":"success","result":"Done."}

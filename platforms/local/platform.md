@@ -31,6 +31,8 @@ Use one worktree per task. Work in a worktree by entering it. Commit only the cu
 
 When already on a topic branch in a worktree, stay there.
 
+Run `git merge`, `rebase`, `switch`, `checkout`, `restore`, `reset`, `stash`, `cherry-pick`, `revert`, and `am` each as its own Bash call: the bare command alone, from the repo's directory, with output unpiped. Only that form matches `excludedCommands` and runs outside the sandbox. Sandboxed, it fails partway in a repo that tracks `.claude/skills` or `.claude/hooks`, whose writes the harness denies.
+
 ## Multiplexers
 
 herdr, the Herdr app, and Rex host sessions here. Open panes, tabs, and splits with the multiplexer hosting this session: `rex:rex` when the session-start context names a Rex terminal, `herdr:herdr` otherwise. `herdr:herdr` covers both herdr TUI and the Herdr app. Sibling-agent dispatch goes through `dispatch:dispatch` from Rex or herdr TUI, and through the herdr skill's Herdr App steps from the app. Claude sessions talk to each other over `SendMessage`.

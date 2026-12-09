@@ -1,56 +1,21 @@
 import { z } from "zod";
 import { backgroundId, detachedEnv } from "./mux";
-import { deriveName } from "./naming";
 import { DispatchError, type DispatchOptions, type DispatchRecord } from "./record";
-import { decode, requiredJson } from "./required";
-import type { CommandResult, Pause, Runner } from "./runner";
+import { requiredJson } from "./required";
+import type { Pause, Runner } from "./runner";
 import {
   classifyScreen,
-  envelopeCode,
   readBackgroundStatus,
   readProgramStatus,
   type Status,
 } from "./status";
 
 const SPLIT_RIGHT_COLUMNS = 160;
-const NAME_ATTEMPTS = 3;
-// A new pane draws its prompt while a startup hook such as mise's still holds
-// the foreground, and agent start refuses the pane as busy until it lets go.
-const BUSY_PAUSE_MS = 1_000;
 const POLL_MS = 1_000;
 const WORKTREE_LINE = /^dispatch worktree: (\S+)$/m;
 const BRANCH_LINE = /^dispatch branch: (\S+)$/m;
 
 export const RexCreated = z.object({ block_ids: z.array(z.string()).min(1) });
-
-const WorkspaceCreated = z.object({
-  result: z.object({ root_pane: z.object({ pane_id: z.string() }) }),
-});
-
-export const AgentList = z.object({
-  result: z.object({
-    agents: z.array(z.object({ name: z.string().nullish() })),
-  }),
-});
-
-const AgentInfo = z.object({
-  result: z.object({
-    agent: z.object({
-      agent_status: z.string(),
-      agent_session: z.object({ value: z.string() }).nullish(),
-    }),
-  }),
-});
-
-function fatal(result: CommandResult, ...tolerated: readonly string[]): boolean {
-  if (result.code === 0) return false;
-  const code = envelopeCode(result.stderr);
-  return code == null || !tolerated.includes(code);
-}
-
-export function agentNames(listed: z.infer<typeof AgentList>): ReadonlySet<string> {
-  return new Set(listed.result.agents.flatMap((agent) => (agent.name == null ? [] : [agent.name])));
-}
 
 // The `--` keeps a prompt that opens with a dash or a frontmatter rule from
 // parsing as a flag.
@@ -118,60 +83,6 @@ export async function launchRex(ctx: Context): Promise<void> {
   partial.target = created.block_ids[0] ?? null;
 }
 
-// A derived name can be bound by another dispatch between the list and this
-// start, and herdr names that race. The worktree already exists by then, so
-// the dispatch takes the next free name rather than leaving it without a
-// session. The replacement can lose the same race, so the retry is bounded. A
-// name the caller asked for has no substitute.
-async function startNamed(
-  ctx: Context,
-  pane: string,
-  name: string,
-  attempt = 1,
-  busy = Math.ceil(ctx.options.timeout / BUSY_PAUSE_MS),
-): Promise<{ name: string; started: CommandResult }> {
-  const { run, options, partial } = ctx;
-  const started = await run([
-    "herdr",
-    "agent",
-    "start",
-    name,
-    "--kind",
-    "claude",
-    "--pane",
-    pane,
-    "--",
-    ...claudeArgs(name, options.prompt),
-  ]);
-  const code = envelopeCode(started.stderr);
-  if (code === "agent_pane_busy" && busy > 1) {
-    await ctx.pause(BUSY_PAUSE_MS);
-    return startNamed(ctx, pane, name, attempt, busy - 1);
-  }
-  if (options.name != null || attempt >= NAME_ATTEMPTS || code !== "agent_name_taken")
-    return { name, started };
-
-  const live = agentNames(await requiredJson(run, ["herdr", "agent", "list"], AgentList, partial));
-  return startNamed(ctx, pane, deriveName(options.branch, live), attempt + 1, busy);
-}
-
-export async function launchHerdr(ctx: Context): Promise<void> {
-  const { run, partial } = ctx;
-  const workspace = await requiredJson(
-    run,
-    ["herdr", "workspace", "create", "--cwd", ctx.path, "--label", partial.branch, "--no-focus"],
-    WorkspaceCreated,
-    partial,
-  );
-  const pane = workspace.result.root_pane.pane_id;
-  partial.target = pane;
-  const { name, started } = await startNamed(ctx, pane, partial.name);
-  // A trust dialog holds the session before herdr sees it ready, which the
-  // status poll then reports as blocked.
-  if (fatal(started, "agent_not_ready")) throw new DispatchError(started.stderr, partial);
-  partial.name = name;
-}
-
 export const BARE_COMMAND =
   "Run claude-dispatch as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack claude-dispatch:* in excludedCommands.";
 
@@ -229,15 +140,6 @@ export async function pollScreen(
   return classifyScreen(captured.stdout);
 }
 
-async function pollHerdr(ctx: Context, name: string): Promise<Status> {
-  const result = await ctx.run(["herdr", "agent", "get", name]);
-  if (result.code !== 0) return "unknown";
-  const { agent } = decode(AgentInfo, result, "herdr agent get", ctx.partial).result;
-  ctx.partial.session = agent.agent_session?.value ?? ctx.partial.session;
-  if (agent.agent_status === "working" || agent.agent_status === "done") return "working";
-  return agent.agent_status === "blocked" ? "blocked" : "unknown";
-}
-
 // Claude Code reports its state to Rex, which outlasts any screen pattern. The
 // screen still shows what comes before the first report: the trust dialog, or
 // the remote launcher's failure.
@@ -291,7 +193,6 @@ export async function awaitStatus(
 
 export function localPoll(ctx: Context): (last: boolean) => Promise<Status> {
   const { run, partial } = ctx;
-  if (partial.mux === "herdr") return () => pollHerdr(ctx, partial.name);
   if (partial.mux === "bg") return (last) => pollBackground(ctx, last);
   return (last) => pollRex(run, partial, [], last);
 }

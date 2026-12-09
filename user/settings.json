@@ -8,17 +8,6 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",
@@ -100,11 +89,6 @@
     "session-limit@bendrucker": {
       "options": {
         "overage": true
-      }
-    },
-    "mod-events@bendrucker": {
-      "options": {
-        "multiplexer": "herdr"
       }
     },
     "friction@bendrucker": {
@@ -240,8 +224,6 @@
       ],
       "allowUnixSockets": [
         "~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh",
-        "~/.config/herdr/herdr.sock",
-        "~/.local/state/herdr-core",
         "~/Library/Application Support/rex/server.sock",
         "~/.local/state/vm",
         "~/.docker/run/docker.sock",
@@ -255,7 +237,6 @@
       "denyRead": ["~/.ssh/agent_signing_ed25519"],
       "allowWrite": [
         "/private/tmp",
-        "~/.herdr/worktrees",
         "~/src/.worktrees",
         "~/src/*/*/.worktrees/**/*",
         "~/src/*/*/.git/worktrees/*/FETCH_HEAD",

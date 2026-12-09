@@ -69,7 +69,6 @@ const BACKGROUND_REX_ENV = { REX_BLOCK: "block:7", REX_SESSION: "main" };
 const OWN_SESSION = {
   "rex block inspect -s block:7 block:7 --json": ok(JSON.stringify({ session_id: "main" })),
 };
-const HERDR_ENV = { HERDR_ENV: "1", HERDR_PANE_ID: "pane-9" };
 
 function makeDeps(
   answers: Record<string, CommandResult>,
@@ -170,21 +169,6 @@ describe("hostMuxer", () => {
     expect(ownPane(REX_ENV)).toEqual({ mux: "rex", target: "block:7" });
   });
 
-  test("herdr uses the pane id", () => {
-    expect(ownPane(HERDR_ENV)).toEqual({ mux: "herdr", target: "pane-9" });
-  });
-
-  test("the herdr App is refused with exit 2", () => {
-    try {
-      ownPane({ HC_TERMINAL_ID: "t1" });
-      throw new Error("expected refusal");
-    } catch (error) {
-      expect(error).toBeInstanceOf(CloseError);
-      expect(error).toMatchObject({ exitCode: 2 });
-      expect(String(error)).toContain("herdr App");
-    }
-  });
-
   test("no multiplexer is refused", () => {
     expect(() => ownPane({})).toThrow(CloseError);
   });
@@ -212,37 +196,15 @@ describe("closeSession", () => {
   });
 
   test("the row and report exist before the close call runs", async () => {
-    const { deps, dataDir, out } = makeDeps({}, HERDR_ENV);
+    const { deps, dataDir, out } = makeDeps({}, REX_ENV);
     const seen: { rows: number; out: number }[] = [];
     const inner = deps.run;
     deps.run = (argv, options) => {
-      if (argv[0] === "herdr") seen.push({ rows: readLedger(dataDir).length, out: out.length });
+      if (argv.slice(0, 3).join(" ") === "rex block close") seen.push({ rows: readLedger(dataDir).length, out: out.length });
       return inner(argv, options);
     };
     await closeSession({}, deps);
     expect(seen).toEqual([{ rows: 1, out: 1 }]);
-  });
-
-  test("herdr closes the pane and never passes --group", async () => {
-    const { deps, calls } = makeDeps({}, HERDR_ENV);
-    await closeSession({}, deps);
-    expect(argvs(calls).at(-1)).toBe("herdr pane close pane-9");
-    expect(argvs(calls).join(" ")).not.toContain("--group");
-  });
-
-  test("a herdr group conflict leaves the pane open and exits 1", async () => {
-    const { deps } = makeDeps(
-      { "herdr pane close": fail('{"error":{"code":"workspace_group_close_required"}}') },
-      HERDR_ENV,
-    );
-    const error = await failureOf(closeSession({}, deps));
-    expect(error.exitCode).toBe(1);
-    expect(error.message).toContain("linked worktree group");
-  });
-
-  test("confirmation_required is a group conflict too", async () => {
-    const { deps } = makeDeps({ "herdr pane close": ok("confirmation_required") }, HERDR_ENV);
-    expect((await failureOf(closeSession({}, deps))).message).toContain("linked worktree group");
   });
 
   test("outside git the facts are null", async () => {
@@ -345,8 +307,8 @@ describe("closeSession --handoff", () => {
 
   test("a refused close kills the resumer and records it ended", async () => {
     const { deps, dataDir, killed } = makeDeps(
-      { "herdr pane close": fail("workspace_group_close_required") },
-      { ...HERDR_ENV, CLAUDE_PID: "9" },
+      { "rex block close": fail("block is gone") },
+      { ...REX_ENV, CLAUDE_PID: "9" },
     );
     await failureOf(closeSession(options, deps));
     expect(killed).toEqual([RESUMER]);
@@ -358,8 +320,8 @@ describe("closeSession --handoff", () => {
 
   test("a failed kill after a refused close says to kill the resumer by hand", async () => {
     const { deps } = makeDeps(
-      { "herdr pane close": fail("workspace_group_close_required") },
-      { ...HERDR_ENV, CLAUDE_PID: "9" },
+      { "rex block close": fail("block is gone") },
+      { ...REX_ENV, CLAUDE_PID: "9" },
     );
     deps.kill = () => {
       throw new Error("ESRCH");
@@ -517,12 +479,6 @@ describe("closeSession --target", () => {
     expect(calls).toEqual([]);
   });
 
-  test("closes a herdr child by its pane id", async () => {
-    const { deps, dataDir, calls } = makeDeps({}, HERDR_ENV, "parent");
-    appendDispatch(dispatchRow({ mux: "herdr", target: "pane-child" }), dataDir);
-    await closeSession({ target: "child" }, deps);
-    expect(argvs(calls).at(-1)).toBe("herdr pane close pane-child");
-  });
 });
 
 function windowWith(...layers: { id: string; kind: string; state?: string; blocks: string[] }[]) {
@@ -631,15 +587,6 @@ describe("parkSession", () => {
     expect(readLedger(dataDir)).toEqual([]);
   });
 
-  test("herdr is refused with a pointer to close --handoff", async () => {
-    const { deps, calls, dataDir } = makeDeps({}, HERDR_ENV);
-    const error = await failureOf(parkSession(PARK, deps));
-    expect(error.exitCode).toBe(2);
-    expect(error.message).toContain("close --handoff");
-    expect(calls).toEqual([]);
-    expect(readLedger(dataDir)).toEqual([]);
-  });
-
   test("the command prints the report and the session keeps running", async () => {
     const { deps, out, calls } = makeDeps(
       REX_LAYERS(windowWith({ id: "layer:tiled", kind: "tiled", blocks: ["block:7", "block:8"] })),
@@ -714,24 +661,8 @@ describe("attachSession", () => {
     expect(argvs(calls).some((line) => line.startsWith("rex window new"))).toBe(false);
   });
 
-  test("herdr creates an unfocused workspace and runs attach in its root pane", async () => {
-    const { deps, calls } = makeDeps(
-      {
-        "herdr workspace create": ok(
-          JSON.stringify({ result: { root_pane: { pane_id: "pane-new" } } }),
-        ),
-      },
-      HERDR_ENV,
-    );
-    expect(await attachSession(FORK, deps)).toEqual({ mux: "herdr", pane: "pane-new" });
-    expect(argvs(calls)).toEqual([
-      `herdr workspace create --cwd /work/tree --label attach-${FORK} --no-focus`,
-      `herdr pane run pane-new claude attach ${FORK}`,
-    ]);
-  });
-
   test("rejects an id that is not shell-safe", async () => {
-    const { deps } = makeDeps({}, HERDR_ENV);
+    const { deps } = makeDeps({}, REX_ENV);
     expect((await failureOf(attachSession("x; rm -rf /", deps))).exitCode).toBe(2);
   });
 });

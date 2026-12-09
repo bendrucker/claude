@@ -12,7 +12,7 @@
 --   row is the mod's reach and a mod missing from a week was not loaded. `failed` counts
 --   events logged at WARN or above, and `p50_ms`/`p90_ms` come from the events that carry
 --   `duration_ms`. `surfaces` tallies the resource surface on the mod-events plugin's own
---   heartbeat (`local`, `mosh`, or `ssh`, judged from the herdr clients attached when the
+--   heartbeat (`local`, `mosh`, or `ssh`, judged from the `multiplexer` option's clients attached when the
 --   session started), and is NULL
 --   on every other row. Rows outlive the JSONL they came from, which retention prunes by
 --   size, and every row is `local`.

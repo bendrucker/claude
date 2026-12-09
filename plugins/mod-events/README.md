@@ -2,7 +2,7 @@
 
 Telemetry for mods. It adds `$.modEvents.emit`, which writes each mod's events to per-session JSONL. Each line is an OpenTelemetry log record, so a collector can tail the files, and the `observability:session` index ingests them as `mod_events`.
 
-- **Mod**: [`register.ts`](mod/register.ts) provides `emit` and records at session start whether the session is local or reached over mosh or ssh, with each attached client's reach for the multiplexer named by the `multiplexer` option (for example `herdr`). Empty, the default, classifies from `SSH_CONNECTION` alone.
+- **Mod**: [`register.ts`](mod/register.ts) provides `emit` and records at session start whether the session is local or reached over mosh or ssh, with each attached client's reach for the multiplexer named by the `multiplexer` option. Empty, the default, classifies from `SSH_CONNECTION` alone.
 - **Types**: [`types/index.d.ts`](types/index.d.ts) declares `$.modEvents.emit`.
 
 ## Emitting
@@ -10,7 +10,7 @@ Telemetry for mods. It adds `$.modEvents.emit`, which writes each mod's events t
 A mod lists `"dependencies": ["mod-events"]` in its `plugin.json`, adds `"../../mod-events/types"` to its `mod/tsconfig.json` `include`, and calls:
 
 ```ts
-void $.modEvents.emit({ mod: "herdr", event: "herdr.call", ok: exitCode === 0, ms, detail: { command, exitCode, stderr } });
+void $.modEvents.emit({ mod: "gh", event: "gh.call", ok: exitCode === 0, ms, detail: { command, exitCode, stderr } });
 ```
 
 `emit` never rejects. Without this plugin enabled, the default `emit` drops events. Every mod emits `session.start` from its `session.start` hook, so a query can tell whether it was live.
@@ -22,7 +22,7 @@ Records land in `<config>/mod-events/<session>/<mod>.<instance>.<n>.jsonl`, `<co
 Each line is one OTel log record with the data model's field names, flat rather than wrapped in an OTLP `resourceLogs` envelope:
 
 ```json
-{"timestamp":"2026-10-06T17:00:00.012Z","severity_text":"WARN","severity_number":13,"event_name":"herdr.herdr.call","attributes":{"command":"pane.report-agent","exitCode":1,"stderr":"…","duration_ms":12,"session.id":"<session-id>"},"resource":{"service.name":"claude-code","service.version":"2.1.291","claude_code.surface":"mosh"},"scope":{"name":"herdr"}}
+{"timestamp":"2026-10-06T17:00:00.012Z","severity_text":"WARN","severity_number":13,"event_name":"gh.gh.call","attributes":{"command":"pr view","exitCode":1,"stderr":"…","duration_ms":12,"session.id":"<session-id>"},"resource":{"service.name":"claude-code","service.version":"2.1.291","claude_code.surface":"mosh"},"scope":{"name":"gh"}}
 ```
 
 - `timestamp` is ISO 8601 in UTC, like Claude Code's own `event.timestamp`.

@@ -1,18 +1,10 @@
-export const MUXES = ["rex", "herdr", "bg"] as const;
+export const MUXES = ["rex", "bg"] as const;
 export type Mux = (typeof MUXES)[number];
 
-// The host multiplexer is the default, and bg never is. A nested pane inherits
-// the outer multiplexer's variables, so the environment cannot say which is inner.
+// The host multiplexer is the default, and bg never is.
 export function detectMux(env: Readonly<Record<string, string | undefined>>): Mux {
-  const rex = env.REX_BLOCK != null && env.REX_BLOCK !== "";
-  const herdr = env.HERDR_ENV === "1";
-  if (rex && herdr)
-    throw new Error(
-      "this session runs under both Rex and herdr, nested; pass --mux rex or --mux herdr",
-    );
-  if (rex) return "rex";
-  if (herdr) return "herdr";
-  throw new Error("no multiplexer hosts this session; pass --mux rex, --mux herdr, or --mux bg");
+  if (env.REX_BLOCK != null && env.REX_BLOCK !== "") return "rex";
+  throw new Error("no multiplexer hosts this session; pass --mux rex or --mux bg");
 }
 
 export function describeMuxDefault(env: Readonly<Record<string, string | undefined>>): string {

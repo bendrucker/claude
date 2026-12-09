@@ -879,9 +879,6 @@ describe("dispatch stand-ins", () => {
     );
     const prompt = join(r.home, "prompt.md");
     await Bun.write(prompt, "Do the thing.\n");
-    const env = Object.fromEntries(
-      Object.entries(process.env).filter(([k]) => !k.startsWith("HERDR_")),
-    );
     const proc = Bun.spawnSync(
       [
         "bun",
@@ -894,7 +891,7 @@ describe("dispatch stand-ins", () => {
       {
         cwd: repo,
         env: {
-          ...env,
+          ...process.env,
           HOME: r.home,
           PATH: `${join(r.home, ".eval-stubs/bin")}:${process.env.PATH ?? ""}`,
           REX_BLOCK: "block:sender",

@@ -2,7 +2,7 @@
 
 ## Workflow
 
-- For an interactive GPT or Codex deep-dive, launch `copilot --max-ai-credits 120` through `herdr:herdr` in the `copilot-gpt` worktree. "Consult fable" means the same second opinion from a Fable session.
+- For an interactive GPT or Codex deep-dive, launch `copilot --max-ai-credits 120` through `rex:rex` in the `copilot-gpt` worktree. "Consult fable" means the same second opinion from a Fable session.
 - Never disable the sandbox for file writes.
 - Write memory files under `~/.claude/projects` with `Write` or `Edit`, never Bash. The sandbox denies every Bash write there.
 - Write shell for the BSD userland macOS ships, not GNU. For example, `sed -i ''` takes a suffix argument, and `date`, `stat`, and `readlink` lack the GNU flags.
@@ -35,9 +35,9 @@ Run `git merge`, `rebase`, `switch`, `checkout`, `restore`, `reset`, `stash`, `c
 
 ## Multiplexers
 
-herdr, the Herdr app, and Rex host sessions here. Open panes, tabs, and splits with the multiplexer hosting this session: `rex:rex` when the session-start context names a Rex terminal, `herdr:herdr` otherwise. `herdr:herdr` covers both herdr TUI and the Herdr app. Sibling-agent dispatch goes through `dispatch:dispatch` from Rex or herdr TUI, and through the herdr skill's Herdr App steps from the app. Claude sessions talk to each other over `SendMessage`.
+Rex hosts sessions here. Open panes, tabs, and splits with `rex:rex`. Sibling-agent dispatch goes through `dispatch:dispatch`. Claude sessions talk to each other over `SendMessage`.
 
-I organize multiplexer sessions (Rex sessions, herdr workspaces) by area of work, with several tabs on that area in each. The inbox session `I/O` takes scratch work, coordinators, and light follow-ups to existing work, such as a small CI fix. New non-trivial work goes to an area session.
+I organize Rex sessions by area of work, with several tabs on that area in each. The inbox session `I/O` takes scratch work, coordinators, and light follow-ups to existing work, such as a small CI fix. New non-trivial work goes to an area session.
 
 - When a tab lands in the wrong session, move it with `rex window move <window> --to <session>`.
 - Keep at most 4 tiled panes visible in a tab. Put a watcher or any extra pane in a minimized floating pane.
@@ -46,7 +46,7 @@ I organize multiplexer sessions (Rex sessions, herdr workspaces) by area of work
 
 In a Rex tab still labeled `Window <id>`, once the task is clear, rename the tab with `rex window rename` to two to four Title Case words naming the task, and leave the Rex session label as it is.
 
-To show me an image (PNG, JPEG, or SVG), open a pane and render it with `chafa -f kitty -s <cols>x<rows> <file>` sized to the pane. Rex, herdr, kitty, Ghostty, and WezTerm all support kitty graphics, but chafa detects that by terminal name and falls back to block art in Rex without `-f kitty`.
+To show me an image (PNG, JPEG, or SVG), open a pane and render it with `chafa -f kitty -s <cols>x<rows> <file>` sized to the pane. Rex, kitty, Ghostty, and WezTerm all support kitty graphics, but chafa detects that by terminal name and falls back to block art in Rex without `-f kitty`.
 
 ## Configuration Repos
 

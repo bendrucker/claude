@@ -101,7 +101,7 @@ The user reviews the body and the diff side by side, and the PR opens only once 
 1. Invoke the review skill through the `Skill` tool with these arguments, where `<base>` is `origin/<default branch>` or the stack parent:
 
    ```
-   --diff --doc tmp/pr-body-<branch>.md --kind pr-body --base <base> --summary "<repo> <branch>: review the PR body and diff for <title>"
+   --diff --doc tmp/pr-body-<branch>.md --base <base>
    ```
 
 1. Follow that skill until its review ends. Its notes arrive in later turns. Apply a note on the body to `tmp/pr-body-<branch>.md` and a note on the code to the working tree, leaving code fixes uncommitted until the review ends. A note on the title changes the title.

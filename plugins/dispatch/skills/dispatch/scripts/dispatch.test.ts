@@ -1783,7 +1783,9 @@ describe("probeWorktreeAdmin", () => {
     await Bun.write(join(locked, ".keep"), "");
     expect((await spawnRunner(["chmod", "555", locked])).code).toBe(0);
     const message = await probeWorktreeAdmin(repo);
-    expect(message?.replace(repo, "<repo>")).toMatchInlineSnapshot(`undefined`);
+    expect(message?.replace(repo, "<repo>")).toMatchInlineSnapshot(
+      `"<repo>/.git/worktrees is not writable, so this ran inside the Claude Code sandbox. Run claude-dispatch as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack claude-dispatch:* in excludedCommands."`,
+    );
   });
 });
 

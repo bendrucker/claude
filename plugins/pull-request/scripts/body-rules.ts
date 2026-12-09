@@ -26,7 +26,7 @@ import {
   type WrappedParagraph,
 } from "./prose";
 import { classifyPrHeading } from "./sentence-heading";
-import { exceededLimits, limitsReason, measureStructure } from "./structure";
+import { type ExceededLimit, exceededLimits, limitsReason, measureStructure } from "./structure";
 
 /** Facts about the repository the rules consult only when a body warrants it. */
 export interface RepoContext {
@@ -38,6 +38,8 @@ export interface BodyContext extends RepoContext {
   title: string | null;
   /** Why the hook could not read the body, in which case the body rules see an empty one. */
   unreadable: string | null;
+  /** Limits a caller already judged against Ben's review and the PR's current body. */
+  limits: ExceededLimit[] | null;
 }
 
 type Tier = "deny" | "warn";
@@ -300,7 +302,7 @@ const RULES = [
   rule({
     id: "structure-limits",
     tier: "deny",
-    detect: (body) => nonEmpty(exceededLimits(measureStructure(body))),
+    detect: (body, context) => nonEmpty(context.limits ?? exceededLimits(measureStructure(body))),
     message: limitsReason,
   }),
   rule({
@@ -336,6 +338,7 @@ export async function scanBody(
   const full: BodyContext = {
     title: context.title ?? null,
     unreadable: context.unreadable ?? null,
+    limits: context.limits ?? null,
     hasCommit: context.hasCommit ?? (() => Promise.resolve(false)),
   };
   const matches = await Promise.all(

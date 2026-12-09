@@ -210,9 +210,7 @@
         "bun.sh",
         "github.com",
         "raw.githubusercontent.com",
-        "api.github.com",
-        "uploads.github.com",
-        "cafe.github.com",
+        "*.github.com",
         "api.individual.githubcopilot.com",
         "gitlab.com",
         "api.linear.app",
@@ -248,10 +246,13 @@
         "~/.local/state/vm",
         "~/.docker/run/docker.sock",
         "~/.agent-browser",
-        "/tmp/claude"
+        "~/.local/state/terminal-browser-dd87bccd",
+        "/tmp/claude",
+        "~/.local/state/agent-signing.sock"
       ]
     },
     "filesystem": {
+      "denyRead": ["~/.ssh/agent_signing_ed25519"],
       "allowWrite": [
         "/private/tmp",
         "~/.herdr/worktrees",
@@ -274,6 +275,9 @@
         "~/.cache",
         "~/.local/state/friction",
         "~/.local/state/rex-try",
+        "~/.local/state/ah",
+        "~/.local/share/terminal-browser-*/**/*",
+        "~/.local/state/terminal-browser-*/**/*",
         "~/Library/Caches/go-build",
         "~/Library/Caches/ms-playwright",
         "~/Library/Caches/golangci-lint",
@@ -371,6 +375,9 @@
     "AGENT_BROWSER_IDLE_TIMEOUT_MS": "600000",
     "CLAUDE_CODE_DISABLE_ARTIFACT": "1",
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
-    "PLANNOTATOR_INBOX_NOTES": "0"
+    "PLANNOTATOR_INBOX_NOTES": "0",
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "include.path",
+    "GIT_CONFIG_VALUE_0": "~/.config/git/config.agent"
   }
 }

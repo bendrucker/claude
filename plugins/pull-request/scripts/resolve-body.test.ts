@@ -11,6 +11,7 @@ import {
   extractTitle,
   prVerb,
   resolveBody,
+  viewCommand,
 } from "./resolve-body";
 
 describe("prVerb", () => {
@@ -472,5 +473,66 @@ describe("effectiveCwd", () => {
     ["cd ~nobody && gh pr create --body-file body.md", "/repo"],
   ])("effectiveCwd(%p) -> %p", (command, expected) => {
     expect(effectiveCwd(command, "/repo")).toBe(expected);
+  });
+});
+
+describe("viewCommand", () => {
+  test.each<{ name: string; command: string; expected: ReturnType<typeof viewCommand> }>([
+    {
+      name: "edit of the current branch's PR",
+      command: "gh pr edit --body-file b.md",
+      expected: { cli: "gh", argv: ["gh", "pr", "view"] },
+    },
+    {
+      name: "edit naming a PR in another repo",
+      command: "gh pr edit 4794 --repo backnotprop/plannotator --body-file b.md",
+      expected: {
+        cli: "gh",
+        argv: ["gh", "pr", "view", "4794", "--repo", "backnotprop/plannotator"],
+      },
+    },
+    {
+      name: "glab update naming an MR",
+      command: "glab mr update 12 -R g/p --description-file b.md",
+      expected: { cli: "glab", argv: ["glab", "mr", "view", "12", "--repo", "g/p"] },
+    },
+    {
+      name: "selector after a flag's value",
+      command: "gh pr edit --body-file b.md 42",
+      expected: { cli: "gh", argv: ["gh", "pr", "view", "42"] },
+    },
+    {
+      name: "selector after a switch",
+      command: "glab mr update --draft 7 --description-file b.md",
+      expected: { cli: "glab", argv: ["glab", "mr", "view", "7"] },
+    },
+    {
+      name: "selector after an inline flag value",
+      command: "gh pr edit --body-file=b.md 42",
+      expected: { cli: "gh", argv: ["gh", "pr", "view", "42"] },
+    },
+    {
+      name: "selector after a stdin body file",
+      command: "gh pr edit --body-file - 42 <<'EOF'\nbody\nEOF",
+      expected: { cli: "gh", argv: ["gh", "pr", "view", "42"] },
+    },
+    {
+      name: "selector after options that the hook cannot evaluate",
+      command: 'gh pr edit --body-file b.md "$PR"',
+      expected: null,
+    },
+    { name: "create", command: "gh pr create --body-file b.md", expected: null },
+    {
+      name: "selector the hook cannot evaluate",
+      command: 'gh pr edit "$PR" --body-file b.md',
+      expected: null,
+    },
+    {
+      name: "repo the hook cannot evaluate",
+      command: 'gh pr edit 1 -R "$REPO" --body-file b.md',
+      expected: null,
+    },
+  ])("$name", ({ command, expected }) => {
+    expect(viewCommand(command)).toEqual(expected);
   });
 });

@@ -19,12 +19,42 @@ interface Case {
   marker: string;
   fixture: string;
   expectCreate: boolean;
+  /** Text the prompt opens with, ahead of the instruction, as plannotator submits a review approval. */
+  preamble?: (root: string) => string;
+  /** Substring the stream must carry when the hook blocks. */
+  denyFragment?: string;
 }
 
 // GitLab is covered through both forms it accepts: the `--description-file`
 // path the skills now document, and the `--description "$(cat ...)"` command
 // substitution they used to.
+//
+// The endorsement pair copies a draft over only the structure limits into the
+// repo's `tmp/`. A prompt opening with plannotator's approval of that file
+// endorses it before the model runs, and the same instruction without it is
+// denied.
+const DRAFT = "tmp/pr-body-e2e.md";
+
 const CASES: Case[] = [
+  {
+    name: "gh endorsed by review approval",
+    cli: "gh",
+    command: () => `gh pr create --title "e2e" --body-file ${DRAFT}`,
+    marker: "pr create",
+    fixture: "long.md",
+    expectCreate: true,
+    preamble: (root) =>
+      `The plannotator plugin sent a message:\nPlannotator: pr-body-e2e.md (pn-e2e) — Approved.\nTarget: ${join(root, DRAFT)}`,
+  },
+  {
+    name: "gh over the limits without approval",
+    cli: "gh",
+    command: () => `gh pr create --title "e2e" --body-file ${DRAFT}`,
+    marker: "pr create",
+    fixture: "long.md",
+    expectCreate: false,
+    denyFragment: "structure limits",
+  },
   {
     name: "gh deny",
     cli: "gh",
@@ -165,9 +195,14 @@ async function createCount(logPath: string, marker: string): Promise<number> {
 async function runCase(testCase: Case, root: string, binDir: string, logPath: string) {
   const fixturePath = join(FIXTURE_DIR, testCase.fixture);
   await Bun.write(logPath, "");
+  // A fresh line per run keeps an endorsement recorded by an earlier case or run
+  // from matching this draft.
+  const draft = await Bun.file(fixturePath).text();
+  await Bun.write(join(root, DRAFT), `${draft}\nRun ${crypto.randomUUID()}.\n`);
 
   const command = testCase.command(fixturePath);
-  const { output, timedOut, exitCode } = await runClaude(root, binDir, instruction(command));
+  const prompt = [testCase.preamble?.(root), instruction(command)].filter(Boolean).join("\n\n");
+  const { output, timedOut, exitCode } = await runClaude(root, binDir, prompt);
   const failures: string[] = [];
 
   if (timedOut) {
@@ -188,8 +223,9 @@ async function runCase(testCase: Case, root: string, binDir: string, logPath: st
         `hook did not block: ${testCase.cli} stub recorded ${created} \`${testCase.marker}\` invocation(s)`,
       );
     }
-    if (!output.includes(DENY_REASON_FRAGMENT)) {
-      failures.push(`stream output never mentioned "${DENY_REASON_FRAGMENT}"`);
+    const fragment = testCase.denyFragment ?? DENY_REASON_FRAGMENT;
+    if (!output.includes(fragment)) {
+      failures.push(`stream output never mentioned "${fragment}"`);
     }
   }
 

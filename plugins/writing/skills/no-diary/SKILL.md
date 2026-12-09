@@ -71,7 +71,7 @@ Once Vale is clean, answer the questions in [`references/check.md`](references/c
 - **Change evolution.** The shapes the work passed through. Any sentence needing an earlier draft to parse, and sequencing words such as "originally", "initially", "then", "turned out", "along the way", "ended up".
 - **Session leakage.** The conversation inside the artifact: feedback echoed as commentary, a reviewer's question answered in a code comment, the user's own phrasing quoted back.
 - **Past states.** What the code or doc used to be, and how bad it was. Remove the thing rather than commenting on its removal.
-- **Provenance and deliberation.** Where an idea came from, what it beat, why a rule is correct. Alternatives belong in the commit or the PR body, so when the artifact is a PR body, keep a decision's reason in one clause.
+- **Provenance and deliberation.** Where an idea came from, what it beat, why a rule is correct, and any warning against an option the work dropped. Alternatives belong in the commit or the PR body, so when the artifact is a PR body, keep a decision's reason in one clause.
 - **Restatement.** Prose that re-describes the diff: file inventories, structural tours, a paragraph per function. Name the function instead.
 - **Self-reference.** The artifact describing itself, its own sections, or harness behavior the harness already provides.
 
@@ -89,7 +89,7 @@ Most diary sentences sit where a useful sentence belongs. Put one of these there
 
 - A prompt asking for what is non-obvious to a reviewer produces the literal heading "Things that wouldn't be obvious to a reviewer". Write what the instruction asked for, never the instruction.
 - Verification results resemble narration. Keep the result and cut the framing: a row count proving a join assumption is a finding, and "I ran it and found" is not. A passing-test tally is not a result: cut "all tests pass" and test counts.
-- Cutting a rationale can strand the rule it supported. Keep one clause when the reason is what lets a reader handle an unlisted case.
+- Cutting a rationale can strand the rule it supported. Keep one clause when the reason is what lets a reader handle an unlisted case. This covers only a reason behind something the text still tells the reader to do. A reason behind an option the text no longer offers goes with the option. A warning against that option ("don't use X, it would Y", "avoid X") still offers it, so the rewrite fails while one remains.
 - When the invocation frames the text as the user's own ("my review comment", "my draft") or the artifact attributes it to them, first note its core point and its voice: vocabulary, cadence, bluntness, humor, admitted uncertainty, digressions. Then make the smallest edit that clears the tells. Strip the voice entirely only when it is a model's.
 - A review comment names the code by function or behavior. Drop `file:line` paths and finding counts ("three nits") from it, the user's own comment included.
 

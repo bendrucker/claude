@@ -4,7 +4,14 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type HookInput, processInput } from "./validate";
+import { endorse } from "./endorsement";
+import { type HookInput, processInput as processHook, type Waivers } from "./validate";
+
+const NO_WAIVERS: Waivers = { endorsements: null, currentBody: () => Promise.resolve(null) };
+
+function processInput(input: HookInput, events?: string, waivers: Waivers = NO_WAIVERS) {
+  return processHook(input, events, waivers);
+}
 
 function getPermissionDecision(result: Awaited<ReturnType<typeof processInput>>) {
   const output = result?.hookSpecificOutput;
@@ -104,6 +111,97 @@ describe("processInput", () => {
       for (const result of results) {
         expect(getDenyReason(result)).toContain("visible words 160 > 150, cut 10");
       }
+    });
+
+    describe("structure limits Ben has already accepted", () => {
+      const over = "Adds words. ".repeat(80);
+      // 175 visible words in short paragraphs, like a body Ben wrote on the PR.
+      const bens = Array.from(
+        { length: 25 },
+        () => "Ben wrote this paragraph himself on GitHub.",
+      ).join("\n\n");
+      const details =
+        "<details>\n<summary>Research</summary>\n\nA panel Claude added.\n\n</details>";
+
+      async function runWith(
+        command: (file: string) => string,
+        body: string,
+        waivers: Partial<Waivers>,
+        session = "s-3",
+      ) {
+        const file = join(tempDir, "pr-body-topic.md");
+        await Bun.write(file, body);
+        const events = join(tempDir, "mod-events");
+        const result = await processInput(
+          { ...createInput(command(file)), session_id: session },
+          events,
+          { ...NO_WAIVERS, ...waivers },
+        );
+        const log = join(events, session, "pull-request.validate.jsonl");
+        const record: unknown = JSON.parse(await Bun.file(log).text());
+        return { result, record };
+      }
+
+      async function endorsed(text: string): Promise<string> {
+        const dir = join(tempDir, "endorsed");
+        await endorse(text, dir);
+        return dir;
+      }
+
+      it("passes a body Ben approved in review", async () => {
+        const endorsements = await endorsed(over);
+        const { result, record } = await runWith(
+          (file) => `gh pr create --title "x: y" --body-file ${file}`,
+          over,
+          { endorsements },
+        );
+        expect(getDenyReason(result)).toBeUndefined();
+        expect(record).toMatchObject({ attributes: { structure_waiver: "endorsed" } });
+      });
+
+      it("denies a body Claude changed after Ben approved it", async () => {
+        const endorsements = await endorsed(over);
+        const { result, record } = await runWith(
+          (file) => `gh pr create --title "x: y" --body-file ${file}`,
+          `${over}\n\nOne more line.`,
+          { endorsements },
+        );
+        expect(getDenyReason(result)).toContain("visible words 163 > 150");
+        expect(record).toMatchObject({ attributes: { structure_waiver: null } });
+      });
+
+      it("passes an edit that keeps the PR's own over-limit text", async () => {
+        const { result, record } = await runWith(
+          (file) => `gh pr edit 4794 --repo o/r --body-file ${file}`,
+          `${bens}\n\n${details}`,
+          { currentBody: () => Promise.resolve(bens) },
+        );
+        expect(getDenyReason(result)).toBeUndefined();
+        expect(record).toMatchObject({ attributes: { structure_waiver: "current-body" } });
+      });
+
+      it("denies an edit that adds visible words past the PR's current body", async () => {
+        const { result } = await runWith(
+          (file) => `gh pr edit 4794 --body-file ${file}`,
+          `${bens}\n\nClaude adds a visible sentence here.`,
+          { currentBody: () => Promise.resolve(bens) },
+        );
+        expect(getDenyReason(result)).toContain(
+          "visible words 181 > 175, cut 6). A limit the PR's current body already exceeds holds at that body's count.",
+        );
+      });
+
+      it("asks for the current body of the PR the edit names", async () => {
+        const seen: string[] = [];
+        await runWith((file) => `gh pr edit 4794 --body-file ${file}`, over, {
+          currentBody: (command) => {
+            seen.push(command);
+            return Promise.resolve(null);
+          },
+        });
+        expect(seen).toHaveLength(1);
+        expect(seen[0]).toContain("gh pr edit 4794");
+      });
     });
 
     it("records nothing without a session", async () => {

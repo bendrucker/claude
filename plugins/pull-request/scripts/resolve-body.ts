@@ -22,7 +22,7 @@ const PR_VERBS: PrVerb[] = [
   { cli: "glab", argv: ["glab", "mr", "update"] },
 ];
 
-const VIEW_VERBS: Record<PrCli, string[]> = {
+export const VIEW_VERBS: Record<PrCli, string[]> = {
   gh: ["gh", "pr", "view"],
   glab: ["glab", "mr", "view"],
 };
@@ -35,6 +35,48 @@ const BODY_FLAGS: Record<PrCli, { file: string[]; inline: string[] }> = {
 };
 
 const TITLE_FLAGS = ["--title", "-t"];
+
+// The `gh pr edit` and `glab mr update` flags that take no value.
+// The word after a switch can be the PR selector.
+const SWITCHES: Record<PrCli, Set<string>> = {
+  gh: new Set(["--remove-milestone", "--help"]),
+  glab: new Set([
+    "--draft",
+    "--wip",
+    "--ready",
+    "-r",
+    "--fill",
+    "-f",
+    "--fill-commit-body",
+    "--fill-description",
+    "--fill-title",
+    "--lock-discussion",
+    "--unlock-discussion",
+    "--remove-source-branch",
+    "--squash-before-merge",
+    "--unassign",
+    "--yes",
+    "-y",
+    "--help",
+    "-h",
+  ]),
+};
+
+const UNREADABLE = Symbol("unreadable");
+
+// The PR an edit names, before or after its options. A word that expands at run
+// time could be the selector. The target is then unknown.
+function targetSelector(invocation: PrInvocation): string | null | typeof UNREADABLE {
+  const words = invocation.command.argv.slice(invocation.verb.length);
+  for (let index = 0; index < words.length; index++) {
+    const text = literal(words[index]);
+    if (text === null) return UNREADABLE;
+    if (!text.startsWith("-")) return text;
+    // A flag that takes a value consumes the next word with it.
+    if (!text.includes("=") && !SWITCHES[invocation.cli].has(text)) index++;
+  }
+  return null;
+}
 
 function startsWith(command: ShellCommand, words: string[]): boolean {
   return words.every((word, index) => literal(command.argv[index]) === word);
@@ -450,4 +492,26 @@ export function extractTitle(command: string): string | null {
   if (invocation === null) return null;
   const title = literal(flagValue(invocation.command.argv, TITLE_FLAGS));
   return title === null || title === "" ? null : title;
+}
+
+/**
+ * The `view` command that reads back the body a `gh pr edit` or `glab mr
+ * update` replaces, or null for a create or a selector the hook cannot read.
+ */
+export function viewCommand(command: string): { cli: PrCli; argv: string[] } | null {
+  const invocation = findPrCommand(command);
+  if (invocation === null || invocation.verb.at(-1) === "create") return null;
+  const selector = targetSelector(invocation);
+  if (selector === UNREADABLE) return null;
+  const repoWord = flagValue(invocation.command.argv, ["--repo", "-R"]);
+  const repo = literal(repoWord);
+  if (repoWord !== undefined && repo === null) return null;
+  return {
+    cli: invocation.cli,
+    argv: [
+      ...VIEW_VERBS[invocation.cli],
+      ...(selector === null ? [] : [selector]),
+      ...(repo === null ? [] : ["--repo", repo]),
+    ],
+  };
 }

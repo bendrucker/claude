@@ -5,5 +5,13 @@
   "author": {
     "name": "Ben Drucker",
     "email": "bvdrucker@gmail.com"
+  },
+  "userConfig": {
+    "plainTerminals": {
+      "type": "string",
+      "title": "Terminals without a Nerd Font",
+      "description": "Comma-separated TERM_PROGRAM values (rex, Apple_Terminal) whose font lacks Nerd Font glyphs. The context dial shows a percentage there.",
+      "default": ""
+    }
   }
 }

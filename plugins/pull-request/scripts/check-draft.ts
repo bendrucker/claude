@@ -3,10 +3,13 @@
 // Holds a drafted PR body file to the structure limits as soon as it is
 // written. An over-limit draft gets cut before anyone reviews it.
 
-import { basename } from "node:path";
+import { basename, dirname } from "node:path";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { exceededLimits, limitsReason, measureStructure } from "./structure";
+import { branchBody } from "./current-body";
+import { DRAFT_NAME, endorsementsDir, isEndorsed } from "./endorsement";
+import { judgeLimits } from "./limits-verdict";
+import { limitsReason, measureStructure } from "./structure";
 import { eventsRoot, recordValidation } from "./validation-events";
 
 export const DraftInput = z.looseObject({
@@ -15,29 +18,41 @@ export const DraftInput = z.looseObject({
 });
 export type DraftInput = z.infer<typeof DraftInput>;
 
-const DRAFT_NAME = /^pr-body.*\.md$/;
+export interface DraftWaivers {
+  /** Where Ben's endorsed bodies are recorded, or null when no record can exist. */
+  endorsements: string | null;
+  /** The body of the PR for the branch checked out in a directory. */
+  branchBody: (cwd: string) => Promise<string | null>;
+}
+
+const WAIVERS: DraftWaivers = { endorsements: endorsementsDir(), branchBody };
 
 export async function checkDraft(
   input: DraftInput,
   events: string = eventsRoot(),
+  waivers: DraftWaivers = WAIVERS,
 ): Promise<SyncHookJSONOutput | null> {
   const file = input.tool_input.file_path;
   if (!DRAFT_NAME.test(basename(file))) return null;
   const draft = Bun.file(file);
   if (!(await draft.exists())) return null;
-  const structure = measureStructure(await draft.text());
-  const exceeded = exceededLimits(structure);
+  const body = await draft.text();
+  const { exceeded, waiver } = await judgeLimits(body, {
+    endorsed: (text) => isEndorsed(text, waivers.endorsements),
+    currentBody: () => waivers.branchBody(dirname(file)),
+  });
   if (input.session_id !== undefined) {
     const rules = exceeded.length > 0 ? ["structure-limits"] : [];
+    const structure = measureStructure(body);
     await recordValidation(
-      { sessionId: input.session_id, verb: "draft", rules, structure },
+      { sessionId: input.session_id, verb: "draft", rules, structure, waiver },
       events,
     );
   }
   if (exceeded.length === 0) return null;
   return {
     decision: "block",
-    reason: `The PR body draft in \`${file}\` would be denied at create or edit. Cut it before anyone reviews it. ${limitsReason(exceeded)}`,
+    reason: `The PR body draft in \`${file}\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. ${limitsReason(exceeded)}`,
   };
 }
 

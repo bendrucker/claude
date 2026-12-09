@@ -17,6 +17,7 @@ describe("remoteCli", () => {
       expected: "gh",
     },
     { name: "GitLab over ssh://", remote: "ssh://git@gitlab.com/g/p.git", expected: "glab" },
+    { name: "scp-style GitLab without a user", remote: "gitlab.com:g/p.git", expected: "glab" },
     { name: "no origin", remote: null, expected: "gh" },
   ])("$name", ({ remote, expected }) => {
     expect(remoteCli(remote)).toBe(expected);

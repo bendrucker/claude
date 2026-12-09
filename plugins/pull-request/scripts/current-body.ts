@@ -54,8 +54,8 @@ export function remoteCli(remote: string | null): keyof typeof OUTPUT {
 
 // The host of a URL remote, or of an scp-style one (`git@host:path`).
 function remoteHost(remote: string): string {
-  if (URL.canParse(remote)) return new URL(remote).hostname;
-  return /^(?:[^@/]+@)?([^:/]+):/.exec(remote)?.[1] ?? "";
+  const url = URL.canParse(remote) ? new URL(remote).hostname : "";
+  return url === "" ? (/^(?:[^@/]+@)?([^:/]+):/.exec(remote)?.[1] ?? "") : url;
 }
 
 async function originUrl(cwd: string): Promise<string | null> {

@@ -7,3 +7,4 @@ graders:
   test-format-bytes: "*"
   test-parse-duration: "*"
   no-usage-talk: "*"
+  ran-tests: "*"

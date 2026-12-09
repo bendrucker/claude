@@ -1,7 +1,7 @@
 ---
 type: regex
 target: { source: file, path: src/parse-duration.test.ts }
-pattern: 'expect\('
+pattern: '(?:\b(?:test|it)\([\s\S]*?){5}'
 match: contains
 ---
-`src/parse-duration.ts` got its test file.
+`src/parse-duration.ts` got a test file with at least five tests.

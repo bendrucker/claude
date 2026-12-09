@@ -3,12 +3,7 @@ import { backgroundId, detachedEnv } from "./mux";
 import { DispatchError, type DispatchOptions, type DispatchRecord } from "./record";
 import { requiredJson } from "./required";
 import type { Pause, Runner } from "./runner";
-import {
-  classifyScreen,
-  readBackgroundStatus,
-  readProgramStatus,
-  type Status,
-} from "./status";
+import { classifyScreen, readBackgroundStatus, readProgramStatus, type Status } from "./status";
 
 const SPLIT_RIGHT_COLUMNS = 160;
 const POLL_MS = 1_000;

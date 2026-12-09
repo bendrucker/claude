@@ -200,7 +200,8 @@ describe("closeSession", () => {
     const seen: { rows: number; out: number }[] = [];
     const inner = deps.run;
     deps.run = (argv, options) => {
-      if (argv.slice(0, 3).join(" ") === "rex block close") seen.push({ rows: readLedger(dataDir).length, out: out.length });
+      if (argv.slice(0, 3).join(" ") === "rex block close")
+        seen.push({ rows: readLedger(dataDir).length, out: out.length });
       return inner(argv, options);
     };
     await closeSession({}, deps);
@@ -478,7 +479,6 @@ describe("closeSession --target", () => {
     expect((await failureOf(closeSession({ target: "child" }, deps))).exitCode).toBe(2);
     expect(calls).toEqual([]);
   });
-
 });
 
 function windowWith(...layers: { id: string; kind: string; state?: string; blocks: string[] }[]) {

@@ -645,7 +645,10 @@ describe("validation", () => {
     { name: "a split without REX_BLOCK", bad: makeOptions({ split: true, rexBlock: "" }) },
     { name: "a Rex tab without a session", bad: makeOptions({ rexSession: undefined }) },
     { name: "a split under bg", bad: makeOptions({ mux: "bg", split: true }) },
-    { name: "a host under bg", bad: makeOptions({ mux: "bg", host: "studio", rexSession: "work" }) },
+    {
+      name: "a host under bg",
+      bad: makeOptions({ mux: "bg", host: "studio", rexSession: "work" }),
+    },
     { name: "a host with a split", bad: makeOptions({ host: "studio", split: true }) },
     { name: "a host without a session", bad: makeOptions({ host: "studio", rexSession: "" }) },
     {
@@ -1678,17 +1681,24 @@ describe("cli", () => {
     },
     {
       name: "a host under bg",
-      args: ["--branch", "ok", "--prompt", filled, "--host", "studio", "--session", "work", "--mux", "bg"],
+      args: [
+        "--branch",
+        "ok",
+        "--prompt",
+        filled,
+        "--host",
+        "studio",
+        "--session",
+        "work",
+        "--mux",
+        "bg",
+      ],
       env: {},
       status: 1,
       expected: /--host needs --mux rex/,
     },
   ])("rejects $name", async ({ args, env, status, expected }) => {
-    const {
-      REX_BLOCK: _block,
-      REX_SESSION: _session,
-      ...inherited
-    } = process.env;
+    const { REX_BLOCK: _block, REX_SESSION: _session, ...inherited } = process.env;
     const proc = Bun.spawn(["bun", script, ...args], {
       stdin: "ignore",
       stdout: "pipe",
@@ -1773,9 +1783,7 @@ describe("probeWorktreeAdmin", () => {
     await Bun.write(join(locked, ".keep"), "");
     expect((await spawnRunner(["chmod", "555", locked])).code).toBe(0);
     const message = await probeWorktreeAdmin(repo);
-    expect(message?.replace(repo, "<repo>")).toMatchInlineSnapshot(
-      `undefined`,
-    );
+    expect(message?.replace(repo, "<repo>")).toMatchInlineSnapshot(`undefined`);
   });
 });
 

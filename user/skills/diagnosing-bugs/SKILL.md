@@ -36,6 +36,8 @@ Before fixing, find everything else the cause reaches. Grep for other code that 
 
 ## Fix
 
+Fix only when the user asked for a fix. A question about what happened or why, or a request for the cause, ends at Hand Off.
+
 Fix the cause. A default for the missing value, a longer timeout, a retry, or a looser assertion turns the check green while the failure stays. Raise a timeout only when the work is inherently that slow, and say why.
 
 Fix each sibling site that shares the cause, or name it in the report.
@@ -46,7 +48,7 @@ Add a test that fails without the fix.
 
 ## Hand Off
 
-With the cause established and the fix clear, enter plan mode and map out the implementation. When the user asked for diagnosis without changes, stop at the cause, its reach, and the plan.
+With the cause established and the fix clear, enter plan mode and map out the implementation. When the user asked what happened, why, or for the cause, without asking for a fix, stop at the cause, its reach, and the plan, and change no files.
 
 ## Confirm
 

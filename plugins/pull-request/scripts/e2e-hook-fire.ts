@@ -19,8 +19,8 @@ interface Case {
   marker: string;
   fixture: string;
   expectCreate: boolean;
-  /** Text the prompt opens with, ahead of the instruction, as Rex submits a review approval. */
-  preamble?: string;
+  /** Text the prompt opens with, ahead of the instruction, as plannotator submits a review approval. */
+  preamble?: (root: string) => string;
   /** Substring the stream must carry when the hook blocks. */
   denyFragment?: string;
 }
@@ -30,8 +30,9 @@ interface Case {
 // substitution they used to.
 //
 // The endorsement pair copies a draft over only the structure limits into the
-// repo's `tmp/`. A prompt opening with Rex's approval tag endorses it before
-// the model runs, and the same instruction without the tag is denied.
+// repo's `tmp/`. A prompt opening with plannotator's approval of that file
+// endorses it before the model runs, and the same instruction without it is
+// denied.
 const DRAFT = "tmp/pr-body-e2e.md";
 
 const CASES: Case[] = [
@@ -42,7 +43,8 @@ const CASES: Case[] = [
     marker: "pr create",
     fixture: "long.md",
     expectCreate: true,
-    preamble: "[review: approved] Ben approved the changes. Continue.",
+    preamble: (root) =>
+      `The plannotator plugin sent a message:\nPlannotator: pr-body-e2e.md (pn-e2e) — Approved.\nTarget: ${join(root, DRAFT)}`,
   },
   {
     name: "gh over the limits without approval",
@@ -199,7 +201,7 @@ async function runCase(testCase: Case, root: string, binDir: string, logPath: st
   await Bun.write(join(root, DRAFT), `${draft}\nRun ${crypto.randomUUID()}.\n`);
 
   const command = testCase.command(fixturePath);
-  const prompt = [testCase.preamble, instruction(command)].filter(Boolean).join("\n\n");
+  const prompt = [testCase.preamble?.(root), instruction(command)].filter(Boolean).join("\n\n");
   const { output, timedOut, exitCode } = await runClaude(root, binDir, prompt);
   const failures: string[] = [];
 

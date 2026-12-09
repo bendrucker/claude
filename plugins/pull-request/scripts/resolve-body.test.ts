@@ -512,6 +512,11 @@ describe("viewCommand", () => {
       expected: { cli: "gh", argv: ["gh", "pr", "view", "42"] },
     },
     {
+      name: "selector after a stdin body file",
+      command: "gh pr edit --body-file - 42 <<'EOF'\nbody\nEOF",
+      expected: { cli: "gh", argv: ["gh", "pr", "view", "42"] },
+    },
+    {
       name: "selector after options that the hook cannot evaluate",
       command: 'gh pr edit --body-file b.md "$PR"',
       expected: null,

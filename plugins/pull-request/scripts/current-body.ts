@@ -25,6 +25,8 @@ async function view(cli: keyof typeof OUTPUT, argv: string[], cwd: string): Prom
   try {
     const proc = Bun.spawn([...argv, ...output.flags], {
       cwd,
+      // Bun.spawn otherwise passes the env as it was at startup.
+      env: process.env,
       stdout: "pipe",
       stderr: "ignore",
       timeout: TIMEOUT_MS,
@@ -47,7 +49,13 @@ export async function currentBody(command: string, cwd: string): Promise<string 
 
 /** The CLI that reads PRs for a remote URL: glab for a GitLab host, gh otherwise. */
 export function remoteCli(remote: string | null): keyof typeof OUTPUT {
-  return remote !== null && /gitlab/i.test(remote) ? "glab" : "gh";
+  return remote !== null && /gitlab/i.test(remoteHost(remote)) ? "glab" : "gh";
+}
+
+// The host of a URL remote, or of an scp-style one (`git@host:path`).
+function remoteHost(remote: string): string {
+  if (URL.canParse(remote)) return new URL(remote).hostname;
+  return /^(?:[^@/]+@)?([^:/]+):/.exec(remote)?.[1] ?? "";
 }
 
 async function originUrl(cwd: string): Promise<string | null> {

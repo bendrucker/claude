@@ -68,16 +68,12 @@ const UNREADABLE = Symbol("unreadable");
 // time could be the selector. The target is then unknown.
 function targetSelector(invocation: PrInvocation): string | null | typeof UNREADABLE {
   const words = invocation.command.argv.slice(invocation.verb.length);
-  for (const [index, word] of words.entries()) {
-    const previous = index === 0 ? null : literal(words[index - 1]);
-    const isValue =
-      previous?.startsWith("-") === true &&
-      !previous.includes("=") &&
-      !SWITCHES[invocation.cli].has(previous);
-    if (isValue) continue;
-    const text = literal(word);
+  for (let index = 0; index < words.length; index++) {
+    const text = literal(words[index]);
     if (text === null) return UNREADABLE;
     if (!text.startsWith("-")) return text;
+    // A flag that takes a value consumes the next word with it.
+    if (!text.includes("=") && !SWITCHES[invocation.cli].has(text)) index++;
   }
   return null;
 }

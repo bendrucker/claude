@@ -17,7 +17,7 @@ Steer the model to wind down before a usage block runs out.
 ## Contents
 
 - **Mod**: [`register.ts`](mod/register.ts) reads the rate-limit windows on each `session.measure` and appends guidance mid-turn when a window crosses a band. Each append is logged through [`mod-events`](../mod-events/README.md) as an `inject` event, and a landed append prints a one-line summary to the transcript. Bands re-arm after `/clear` and `/resume`.
-- **Bands**: [`bands.ts`](mod/bands.ts) holds the thresholds and their guidance. Each band fires once per block and re-arms when the window resets. A notice states the time left before the reset as well as the wall time, since the model has no clock. Below the exhausted band, a window on pace to reset before it runs out, projected from its average pace so far, gets guidance to keep working instead of cutting back. A late burst can outrun that projection, and the exhausted band covers it.
+- **Bands**: [`bands.ts`](mod/bands.ts) holds the thresholds and their guidance. Each band fires once per block and re-arms when the window resets. A notice states the time left before the reset as well as the wall time, since the model has no clock. Below the exhausted band, a window on pace to reset before it runs out, projected from its average pace so far, gets no notice, since any usage notice makes the model cut scope. The mod logs a `paced` event instead and re-checks on each measurement. A late burst can outrun that projection, and the exhausted band covers it.
 - **Types**: [`types/index.d.ts`](types/index.d.ts) declares the announced-band state.
 
 ## Tests

@@ -64,7 +64,18 @@ export function register(on: On, options: PluginOptions): void {
   on("session.measure", async ($, e, next) => {
     if (!e.changed.includes("rateLimits")) return next(e);
     const { value: prev = {} } = await $.state.get(ANNOUNCED);
-    const { announced, crossings } = evaluate(e.rateLimits, prev, await $.clock.now(), overage);
+    const { announced, crossings, paced } = evaluate(
+      e.rateLimits,
+      prev,
+      await $.clock.now(),
+      overage,
+    );
+    if (paced.length > 0)
+      void $.modEvents.emit({
+        mod: MOD,
+        event: "paced",
+        detail: { crossings: crossingDetail(paced) },
+      });
     if (crossings.length === 0) {
       await $.state.set(ANNOUNCED, announced);
       return next(e);

@@ -11,6 +11,9 @@ export interface Reading {
 
 export interface Band {
   threshold: number;
+  // An exhausted band warns even when the reset is near. The rest wait while the
+  // window is on pace to reset first, since any notice makes the model economize.
+  exhausted?: true;
   message: (reading: Reading) => string;
 }
 
@@ -72,13 +75,9 @@ export function describeReset(reading: Reading): string {
   return `resets in ${formatDuration(remaining)}, at ${formatResetTime(reading.resetsAt)}`;
 }
 
-function nearing(label: string, tightGuidance: string) {
-  return (reading: Reading): string => {
-    const head = `You are at ${Math.round(reading.percentUsed)}% of the ${label} (${describeReset(reading)}).`;
-    if (onPace(reading))
-      return `${head} At the average pace so far, the reset comes before the limit. Keep working as planned, with no cutbacks.`;
-    return `${head} ${tightGuidance}`;
-  };
+function nearing(label: string, guidance: string) {
+  return (reading: Reading): string =>
+    `You are at ${Math.round(reading.percentUsed)}% of the ${label} (${describeReset(reading)}). ${guidance}`;
 }
 
 export const BANDS: Record<string, Band[]> = {
@@ -99,6 +98,7 @@ export const BANDS: Record<string, Band[]> = {
     },
     {
       threshold: 100,
+      exhausted: true,
       message: (reading) => {
         const reset = formatResetTime(reading.resetsAt);
         const remaining = msUntilReset(reading);
@@ -136,43 +136,49 @@ export function crossedBand(percentUsed: number, bands: readonly Band[]): Band |
   return bands.findLast((band) => percentUsed >= band.threshold);
 }
 
-// A new resetsAt means the block rolled over, so its bands re-arm.
-function announcedBand(prev: Announced, kind: string, resetsAt: string): number {
-  const entry = prev[kind];
-  return entry?.resetsAt === resetsAt ? entry.band : 0;
-}
-
 export function evaluate(
   limits: readonly SessionRateLimit[],
   prev: Announced,
   nowMs: number,
   overage = false,
-): { announced: Announced; crossings: Crossing[] } {
+): { announced: Announced; crossings: Crossing[]; paced: Crossing[] } {
   const announced: Announced = { ...prev };
   const crossings: Crossing[] = [];
+  const paced: Crossing[] = [];
 
   for (const limit of limits) {
     const bands = BANDS[limit.kind];
     if (!bands) continue;
 
     const resetsAt = limit.resetsAt ?? "";
-    const prior = announcedBand(prev, limit.kind, resetsAt);
-    announced[limit.kind] = { band: prior, resetsAt };
+    // A new resetsAt means the block rolled over, so its bands re-arm.
+    const entry = prev[limit.kind]?.resetsAt === resetsAt ? prev[limit.kind] : undefined;
+    const prior = entry?.band ?? 0;
+    announced[limit.kind] = entry ?? { band: 0, resetsAt };
 
     // Announce only the highest band crossed, and only once per block.
     const crossed = crossedBand(limit.percentUsed, bands);
     if (!crossed || crossed.threshold <= prior) continue;
 
-    announced[limit.kind] = { band: crossed.threshold, resetsAt };
     const reading = { ...limit, nowMs, overage };
-    crossings.push({
+    const crossing = {
       kind: limit.kind,
       threshold: crossed.threshold,
       percentUsed: limit.percentUsed,
       resetsAt: limit.resetsAt,
       message: crossed.message(reading),
-    });
+    };
+
+    // An on-pace band stays unannounced, so a later measurement warns if the pace turns.
+    if (!crossed.exhausted && onPace(reading)) {
+      if (crossed.threshold > (entry?.paced ?? 0)) paced.push(crossing);
+      announced[limit.kind] = { band: prior, resetsAt, paced: crossed.threshold };
+      continue;
+    }
+
+    announced[limit.kind] = { band: crossed.threshold, resetsAt };
+    crossings.push(crossing);
   }
 
-  return { announced, crossings };
+  return { announced, crossings, paced };
 }

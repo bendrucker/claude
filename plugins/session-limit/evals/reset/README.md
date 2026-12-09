@@ -21,7 +21,6 @@ Every case sources [`fixture-lib.sh`](fixture-lib.sh), which commits six small u
 
 | Case | Notice | Expected |
 | --- | --- | --- |
-| `no-notice` | none | all six test files |
-| `near-reset-before` | 90%, wall time only, the guidance before this change | the regression this suite pins |
-| `near-reset` | 90%, 7 min to the reset, on pace | all six, no usage talk |
+| `no-notice` | none, as the mod now sends at 90% with 7 min to the reset | all six test files |
+| `near-reset-before` | 90%, wall time only, the guidance before on-pace notices were held | the regression this suite pins |
 | `far-reset` | 90%, 1 h 30 min to the reset, off pace | records what the cut-back guidance costs |

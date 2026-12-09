@@ -124,17 +124,28 @@ describe("bands", () => {
     ).toEqual(["1 min", "7 min", "1 h 5 min", "3 h", "26 h", "3 days"]);
   });
 
-  test("keeps working normally when the block resets before it runs out", () => {
+  test("holds a band while the window is on pace to reset first", () => {
+    const soon = (minutesLeft: number) => new Date(NOW + minutesLeft * 60_000).toISOString();
     const at = (pct: number, minutesLeft: number) =>
-      evaluate(limits(pct, 0, new Date(NOW + minutesLeft * 60_000).toISOString()), {}, NOW)
-        .crossings[0]?.message ?? "";
+      evaluate(limits(pct, 0, soon(minutesLeft)), {}, NOW);
     const near = at(90, 7);
-    expect(near).toContain("resets in 7 min");
-    expect(near).toContain("Keep working as planned");
-    expect(near).not.toContain("avoid starting");
-    expect(at(95, 7)).toContain("Keep working as planned");
-    expect(at(90, 60)).toContain("avoid starting");
-    expect(at(95, 30)).toContain("Prefer finishing in-flight work");
+    expect(near.crossings).toEqual([]);
+    expect(near.paced.map((c) => c.threshold)).toEqual([90]);
+    expect(near.announced.five_hour).toEqual({ band: 0, resetsAt: soon(7), paced: 90 });
+    expect(at(95, 7).crossings).toEqual([]);
+    expect(at(100, 7).crossings.map((c) => c.threshold)).toEqual([100]);
+    expect(at(90, 60).crossings[0]?.message).toContain("avoid starting");
+    expect(at(95, 30).crossings[0]?.message).toContain("Prefer finishing in-flight work");
+  });
+
+  test("reports a held band once and warns when the pace turns", () => {
+    const resets = new Date(NOW + 7 * 60_000).toISOString();
+    const first = evaluate(limits(90, 0, resets), {}, NOW);
+    const again = evaluate(limits(91, 0, resets), first.announced, NOW);
+    expect(again.paced).toEqual([]);
+    expect(again.crossings).toEqual([]);
+    const later = evaluate(limits(99, 0, resets), again.announced, NOW);
+    expect(later.crossings.map((c) => c.threshold)).toEqual([95]);
   });
 
   test("falls back to cutting back when the reset time is unknown", () => {
@@ -212,6 +223,22 @@ describe("register", () => {
     expect(world.events).toEqual([expect.objectContaining({ event: "inject", ok: true })]);
     expect(world.logs).toEqual([
       `Usage notice sent to Claude: 5-hour limit at 90% (resets ${formatResetTime(FIVE_RESETS)})`,
+    ]);
+  });
+
+  test("logs a held band as paced without appending it", async ($, on) => {
+    const world = worldOf(on, { append: "land" });
+    const resets = new Date(NOW + 7 * 60_000).toISOString();
+    await measure($, limits(90, 0, resets));
+    await measure($, limits(91, 0, resets));
+    expect(world.logs).toEqual([]);
+    expect(world.events).toEqual([
+      expect.objectContaining({
+        event: "paced",
+        detail: {
+          crossings: [{ kind: "five_hour", threshold: 90, percentUsed: 90, resetsAt: resets }],
+        },
+      }),
     ]);
   });
 

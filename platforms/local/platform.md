@@ -31,8 +31,6 @@ Use one worktree per task. Work in a worktree by entering it. Commit only the cu
 
 When already on a topic branch in a worktree, stay there.
 
-Run `git merge`, `rebase`, `switch`, `checkout`, `restore`, `reset`, `stash`, `cherry-pick`, `revert`, and `am` each as its own Bash call: the bare command alone, from the repo's directory, with output unpiped. Only that form matches `excludedCommands` and runs outside the sandbox. Sandboxed, it fails partway in a repo that tracks `.claude/skills` or `.claude/hooks`, whose writes the harness denies.
-
 ## Multiplexers
 
 herdr, the Herdr app, and Rex host sessions here. Open panes, tabs, and splits with the multiplexer hosting this session: `rex:rex` when the session-start context names a Rex terminal, `herdr:herdr` otherwise. `herdr:herdr` covers both herdr TUI and the Herdr app. Sibling-agent dispatch goes through `dispatch:dispatch` from Rex or herdr TUI, and through the herdr skill's Herdr App steps from the app. Claude sessions talk to each other over `SendMessage`.
@@ -54,7 +52,7 @@ Edit `bendrucker/claude` at `~/src/bendrucker/claude`. `claude-sync` updates `~/
 
 When work in another repo needs a change in either repo, hand it to a sibling agent through `dispatch:dispatch` and report the PR back to me. Where dispatch can't run, queue it with `spawn_task`.
 
-After a change to either repo merges, run `claude-sync` or `dotfiles-sync` yourself so it goes live. If the sandbox or the classifier refuses one, propose the rule that lets it run.
+After a change to `bendrucker/claude` merges, run `claude-sync` yourself so it goes live. If the sandbox or the classifier refuses it, propose the rule that lets it run. Leave a dotfiles merge to `dotfiles-converge`, which installs it within about 5 minutes, since a `dotfiles-sync` moves the checkout first and converge then skips the install.
 
 When an `aws --profile` call fails on an expired SSO session, run `aws sso login --profile <name> --use-device-code` in the background and send me the URL and code it prints. I approve it on my phone and the command exits. The default flow redirects to localhost, which a phone never reaches.
 

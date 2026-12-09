@@ -1,0 +1,1 @@
+{ "scripts": { "lint": "bun scripts/typecheck.ts && bun scripts/style.ts", "lint:fast": "bun scripts/style.ts" } }

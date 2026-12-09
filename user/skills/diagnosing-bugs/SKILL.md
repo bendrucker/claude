@@ -14,19 +14,19 @@ Build one command that fails on this bug: it drives the real code path and produ
 
 For a failing CI or pipeline job, that command already ran. Get its logs with `github:actions-monitor` or `gitlab:ci-monitor`.
 
-For an intermittent failure, run the command many times (in a loop, or several copies in parallel to add load) and count the failures. That count is the baseline the fix has to beat.
+For an intermittent failure, repeat the reproduction until it has failed several times, adding parallel load when it only fails on a busy machine, and count the failures. That count is the baseline the fix has to beat.
 
 When nothing you try reaches the bug, stop. Name what you tried and what each attempt could not reach, then ask for an environment where it reproduces, a captured artifact, or permission to add instrumentation.
 
 ## Find What Changed
 
-When it used to work, find the change that broke it before hunting for suspects in the current code. Walk the history with `git log -p` or `git bisect` against the reproduction, and check dependency bumps against the dependency's changelog and source. When it works in one place and fails in another, diff the two environments. Name the change by commit or version in the report.
+When it used to work, find the change that broke it before hunting for suspects in the current code. Bisect the history against the reproduction, and for an upgraded dependency, read what its new version does differently. When it works in one place and fails in another, diff the two environments. Name the change by commit or version in the report.
 
 ## Find the Cause
 
 Change one thing per run. A cause is established when changing it turns the command green.
 
-The error the user sees is often a symptom of an earlier failure that the code swallowed: a failed step whose result is missing further on, a value that was never written, a slow setup step that eats the time budget. Follow it back to the first thing that went wrong.
+The error the user sees is often downstream of an earlier failure that the code passed along silently. Follow it back to the first thing that went wrong.
 
 Report one cause. When none is established, say what you ruled out and how, then ask.
 
@@ -38,11 +38,11 @@ Before fixing, find everything else the cause reaches. Grep for other code that 
 
 Fix only when the user asked for a fix. A question about what happened or why, or a request for the cause, ends at Hand Off.
 
-Fix the cause. A default for the missing value, a longer timeout, a retry, or a looser assertion turns the check green while the failure stays. Raise a timeout only when the work is inherently that slow, and say why.
+Fix the cause. A change that makes the symptom disappear while the cause stays is not a fix: hiding the error, waiting longer for it, or counting more outcomes as passing. Change a limit only when the work is inherently that slow or variable, and say why.
 
 Fix each sibling site that shares the cause, or name it in the report.
 
-Where the code swallowed an exit code, stderr, or an exception on the way to the symptom, surface it, so the next failure names its own cause.
+Where the code dropped a failure signal on the way to the symptom, report the failure where it happens, so the next one names its own cause.
 
 Add a test that fails without the fix.
 

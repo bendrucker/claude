@@ -22,7 +22,7 @@ const PR_VERBS: PrVerb[] = [
   { cli: "glab", argv: ["glab", "mr", "update"] },
 ];
 
-const VIEW_VERBS: Record<PrCli, string[]> = {
+export const VIEW_VERBS: Record<PrCli, string[]> = {
   gh: ["gh", "pr", "view"],
   glab: ["glab", "mr", "view"],
 };
@@ -35,6 +35,52 @@ const BODY_FLAGS: Record<PrCli, { file: string[]; inline: string[] }> = {
 };
 
 const TITLE_FLAGS = ["--title", "-t"];
+
+// The `gh pr edit` and `glab mr update` flags that take no value.
+// The word after a switch can be the PR selector.
+const SWITCHES: Record<PrCli, Set<string>> = {
+  gh: new Set(["--remove-milestone", "--help"]),
+  glab: new Set([
+    "--draft",
+    "--wip",
+    "--ready",
+    "-r",
+    "--fill",
+    "-f",
+    "--fill-commit-body",
+    "--fill-description",
+    "--fill-title",
+    "--lock-discussion",
+    "--unlock-discussion",
+    "--remove-source-branch",
+    "--squash-before-merge",
+    "--unassign",
+    "--yes",
+    "-y",
+    "--help",
+    "-h",
+  ]),
+};
+
+const UNREADABLE = Symbol("unreadable");
+
+// The PR an edit names, before or after its options. A word that expands at run
+// time could be the selector. The target is then unknown.
+function targetSelector(invocation: PrInvocation): string | null | typeof UNREADABLE {
+  const words = invocation.command.argv.slice(invocation.verb.length);
+  for (const [index, word] of words.entries()) {
+    const previous = index === 0 ? null : literal(words[index - 1]);
+    const isValue =
+      previous?.startsWith("-") === true &&
+      !previous.includes("=") &&
+      !SWITCHES[invocation.cli].has(previous);
+    if (isValue) continue;
+    const text = literal(word);
+    if (text === null) return UNREADABLE;
+    if (!text.startsWith("-")) return text;
+  }
+  return null;
+}
 
 function startsWith(command: ShellCommand, words: string[]): boolean {
   return words.every((word, index) => literal(command.argv[index]) === word);
@@ -459,9 +505,8 @@ export function extractTitle(command: string): string | null {
 export function viewCommand(command: string): { cli: PrCli; argv: string[] } | null {
   const invocation = findPrCommand(command);
   if (invocation === null || invocation.verb.at(-1) === "create") return null;
-  const word = invocation.command.argv[invocation.verb.length];
-  const selector = prSelector(invocation.command, invocation.verb);
-  if (word !== undefined && selector === null && literal(word) === null) return null;
+  const selector = targetSelector(invocation);
+  if (selector === UNREADABLE) return null;
   const repoWord = flagValue(invocation.command.argv, ["--repo", "-R"]);
   const repo = literal(repoWord);
   if (repoWord !== undefined && repo === null) return null;

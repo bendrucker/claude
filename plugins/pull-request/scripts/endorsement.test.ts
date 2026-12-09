@@ -21,38 +21,30 @@ function plannotatorApproval(target: string): string {
 }
 
 describe("approvedDrafts", () => {
-  test("plannotator approval names its draft", async () => {
+  test("plannotator approval names its draft", () => {
     const target = join(root, "tmp/pr-body-topic.md");
-    expect(await approvedDrafts(plannotatorApproval(target), root)).toEqual({
+    expect(approvedDrafts(plannotatorApproval(target), root)).toEqual({
       source: "plannotator",
       files: [target],
     });
   });
 
-  test("plannotator approval of a plan endorses no PR body", async () => {
-    expect(await approvedDrafts(plannotatorApproval(join(root, "tmp/plan.md")), root)).toBeNull();
-  });
-
-  test("an approval quoted below the prompt's opening lines does not count", async () => {
-    const quoted = `Here is what the review said earlier:\n\nsome context\n\n${plannotatorApproval(join(root, "tmp/pr-body-topic.md"))}`;
-    expect(await approvedDrafts(quoted, root)).toBeNull();
-  });
-
-  test("Rex review approval endorses every draft in the session's tmp", async () => {
+  test.each<{ name: string; prompt: (dir: string) => string }>([
+    { name: "a plan approval", prompt: (dir) => plannotatorApproval(join(dir, "tmp/plan.md")) },
+    {
+      name: "an approval quoted below the prompt's opening lines",
+      prompt: (dir) =>
+        `Here is what the review said earlier:\n\nsome context\n\n${plannotatorApproval(join(dir, "tmp/pr-body-topic.md"))}`,
+    },
+    // Rex sends this for a Hunk review of the diff, which never shows the body.
+    {
+      name: "a diff approval",
+      prompt: () => "[review: approved] Ben approved the changes. Continue.",
+    },
+    { name: "a typed claim of approval", prompt: () => "I approve of a somewhat longer body" },
+  ])("$name endorses no PR body", async ({ prompt }) => {
     await Bun.write(join(root, "tmp/pr-body-a.md"), "a");
-    await Bun.write(join(root, "tmp/pr-body-b.md"), "b");
-    await Bun.write(join(root, "tmp/notes.md"), "n");
-    expect(
-      await approvedDrafts("[review: approved] Ben approved the changes. Continue.", root),
-    ).toEqual({
-      source: "review",
-      files: [join(root, "tmp/pr-body-a.md"), join(root, "tmp/pr-body-b.md")],
-    });
-  });
-
-  test("a typed claim of approval endorses nothing", async () => {
-    await Bun.write(join(root, "tmp/pr-body-a.md"), "a");
-    expect(await approvedDrafts("I approve of a somewhat longer body", root)).toBeNull();
+    expect(approvedDrafts(prompt(root), root)).toBeNull();
   });
 });
 

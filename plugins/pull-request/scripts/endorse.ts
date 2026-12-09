@@ -21,7 +21,7 @@ export async function endorsePrompt(
   events: string = eventsRoot(),
 ): Promise<number> {
   if (dir === null) return 0;
-  const approval = await approvedDrafts(input.prompt, input.cwd ?? process.cwd());
+  const approval = approvedDrafts(input.prompt, input.cwd ?? process.cwd());
   if (approval === null) return 0;
   const results = await Promise.all(
     approval.files.map(async (file) => {

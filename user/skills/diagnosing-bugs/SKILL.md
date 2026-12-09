@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: Find the cause of a reported failure by first building a command that reproduces it. Use when the user reports something broken, failing, throwing, hanging, or slower than it was, or points at a red CI, pipeline, or lint job.
+description: Find the cause of a failure before changing code, by first building a command that reproduces it. Use when the user, or a brief handed to you, reports something broken, failing, flaky, throwing, hanging, giving wrong results, or slower than it was, asks why it happens, asks you to fix or deflake it, or points at a red CI, pipeline, or lint job. Skip it when the user already names the fix.
 argument-hint: "[<what is broken>]"
 ---
 

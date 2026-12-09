@@ -4,7 +4,7 @@ import type { SessionLimitAnnounced } from "../types";
 export interface Reading {
   kind: string;
   percentUsed: number;
-  resetsAt: string | undefined;
+  resetsAt?: string | undefined;
   nowMs: number;
   overage: boolean;
 }

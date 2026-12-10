@@ -6,13 +6,13 @@ Steer the model to wind down before a usage block runs out.
 
 `overage` (default `false`): set it on accounts with extra usage so the exhausted-block message warns that further requests spend overage credits.
 
-`muted` (default `false`): skip the notices on this machine. Set it in an untracked settings file to keep it to one machine:
+`muted` (default `false`): skip the notices on this machine. Claude Code reads `pluginConfigs` from user settings, managed settings, and `--settings`, and ignores it in `settings.local.json`. To keep the mute to one machine, set it in a managed-settings drop-in that only that machine has:
 
 ```json
 { "pluginConfigs": { "session-limit@bendrucker": { "options": { "muted": true } } } }
 ```
 
-`/session-limit off` mutes one session, and `/session-limit on` unmutes it over the machine default. Bare `/session-limit` shows which applies. A muted crossing still counts as announced and is logged as a `muted` event.
+`/session-limit off` mutes one session, and `/session-limit on` unmutes it over the machine default. Bare `/session-limit` shows which applies, and `claude plugin configure session-limit@bendrucker` shows whether `muted` is set. A muted crossing still counts as announced and is logged as a `muted` event.
 
 ## Contents
 

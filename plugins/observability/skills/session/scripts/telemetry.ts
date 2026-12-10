@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { readdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import type { Database, ScannedFile } from "./db";
 import { type Source, dirExists, indexedFiles, reap, syncSource } from "./file-catalog";
@@ -148,6 +148,63 @@ const modEvents = (root: string, host: string): Source => ({
   remove: keepRows,
 });
 
+function scanProfiles(root: string): ScannedFile[] {
+  return (listRoot(root) ?? [])
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+    .map((entry) => fileOf(join(root, entry.name)));
+}
+
+function isJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return false;
+  }
+}
+
+// A reader writes its profile as its query finishes, so a refresh can catch one half
+// written. It records with no rows, and the rewrite's new size reimports it.
+const queryProfiles = (root: string, host: string): Source => ({
+  catalog: "telemetry_files",
+  key: "profiles",
+  root,
+  cap: 100 * MiB,
+  scan: scanProfiles,
+  async import(db, file) {
+    await db.run("DELETE FROM query_profiles WHERE source_file = $path", { path: file.path });
+    const profile = await Bun.file(file.path).text();
+    if (!isJson(profile)) return;
+    await db.run(
+      `INSERT INTO query_profiles
+       SELECT
+         $host,
+         nullif($session, 'cli'),
+         epoch_ms($mtime::BIGINT),
+         p->>'$.query.sql',
+         TRY_CAST(p->>'$.query.total_time' AS DOUBLE),
+         TRY_CAST(p->>'$.query.cpu_time' AS DOUBLE),
+         TRY_CAST(p->>'$.io.total_bytes_read' AS BIGINT),
+         TRY_CAST(p->>'$.io.total_bytes_written' AS BIGINT),
+         TRY_CAST(p->>'$.query.total_rows_scanned' AS BIGINT),
+         TRY_CAST(p->>'$.system.peak_buffer_memory' AS BIGINT),
+         TRY_CAST(p->>'$.system.peak_temp_dir_size' AS BIGINT),
+         $path
+       FROM (SELECT $profile::JSON AS p)
+       WHERE p->>'$.query.sql' IS NOT NULL`,
+      {
+        host,
+        session: basename(file.path).split(".")[0] ?? "cli",
+        mtime: String(file.mtime),
+        path: file.path,
+        profile,
+      },
+    );
+  },
+  remove: keepRows,
+});
+
 // A missing directory lists as empty. diffSource checks the root first, so this covers a
 // session directory removed mid-scan.
 function listRoot(root: string): Entry[] | undefined {
@@ -214,4 +271,19 @@ export async function ensureTelemetry(
     changed += await prune(db, source);
   }
   return changed;
+}
+
+/** Marks the directory limits.sql writes profiles to, which a reader requires before writing there. */
+export const PROFILES_MARKER = ".enabled";
+
+/**
+ * Creates the profiles directory and its marker, indexes the profiles readers wrote,
+ * then prunes past the cap. Returns how many files changed.
+ */
+export async function ensureProfiles(db: Database, root: string): Promise<number> {
+  await mkdir(root, { recursive: true });
+  const marker = Bun.file(join(root, PROFILES_MARKER));
+  if (!(await marker.exists())) await Bun.write(marker, "");
+  const source = queryProfiles(root, "local");
+  return (await syncSource(db, source)) + (await prune(db, source));
 }

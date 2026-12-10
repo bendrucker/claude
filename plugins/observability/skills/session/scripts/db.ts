@@ -7,7 +7,7 @@ import { $ } from "bun";
 import { z } from "zod";
 import { nodeAdapter, runQuery as runOnAdapter } from "./query";
 import { type Source, applyDiff, diffSource, dirExists } from "./file-catalog";
-import { ensureTelemetry } from "./telemetry";
+import { ensureProfiles, ensureTelemetry } from "./telemetry";
 
 const RESOURCES_DIR = join(import.meta.dirname, "..", "resources");
 const SCHEMA_DIR = join(RESOURCES_DIR, "schema");
@@ -175,6 +175,11 @@ export async function migrateLegacyIndex(
   mkdirSync(dirname(dataDir), { recursive: true });
   await $`mv ${source} ${dataDir}`.quiet();
   console.error(`session index: moved ${source} to ${dataDir}`);
+}
+
+/** Where readers that load limits.sql write their engine profiles. */
+export function profilesDir(dataDir: string): string {
+  return join(dataDir, "profiles");
 }
 
 export function sessionDbPath(dataDir: string): string {
@@ -618,7 +623,7 @@ export interface IndexResult {
 
 export async function ensureIndex(
   db: Database,
-  options: { projectsDir?: string; importsDir?: string } = {},
+  options: { projectsDir?: string; importsDir?: string; profilesDir?: string } = {},
 ): Promise<IndexResult> {
   const phasesMs: IndexResult["phasesMs"] = {
     schema: 0,
@@ -687,6 +692,9 @@ export async function ensureIndex(
   for (const entry of hosts) {
     // oxlint-disable-next-line no-await-in-loop -- one DuckDB connection serves the refresh.
     telemetryChanged += await ensureTelemetry(db, entry.root, entry.host);
+  }
+  if (options.profilesDir !== undefined) {
+    telemetryChanged += await ensureProfiles(db, options.profilesDir);
   }
   lap("telemetry");
 

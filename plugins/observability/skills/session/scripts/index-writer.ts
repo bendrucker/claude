@@ -7,6 +7,7 @@ import {
   ensureSchema,
   getDb,
   getReadOnlyDb,
+  profilesDir,
   sessionDbPath,
 } from "./db";
 import { emit as emitEvent, errorClass, type IndexEvent } from "./events";
@@ -107,7 +108,10 @@ export async function refreshIndex(
       throw error;
     }
 
-    const result = await ensureIndex(db, options.index).finally(() => {
+    const result = await ensureIndex(db, {
+      profilesDir: profilesDir(dataDir),
+      ...options.index,
+    }).finally(() => {
       db.close();
     });
     const { corpusBytes, changedFiles, removedFiles, fieldsNew, fieldsGone } = result;

@@ -373,8 +373,8 @@ test("scanMod rejects a module path that names no file", async () => {
 
 test("collect lists the mods this repo's plugins name", async () => {
   const { mods } = await collect();
-  const herdr = mods.find((mod) => mod.plugin === "herdr");
+  const events = mods.find((mod) => mod.plugin === "mod-events");
 
-  expect(herdr?.path).toBe("plugins/herdr/mod/register.ts");
-  expect(herdr?.events).toContain("session.start");
+  expect(events?.path).toBe("plugins/mod-events/mod/register.ts");
+  expect(events?.events).toContain("session.start");
 });

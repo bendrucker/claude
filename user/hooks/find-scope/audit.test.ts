@@ -75,20 +75,12 @@ describe("verdict", () => {
     minutesSaved: 300,
   };
 
-  test("keeps the hook while it fires often and stays precise", () => {
-    expect(verdict(base)).toContain("KEEP");
+  test("keeps the hook while the model still tries disk-wide find", () => {
+    expect(verdict({ ...base, perMonth: 12, fastShare: 0.8 })).toContain("KEEP");
   });
 
-  test("retires the hook once the behavior stops", () => {
-    expect(verdict({ ...base, perMonth: 14 })).toContain("RETIRE");
-  });
-
-  test("narrows the hook when scoped searches start getting caught", () => {
-    expect(verdict({ ...base, fastShare: 0.11 })).toContain("NARROW");
-  });
-
-  test("retirement outranks narrowing when the hook has gone quiet", () => {
-    expect(verdict({ ...base, perMonth: 2, fastShare: 0.5 })).toContain("RETIRE");
+  test("retires the hook once attempts round to zero", () => {
+    expect(verdict({ ...base, perMonth: 1.5 })).toContain("RETIRE");
   });
 });
 

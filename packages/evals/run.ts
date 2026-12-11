@@ -243,6 +243,9 @@ export async function prepare(
   return staged;
 }
 
+/** `gh` and `glab` shims that send a plugin hook's calls to the case's stand-ins. */
+export const HOOK_BIN = join(import.meta.dirname, "..", "eval-stubs", "hook-bin");
+
 /**
  * The environment an eval session runs in. An API key would bill the API instead of the
  * subscription, and a host shell prefix sits outside the eval sandbox, so every Bash call
@@ -253,6 +256,7 @@ export function sessionEnv(
 ): Record<string, string | undefined> {
   const out = subscriptionEnv(env);
   delete out.CLAUDE_CODE_SHELL_PREFIX;
+  if (out.PATH != null) out.PATH = `${HOOK_BIN}:${out.PATH}`;
   return out;
 }
 

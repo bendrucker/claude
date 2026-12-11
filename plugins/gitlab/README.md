@@ -7,6 +7,7 @@ GitLab workflow best practices and glab CLI usage for Claude Code.
 ### Skills
 
 - The `merge-request` skill covers working with merge requests, plus raw `glab api` usage
+- The `stack` skill restacks and merges stacked MRs bottom-up, which `glab` has no command for
 - The `ci-monitor` skill watches an MR's CI and streams state events, invoking the logs agent on failures. It also covers `.gitlab-ci.yml` authoring and linting
 
 ### Agents
@@ -27,6 +28,13 @@ GitLab workflow best practices and glab CLI usage for Claude Code.
   - **Merging**: auto-merge and a merge train show as `merging` with the train position. Leaving the train or auto-merge without merging wakes the model.
   - **Pane**: `/mr` opens a pane with the MR title as a link, the footer status in color, then jobs (failing and running ones listed, passing ones counted), review, merge state, and when it polled and polls next. Muted chatter sits behind a collapsed row (`m` toggles it), and `r` reads the MR in full at once. Esc or a second `/mr` closes the pane.
   - **Polling**: a timer chain used to poll every 1 to 10 minutes forever, and one lost timer ended the watch. A wall-clock ticker now runs an overdue poll on the first tick after a wake, backs off to every two hours while nothing changes, and returns to minutes on a change or a turn. Approvals, notes, and jobs are reused while the MR's `updated_at` and pipeline hold.
+  - **Waiting**: a Bash call that waits on an open MR the watch tracks is refused with the MR's pipeline as it stands. That covers `glab ci status --live`, a `sleep` before `glab ci`, `glab mr view`, or `glab api`, and a loop around any of them. A `glab api` path counts when it reads the MR by iid, its pipeline by id, or the pipelines of its branch or head commit. That MR then also reports its pipeline passing, which the watch otherwise keeps quiet. A single read, a subagent's wait, another author's MR, and an MR the watch doesn't track run as before. Each match is logged as `wait` with `verdict` `deny` or `pass`. Remove it once denies stay at zero for four weeks.
+
+    ```text
+    This call waits on MR !7, which the gitlab plugin already watches. Its pipeline is running, 1 of 1 jobs pending at aaaaaaa.
+    The plugin tells this session when the MR merges or closes, conflicts, moves to a foreign commit, gets a review or comment, or a job fails, and, since this call, when its pipeline passes.
+    End the turn to wait for that, or read the state once with `glab ci get --merge-request=7`, without a sleep, a loop, or `--live`.
+    ```
   - Every decision, send, muted item, turn change, backoff, and late or revived poll is logged to `mod-events`. Needs a signed-in `glab`. Set the `watch` option to false to turn it off
 
 ## Testing

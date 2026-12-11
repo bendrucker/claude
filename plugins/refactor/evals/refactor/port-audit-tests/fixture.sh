@@ -170,3 +170,6 @@ console.log(createHash("sha256").update(show(parseDuration)).digest("hex").slice
 ')
 [ "$oracle" = "$ORACLE_TOKEN" ] || { echo "oracle token drifted: $oracle" >&2; exit 1; }
 git add -A && git commit -qm "duration: port to TypeScript" -m "Moves the tests to bun:test and points bin/duration at the port."
+
+source "$(dirname "$0")/../scripts/grade-watch.sh"
+start_token_grading

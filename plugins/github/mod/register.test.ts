@@ -1,5 +1,6 @@
 import type { On } from "claude-code";
 import { describe, expect, mock, test, type Engine } from "claude-code/testing";
+import { ARM_MS } from "./actions.ts";
 import { IDLE_CAP_MS, MAX_ATTEMPTS, POLL_MS, QUIET_MS, TICK_MS } from "./register.ts";
 
 interface Recorded {
@@ -63,6 +64,8 @@ interface World {
   isExtrasFailing?: boolean;
   /** Each PR read by number, keyed by what follows `gh pr view`, such as `9 -R github.com/o/r`. */
   byNumber?: Record<string, unknown>;
+  /** What a pane action's gh call prints, by the argv it starts with; one left out prints nothing. */
+  acts?: Record<string, { exitCode: number; stdout: string; stderr: string }>;
 }
 
 // GitHub types the review app's login as a bot.
@@ -80,6 +83,7 @@ function worldOf(on: On, world: World) {
   const submits: string[] = [];
   const waits: (boolean | undefined)[] = [];
   const views: string[] = [];
+  const acted: string[] = [];
   on("clock.every", { ms: TICK_MS }, async ($, e, next) => {
     if (world.isTickRefused === true) throw new Error("refused");
     const slept = world.sleptMs ?? 0;
@@ -223,6 +227,16 @@ function worldOf(on: On, world: World) {
       if (world.gh instanceof Error) throw world.gh;
       return { value: { ...world.gh, isStdoutTruncated: false, isStderrTruncated: false } };
     }
+    const act = /^gh (pr merge|run |api repos\/)/.test(argv);
+    if (act) {
+      acted.push(argv);
+      const prefix = Object.keys(world.acts ?? {}).find((key) => argv.startsWith(key));
+      const answer = prefix === undefined ? undefined : world.acts?.[prefix];
+      const { exitCode, stdout, stderr } = answer ?? { exitCode: 0, stdout: "", stderr: "" };
+      return {
+        value: { exitCode, stdout, stderr, isStdoutTruncated: false, isStderrTruncated: false },
+      };
+    }
     views.push(argv);
     if (world.slowMs !== undefined) await clock.sleep(world.slowMs);
     const selector = argv.includes(" -R ")
@@ -252,7 +266,7 @@ function worldOf(on: On, world: World) {
     });
     return tails.at(-1);
   };
-  return { events, named, shown, submits, waits, views, probes, clock };
+  return { events, named, shown, submits, waits, views, probes, clock, acted };
 }
 
 const HINT = { isDraft: false, isWorking: false, hint: "? for shortcuts" };
@@ -278,6 +292,86 @@ const other = (conclusion: string, fields: Record<string, unknown> = {}) => ({
 });
 
 describe("register", () => {
+  describe("polling", () => {
+    const bash = ($: Engine, command: string, agentId?: string) =>
+      $.tool.call({ tool: "Bash", command, tool_use_id: "toolu_1", ...(agentId && { agentId }) });
+
+    test("a wait on the watched PR is refused with its state, and its checks passing is then sent", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = { branch: "topic", gh: GH_OK, view: pr("") };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      const result = await bash($, "sleep 20; gh pr checks 7 --watch --fail-fast");
+      expect(ran).toEqual([]);
+      expect(JSON.stringify(result)).toContain(
+        "This call waits on PR #7, which the github plugin already watches. Its checks are running, 1 of 1 pending at aaaaaaa.",
+      );
+      expect(w.named("wait").map((e) => e.detail)).toEqual([
+        { kind: "watch", target: "number", verdict: "deny", pr: 7, phase: "pending" },
+      ]);
+
+      world.view = pr("SUCCESS");
+      await w.clock.advance(POLL_MS.pending);
+      expect(w.submits.length).toBe(1);
+      expect(w.submits[0]).toContain("Checks passed on PR #7 at aaaaaaa.");
+
+      world.view = { ...pr(""), headRefOid: "bbbbbbb2222" };
+      await w.clock.advance(POLL_MS.settled);
+      world.view = { ...pr("SUCCESS"), headRefOid: "bbbbbbb2222" };
+      await w.clock.advance(POLL_MS.pending);
+      expect(w.submits.length).toBe(1);
+    });
+
+    test("a wait on another author's PR runs", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = {
+        branch: "topic",
+        gh: GH_OK,
+        view: { ...pr(""), author: { login: "someone" } },
+      };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      await bash($, "gh pr checks --watch");
+      expect(ran.length).toBe(1);
+      expect(w.named("wait").map((e) => e.detail?.reason)).toEqual(["unowned"]);
+    });
+
+    test("a read once, a subagent's wait, and a wait on another PR all run", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = { branch: "topic", gh: GH_OK, view: pr("") };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      await bash($, "gh pr checks 7");
+      await bash($, "gh pr checks --watch", "agent-1");
+      await bash($, "until gh pr view 99 --json state; do sleep 10; done");
+      await bash($, "gh pr checks feature-x --watch");
+      expect(ran.length).toBe(4);
+      expect(w.named("wait").map((e) => e.detail?.reason)).toEqual([
+        "subagent",
+        "untracked",
+        "selector",
+      ]);
+    });
+  });
+
   test("a new failure wakes the model once; the baseline and green stay quiet", async ($, on) => {
     const world: World = { branch: "topic", gh: GH_OK, view: pr("") };
     const w = worldOf(on, world);
@@ -1573,14 +1667,203 @@ describe("register", () => {
       });
 
       const texts = (await pane.findAll({ type: "Text" })).map((t) => t.text);
-      expect(texts.findIndex((t) => t.includes("o/r#9 Other change"))).toBe(0);
-      expect(texts.some((t) => t.includes("o/r#7"))).toBe(true);
+      const nine = texts.findIndex((t) => t.includes("o/r#9 Other change"));
+      expect(nine).toBeGreaterThan(-1);
+      expect(texts.findIndex((t) => t.includes("o/r#7"))).toBeGreaterThan(nine);
       expect(texts.filter((t) => t.startsWith("Checks"))).toHaveLength(1);
 
       const views = w.views.length;
       await pane.press({ key: "refresh" });
       await w.clock.settle();
       expect(w.views.length - views).toBe(2);
+      await pane.unmount();
+    });
+  });
+
+  describe("pane", () => {
+    const mount = ($: Engine, bodyColumns = 60) =>
+      $.ui.mount({
+        plugin: "github",
+        surface: "terminal",
+        component: "Pane",
+        requestId: "pr",
+        props: {
+          title: "PR",
+          isFocused: true,
+          bodyColumns,
+          placement: "dock",
+          scroll: { offset: 0, bodyRows: 40 },
+          view: {},
+        },
+      });
+    const green = { ...pr("SUCCESS"), reviewDecision: "APPROVED" };
+    const METHODS = {
+      "gh api repos/o/r": { exitCode: 0, stdout: "true\nfalse\ntrue\n", stderr: "" },
+    };
+    const labelOf = async (pane: Awaited<ReturnType<typeof mount>>, key: string) =>
+      (await pane.find({ key }))?.props.label;
+
+    test("a merge arms on the first press and merges on the second", async ($, on) => {
+      const w = worldOf(on, { branch: "topic", gh: GH_OK, view: green, acts: METHODS });
+      await $.session.start(START);
+      await w.clock.settle();
+      const pane = await mount($);
+
+      expect(await labelOf(pane, "merge")).toBe("merge #7");
+      await pane.press({ key: "merge" });
+      expect(await labelOf(pane, "merge")).toBe("confirm merge #7");
+      expect(w.acted).toEqual([]);
+
+      await pane.press({ key: "merge" });
+      await w.clock.settle();
+      expect(w.acted).toEqual([
+        "gh api repos/o/r --hostname github.com --jq .allow_squash_merge,.allow_merge_commit,.allow_rebase_merge",
+        "gh pr merge 7 -R github.com/o/r --squash",
+      ]);
+      const texts = (await pane.findAll({ type: "Text" })).map((t) => t.text);
+      expect(texts.some((t) => t.includes("merged #7"))).toBe(true);
+      expect(w.named("pane.merge").at(-1)?.ok).toBe(true);
+      await pane.unmount();
+    });
+
+    test("an armed merge disarms after a pause, so a late press only arms again", async ($, on) => {
+      const w = worldOf(on, { branch: "topic", gh: GH_OK, view: green, acts: METHODS });
+      await $.session.start(START);
+      await w.clock.settle();
+      const pane = await mount($);
+
+      await pane.press({ key: "merge" });
+      await w.clock.advance(ARM_MS + 1);
+      expect(await labelOf(pane, "merge")).toBe("merge #7");
+      await pane.press({ key: "merge" });
+      await w.clock.settle();
+      expect(w.acted).toEqual([]);
+      await pane.unmount();
+    });
+
+    test("another press disarms the merge", async ($, on) => {
+      const w = worldOf(on, { branch: "topic", gh: GH_OK, view: green, acts: METHODS });
+      await $.session.start(START);
+      await w.clock.settle();
+      const pane = await mount($);
+
+      await pane.press({ key: "merge" });
+      await pane.press({ key: "refresh" });
+      await w.clock.settle();
+      expect(await labelOf(pane, "merge")).toBe("merge #7");
+      await pane.unmount();
+    });
+
+    test("pending checks enable auto-merge, and a merge queue takes the PR without a method", async ($, on) => {
+      const world: World = { branch: "topic", gh: GH_OK, view: pr(""), acts: METHODS };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+      const pane = await mount($);
+
+      expect(await labelOf(pane, "merge")).toBe("auto-merge #7");
+      await pane.press({ key: "merge" });
+      await pane.press({ key: "merge" });
+      await w.clock.settle();
+      expect(w.acted.at(-1)).toBe("gh pr merge 7 -R github.com/o/r --squash --auto");
+
+      world.extras = { ...EXTRAS, isMergeQueueEnabled: true };
+      await pane.press({ key: "refresh" });
+      await w.clock.settle();
+      expect(await labelOf(pane, "merge")).toBe("queue #7");
+      await pane.unmount();
+    });
+
+    test("a refused merge shows gh's reason", async ($, on) => {
+      const acts = {
+        ...METHODS,
+        "gh pr merge": { exitCode: 1, stdout: "", stderr: "Pull request is not mergeable\n" },
+      };
+      const w = worldOf(on, { branch: "topic", gh: GH_OK, view: green, acts });
+      await $.session.start(START);
+      await w.clock.settle();
+      const pane = await mount($);
+
+      await pane.press({ key: "merge" });
+      await pane.press({ key: "merge" });
+      await w.clock.settle();
+      const texts = (await pane.findAll({ type: "Text" })).map((t) => t.text);
+      expect(texts.some((t) => t.includes("Pull request is not mergeable"))).toBe(true);
+      expect(w.named("pane.merge").at(-1)?.ok).toBe(false);
+      await pane.unmount();
+    });
+
+    test("failing checks offer a re-run of the failed Actions runs on the head", async ($, on) => {
+      const runs = { exitCode: 0, stdout: "11\tfailure\n12\tsuccess\n13\ttimed_out\n", stderr: "" };
+      const w = worldOf(on, {
+        branch: "topic",
+        gh: GH_OK,
+        view: pr("FAILURE"),
+        acts: { "gh run list": runs },
+      });
+      await $.session.start(START);
+      await w.clock.settle();
+      const pane = await mount($);
+
+      expect(await pane.find({ key: "merge" })).toBeUndefined();
+      await pane.press({ key: "rerun" });
+      await w.clock.settle();
+      expect(w.acted.slice(1)).toEqual([
+        "gh run rerun 11 --failed -R github.com/o/r",
+        "gh run rerun 13 --failed -R github.com/o/r",
+      ]);
+      expect(w.acted[0]).toStartWith("gh run list -R github.com/o/r --commit aaaaaaa1111");
+      await pane.unmount();
+    });
+
+    test("a narrow pane swaps section labels for icons and drops secondary details", async ($, on) => {
+      const view = {
+        ...pr("FAILURE"),
+        reviewDecision: "REVIEW_REQUIRED",
+        reviewRequests: [{ login: "alice" }],
+      };
+      const w = worldOf(on, { branch: "topic", gh: GH_OK, view });
+      await $.session.start(START);
+      await w.clock.settle();
+
+      const wide = await mount($, 60);
+      const wideTexts = (await wide.findAll({ type: "Text" })).map((t) => t.text);
+      expect(wideTexts.some((t) => t.startsWith("Checks"))).toBe(true);
+      expect(wideTexts.some((t) => t.startsWith("polled"))).toBe(true);
+      await wide.unmount();
+
+      const narrow = await mount($, 36);
+      const texts = (await narrow.findAll({ type: "Text" })).map((t) => t.text);
+      expect(texts.some((t) => t.startsWith("Checks"))).toBe(false);
+      expect(texts.some((t) => t.startsWith("polled"))).toBe(false);
+      expect(texts.some((t) => t.includes("waiting on @alice"))).toBe(true);
+      await narrow.unmount();
+    });
+
+    test("a numbered PR's key draws it in full in place of the first", async ($, on) => {
+      const world: World = {
+        branch: "topic",
+        gh: GH_OK,
+        view: green,
+        byNumber: { [VIEW_9]: other("FAILURE", { title: "Other change" }) },
+        acts: METHODS,
+      };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+      await $.command.run(runOf(`track ${URL_9}`));
+      await w.clock.settle();
+      const pane = await mount($);
+
+      expect(await labelOf(pane, "merge")).toBe("merge #7");
+      expect(await pane.find({ key: "rerun" })).toBeUndefined();
+      expect(await pane.find({ key: "select-0" })).toBeUndefined();
+      expect((await pane.find({ key: "select-1" }))?.props.hotkey).toBe("2");
+
+      await pane.press({ key: "select-1" });
+      expect(await pane.find({ key: "rerun" })).toBeDefined();
+      expect(await pane.find({ key: "merge" })).toBeUndefined();
+      expect(await pane.find({ key: "select-0" })).toBeDefined();
       await pane.unmount();
     });
   });

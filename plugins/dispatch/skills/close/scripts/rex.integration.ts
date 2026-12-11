@@ -78,14 +78,14 @@ describe.skipIf(!ready)("close under Rex", () => {
 
   test("parks and restores a pane from REX_BLOCK alone, marking its tab unread", async () => {
     const mux = rex({ env: { REX_BLOCK: parked }, cwd: process.cwd(), run: spawnRunner });
-    await mux.parkPane?.(parked);
+    await mux.parkPane(parked);
     expect(await stateOf(parked)).toBe("minimized");
-    await mux.restorePane?.(parked);
+    await mux.restorePane(parked);
     expect(await stateOf(parked)).not.toBe("minimized");
   });
 
   test("hands the background continuation this pane's session", async () => {
     const mux = rex({ env: { REX_BLOCK: parked }, cwd: process.cwd(), run: spawnRunner });
-    expect(await mux.handoffEnv?.()).toEqual({ REX_SESSION: session });
+    expect(await mux.handoffEnv()).toEqual({ REX_SESSION: session });
   });
 });

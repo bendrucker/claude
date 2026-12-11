@@ -3,7 +3,14 @@ import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkDraft } from "./check-draft";
+import { endorse } from "./endorsement";
+import { checkDraft as checkHook, type DraftInput, type DraftWaivers } from "./check-draft";
+
+const NO_WAIVERS: DraftWaivers = { endorsements: null, branchBody: () => Promise.resolve(null) };
+
+function checkDraft(input: DraftInput, events: string, waivers: DraftWaivers = NO_WAIVERS) {
+  return checkHook(input, events, waivers);
+}
 
 let dir: string;
 
@@ -38,7 +45,7 @@ test("reports each exceeded limit with the cut it needs", async () => {
   await Bun.write(path, OVER);
   const output = await checkDraft({ tool_input: { file_path: path } }, join(dir, "events"));
   expect(output?.reason?.replace(dir, "<dir>")).toMatchInlineSnapshot(
-    `"The PR body draft in \`<dir>/pr-body-topic.md\` would be denied at create or edit. Cut it before anyone reviews it. The body is over its structure limits (visible words 160 > 150, cut 10; longest paragraph or bullet words 160 > 40, cut 120). Tables, fenced output, and \`<details>\` don't count. Make every cut in one rewrite."`,
+    `"The PR body draft in \`<dir>/pr-body-topic.md\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. The body is over its structure limits (visible words 160 > 150, cut 10; longest paragraph or bullet words 160 > 40, cut 120). Tables, fenced output, and \`<details>\` don't count. Make every cut in one rewrite."`,
   );
 });
 
@@ -63,4 +70,31 @@ test("records the draft validation for the session", async () => {
   expect(record).toMatchObject({
     attributes: { verb: "draft", rules: ["structure-limits"], proseWords: 160, visibleWords: 160 },
   });
+});
+
+test("passes a draft Ben approved in review", async () => {
+  const path = join(dir, "pr-body-topic.md");
+  await Bun.write(path, OVER);
+  const endorsements = join(dir, "endorsed");
+  await endorse(OVER, endorsements);
+  const output = await checkDraft({ tool_input: { file_path: path } }, join(dir, "events"), {
+    ...NO_WAIVERS,
+    endorsements,
+  });
+  expect(output).toBeNull();
+});
+
+test("measures a draft against the body already on the branch's PR", async () => {
+  const path = join(dir, "pr-body-topic.md");
+  await Bun.write(path, `${OVER}\n\n<details>\n<summary>More</summary>\n\nHidden.\n\n</details>`);
+  const seen: string[] = [];
+  const output = await checkDraft({ tool_input: { file_path: path } }, join(dir, "events"), {
+    ...NO_WAIVERS,
+    branchBody: (cwd) => {
+      seen.push(cwd);
+      return Promise.resolve(OVER);
+    },
+  });
+  expect(output).toBeNull();
+  expect(seen).toEqual([dir]);
 });

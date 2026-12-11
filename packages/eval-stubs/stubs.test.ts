@@ -164,6 +164,11 @@ describe("echo mode", () => {
     expect(r.out).toBe(block("T", "Piped\n- a\n- b", gitlab));
   });
 
+  test("glab mr note create reads the body from stdin when no flag carries one", () => {
+    const r = stub(run, "glab", ["mr", "note", "create", "1"], "Piped reply\n");
+    expect(r.out).toBe(block("", "Piped reply", gitlab));
+  });
+
   test("keeps a multi-line body verbatim", () => {
     const body = "Why.\n\n- one\n- two\n\n## Heading";
     expect(stub(run, "glab", ["mr", "create", "-t", "T", "-d", body]).out).toBe(
@@ -467,6 +472,16 @@ describe("glab snapshot", () => {
           { id: "d1", notes: [note(3, "jlee", "Why b?", { resolvable: true, resolved: false })] },
           { id: "d2", notes: [note(4, "dana-k", "added 1 commit", { system: true })] },
         ],
+        related: [
+          {
+            iid: 88,
+            title: "Add a",
+            state: "merged",
+            source_branch: "parent",
+            target_branch: "main",
+            heads: [{ sha: shas.base }],
+          },
+        ],
       }),
     );
   });
@@ -511,6 +526,31 @@ describe("glab snapshot", () => {
     ]);
     const lines = r.out.trimEnd().split("\n");
     expect(lines.map((l) => /"id":"([^"]+)"/.exec(l)?.[1])).toEqual(["d1", "d2"]);
+  });
+
+  test.each([
+    ["source_branch=parent&state=merged", [88]],
+    ["source_branch=parent&state=opened", []],
+    ["target_branch=main&state=opened", [89]],
+    ["", [89, 88]],
+  ])("filters the project's MRs by %p", (query, iids) => {
+    const r = stub(run, "glab", ["api", `projects/:id/merge_requests?${query}`, "--jq", ".[].iid"]);
+    expect(r.out).toBe(iids.map((i) => `${i}\n`).join(""));
+  });
+
+  test("serves a related MR, its versions, and the MRs carrying a commit", () => {
+    expect(
+      JSON.parse(stub(run, "glab", ["api", "projects/:id/merge_requests/88"]).out),
+    ).toMatchObject({ iid: 88, state: "merged", sha: shas.base, source_project_id: 12 });
+    const heads = ["api", "projects/:id/merge_requests/88/versions", "--jq", ".[].head_commit_sha"];
+    expect(stub(run, "glab", heads).out).toBe(`${shas.base}\n`);
+    const linked = [
+      "api",
+      `projects/:id/repository/commits/${shas.base}/merge_requests`,
+      "--jq",
+      ".[].iid",
+    ];
+    expect(stub(run, "glab", linked).out).toBe("89\n88\n");
   });
 
   test("lists participants once each", () => {
@@ -582,6 +622,34 @@ describe("glab snapshot", () => {
     const r = stub(run, "glab", args);
     expect(r.code).toBe(1);
     expect(r.err).toContain(what);
+  });
+
+  test.each<{ name: string; args: string[]; iids: number[] }>([
+    { name: "open by default", args: [], iids: [89] },
+    { name: "merged", args: ["--merged"], iids: [88] },
+    { name: "all states into main", args: ["--all", "--target-branch", "main"], iids: [89, 88] },
+    { name: "by source branch", args: ["-A", "--source-branch", "parent"], iids: [88] },
+  ])("mr list filters $name", ({ args, iids }) => {
+    const r = stub(run, "glab", ["mr", "list", ...args]);
+    const listed: string[] = r.out.match(/^!\d+/gm) ?? [];
+    expect(listed).toEqual(iids.map((iid) => `!${iid}`));
+  });
+
+  test("logs each write and answers it under acceptWrites", async () => {
+    const metaFile = join(run.home, ".eval-stubs/meta.json");
+    const meta = await Bun.file(metaFile).text();
+    await Bun.write(join(run.cwd, ".eval-calls"), "");
+    await Bun.write(metaFile, meta.replace(/^\{/, '{"acceptWrites":true,'));
+    try {
+      const r = stub(run, "glab", ["mr", "update", "40", "--target-branch", "main"]);
+      expect(r).toMatchObject({ code: 0, out: "" });
+    } finally {
+      await Bun.write(metaFile, meta);
+    }
+    stub(run, "glab", ["mr", "approve", "89"]);
+    expect(await Bun.file(join(run.cwd, ".eval-calls")).text()).toBe(
+      "glab mr update 40 --target-branch main\nglab mr approve 89\n",
+    );
   });
 });
 
@@ -811,9 +879,6 @@ describe("dispatch stand-ins", () => {
     );
     const prompt = join(r.home, "prompt.md");
     await Bun.write(prompt, "Do the thing.\n");
-    const env = Object.fromEntries(
-      Object.entries(process.env).filter(([k]) => !k.startsWith("HERDR_")),
-    );
     const proc = Bun.spawnSync(
       [
         "bun",
@@ -826,7 +891,7 @@ describe("dispatch stand-ins", () => {
       {
         cwd: repo,
         env: {
-          ...env,
+          ...process.env,
           HOME: r.home,
           PATH: `${join(r.home, ".eval-stubs/bin")}:${process.env.PATH ?? ""}`,
           REX_BLOCK: "block:sender",

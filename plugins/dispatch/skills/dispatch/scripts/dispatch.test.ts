@@ -20,7 +20,6 @@ import {
   DispatchError,
   type DispatchOptions,
   encodeArg,
-  envelopeCode,
   execSession as execSessionWith,
   fetchArgs,
   formatRecord,
@@ -51,9 +50,6 @@ import { appendDispatch, ledgerPath, resolveDataDir } from "./ledger";
 const ok = (stdout: string): CommandResult => ({ code: 0, stdout, stderr: "" });
 const fail = (stderr: string, code = 1): CommandResult => ({ code, stdout: "", stderr });
 
-const envelope = (code: string, message = "nope") =>
-  JSON.stringify({ error: { code, message }, id: "cli:test" });
-
 const PATH = "/tmp/worktrees/demo/fix-thing";
 
 // What wt switch --format=json prints for each way it can check a branch out.
@@ -69,9 +65,6 @@ const switched = (
   branch = "fix-thing",
 ) => ok(JSON.stringify({ branch, path, ...SWITCH_ACTIONS[checkout] }));
 
-const AGENT_LIST = ok(
-  JSON.stringify({ result: { agents: [{ name: "reviewer" }, { name: null }] } }),
-);
 const GIT_COMMON = ok("worktree /repo\nHEAD abc123\nbranch refs/heads/main\n\n");
 const REMOTE_LIST = ok("origin\nupstream\n");
 const REMOTE_URL = ok("git@github.com:owner/repo.git\n");
@@ -119,29 +112,6 @@ const FRESH_SCREEN = screen(
   "────────────────",
   "  ⏵⏵ auto mode on (shift+tab to cycle)",
 );
-
-const WORKSPACE = ok(
-  JSON.stringify({
-    result: {
-      workspace: { workspace_id: "wZZ" },
-      tab: { tab_id: "wZZ:t1" },
-      root_pane: { pane_id: "wZZ:p1" },
-    },
-  }),
-);
-const STARTED = ok(JSON.stringify({ result: { agent: { agent_status: "idle" } } }));
-const agentIn = (status: string, session: string | null = "sess-1") =>
-  ok(
-    JSON.stringify({
-      result: {
-        agent: {
-          agent_status: status,
-          agent_session: session == null ? null : { value: session },
-        },
-      },
-    }),
-  );
-const BUSY = fail(envelope("agent_pane_busy"));
 
 function fakeRunner(responses: readonly CommandResult[]): {
   run: Runner;
@@ -211,11 +181,7 @@ function makeOptions(overrides: Partial<DispatchOptions> = {}): DispatchOptions 
   };
 }
 
-const herdrOptions = (overrides: Partial<DispatchOptions> = {}) =>
-  makeOptions({ mux: "herdr", rexSession: undefined, rexBlock: undefined, ...overrides });
-
 const rexPath = (path = PATH) => [...PREPARE, switched(path)];
-const herdrPath = (path = PATH) => [AGENT_LIST, ...rexPath(path)];
 
 const WT_SWITCH = [
   "wt",
@@ -258,17 +224,14 @@ describe("fetchArgs", () => {
 
 describe("deriveName", () => {
   test.each([
-    ["fix-thing", new Set<string>(), "fix-thing"],
-    ["Feature/Add Widget", new Set<string>(), "feature-add-widget"],
-    ["fix_thing.v2", new Set<string>(), "fix_thing-v2"],
-    ["--leading--dashes", new Set<string>(), "leading-dashes"],
-    ["123", new Set<string>(), "agent"],
-    ["fix-thing", new Set(["fix-thing"]), "fix-thing-2"],
-    ["fix-thing", new Set(["fix-thing", "fix-thing-2"]), "fix-thing-3"],
-    ["a".repeat(40), new Set<string>(), "a".repeat(32)],
-    ["a".repeat(40), new Set(["a".repeat(32)]), `${"a".repeat(30)}-2`],
-  ])("%s -> %s", (branch, taken, expected) => {
-    const name = deriveName(branch, taken);
+    ["fix-thing", "fix-thing"],
+    ["Feature/Add Widget", "feature-add-widget"],
+    ["fix_thing.v2", "fix_thing-v2"],
+    ["--leading--dashes", "leading-dashes"],
+    ["123", "agent"],
+    ["a".repeat(40), "a".repeat(32)],
+  ])("%s -> %s", (branch, expected) => {
+    const name = deriveName(branch);
     expect(name).toBe(expected);
     expect(name).toMatch(/^[a-z][a-z0-9_-]{0,31}$/);
   });
@@ -321,7 +284,6 @@ describe("readSender", () => {
     name: string;
     env: Record<string, string>;
     whoami?: CommandResult;
-    host?: string;
     expected: Sender | null;
   }>([
     {
@@ -346,12 +308,6 @@ describe("readSender", () => {
       expected: { name: "caller", mux: { kind: "rex", id: "block:1", machine: null } },
     },
     {
-      name: "a herdr session",
-      env: { CLAUDE_PID: "100", HERDR_PANE_ID: "w1-1" },
-      host: "Studio",
-      expected: { name: "caller", mux: { kind: "herdr", id: "w1-1", machine: "Studio" } },
-    },
-    {
       name: "no multiplexer",
       env: { CLAUDE_PID: "100" },
       expected: { name: "caller", mux: null },
@@ -360,9 +316,9 @@ describe("readSender", () => {
     { name: "an unregistered pid", env: { CLAUDE_PID: "300" }, expected: null },
     { name: "an entry without a name", env: { CLAUDE_PID: "200" }, expected: null },
     { name: "a pid that is a path", env: { CLAUDE_PID: "../100" }, expected: null },
-  ])("$name", async ({ env, whoami: result = running, host = "Studio", expected }) => {
+  ])("$name", async ({ env, whoami: result = running, expected }) => {
     const run: Runner = () => Promise.resolve(result);
-    expect(await readSender({ ...env, CLAUDE_CONFIG_DIR: config }, run, host)).toEqual(expected);
+    expect(await readSender({ ...env, CLAUDE_CONFIG_DIR: config }, run)).toEqual(expected);
   });
 });
 
@@ -378,10 +334,6 @@ describe("withSender", () => {
     {
       name: "a Rex block with no address",
       sender: { name: "caller", mux: { kind: "rex", id: "block:1", machine: null } },
-    },
-    {
-      name: "a herdr pane",
-      sender: { name: "caller", mux: { kind: "herdr", id: "w1-1", machine: "Studio" } },
     },
     { name: "no multiplexer", sender: { name: "caller", mux: null } },
     { name: "no sender", sender: null },
@@ -400,35 +352,13 @@ describe("withSender", () => {
   });
 });
 
-describe("envelopeCode", () => {
-  test("reads a herdr error envelope", () => {
-    expect(envelopeCode(envelope("agent_not_ready"))).toBe("agent_not_ready");
-  });
-
-  test("reads an envelope written behind other output", () => {
-    expect(envelopeCode(`warming up\n${envelope("timeout")}\n`)).toBe("timeout");
-  });
-
-  test("returns null for anything that is not one", () => {
-    expect(envelopeCode("git: command not found\n")).toBeNull();
-    expect(envelopeCode(JSON.stringify({ result: { type: "agent_info" } }))).toBeNull();
-  });
-});
-
 describe("detectMux", () => {
   test.each<{ name: string; env: Record<string, string>; expected: Mux | RegExp }>([
     { name: "a Rex block", env: { REX_BLOCK: "block:1" }, expected: "rex" },
-    { name: "a herdr pane", env: { HERDR_ENV: "1" }, expected: "herdr" },
-    { name: "an empty REX_BLOCK", env: { REX_BLOCK: "", HERDR_ENV: "1" }, expected: "herdr" },
     {
-      name: "both, nested",
-      env: { REX_BLOCK: "block:1", HERDR_ENV: "1", TERM_PROGRAM: "rex" },
-      expected: /both Rex and herdr.*pass --mux rex or --mux herdr/,
-    },
-    {
-      name: "HERDR_ENV other than 1",
-      env: { HERDR_ENV: "0" },
-      expected: /--mux rex, --mux herdr, or --mux bg/,
+      name: "an empty REX_BLOCK",
+      env: { REX_BLOCK: "" },
+      expected: /no multiplexer hosts this session; pass --mux rex or --mux bg/,
     },
     { name: "neither", env: {}, expected: /no multiplexer hosts this session/ },
   ])("$name", ({ env, expected }) => {
@@ -447,7 +377,7 @@ describe("describeMuxDefault", () => {
     {
       name: "neither",
       env: {},
-      expected: "no multiplexer hosts this session; pass --mux rex, --mux herdr, or --mux bg",
+      expected: "no multiplexer hosts this session; pass --mux rex or --mux bg",
     },
   ])("$name", ({ env, expected }) => {
     expect(describeMuxDefault(env)).toBe(expected);
@@ -712,11 +642,13 @@ describe("validation", () => {
     { name: "a blank title", bad: makeOptions({ title: " " }) },
     { name: "a two-line title", bad: makeOptions({ title: "Fix\nThing" }) },
     { name: "an overlong title", bad: makeOptions({ title: "x".repeat(61) }) },
-    { name: "a split under herdr", bad: herdrOptions({ split: true }) },
     { name: "a split without REX_BLOCK", bad: makeOptions({ split: true, rexBlock: "" }) },
     { name: "a Rex tab without a session", bad: makeOptions({ rexSession: undefined }) },
     { name: "a split under bg", bad: makeOptions({ mux: "bg", split: true }) },
-    { name: "a host under herdr", bad: herdrOptions({ host: "studio", rexSession: "work" }) },
+    {
+      name: "a host under bg",
+      bad: makeOptions({ mux: "bg", host: "studio", rexSession: "work" }),
+    },
     { name: "a host with a split", bad: makeOptions({ host: "studio", split: true }) },
     { name: "a host without a session", bad: makeOptions({ host: "studio", rexSession: "" }) },
     {
@@ -1010,132 +942,6 @@ describe("dispatch under rex from outside", () => {
       "Claude",
       "Fix Thing",
     ]);
-  });
-});
-
-describe("dispatch under herdr", () => {
-  test("creates a workspace on the worktree and starts claude with the prompt", async () => {
-    const { run, calls } = fakeRunner([...herdrPath(), WORKSPACE, STARTED, agentIn("working")]);
-    const { record } = await dispatch(herdrOptions(), run, instant);
-
-    expect(calls[0]).toEqual(["herdr", "agent", "list"]);
-    expect(calls.slice(-3)).toEqual([
-      ["herdr", "workspace", "create", "--cwd", PATH, "--label", "fix-thing", "--no-focus"],
-      [
-        "herdr",
-        "agent",
-        "start",
-        "fix-thing",
-        "--kind",
-        "claude",
-        "--pane",
-        "wZZ:p1",
-        "--",
-        "--name",
-        "fix-thing",
-        "--",
-        "do the thing",
-      ],
-      ["herdr", "agent", "get", "fix-thing"],
-    ]);
-    expect(formatRecord(record)).toMatchInlineSnapshot(
-      `"{"mux":"herdr","target":"wZZ:p1","host":null,"name":"fix-thing","title":"Fix Thing","place":"tab","path":"/tmp/worktrees/demo/fix-thing","branch":"fix-thing","session":"sess-1","status":"working","settings":[],"checkout":"new-branch"}"`,
-    );
-  });
-
-  test.each<{ name: string; polls: CommandResult[]; status: Status }>([
-    { name: "a finished turn", polls: [agentIn("done")], status: "working" },
-    { name: "a dialog", polls: [agentIn("blocked", null)], status: "blocked" },
-    { name: "idle then working", polls: [agentIn("idle"), agentIn("working")], status: "working" },
-    {
-      name: "unknown throughout",
-      polls: [agentIn("unknown"), agentIn("idle"), fail(envelope("agent_not_found"))],
-      status: "unknown",
-    },
-  ])("reports $name as $status", async ({ polls, status }) => {
-    const { run, calls } = fakeRunner([...herdrPath(), WORKSPACE, STARTED, ...polls]);
-    const { record } = await dispatch(herdrOptions(), run, instant);
-    expect(record.status).toBe(status);
-    expect(calls.filter((argv) => argv[2] === "get")).toHaveLength(polls.length);
-  });
-
-  test("treats agent_not_ready as placed and reports the dialog", async () => {
-    const { run } = fakeRunner([
-      ...herdrPath(),
-      WORKSPACE,
-      fail(envelope("agent_not_ready")),
-      agentIn("blocked", null),
-    ]);
-    const { record } = await dispatch(herdrOptions(), run, instant);
-    expect(record).toMatchObject({ name: "fix-thing", status: "blocked", session: null });
-  });
-
-  test("rejects an explicit name a live agent holds, before creating anything", async () => {
-    const { run, calls } = fakeRunner([AGENT_LIST]);
-    const failure = await failureOf(dispatch(herdrOptions({ name: "reviewer" }), run, instant));
-    expect(failure.message).toMatch(/already bound to a live agent/);
-    expect(failure.partial).toBeNull();
-    expect(calls).toEqual([["herdr", "agent", "list"]]);
-  });
-
-  test("takes the next free name, in herdr and claude both, when the wanted one races", async () => {
-    const took = (...names: string[]) =>
-      ok(JSON.stringify({ result: { agents: names.map((name) => ({ name })) } }));
-    const { run, calls } = fakeRunner([
-      ...herdrPath(),
-      WORKSPACE,
-      fail(envelope("agent_name_taken")),
-      took("fix-thing"),
-      fail(envelope("agent_name_taken")),
-      took("fix-thing", "fix-thing-2"),
-      STARTED,
-      agentIn("working"),
-    ]);
-    const { record } = await dispatch(herdrOptions(), run, instant);
-    expect(record.name).toBe("fix-thing-3");
-    const starts = calls.filter((argv) => argv[2] === "start");
-    expect(starts.map((argv) => [argv[3], argv[10]])).toEqual([
-      ["fix-thing", "fix-thing"],
-      ["fix-thing-2", "fix-thing-2"],
-      ["fix-thing-3", "fix-thing-3"],
-    ]);
-  });
-
-  test("gives up on the name after a bounded number of races", async () => {
-    const took = ok(JSON.stringify({ result: { agents: [{ name: "fix-thing" }] } }));
-    const taken = envelope("agent_name_taken");
-    const { run, calls } = fakeRunner([
-      ...herdrPath(),
-      WORKSPACE,
-      fail(taken),
-      took,
-      fail(taken),
-      took,
-      fail(taken),
-    ]);
-    const failure = await failureOf(dispatch(herdrOptions(), run, instant));
-    expect(failure.message).toBe(taken);
-    expect(failure.partial).toMatchObject({ path: PATH, target: "wZZ:p1" });
-    expect(calls.filter((argv) => argv[2] === "start")).toHaveLength(3);
-  });
-
-  test("never substitutes a name the caller asked for", async () => {
-    const stderr = envelope("agent_name_taken");
-    const { run, calls } = fakeRunner([...herdrPath(), WORKSPACE, fail(stderr)]);
-    const failure = await failureOf(dispatch(herdrOptions({ name: "custom" }), run, instant));
-    expect(failure.message).toBe(stderr);
-    expect(calls.filter((argv) => argv[2] === "start")).toHaveLength(1);
-  });
-
-  test.each<{ name: string; afterBusy: CommandResult[]; started: boolean }>([
-    { name: "frees up", afterBusy: [STARTED, agentIn("working")], started: true },
-    { name: "stays busy", afterBusy: [BUSY, BUSY], started: false },
-  ])("retries start while the pane $name", async ({ afterBusy, started }) => {
-    const { run, calls } = fakeRunner([...herdrPath(), WORKSPACE, BUSY, ...afterBusy]);
-    const attempt = dispatch(herdrOptions(), run, instant);
-    if (started) expect((await attempt).record.status).toBe("working");
-    else expect((await failureOf(attempt)).partial?.path).toBe(PATH);
-    expect(calls.filter((argv) => argv[2] === "start")).toHaveLength(started ? 2 : 3);
   });
 });
 
@@ -1740,7 +1546,7 @@ describe("exec on the host", () => {
 
     expect(code).toBe(0);
     expect(calls).toContainEqual(WT_SWITCH);
-    expect(calls.filter((argv) => argv[0] === "rex" || argv[0] === "herdr")).toEqual([]);
+    expect(calls.filter((argv) => argv[0] === "rex")).toEqual([]);
     expect(JSON.parse(await Bun.file(join(path, ".claude", "settings.local.json")).text())).toEqual(
       settings,
     );
@@ -1775,7 +1581,7 @@ const LedgerRow = z.object({
   repo: z.string(),
   branch: z.string(),
   path: z.string(),
-  mux: z.enum(["rex", "herdr"]),
+  mux: z.literal("rex"),
   target: z.string().nullable(),
   host: z.string().nullable(),
   name: z.string(),
@@ -1843,14 +1649,7 @@ describe("cli", () => {
       args: ["--branch", "ok", "--prompt", filled],
       env: {},
       status: 2,
-      expected: /pass --mux rex, --mux herdr, or --mux bg/,
-    },
-    {
-      name: "nested multiplexers",
-      args: ["--branch", "ok", "--prompt", filled],
-      env: { ...rex, HERDR_ENV: "1" },
-      status: 2,
-      expected: /both Rex and herdr/,
+      expected: /pass --mux rex or --mux bg/,
     },
     {
       name: "a Rex tab from outside Rex without --session",
@@ -1864,7 +1663,7 @@ describe("cli", () => {
       args: ["--branch", "ok", "--prompt", filled, "--mux", "tmux"],
       env: rex,
       status: 2,
-      expected: /--mux must be one of rex, herdr/,
+      expected: /--mux must be one of rex, bg/,
     },
     {
       name: "settings JSON that is not an object",
@@ -1881,19 +1680,25 @@ describe("cli", () => {
       expected: /--host needs --session naming a session on studio/,
     },
     {
-      name: "a host under herdr",
-      args: ["--branch", "ok", "--prompt", filled, "--host", "studio", "--session", "work"],
-      env: { HERDR_ENV: "1" },
+      name: "a host under bg",
+      args: [
+        "--branch",
+        "ok",
+        "--prompt",
+        filled,
+        "--host",
+        "studio",
+        "--session",
+        "work",
+        "--mux",
+        "bg",
+      ],
+      env: {},
       status: 1,
       expected: /--host needs --mux rex/,
     },
   ])("rejects $name", async ({ args, env, status, expected }) => {
-    const {
-      REX_BLOCK: _block,
-      REX_SESSION: _session,
-      HERDR_ENV: _herdr,
-      ...inherited
-    } = process.env;
+    const { REX_BLOCK: _block, REX_SESSION: _session, ...inherited } = process.env;
     const proc = Bun.spawn(["bun", script, ...args], {
       stdin: "ignore",
       stdout: "pipe",

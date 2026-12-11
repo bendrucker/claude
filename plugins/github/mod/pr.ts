@@ -407,6 +407,7 @@ export type Decision =
   | { action: "promote"; kind: "behind" }
   | { action: "promote"; kind: "push.foreign"; from: string }
   | { action: "promote"; kind: "ci.failed"; failed: string[] }
+  | { action: "promote"; kind: "ci.passed" }
   | {
       action: "promote";
       kind: "feedback";
@@ -627,6 +628,13 @@ const isBlocked = (block: Block | undefined): block is "conflict" | "behind" =>
   block === "conflict" || block === "behind";
 
 /** What a PR first seen already blocked has to say. Nothing else counts at baseline. */
+/** Promotes checks turning green, which `decide` drops, for a session waiting on them. */
+export function awaitedOf(decisions: Decision[]): Decision[] {
+  return decisions.map((d) =>
+    d.action === "drop" && d.kind === "ci.passing" ? { action: "promote", kind: "ci.passed" } : d,
+  );
+}
+
 export function baselineOf(snapshot: Snapshot): Promoted[] {
   if (snapshot.state !== "OPEN" || !isBlocked(snapshot.block)) return [];
   return [{ action: "promote", kind: snapshot.block }];
@@ -713,7 +721,13 @@ export function decide(prev: Snapshot, next: Snapshot): Decision[] {
 
 // Fixing a conflict, a failure, or feedback is the author's job, so another's PR
 // promotes only what changes the checkout itself.
-const UNOWNED: ReadonlySet<Promoted["kind"]> = new Set(["pr.merged", "pr.closed", "push.foreign"]);
+// A pass is sent only to a session that waited on it, whoever opened the PR.
+const UNOWNED: ReadonlySet<Promoted["kind"]> = new Set([
+  "pr.merged",
+  "pr.closed",
+  "push.foreign",
+  "ci.passed",
+]);
 
 /** Splits promotions into those sent for this PR and those withheld because the session did not author it. */
 export function ownedOf(
@@ -745,6 +759,8 @@ export function combine(carried: Promoted[], fresh: Promoted[]): Promoted[] {
   const failed = all.flatMap((d) => (d.kind === "ci.failed" ? d.failed : []));
   if (failed.length > 0) {
     out.push({ action: "promote", kind: "ci.failed", failed: [...new Set(failed)].toSorted() });
+  } else if (all.some((d) => d.kind === "ci.passed")) {
+    out.push({ action: "promote", kind: "ci.passed" });
   }
   const byAuthor = new Map<string, { states: string[]; comments: number; quotes: Quote[] }>();
   for (const d of all) {
@@ -875,6 +891,8 @@ function paragraphOf(
         `${pr}'s branch moved from ${short(decision.from)} to ${short(snapshot.head)}, a commit this checkout does not have.`,
         "Pull it before committing or pushing again.",
       ].join("\n");
+    case "ci.passed":
+      return `Checks passed on ${pr} at ${short(snapshot.head)}.`;
     case "ci.failed":
       return [
         `CI failed on ${pr} at ${short(snapshot.head)}: ${decision.failed.map(shown).join(", ")}.`,
@@ -916,6 +934,24 @@ export function messageOf(snapshot: Snapshot, promoted: Promoted[], isNamed = fa
   return paragraphs.join("\n\n");
 }
 
+function checksOf(snapshot: Snapshot): string {
+  if (snapshot.phase === "pending") {
+    return `running, ${snapshot.pending} of ${snapshot.total} pending`;
+  }
+  if (snapshot.phase === "failing") return `failing: ${snapshot.failed.map(shown).join(", ")}`;
+  return snapshot.phase === "passing" ? "passing" : "not reported yet";
+}
+
+/** Why a call that waits on a watched PR is refused: its state now, and what the watch sends. */
+export function pollReasonOf(snapshot: Snapshot, isNamed: boolean): string {
+  const pr = isNamed ? nameOf(snapshot.url) : `PR #${snapshot.pr}`;
+  return [
+    `This call waits on ${pr}, which the github plugin already watches. Its checks are ${checksOf(snapshot)} at ${short(snapshot.head)}.`,
+    "The plugin tells this session when the PR merges or closes, conflicts, moves to a foreign commit, gets a review or comment, or a check fails, and, since this call, when its checks pass.",
+    `End the turn to wait for that, or read the state once with \`gh pr checks ${selectorOf(snapshot, isNamed)}\`, without a sleep, a loop, or \`--watch\`.`,
+  ].join("\n");
+}
+
 /** Whom the PR waits on, which leads the footer. */
 type Ball = "author" | "reviewer" | "merging" | "ci" | "none";
 
@@ -938,13 +974,17 @@ function ballOf(snapshot: Snapshot): Ball {
 export const OCT = {
   alert: "\u{f421}",
   arrowDown: "\u{f433}",
+  bellSlash: "\u{f478}",
   check: "\u{f42e}",
   checkCircle: "\u{f49e}",
+  checklist: "\u{f45e}",
+  codeReview: "\u{f4af}",
   commentDiscussion: "\u{f442}",
   dotFill: "\u{f444}",
   eye: "\u{f441}",
   gitMerge: "\u{f419}",
   gitMergeQueue: "\u{f4db}",
+  gitPullRequest: "\u{f407}",
   gitPullRequestClosed: "\u{f4dc}",
   hourglass: "\u{f4e3}",
   reply: "\u{f4a8}",

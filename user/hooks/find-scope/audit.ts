@@ -83,15 +83,14 @@ export function audit(calls: BashCall[]): Audit {
   };
 }
 
-// The thresholds docs/settings.md commits to.
-export function verdict({ perMonth, fastShare }: Audit): string {
-  if (perMonth < 15) {
-    return `${styleText("yellow", "RETIRE")}: fires under 15 times a month, so the CLAUDE.md line alone covers it.`;
+// The threshold docs/settings.md commits to. A denied call returns at once, so
+// durations after the hook landed time the denial, not the search, and can't
+// show whether the root test catches scoped searches.
+export function verdict({ perMonth }: Audit): string {
+  if (perMonth < 2) {
+    return `${styleText("yellow", "RETIRE")}: fires under twice a month, so the model has stopped running disk-wide find.`;
   }
-  if (fastShare > 0.1) {
-    return `${styleText("yellow", "NARROW")}: over a tenth of denials finished under 2s, so the root test is catching scoped searches.`;
-  }
-  return `${styleText("green", "KEEP")}: still firing on real disk-wide searches at acceptable precision.`;
+  return `${styleText("green", "KEEP")}: the model still tries disk-wide find.`;
 }
 
 export function format(result: Audit): string {

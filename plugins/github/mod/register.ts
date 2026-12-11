@@ -8,16 +8,31 @@ import {
   prUrlsOf,
 } from "./discover.ts";
 import { type Chip, drawFooter } from "./footer.tsx";
-import { drawPane, MUTED, PANE, REFRESH, type Seen } from "./pane.tsx";
+import { type Action, ARM_MS, merge, mergeModeOf, rerunFailed } from "./actions.ts";
+import {
+  detailedIndexOf,
+  drawPane,
+  MERGE,
+  MUTED,
+  PANE,
+  REFRESH,
+  RERUN,
+  type Seen,
+  SELECT,
+} from "./pane.tsx";
+import { type Target, commandOf, isRepoOf, pollOf } from "./poll.ts";
 import {
   type Noise,
   type Promoted,
+  OCT,
+  type Part,
   type Snapshot,
   type Span,
   EXTRAS_QUERY,
   type Extras,
   type PrView,
   VIEW_FIELDS,
+  awaitedOf,
   baselineOf,
   combine,
   decide,
@@ -27,6 +42,7 @@ import {
   noiseOf,
   ownedOf,
   parseView,
+  pollReasonOf,
   snapshotOf,
   statusOf,
   statusPartsOf,
@@ -113,6 +129,8 @@ interface Tracked {
   none: string | undefined;
   /** Polls that found the PR ended with nothing left to send. */
   endedPolls: number;
+  /** A refused poll waits on this PR, so its checks passing is sent too. */
+  isAwaited: boolean;
 }
 
 interface Ended {
@@ -137,6 +155,11 @@ interface Watch {
   /** What the footer draws, and the plain text a surface without a viewport gets. */
   footer: { chips: Chip[]; tail: string } | undefined;
   isMutedOpen: boolean;
+  /** The pane's selected PR, armed merge, running action, and last outcome, by PR URL. */
+  selected: string | undefined;
+  armed: { url: string; timer: Timer } | undefined;
+  acting: { url: string; action: Action } | undefined;
+  notice: { url: string; part: Part } | undefined;
   generation: number;
   isStopped: boolean;
 }
@@ -179,6 +202,7 @@ function trackedOf(origin: Origin, isBranch: boolean, ref?: PrRef): Tracked {
     streak: 0,
     none: undefined,
     endedPolls: 0,
+    isAwaited: false,
   };
 }
 
@@ -229,6 +253,10 @@ function seenOf(watch: Watch): Seen {
     isMutedOpen: watch.isMutedOpen,
     isBusy: busy,
     isPolling: all.some((t) => t.pollingSince !== undefined),
+    selected: watch.selected,
+    armed: watch.armed?.url,
+    acting: watch.acting,
+    notice: watch.notice,
   };
 }
 
@@ -560,6 +588,9 @@ function stillDue(
       return decided === decision.kind ? [decision] : [];
     }
     if (decision.kind === "push.foreign") return next.isHeadKnown ? [] : [decision];
+    if (decision.kind === "ci.passed") {
+      return undelivered.head === next.head && next.phase === "passing" ? [decision] : [];
+    }
     if (decision.kind !== "ci.failed") return [decision];
     if (undelivered.head !== next.head) return [];
     const failed = decision.failed.filter((label) => next.failed.includes(label));
@@ -679,6 +710,7 @@ function apply(
     t.undelivered = undefined;
     t.held = [];
     t.endedPolls = 0;
+    t.isAwaited = false;
     mute($, t, undefined, next);
     due = baselineOf(next);
     for (const { action, ...detail } of due) {
@@ -686,7 +718,8 @@ function apply(
     }
   } else {
     mute($, t, prev, next);
-    const decisions = decide(prev, next);
+    const raw = decide(prev, next);
+    const decisions = t.isAwaited ? awaitedOf(raw) : raw;
     for (const { action, ...detail } of decisions) {
       emit($, action, { pr: next.pr, head: next.head, ...detail });
     }
@@ -706,6 +739,9 @@ function apply(
   }
   t.snapshot = next;
   render($, watch);
+  if (next.state !== "OPEN" || due.some((d) => d.kind === "ci.passed" || d.kind === "ci.failed")) {
+    t.isAwaited = false;
+  }
   const { sent, withheld } = ownedOf(next, due);
   for (const { action, ...detail } of withheld) {
     emit($, "withheld", { pr: next.pr, head: next.head, ...detail });
@@ -859,6 +895,63 @@ async function refresh($: EngineInterface, watch: Watch): Promise<void> {
   $.ui.invalidate("ui.render");
 }
 
+// The PR the pane draws in full.
+function detailedOf(watch: Watch): Snapshot | undefined {
+  const seen = seenOf(watch);
+  return seen.prs[detailedIndexOf(seen)]?.snapshot;
+}
+
+function disarm(watch: Watch): void {
+  watch.armed?.timer.cancel();
+  watch.armed = undefined;
+}
+
+// The first press arms the merge, and a second within ARM_MS runs it.
+function pressMerge($: EngineInterface, watch: Watch): void {
+  const s = detailedOf(watch);
+  if (s === undefined || watch.acting !== undefined || mergeModeOf(s) === undefined) return;
+  if (watch.armed?.url === s.url) {
+    disarm(watch);
+    void act($, watch, s, "merge");
+    return;
+  }
+  disarm(watch);
+  const timer = $.clock.after(ARM_MS, () => {
+    if (watch.armed?.timer !== timer) return;
+    watch.armed = undefined;
+    $.ui.invalidate("ui.render");
+  });
+  watch.armed = { url: s.url, timer };
+  watch.notice = undefined;
+  emit($, "pane.arm", { pr: s.pr, mode: mergeModeOf(s) });
+  $.ui.invalidate("ui.render");
+}
+
+async function act($: EngineInterface, watch: Watch, s: Snapshot, action: Action): Promise<void> {
+  watch.acting = { url: s.url, action };
+  watch.notice = undefined;
+  $.ui.invalidate("ui.render");
+  const started = await $.clock.now();
+  const mode = mergeModeOf(s);
+  try {
+    const cwd = await $.session.cwd();
+    const part =
+      action === "merge" && mode !== undefined
+        ? await merge($, s, mode, cwd)
+        : await rerunFailed($, s, cwd);
+    watch.notice = { url: s.url, part };
+    emit($, `pane.${action}`, { pr: s.pr, mode, ms: (await $.clock.now()) - started });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    watch.notice = { url: s.url, part: { text: `${OCT.alert} ${message}`, tone: "error" } };
+    emit($, `pane.${action}`, { pr: s.pr, mode, error: message }, false);
+  } finally {
+    watch.acting = undefined;
+    $.ui.invalidate("ui.render");
+  }
+  await refresh($, watch);
+}
+
 function start($: EngineInterface, watch: Watch): void {
   const generation = watch.generation;
   watch.ticker?.cancel();
@@ -951,6 +1044,15 @@ async function restore($: EngineInterface, watch: Watch): Promise<void> {
   }
 }
 
+function isTargetOf(watch: Watch, t: Tracked, target: Target): boolean {
+  const url = t.snapshot?.url;
+  if (url === undefined) return false;
+  if (target.kind === "branch") return t === watch.branch;
+  if (target.kind === "url") return t.key === target.ref.key;
+  if (target.kind === "other") return false;
+  return t.snapshot?.pr === target.pr && (target.repo === undefined || isRepoOf(url, target.repo));
+}
+
 async function hasGh($: EngineInterface): Promise<boolean> {
   try {
     return (await $.process.run(["gh", "--version"], { timeoutMs: 5000 })).exitCode === 0;
@@ -984,6 +1086,10 @@ export function register(on: On, options: PluginOptions): void {
     turns: new Map(),
     footer: undefined,
     isMutedOpen: false,
+    selected: undefined,
+    armed: undefined,
+    acting: undefined,
+    notice: undefined,
     generation: 0,
     isStopped: true,
   };
@@ -1086,14 +1192,31 @@ export function register(on: On, options: PluginOptions): void {
     drawPane($, e, seenOf(watch), await $.clock.now()),
   );
 
-  on("ui.press", { plugin: "github" }, ($, e, next) => {
+  on("ui.press", { plugin: "github" }, async ($, e, next) => {
+    if (e.element !== MERGE) disarm(watch);
+    if (e.element === MERGE) {
+      pressMerge($, watch);
+      return { element: e.element };
+    }
+    if (e.element === RERUN) {
+      const s = detailedOf(watch);
+      if (s !== undefined && watch.acting === undefined) void act($, watch, s, "rerun");
+      return { element: e.element };
+    }
+    if (e.element.startsWith(SELECT)) {
+      const pr = seenOf(watch).prs[Number(e.element.slice(SELECT.length))];
+      if (pr !== undefined) watch.selected = pr.snapshot.url;
+      emit($, "pane.select", { pr: pr?.snapshot.pr });
+      $.ui.invalidate("ui.render");
+      return { element: e.element };
+    }
     if (e.element === REFRESH) {
       void refresh($, watch);
       return { element: e.element };
     }
     if (e.element !== MUTED) return next(e);
     watch.isMutedOpen = !watch.isMutedOpen;
-    const count = seenOf(watch).prs[0]?.snapshot.muted.length;
+    const count = detailedOf(watch)?.muted.length;
     emit($, "pane.muted", { open: watch.isMutedOpen, count });
     $.ui.invalidate("ui.render");
     return { element: e.element };
@@ -1112,6 +1235,46 @@ export function register(on: On, options: PluginOptions): void {
     }
     return next(e);
   }).catch(($, e, next) => next(e));
+
+  // tool.check decides before the call runs, so the hook never holds a running command.
+  on("tool.check", { tool: "Bash" }, ($, e, next) => {
+    const command = commandOf(e.input);
+    if (watch.isStopped || e.tool_use_id === undefined || command === undefined) return next(e);
+    const wait = pollOf(command);
+    if (wait === undefined) return next(e);
+    const t = entriesOf(watch).find(
+      (entry) =>
+        isLive(watch, entry) &&
+        entry.snapshot?.state === "OPEN" &&
+        isTargetOf(watch, entry, wait.target),
+    );
+    const snapshot = t?.snapshot;
+    // A subagent's turn ending hands back to its caller, which the watch does not wake,
+    // and another author's PR withholds its failures and feedback.
+    if (
+      t === undefined ||
+      snapshot === undefined ||
+      e.agentId !== undefined ||
+      !snapshot.isAuthor
+    ) {
+      let reason = e.agentId === undefined ? "unowned" : "subagent";
+      if (t === undefined) reason = wait.target.kind === "other" ? "selector" : "untracked";
+      emit($, "wait", { kind: wait.kind, target: wait.target.kind, verdict: "pass", reason });
+      return next(e);
+    }
+    t.isAwaited = true;
+    emit($, "wait", {
+      kind: wait.kind,
+      target: wait.target.kind,
+      verdict: "deny",
+      pr: snapshot.pr,
+      phase: snapshot.phase,
+    });
+    return { decision: "deny", reason: pollReasonOf(snapshot, isNamedOf(watch, t)) };
+  }).catch(($, e, next) => {
+    emit($, "wait", { error: next.error.message ?? next.error.kind }, false);
+    return next(e);
+  });
 
   on("turn.start", async ($, e, next) => {
     // Every span is kept: a full read rescans every post, old ones included.

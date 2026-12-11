@@ -93,11 +93,13 @@ The next candidate branches off the accepted change and re-baselines on it. Cand
 
 #### Stall
 
-After two null candidates in a row, stop editing. Re-read every remaining `dev` failure in the latest traces and bucket each one afresh. Fix grader-bucket failures and ambiguous prompts and re-score before the next candidate, since only skill failures feed it.
+After two null candidates in a row, stop editing. Re-read every remaining `dev` failure in the latest traces and bucket each one afresh. Fix grader-bucket failures and ambiguous prompts and re-score before the next candidate, since only skill failures feed it. When the skill failures that remain each trace to a different missing rule, one or two cases apiece, cover them all in one candidate: none would star alone, so that candidate tests coverage, and its targets are every case the rules name.
 
 #### Holdout
 
 After the last accepted change, run `holdout` on the original base and on the final commit, two replicates a side, each its own invocation, at matched run counts. The climb holds when the final commit's pooled with-arm `holdout` score is no lower than the base's minus the spread between the base's two `holdout` replicates. A fall past that spread fails the climb whether or not it stars. Compare the two and report a gain only where `holdout` stars. Otherwise report the result as a `dev` gain with no demonstrated holdout gain. A `dev` gain with a flat or falling `holdout` score overfit the `dev` cases: find the instruction that names a `dev` case's specifics and generalize or drop it. Before a PR states a holdout gain, dispatch `evals:review` with the holdout columns and resolve what it finds.
+
+Climb on Sonnet. Run the `holdout` pair on Opus as well, since the sessions that load the target run Opus, and report each model's scores. A gain that holds on Sonnet alone ships as a Sonnet result.
 
 ## Stopping
 

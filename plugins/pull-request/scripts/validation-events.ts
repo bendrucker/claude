@@ -5,6 +5,7 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import type { Waiver } from "./limits-verdict";
 import type { Structure } from "./structure";
 
 export interface Validation {
@@ -13,6 +14,8 @@ export interface Validation {
   verb: string;
   rules: string[];
   structure: Structure;
+  /** Why a body over the default structure limits passed them. */
+  waiver: Waiver | null;
 }
 
 export function eventsRoot(env: Record<string, string | undefined> = process.env): string {
@@ -32,6 +35,7 @@ export function validationRecord(event: Validation, at: Date): Record<string, un
       verb: event.verb,
       rules: event.rules,
       ...event.structure,
+      structure_waiver: event.waiver,
       "session.id": event.sessionId,
     },
     resource: { "service.name": "claude-code" },

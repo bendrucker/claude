@@ -45,6 +45,7 @@ FRICTION_ATUIN_DB="${user_config.atuin_db}" "${CLAUDE_SKILL_DIR}/scripts/collect
 | osquery | both | `collect.sh osquery`. How to read each query and name its target: [references/osquery.md](references/osquery.md) |
 | Atuin | both | `collect.sh atuin`: slow and failing command heads. [references/atuin.md](references/atuin.md) |
 | Session index | both | `observability:session` named queries with `after_date` at the window start. Daily: `tool-failure-rates`, `hook-blocks`, `hook-block-then-retry-success`, `sandbox-bypass-scaffold`, `cli-health`, `stop-hook-noop-detector`. Weekly runs every named query. It sees only local transcripts, so a quiet index means work moved to cloud sessions, not that friction stopped |
+| Transcripts | both | `collect.sh transcripts` with `FRICTION_TRANSCRIPTS_DIR` set to a directory of session JSONL, such as staged cloud transcripts: permission refusals and steps handed to the user. [references/transcripts.md](references/transcripts.md) |
 | Changelogs | `7d` | Release notes since the last run for tools the config repos install that the window's data shows in use |
 
 Normalize every metric to a rate: per active hour, per call, or a share of minutes. Activity swings 200x day to day, so a raw count compares nothing.
@@ -61,7 +62,7 @@ First read the open targets, so a symptom seen before keeps its fingerprint:
 bun "${CLAUDE_SKILL_DIR}/scripts/ledger.ts" status
 ```
 
-Reuse an entry's exact `type` and `target` when it describes the same symptom, even when you would word it differently. Otherwise take the target from the query's row in [osquery.md](references/osquery.md#targets) or [atuin.md](references/atuin.md#targets). For a session-index finding, the target is the hook script, tool, or command head the query names.
+Reuse an entry's exact `type` and `target` when it describes the same symptom, even when you would word it differently. Otherwise take the target from the query's row in [osquery.md](references/osquery.md#targets), [atuin.md](references/atuin.md#targets), or [transcripts.md](references/transcripts.md#targets). For a session-index finding, the target is the hook script, tool, or command head the query names.
 
 One JSON object per symptom seen in the window, including ones you expect to stay quiet:
 
@@ -71,7 +72,7 @@ One JSON object per symptom seen in the window, including ones you expect to sta
  "fix": "rebuild session-index views per touched session", "small": false}
 ```
 
-- `type`: `contention`, `slow-command`, `failing-command`, `tool-gap`, `upstream-change`, `config-drift`.
+- `type`: `contention`, `slow-command`, `failing-command`, `tool-gap`, `upstream-change`, `config-drift`, `permission`.
 - `target`: the object the symptom is about, named the same way every run: a process name, a command head (its first two words, `g pull`, never its arguments), a tool, a hook script. The fingerprint is `type|target`, so a renamed target restarts its count.
 - `impact`: decides what surfaces, so grade it by what the symptom costs the user, not by how often it fires.
   - `high`: blocks work. A command keeps failing through retries until someone works around it, or work stalls for minutes. Example: an auth command failing 9 of 11 runs across 25 minutes of retries.

@@ -27,6 +27,7 @@ The default path. `atuin search [query]` prints matching commands, newest first.
 - `--cmd-only`: bare command text
 - `--search-mode <prefix|full-text|fuzzy|skim>`: `full-text` for exact substring matches, overriding the fuzzy default
 - `--include-duplicates`: repeated identical commands otherwise collapse to the latest
+- `--author '$all-user'` / `--author '$all-agent'` / `--author claude-code`: your commands, agent-run commands, or one agent's. Without it, the CLI returns both
 
 `atuin stats [today|week|month|year]` aggregates the period: top commands with counts. `-c <n>` sets top-N, `-n 2` counts command pairs (sequences) instead of single commands.
 
@@ -56,4 +57,4 @@ One table, `atuin.history`, one row per invocation:
 - `duration`: also nanoseconds
 - `command`, `cwd`, `exit`, `session`, `hostname`: what ran, where, and how
 - `deleted_at`: deletions keep the row. Filter `deleted_at IS NULL`
-- `author`, `intent`: agent attribution, populated only when an agent's shell is hooked
+- `author`, `author_kind`, `intent`: attribution. Agent rows carry `author_kind = 2` and the agent name (`claude-code`), with the tool call's description as `intent`. Your rows leave `author_kind` NULL

@@ -9,6 +9,7 @@ import {
   keepCases,
   pluginErrors,
   prepare,
+  HOOK_BIN,
   sessionEnv,
   splitCases,
   splitKeepTemp,
@@ -351,5 +352,9 @@ describe("sessionEnv", () => {
         HOME: "/h",
       }),
     ).toEqual({ HOME: "/h" });
+  });
+
+  test("puts the hook shims ahead of PATH", () => {
+    expect(sessionEnv({ PATH: "/usr/bin" }).PATH).toBe(`${HOOK_BIN}:/usr/bin`);
   });
 });

@@ -3,21 +3,14 @@ import type { DispatchOptions } from "./record";
 const MAX_AGENT_NAME = 32;
 const MAX_TASK_SUMMARY = 120;
 
-export function deriveName(branch: string, taken: ReadonlySet<string>): string {
+export function deriveName(branch: string): string {
   const slug = branch
     .toLowerCase()
     .replaceAll(/[^a-z0-9_-]/g, "-")
     .replaceAll(/-+/g, "-")
     .replace(/^[^a-z]+/, "")
     .slice(0, MAX_AGENT_NAME);
-  const base = slug === "" ? "agent" : slug;
-
-  let candidate = base;
-  for (let n = 2; taken.has(candidate); n += 1) {
-    const suffix = `-${n}`;
-    candidate = base.slice(0, MAX_AGENT_NAME - suffix.length) + suffix;
-  }
-  return candidate;
+  return slug === "" ? "agent" : slug;
 }
 
 export function deriveTitle(branch: string): string {

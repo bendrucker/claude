@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getDataDir, LOCAL_HOST, listImportedHosts } from "./db";
 import { errorClass } from "./events";
 import { withReader } from "./index-writer";
-import { list, s3Location, type Staleness, uploadStaleness } from "./pull";
+import { list, parseSource, s3Location, type Staleness, uploadStaleness } from "./pull";
 
 function number(value: string): number {
   const n = Number(value);
@@ -99,15 +99,15 @@ for (const warning of warnings) console.error(warning);
 if (warnings.length > 0) process.exitCode = 1;
 
 if (imported.length > 0) {
-  console.log("Re-sync (copy, paste, run, then re-run import.ts):\n");
+  console.log("Re-sync (copy, paste, run):\n");
   for (const { label, root, manifest } of imported) {
-    const source = manifest.source !== "" ? manifest.source : "<source>";
     console.log(`  ${label}:`);
-    const dest = `${join(root, "projects")}/`;
-    console.log(
-      source.startsWith("s3://")
-        ? `    bun ${join(import.meta.dir, "pull.ts")} --host ${label}`
-        : `    rsync -av --update ${source} ${dest}`,
-    );
+    if (parseSource(manifest.source) !== undefined) {
+      console.log(`    session-index-pull --host ${label}`);
+      continue;
+    }
+    const source = manifest.source !== "" ? manifest.source : "<source>";
+    console.log(`    rsync -av --update ${source} ${join(root, "projects")}/`);
+    console.log(`    bun ${join(import.meta.dir, "import.ts")} --host ${label}`);
   }
 }

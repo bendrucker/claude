@@ -1,4 +1,4 @@
 {
-  "description": "Denies a dangerouslyDisableSandbox Bash call whose commands all match sandbox.excludedCommands once a cd, export, 2>&1, or trailing output filter is dropped, and names the form that escapes without the flag",
+  "description": "Denies a dangerouslyDisableSandbox Bash call whose commands all match sandbox.excludedCommands once a cd, export, 2>&1, or trailing output filter is dropped, and names the form that escapes without the flag. Notes Code Mode cells on how excluded commands escape and names the escaping forms in a refused cell",
   "modules": ["../mod/register.ts"]
 }

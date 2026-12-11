@@ -3,13 +3,10 @@ import { isAbsolute } from "node:path";
 import { Command } from "@commander-js/extra-typings";
 import { z } from "zod";
 import {
-  AgentList,
-  agentNames,
   awaitStatus,
   claudeArgs,
   type Context,
   launchBackground,
-  launchHerdr,
   launchRex,
   localPoll,
   pollRex,
@@ -178,7 +175,7 @@ async function dispatchRemote(
   run: Runner,
   pause: Pause,
 ): Promise<DispatchResult> {
-  const name = options.name ?? deriveName(options.branch, new Set());
+  const name = options.name ?? deriveName(options.branch);
   const title = titleOf(options);
   const created = await requiredJson(
     run,
@@ -243,18 +240,7 @@ export async function dispatch(
   validate(options);
   if (options.host != null) return dispatchRemote(options, options.host, run, pause);
 
-  // A herdr name already bound would fail agent start after the worktree
-  // exists, so the live names are read before anything is created.
-  const taken =
-    options.mux === "herdr"
-      ? agentNames(await requiredJson(run, ["herdr", "agent", "list"], AgentList, null))
-      : new Set<string>();
-  const wanted = options.name ?? deriveName(options.branch, taken);
-  if (taken.has(wanted))
-    throw new DispatchError(
-      `agent name ${JSON.stringify(wanted)} is already bound to a live agent`,
-      null,
-    );
+  const wanted = options.name ?? deriveName(options.branch);
 
   const { root, path, partial } = await prepareWorktree(
     options,
@@ -266,7 +252,7 @@ export async function dispatch(
   );
   try {
     const ctx: Context = { run, pause, options, partial, path };
-    const launch = { rex: launchRex, herdr: launchHerdr, bg: launchBackground }[options.mux];
+    const launch = options.mux === "rex" ? launchRex : launchBackground;
     await launch(ctx);
     partial.status = await awaitStatus(localPoll(ctx), pause, options.timeout);
     return { root, record: partial };
@@ -329,8 +315,7 @@ function inspectHint(record: DispatchRecord): string {
   if (record.mux === "rex" && record.host != null)
     return `rex -S ${record.host} capture -b ${record.target ?? "<block>"} --trim`;
   if (record.mux === "rex") return `rex capture -b ${record.target ?? "<block>"} --trim`;
-  if (record.mux === "bg") return `claude logs ${record.target ?? record.name}`;
-  return `herdr agent read ${record.name}`;
+  return `claude logs ${record.target ?? record.name}`;
 }
 
 function collect(value: string, previous: string[] = []): string[] {
@@ -339,7 +324,7 @@ function collect(value: string, previous: string[] = []): string[] {
 
 export const program = new Command("dispatch")
   .description(
-    "Check out a branch, PR, or MR in a worktree with wt, write its local Claude settings, and start `claude --name <name> <prompt>` in a new Rex tab or herdr workspace. The repository's own checkout is never moved.",
+    "Check out a branch, PR, or MR in a worktree with wt, write its local Claude settings, and start `claude --name <name> <prompt>` in a new Rex tab. The repository's own checkout is never moved.",
   )
   .option(
     "--repo <repo>",
@@ -365,7 +350,7 @@ export const program = new Command("dispatch")
     "--base <ref>",
     "Ref a newly created branch starts from; defaults to the upstream remote's default branch when the checkout has one, origin/main otherwise",
   )
-  .option("--mux <mux>", `rex, herdr, or bg (claude --bg); ${describeMuxDefault(process.env)}`)
+  .option("--mux <mux>", `rex or bg (claude --bg); ${describeMuxDefault(process.env)}`)
   .option(
     "--session <session>",
     "Rex session ID or label for the new tab; defaults to this pane's session",

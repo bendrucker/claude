@@ -23,12 +23,8 @@ const PROJECT_PREFIXES: Record<string, string> = {
   "${CLAUDE_PROJECT_DIR}/": "",
 };
 
-/**
- * Paths an installer other than this repo puts in place: the plugin cache under
- * `~/.claude/plugins`, and herdr's hook script, which `claude-upgrade` reinstalls
- * after every sync.
- */
-const UNMANAGED = ["user/plugins/", "user/hooks/herdr-agent-state.sh"];
+/** The plugin cache under `~/.claude/plugins`, which Claude Code puts in place. */
+const UNMANAGED = ["user/plugins/"];
 
 export interface Source {
   /** Repo-relative settings file. */

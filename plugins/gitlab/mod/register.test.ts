@@ -269,6 +269,84 @@ const KEYRING =
   'glab: not refreshing the OAuth token for "gitlab.com", because the refreshed credentials could not be saved';
 
 describe("register", () => {
+  describe("polling", () => {
+    const bash = ($: Engine, command: string, agentId?: string) =>
+      $.tool.call({ tool: "Bash", command, tool_use_id: "toolu_1", ...(agentId && { agentId }) });
+
+    test("a wait on the watched MR is refused with its pipeline, and its pipeline passing is then sent", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = { branch: "topic", glab: GLAB_OK, view: mr(), jobs: job("running") };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      const refused = await bash(
+        $,
+        "until glab api projects/:id/pipelines/50 | jq -e '.status == \"success\"'; do sleep 30; done",
+      );
+      expect(ran).toEqual([]);
+      expect(JSON.stringify(refused)).toContain(
+        "This call waits on MR !7, which the gitlab plugin already watches. Its pipeline is running, 1 of 1 jobs pending at aaaaaaa.",
+      );
+      expect(w.named("wait").map((e) => e.detail)).toEqual([
+        { kind: "loop", target: "pipeline", verdict: "deny", mr: 7, phase: "pending" },
+      ]);
+
+      world.view = mr("success");
+      world.jobs = job("success");
+      await w.clock.advance(POLL_MS.pending);
+      expect(w.submits.length).toBe(1);
+      expect(w.submits[0]).toContain("Pipeline passed on MR !7 at aaaaaaa.");
+    });
+
+    test("a read once, a subagent's wait, another author's MR, and an untracked MR all run", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = { branch: "topic", glab: GLAB_OK, view: mr() };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      await bash($, "glab ci status");
+      await bash($, "glab ci status --live", "agent-1");
+      await bash($, "sleep 30; glab mr view 99");
+      await bash($, "until glab api projects/:id/jobs/1; do sleep 5; done");
+      expect(ran.length).toBe(4);
+      expect(w.named("wait").map((e) => e.detail?.reason)).toEqual([
+        "subagent",
+        "untracked",
+        "selector",
+      ]);
+    });
+
+    test("a wait on another author's MR runs", async ($, on) => {
+      const ran: string[] = [];
+      on("tool.call", (_, e) => {
+        if (e.tool === "Bash") ran.push(e.command);
+        return { result: "ok" };
+      });
+      const world: World = {
+        branch: "topic",
+        glab: GLAB_OK,
+        view: { ...mr(), author: { username: "alice" } },
+      };
+      const w = worldOf(on, world);
+      await $.session.start(START);
+      await w.clock.settle();
+
+      await bash($, "glab ci status --live");
+      expect(ran.length).toBe(1);
+      expect(w.named("wait").map((e) => e.detail?.reason)).toEqual(["unowned"]);
+    });
+  });
+
   test("a new failure wakes the model once; the baseline and green stay quiet", async ($, on) => {
     const world: World = { branch: "topic", glab: GLAB_OK, view: mr() };
     const w = worldOf(on, world);

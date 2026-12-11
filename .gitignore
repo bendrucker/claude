@@ -1,9 +1,5 @@
 .claude/settings.local.json
 .claude/hooks/logs/
-# herdr's installer writes this through the ~/.claude/hooks symlink and owns its
-# contents. claude-upgrade reinstalls it after every sync, so the deployed clone
-# always carries the installed herdr's version without git tracking a vendor file.
-user/hooks/herdr-agent-state.sh
 # `rex skill setup` writes this through the ~/.claude/skills symlink and owns it.
 # claude-sync reruns setup after every sync.
 user/skills/rex/
@@ -49,6 +45,8 @@ node_modules/
 # Claude Code syncs account-level skills into ~/.claude/skills, which is this
 # repo's user/skills. They belong to that install, not here.
 /user/skills/synced/
+# It moves a removed account-synced skill into ~/.claude/skills/.trash.
+/user/skills/.trash/
 
 # The similarity scorer's corpora and cached profile live in the plugin data
 # dir outside the repo. A --data-dir or --out pointed inside it would otherwise

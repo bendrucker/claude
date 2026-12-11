@@ -3,6 +3,7 @@ import type { GitlabTracked } from "../types/index.d.ts";
 import { type MrRef, bashOf, mrUrlsOf, parseMrCommand, parseMrUrl } from "./discover.ts";
 import { type Entry, budgetOf, chipsOf, drawFooter, fit, tailOf } from "./footer.tsx";
 import { type View, drawPane, focusOf, MUTED, PANE, REFRESH } from "./pane.tsx";
+import { type Target, commandOf, isProjectOf, pollOf } from "./poll.ts";
 import {
   type Noise,
   type Approvals,
@@ -16,6 +17,7 @@ import {
   type Reviewer,
   type Snapshot,
   type Span,
+  awaitedOf,
   baselineOf,
   combine,
   decide,
@@ -33,6 +35,7 @@ import {
   parseReviewers,
   parseUser,
   parseView,
+  pollReasonOf,
   snapshotOf,
   statusOf,
   turnOf,
@@ -129,6 +132,8 @@ interface Tracked {
   branch: string | undefined;
   /** Why the slot's last poll found no MR, and on which branch. */
   none: string | undefined;
+  /** A refused poll waits on this MR, so its pipeline passing is sent too. */
+  isAwaited: boolean;
 }
 
 interface Watch {
@@ -195,6 +200,7 @@ function trackedOf(ref: MrRef | undefined, origin: Origin): Tracked {
     streak: 0,
     branch: undefined,
     none: undefined,
+    isAwaited: false,
   };
 }
 
@@ -728,6 +734,9 @@ function stillDue(
     }
     if (decision.kind === "push.foreign") return next.isHeadKnown ? [] : [decision];
     if (decision.kind === "changes_requested") return next.isChangesRequested ? [decision] : [];
+    if (decision.kind === "ci.passed") {
+      return undelivered.head === next.head && next.phase === "passing" ? [decision] : [];
+    }
     if (decision.kind !== "ci.failed") return [decision];
     if (undelivered.head !== next.head) return [];
     const failed = decision.failed.filter((label) => next.failed.includes(label));
@@ -877,6 +886,7 @@ function apply(
     emit($, "mr.tracked", { mr, head, phase, state, origin: t.origin });
     t.undelivered = undefined;
     t.held = [];
+    t.isAwaited = false;
     mute($, t, undefined, next);
     due = baselineOf(next);
     for (const { action, ...detail } of due) {
@@ -884,7 +894,8 @@ function apply(
     }
   } else {
     mute($, t, prev, next);
-    const decisions = decide(prev, next);
+    const raw = decide(prev, next);
+    const decisions = t.isAwaited ? awaitedOf(raw) : raw;
     for (const { action, ...detail } of decisions) {
       emit($, action, { mr: next.mr, head: next.head, ...detail });
     }
@@ -905,6 +916,9 @@ function apply(
   t.snapshot = next;
   if (t.isBranch) t.branch = read.branch;
   render($, watch);
+  if (!isOpen(next) || due.some((d) => d.kind === "ci.passed" || d.kind === "ci.failed")) {
+    t.isAwaited = false;
+  }
   const { sent, withheld } = ownedOf(next, due);
   for (const { action, ...detail } of withheld) {
     emit($, "withheld", { mr: next.mr, head: next.head, ...detail });
@@ -1149,6 +1163,21 @@ async function mrCommand($: EngineInterface, watch: Watch, args: string) {
   return undefined;
 }
 
+function isTargetOf(watch: Watch, t: Tracked, target: Target): boolean {
+  const snapshot = t.snapshot;
+  if (snapshot === undefined) return false;
+  if (target.kind === "branch") return t === watch.slot;
+  if (target.kind === "url") return keyOf(snapshot) === target.ref.key;
+  if (target.kind === "pipeline") return snapshot.pipeline === target.id;
+  if (target.kind === "ref") return t.isBranch && t.branch === target.ref;
+  if (target.kind === "sha") return target.sha.length >= 7 && snapshot.head.startsWith(target.sha);
+  if (target.kind === "other") return false;
+  return (
+    snapshot.mr === target.iid &&
+    (target.project === undefined || isProjectOf(snapshot.url, snapshot.projectId, target.project))
+  );
+}
+
 async function hasGlab($: EngineInterface): Promise<boolean> {
   try {
     return (await $.process.run(["glab", "--version"], { timeoutMs: 5000 })).exitCode === 0;
@@ -1298,6 +1327,46 @@ export function register(on: On, options: PluginOptions): void {
     emit($, "pane.muted", { open: watch.isMutedOpen, count: focus?.snapshot?.muted.length });
     $.ui.invalidate("ui.render");
     return { element: e.element };
+  });
+
+  // tool.check decides before the call runs, so the hook never holds a running command.
+  on("tool.check", { tool: "Bash" }, ($, e, next) => {
+    const command = commandOf(e.input);
+    if (watch.isStopped || e.tool_use_id === undefined || command === undefined) return next(e);
+    const wait = pollOf(command);
+    if (wait === undefined) return next(e);
+    const t = allOf(watch).find(
+      (entry) =>
+        entry.snapshot !== undefined &&
+        isOpen(entry.snapshot) &&
+        isTargetOf(watch, entry, wait.target),
+    );
+    const snapshot = t?.snapshot;
+    // A subagent's turn ending hands back to its caller, which the watch does not wake,
+    // and another author's MR withholds its failures and feedback.
+    if (
+      t === undefined ||
+      snapshot === undefined ||
+      e.agentId !== undefined ||
+      !snapshot.isAuthor
+    ) {
+      let reason = e.agentId === undefined ? "unowned" : "subagent";
+      if (t === undefined) reason = wait.target.kind === "other" ? "selector" : "untracked";
+      emit($, "wait", { kind: wait.kind, target: wait.target.kind, verdict: "pass", reason });
+      return next(e);
+    }
+    t.isAwaited = true;
+    emit($, "wait", {
+      kind: wait.kind,
+      target: wait.target.kind,
+      verdict: "deny",
+      mr: snapshot.mr,
+      phase: snapshot.phase,
+    });
+    return { decision: "deny", reason: pollReasonOf(snapshot, namedOf(watch, t, snapshot)) };
+  }).catch(($, e, next) => {
+    emit($, "wait", { error: next.error.message ?? next.error.kind }, false);
+    return next(e);
   });
 
   on("turn.start", async ($, e, next) => {

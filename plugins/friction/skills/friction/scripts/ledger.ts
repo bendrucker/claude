@@ -17,6 +17,7 @@ const TYPES = [
   "tool-gap",
   "upstream-change",
   "config-drift",
+  "permission",
 ] as const;
 export const IMPACTS = ["low", "moderate", "high"] as const;
 export const OUTCOMES = ["filed", "picked", "resolved", "dismissed"] as const;

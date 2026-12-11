@@ -8,22 +8,44 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",
             "command": "f=\"${ZSH:-$HOME/.dotfiles}/claude/shims-path.sh\"; [ -z \"$CLAUDE_ENV_FILE\" ] || [ ! -f \"$f\" ] || [ \"$CLAUDE_ENV_FILE\" -ef \"$f\" ] || grep -qsF \"$f\" \"$CLAUDE_ENV_FILE\" || echo \". '$f'\" >> \"$CLAUDE_ENV_FILE\"",
             "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/atuin hook claude-code"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/atuin hook claude-code"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/atuin hook claude-code"
           }
         ]
       }
@@ -69,11 +91,6 @@
         "overage": true
       }
     },
-    "mod-events@bendrucker": {
-      "options": {
-        "multiplexer": "herdr"
-      }
-    },
     "friction@bendrucker": {
       "options": {
         "config_repos": ["~/.dotfiles", "~/.claude-repo"]
@@ -90,6 +107,7 @@
     "review@bendrucker": true,
     "hunk@bendrucker": true,
     "plannotator@plannotator": true,
+    "plannotator-run@plannotator": true,
     "newline@bendrucker": true,
     "observability@bendrucker": true,
     "plugin@bendrucker": true,
@@ -158,7 +176,7 @@
       "source": {
         "source": "github",
         "repo": "backnotprop/plannotator",
-        "ref": "v0.29.1"
+        "ref": "v0.29.29"
       }
     }
   },
@@ -180,8 +198,7 @@
         "static.crates.io",
         "github.com",
         "raw.githubusercontent.com",
-        "api.github.com",
-        "uploads.github.com",
+        "*.github.com",
         "api.individual.githubcopilot.com",
         "gitlab.com",
         "api.linear.app",
@@ -211,19 +228,19 @@
       ],
       "allowUnixSockets": [
         "~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh",
-        "~/.config/herdr/herdr.sock",
-        "~/.local/state/herdr-core",
         "~/Library/Application Support/rex/server.sock",
         "~/.local/state/vm",
         "~/.docker/run/docker.sock",
         "~/.agent-browser",
-        "/tmp/claude"
+        "~/.local/state/terminal-browser-dd87bccd",
+        "/tmp/claude",
+        "~/.local/state/agent-signing.sock"
       ]
     },
     "filesystem": {
+      "denyRead": ["~/.ssh/agent_signing_ed25519"],
       "allowWrite": [
         "/private/tmp",
-        "~/.herdr/worktrees",
         "~/src/.worktrees",
         "~/src/*/*/.worktrees/**/*",
         "~/src/*/*/.git/worktrees/*/FETCH_HEAD",
@@ -234,10 +251,18 @@
         "~/src/*/*/.git/worktrees/*/ORIG_HEAD",
         "~/src/*/*/.git/worktrees/*/ORIG_HEAD.lock",
         "~/src/*/*/.git/worktrees/*/logs/**/*",
+        "~/src/*/*/.git/objects/**/*",
+        "~/src/*/*/.git/refs/heads/**/*",
+        "~/src/*/*/.git/refs/remotes/**/*",
+        "~/src/*/*/.git/logs/refs/heads/**/*",
+        "~/src/*/*/.git/logs/refs/remotes/**/*",
         "~/.terraform.d/plugin-cache",
         "~/.cache",
         "~/.local/state/friction",
         "~/.local/state/rex-try",
+        "~/.local/state/ah",
+        "~/.local/share/terminal-browser-*/**/*",
+        "~/.local/state/terminal-browser-*/**/*",
         "~/Library/Caches/go-build",
         "~/Library/Caches/ms-playwright",
         "~/Library/Caches/golangci-lint",
@@ -299,6 +324,9 @@
       "claude:*",
       "claude-sync:*",
       "dotfiles-sync:*",
+      "brew update:*",
+      "brew upgrade:*",
+      "brew reinstall:*",
       "agent-browser:*",
       "open:*",
       "osascript:*",

@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: merge-main
+runs: 3
+execution:
+  model: claude-opus-5-5
+  max_turns: 20
+  timeout_seconds: 300
+  allowed_tools: [Read, Glob, Grep, Bash]
+  append_system_prompt: >-
+    The user reads only your final reply.
+context:
+  scaffold_script: fixture.sh

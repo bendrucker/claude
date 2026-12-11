@@ -58,4 +58,4 @@ After a change to `bendrucker/claude` merges, run `claude-sync` yourself so it g
 
 When an `aws --profile` call fails on an expired SSO session, run `aws sso login --profile <name> --use-device-code` in the background and send me the URL and code it prints. I approve it on my phone and the command exits. The default flow redirects to localhost, which a phone never reaches.
 
-Read keys in the 1Password agents vault with `agent-op read` or `agent-op run`, which authenticate as a service account. Plain `op` asks the desktop app for Touch ID on every call. SSH keys live in Secretive, which refuses to sign while the Mac is locked.
+Keys for agent sessions come from a mounted 1Password Environment `.env` file, because plain `op run` asks for Touch ID on every Bash call. SSH keys live in Secretive, which refuses to sign while the Mac is locked.

@@ -177,6 +177,8 @@ The `env` block exports into every session. `NODE_USE_ENV_PROXY` is covered unde
 
 **Drop it** to route plan approval through Plannotator, or when `review` drops its upstream dependency.
 
+`plannotator-run@plannotator` is the upstream companion that holds the Plannotator mod's `tool.run` hook. From Claude Code 2.1.329 the engine raises `tool.run` only for a hook registered by that name, so behind Claude Code's guard on Team and Enterprise logins a held `plannotator` call or taken-over Bash command opens only through it. Upstream keeps it a separate plugin with no dependency link, so `review`'s dependency doesn't pull it in. **Drop it** when upstream folds the hook back into `plannotator@plannotator`.
+
 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` turns on [Code Mode](https://code.claude.com/docs/en/code-mode), where Claude writes JavaScript that makes several tool calls in one `REPL` step. It lives in `user/settings.json` because Claude Code ignores it in project settings, managed settings can only turn it off, and cloud sessions don't support it. Each call inside the code still passes `deny` and `ask` rules and `PreToolUse` hooks under its own tool name, but the auto-mode classifier reviews the code as a whole and not the run-time values it computes. It needs Claude Code 2.1.329 or later, where a mod that hooks tool calls no longer keeps it off. Earlier versions start without it and name the blocking mod on the startup line and in `/status`. A session started in Code Mode resumes only with it on. It is working while the session index records `REPL` tool calls on the Mac.
 
 **Drop it** if no session records a `REPL` call within two weeks, if it regresses latency or tokens per task, or when Code Mode leaves experimental status.

@@ -47,7 +47,7 @@ Parse `$ARGUMENTS` for these flags. With no flags, open a PR/MR ready for review
 
 - `--draft`: open the PR/MR as a draft. Default: ready for review.
 - `--[no-]auto`: set or skip auto-merge on a repo you own. Default: `${user_config.auto_merge}`. Off on a third-party repo and under `--draft`.
-- `--base <ref>`: parent branch to target. Default: the repo's default branch. A branch whose parent is another topic branch is a stack layer, identified only by this flag or by the user. The upstream ref tracks the branch's own remote copy, so it cannot identify the parent.
+- `--base <ref>`: parent branch to target. Default: the repo's default branch. A branch whose parent is another topic branch is a stack layer, identified only by this flag or by the user. The upstream ref tracks the branch's own remote copy, so it cannot identify the parent. A PR from a fork is never a stack layer and targets the upstream default branch.
 - `--label <name>`: apply a label, repeatable. Default: none.
 - `--no-bot-review`: skip the hosted review request. Default: on a repo that gates its hosted bot on a label, request the review when the diff clears the metered-review gate and no local pass ran.
 - `--review <reviewer>`, repeatable: review the work before the PR opens. `claude` runs Claude's own review of the diff before pushing. `human` holds the PR until the user approves its body and diff, as Human Review below says. Pass `human` when the user, or the prompt that dispatched this session, asks to review the work before the PR opens. With both, `claude` runs first. Default: none, and the PR opens with no review before it.

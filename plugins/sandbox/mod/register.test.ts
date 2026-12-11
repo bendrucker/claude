@@ -54,8 +54,7 @@ const bypass = ($: Engine, command: string, agentId?: string) =>
   });
 
 const cell = ($: Engine, code: string, agentId?: string) =>
-  // The kit's call type has no REPL entry, since the types come from a run without Code Mode.
-  $.tool.call({ tool: "REPL", code, tool_use_id: "toolu_2", ...(agentId && { agentId }) } as never);
+  $.tool.call({ tool: "REPL", code, tool_use_id: "toolu_2", ...(agentId && { agentId }) });
 
 const FLAGGED = `await tools.Bash({command: 'cd /repo && git push 2>&1 | tail -2', dangerouslyDisableSandbox: true});
 await tools.Bash({command: 'cargo build', dangerouslyDisableSandbox: true});`;

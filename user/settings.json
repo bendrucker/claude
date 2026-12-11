@@ -357,9 +357,6 @@
     "AGENT_BROWSER_IDLE_TIMEOUT_MS": "600000",
     "CLAUDE_CODE_DISABLE_ARTIFACT": "1",
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
-    "PLANNOTATOR_INBOX_NOTES": "0",
-    "GIT_CONFIG_COUNT": "1",
-    "GIT_CONFIG_KEY_0": "include.path",
-    "GIT_CONFIG_VALUE_0": "~/.config/git/config.agent"
+    "PLANNOTATOR_INBOX_NOTES": "0"
   }
 }

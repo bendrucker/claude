@@ -8,7 +8,12 @@ interface World {
   settings: Record<string, Record<string, unknown>> | Error;
   ran: string[];
   events: ModEventsInput[];
+  /** Whether auto mode refuses Code Mode cells. */
+  refuse: boolean;
 }
+
+const REFUSAL =
+  "Permission for this action was denied by the Claude Code auto mode classifier.\n\nThe script did not run, so none of its assignments or calls happened.";
 
 function worldOf(on: On): World {
   const world: World = {
@@ -18,6 +23,7 @@ function worldOf(on: On): World {
     },
     ran: [],
     events: [],
+    refuse: false,
   };
   on("engine.create", async ($, e, next) => ({
     ...(await next(e)),
@@ -31,6 +37,7 @@ function worldOf(on: On): World {
   on("session.cwd", () => ({ value: "/repo" }));
   on("tool.call", ($, e) => {
     if (e.tool === "Bash") world.ran.push(e.command);
+    if (e.tool === "REPL" && world.refuse) return { isError: true, result: null, text: REFUSAL };
     return { result: "ok" };
   });
   return world;
@@ -45,6 +52,63 @@ const bypass = ($: Engine, command: string, agentId?: string) =>
     tool_use_id: "toolu_1",
     ...(agentId && { agentId }),
   });
+
+const cell = ($: Engine, code: string, agentId?: string) =>
+  // The kit's call type has no REPL entry, since the types come from a run without Code Mode.
+  $.tool.call({ tool: "REPL", code, tool_use_id: "toolu_2", ...(agentId && { agentId }) } as never);
+
+const FLAGGED = `await tools.Bash({command: 'cd /repo && git push 2>&1 | tail -2', dangerouslyDisableSandbox: true});
+await tools.Bash({command: 'cargo build', dangerouslyDisableSandbox: true});`;
+
+describe("Code Mode cells", () => {
+  test("notes Code Mode once per loop", async ($, on) => {
+    const world = worldOf(on);
+
+    const first = await cell($, "1 + 1");
+    expect(first.context?.join("\n")).toContain("judges a cell as a whole");
+    expect((await cell($, "2 + 2")).context).toBeUndefined();
+    expect((await cell($, "3 + 3", "a1")).context).toHaveLength(1);
+    expect(world.events.map((e) => e.detail?.noted)).toEqual([true, false, true]);
+  });
+
+  test("names the escaping forms on a refused cell that set the flag", async ($, on) => {
+    const world = worldOf(on);
+    await cell($, "1 + 1");
+    world.refuse = true;
+
+    const result = await cell($, FLAGGED);
+    expect(result.isError).toBe(true);
+    expect(result.context).toHaveLength(1);
+    expect(result.context?.[0]).toContain("refused that cell as a whole");
+    expect(result.context?.[0]).toContain("\n    git push\n");
+    expect(world.events.at(-1)?.detail).toEqual({
+      flagged: 2,
+      refused: true,
+      escaping: 1,
+      noted: true,
+      agent: null,
+    });
+  });
+
+  test("adds no refusal note to a cell that ran or set no flag", async ($, on) => {
+    const world = worldOf(on);
+    await cell($, "1 + 1");
+
+    expect((await cell($, FLAGGED)).context).toBeUndefined();
+    world.refuse = true;
+    expect((await cell($, "await tools.Bash({command: 'git status'})")).context).toBeUndefined();
+    expect(world.events.at(-1)?.detail).toMatchObject({ flagged: 0, refused: true });
+  });
+
+  test("stays quiet while the sandbox is off", async ($, on) => {
+    const world = worldOf(on);
+    world.settings = { user: { sandbox: { enabled: false } } };
+    world.refuse = true;
+
+    expect((await cell($, FLAGGED)).context).toBeUndefined();
+    expect(world.events).toEqual([]);
+  });
+});
 
 describe("register", () => {
   test("runs a scaffolded bypass, reminds of the escaping form, and records it", async ($, on) => {

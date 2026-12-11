@@ -1,4 +1,5 @@
 import type { EngineInterface, On, Settings } from "claude-code";
+import { cellCalls, escaping, refusalNote, sessionNote } from "./repl";
 import { judge, message } from "./scaffold";
 
 const MOD = "sandbox";
@@ -79,6 +80,51 @@ export function register(on: On): void {
     // Fails open: a broken parse must never block a bypass the person allowed.
   }).catch(($, e, next) => {
     failed($, "tool.call", next.error.kind, next.error.message);
+    return next(e);
+  });
+
+  // Loops that have had the Code Mode note.
+  const noted = new Set<string>();
+
+  // Auto mode judges a Code Mode cell as a whole, before its script runs, so
+  // the Bash hook above never hears a refused cell's calls.
+  on("tool.call", { tool: "REPL" }, async ($, e, next) => {
+    const patterns = await excluded($);
+    if (patterns.length === 0) return next(e);
+    const result = await next(e);
+    const code = "code" in e && typeof e.code === "string" ? e.code : "";
+    const flagged = cellCalls(code).filter((call) => call.escape);
+    const refused =
+      "isError" in result &&
+      result.isError === true &&
+      typeof result.text === "string" &&
+      result.text.includes("did not run");
+    const loop = e.agentId ?? "";
+    const context: string[] = [];
+    if (!noted.has(loop)) {
+      noted.add(loop);
+      context.push(sessionNote(patterns));
+    }
+    const commands =
+      refused && flagged.length > 0
+        ? escaping(flagged, patterns, e.agentId === undefined ? await $.session.cwd() : null)
+        : [];
+    if (refused && flagged.length > 0) context.push(refusalNote(commands));
+    void $.modEvents.emit({
+      mod: MOD,
+      event: "cell",
+      detail: {
+        flagged: flagged.length,
+        refused,
+        escaping: commands.length,
+        noted: context.length > 0,
+        agent: e.agentId ?? null,
+      },
+    });
+    if (context.length === 0 || result.deny !== undefined) return result;
+    return { ...result, context: [...(result.context ?? []), ...context] };
+  }).catch(($, e, next) => {
+    failed($, "tool.call:REPL", next.error.kind, next.error.message);
     return next(e);
   });
 }

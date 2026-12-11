@@ -1,0 +1,2 @@
+ah tool page dash/index.html
+terminal-browser open http://127.0.0.1:7420/page/eval-1 --split right

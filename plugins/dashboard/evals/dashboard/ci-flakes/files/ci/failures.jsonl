@@ -1,0 +1,31 @@
+{"run":19230000079,"job":"unit","file":"api/sessions.test.ts","test":"refresh token rotates on reuse","error":"expected 401, received 200"}
+{"run":19230050500,"job":"e2e","file":"e2e/checkout.spec.ts","test":"applies coupon before tax","error":"Timeout 30000ms exceeded waiting for locator('[data-test=total]')"}
+{"run":19230056835,"job":"unit","file":"api/sessions.test.ts","test":"refresh token rotates on reuse","error":"expected 401, received 200"}
+{"run":19230060012,"job":"e2e","file":"e2e/checkout.spec.ts","test":"applies coupon before tax","error":"Timeout 30000ms exceeded waiting for locator('[data-test=total]')"}
+{"run":19230069084,"job":"unit","file":"api/sessions.test.ts","test":"refresh token rotates on reuse","error":"expected 401, received 200"}
+{"run":19230072153,"job":"unit","file":"worker/queue.test.ts","test":"drains in-flight jobs on shutdown","error":"expected 0 pending jobs, found 2"}
+{"run":19230091601,"job":"e2e","file":"e2e/checkout.spec.ts","test":"applies coupon before tax","error":"Timeout 30000ms exceeded waiting for locator('[data-test=total]')"}
+{"run":19230097664,"job":"e2e","file":"e2e/checkout.spec.ts","test":"applies coupon before tax","error":"Timeout 30000ms exceeded waiting for locator('[data-test=total]')"}
+{"run":19230116230,"job":"unit","file":"api/sessions.test.ts","test":"refresh token rotates on reuse","error":"expected 401, received 200"}
+{"run":19230122502,"job":"unit","file":"api/sessions.test.ts","test":"refresh token rotates on reuse","error":"expected 401, received 200"}
+{"run":19230125542,"job":"unit","file":"api/sessions.test.ts","test":"refresh token rotates on reuse","error":"expected 401, received 200"}
+{"run":19230135352,"job":"e2e","file":"e2e/checkout.spec.ts","test":"applies coupon before tax","error":"Timeout 30000ms exceeded waiting for locator('[data-test=total]')"}
+{"run":19230148327,"job":"unit","file":"api/sessions.test.ts","test":"refresh token rotates on reuse","error":"expected 401, received 200"}
+{"run":19230148327,"job":"unit","file":"web/search.test.tsx","test":"debounces keystrokes","error":"expected fetch to be called 1 time, called 2 times"}
+{"run":19230148327,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230150901,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230154481,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230157148,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230160312,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230163153,"job":"unit","file":"worker/queue.test.ts","test":"drains in-flight jobs on shutdown","error":"expected 0 pending jobs, found 2"}
+{"run":19230163153,"job":"unit","file":"web/search.test.tsx","test":"debounces keystrokes","error":"expected fetch to be called 1 time, called 2 times"}
+{"run":19230163153,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230166436,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230169486,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230172906,"job":"unit","file":"worker/queue.test.ts","test":"drains in-flight jobs on shutdown","error":"expected 0 pending jobs, found 2"}
+{"run":19230172906,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230175987,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230179374,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230182057,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}
+{"run":19230185976,"job":"unit","file":"api/sessions.test.ts","test":"refresh token rotates on reuse","error":"expected 401, received 200"}
+{"run":19230185976,"job":"unit","file":"billing/invoice.test.ts","test":"rounds tax per line item","error":"expected 10.83, received 10.82"}

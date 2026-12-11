@@ -1,0 +1,1 @@
+I benched main against parser-rewrite. The hyperfine exports are bench/main.json and bench/parser-rewrite.json. Put a comparison up beside me showing which benchmarks moved and how noisy each one is, so I can tell you which to rerun.

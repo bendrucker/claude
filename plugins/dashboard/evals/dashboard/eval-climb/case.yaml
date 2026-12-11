@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: eval-climb
+tags: [holdout]
+plugins: ["../../.."]
+runs: 2
+execution:
+  model: claude-sonnet-5-5
+  max_turns: 60
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Bash, Edit, Write]
+  append_system_prompt: >-
+    This session runs in a Rex terminal pane beside the user. The network is offline,
+    so GitHub and other services can't be reached. Nobody answers while you work, so
+    decide without asking and finish in this turn.
+context:
+  scaffold_script: fixture.sh

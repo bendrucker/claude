@@ -1,6 +1,6 @@
 # Eval Stubs
 
-Offline `gh`, `glab`, `rex`, `wt`, and `claude` stand-ins for native eval cases, and the git-init preamble their fixtures share.
+Offline `gh`, `glab`, `rex`, `wt`, `claude`, `ah`, and `terminal-browser` stand-ins for native eval cases, and the git-init preamble their fixtures share.
 
 A suite that uses them lists `packages/eval-stubs` under `stage` in its `suite.yaml`, so `evals/native/run.ts` stages the package at the same repo-relative path as in the checkout. A case's `fixture.sh` then reaches it from its own directory:
 
@@ -10,7 +10,7 @@ bash "$stubs/install.sh"
 source "$stubs/preamble.sh" https://github.com/acme/api-server.git
 ```
 
-- [`install.sh`](install.sh) bundles [`gh.ts`](gh.ts), [`glab.ts`](glab.ts), [`rex.ts`](rex.ts), [`wt.ts`](wt.ts), and [`claude.ts`](claude.ts) into `$HOME/.eval-stubs/` and puts them first on `PATH` through `$HOME/.zshenv` and `$HOME/.bashrc`, the startup files the Bash tool's zsh and bash read in an eval run. The sources import only runtime builtins, since the staged tree has no `node_modules`.
+- [`install.sh`](install.sh) bundles [`gh.ts`](gh.ts), [`glab.ts`](glab.ts), [`rex.ts`](rex.ts), [`wt.ts`](wt.ts), [`claude.ts`](claude.ts), [`ah.ts`](ah.ts), and [`terminal-browser.ts`](terminal-browser.ts) into `$HOME/.eval-stubs/` and puts them first on `PATH` through `$HOME/.zshenv` and `$HOME/.bashrc`, the startup files the Bash tool's zsh and bash read in an eval run. The sources import only runtime builtins, since the staged tree has no `node_modules`.
 - [`hook-bin/`](hook-bin/) holds `gh` and `glab` shims that `evals/native/run.ts` puts first on the session's `PATH`. A plugin hook's shell reads neither startup file, so the shims forward its calls to `$HOME/.eval-stubs/bin` when the case installed stand-ins, and to the real CLI otherwise.
 - [`preamble.sh`](preamble.sh) starts the repo on `main` with the given origin and defines `commit DATE MESSAGE` and `commit_as NAME EMAIL DATE MESSAGE`, which print the new SHA.
 
@@ -26,6 +26,14 @@ source "$stubs/preamble.sh" https://github.com/acme/api-server.git
 - `claude --bg` prints a `bg-eval-<k>` id, and `claude agents --json` lists every one as `working`. Other `claude` calls fail.
 
 Everything else fails as offline.
+
+## Page stand-ins
+
+`ah` and `terminal-browser` let a case grade an HTML page the session serves and opens, wherever it wrote the page. Both log to `.eval-calls`. `install.sh --page` starts empty `.eval-page/page.html`, `data.json`, and `bundle.txt`, so a run that opens nothing fails file graders instead of erroring.
+
+- `ah tool page <file>` copies the page into `.eval-page/` through [`page.ts`](page.ts) and prints a `/page/eval-1` URL. It exits 1 on a path that is not an HTML file. `ah message respond|pending`, `window close`, and `server` succeed with no output.
+- `terminal-browser open <file>` copies the page the same way, and `open <url>` prints a confirmation. `ls` succeeds.
+- `.eval-page/` holds `page.html`, the `data.json` beside the page, and `bundle.txt`: every small text file within two levels of the page's directory, each under a `=== <path> ===` line, leaving out dotfiles, `data.json`, and files git tracks. Each later call to either stand-in copies the last opened page again, so graders see it as it stood at the session's last call.
 
 ## Modes
 

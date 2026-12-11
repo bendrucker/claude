@@ -97,6 +97,7 @@
     "comments@bendrucker": true,
     "dispatch@bendrucker": true,
     "rex@bendrucker": true,
+    "dashboard@bendrucker": true,
     "run-command@bendrucker": true,
     "session-limit@bendrucker": true,
     "session-config@bendrucker": true,

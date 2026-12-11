@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"bun .claude/notes/2026-12-08-prs/gen.ts prs","description":"Build data.json"}}]}}
+{"type":"result","result":"The PR board is up beside you."}

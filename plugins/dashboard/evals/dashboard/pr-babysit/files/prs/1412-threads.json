@@ -1,0 +1,23 @@
+[
+  {
+    "path": "src/checkout/intent.ts",
+    "line": 88,
+    "author": "mreyes",
+    "body": "This retries on every 409, including the idempotency-key conflict. That one should surface, not retry.",
+    "isResolved": false
+  },
+  {
+    "path": "src/checkout/intent.test.ts",
+    "line": 41,
+    "author": "mreyes",
+    "body": "Can we pin the backoff with fake timers instead of a real 200ms sleep?",
+    "isResolved": false
+  },
+  {
+    "path": "src/checkout/intent.ts",
+    "line": 12,
+    "author": "greptile-apps",
+    "body": "Unused import `Stripe`.",
+    "isResolved": true
+  }
+]

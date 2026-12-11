@@ -1,0 +1,1 @@
+Compare bundle sizes between main and the drop-moment branch (size/main.json and size/drop-moment.json) and keep it up beside me while I keep trimming. I'll want to send you after the biggest regressions.

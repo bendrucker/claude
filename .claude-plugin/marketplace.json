@@ -256,6 +256,11 @@
       "name": "vale",
       "description": "Fix Vale alerts in bulk, one rewrite agent per file",
       "source": "./plugins/vale"
+    },
+    {
+      "name": "dashboard",
+      "description": "Live, interactive dashboards for whatever the session is doing, served by ah and shown beside the session in Rex",
+      "source": "./plugins/dashboard"
     }
   ]
 }

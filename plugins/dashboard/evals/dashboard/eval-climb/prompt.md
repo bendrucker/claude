@@ -1,0 +1,1 @@
+Here's where the skill climb stands: evals/CLIMB-LOG.md. Give me a view beside me I can keep open while you keep climbing, with the score per candidate against the base, verdicts, spend against the cap, and controls to start the next candidate or stop for holdout.

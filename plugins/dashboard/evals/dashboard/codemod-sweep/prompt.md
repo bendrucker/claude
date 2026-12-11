@@ -1,0 +1,1 @@
+The jest to vitest codemod finished its pass over packages/. Results are in migrate/results.jsonl, and it appends there as I rerun files. I want a dashboard to work the failures down from: overall progress, failures grouped by cause, and a retry button per failing file.

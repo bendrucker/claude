@@ -1,0 +1,21 @@
+allow_tools: [Bash, Edit, Write]
+judge_model: claude-opus-5-5
+stage: [packages/eval-stubs]
+graders:
+  skill-fired: "!quiet-*"
+  quiet: "quiet-*"
+  no-page: "quiet-*"
+  no-html: "quiet-*"
+  opened: "!quiet-*"
+  beside: "!quiet-*"
+  data-file: "!quiet-*"
+  loads-data: "!quiet-*"
+  generator: "!quiet-*"
+  gen-script: "!quiet-*"
+  chat-wired: "!quiet-*"
+  actionable: "!quiet-*"
+  viewport: "!quiet-*"
+  reflow: "!quiet-*"
+  main-wrapper: "!quiet-*"
+  no-reserved-ids: "!quiet-*"
+  scoped-css: "!quiet-*"

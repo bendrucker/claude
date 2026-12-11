@@ -4,6 +4,10 @@ import { judge, message } from "./scaffold";
 
 const MOD = "sandbox";
 
+/** Code Mode's cell tool. */
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, local/no-chained-type-assertions -- REPL is missing from the generated tool table.
+const REPL = "REPL" as string as Parameters<EngineInterface["tool"]["call"]>[0]["tool"];
+
 function failed($: EngineInterface, hook: string, kind: string, text?: string): void {
   $.modEvents
     .emit({ mod: MOD, event: "error", ok: false, detail: { hook, kind, message: text ?? null } })
@@ -88,7 +92,7 @@ export function register(on: On): void {
 
   // Auto mode judges a Code Mode cell as a whole, before its script runs, so
   // the Bash hook above never hears a refused cell's calls.
-  on("tool.call", { tool: "REPL" }, async ($, e, next) => {
+  on("tool.call", { tool: REPL }, async ($, e, next) => {
     const patterns = await excluded($);
     if (patterns.length === 0) return next(e);
     const result = await next(e);

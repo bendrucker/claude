@@ -37,7 +37,8 @@ function worldOf(on: On): World {
   on("session.cwd", () => ({ value: "/repo" }));
   on("tool.call", ($, e) => {
     if (e.tool === "Bash") world.ran.push(e.command);
-    if (e.tool === "REPL" && world.refuse) return { isError: true, result: null, text: REFUSAL };
+    if ((e.tool as string) === "REPL" && world.refuse)
+      return { isError: true, result: null, text: REFUSAL };
     return { result: "ok" };
   });
   return world;
@@ -54,7 +55,15 @@ const bypass = ($: Engine, command: string, agentId?: string) =>
   });
 
 const cell = ($: Engine, code: string, agentId?: string) =>
-  $.tool.call({ tool: "REPL", code, tool_use_id: "toolu_2", ...(agentId && { agentId }) });
+  $.tool.call(
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- REPL is missing from the generated tool table.
+    {
+      tool: "REPL",
+      code,
+      tool_use_id: "toolu_2",
+      ...(agentId && { agentId }),
+    } as unknown as Parameters<Engine["tool"]["call"]>[0],
+  );
 
 const FLAGGED = `await tools.Bash({command: 'cd /repo && git push 2>&1 | tail -2', dangerouslyDisableSandbox: true});
 await tools.Bash({command: 'cargo build', dangerouslyDisableSandbox: true});`;

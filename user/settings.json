@@ -197,7 +197,7 @@
         "~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh",
         "~/Library/Application Support/rex/server.sock",
         "~/.local/state/vm",
-        "~/.docker/run/docker.sock",
+        "~/.colima/default/docker.sock",
         "~/.agent-browser",
         "~/.local/state/terminal-browser-dd87bccd",
         "/tmp/claude",

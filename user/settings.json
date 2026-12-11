@@ -184,8 +184,7 @@
         "*.blob.core.windows.net",
         "registry.terraform.io",
         "releases.hashicorp.com",
-        "files.pythonhosted.org",
-        "my.1password.com"
+        "files.pythonhosted.org"
       ],
       "allowLocalBinding": true,
       "allowMachLookup": [

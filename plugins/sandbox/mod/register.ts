@@ -4,9 +4,9 @@ import { judge, message } from "./scaffold";
 
 const MOD = "sandbox";
 
-/** Code Mode's cell tool. */
+/** Code Mode's cell tool, typed as a listed one: the generated tool table leaves it out. */
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion, local/no-chained-type-assertions -- REPL is missing from the generated tool table.
-const REPL = "REPL" as string as Parameters<EngineInterface["tool"]["call"]>[0]["tool"];
+const REPL = "REPL" as string as "Bash";
 
 function failed($: EngineInterface, hook: string, kind: string, text?: string): void {
   $.modEvents

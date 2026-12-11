@@ -1,14 +1,17 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 import { buildAttribution } from "../../scripts/inbox";
+import { createFixtureDatabase, makeTask } from "../db/fixture";
 import {
   ATTRIBUTES,
   chunk,
   limitItems,
   registerTools,
+  scheduleWithReminder,
   type ThingsClient,
   TruncatedPayload,
   validateCaptureTitles,
@@ -176,49 +179,152 @@ describe("limitItems", () => {
   });
 });
 
+describe("scheduleWithReminder", () => {
+  test.each<{ name: string; when?: string; fallback?: string | null; expected?: string }>([
+    { name: "no reminder keeps when", when: "tomorrow", expected: "tomorrow" },
+    { name: "no reminder and no when", expected: undefined },
+  ])("$name", ({ when, fallback, expected }) => {
+    expect(scheduleWithReminder(when, undefined, fallback)).toBe(expected);
+  });
+
+  test.each<{ name: string; when?: string; fallback?: string | null; expected: string }>([
+    { name: "joins when and time", when: "today", expected: "today@16:00" },
+    {
+      name: "falls back to the current date",
+      fallback: "2026-07-31",
+      expected: "2026-07-31@16:00",
+    },
+    {
+      name: "when beats the fallback",
+      when: "tomorrow",
+      fallback: "2026-07-31",
+      expected: "tomorrow@16:00",
+    },
+  ])("$name", ({ when, fallback, expected }) => {
+    expect(scheduleWithReminder(when, "16:00", fallback)).toBe(expected);
+  });
+
+  test.each<{ name: string; when?: string; fallback?: string | null; message: string }>([
+    { name: "no date at all", fallback: null, message: "A reminder needs a date" },
+    { name: "someday", when: "someday", message: "A reminder needs a date" },
+    { name: "a time already in when", when: "today@9:00", message: "not both" },
+  ])("rejects $name", ({ when, fallback, message }) => {
+    expect(() => scheduleWithReminder(when, "16:00", fallback)).toThrow(message);
+  });
+});
+
+const NOW = 1_800_000_000;
+
 /**
- * Records what a tool call asked of Things and answers as a successful xcall
- * round trip, so a handler runs end to end without launching Things.
+ * Applies a URL's change to an in-memory copy of Things' database, as Things
+ * would some moments later.
  */
-function fakeClient() {
+type Simulator = (db: Database, command: string, params: Map<string, string>) => void;
+
+let created = 0;
+
+function insertTodo(db: Database, title: string): void {
+  created += 1;
+  makeTask(db, {
+    uuid: `NEW${created}`,
+    title,
+    start: 0,
+    creationDate: NOW + 0.5,
+    userModificationDate: NOW + 0.5,
+  });
+}
+
+let modified = 0;
+
+function touch(db: Database, id: string): void {
+  modified += 1;
+  db.query("update TMTask set userModificationDate = $at where uuid = $id").run({
+    $at: NOW + modified,
+    $id: id,
+  });
+}
+
+const JsonItem = z.looseObject({
+  type: z.string(),
+  id: z.string().optional(),
+  attributes: z.looseObject({ title: z.string().optional() }),
+});
+
+const applyLikeThings: Simulator = (db, command, params) => {
+  switch (command) {
+    case "add":
+      for (const title of (params.get("titles") ?? params.get("title") ?? "").split("\n"))
+        insertTodo(db, title);
+      return;
+    case "add-project":
+      makeTask(db, {
+        uuid: "NEWPROJECT",
+        type: 1,
+        title: params.get("title") ?? "",
+        creationDate: NOW + 0.5,
+      });
+      return;
+    case "update":
+    case "update-project":
+      touch(db, params.get("id") ?? "");
+      return;
+    case "json":
+      for (const item of z.array(JsonItem).parse(JSON.parse(params.get("data") ?? "[]"))) {
+        if (item.type === "project") {
+          makeTask(db, {
+            uuid: "NEWPROJECT",
+            type: 1,
+            title: item.attributes.title ?? "",
+            creationDate: NOW + 0.5,
+          });
+        } else if (item.id !== undefined) {
+          touch(db, item.id);
+        }
+      }
+  }
+};
+
+/** Leaves the database unchanged, as Things does with a no-op update. */
+const ignore: Simulator = () => undefined;
+
+function fakeClient(simulate: Simulator = applyLikeThings) {
+  const db = createFixtureDatabase();
+  makeTask(db, { uuid: "T1", title: "First", start: 2, startDate: "2099-07-31" });
+  makeTask(db, { uuid: "T2", title: "Second" });
+  makeTask(db, { uuid: "PID", type: 1, title: "Errands" });
+
   const calls = {
-    launches: 0,
-    dispatch: [] as { command: string; params: Record<string, string> }[],
+    sent: [] as { command: string; params: Record<string, string> }[],
     tags: [] as { requested: string[]; createMissing: boolean }[],
-    paced: [] as number[],
+    slept: [] as number[],
     deleted: [] as string[][],
   };
   const client: ThingsClient = {
-    ensureRunning: () => {
-      calls.launches += 1;
+    read: (query) => query(db),
+    send: (command, params) => {
+      calls.sent.push({ command, params: Object.fromEntries(params) });
+      simulate(db, command, params);
       return Promise.resolve();
     },
-    dispatch: (command, params) => {
-      calls.dispatch.push({ command, params: Object.fromEntries(params) });
-      return Promise.resolve({
-        id: "ABC123",
-        output: "things:///x-callback-url/add?x-things-id=ABC123",
-        viaXcall: true,
-        fallbackReason: null,
-        fallbackDetail: null,
-      });
-    },
-    // Stands in for the case folding the real requirer does against Things' own
-    // tag list, so a call's expected params show which spelling was sent.
+    // Lowercases like the real requirer, which folds case against Things'
+    // tag list.
     requireTags: (requested, createMissing) => {
       calls.tags.push({ requested, createMissing });
       return Promise.resolve(requested.map((tag) => tag.toLowerCase()));
     },
-    pace: (ms) => {
-      calls.paced.push(ms);
+    sleep: (ms) => {
+      calls.slept.push(ms);
       return Promise.resolve();
     },
+    now: () => NOW,
     deleteTodos: (ids) => {
       calls.deleted.push(ids);
+      for (const id of ids)
+        db.query("update TMTask set trashed = 1 where uuid = $id").run({ $id: id });
       return Promise.resolve();
     },
   };
-  return { calls, client };
+  return { calls, client, db };
 }
 
 const ToolResult = z.looseObject({
@@ -251,9 +357,9 @@ const STEERING_ARGUMENTS = new Set([
   "session_id",
   "directory",
   "headings",
+  "reminder",
 ]);
 
-/** Connects a client to a server carrying only the fake, over an in-memory pair. */
 async function connect(client: ThingsClient): Promise<Client> {
   const server = new McpServer({ name: "things.test", version: "0" });
   registerTools(server, client);
@@ -261,6 +367,13 @@ async function connect(client: ThingsClient): Promise<Client> {
   const mcp = new Client({ name: "tools.test", version: "0" });
   await Promise.all([mcp.connect(clientTransport), server.connect(serverTransport)]);
   return mcp;
+}
+
+async function call(mcp: Client, name: string, args: Record<string, unknown>) {
+  const result = ToolResult.parse(await mcp.callTool({ name, arguments: args }));
+  const text = result.content?.[0]?.text ?? "";
+  if (result.isError === true) return { isError: true, text, body: null };
+  return { isError: false, text, body: z.looseObject({}).parse(JSON.parse(text)) };
 }
 
 interface WriteCase {
@@ -281,6 +394,7 @@ describe("write tools", () => {
           title: "Buy milk",
           notes: "whole",
           when: "today",
+          reminder: "16:00",
           deadline: "2026-09-30",
           tags: ["Bug"],
           checklist_items: ["one", "two"],
@@ -293,7 +407,7 @@ describe("write tools", () => {
         params: {
           title: "Buy milk",
           notes: "whole",
-          when: "today",
+          when: "today@16:00",
           deadline: "2026-09-30",
           tags: "bug",
           "checklist-items": "one\ntwo",
@@ -416,18 +530,57 @@ describe("write tools", () => {
         tags: [{ requested: ["claude", "Bug"], createMissing: false }],
       },
     ],
-  ])("%s builds its params", async (_name, expected) => {
+  ])("%s builds its params and confirms", async (_name, expected) => {
     const { calls, client } = fakeClient();
     const mcp = await connect(client);
 
-    const result = ToolResult.parse(
-      await mcp.callTool({ name: expected.tool, arguments: expected.arguments }),
-    );
+    const result = await call(mcp, expected.tool, expected.arguments);
 
-    expect(result.isError).toBeUndefined();
-    expect(calls.launches).toBe(1);
-    expect(calls.dispatch).toEqual([{ command: expected.command, params: expected.params }]);
+    expect(result.text).not.toContain('"isError"');
+    expect(result.body?.confirmed).toBe(true);
+    expect(calls.sent).toEqual([{ command: expected.command, params: expected.params }]);
     expect(calls.tags).toEqual(expected.tags);
+    await mcp.close();
+  });
+
+  test("add_todo returns the stored todo and its link", async () => {
+    const { client } = fakeClient();
+    const mcp = await connect(client);
+
+    const { body } = await call(mcp, "add_todo", { title: "Buy milk" });
+
+    expect(body).toMatchObject({
+      confirmed: true,
+      todo: { title: "Buy milk", list: "inbox", status: "open" },
+    });
+    expect(body?.link).toMatch(/^things:\/\/\/show\?id=NEW\d+$/);
+    await mcp.close();
+  });
+
+  test("add_todo ignores a same-titled todo that already existed", async () => {
+    const { client } = fakeClient(ignore);
+    const mcp = await connect(client);
+
+    const { body } = await call(mcp, "add_todo", { title: "First" });
+
+    expect(body?.confirmed).toBe(false);
+    expect(body?.note).toContain("retry can create a duplicate");
+    await mcp.close();
+  });
+
+  test("capture_inbox returns every captured todo", async () => {
+    const { client } = fakeClient();
+    const mcp = await connect(client);
+
+    const { body } = await call(mcp, "capture_inbox", { titles: ["One", "Two"] });
+
+    expect(body?.confirmed).toBe(true);
+    expect(
+      z
+        .array(z.looseObject({ title: z.string() }))
+        .parse(body?.items)
+        .map((todo) => todo.title),
+    ).toEqual(["One", "Two"]);
     await mcp.close();
   });
 
@@ -435,29 +588,79 @@ describe("write tools", () => {
     const { calls, client } = fakeClient();
     const mcp = await connect(client);
 
-    await mcp.callTool({
-      name: "capture_inbox",
-      arguments: { title: "Follow up", notes: "context", session_id: "S1", directory: "/tmp/repo" },
+    await call(mcp, "capture_inbox", {
+      title: "Follow up",
+      notes: "context",
+      session_id: "S1",
+      directory: "/tmp/repo",
     });
 
-    expect(calls.dispatch[0]?.params.notes).toBe(
-      `context\n\n${buildAttribution("S1", "/tmp/repo")}`,
-    );
+    expect(calls.sent[0]?.params.notes).toBe(`context\n\n${buildAttribution("S1", "/tmp/repo")}`);
+    await mcp.close();
+  });
+
+  test("a reminder without when keeps the todo's own date", async () => {
+    const { calls, client } = fakeClient();
+    const mcp = await connect(client);
+
+    await call(mcp, "update_todos", { ids: ["T1"], reminder: "9:30" });
+
+    expect(calls.sent[0]?.params).toEqual({ id: "T1", when: "2099-07-31@9:30" });
+    await mcp.close();
+  });
+
+  test("a reminder on a todo with no date fails before sending", async () => {
+    const { calls, client } = fakeClient();
+    const mcp = await connect(client);
+
+    const result = await call(mcp, "update_todos", { ids: ["T2"], reminder: "9:30" });
+
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain("A reminder needs a date");
+    expect(calls.sent).toEqual([]);
+    await mcp.close();
+  });
+
+  test("an unknown id fails the update with nothing sent", async () => {
+    const { calls, client } = fakeClient();
+    const mcp = await connect(client);
+
+    const result = await call(mcp, "update_todos", { ids: ["T1", "NOPE"], completed: true });
+
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain("Todo not found: NOPE");
+    expect(calls.sent).toEqual([]);
+    await mcp.close();
+  });
+
+  test("an update that never lands is reported unconfirmed with the stored state", async () => {
+    const { client } = fakeClient(ignore);
+    const mcp = await connect(client);
+
+    const { body } = await call(mcp, "update_todos", { ids: ["T1", "T2"], completed: true });
+
+    expect(body).toMatchObject({
+      confirmed: false,
+      unconfirmed: ["T1", "T2"],
+      items: [{ id: "T1" }, { id: "T2" }],
+    });
     await mcp.close();
   });
 
   test("paces update_todos past the batch size", async () => {
-    const { calls, client } = fakeClient();
+    const { calls, client, db } = fakeClient();
+    const ids = Array.from({ length: 251 }, (_, index) => `B${index}`);
+    for (const id of ids) makeTask(db, { uuid: id });
     const mcp = await connect(client);
-    const ids = Array.from({ length: 251 }, (_, index) => `T${index}`);
 
-    await mcp.callTool({ name: "update_todos", arguments: { ids, when: "today" } });
+    const { body } = await call(mcp, "update_todos", { ids, when: "today" });
 
-    expect(calls.dispatch.map((call) => call.command)).toEqual(["json", "json"]);
-    expect(calls.paced).toEqual([10_000]);
-    expect(
-      z.array(z.unknown()).parse(JSON.parse(calls.dispatch[0]?.params.data ?? "")),
-    ).toHaveLength(250);
+    expect(calls.sent.map((sent) => sent.command)).toEqual(["json", "json"]);
+    expect(calls.slept[0]).toBe(10_000);
+    expect(z.array(z.unknown()).parse(JSON.parse(calls.sent[0]?.params.data ?? ""))).toHaveLength(
+      250,
+    );
+    expect(body?.confirmed).toBe(true);
     await mcp.close();
   });
 
@@ -465,19 +668,16 @@ describe("write tools", () => {
     const { calls, client } = fakeClient();
     const mcp = await connect(client);
 
-    await mcp.callTool({
-      name: "add_project",
-      arguments: {
-        title: "Move house",
-        area_id: "AID",
-        tags: ["Bug"],
-        todos: ["decide date"],
-        headings: [{ title: "Packing", todos: ["boxes", "tape"] }, { title: "Utilities" }],
-      },
+    const { body } = await call(mcp, "add_project", {
+      title: "Move house",
+      area_id: "AID",
+      tags: ["Bug"],
+      todos: ["decide date"],
+      headings: [{ title: "Packing", todos: ["boxes", "tape"] }, { title: "Utilities" }],
     });
 
-    expect(calls.dispatch.map((call) => call.command)).toEqual(["json"]);
-    expect(JSON.parse(calls.dispatch[0]?.params.data ?? "")).toEqual([
+    expect(calls.sent.map((sent) => sent.command)).toEqual(["json"]);
+    expect(JSON.parse(calls.sent[0]?.params.data ?? "")).toEqual([
       {
         type: "project",
         attributes: {
@@ -494,6 +694,10 @@ describe("write tools", () => {
         },
       },
     ]);
+    expect(body).toMatchObject({
+      confirmed: true,
+      project: { id: "NEWPROJECT", title: "Move house" },
+    });
     await mcp.close();
   });
 
@@ -501,12 +705,9 @@ describe("write tools", () => {
     const { calls, client } = fakeClient();
     const mcp = await connect(client);
 
-    await mcp.callTool({
-      name: "update_todos",
-      arguments: { ids: ["T1", "T2"], list_id: "PID", heading: "Packing" },
-    });
+    await call(mcp, "update_todos", { ids: ["T1", "T2"], list_id: "PID", heading: "Packing" });
 
-    expect(JSON.parse(calls.dispatch[0]?.params.data ?? "")).toEqual([
+    expect(JSON.parse(calls.sent[0]?.params.data ?? "")).toEqual([
       {
         type: "to-do",
         operation: "update",
@@ -523,27 +724,44 @@ describe("write tools", () => {
     await mcp.close();
   });
 
-  test("routes reorder_todos through the client", async () => {
+  test("reorder_todos sends its second step only after the first lands", async () => {
     const { calls, client } = fakeClient();
     const mcp = await connect(client);
 
-    await mcp.callTool({ name: "reorder_todos", arguments: { ids: ["T1", "T2"], list: "today" } });
+    const { body } = await call(mcp, "reorder_todos", { ids: ["T1", "T2"], list: "today" });
 
-    expect(calls.dispatch.map((call) => call.command)).toEqual(["json", "json"]);
+    expect(calls.sent.map((sent) => sent.command)).toEqual(["json", "json"]);
+    expect(body?.confirmed).toBe(true);
     await mcp.close();
   });
 
-  test("deletes todos through Apple Events rather than the URL scheme", async () => {
+  test("reorder_todos stops when a step never lands", async () => {
+    const { calls, client } = fakeClient(ignore);
+    const mcp = await connect(client);
+
+    const result = await call(mcp, "reorder_todos", { ids: ["T1"], list: "today" });
+
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain("the next step was not sent");
+    expect(calls.sent).toHaveLength(1);
+    await mcp.close();
+  });
+
+  test("deletes todos through Apple Events and returns their trashed state", async () => {
     const { calls, client } = fakeClient();
     const mcp = await connect(client);
 
-    const result = ToolResult.parse(
-      await mcp.callTool({ name: "delete_todos", arguments: { ids: ["T1", "T2"] } }),
-    );
+    const { body } = await call(mcp, "delete_todos", { ids: ["T1", "T2"] });
 
-    expect(result.content?.[0]?.text).toBe("Moved 2 todos to the Trash");
+    expect(body).toEqual({
+      confirmed: true,
+      items: [
+        { id: "T1", title: "First", trashed: true },
+        { id: "T2", title: "Second", trashed: true },
+      ],
+    });
     expect(calls.deleted).toEqual([["T1", "T2"]]);
-    expect(calls.dispatch).toEqual([]);
+    expect(calls.sent).toEqual([]);
     await mcp.close();
   });
 
@@ -551,13 +769,11 @@ describe("write tools", () => {
     const { calls, client } = fakeClient();
     const mcp = await connect(client);
 
-    const result = ToolResult.parse(
-      await mcp.callTool({ name: "update_todos", arguments: { ids: ["T1"] } }),
-    );
+    const result = await call(mcp, "update_todos", { ids: ["T1"] });
 
     expect(result.isError).toBe(true);
-    expect(result.content?.[0]?.text).toContain("At least one attribute to update is required");
-    expect(calls.launches).toBe(0);
+    expect(result.text).toContain("At least one attribute to update is required");
+    expect(calls.sent).toEqual([]);
     await mcp.close();
   });
 
@@ -575,6 +791,28 @@ describe("write tools", () => {
       );
 
     expect(unmapped).toEqual([]);
+    await mcp.close();
+  });
+});
+
+describe("read tools", () => {
+  test.each<{ tool: string; args: Record<string, unknown>; ids: string[] }>([
+    { tool: "list_todos", args: { list: "anytime" }, ids: ["T2"] },
+    { tool: "list_todos", args: { list: "upcoming" }, ids: ["T1"] },
+    { tool: "search_todos", args: { text: "SEC" }, ids: ["T2"] },
+  ])("$tool $args serves from the database", async ({ tool, args, ids }) => {
+    const { calls, client } = fakeClient();
+    const mcp = await connect(client);
+
+    const { body } = await call(mcp, tool, args);
+
+    expect(
+      z
+        .array(z.looseObject({ id: z.string() }))
+        .parse(body?.items)
+        .map((todo) => todo.id),
+    ).toEqual(ids);
+    expect(calls.sent).toEqual([]);
     await mcp.close();
   });
 });

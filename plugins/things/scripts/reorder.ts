@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { Command } from "@commander-js/extra-typings";
 import { ensureThingsRunning } from "./ensure-running";
-import { type DispatchResult, dispatch, warnFallback } from "./url";
+import { dispatch, warnFallback } from "./url";
 
 const INTERMEDIATE_LIST: Record<string, string | undefined> = {
   today: "anytime",
@@ -9,8 +9,15 @@ const INTERMEDIATE_LIST: Record<string, string | undefined> = {
   someday: "anytime",
 };
 
-/** How {@link reorder} reaches Things, injectable so a test can drive it without one. */
-export type Dispatcher = (command: string, params: Map<string, string>) => Promise<DispatchResult>;
+/**
+ * How {@link reorder} reaches Things. It must resolve only once the update has
+ * landed, because the second update has to follow the first.
+ */
+export type Dispatcher = (command: string, params: Map<string, string>) => Promise<void>;
+
+async function dispatchWithWarning(command: string, params: Map<string, string>): Promise<void> {
+  warnFallback(await dispatch(command, params));
+}
 
 async function updateWhen(send: Dispatcher, ids: string[], when: string): Promise<void> {
   const params = new Map<string, string>();
@@ -25,9 +32,7 @@ async function updateWhen(send: Dispatcher, ids: string[], when: string): Promis
       })),
     ),
   );
-  // Reordering moves the todos out of the list and back, so the second update
-  // must land after the first. A fire-and-forget open guarantees no such order.
-  warnFallback(await send("json", params));
+  await send("json", params);
 }
 
 export interface ReorderResult {
@@ -51,7 +56,7 @@ export const REORDER_MECHANISM =
 export async function reorder(
   targetList: string,
   ids: string[],
-  send: Dispatcher = dispatch,
+  send: Dispatcher = dispatchWithWarning,
 ): Promise<ReorderResult> {
   if (ids.length === 0) {
     throw new Error("No IDs provided");

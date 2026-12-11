@@ -19,6 +19,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@hegeldev/hegel": "^0.5.0",
     "@jxa/sdef-to-dts": "^1.4.0",
     "@types/node": "^25.1.0",
     "typescript": "^7.0.0"

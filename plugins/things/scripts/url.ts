@@ -115,6 +115,14 @@ async function openUrl(
 }
 
 /**
+ * Hands a Things URL to Launch Services without bringing Things forward. It
+ * returns once Things has the URL, not once Things has applied it.
+ */
+export function openInBackground(command: string, params: Map<string, string>): Promise<void> {
+  return openUrl(command, params, { background: true });
+}
+
+/**
  * The version match matters here because only the same-commit `run.sh` is known
  * to honor the bounds `xcallBackstopMs` sizes its backstop against. A runner
  * from another version could outlive the backstop and die on a signal rather

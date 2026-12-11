@@ -1,9 +1,20 @@
 import type { SessionRateLimit } from "claude-code";
 import type { SessionLimitAnnounced } from "../types";
 
+export interface Reading {
+  kind: string;
+  percentUsed: number;
+  resetsAt?: string | undefined;
+  nowMs: number;
+  overage: boolean;
+}
+
 export interface Band {
   threshold: number;
-  message: (resetsAt: string | undefined, nowMs: number, overage: boolean) => string;
+  // An exhausted band warns even when the reset is near. The rest wait while the
+  // window is on pace to reset first, since any notice makes the model economize.
+  exhausted?: true;
+  message: (reading: Reading) => string;
 }
 
 export type Announced = SessionLimitAnnounced;
@@ -16,44 +27,37 @@ export interface Crossing {
   message: string;
 }
 
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+
 // Auto-scheduling a wake-up caps out around an hour. Past this horizon the model
 // defers to the user.
-const WAKEUP_HORIZON_MS = 55 * 60 * 1000;
+const WAKEUP_HORIZON_MS = 55 * MINUTE_MS;
 
-export const BANDS: Record<string, Band[]> = {
-  five_hour: [
-    {
-      threshold: 90,
-      message: (resetsAt) =>
-        `You are at 90% of the current 5-hour usage block (resets ${formatResetTime(resetsAt)}). Favor efficient work and avoid starting large non-essential tasks.`,
-    },
-    {
-      threshold: 95,
-      message: (resetsAt) =>
-        `You are at 95% of the current 5-hour usage block (resets ${formatResetTime(resetsAt)}). Prefer finishing in-flight work over starting anything new, and batch tool calls.`,
-    },
-    {
-      threshold: 100,
-      message: (resetsAt, nowMs, overage) => {
-        const reset = formatResetTime(resetsAt);
-        const msUntilReset = resetsAt == null ? Number.NaN : Date.parse(resetsAt) - nowMs;
-        const withinHorizon = msUntilReset > 0 && msUntilReset <= WAKEUP_HORIZON_MS;
-        const resume = withinHorizon
-          ? `then schedule a wake-up for just after ${reset} (no need to ask) so work resumes on a fresh block, and stop`
-          : `then tell the user to return at ${reset} to resume on a fresh block, and stop`;
-        const spend = overage ? " Every further request now spends overage credits." : "";
-        return `The 5-hour usage block is exhausted (resets ${reset}).${spend} Finish only in-flight work, ${resume}. Start no new work.`;
-      },
-    },
-  ],
-  seven_day: [
-    {
-      threshold: 95,
-      message: (resetsAt) =>
-        `You are at 95% of the 7-day usage limit. A 5-hour wait will not restore this. Minimize spend until the weekly reset (${formatResetTime(resetsAt)}).`,
-    },
-  ],
-};
+const WINDOW_MS: Record<string, number> = { five_hour: 5 * HOUR_MS, seven_day: 7 * 24 * HOUR_MS };
+
+function msUntilReset({ resetsAt, nowMs }: Reading): number {
+  return resetsAt == null ? Number.NaN : Date.parse(resetsAt) - nowMs;
+}
+
+// Projects usage at the reset from the window's average pace so far. A burst late
+// in the window outruns the projection, and the exhausted band catches that.
+export function onPace(reading: Reading): boolean {
+  const window = WINDOW_MS[reading.kind];
+  const remaining = msUntilReset(reading);
+  if (window == null || !(remaining > 0) || remaining >= window) return false;
+  const elapsed = window - remaining;
+  return (reading.percentUsed * window) / elapsed < 100;
+}
+
+export function formatDuration(ms: number): string {
+  const minutes = Math.max(1, Math.round(ms / MINUTE_MS));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours >= 48) return `${Math.round(hours / 24)} days`;
+  const rest = minutes % 60;
+  return rest === 0 || hours >= 10 ? `${hours} h` : `${hours} h ${rest} min`;
+}
 
 export function formatResetTime(resetsAt: string | undefined): string {
   if (resetsAt == null) return "at an unknown time";
@@ -63,6 +67,60 @@ export function formatResetTime(resetsAt: string | undefined): string {
     minute: "2-digit",
   });
 }
+
+// The model has no clock, so a wall time alone can't tell it how close the reset is.
+export function describeReset(reading: Reading): string {
+  const remaining = msUntilReset(reading);
+  if (!(remaining > 0)) return `resets ${formatResetTime(reading.resetsAt)}`;
+  return `resets in ${formatDuration(remaining)}, at ${formatResetTime(reading.resetsAt)}`;
+}
+
+function nearing(label: string, guidance: string) {
+  return (reading: Reading): string =>
+    `You are at ${Math.round(reading.percentUsed)}% of the ${label} (${describeReset(reading)}). ${guidance}`;
+}
+
+export const BANDS: Record<string, Band[]> = {
+  five_hour: [
+    {
+      threshold: 90,
+      message: nearing(
+        "current 5-hour usage block",
+        "Favor efficient work and avoid starting large non-essential tasks.",
+      ),
+    },
+    {
+      threshold: 95,
+      message: nearing(
+        "current 5-hour usage block",
+        "Prefer finishing in-flight work over starting anything new, and batch tool calls.",
+      ),
+    },
+    {
+      threshold: 100,
+      exhausted: true,
+      message: (reading) => {
+        const reset = formatResetTime(reading.resetsAt);
+        const remaining = msUntilReset(reading);
+        const withinHorizon = remaining > 0 && remaining <= WAKEUP_HORIZON_MS;
+        const resume = withinHorizon
+          ? `then schedule a wake-up for just after ${reset} (no need to ask) so work resumes on a fresh block, and stop`
+          : `then tell the user to return at ${reset} to resume on a fresh block, and stop`;
+        const spend = reading.overage ? " Every further request now spends overage credits." : "";
+        return `The 5-hour usage block is exhausted (${describeReset(reading)}).${spend} Finish only in-flight work, ${resume}. Start no new work.`;
+      },
+    },
+  ],
+  seven_day: [
+    {
+      threshold: 95,
+      message: nearing(
+        "7-day usage limit",
+        "A 5-hour wait will not restore this. Minimize spend until the weekly reset.",
+      ),
+    },
+  ],
+};
 
 const LABELS: Record<string, string> = { five_hour: "5-hour", seven_day: "7-day" };
 
@@ -78,42 +136,49 @@ export function crossedBand(percentUsed: number, bands: readonly Band[]): Band |
   return bands.findLast((band) => percentUsed >= band.threshold);
 }
 
-// A new resetsAt means the block rolled over, so its bands re-arm.
-function announcedBand(prev: Announced, kind: string, resetsAt: string): number {
-  const entry = prev[kind];
-  return entry?.resetsAt === resetsAt ? entry.band : 0;
-}
-
 export function evaluate(
   limits: readonly SessionRateLimit[],
   prev: Announced,
   nowMs: number,
   overage = false,
-): { announced: Announced; crossings: Crossing[] } {
+): { announced: Announced; crossings: Crossing[]; paced: Crossing[] } {
   const announced: Announced = { ...prev };
   const crossings: Crossing[] = [];
+  const paced: Crossing[] = [];
 
   for (const limit of limits) {
     const bands = BANDS[limit.kind];
     if (!bands) continue;
 
     const resetsAt = limit.resetsAt ?? "";
-    const prior = announcedBand(prev, limit.kind, resetsAt);
-    announced[limit.kind] = { band: prior, resetsAt };
+    // A new resetsAt means the block rolled over, so its bands re-arm.
+    const entry = prev[limit.kind]?.resetsAt === resetsAt ? prev[limit.kind] : undefined;
+    const prior = entry?.band ?? 0;
+    announced[limit.kind] = entry ?? { band: 0, resetsAt };
 
     // Announce only the highest band crossed, and only once per block.
     const crossed = crossedBand(limit.percentUsed, bands);
     if (!crossed || crossed.threshold <= prior) continue;
 
-    announced[limit.kind] = { band: crossed.threshold, resetsAt };
-    crossings.push({
+    const reading = { ...limit, nowMs, overage };
+    const crossing = {
       kind: limit.kind,
       threshold: crossed.threshold,
       percentUsed: limit.percentUsed,
       resetsAt: limit.resetsAt,
-      message: crossed.message(limit.resetsAt, nowMs, overage),
-    });
+      message: crossed.message(reading),
+    };
+
+    // An on-pace band stays unannounced, so a later measurement warns if the pace turns.
+    if (!crossed.exhausted && onPace(reading)) {
+      if (crossed.threshold > (entry?.paced ?? 0)) paced.push(crossing);
+      announced[limit.kind] = { band: prior, resetsAt, paced: crossed.threshold };
+      continue;
+    }
+
+    announced[limit.kind] = { band: crossed.threshold, resetsAt };
+    crossings.push(crossing);
   }
 
-  return { announced, crossings };
+  return { announced, crossings, paced };
 }

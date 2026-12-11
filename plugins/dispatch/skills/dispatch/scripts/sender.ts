@@ -1,14 +1,13 @@
-import { homedir, hostname } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 import { type Runner, spawnRunner } from "./runner";
 
 export interface SenderMux {
-  kind: "rex" | "herdr";
-  // The Rex block or herdr pane running the dispatching session.
+  kind: "rex";
+  // The Rex block running the dispatching session.
   id: string;
-  // How another machine names this one: a Rex server address `rex -S` takes,
-  // or the hostname a herdr machine label stands for.
+  // The Rex server address `rex -S` takes from another machine.
   machine: string | null;
 }
 
@@ -33,11 +32,10 @@ function claudeConfigDir(env: Readonly<Record<string, string | undefined>>): str
 export async function readSender(
   env: Readonly<Record<string, string | undefined>>,
   run: Runner = spawnRunner,
-  host: string = hostname(),
 ): Promise<Sender | null> {
   const entry = await readSessionEntry(env, SessionEntry);
   if (entry == null) return null;
-  return { name: entry.name, mux: await senderMux(env, run, host) };
+  return { name: entry.name, mux: await senderMux(env, run) };
 }
 
 const LiveSession = z.object({ sessionId: z.string().min(1) });
@@ -71,14 +69,10 @@ async function readSessionEntry<T>(
 async function senderMux(
   env: Readonly<Record<string, string | undefined>>,
   run: Runner,
-  host: string,
 ): Promise<SenderMux | null> {
   const rex = env.REX_BLOCK;
-  if (rex != null && rex !== "") return { kind: "rex", id: rex, machine: await rexAddress(run) };
-  const herdr = env.HERDR_PANE_ID;
-  if (herdr != null && herdr !== "")
-    return { kind: "herdr", id: herdr, machine: host === "" ? null : host };
-  return null;
+  if (rex == null || rex === "") return null;
+  return { kind: "rex", id: rex, machine: await rexAddress(run) };
 }
 
 // The local endpoint is a unix socket, so only the server's tailnet name
@@ -101,9 +95,7 @@ async function rexAddress(run: Runner): Promise<string | null> {
 
 function remoteHint(mux: SenderMux): string {
   if (mux.machine == null) return "";
-  if (mux.kind === "rex")
-    return ` From another machine, pass \`-S ${mux.machine}\` to \`rex\` to address that block.`;
-  return ` From another machine, pass \`--machine\` with the \`herdr machine list\` label for \`${mux.machine}\` to address that pane.`;
+  return ` From another machine, pass \`-S ${mux.machine}\` to \`rex\` to address that block.`;
 }
 
 const CLOSE_WHEN_OPEN = "Once the PR is open, run `dispatch:close`.";
@@ -115,7 +107,7 @@ export function withSender(prompt: string, sender: Sender | null, close: boolean
     const where =
       mux == null
         ? ""
-        : ` in ${mux.kind === "rex" ? "Rex block" : "herdr pane"} \`${mux.id}\`${mux.machine == null ? "" : ` on \`${mux.machine}\``}`;
+        : ` in Rex block \`${mux.id}\`${mux.machine == null ? "" : ` on \`${mux.machine}\``}`;
     const hint = mux == null ? "" : remoteHint(mux);
     lines.push(
       `The Claude session \`${sender.name}\`${where} dispatched this task. Reach it with \`SendMessage\` to \`${sender.name}\`.${hint}`,

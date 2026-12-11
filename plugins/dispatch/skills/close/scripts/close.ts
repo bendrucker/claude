@@ -16,7 +16,8 @@ import {
 import { CloseError, errorText } from "./errors";
 import { gitFacts, NO_GIT } from "./git";
 import type { Pane, PaneMux } from "./muxer";
-import { hostMuxer, muxer } from "./muxers";
+import { hostMuxer } from "./muxers";
+import { rex } from "./rex";
 import {
   alive,
   kill,
@@ -130,7 +131,7 @@ export async function closeSession(options: CloseOptions, deps: Deps): Promise<C
     options.target == null ? await ownSession(options.session, deps) : options.session;
   const handoff = handoffOf(options, session);
   const child = options.target == null ? null : await resolveChildPane(options.target, deps);
-  const host = child == null ? hostMuxer(deps) : muxer(child.mux, deps);
+  const host = child == null ? hostMuxer(deps) : rex(deps);
   const pane: Pane = { mux: host.kind, target: child?.target ?? host.ownPane() };
   const checkout = child == null ? deps.cwd : child.path;
   const facts = checkout == null ? NO_GIT : await gitFacts(deps.run, checkout);
@@ -144,7 +145,7 @@ export async function closeSession(options: CloseOptions, deps: Deps): Promise<C
           handoff.session,
           handoff.pr,
           facts.toplevel ?? deps.cwd,
-          (await host.handoffEnv?.()) ?? {},
+          await host.handoffEnv(),
         );
 
   const row = closedRow(
@@ -211,11 +212,6 @@ function parkable(
 ): { pane: Pane; act: (target: string) => Promise<void> } {
   const host = hostMuxer(deps);
   const act = action === "park" ? host.parkPane : host.restorePane;
-  if (act == null)
-    throw new CloseError(
-      `${host.kind} cannot ${action} a pane. Run close --handoff to keep watching the PR in the background.`,
-      2,
-    );
   return { pane: { mux: host.kind, target: host.ownPane() }, act };
 }
 

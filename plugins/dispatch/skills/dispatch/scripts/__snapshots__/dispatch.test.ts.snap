@@ -18,15 +18,6 @@ The Claude session \`caller\` in Rex block \`block:1\` dispatched this task. Rea
 "
 `;
 
-exports[`withSender a herdr pane 1`] = `
-"do the thing
-
----
-
-The Claude session \`caller\` in herdr pane \`w1-1\` on \`Studio\` dispatched this task. Reach it with \`SendMessage\` to \`caller\`. From another machine, pass \`--machine\` with the \`herdr machine list\` label for \`Studio\` to address that pane.
-"
-`;
-
 exports[`withSender no multiplexer 1`] = `
 "do the thing
 

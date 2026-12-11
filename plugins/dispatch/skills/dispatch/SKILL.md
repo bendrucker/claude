@@ -1,7 +1,7 @@
 ---
 name: dispatch
 description: >-
-  Hand new work bound for its own pull request to a fresh Claude session in a new worktree, opened in a Rex tab or a herdr workspace with its permissions written ahead of time. Use when a task should run beside this session rather than inside it, including a change this session found that belongs in another branch or repository. Not for re-rooting this session (`worktrunk:wt-switch-create`) or in-session subagents (`Agent`).
+  Hand new work bound for its own pull request to a fresh Claude session in a new worktree, opened in a Rex tab with its permissions written ahead of time. Use when a task should run beside this session rather than inside it, including a change this session found that belongs in another branch or repository. Not for re-rooting this session (`worktrunk:wt-switch-create`) or in-session subagents (`Agent`).
 argument-hint: "--branch <branch | pr:<n> | mr:<n>> --prompt <file>"
 effort: low
 allowed-tools:
@@ -17,7 +17,7 @@ Start a separate Claude session that takes a task through to its own PR while th
 
 ## Write the Prompt
 
-Write the prompt to a file under `tmp/` from what this conversation already knows. The dispatched session starts with no context from this one, so state the goal, what is already ruled out, and the completion criterion, and name any files this conversation has already found. It reads the repository itself, so go straight from the request to the prompt without exploring the code first. Keep it under 128KB. For larger material, point the session at a file. The script appends this session's name, its Rex block or herdr pane, and the address another machine uses for this one. The dispatched session sends its replies with `SendMessage` to that name.
+Write the prompt to a file under `tmp/` from what this conversation already knows. The dispatched session starts with no context from this one, so state the goal, what is already ruled out, and the completion criterion, and name any files this conversation has already found. It reads the repository itself, so go straight from the request to the prompt without exploring the code first. Keep it under 128KB. For larger material, point the session at a file. The script appends this session's name, its Rex block, and the address another machine uses for this one. The dispatched session sends its replies with `SendMessage` to that name.
 
 PR-bound work ends by opening its PR through `pull-request:create`. When the user wants to review the work before the PR opens, tell the session in the prompt to run `pull-request:create --review human`, which holds the PR until the user approves its body and diff. That flag is the session's stopping point.
 
@@ -38,8 +38,8 @@ Pass the permissions the task needs with `--allow`, `--sandbox-write`, and `--se
 A tab is a workstream with this session as its lead, and a pane is one task within it. Take the first place that fits:
 
 - `bg`, a `claude --bg` session with no terminal: a small, self-contained change with a clear completion criterion, few questions, and little for the user to read before the PR. Pass `--mux bg`.
-- A pane in this tab: a side issue inside this tab's current workstream that the user will want to watch or steer. Under Rex, pass `--split`. Under herdr, open a tab.
-- A new tab (`rex` or `herdr`): an unrelated theme, or exploratory work that needs decisions, reading, or review as it goes.
+- A pane in this tab: a side issue inside this tab's current workstream that the user will want to watch or steer. Pass `--split`.
+- A new tab (`rex`): an unrelated theme, or exploratory work that needs decisions, reading, or review as it goes.
 
 ### Session
 
@@ -54,7 +54,7 @@ Take the first rule that fits:
 - Several sessions match, or none does: pass `--session I/O`, and name the closest areas in the hand-off. Once the user picks one, move the tab there with `rex window move <title> -s I/O --to <session>`.
 - The user named another host: list that host's sessions with `claude-dispatch sessions --host <label>`, then dispatch with `--host <label> --session <label> --repo <path or slug>`.
 
-`--help` above names the tab multiplexer `--mux` defaults to. When the task calls for a pane or tab and `--help` says to pass `--mux` instead, ask the user with `AskUserQuestion` whether to use `rex` or `herdr`.
+`--help` above names the tab multiplexer `--mux` defaults to. When the task calls for a pane or tab and `--help` says no multiplexer hosts this session, use `--mux bg` and say so in the hand-off.
 
 The user finds a background session in `claude agents` and picks it up with `claude attach <target>`. This session follows it with `SendMessage` to `name`, and reads its output with `claude logs <target>`. The ledger, `dispatches.jsonl` in the plugin data dir, records every dispatch.
 
@@ -95,11 +95,11 @@ On success the script prints one JSON line:
 - `place`: `pane`, `tab`, or `bg`.
 - `path`, `branch`: the worktree. For a PR or MR, `branch` is its head branch.
 - `checkout`: `new-branch`, `existing-branch`, or `existing-worktree`. Absent for `--host`.
-- `mux`, `target`: the Rex block, herdr pane, or `claude --bg` id running the session.
+- `mux`, `target`: the Rex block or `claude --bg` id running the session.
 - `settings`: the settings keys written.
 - `status`:
   - `working`: the session took the prompt.
-  - `blocked`: a dialog is showing, such as folder trust or a permission prompt. Under Rex and `bg`, `blockedKind` (`permission`, `question`, or `auth`) and `blockedMessage` say what it asks when the session reported them. Otherwise read the screen (`rex capture -b <target> --trim`, `herdr agent read <name>`, or `claude logs <target>`). Tell the user what it asks. The user answers it.
+  - `blocked`: a dialog is showing, such as folder trust or a permission prompt. Under Rex and `bg`, `blockedKind` (`permission`, `question`, or `auth`) and `blockedMessage` say what it asks when the session reported them. Otherwise read the screen (`rex capture -b <target> --trim` or `claude logs <target>`). Tell the user what it asks. The user answers it.
   - `failed`: under Rex, the session reported an error, or the remote launcher printed `dispatch failed:` and stopped. Under `bg`, `claude agents` reports the session failed or stopped. Read the screen (add `-S <host>` for a remote one) and report the error.
   - `unknown`: the session showed neither before the timeout. Read the screen before reporting the hand-off. Under `bg`, a sandboxed `claude agents --json` lists nothing, so the status comes from `claude logs` alone.
 - `submoduleError`, when present: submodules failed to initialize. The session can repair them.

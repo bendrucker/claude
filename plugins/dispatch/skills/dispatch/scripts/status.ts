@@ -108,29 +108,6 @@ export function readBackgroundStatus(
   return { status: "unknown" };
 }
 
-const ErrorEnvelope = z.object({
-  error: z.object({ code: z.string(), message: z.string() }),
-});
-
-// herdr writes its JSON envelope on stderr, sometimes behind other output, so
-// the last line is tried after the whole stream.
-export function envelopeCode(stderr: string): string | null {
-  const lastLine = stderr.split("\n").findLast((line) => line.trim() !== "");
-  return readEnvelope(stderr) ?? (lastLine == null ? null : readEnvelope(lastLine));
-}
-
-function readEnvelope(text: string): string | null {
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch {
-    // This probes arbitrary stderr for an envelope, so non-JSON just means there is none.
-    return null;
-  }
-  const parsed = ErrorEnvelope.safeParse(json);
-  return parsed.success ? parsed.data.error.code : null;
-}
-
 export function classifyScreen(screen: string): Status {
   const tail = screen.split("\n").slice(-SCREEN_TAIL_LINES).join("\n");
   if (EXEC_FAILED.test(tail)) return "failed";

@@ -203,11 +203,6 @@
       "source": "./plugins/zsh"
     },
     {
-      "name": "herdr",
-      "description": "Drive the herdr terminal workspace manager: panes, tabs, workspaces, and sibling coding agents",
-      "source": "./plugins/herdr"
-    },
-    {
       "name": "dispatch",
       "description": "Hand new work to a fresh Claude session in its own worktree, and close its pane once the PR is open",
       "source": "./plugins/dispatch"

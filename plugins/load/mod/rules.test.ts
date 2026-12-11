@@ -218,6 +218,15 @@ describe("caps", () => {
     expect(processes(caps, ps)).toEqual({ running: ["build", "build", "duckdb"], sessions: 2 });
   });
 
+  test("never counts a Claude session whose prompt names a capped tool as a job", () => {
+    const ps = [
+      "  100     1 claude --name x -- run uv run pytest -n auto and fix vite build",
+      "  101   100 /usr/local/bin/node /repo/node_modules/vite/bin/vite.js build",
+      "  200     1 /Users/b/.local/bin/claude --name y -- pytest -n 4 is flaky",
+    ].join("\n");
+    expect(processes(caps, ps)).toEqual({ running: ["build"], sessions: 2 });
+  });
+
   test("reads load per core and memory pressure from sysctl", () => {
     expect(loadPerCore("{ 28.00 20.10 9.50 }\n14\n")).toBe(2);
     expect(loadPerCore("garbage")).toBeUndefined();

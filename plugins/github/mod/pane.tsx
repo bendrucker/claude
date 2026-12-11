@@ -302,23 +302,22 @@ export function drawPane(
       </Box>
     );
   };
-  // A PR drawn in one line is a card whose press, or digit, draws it in full.
+  // A PR drawn in brief names itself on a Button that a click, or its digit, draws in full.
   const compact = (pr: SeenPr, index: number) => (
-    <Button
-      key={`${SELECT}${index}`}
-      plain
-      {...(index < 9 ? { hotkey: String(index + 1) } : {})}
-      label={`${nameOf(pr.snapshot.url)} ${pr.snapshot.title}`}
-      onPress={() => undefined}
-    >
-      <Box flexDirection="column">
+    <Box flexDirection="column">
+      <Button
+        key={`${SELECT}${index}`}
+        plain
+        {...(index < 9 ? { hotkey: String(index + 1) } : {})}
+        onPress={() => undefined}
+      >
         <Text weight="semibold">
           {nameOf(pr.snapshot.url)}
           {pr.snapshot.title === "" ? "" : ` ${pr.snapshot.title}`}
         </Text>
-        {statusLine(pr)}
-      </Box>
-    </Button>
+      </Button>
+      {statusLine(pr)}
+    </Box>
   );
   const ended =
     seen.ended.length === 0 ? undefined : (

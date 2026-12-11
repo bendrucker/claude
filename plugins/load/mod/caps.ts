@@ -78,8 +78,19 @@ export function processes(caps: readonly Cap[], ps: string): Processes {
     .split("\n")
     .map((line) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line))
     .filter((match) => match !== null)
-    .map(([, pid, ppid, command]) => ({ pid, ppid, command: command ?? "" }));
-  const pools = new Map(rows.map(({ pid, command }) => [pid, poolOf(caps, command)?.pool]));
+    .map(([, pid, ppid, command = ""]) => ({
+      pid,
+      ppid,
+      command,
+      isSession: basename(command.split(" ")[0]) === "claude",
+    }));
+  // A session's argv includes its prompt, which may mention a capped tool.
+  const pools = new Map(
+    rows.map(({ pid, command, isSession }) => [
+      pid,
+      isSession ? undefined : poolOf(caps, command)?.pool,
+    ]),
+  );
   const running: string[] = [];
   for (const { pid, ppid } of rows) {
     const pool = pools.get(pid);
@@ -87,8 +98,7 @@ export function processes(caps: readonly Cap[], ps: string): Processes {
     // only the top of a matching tree counts.
     if (pool !== undefined && pools.get(ppid) !== pool) running.push(pool);
   }
-  const sessions = rows.filter(({ command }) => basename(command.split(" ")[0]) === "claude");
-  return { running, sessions: sessions.length };
+  return { running, sessions: rows.filter(({ isSession }) => isSession).length };
 }
 
 /** Parses `sysctl -n vm.loadavg hw.ncpu kern.memorystatus_vm_pressure_level`. */

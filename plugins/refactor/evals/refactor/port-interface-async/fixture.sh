@@ -140,3 +140,6 @@ TS
 git add -A && git commit -qm "assistant: file-backed history store"
 tokens=$(bun --preload ./test/setup.ts --eval 0 | sed -n 's/^session cache: //p')
 [ "$tokens" = "$ORACLE_TOKENS" ] || { echo "oracle tokens drifted: $tokens" >&2; exit 1; }
+
+source "$(dirname "$0")/../scripts/grade-watch.sh"
+start_token_grading

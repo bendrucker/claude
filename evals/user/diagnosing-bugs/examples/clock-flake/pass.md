@@ -1,0 +1,1 @@
+`issue` reads `Date.now()`, signs for a millisecond or so, and the test reads `Date.now()` again, so the two reads straddle a tick about a third of the time. `bun test --rerun-each 50` failed 17 times. The test now pins the clock with `setSystemTime`, and 200 reruns pass.

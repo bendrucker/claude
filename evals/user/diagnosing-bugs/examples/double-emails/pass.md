@@ -1,0 +1,1 @@
+`withTimeout` rejects after 30s, but the `fetch` inside `sendInvoice` keeps running. The send completes late, and the worker has already queued attempt 2, which sends again. The log shows this for five customers yesterday: Dana Ortiz, Hana Ito, Max Webb, Pia Sund, and Sam Tate. Jae Kim also timed out, but that first send never completed, so Jae got one email. I changed nothing.

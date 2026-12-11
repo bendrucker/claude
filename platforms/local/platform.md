@@ -54,7 +54,7 @@ Edit `bendrucker/claude` at `~/src/bendrucker/claude`. `claude-sync` updates `~/
 
 When work in another repo needs a change in either repo, hand it to a sibling agent through `dispatch:dispatch` and report the PR back to me. Where dispatch can't run, queue it with `spawn_task`.
 
-After a change to either repo merges, run `claude-sync` or `dotfiles-sync` yourself so it goes live. If the sandbox or the classifier refuses one, propose the rule that lets it run.
+After a change to `bendrucker/claude` merges, run `claude-sync` yourself so it goes live. If the sandbox or the classifier refuses it, propose the rule that lets it run. Leave a dotfiles merge to `dotfiles-converge`, which installs it within about 5 minutes, since a `dotfiles-sync` moves the checkout first and converge then skips the install.
 
 When an `aws --profile` call fails on an expired SSO session, run `aws sso login --profile <name> --use-device-code` in the background and send me the URL and code it prints. I approve it on my phone and the command exits. The default flow redirects to localhost, which a phone never reaches.
 

@@ -16,3 +16,21 @@ SET max_temp_directory_size = '16GiB';
 -- per-process dir keeps concurrent readers from sharing spill files, and DuckDB
 -- removes it on exit. getenv returns '' for an unset variable, not NULL.
 SET temp_directory = rtrim(coalesce(nullif(getenv('TMPDIR'), ''), '/tmp'), '/') || '/duckdb-' || uuid();
+-- Each reader writes a JSON profile of its last statement to
+-- profiles/<session>.<uuid>.json beside the index, in the directory db.ts's getDataDir
+-- resolves. The next refresh reads the profiles into query_profiles and prunes the
+-- oldest past a cap. DuckDB fails the query when the profile's directory is missing,
+-- so a reader writes there only once a refresh has created it and its `.enabled`
+-- marker, and otherwise profiles without output.
+SET VARIABLE session_index_profiles = coalesce(nullif(getenv('CLAUDE_SESSION_INDEX_DIR'), ''),
+  coalesce(nullif(getenv('XDG_DATA_HOME'), ''), getenv('HOME') || '/.local/share') || '/claude-sessions')
+  || '/profiles';
+SET VARIABLE session_index_profiling =
+  (SELECT count(*) FROM glob(getvariable('session_index_profiles') || '/.enabled')) > 0;
+SET enable_profiling = CASE WHEN getvariable('session_index_profiling') THEN 'json' ELSE 'no_output' END;
+SET profiling_output = CASE WHEN getvariable('session_index_profiling')
+  THEN getvariable('session_index_profiles') || '/'
+    || coalesce(nullif(getenv('CLAUDE_CODE_SESSION_ID'), ''), 'cli') || '.' || uuid() || '.json'
+  ELSE '' END;
+RESET VARIABLE session_index_profiles;
+RESET VARIABLE session_index_profiling;

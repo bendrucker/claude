@@ -8,11 +8,24 @@ import {
   prUrlsOf,
 } from "./discover.ts";
 import { type Chip, drawFooter } from "./footer.tsx";
-import { drawPane, MUTED, PANE, REFRESH, type Seen } from "./pane.tsx";
+import { type Action, ARM_MS, merge, mergeModeOf, rerunFailed } from "./actions.ts";
+import {
+  detailedIndexOf,
+  drawPane,
+  MERGE,
+  MUTED,
+  PANE,
+  REFRESH,
+  RERUN,
+  type Seen,
+  SELECT,
+} from "./pane.tsx";
 import { type Target, commandOf, isRepoOf, pollOf } from "./poll.ts";
 import {
   type Noise,
   type Promoted,
+  OCT,
+  type Part,
   type Snapshot,
   type Span,
   EXTRAS_QUERY,
@@ -142,6 +155,11 @@ interface Watch {
   /** What the footer draws, and the plain text a surface without a viewport gets. */
   footer: { chips: Chip[]; tail: string } | undefined;
   isMutedOpen: boolean;
+  /** The pane's selected PR, armed merge, running action, and last outcome, by PR URL. */
+  selected: string | undefined;
+  armed: { url: string; timer: Timer } | undefined;
+  acting: { url: string; action: Action } | undefined;
+  notice: { url: string; part: Part } | undefined;
   generation: number;
   isStopped: boolean;
 }
@@ -235,6 +253,10 @@ function seenOf(watch: Watch): Seen {
     isMutedOpen: watch.isMutedOpen,
     isBusy: busy,
     isPolling: all.some((t) => t.pollingSince !== undefined),
+    selected: watch.selected,
+    armed: watch.armed?.url,
+    acting: watch.acting,
+    notice: watch.notice,
   };
 }
 
@@ -873,6 +895,63 @@ async function refresh($: EngineInterface, watch: Watch): Promise<void> {
   $.ui.invalidate("ui.render");
 }
 
+// The PR the pane draws in full.
+function detailedOf(watch: Watch): Snapshot | undefined {
+  const seen = seenOf(watch);
+  return seen.prs[detailedIndexOf(seen)]?.snapshot;
+}
+
+function disarm(watch: Watch): void {
+  watch.armed?.timer.cancel();
+  watch.armed = undefined;
+}
+
+// The first press arms the merge, and a second within ARM_MS runs it.
+function pressMerge($: EngineInterface, watch: Watch): void {
+  const s = detailedOf(watch);
+  if (s === undefined || watch.acting !== undefined || mergeModeOf(s) === undefined) return;
+  if (watch.armed?.url === s.url) {
+    disarm(watch);
+    void act($, watch, s, "merge");
+    return;
+  }
+  disarm(watch);
+  const timer = $.clock.after(ARM_MS, () => {
+    if (watch.armed?.timer !== timer) return;
+    watch.armed = undefined;
+    $.ui.invalidate("ui.render");
+  });
+  watch.armed = { url: s.url, timer };
+  watch.notice = undefined;
+  emit($, "pane.arm", { pr: s.pr, mode: mergeModeOf(s) });
+  $.ui.invalidate("ui.render");
+}
+
+async function act($: EngineInterface, watch: Watch, s: Snapshot, action: Action): Promise<void> {
+  watch.acting = { url: s.url, action };
+  watch.notice = undefined;
+  $.ui.invalidate("ui.render");
+  const started = await $.clock.now();
+  const mode = mergeModeOf(s);
+  try {
+    const cwd = await $.session.cwd();
+    const part =
+      action === "merge" && mode !== undefined
+        ? await merge($, s, mode, cwd)
+        : await rerunFailed($, s, cwd);
+    watch.notice = { url: s.url, part };
+    emit($, `pane.${action}`, { pr: s.pr, mode, ms: (await $.clock.now()) - started });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    watch.notice = { url: s.url, part: { text: `${OCT.alert} ${message}`, tone: "error" } };
+    emit($, `pane.${action}`, { pr: s.pr, mode, error: message }, false);
+  } finally {
+    watch.acting = undefined;
+    $.ui.invalidate("ui.render");
+  }
+  await refresh($, watch);
+}
+
 function start($: EngineInterface, watch: Watch): void {
   const generation = watch.generation;
   watch.ticker?.cancel();
@@ -1007,6 +1086,10 @@ export function register(on: On, options: PluginOptions): void {
     turns: new Map(),
     footer: undefined,
     isMutedOpen: false,
+    selected: undefined,
+    armed: undefined,
+    acting: undefined,
+    notice: undefined,
     generation: 0,
     isStopped: true,
   };
@@ -1109,14 +1192,31 @@ export function register(on: On, options: PluginOptions): void {
     drawPane($, e, seenOf(watch), await $.clock.now()),
   );
 
-  on("ui.press", { plugin: "github" }, ($, e, next) => {
+  on("ui.press", { plugin: "github" }, async ($, e, next) => {
+    if (e.element !== MERGE) disarm(watch);
+    if (e.element === MERGE) {
+      pressMerge($, watch);
+      return { element: e.element };
+    }
+    if (e.element === RERUN) {
+      const s = detailedOf(watch);
+      if (s !== undefined && watch.acting === undefined) void act($, watch, s, "rerun");
+      return { element: e.element };
+    }
+    if (e.element.startsWith(SELECT)) {
+      const pr = seenOf(watch).prs[Number(e.element.slice(SELECT.length))];
+      if (pr !== undefined) watch.selected = pr.snapshot.url;
+      emit($, "pane.select", { pr: pr?.snapshot.pr });
+      $.ui.invalidate("ui.render");
+      return { element: e.element };
+    }
     if (e.element === REFRESH) {
       void refresh($, watch);
       return { element: e.element };
     }
     if (e.element !== MUTED) return next(e);
     watch.isMutedOpen = !watch.isMutedOpen;
-    const count = seenOf(watch).prs[0]?.snapshot.muted.length;
+    const count = detailedOf(watch)?.muted.length;
     emit($, "pane.muted", { open: watch.isMutedOpen, count });
     $.ui.invalidate("ui.render");
     return { element: e.element };

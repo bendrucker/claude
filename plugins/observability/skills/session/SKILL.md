@@ -36,7 +36,7 @@ bun ${CLAUDE_SKILL_DIR}/scripts/refresh.ts
 Open the index with `duckdb -readonly -json -init ${CLAUDE_SKILL_DIR}/resources/limits.sql`:
 
 - `-readonly`: a read-write open blocks refreshes and other readers.
-- `-init limits.sql`: caps memory and threads. DuckDB's per-process defaults let a few concurrent readers freeze the machine.
+- `-init limits.sql`: caps memory and threads. DuckDB's per-process defaults let a few concurrent readers freeze the machine. It also writes the read's engine profile, which `query-profiles` reports.
 - `-json`: the default box format truncates to 40 rows, and `-csv` breaks rows on newlines embedded in `command` and `text`.
 
 Parameterize with `SET VARIABLE` and read with `getvariable('key')`. Quote reserved words: `SET VARIABLE "limit" = 5`.
@@ -60,7 +60,7 @@ For mining config-change candidates across the whole corpus, follow [`references
 
 ### Remote Index
 
-Where `CLAUDE_SESSION_LAKE_URL` is set and no local index exists, query the published lake in place with `bun "${CLAUDE_SKILL_DIR}/scripts/lake.ts" query "<sql>"`, or `--name <query>`, with each variable as `--param name=value`. It prints rows as JSON and takes one statement. Table and view names match the local index. Every byte read is S3 egress, so bound each query by a date window and select only the columns it needs. Before running a query, `lake.ts query` estimates its data reads from the lake's catalog and refuses any query over `--max-mb` (default 256). Treat a refusal as a sign the query is too wide, not as a reason to raise the budget. Its stderr line reports what the query actually read. The lake holds no local telemetry (`mod_events`, `debug_events`), so `index-health`, `classifier`, `sandbox-bypass-scaffold` and `mods` run only against a local index.
+Where `CLAUDE_SESSION_LAKE_URL` is set and no local index exists, query the published lake in place with `bun "${CLAUDE_SKILL_DIR}/scripts/lake.ts" query "<sql>"`, or `--name <query>`, with each variable as `--param name=value`. It prints rows as JSON and takes one statement. Table and view names match the local index. Every byte read is S3 egress, so bound each query by a date window and select only the columns it needs. Before running a query, `lake.ts query` estimates its data reads from the lake's catalog and refuses any query over `--max-mb` (default 256). Treat a refusal as a sign the query is too wide, not as a reason to raise the budget. Its stderr line reports what the query actually read. The lake holds no local telemetry (`mod_events`, `debug_events`, `query_profiles`), so `index-health`, `classifier`, `sandbox-bypass-scaffold`, `mods` and `query-profiles` run only against a local index.
 
 ## Named Queries
 
@@ -92,7 +92,7 @@ duckdb -readonly -json -init ${CLAUDE_SKILL_DIR}/resources/limits.sql -cmd "SET 
 The rest:
 
 <!-- generated:queries -->
-`already-allowed-still-prompting`, `bare-refs`, `catalog-reinjection-thrash-sessions`, `classifier-denial-origin`, `classifier`, `cli-health`, `field-drift`, `hook-block-then-retry-success`, `hook-config-vs-observed`, `hook-self-timing`, `idle-compactions`, `memory-loads`, `model-summary`, `mods`, `permissions`, `plan-iterations`, `plan-sections`, `plan-sizes`, `prune-acceptance`, `sandbox-bypass-scaffold`, `sandbox-path-deny-recurrence`, `search`, `skill-activity`, `stats`, `stop-hook-noop-detector`, `subagent-effort`, `text-export`, `tool-failure-rates`, `top-sessions`, `usage-spikes`, `writing-bash-coverage`
+`already-allowed-still-prompting`, `bare-refs`, `catalog-reinjection-thrash-sessions`, `classifier-denial-origin`, `classifier`, `cli-health`, `field-drift`, `hook-block-then-retry-success`, `hook-config-vs-observed`, `hook-self-timing`, `idle-compactions`, `memory-loads`, `model-summary`, `mods`, `permissions`, `plan-iterations`, `plan-sections`, `plan-sizes`, `prune-acceptance`, `query-profiles`, `sandbox-bypass-scaffold`, `sandbox-path-deny-recurrence`, `sandbox-repl-escapes`, `search`, `skill-activity`, `stats`, `stop-hook-noop-detector`, `subagent-effort`, `text-export`, `tool-failure-rates`, `top-sessions`, `usage-spikes`, `writing-bash-coverage`
 <!-- /generated:queries -->
 
 [`references/catalog.md`](references/catalog.md) gives each query's purpose and params. Before running a query you have not used, read the YAML header of its `resources/queries/<name>.sql` for its output, caveats, and param defaults.

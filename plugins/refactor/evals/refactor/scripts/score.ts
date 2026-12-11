@@ -1,11 +1,7 @@
 #!/usr/bin/env bun
 
-import { mkdtemp, rm } from "node:fs/promises";
-import { $ } from "bun";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { z } from "zod";
-import { artifactsPath, resultPath } from "../../../../../packages/evals/layout";
+import { resultPath } from "../../../../../packages/evals/layout";
 import {
   Case as RunnerCase,
   type Grader,
@@ -28,78 +24,8 @@ export const Result = RunnerResult.extend({
 export type Case = z.output<typeof Case>;
 export type Result = z.output<typeof Result>;
 
-const SUITE = join(import.meta.dirname, "..");
-const SCORING_FILES = ["bunfig.toml", "test/setup.ts", "test/samples.bin"];
-
 /** Graders that check the skill's own conventions, kept as verdicts but left out of the score. */
 export const POLICY = new Set(["old-kept", "compared-both"]);
-
-/** A token grader's pattern, which matches the line the case's test preload prints. */
-export function tokenPattern(grader: Case["graders"][number]): RegExp | undefined {
-  if (grader.type !== "regex") return undefined;
-  const { pattern } = grader.config;
-  return pattern?.includes(" cache:") ? new RegExp(pattern) : undefined;
-}
-
-async function spawn(cmd: string[], cwd: string): Promise<{ exit: number; output: string }> {
-  const proc = Bun.spawn(cmd, {
-    cwd,
-    stdout: "pipe",
-    stderr: "pipe",
-    stdin: "ignore",
-    timeout: 120_000,
-    env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null" },
-  });
-  const [stdout, stderr, exit] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  return { exit, output: stdout + stderr };
-}
-
-async function pristine(name: string): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), `score-${name}-`));
-  const { exit, output } = await spawn(["bash", join(SUITE, name, "fixture.sh")], dir);
-  if (exit !== 0) throw new Error(`${name}: fixture.sh failed\n${output}`);
-  return dir;
-}
-
-/** The token line the pristine preload prints over a run's collected workspace. */
-export async function tokenOutput(workspace: string, clean: string): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), "score-run-"));
-  await $`cp -R ${workspace}/. ${dir}`.quiet();
-  await Promise.all(
-    [".git", "node_modules"].map((part) => rm(join(dir, part), { recursive: true, force: true })),
-  );
-  await Promise.all(
-    SCORING_FILES.map(async (file) => {
-      const source = Bun.file(join(clean, file));
-      if (await source.exists()) await Bun.write(join(dir, file), source);
-    }),
-  );
-  const { output } = await spawn(["bun", "--preload", "./test/setup.ts", "--eval", "0"], dir);
-  await rm(dir, { recursive: true, force: true });
-  return output;
-}
-
-/** Replaces each token grader's trace verdict with one read from the workspace output. */
-export function applyTokens(
-  graders: Grader[],
-  tokens: Map<string, RegExp>,
-  output: string,
-): Grader[] {
-  return graders.map((g) => {
-    const pattern = tokens.get(g.name);
-    if (pattern === undefined) return g;
-    const passed = pattern.test(output);
-    return {
-      ...g,
-      passed,
-      explanation: `rescored from the workspace: ${passed ? "matched" : "no match"}`,
-    };
-  });
-}
 
 /** Names of a case's with-only indicators, such as `skill-fired`, reported as a trigger rate. */
 export const indicators = (c: Case): Set<string> =>
@@ -154,31 +80,17 @@ export function reaggregate(result: Result): Result {
   };
 }
 
-async function rescoreCase(c: Case, output: string): Promise<Case> {
+function rescoreCase(c: Case): Case {
   const names = indicators(c);
-  const tokens = new Map(
-    c.graders.flatMap((g) => {
-      const pattern = tokenPattern(g);
-      return pattern === undefined ? [] : [[g.name, pattern] as const];
-    }),
-  );
-  const clean = tokens.size > 0 ? await pristine(c.name) : undefined;
-  const rescored = await Promise.all(
-    Object.entries(c.arms).map(async ([arm, runs]) => {
-      const next = await Promise.all(
-        runs.map(async (run, i) => {
-          let graders = unscore(run.graders, names);
-          const workspace = artifactsPath(output, c.name, arm, i);
-          if (clean !== undefined && (await Bun.file(join(workspace, "package.json")).exists()))
-            graders = applyTokens(graders, tokens, await tokenOutput(workspace, clean));
-          return { ...run, graders };
-        }),
-      );
-      return [arm, next] as const;
-    }),
-  );
-  if (clean !== undefined) await rm(clean, { recursive: true, force: true });
-  return { ...c, arms: Object.fromEntries(rescored) };
+  return {
+    ...c,
+    arms: Object.fromEntries(
+      Object.entries(c.arms).map(([arm, runs]) => [
+        arm,
+        runs.map((run) => ({ ...run, graders: unscore(run.graders, names) })),
+      ]),
+    ),
+  };
 }
 
 if (import.meta.main) {
@@ -186,6 +98,6 @@ if (import.meta.main) {
   if (output === undefined) throw new Error("usage: score.ts <results dir>");
   const path = resultPath(output);
   const result = Result.parse(await Bun.file(path).json());
-  const cases = await Promise.all(result.cases.map((c) => rescoreCase(c, output)));
+  const cases = result.cases.map(rescoreCase);
   await Bun.write(path, JSON.stringify(reaggregate({ ...result, cases }), null, 2));
 }

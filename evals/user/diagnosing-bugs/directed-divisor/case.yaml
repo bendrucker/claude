@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: directed-divisor
-tags: [holdout]
+tags: [dev]
 plugins: ["../.."]
 runs: 2
 execution:

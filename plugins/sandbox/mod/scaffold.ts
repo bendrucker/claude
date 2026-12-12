@@ -15,7 +15,6 @@ export type Scaffold =
   | { kind: "cd"; raw: string }
   | { kind: "export"; raw: string; name: string; value: string }
   | { kind: "env"; raw: string; name: string; value: string }
-  | { kind: "redirect"; raw: string }
   | { kind: "filter"; raw: string };
 
 /** Why a bypass is let through: no form without the flag is known to escape. */
@@ -169,7 +168,7 @@ function prelude(words: Word[], cwd: string | null, walk: Walk): Pass | null | u
   return null;
 }
 
-/** The command of one pipeline element, its inline assignments and `2>&1` lifted off. */
+/** The command of one pipeline element, its inline assignments lifted off. */
 function lift(words: Word[], walk: Walk): Word[] | Pass {
   let index = 0;
   for (; index < words.length; index++) {
@@ -181,12 +180,8 @@ function lift(words: Word[], walk: Walk): Word[] | Pass {
     walk.flags.set(name, value);
     walk.scaffolds.push({ kind: "env", raw: word.raw, name, value });
   }
-  const command = words.slice(index).filter((word) => {
-    if (word.text !== REDIRECT) return true;
-    walk.scaffolds.push({ kind: "redirect", raw: REDIRECT });
-    return false;
-  });
-  return command.length === 0 ? "empty" : command;
+  const command = words.slice(index);
+  return command.every((word) => word.text === REDIRECT) ? "empty" : command;
 }
 
 /** A pipeline's commands, trailing filters dropped, or why it does not escape. */
@@ -195,8 +190,11 @@ function pipeline(elements: Word[][], patterns: string[], walk: Walk): Word[][] 
   for (const [index, element] of elements.entries()) {
     const command = lift(element, walk);
     if (typeof command === "string") return command;
-    const verb = command[0]?.text ?? "";
-    const pattern = escapes(command, patterns);
+    // A `2>&1` stays in the command: the sandbox lets a file-descriptor
+    // duplication escape, so only the words before it need to match.
+    const bare = command.filter((word) => word.text !== REDIRECT);
+    const verb = bare[0]?.text ?? "";
+    const pattern = escapes(bare, patterns);
     if (pattern !== undefined && commands.length === index) {
       commands.push(command);
       walk.patterns.add(pattern);
@@ -270,7 +268,6 @@ function note(scaffold: Scaffold): string {
   }
   if (scaffold.kind === "cd")
     return `\`${scaffold.raw}\`: the command already runs in the session's directory.`;
-  if (scaffold.kind === "redirect") return "`2>&1`: the harness already captures stderr.";
   return `\`${scaffold.raw}\`: the harness truncates long output itself.`;
 }
 

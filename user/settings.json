@@ -263,7 +263,6 @@
         "~/.claude/mod-events",
         "~/.claude/session-imports",
         "~/.local/share/claude-sessions",
-        "/dev/fd",
         "/var/folders/*/*/T/**/*"
       ]
     },

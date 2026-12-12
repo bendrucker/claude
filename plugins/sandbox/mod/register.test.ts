@@ -128,7 +128,7 @@ describe("register", () => {
         detail: {
           verdict: "remind",
           reason: null,
-          scaffolds: ["cd", "redirect", "filter"],
+          scaffolds: ["cd", "filter"],
           verbs: ["git"],
           agent: null,
           repeat: 0,

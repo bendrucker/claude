@@ -254,7 +254,7 @@ The sandbox denies writes to every `.git/config` and `.git/hooks` path, and `all
 
 The `git` plugin's `push-upstream` hook records the tracking instead, since hooks run outside the sandbox. On a `git push -u <remote> <refspec>` from the current branch to an existing remote, it sets `branch.<name>.remote` and `branch.<name>.merge` and lets the push run. `-u`'s own write still fails, but git exits 0 once the push lands. The hook writes only those two keys, which keeps the `core.*` risk out of reach.
 
-Tracking is also recorded at creation for a bare `git push`. The `dispatch` plugin's dispatch, which its `excludedCommands` entry runs outside the sandbox, sets the same two keys when the repository has an `origin`, best-effort. Worktrunk's `wt switch --create` gets the same from a dotfiles `pre-start` hook. **Drop all three** when a sandboxed `git push -u origin HEAD 2>&1 | tail` from a linked worktree records its upstream.
+Tracking is also recorded at creation for a bare `git push`. The `dispatch` plugin's dispatch, which its `excludedCommands` entry runs outside the sandbox, sets the same two keys when the repository has an `origin`, best-effort. Worktrunk's `wt switch --create` gets the same from a dotfiles `pre-start` hook. A bare `git push -u` matches the `git push:*` escape and records its own upstream. A compound one, such as `git push -u origin HEAD | tail`, stays sandboxed, and that is the case these three cover. The deny itself stays, so **drop all three** only if the sandbox starts allowing writes to `branch.*` keys while still denying `core.*`.
 
 #### Path Globs
 

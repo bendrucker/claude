@@ -98,6 +98,9 @@
         "zod": "^4.4.3",
       },
     },
+    "packages/plannotator-inbox-mcp": {
+      "name": "@bendrucker/claude-plannotator-inbox-mcp",
+    },
     "packages/prose-lab": {
       "name": "prose-lab",
       "version": "1.0.0",
@@ -650,6 +653,8 @@
     "@bendrucker/claude-oxlint-rules": ["@bendrucker/claude-oxlint-rules@workspace:packages/oxlint-rules"],
 
     "@bendrucker/claude-plan": ["@bendrucker/claude-plan@workspace:plugins/plan"],
+
+    "@bendrucker/claude-plannotator-inbox-mcp": ["@bendrucker/claude-plannotator-inbox-mcp@workspace:packages/plannotator-inbox-mcp"],
 
     "@bendrucker/claude-prompting": ["@bendrucker/claude-prompting@workspace:plugins/prompting"],
 

@@ -21,6 +21,8 @@ node_modules/
 !.claude/hooks/stop/fixtures/
 # The plan gate's recorded ExitPlanMode presentations, same again.
 !plugins/plan/hooks/fixtures/
+# The Plannotator Inbox wrapper's fake shim, same again.
+!packages/plannotator-inbox-mcp/fixtures/
 
 # Local eval exports. They can carry work-repo content, so they never land in
 # this public repo.

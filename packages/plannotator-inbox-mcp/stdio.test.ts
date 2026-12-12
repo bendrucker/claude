@@ -1,25 +1,9 @@
-import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync } from "node:fs";
-import { chmod, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 
 const SERVER = join(import.meta.dirname, "stdio.ts");
+// Executable, so it stands in for the CLI; it ignores the `inbox mcp` arguments.
 const FAKE = join(import.meta.dirname, "fixtures", "fake-shim.ts");
-
-const dir = mkdtempSync(join(tmpdir(), "plannotator-inbox-mcp-"));
-const bin = join(dir, "plannotator");
-await Bun.write(bin, `#!/bin/sh\nexec "${process.execPath}" "${FAKE}"\n`);
-await chmod(bin, 0o755);
-afterAll(() => rm(dir, { recursive: true, force: true }));
-
-interface Response {
-  id: number;
-  result: {
-    tools: { inputSchema: { properties: object } }[];
-    structuredContent: { received: Record<string, unknown> };
-  };
-}
 
 async function drive(messages: object[]) {
   const proc = Bun.spawn([process.execPath, SERVER], {
@@ -28,7 +12,7 @@ async function drive(messages: object[]) {
     stderr: "pipe",
     env: {
       ...process.env,
-      PLANNOTATOR_BIN: bin,
+      PLANNOTATOR_BIN: FAKE,
       INBOX_MCP_SESSION: "duet",
       INBOX_MCP_NAME: "Claude Duet",
     },
@@ -39,11 +23,8 @@ async function drive(messages: object[]) {
   ]);
   const responses = stdout
     .split("\n")
-    .filter(Boolean)
-    .map((line): Response => {
-      const parsed: unknown = JSON.parse(line);
-      return parsed as Response;
-    });
+    .filter((line) => line !== "")
+    .map((line): unknown => JSON.parse(line));
   return { responses, stderr, exitCode: await proc.exited };
 }
 
@@ -54,6 +35,19 @@ const send = {
   params: { name: "send_message", arguments: { body: "hi", agent_session: "other" } },
 };
 
+function received(id: number, args: object) {
+  return { jsonrpc: "2.0", id, result: { structuredContent: { received: args } } };
+}
+
+const search = {
+  name: "search",
+  inputSchema: {
+    type: "object",
+    properties: { query: { type: "string" } },
+    additionalProperties: false,
+  },
+};
+
 describe("stdio wrapper", () => {
   test("pins calls after the client lists tools", async () => {
     const { responses, stderr, exitCode } = await drive([
@@ -61,13 +55,27 @@ describe("stdio wrapper", () => {
       send,
     ]);
     expect({ exitCode, stderr }).toEqual({ exitCode: 0, stderr: "" });
-    expect(responses.map((r) => r.id)).toEqual([1, 2]);
-    expect(Object.keys(responses[0]!.result.tools[0]!.inputSchema.properties)).toEqual(["body"]);
-    expect(responses[1]!.result.structuredContent.received).toEqual({
-      body: "hi",
-      agent_session: "duet",
-      agent_name: "Claude Duet",
-    });
+    expect(responses).toEqual([
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        result: {
+          tools: [
+            {
+              name: "send_message",
+              inputSchema: {
+                type: "object",
+                properties: { body: { type: "string" } },
+                required: ["body"],
+                additionalProperties: false,
+              },
+            },
+            search,
+          ],
+        },
+      },
+      received(2, { body: "hi", agent_session: "duet", agent_name: "Claude Duet" }),
+    ]);
   });
 
   // A client reconnecting with a cached tool list calls without listing.
@@ -82,8 +90,9 @@ describe("stdio wrapper", () => {
       },
     ]);
     expect({ exitCode, stderr }).toEqual({ exitCode: 0, stderr: "" });
-    expect(responses.map((r) => r.id)).toEqual([2, 3]);
-    expect(responses[0]!.result.structuredContent.received.agent_session).toBe("duet");
-    expect(responses[1]!.result.structuredContent.received).toEqual({ query: "x" });
+    expect(responses).toEqual([
+      received(2, { body: "hi", agent_session: "duet", agent_name: "Claude Duet" }),
+      received(3, { query: "x" }),
+    ]);
   });
 });

@@ -15,8 +15,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SERVER = join(import.meta.dirname, "stdio.ts");
-const bin = process.env.PLANNOTATOR_BIN || Bun.which("plannotator");
-if (!bin) throw new Error("plannotator is not on PATH; set PLANNOTATOR_BIN");
+const bin = process.env.PLANNOTATOR_BIN ?? Bun.which("plannotator");
+if (bin === null || bin === "") throw new Error("plannotator is not on PATH; set PLANNOTATOR_BIN");
 
 const root = mkdtempSync(join(tmpdir(), "plannotator-inbox-mcp-it-"));
 const project = join(root, "project");
@@ -51,12 +51,16 @@ const INIT = [
   { jsonrpc: "2.0", method: "notifications/initialized" },
 ];
 
-interface CallResult {
-  isError?: boolean;
-  structuredContent?: { total?: number };
+/** The result of the call with id 1, which each session makes after initializing. */
+function callResult(responses: unknown[]): unknown {
+  for (const response of responses) {
+    if (typeof response !== "object" || response === null) continue;
+    if ("id" in response && response.id === 1 && "result" in response) return response.result;
+  }
+  return undefined;
 }
 
-async function session(command: string[], call: object): Promise<CallResult | undefined> {
+async function session(command: string[], call: object): Promise<unknown> {
   const proc = Bun.spawn(command, {
     stdin: new TextEncoder().encode([...INIT, call].map((m) => `${JSON.stringify(m)}\n`).join("")),
     stdout: "pipe",
@@ -65,14 +69,12 @@ async function session(command: string[], call: object): Promise<CallResult | un
   });
   const stdout = await new Response(proc.stdout).text();
   await proc.exited;
-  return stdout
-    .split("\n")
-    .filter(Boolean)
-    .map((line): { id?: unknown; result?: CallResult } => {
-      const parsed: unknown = JSON.parse(line);
-      return parsed as { id?: unknown; result?: CallResult };
-    })
-    .find((r) => r.id === 1)?.result;
+  return callResult(
+    stdout
+      .split("\n")
+      .filter((line) => line !== "")
+      .map((line): unknown => JSON.parse(line)),
+  );
 }
 
 const listMine = {
@@ -93,14 +95,15 @@ describe("against a real Inbox", () => {
         arguments: { body: "From the wrapper.", subject: "Wrapper identity" },
       },
     });
-    expect(sent?.isError).toBeFalsy();
+    expect(sent).toBeDefined();
+    expect(sent).not.toMatchObject({ isError: true });
 
     const listed = await session([process.execPath, SERVER], listMine);
-    expect(listed?.structuredContent?.total).toBe(1);
+    expect(listed).toMatchObject({ structuredContent: { total: 1 } });
   }, 60_000);
 
   test("a bare shim process is a new agent with no threads", async () => {
     const listed = await session([bin, "inbox", "mcp"], listMine);
-    expect(listed?.structuredContent?.total).toBe(0);
+    expect(listed).toMatchObject({ structuredContent: { total: 0 } });
   }, 60_000);
 });

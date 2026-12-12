@@ -30,17 +30,28 @@ export interface JsonRpcMessage {
 /** The Inbox's own session id rule (`INBOX_SESSION_ID_PATTERN` in Plannotator's core). */
 export const SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
 
-const IDENTITY_FIELDS = ["agent_session", "agent_name", "agent_host"] as const;
-type IdentityField = (typeof IDENTITY_FIELDS)[number];
+const IDENTITY_FIELDS: readonly string[] = ["agent_session", "agent_name", "agent_host"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Whether `value` has the shape of a JSON-RPC message, by the fields the rewriter reads. */
+export function isJsonRpcMessage(value: unknown): value is JsonRpcMessage {
+  if (!isRecord(value)) return false;
+  const { id, method, params, result } = value;
+  return (
+    (id === undefined || id === null || typeof id === "string" || typeof id === "number") &&
+    (method === undefined || typeof method === "string") &&
+    (params === undefined || isRecord(params)) &&
+    (result === undefined || isRecord(result))
+  );
+}
+
 export class IdentityRewriter {
   readonly #identity: Identity;
   /** The identity fields each tool's input schema declares, from the last tools/list. */
-  readonly #fields = new Map<string, ReadonlySet<IdentityField>>();
+  readonly #fields = new Map<string, ReadonlySet<string>>();
   /** Ids of the client's tools/list requests still waiting for an answer. */
   readonly #lists = new Set<JsonRpcId>();
   #listed = false;
@@ -51,7 +62,7 @@ export class IdentityRewriter {
         `agent session ${JSON.stringify(identity.session)} is not an Inbox session id`,
       );
     }
-    if (!identity.name.trim()) throw new Error("agent name is empty");
+    if (identity.name.trim() === "") throw new Error("agent name is empty");
     this.#identity = identity;
   }
 
@@ -71,7 +82,7 @@ export class IdentityRewriter {
     if (typeof name !== "string") return message;
     const args = isRecord(message.params.arguments) ? { ...message.params.arguments } : {};
     for (const field of IDENTITY_FIELDS) delete args[field];
-    const declared = this.#fields.get(name) ?? new Set<IdentityField>();
+    const declared = this.#fields.get(name) ?? new Set<string>();
     // resolve_message takes a session only for moved_to, as the shim fills it.
     const takesSession = name === "resolve_message" ? args.moved_to !== undefined : true;
     if (declared.has("agent_session") && takesSession) args.agent_session = this.#identity.session;
@@ -103,10 +114,10 @@ export class IdentityRewriter {
       this.#fields.set(tool.name, declared);
       if (!schema || !properties || declared.size === 0) return tool;
       const kept = Object.fromEntries(
-        Object.entries(properties).filter(([key]) => !declared.has(key as IdentityField)),
+        Object.entries(properties).filter(([key]) => !declared.has(key)),
       );
       const required = Array.isArray(schema.required)
-        ? schema.required.filter((key) => !declared.has(key as IdentityField))
+        ? schema.required.filter((key: unknown) => typeof key !== "string" || !declared.has(key))
         : undefined;
       return {
         ...tool,

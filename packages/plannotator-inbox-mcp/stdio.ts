@@ -9,15 +9,23 @@
  * diagnostics, the shim's included, go to stderr, which tailgate logs.
  */
 
-import { type Identity, IdentityRewriter, type JsonRpcMessage } from "./identity";
+import { type Identity, IdentityRewriter, isJsonRpcMessage, type JsonRpcMessage } from "./identity";
 
 /** The id of this process's own tools/list; a client id never has this prefix. */
 const OWN_LIST_ID = "plannotator-inbox-mcp:tools/list";
 
-export function identityFromEnv(env: Record<string, string | undefined>): Identity {
+type Env = Record<string, string | undefined>;
+
+/** An environment setting, with `fallback` for one that is unset or empty. */
+function setting(env: Env, name: string, fallback: string): string {
+  const value = env[name];
+  return value === undefined || value === "" ? fallback : value;
+}
+
+export function identityFromEnv(env: Env): Identity {
   return {
-    session: env.INBOX_MCP_SESSION || "claude-ai",
-    name: env.INBOX_MCP_NAME || "Claude",
+    session: setting(env, "INBOX_MCP_SESSION", "claude-ai"),
+    name: setting(env, "INBOX_MCP_NAME", "Claude"),
   };
 }
 
@@ -33,60 +41,66 @@ async function* lines(stream: ReadableStream<Uint8Array>): AsyncGenerator<string
     }
   }
   pending += decoder.decode();
-  if (pending) yield pending;
+  if (pending !== "") yield pending;
 }
 
-/** Applies `rewrite` to a JSON-RPC line, a batch included; a line that isn't JSON passes unchanged. */
+/** A line's JSON value, or `undefined` for a line that isn't JSON. */
+function parseLine(line: string): unknown {
+  try {
+    return JSON.parse(line);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    // Not JSON-RPC: the caller passes the line through untouched.
+    return undefined;
+  }
+}
+
+/**
+ * Applies `rewrite` to each JSON-RPC message on a line, a batch included.
+ * A line that isn't JSON, and anything on it that isn't a message, passes unchanged.
+ */
 function rewriteLine(line: string, rewrite: (message: JsonRpcMessage) => JsonRpcMessage): string {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(line);
-  } catch {
-    return line;
-  }
-  const messages = (Array.isArray(parsed) ? parsed : [parsed]) as JsonRpcMessage[];
-  const out = messages.map((m) => rewrite(m));
-  return JSON.stringify(Array.isArray(parsed) ? out : out[0]);
-}
-
-/** The JSON-RPC messages on a line, or none when it isn't JSON. */
-function parseMessages(line: string): JsonRpcMessage[] {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(line);
-  } catch {
-    // A line that isn't JSON holds no call; rewriteLine passes it through.
-    return [];
-  }
-  return (Array.isArray(parsed) ? parsed : [parsed]) as JsonRpcMessage[];
+  const parsed = parseLine(line);
+  if (parsed === undefined) return line;
+  const apply = (value: unknown): unknown => (isJsonRpcMessage(value) ? rewrite(value) : value);
+  return JSON.stringify(Array.isArray(parsed) ? parsed.map(apply) : apply(parsed));
 }
 
 function isToolCall(line: string): boolean {
-  return parseMessages(line).some((m) => m?.method === "tools/call");
+  const parsed = parseLine(line);
+  const values: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
+  return values.some((value) => isJsonRpcMessage(value) && value.method === "tools/call");
 }
 
-export async function run(env: Record<string, string | undefined> = process.env): Promise<number> {
+export async function run(env: Env = process.env): Promise<number> {
   const rewriter = new IdentityRewriter(identityFromEnv(env));
-  const child = Bun.spawn([env.PLANNOTATOR_BIN || "plannotator", "inbox", "mcp"], {
+  const child = Bun.spawn([setting(env, "PLANNOTATOR_BIN", "plannotator"), "inbox", "mcp"], {
     stdin: "pipe",
     stdout: "pipe",
     stderr: "inherit",
     env,
   });
+  let exited = false;
+  const childExit = child.exited.then((code) => {
+    exited = true;
+    return code;
+  });
   const toInbox = (line: string) => {
-    child.stdin.write(`${line}\n`);
-    child.stdin.flush();
+    // Once the shim is gone, the run ends with its exit code; nothing more is sent.
+    if (exited) return;
+    void child.stdin.write(`${line}\n`);
+    void child.stdin.flush();
   };
 
   // A call that arrives before the client listed tools (a reconnect reusing
   // its cached list) waits for this process's own list, so its fill matches
   // the schemas the Inbox enforces.
-  let ownList: { resolve: () => void; promise: Promise<void> } | null = null;
+  const ownList = Promise.withResolvers<void>();
+  let ownListSent = false;
   const ensureListed = (): Promise<void> => {
     if (rewriter.listed) return Promise.resolve();
-    if (!ownList) {
-      const { promise, resolve } = Promise.withResolvers<void>();
-      ownList = { promise, resolve };
+    if (!ownListSent) {
+      ownListSent = true;
       toInbox(JSON.stringify({ jsonrpc: "2.0", id: OWN_LIST_ID, method: "tools/list" }));
     }
     return ownList.promise;
@@ -94,31 +108,30 @@ export async function run(env: Record<string, string | undefined> = process.env)
 
   const fromInbox = (async () => {
     for await (const line of lines(child.stdout)) {
-      if (!line.trim()) continue;
-      let own = false;
-      const rewritten = rewriteLine(line, (message) => {
-        if (message.id !== OWN_LIST_ID) return rewriter.toClient(message);
-        own = true;
-        rewriter.readToolList(message);
-        return message;
-      });
-      if (own) {
+      if (line.trim() === "") continue;
+      const parsed = parseLine(line);
+      if (isJsonRpcMessage(parsed) && parsed.id === OWN_LIST_ID) {
+        rewriter.readToolList(parsed);
         // A failed own list still releases the call; it then goes unfilled.
-        ownList?.resolve();
+        ownList.resolve();
         continue;
       }
-      process.stdout.write(`${rewritten}\n`);
+      process.stdout.write(`${rewriteLine(line, (message) => rewriter.toClient(message))}\n`);
     }
-    ownList?.resolve();
+    ownList.resolve();
   })();
 
-  for await (const line of lines(Bun.stdin.stream())) {
-    if (!line.trim()) continue;
-    if (isToolCall(line)) await ensureListed();
-    toInbox(rewriteLine(line, (message) => rewriter.toInbox(message)));
-  }
-  child.stdin.end();
-  const code = await child.exited;
+  const fromClient = (async () => {
+    for await (const line of lines(Bun.stdin.stream())) {
+      if (line.trim() === "") continue;
+      if (isToolCall(line)) await ensureListed();
+      toInbox(rewriteLine(line, (message) => rewriter.toInbox(message)));
+    }
+    if (!exited) void child.stdin.end();
+    return childExit;
+  })();
+
+  const code = await Promise.race([fromClient, childExit]);
   await fromInbox;
   return code;
 }

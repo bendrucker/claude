@@ -270,6 +270,7 @@
     "excludedCommands": [
       "git push:*",
       "git pull:*",
+      "git fetch:*",
       "git worktree:*",
       "git config:*",
       "git remote:*",

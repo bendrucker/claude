@@ -47,23 +47,39 @@ This constrains more than `stdio.ts`. The tools reuse the plugin's CLI scripts (
 
 ## Tools
 
-Reads run the plugin's JXA scripts through the `mac` plugin's runner: `list_todos`, `get_todo`, `find_todos`, `search_todos`, `query_logbook`, `list_metadata`. Tag creation and `delete_todos` take the same path, as the writes the URL scheme cannot express.
+Reads query Things' SQLite database directly, opened read-only, so a read never sends Things an event or brings it forward: `list_todos`, `get_todo`, `find_todos`, `search_todos`, `query_logbook`, `list_metadata`. `src/db/` holds the adapter described in [Database](#database).
+
+Writes go through the `things:///` URL scheme, handed to Launch Services with `open -g` so Things stays in the background: `add_todo`, `add_project`, `update_todos`, `update_project`, `capture_inbox`, `reorder_todos`. Tag creation and `delete_todos` send Apple Events through the `mac` plugin's JXA runner, as the writes the URL scheme cannot express. Both start Things in the background first when it is not running, and never activate it.
 
 `delete_todos` sends Things' scripting `delete`, which moves a todo to the Trash rather than erasing it. Erasing would take `empty trash`, which empties the whole list, so no tool sends it. Every id resolves before the first delete, so one unknown id fails the call with nothing moved.
 
-Writes go through the `things:///` URL scheme: `add_todo`, `add_project`, `update_todos`, `update_project`, `capture_inbox`, `reorder_todos`. Cultured Code exposes no write API beyond it.
-
 Every write but `reorder_todos` maps its arguments through the one `ATTRIBUTES` table in `tools.ts`, which holds each argument's URL-scheme param name and how a list value joins. Things ignores a param it does not recognize and reports success anyway, so a param name spelled per call site can be wrong for a long time without anything saying so. `reorder_todos` sits outside the table, building its own `when` update in `scripts/reorder.ts`.
 
-`registerTools` takes a `ThingsClient` carrying the launch check, the dispatcher, the tag requirer, and the batch pacing. `tools.test.ts` passes a fake and drives each write through a real in-memory MCP round trip, which covers what a handler builds without touching Things.
+`registerTools` takes a `ThingsClient` carrying the database reader, the URL sender, the tag requirer, the clock, the sleep, and the delete. `tools.test.ts` passes a fake whose sender applies each URL to an in-memory fixture database, and drives each tool through a real in-memory MCP round trip.
 
-A write that returns a todo id links to it under `THINGS_LINK_BASE`, defaulting to `things:///show?id=`. Set it in the environment tailgate spawns this server with, since a child process cannot read plugin options.
+A write links to what it touched under `THINGS_LINK_BASE`, defaulting to `things:///show?id=`. Set it in the environment tailgate spawns this server with, since a child process cannot read plugin options.
 
 `capture_inbox` accepts an optional `session_id` and `directory`. Given a `session_id` it appends a resume command to the todo's notes. `directory` is a parameter because this process runs as tailgate's child, whose working directory has nothing to do with the session being attributed.
 
+## Write Confirmation
+
+The URL scheme reports nothing back to a background `open`, so every write confirms itself against the database. After sending, it polls every 100ms for up to 10s until the change lands, then returns `confirmed: true` with the stored state of what it touched: the todo for `add_todo`, every todo for `capture_inbox` and `update_todos`, the project for `add_project` and `update_project`, the list placement for `reorder_todos`, and the trashed flag for `delete_todos`.
+
+- A create lands when a todo or project with the sent title appears, created no earlier than a second before the send and absent from a snapshot taken before it.
+- An update lands when each id's `userModificationDate` moves. Things leaves it alone for an update that changes nothing, so such a call returns `confirmed: false` with the ids in `unconfirmed` and the stored state, after the full 10s.
+- `reorder_todos` sends its second step only after the first lands, and fails naming the ids that did not move.
+
+A write that never lands returns `confirmed: false` and a `note`. For a create, the note warns that a retry can duplicate the todo, since Things may still apply the first URL.
+
+`update_todos` checks every id against the database before sending, so an unknown id fails the call with nothing written.
+
+## Reminders
+
+`add_todo` and `update_todos` take `reminder` as a 24-hour `HH:MM`, sent as `when@HH:MM`, the URL scheme's only way to set one. A reminder needs a day: `add_todo` defaults `when` to `today`, and `update_todos` without `when` keeps each todo's own date. A todo with no date, or a `when` of `anytime` or `someday`, fails the call.
+
 ## Headings
 
-Things exposes headings through the URL scheme alone. Its scripting dictionary has no heading class, so no JXA read can list a project's headings or report which heading a todo sits under.
+List reads report each todo's heading by name and id, and a todo under a heading reports the heading's project.
 
 - `add_project` takes `headings`, each with the todos filed under it. A project carrying any goes through the `json` command, since `add-project` has no heading param and a heading exists only as an entry in a JSON project's `items`.
 - `add_todo` and `update_todos` take `heading` or `heading_id`. Things applies either only within the todo's project and ignores one it does not find, filing the todo at the project's top level and reporting success. Pairing a heading with `list` or `list_id` moves a todo under a heading in another project.
@@ -78,7 +94,7 @@ Things refuses to apply a tag that does not already exist and reports success an
 - A tag that does not exist fails the call, naming it alongside the tags Things holds. Nothing is written.
 - `create_tags: true` creates the missing ones first, which is how a caller opts into growing the tag namespace.
 
-The tag list is fetched once per process (around two seconds) and held. A miss refetches once before it becomes a failure, so a tag created in the Things UI mid-session resolves rather than being rejected from a stale cache.
+The tag list is read from the database once per process and held. A miss refetches once before it becomes a failure, so a tag created in the Things UI mid-session resolves rather than being rejected from a stale cache.
 
 `update_todos` resolves both `tags` and `add_tags` before its first batch, because a rejection landing partway through would leave the earlier batches written.
 
@@ -86,32 +102,39 @@ The CLI paths share the requirer. `inbox.ts` resolves its capture tags, and `url
 
 ## Response Size
 
-A list read returns a preview of each todo's notes rather than the whole thing. Notes are the bulk of the payload: over the logbook they measured 61% of it, median 223 characters and up to 3552, so a read that carried them in full fit a few dozen todos where the preview fits a few hundred. `get_todo` serves one todo's full notes and dates, and it reaches completed todos too, so nothing is lost by not shipping notes in every list.
+A list read returns a preview of each todo's notes, capped at `NOTES_PREVIEW_CHARS`, rather than the whole thing. Notes are the bulk of a payload, so a read that carried them in full would fit a few dozen todos where the preview fits a few hundred. `get_todo` serves one todo's full notes and checklist items, and reaches completed and trashed todos too.
 
-`list_todos`, `find_todos`, and `query_logbook` each take a `limit`. It stops the JXA walk rather than trimming the response, which matters because every todo the walk visits costs several Apple Events.
+`list_todos`, `find_todos`, `search_todos`, and `query_logbook` each take a `limit`, applied in the query.
 
-Past that, a read that still exceeds 32KB drops items from the end and returns `{truncated, returned, total, note, items}` instead of the bare list. The `note` names an action that tool actually supports: a narrower tag or project for `find_todos`, a smaller `limit` for `list_todos`, and for `query_logbook`, re-querying with `end` set to the `completionDate` of the last item returned. A payload within budget is returned unchanged.
+Past that, a read that still exceeds 32KB drops items from the end and returns `{truncated, returned, total, note, items}` instead of the bare list. The `note` names an action that tool actually supports: a narrower tag or project for `find_todos`, a smaller `limit` for `list_todos`, and for `query_logbook`, re-querying with `end` set to the `stopped` time of the last item returned. A payload within budget is returned unchanged.
 
 The cap is about framing, not about the client's context: the payload is a JSON string nested in the JSON-RPC envelope, so escaping can roughly double it, and a proxy reading the line with Go's default `bufio.Scanner` drops anything past 64KB without saying why.
 
 ## Text Search
 
-`search_todos` matches a substring against a todo's title, its notes, or both. Matching is literal and case-sensitive, because that is what Things' own predicate does.
+`search_todos` matches a literal substring against a todo's title, its notes, or both, case-insensitively for ASCII, most recently modified first. `%` and `_` match themselves. It covers open todos, and completed and canceled ones too with `include_logbook`.
 
-The predicate runs inside Things rather than as a walk here, which is what makes it affordable: a title match answered in around 570ms and a notes match in around 200ms, against roughly 3s to walk the open todos and compare in JavaScript. Title and notes go as two predicates and merge by id, because Things answers an `_or` of the two with an empty result rather than a union.
+`list_todos` does not accept the logbook, which holds tens of thousands of items with nothing to narrow by. `query_logbook` bounds it by the date each todo was completed or canceled.
 
-The search covers open todos only. Scoping the same predicate to the logbook list did not return in two minutes, the same wall the date predicates hit. `query_logbook` remains the way to reach completed todos.
+## Database
 
-Note that Things keeps working on a predicate whose Apple Event already timed out. A single logbook `whose` left it churning long enough to time out unrelated searches that answer in under a second on their own.
+`src/db/schema.ts` is the one module that knows Things' SQLite layout, which Cultured Code does not document. `REQUIRED_SCHEMA` lists every table and column the adapter reads, and opening the database checks it, so a Things update that renames a column fails the first read and names what is missing. Codes the adapter has not seen, such as a new status value, throw `ThingsSchemaError` rather than reading as a default.
 
-`list_todos` does not accept the logbook. It holds tens of thousands of items with no attribute to narrow by, and a probe found no predicate that pushes a date filter down to Things: `whose({completionDate: ...})` against the logbook took 49 seconds and against all todos returned nothing. `query_logbook` walks newest-first and stops at the range boundary, which is the only bounded way in. That also rules out a cursor: resuming would re-walk from the top each time.
+`findDatabase` picks the most recently modified `main.sqlite` under Things' group container. `THINGS_DATABASE` overrides the path. The database opens read-only without `immutable`, so it sees Things' writes as they land in the WAL.
 
-`stdio.ts` also defaults `XCALL_TIMEOUT_SECONDS` to 10 so a write cannot spend a client's whole request budget. Both `run.sh` and `xcallBackstopMs` read it, putting the worst case around 47s. An operator's own value wins.
+`src/db/queries.ts` holds the reads, each validating its rows with zod. `src/db/fixture.ts` builds an in-memory database with the required schema and `make*` builders for tests.
+
+`src/db/smoke.integration.ts` runs against the live database: it checks the schema, decodes every open todo, a year of logbook, and all metadata, and compares each list's ids and order with what Things reports over JXA. Run it after a Things update:
+
+```bash
+bun test ./src/db/smoke.integration.ts
+```
 
 ## Layout
 
 - `stdio.ts`: the entry point. Constructs the server, registers the tools, connects the stdio transport.
-- `tools.ts`: the tool registrations, wrapping the plugin's read scripts and write modules.
+- `tools.ts`: the tool registrations, reading through `src/db/` and writing through the plugin's URL modules.
+- `landing.ts`: the polling that confirms a write landed.
 - `tags.ts`: resolves a write's tags against Things and creates missing ones on request.
 - `jxa.ts`: locates the `mac` plugin's JXA runner by filesystem layout and spawns it.
 
@@ -132,14 +155,10 @@ Each message needs its own trailing newline. The transport frames on newlines, s
 
 `bunx @modelcontextprotocol/inspector bun src/mcp/stdio.ts` gives the same thing interactively.
 
-## What Cannot Be Read
-
-Checklist items are write-only. The URL scheme sets, prepends, and appends them, and `update_todos` exposes all three, but Things' scripting dictionary has no accessor for them, so no tool can read one back. `get_todo` says so in its description rather than returning a field that is always absent.
-
-A trashed todo keeps its id and still reports status `open`, so `get_todo` cannot tell one from a live todo.
-
 ## Constraints
 
-Every tool needs the Mac awake with a logged-in GUI session. Reads drive Things through Apple Events and writes hand off to Launch Services, and neither works if Things cannot run. Mail to Things stays the capture path when the Mac is asleep.
+Every tool needs the Mac awake with a logged-in GUI session. Writes hand off to Launch Services and Apple Events, which need Things able to run. Mail to Things stays the capture path when the Mac is asleep.
 
-The first tool call that touches Things prompts for a TCC Automation grant against whatever binary spawned it. Approve it once in System Settings if the dialog is missed.
+The process that spawns this server needs access to Things' group container (`~/Library/Group Containers/JLMPQHK86H.com.culturedcode.ThingsMac`), which macOS guards as another app's data. Without it every read fails naming the container. Grant the spawning binary Full Disk Access, or approve the App Data prompt.
+
+The first tag creation or delete prompts for a TCC Automation grant against the same binary. Approve it once in System Settings if the dialog is missed.

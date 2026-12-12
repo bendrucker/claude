@@ -1,0 +1,41 @@
+// Bun Snapshot v1, https://bun.sh/docs/test/snapshots
+
+exports[`metadata projects 1`] = `
+[
+  {
+    "area": "Home",
+    "areaId": "area",
+    "created": "2026-05-28T20:26:40.000Z",
+    "id": "project",
+    "modified": "2026-05-28T20:26:40.000Z",
+    "openTodos": 1,
+    "status": "open",
+    "title": "Garden",
+  },
+]
+`;
+
+exports[`metadata areas 1`] = `
+[
+  {
+    "id": "area",
+    "openProjects": 1,
+    "openTodos": 1,
+    "title": "Home",
+  },
+]
+`;
+
+exports[`metadata tags 1`] = `
+[
+  {
+    "id": "parent",
+    "title": "Places",
+  },
+  {
+    "id": "child",
+    "parent": "Places",
+    "title": "Store",
+  },
+]
+`;

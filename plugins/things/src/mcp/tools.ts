@@ -1,26 +1,28 @@
+import type { Database } from "bun:sqlite";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { ensureThingsRunning } from "../../scripts/ensure-running";
 import { buildAttribution } from "../../scripts/inbox";
 import { REORDER_MECHANISM, reorder } from "../../scripts/reorder";
+import { coerceAttributes, DEFAULT_LINK_BASE, openInBackground } from "../../scripts/url";
 import {
-  buildJsonPayload,
-  coerceAttributes,
-  DEFAULT_LINK_BASE,
-  type DispatchResult,
-  dispatch,
-  warnFallback,
-} from "../../scripts/url";
+  findNewProjects,
+  findTodos,
+  getProjects,
+  getTodo,
+  getTodos,
+  LISTS,
+  listMetadata,
+  listTodos,
+  modificationTimes,
+  newTodos,
+  queryLogbook,
+  searchTodos,
+} from "../db/queries";
+import { thingsDatabase } from "../db/store";
 import { runScript } from "./jxa";
+import { changedIds, LANDING_TIMEOUT_MS, type Sleep, waitFor } from "./landing";
 import { requireTags, type TagRequirer } from "./tags";
-
-const LIST_IDS = {
-  inbox: "TMInboxListSource",
-  today: "TMTodayListSource",
-  anytime: "TMNextListSource",
-  upcoming: "TMCalendarListSource",
-  someday: "TMSomedayListSource",
-} as const;
 
 const TODO_LINK_BASE = process.env.THINGS_LINK_BASE ?? DEFAULT_LINK_BASE;
 
@@ -42,6 +44,10 @@ function textResult(text: string) {
 
 function jsonResult(value: unknown) {
   return textResult(JSON.stringify(value));
+}
+
+function link(id: string): string {
+  return `${TODO_LINK_BASE}${id}`;
 }
 
 /**
@@ -127,27 +133,11 @@ export function limitItems(payload: unknown, guidance: string): unknown {
   };
 }
 
-/**
- * Surfaces the dispatch outcome without retrying: an xcall round trip that
- * produced no output is reported as a failure, since the todo may or may not
- * exist.
- */
-function writeResult(result: DispatchResult, action: string) {
-  warnFallback(result);
-  if (result.viaXcall && (result.output == null || result.output === "")) {
-    throw new Error(
-      `${action}: xcall returned no output. The operation may not have applied. ` +
-        "Do not retry until the cause is understood (retries create duplicates).",
-    );
-  }
-  if (result.id != null && result.id !== "") {
-    return textResult(`${action}: ${TODO_LINK_BASE}${result.id}`);
-  }
-  if (result.output != null && result.output !== "") {
-    return textResult(`${action}: ${result.output}`);
-  }
-  return textResult(`${action}: dispatched via Launch Services (no callback confirmation)`);
-}
+const LANDING_SECONDS = LANDING_TIMEOUT_MS / 1000;
+
+const CREATE_UNCONFIRMED = `Things took the request, but nothing new appeared in its database within ${LANDING_SECONDS}s. Search for the title before retrying, since a retry can create a duplicate.`;
+
+const UPDATE_UNCONFIRMED = `No change appeared for these ids within ${LANDING_SECONDS}s. Things leaves a todo's modification time alone when an update changes nothing, so compare the state returned here with what was asked before retrying.`;
 
 // Explicit `| undefined` on every property: under exactOptionalPropertyTypes an
 // optional property rejects an explicit undefined, and the tool handler spreads
@@ -256,6 +246,24 @@ export function buildProjectPayload(params: Map<string, string>, headings: Headi
   ]);
 }
 
+/** The JSON command's payload updating each todo, with per-todo attribute overrides. */
+export function buildUpdatePayload(
+  ids: string[],
+  attributes: Map<string, string>,
+  overrides = new Map<string, Map<string, string>>(),
+): string {
+  return JSON.stringify(
+    ids.map((id) => ({
+      type: "to-do" as const,
+      operation: "update" as const,
+      id,
+      attributes: coerceAttributes(
+        Object.fromEntries([...attributes, ...(overrides.get(id) ?? new Map<string, string>())]),
+      ),
+    })),
+  );
+}
+
 /**
  * Ensures exactly one of title/titles is provided. The Things URL scheme's
  * behavior when `add` receives both is undocumented and may create extra
@@ -285,26 +293,49 @@ export function validateNonBlank(values: string[], field: string): void {
   }
 }
 
+const DATELESS_SCHEDULES = new Set(["anytime", "someday"]);
+
 /**
- * A date `new Date` cannot parse becomes `Invalid Date`, and every comparison
- * against one is false. `query-logbook.js` would then skip its early
- * termination and walk all 10k+ completed todos, which is the scan the date
- * range exists to avoid. Rejecting here keeps that out of the JXA script, whose
- * ES5 dialect makes the check awkward to express.
+ * Appends a reminder to the `when` value as `when@HH:MM`, the URL scheme's only
+ * way to set one. A reminder needs a date. `fallback` supplies the date the
+ * todo already has when the caller leaves `when` out.
  */
+export function scheduleWithReminder(
+  when: string | undefined,
+  reminder: string | undefined,
+  fallback: string | null | undefined,
+): string | undefined {
+  if (reminder === undefined) return when;
+  const date = when ?? fallback;
+  if (date === undefined || date === null || DATELESS_SCHEDULES.has(date)) {
+    throw new Error("A reminder needs a date. Pass when with a day, such as today or 2026-07-31.");
+  }
+  if (date.includes("@")) {
+    throw new Error("Give the time in reminder or in when, not both");
+  }
+  return `${date}@${reminder}`;
+}
+
 const isoDate = z.string().refine((value) => !Number.isNaN(Date.parse(value)), {
   message: "must be an ISO 8601 date",
 });
 
 /**
  * Things takes a blank id silently, so a write carrying one reports success
- * having changed nothing. Rejecting in the schema keeps the request out of the
- * handler, which is where Things gets launched.
+ * having changed nothing.
  */
 const todoIds = z.array(z.string().trim().min(1)).min(1);
 
 const whenDescription =
   "Schedule: today, tomorrow, evening, anytime, someday, yyyy-mm-dd, or natural language like 'next week'";
+
+const reminderParameter = z
+  .string()
+  .regex(/^([01]?\d|2[0-3]):[0-5]\d$/, "must be a 24-hour time such as 16:00")
+  .optional()
+  .describe(
+    "Reminder time, 24-hour HH:MM. Combines with when, and needs a day: without when it uses the todo's current date (add_todo defaults to today).",
+  );
 
 const tagsDescription = "Tag names; each must already exist in Things unless create_tags is set";
 
@@ -316,7 +347,8 @@ const listIdDescription = "Move the todo into the project or area with this id";
 const headingDescription =
   "Heading title within the target project, matched exactly. Things ignores a heading it does not find and files the todo at the project's top level without comment, so prefer heading_id when an id is at hand.";
 
-const headingIdDescription = "Heading id within the target project. Takes precedence over heading.";
+const headingIdDescription =
+  "Heading id within the target project, as list reads return it. Takes precedence over heading.";
 
 /** Checklist additions leave the existing items alone, unlike `checklist_items`. */
 function checklistAdditions(position: "top" | "bottom") {
@@ -329,42 +361,114 @@ function checklistAdditions(position: "top" | "bottom") {
 const createTagsDescription =
   "Create any tag that does not exist yet in Things. Without it, an unknown tag fails the call.";
 
-/**
- * A limit stops the JXA walk rather than trimming the response, and each todo
- * the walk visits costs several Apple Events. Passing one is what makes a large
- * list affordable, so it reads as a scan bound rather than a display bound.
- */
 const limitParameter = z
   .number()
   .int()
   .positive()
   .optional()
-  .describe("Stop after this many todos, bounding the scan and not just the response");
+  .describe("Return at most this many todos");
 
-function limitArgs(limit: number | undefined): string[] {
-  return limit === undefined ? [] : ["--limit", String(limit)];
-}
+const includeLogbookParameter = z
+  .boolean()
+  .optional()
+  .describe("Also return completed and canceled todos, which are otherwise excluded");
 
-/** What a write tool needs from Things, injectable for tests. */
+/** What the tools need from Things, injectable for tests. */
 export interface ThingsClient {
-  ensureRunning(): Promise<void>;
-  dispatch(command: string, params: Map<string, string>): Promise<DispatchResult>;
+  /** Runs a query against Things' database, opened read-only. */
+  read<T>(query: (db: Database) => T): T;
+  /** Hands a URL-scheme command to Things without bringing it forward. */
+  send(command: string, params: Map<string, string>): Promise<void>;
   requireTags: TagRequirer;
-  /** Waits out the URL scheme's rate limit between batches. */
-  pace(ms: number): Promise<void>;
+  sleep: Sleep;
+  /** Unix seconds, compared against a created item's `creationDate`. */
+  now(): number;
   /** Moves todos to the Trash through Apple Events, the URL scheme having no delete. */
   deleteTodos(ids: string[]): Promise<void>;
 }
 
 const defaultClient: ThingsClient = {
-  ensureRunning: ensureThingsRunning,
-  dispatch,
+  read: (query) => query(thingsDatabase()),
+  send: openInBackground,
   requireTags,
-  pace: Bun.sleep,
+  sleep: Bun.sleep,
+  now: () => Date.now() / 1000,
   deleteTodos: async (ids) => {
+    await ensureThingsRunning();
     await runScript("delete-todos.js", ids);
   },
 };
+
+/** Fails on ids Things does not hold, which an update would otherwise skip without a word. */
+function requireKnownIds(known: Map<string, unknown>, ids: string[]): void {
+  const unknown = ids.filter((id) => !known.has(id));
+  if (unknown.length > 0) throw new Error(`Todo not found: ${unknown.join(", ")}`);
+}
+
+/** Sends an update and returns the ids whose modification time never moved. */
+async function sendAndAwaitChange(
+  client: ThingsClient,
+  ids: string[],
+  dispatches: [string, Map<string, string>][],
+): Promise<string[]> {
+  const before = client.read((db) => modificationTimes(db, ids));
+  requireKnownIds(before, ids);
+  for (const [index, [command, params]] of dispatches.entries()) {
+    // oxlint-disable-next-line no-await-in-loop -- deliberate pacing: the Things URL scheme drops batches sent back to back.
+    if (index > 0) await client.sleep(BATCH_DELAY_MS);
+    // oxlint-disable-next-line no-await-in-loop -- batches go out in order, one rate-limit window apart.
+    await client.send(command, params);
+  }
+  const changed = () =>
+    changedIds(
+      ids,
+      before,
+      client.read((db) => modificationTimes(db, ids)),
+    );
+  await waitFor(() => (changed().length === ids.length ? true : null), client.sleep);
+  const landed = new Set(changed());
+  return ids.filter((id) => !landed.has(id));
+}
+
+function updateOutcome(client: ThingsClient, ids: string[], unconfirmed: string[]) {
+  return limitItems(
+    {
+      confirmed: unconfirmed.length === 0,
+      unconfirmed: unconfirmed.length > 0 ? unconfirmed : undefined,
+      note: unconfirmed.length > 0 ? UPDATE_UNCONFIRMED : undefined,
+      items: client.read((db) => getTodos(db, ids)),
+    },
+    "Read the remaining todos with get_todo.",
+  );
+}
+
+/**
+ * Sends an `add` and waits for todos with these titles to appear, skipping any
+ * that already existed. Returns the new ids in creation order, or the ones that
+ * appeared before the timeout.
+ */
+async function sendAndAwaitCreation(
+  client: ThingsClient,
+  titles: string[],
+  params: Map<string, string>,
+): Promise<string[]> {
+  // creationDate and the clock read here can straddle a second, so look back one.
+  const since = client.now() - 1;
+  const existing = new Set(client.read((db) => newTodos(db, titles, since)).map((todo) => todo.id));
+  await client.send("add", params);
+
+  const created = () =>
+    client
+      .read((db) => newTodos(db, titles, since))
+      .filter((todo) => !existing.has(todo.id))
+      .map((todo) => todo.id);
+  return (
+    (await waitFor(() => {
+      const ids = created();
+      return ids.length >= titles.length ? ids : null;
+    }, client.sleep)) ?? created()
+  );
+}
 
 export function registerTools(server: McpServer, client: ThingsClient = defaultClient): void {
   server.registerTool(
@@ -372,17 +476,17 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "List todos in a built-in list",
       description:
-        "Read the todos in a built-in Things list. Returns a notes preview per todo, with get_todo serving one todo's full notes. The logbook is absent here because it can hold tens of thousands of items with nothing to narrow by. Use query_logbook, which bounds by date.",
+        "Read the todos in a built-in Things list, in the order Things shows them. Each todo carries its project, area, and heading (names and ids), schedule, reminder, deadline, tags, checklist progress, and a notes preview, with get_todo serving one todo's full notes. The logbook is absent here because it can hold tens of thousands of items with nothing to narrow by. Use query_logbook, which bounds by date.",
       inputSchema: {
-        list: z.enum(["inbox", "today", "anytime", "upcoming", "someday"]),
+        list: z.enum(LISTS),
         limit: limitParameter,
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ list, limit }) =>
+    ({ list, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("query-list.js", [LIST_IDS[list], ...limitArgs(limit)]),
+          client.read((db) => listTodos(db, list, limit)),
           "Pass a limit, or use find_todos to narrow by tag or project.",
         ),
       ),
@@ -393,41 +497,35 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Read one todo in full",
       description:
-        "Read one todo by id, with its full notes and dates. The counterpart to the previews the list reads return. Works for completed todos too. Checklist items are not included: Things' scripting interface cannot read them.",
+        "Read one todo by id, with its full notes, checklist items, and dates. The counterpart to the previews the list reads return. Works for completed and trashed todos too.",
       inputSchema: {
         id: z.string().trim().min(1).describe("Todo id, as returned by any list read"),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ id }) => jsonResult(await runScript("get-todo.js", [id])),
+    ({ id }) => jsonResult(client.read((db) => getTodo(db, id))),
   );
 
   server.registerTool(
     "find_todos",
     {
-      title: "Find todos by tag or project",
+      title: "Find todos by tag, project, or area",
       description:
-        "Find open todos by tag (searched across Inbox/Today/Anytime/Upcoming/Someday), by project name, or by area name. An area returns only the todos filed directly in it, since a todo inside one of its projects belongs to that project. Set include_logbook to also return completed and cancelled todos. Returns a notes preview per todo, with get_todo serving one todo's full notes.",
+        "Find open todos by tag, by project name (including todos under its headings), or by area name. An area returns only the todos filed directly in it, since a todo inside one of its projects belongs to that project. Names match case-insensitively.",
       inputSchema: {
         by: z.enum(["tag", "project", "area"]),
-        value: z.string().describe("Tag, project, or area name, matched exactly"),
-        include_logbook: z
-          .boolean()
-          .optional()
-          .describe("Also return completed and cancelled todos, which are otherwise excluded"),
+        value: z.string().describe("Tag, project, or area name"),
+        include_logbook: includeLogbookParameter,
         limit: limitParameter,
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ by, value, include_logbook, limit }) =>
+    ({ by, value, include_logbook, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("find-todos.js", [
-            by,
-            value,
-            ...(include_logbook ? ["--logbook"] : []),
-            ...limitArgs(limit),
-          ]),
+          client.read((db) =>
+            findTodos(db, by, value, { includeLogbook: include_logbook ?? false, limit }),
+          ),
           "Search a narrower tag or project, or leave include_logbook unset to skip completed todos.",
         ),
       ),
@@ -438,26 +536,25 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Search todos by text",
       description:
-        "Find todos whose title or notes contain a substring. Matching is case-sensitive and literal, not a word or fuzzy search. Covers open todos only: Things cannot answer a text search over the logbook in bounded time, so use query_logbook to reach completed todos.",
+        "Find todos whose title or notes contain a substring, case-insensitively, most recently modified first. Literal matching, not a word or fuzzy search.",
       inputSchema: {
         text: z.string().trim().min(1).describe("Substring to look for"),
         field: z
-          .enum(["name", "notes", "both"])
+          .enum(["title", "notes", "both"])
           .optional()
           .describe("Where to look. Defaults to both."),
+        include_logbook: includeLogbookParameter,
         limit: limitParameter,
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ text, field, limit }) =>
+    ({ text, field, include_logbook, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("search-todos.js", [
-            text,
-            ...(field === undefined ? [] : ["--field", field]),
-            ...limitArgs(limit),
-          ]),
-          "Search a longer or more distinctive substring, or set field to name only.",
+          client.read((db) =>
+            searchTodos(db, text, { field, includeLogbook: include_logbook ?? false, limit }),
+          ),
+          "Search a longer or more distinctive substring, or set field to title only.",
         ),
       ),
   );
@@ -467,30 +564,27 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Query completed todos",
       description:
-        "Read completed todos from the logbook within a date range, newest first with early termination. Optionally filter by a notes substring.",
+        "Read completed and canceled todos stopped within a date range, newest first. A bare date covers that whole local day. Optionally filter by a notes substring.",
       inputSchema: {
         start: isoDate.describe("Start of range, ISO 8601 (e.g. 2026-07-01)"),
-        end: isoDate.describe("End of range, ISO 8601"),
+        end: isoDate.describe("End of range, ISO 8601. A bare date includes that whole day."),
         notes_contains: z
           .string()
           .optional()
           .describe(
-            "Only todos whose notes contain this substring. Matched literally and case-sensitively against the notes alone, never the title.",
+            "Only todos whose notes contain this substring, matched case-sensitively against the notes alone. Matching todos return their full notes.",
           ),
         limit: limitParameter,
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ start, end, notes_contains, limit }) =>
+    ({ start, end, notes_contains, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("query-logbook.js", [
-            start,
-            end,
-            ...(notes_contains !== undefined ? ["--notes-contains", notes_contains] : []),
-            ...limitArgs(limit),
-          ]),
-          "Results run newest first. To continue backwards, re-query with end set to the completionDate of the last item returned.",
+          client.read((db) =>
+            queryLogbook(db, start, end, { notesContains: notes_contains, limit }),
+          ),
+          "Results run newest first. To continue backwards, re-query with end set to the stopped time of the last item returned.",
         ),
       ),
   );
@@ -499,13 +593,14 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     "list_metadata",
     {
       title: "List projects, areas, or tags",
-      description: "List all projects, areas, or tags with their IDs.",
+      description:
+        "List open projects, areas, or tags with their ids. Projects carry their area and open todo count, areas their open todo and project counts, and tags their parent tag.",
       inputSchema: {
         type: z.enum(["projects", "areas", "tags"]),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ type }) => jsonResult(await runScript("query-metadata.js", [type])),
+    ({ type }) => jsonResult(client.read((db) => listMetadata(db, type))),
   );
 
   server.registerTool(
@@ -513,11 +608,12 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Create a todo",
       description:
-        "Create a todo. Goes to the inbox unless when/list places it elsewhere. For quick captures that should carry Claude attribution, use capture_inbox instead.",
+        "Create a todo and return its id and stored state. Goes to the inbox unless when/list places it elsewhere. For quick captures that should carry Claude attribution, use capture_inbox instead.",
       inputSchema: {
         title: z.string().trim().min(1),
         notes: z.string().optional().describe("Markdown supported, max 10,000 chars"),
         when: z.string().optional().describe(whenDescription),
+        reminder: reminderParameter,
         deadline: z.string().optional().describe("yyyy-mm-dd"),
         tags: z.array(z.string()).optional().describe(tagsDescription),
         create_tags: z.boolean().optional().describe(createTagsDescription),
@@ -528,13 +624,20 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
         heading_id: z.string().optional().describe(headingIdDescription),
       },
     },
-    async (args) => {
-      await client.ensureRunning();
+    async ({ reminder, ...args }) => {
+      const when = scheduleWithReminder(args.when, reminder, "today");
       const params = writeParams({
         ...args,
+        when,
         tags: args.tags && (await client.requireTags(args.tags, args.create_tags ?? false)),
       });
-      return writeResult(await client.dispatch("add", params), `Created "${args.title}"`);
+      const [id] = await sendAndAwaitCreation(client, [args.title], params);
+      if (id === undefined) return jsonResult({ confirmed: false, note: CREATE_UNCONFIRMED });
+      return jsonResult({
+        confirmed: true,
+        link: link(id),
+        todo: client.read((db) => getTodo(db, id)),
+      });
     },
   );
 
@@ -543,7 +646,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Create a project",
       description:
-        "Create a project, optionally with initial todos and headings. Headings can only be created here: Things offers no way to add one to an existing project.",
+        "Create a project, optionally with initial todos and headings, and return its id and stored state. Headings can only be created here: Things offers no way to add one to an existing project.",
       inputSchema: {
         title: z.string().trim().min(1),
         notes: z.string().optional(),
@@ -573,19 +676,30 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       for (const [index, heading] of (headings ?? []).entries()) {
         if (heading.todos) validateNonBlank(heading.todos, `headings[${index}].todos`);
       }
-      await client.ensureRunning();
       const params = writeParams({
         ...args,
         tags: args.tags && (await client.requireTags(args.tags, args.create_tags ?? false)),
       });
-      const action = `Created project "${args.title}"`;
-      if (headings === undefined || headings.length === 0) {
-        return writeResult(await client.dispatch("add-project", params), action);
-      }
-      // add-project has no heading param, so a project with headings goes
-      // through the JSON command, the only write that creates one.
-      const data = new Map([["data", buildProjectPayload(params, headings)]]);
-      return writeResult(await client.dispatch("json", data), action);
+
+      const since = client.now() - 1;
+      const existing = new Set(
+        client.read((db) => findNewProjects(db, args.title, since)).map((project) => project.id),
+      );
+      // add-project has no heading param. The JSON command is the only write
+      // that creates a heading.
+      await (headings === undefined || headings.length === 0
+        ? client.send("add-project", params)
+        : client.send("json", new Map([["data", buildProjectPayload(params, headings)]])));
+
+      const project = await waitFor(
+        () =>
+          client
+            .read((db) => findNewProjects(db, args.title, since))
+            .find((candidate) => !existing.has(candidate.id)) ?? null,
+        client.sleep,
+      );
+      if (project === null) return jsonResult({ confirmed: false, note: CREATE_UNCONFIRMED });
+      return jsonResult({ confirmed: true, link: link(project.id), project });
     },
   );
 
@@ -594,7 +708,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Update a project",
       description:
-        "Update one project: retitle, edit notes, reschedule, retag, move to another area, complete, or cancel. Things refuses to complete a project while any child todo is open.",
+        "Update one project: retitle, edit notes, reschedule, retag, move to another area, complete, or cancel. Returns the project's stored state once the change lands. Things refuses to complete a project while any child todo is open.",
       inputSchema: {
         id: z.string().trim().min(1).describe("Project id, as returned by list_metadata"),
         title: z.string().optional(),
@@ -624,17 +738,22 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       if (writeParams(rest).size === 0) {
         throw new Error("At least one attribute to update is required");
       }
-      await client.ensureRunning();
-
       const createMissing = create_tags ?? false;
       const params = writeParams({
         ...rest,
         tags: rest.tags && (await client.requireTags(rest.tags, createMissing)),
         add_tags: rest.add_tags && (await client.requireTags(rest.add_tags, createMissing)),
       });
-
       params.set("id", id);
-      return writeResult(await client.dispatch("update-project", params), `Updated project ${id}`);
+
+      const unconfirmed = await sendAndAwaitChange(client, [id], [["update-project", params]]);
+      const [project] = client.read((db) => getProjects(db, [id]));
+      return jsonResult({
+        confirmed: unconfirmed.length === 0,
+        note: unconfirmed.length > 0 ? UPDATE_UNCONFIRMED : undefined,
+        link: link(id),
+        project,
+      });
     },
   );
 
@@ -643,7 +762,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Update todos",
       description:
-        "Update one or more todos: retitle, edit notes, reschedule (when), set deadline, retag, move to another project, area, or heading, complete, or cancel. A heading applies only within the todo's project, so pair it with list or list_id to move a todo under a heading in another project. Multiple IDs batch through the JSON command, rate-limited to 250 operations per 10 seconds. Repeating todos cannot have when/deadline updated.",
+        "Update one or more todos: retitle, edit notes, reschedule (when), set a reminder, set deadline, retag, move to another project, area, or heading, complete, or cancel. Returns each todo's stored state once the change lands. An unknown id fails the call with nothing written. A heading applies only within the todo's project, so pair it with list or list_id to move a todo under a heading in another project. Multiple IDs batch through the JSON command, rate-limited to 250 operations per 10 seconds. Repeating todos cannot have when/deadline updated.",
       inputSchema: {
         ids: todoIds,
         title: z.string().optional(),
@@ -651,6 +770,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
         prepend_notes: z.string().optional(),
         append_notes: z.string().optional(),
         when: z.string().optional().describe(whenDescription),
+        reminder: reminderParameter,
         deadline: z.string().optional().describe("yyyy-mm-dd"),
         tags: z.array(z.string()).optional().describe(`Replaces existing tags. ${tagsDescription}`),
         add_tags: z
@@ -669,11 +789,20 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
         canceled: z.boolean().optional(),
       },
     },
-    async ({ ids, create_tags, ...rest }) => {
-      if (writeParams(rest).size === 0) {
+    async ({ ids, create_tags, reminder, ...rest }) => {
+      if (writeParams(rest).size === 0 && reminder === undefined) {
         throw new Error("At least one attribute to update is required");
       }
-      await client.ensureRunning();
+
+      // A reminder without a when keeps each todo's own date.
+      const schedules = new Map<string, Map<string, string>>();
+      if (reminder !== undefined) {
+        const current = client.read((db) => getTodos(db, ids));
+        for (const todo of current) {
+          const when = scheduleWithReminder(rest.when, reminder, todo.when);
+          if (when !== undefined) schedules.set(todo.id, new Map([["when", when]]));
+        }
+      }
 
       // Both tag fields resolve up front. A rejection landing partway through
       // the batch loop would leave the earlier chunks already written.
@@ -684,36 +813,17 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
         add_tags: rest.add_tags && (await client.requireTags(rest.add_tags, createMissing)),
       });
 
-      if (ids.length === 1 && ids[0] != null && ids[0] !== "") {
-        const params = new Map(attributes);
-        params.set("id", ids[0]);
-        return writeResult(await client.dispatch("update", params), `Updated ${ids[0]}`);
-      }
+      const [only] = ids;
+      const dispatches: [string, Map<string, string>][] =
+        ids.length === 1 && only !== undefined
+          ? [["update", new Map([...attributes, ...(schedules.get(only) ?? []), ["id", only]])]]
+          : chunk(ids, BATCH_SIZE).map((batch) => [
+              "json",
+              new Map([["data", buildUpdatePayload(batch, attributes, schedules)]]),
+            ]);
 
-      const payloadAttributes = Object.fromEntries(attributes);
-      const applied: string[] = [];
-      for (const [index, batch] of chunk(ids, BATCH_SIZE).entries()) {
-        // oxlint-disable-next-line no-await-in-loop -- deliberate pacing: the Things URL scheme drops batches sent back to back.
-        if (index > 0) await client.pace(BATCH_DELAY_MS);
-        const params = new Map<string, string>();
-        params.set("data", buildJsonPayload(batch, payloadAttributes));
-        try {
-          // oxlint-disable-next-line no-await-in-loop -- a failed batch names the batches already applied, which requires knowing their order.
-          writeResult(await client.dispatch("json", params), `Updated ${batch.length} todos`);
-        } catch (error) {
-          // A batch that fails leaves the earlier ones applied. Naming them
-          // keeps a retry from updating those todos a second time.
-          const message = error instanceof Error ? error.message : String(error);
-          throw new Error(
-            applied.length > 0
-              ? `${message}\nAlready updated: ${applied.join(", ")}. Retry only the remaining IDs.`
-              : message,
-            { cause: error },
-          );
-        }
-        applied.push(...batch);
-      }
-      return textResult(`Updated ${applied.length} todos`);
+      const unconfirmed = await sendAndAwaitChange(client, ids, dispatches);
+      return jsonResult(updateOutcome(client, ids, unconfirmed));
     },
   );
 
@@ -722,7 +832,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Capture to inbox with Claude attribution",
       description:
-        "Quick-capture one or more todos to the inbox. Each todo is tagged 'claude'; pass session_id (and directory) to append resume attribution to the notes.",
+        "Quick-capture one or more todos to the inbox and return their ids and stored state. Each todo is tagged 'claude'; pass session_id (and directory) to append resume attribution to the notes.",
       inputSchema: {
         title: z.string().optional().describe("Single todo title"),
         titles: z.array(z.string()).optional().describe("Multiple todo titles"),
@@ -754,7 +864,6 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     },
     async (args) => {
       validateCaptureTitles(args.title, args.titles);
-      await client.ensureRunning();
 
       // Lowercase to match the tag Things stores. resolveTags folds case, so a
       // caller naming it too gets one tag rather than two spellings of it.
@@ -770,10 +879,14 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       }
 
       const params = writeParams({ ...args, tags, notes });
-      const first = args.title ?? args.titles?.[0] ?? "(untitled)";
-      const extra =
-        args.titles && args.titles.length > 1 ? ` (+${args.titles.length - 1} more)` : "";
-      return writeResult(await client.dispatch("add", params), `Captured "${first}"${extra}`);
+      const titles = args.titles ?? (args.title === undefined ? [] : [args.title]);
+      const ids = await sendAndAwaitCreation(client, titles, params);
+      return jsonResult({
+        confirmed: ids.length >= titles.length,
+        note: ids.length < titles.length ? CREATE_UNCONFIRMED : undefined,
+        links: ids.map(link),
+        items: client.read((db) => getTodos(db, ids)),
+      });
     },
   );
 
@@ -788,10 +901,21 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       },
     },
     async ({ ids, list }) => {
-      await client.ensureRunning();
-      return jsonResult(
-        await reorder(list, ids, (command, params) => client.dispatch(command, params)),
-      );
+      await reorder(list, ids, async (command, params) => {
+        const unconfirmed = await sendAndAwaitChange(client, ids, [[command, params]]);
+        if (unconfirmed.length > 0) {
+          throw new Error(
+            `Reordering stopped: ${unconfirmed.join(", ")} did not move within ${LANDING_SECONDS}s, so the next step was not sent. Read the todos before retrying.`,
+          );
+        }
+      });
+      return jsonResult({
+        confirmed: true,
+        list,
+        items: client
+          .read((db) => getTodos(db, ids))
+          .map((todo) => ({ id: todo.id, title: todo.title, list: todo.list })),
+      });
     },
   );
 
@@ -806,7 +930,17 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     },
     async ({ ids }) => {
       await client.deleteTodos(ids);
-      return textResult(`Moved ${ids.length} todo${ids.length === 1 ? "" : "s"} to the Trash`);
+      const trashed = () => client.read((db) => getTodos(db, ids));
+      const landed = await waitFor(() => {
+        const todos = trashed();
+        return todos.every((todo) => todo.trashed === true) ? todos : null;
+      }, client.sleep);
+      const items = (landed ?? trashed()).map((todo) => ({
+        id: todo.id,
+        title: todo.title,
+        trashed: todo.trashed === true,
+      }));
+      return jsonResult({ confirmed: landed !== null, items });
     },
   );
 }

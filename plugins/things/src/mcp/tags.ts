@@ -7,8 +7,10 @@
  * runner behind `DispatchActions`.
  */
 
-import { z } from "zod";
+import { ensureThingsRunning } from "../../scripts/ensure-running";
 import { resolveTags } from "../../scripts/tags";
+import { listTags } from "../db/queries";
+import { thingsDatabase } from "../db/store";
 import { runScript } from "./jxa";
 
 export interface TagActions {
@@ -16,14 +18,12 @@ export interface TagActions {
   createTags(names: string[]): Promise<void>;
 }
 
-const TagList = z.array(z.object({ name: z.string() }));
-
-async function fetchTags(): Promise<string[]> {
-  const tags = TagList.parse(await runScript("query-metadata.js", ["tags"]));
-  return tags.map((tag) => tag.name);
+function fetchTags(): Promise<string[]> {
+  return Promise.resolve(listTags(thingsDatabase()).map((tag) => tag.title));
 }
 
 async function createTags(names: string[]): Promise<void> {
+  await ensureThingsRunning();
   await runScript("create-tags.js", names);
 }
 
@@ -31,11 +31,7 @@ const defaultActions: TagActions = { fetchTags, createTags };
 
 export type TagRequirer = (requested: string[], createMissing: boolean) => Promise<string[]>;
 
-/**
- * Builds a requirer over its own cache of Things' tag list. The fetch measures
- * around two seconds, which is too much to spend on every write, so it is held
- * for the process lifetime.
- */
+/** Builds a requirer over its own cache of Things' tag list, refetched on a miss. */
 export function createTagRequirer(actions: TagActions = defaultActions): TagRequirer {
   let cached: string[] | null = null;
 

@@ -44,15 +44,24 @@ async function* lines(stream: ReadableStream<Uint8Array>): AsyncGenerator<string
   if (pending !== "") yield pending;
 }
 
-/** A line's JSON value, or `undefined` for a line that isn't JSON. */
-function parseLine(line: string): unknown {
+/** The values on a JSON-RPC line, or `undefined` for a line that isn't JSON. */
+interface ParsedLine {
+  batch: boolean;
+  values: unknown[];
+}
+
+function parseLine(line: string): ParsedLine | undefined {
+  let parsed: unknown;
   try {
-    return JSON.parse(line);
+    parsed = JSON.parse(line);
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
     // Not JSON-RPC: the caller passes the line through untouched.
     return undefined;
   }
+  return Array.isArray(parsed)
+    ? { batch: true, values: parsed }
+    : { batch: false, values: [parsed] };
 }
 
 /**
@@ -62,14 +71,20 @@ function parseLine(line: string): unknown {
 function rewriteLine(line: string, rewrite: (message: JsonRpcMessage) => JsonRpcMessage): string {
   const parsed = parseLine(line);
   if (parsed === undefined) return line;
-  const apply = (value: unknown): unknown => (isJsonRpcMessage(value) ? rewrite(value) : value);
-  return JSON.stringify(Array.isArray(parsed) ? parsed.map(apply) : apply(parsed));
+  const values = parsed.values.map((value) => (isJsonRpcMessage(value) ? rewrite(value) : value));
+  return JSON.stringify(parsed.batch ? values : values[0]);
 }
 
 function isToolCall(line: string): boolean {
-  const parsed = parseLine(line);
-  const values: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
+  const values = parseLine(line)?.values ?? [];
   return values.some((value) => isJsonRpcMessage(value) && value.method === "tools/call");
+}
+
+/** This process's own tools/list answer, when `line` is that answer. */
+function ownListAnswer(line: string): JsonRpcMessage | undefined {
+  const parsed = parseLine(line);
+  const [value] = parsed?.batch === false ? parsed.values : [];
+  return isJsonRpcMessage(value) && value.id === OWN_LIST_ID ? value : undefined;
 }
 
 export async function run(env: Env = process.env): Promise<number> {
@@ -80,14 +95,9 @@ export async function run(env: Env = process.env): Promise<number> {
     stderr: "inherit",
     env,
   });
-  let exited = false;
-  const childExit = child.exited.then((code) => {
-    exited = true;
-    return code;
-  });
   const toInbox = (line: string) => {
     // Once the shim is gone, the run ends with its exit code; nothing more is sent.
-    if (exited) return;
+    if (child.exitCode !== null) return;
     void child.stdin.write(`${line}\n`);
     void child.stdin.flush();
   };
@@ -109,9 +119,9 @@ export async function run(env: Env = process.env): Promise<number> {
   const fromInbox = (async () => {
     for await (const line of lines(child.stdout)) {
       if (line.trim() === "") continue;
-      const parsed = parseLine(line);
-      if (isJsonRpcMessage(parsed) && parsed.id === OWN_LIST_ID) {
-        rewriter.readToolList(parsed);
+      const own = ownListAnswer(line);
+      if (own !== undefined) {
+        rewriter.readToolList(own);
         // A failed own list still releases the call; it then goes unfilled.
         ownList.resolve();
         continue;
@@ -127,11 +137,11 @@ export async function run(env: Env = process.env): Promise<number> {
       if (isToolCall(line)) await ensureListed();
       toInbox(rewriteLine(line, (message) => rewriter.toInbox(message)));
     }
-    if (!exited) void child.stdin.end();
-    return childExit;
+    if (child.exitCode === null) void child.stdin.end();
+    return child.exited;
   })();
 
-  const code = await Promise.race([fromClient, childExit]);
+  const code = await Promise.race([fromClient, child.exited]);
   await fromInbox;
   return code;
 }

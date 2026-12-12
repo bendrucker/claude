@@ -24,7 +24,10 @@ async function drive(messages: object[]) {
   const responses = stdout
     .split("\n")
     .filter((line) => line !== "")
-    .map((line): unknown => JSON.parse(line));
+    .map((line) => {
+      const response: unknown = JSON.parse(line);
+      return response;
+    });
   return { responses, stderr, exitCode: await proc.exited };
 }
 

@@ -52,7 +52,7 @@ const INIT = [
 ];
 
 /** The result of the call with id 1, which each session makes after initializing. */
-function callResult(responses: unknown[]): unknown {
+function callResult(responses: unknown[]) {
   for (const response of responses) {
     if (typeof response !== "object" || response === null) continue;
     if ("id" in response && response.id === 1 && "result" in response) return response.result;
@@ -60,7 +60,7 @@ function callResult(responses: unknown[]): unknown {
   return undefined;
 }
 
-async function session(command: string[], call: object): Promise<unknown> {
+async function session(command: string[], call: object) {
   const proc = Bun.spawn(command, {
     stdin: new TextEncoder().encode([...INIT, call].map((m) => `${JSON.stringify(m)}\n`).join("")),
     stdout: "pipe",
@@ -73,7 +73,10 @@ async function session(command: string[], call: object): Promise<unknown> {
     stdout
       .split("\n")
       .filter((line) => line !== "")
-      .map((line): unknown => JSON.parse(line)),
+      .map((line) => {
+        const response: unknown = JSON.parse(line);
+        return response;
+      }),
   );
 }
 

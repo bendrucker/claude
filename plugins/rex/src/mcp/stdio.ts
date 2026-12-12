@@ -1,0 +1,19 @@
+#!/usr/bin/env bun
+/**
+ * Read-only Rex MCP server over stdio.
+ *
+ * stdout is the JSON-RPC channel and carries nothing else. Diagnostics go to
+ * stderr, which tailgate captures into its logs. tailgate spawns this as a
+ * child process and owns OAuth, audience validation, and per-identity policy.
+ * See README.md.
+ */
+
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { registerTools } from "./tools";
+
+if (import.meta.main) {
+  const server = new McpServer({ name: "rex", version: "0.1.0" });
+  registerTools(server);
+  await server.connect(new StdioServerTransport());
+}

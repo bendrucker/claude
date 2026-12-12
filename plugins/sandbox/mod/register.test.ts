@@ -83,7 +83,7 @@ describe("Code Mode cells", () => {
     expect(result.isError).toBe(true);
     expect(result.context).toHaveLength(1);
     expect(result.context?.[0]).toContain("refused that cell as a whole");
-    expect(result.context?.[0]).toContain("\n    git push\n");
+    expect(result.context?.[0]).toContain("\n    git push 2>&1\n");
     expect(world.events.at(-1)?.detail).toEqual({
       flagged: 2,
       refused: true,

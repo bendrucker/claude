@@ -24,9 +24,9 @@ jobs:
     env:
       CLAUDE_SESSION_IMPORTS_DIR: /mnt/session-imports
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/bun-install
-      - uses: aws-actions/configure-aws-credentials@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/bun-install
+      - uses: aws-actions/configure-aws-credentials@v5.1.1
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: us-east-1

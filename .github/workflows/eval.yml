@@ -43,11 +43,11 @@ jobs:
       native: ${{ steps.select.outputs.native }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
         if: github.event_name == 'pull_request'
 
       # A labeled PR runs every suite whose cases, loaded plugins, or wrapped
@@ -86,7 +86,7 @@ jobs:
       SUITE_DIR: ${{ matrix.suite }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Check suite and credentials
         env:
@@ -100,7 +100,7 @@ jobs:
 
       # Skill context injection runs scripts with bun, and the runner and
       # compare.ts need the workspace dependencies.
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
       - name: Name suite
         run: |
@@ -108,7 +108,7 @@ jobs:
           name=${name#evals/}
           echo "SUITE=${name//\//-}" >> "$GITHUB_ENV"
 
-      - uses: ./.github/actions/claude-code
+      - uses: $/.github/actions/claude-code
         with:
           sandbox: true
 
@@ -151,7 +151,7 @@ jobs:
       - name: Upload results
         id: upload
         if: steps.eval.outcome != 'skipped' && hashFiles(format('{0}/results/*/aggregate-result.json', env.SUITE_DIR)) != ''
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: eval-${{ env.SUITE }}-${{ github.run_id }}
           path: ${{ env.SUITE_DIR }}/results/

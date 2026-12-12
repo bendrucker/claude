@@ -37,7 +37,7 @@ runs:
     # install.sh holds the version pin, so its hash keys the cache.
     - name: Restore Claude Code
       id: cache
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@v6.1.0
       with:
         path: |
           ~/.local/share/claude/versions
@@ -53,7 +53,7 @@ runs:
     # Saved before any step runs claude, which writes to ~/.claude.json.
     - name: Save Claude Code
       if: steps.cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+      uses: actions/cache/save@v6.1.0
       with:
         path: |
           ~/.local/share/claude/versions

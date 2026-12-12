@@ -18,7 +18,10 @@ beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), "marketplace-test-"));
 
   // Fully present local plugin: on disk, listed, enabled, with hooks + mcp + manifest.
-  await Bun.write(join(root, "plugins/alpha/.claude-plugin/plugin.json"), '{ "name": "alpha" }');
+  await Bun.write(
+    join(root, "plugins/alpha/.claude-plugin/plugin.json"),
+    JSON.stringify({ name: "alpha", mcpServers: { "alpha-server": { command: "x" } } }),
+  );
   await Bun.write(
     join(root, "plugins/alpha/hooks/hooks.json"),
     JSON.stringify({
@@ -26,10 +29,6 @@ beforeAll(async () => {
         PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "bun x.ts" }] }],
       },
     }),
-  );
-  await Bun.write(
-    join(root, "plugins/alpha/.mcp.json"),
-    JSON.stringify({ mcpServers: { "alpha-server": { command: "x" } } }),
   );
 
   // Listed local plugin that is disabled, with a function-hooks module and no command hooks.

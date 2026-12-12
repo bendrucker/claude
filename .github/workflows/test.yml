@@ -127,6 +127,9 @@ jobs:
       - name: Check marketplace completeness
         run: bun scripts/check-marketplace.ts
 
+      - name: Check for tracked .mcp.json
+        run: bun scripts/check-mcp-json.ts
+
       - name: Check enabled plugin ids
         run: bun scripts/check-plugin-ids.ts
 

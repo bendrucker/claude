@@ -329,7 +329,7 @@ export async function collect(): Promise<Inventory> {
       plugin.mcpServers.map((name) => ({
         name,
         plugin: plugin.name,
-        path: `plugins/${plugin.name}/.mcp.json`,
+        path: `plugins/${plugin.name}/.claude-plugin/plugin.json`,
       })),
     ),
   };

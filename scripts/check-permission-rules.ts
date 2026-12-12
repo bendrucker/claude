@@ -31,7 +31,7 @@ export function normalizeMcpName(name: string): string {
 }
 
 /**
- * A server a plugin's `.mcp.json` declares. Its tools are named
+ * A server a plugin's `plugin.json` declares. Its tools are named
  * `mcp__plugin_<plugin>_<server>__<tool>`, and an MCP rule reaches only the
  * server it names, so `mcp__<server>` never matches them.
  */
@@ -67,16 +67,18 @@ export function ruleViolations(rules: string[], servers: PluginServer[]): string
   return violations;
 }
 
-const McpConfig = z.looseObject({ mcpServers: z.record(z.string(), z.unknown()).optional() });
+const Manifest = z.looseObject({ mcpServers: z.unknown().optional() });
 
 async function pluginServers(): Promise<PluginServer[]> {
   const servers: PluginServer[] = [];
-  for (const { file, raw } of await loadTracked("plugins/*/.mcp.json")) {
+  for (const { file, raw } of await loadTracked("plugins/*/.claude-plugin/plugin.json")) {
     if (raw === null) continue;
     const plugin = file.split("/")[1] ?? "";
-    for (const server of Object.keys(decodeJson(McpConfig, raw, file).mcpServers ?? {})) {
-      servers.push({ plugin, server });
-    }
+    // A path or list of paths names no servers; only the inline form does.
+    const { mcpServers } = decodeJson(Manifest, raw, file);
+    if (mcpServers === null || typeof mcpServers !== "object" || Array.isArray(mcpServers))
+      continue;
+    for (const server of Object.keys(mcpServers)) servers.push({ plugin, server });
   }
   return servers;
 }

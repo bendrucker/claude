@@ -53,6 +53,13 @@ repos:
         pass_filenames: false
         entry: bun scripts/check-marketplace.ts
 
+      - id: mcp-json
+        name: No tracked .mcp.json
+        language: system
+        files: (^|/)\.mcp\.json$
+        pass_filenames: false
+        entry: bun scripts/check-mcp-json.ts
+
       - id: md-code
         name: Markdown embedded code
         language: system

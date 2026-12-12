@@ -30,7 +30,16 @@ export const HooksFile = z
   .transform((file) => ({ ...file, hooks: file.hooks ?? {} }));
 export type HooksFile = z.infer<typeof HooksFile>;
 
-export const PluginManifest = z.looseObject({ name: z.string() });
+/**
+ * MCP servers a manifest declares. Claude Code also takes a path or a list of
+ * paths here; only the inline form names its servers.
+ */
+const McpServers = z.union([z.record(z.string(), z.unknown()), z.string(), z.array(z.string())]);
+
+export const PluginManifest = z.looseObject({
+  name: z.string(),
+  mcpServers: McpServers.optional(),
+});
 export type PluginManifest = z.infer<typeof PluginManifest>;
 
 export const PluginSource = z.union([
@@ -58,7 +67,7 @@ export interface Plugin {
   enabled: boolean;
   manifest?: PluginManifest;
   hooks?: HooksFile;
-  /** Server names declared in `.mcp.json` (empty when absent). */
+  /** Server names declared inline in `plugin.json` (empty when absent). */
   mcpServers: string[];
 }
 
@@ -109,8 +118,6 @@ export const SettingsFile = z.looseObject({
   extraKnownMarketplaces: z.record(z.string(), z.looseObject({})).optional(),
 });
 export type SettingsFile = z.infer<typeof SettingsFile>;
-
-const McpFile = z.looseObject({ mcpServers: z.record(z.string(), z.unknown()).optional() });
 
 const PACKAGE_ROOT = join(import.meta.dirname, "..", "..");
 
@@ -167,15 +174,17 @@ export async function loadPlugins(opts?: LoadOptions): Promise<Plugin[]> {
       const plugin = get(name);
       plugin.dir = dir;
 
-      const [manifest, hooks, mcp] = await Promise.all([
+      const [manifest, hooks] = await Promise.all([
         readJson(PluginManifest, join(dir, ".claude-plugin", "plugin.json")),
         readJson(HooksFile, join(dir, "hooks", "hooks.json")),
-        readJson(McpFile, join(dir, ".mcp.json")),
       ]);
 
       if (manifest) plugin.manifest = manifest;
       if (hooks) plugin.hooks = hooks;
-      if (mcp?.mcpServers) plugin.mcpServers = Object.keys(mcp.mcpServers);
+      const servers = manifest?.mcpServers;
+      if (servers !== undefined && typeof servers === "object" && !Array.isArray(servers)) {
+        plugin.mcpServers = Object.keys(servers);
+      }
     }),
   );
 

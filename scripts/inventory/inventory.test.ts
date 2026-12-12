@@ -100,7 +100,13 @@ const fixture: Inventory = {
     { name: "go", scope: "user", path: "user/rules/go.md", paths: ["**/*.go"] },
     { name: "always", scope: "project", path: ".claude/rules/always.md", paths: [] },
   ],
-  mcpServers: [{ name: "terraform", plugin: "terraform", path: "plugins/terraform/.mcp.json" }],
+  mcpServers: [
+    {
+      name: "terraform",
+      plugin: "terraform",
+      path: "plugins/terraform/.claude-plugin/plugin.json",
+    },
+  ],
 };
 
 test.each<Kind>([...KINDS])("renders the %s table", (kind) => {

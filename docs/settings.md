@@ -242,7 +242,7 @@ These paths hit it:
 - `~/.claude/plugins`. An `allowWrite` entry beneath it never takes effect.
 - `~/.claude/jobs`. The harness tells background-job sessions to write under `$CLAUDE_JOB_DIR/tmp` and injects the deny itself, so `user/settings.json` cannot narrow it. Jobs fall back to `$TMPDIR`, losing the per-job isolation the directory was meant to provide.
 - `~/.claude/projects`, holding the per-project memory directories. Only Bash runs under Seatbelt, so a `Write` from the tool layer lands while `rm` or `cp` on the same file returns `Operation not permitted`. Auto mode routing file edits through Bash is what makes the gap reachable so often. Verified inert against Claude Code 2.1.232. **Retire** the `platforms/local/platform.md` line steering memory writes to `Write` if Bash `MEMORY.md` denials hold steady three weeks after merge.
-- `.mcp.json` under any writable root. Claude Code denies writing it, so `wt switch` on this repo fails partway while checking out `plugins/terraform/.mcp.json`. An `allowWrite` entry for the worktree's copy never takes effect. Create the worktree with one approved run outside the sandbox. **Retire** this entry once a sandboxed `wt switch --create` on this repo succeeds.
+- `.mcp.json` under any writable root. Claude Code denies writing it, so git can't check one out into a new worktree. Plugins declare MCP servers inline in `.claude-plugin/plugin.json`, and `scripts/check-mcp-json.ts` fails on a tracked `.mcp.json`.
 
 The session index lives in `~/.local/share/claude-sessions`, clear of this deny. Its writers still skip the sandbox, for writes elsewhere under `~/.claude` (see the session skill's `CLAUDE.md`).
 

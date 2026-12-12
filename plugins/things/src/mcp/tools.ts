@@ -12,6 +12,7 @@ import {
   warnFallback,
 } from "../../scripts/url";
 import { runScript } from "./jxa";
+import { markRepeating } from "./repeating";
 import { requireTags, type TagRequirer } from "./tags";
 
 const LIST_IDS = {
@@ -372,7 +373,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "List todos in a built-in list",
       description:
-        "Read the todos in a built-in Things list. Returns a notes preview per todo, with get_todo serving one todo's full notes. The logbook is absent here because it can hold tens of thousands of items with nothing to narrow by. Use query_logbook, which bounds by date.",
+        "Read the todos in a built-in Things list. Marks each instance of a repeating todo with repeating: true. Returns a notes preview per todo, with get_todo serving one todo's full notes. The logbook is absent here because it can hold tens of thousands of items with nothing to narrow by. Use query_logbook, which bounds by date.",
       inputSchema: {
         list: z.enum(["inbox", "today", "anytime", "upcoming", "someday"]),
         limit: limitParameter,
@@ -382,7 +383,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     async ({ list, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("query-list.js", [LIST_IDS[list], ...limitArgs(limit)]),
+          markRepeating(await runScript("query-list.js", [LIST_IDS[list], ...limitArgs(limit)])),
           "Pass a limit, or use find_todos to narrow by tag or project.",
         ),
       ),
@@ -399,7 +400,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ id }) => jsonResult(await runScript("get-todo.js", [id])),
+    async ({ id }) => jsonResult(markRepeating(await runScript("get-todo.js", [id]))),
   );
 
   server.registerTool(
@@ -422,12 +423,14 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     async ({ by, value, include_logbook, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("find-todos.js", [
-            by,
-            value,
-            ...(include_logbook ? ["--logbook"] : []),
-            ...limitArgs(limit),
-          ]),
+          markRepeating(
+            await runScript("find-todos.js", [
+              by,
+              value,
+              ...(include_logbook ? ["--logbook"] : []),
+              ...limitArgs(limit),
+            ]),
+          ),
           "Search a narrower tag or project, or leave include_logbook unset to skip completed todos.",
         ),
       ),
@@ -452,11 +455,13 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     async ({ text, field, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("search-todos.js", [
-            text,
-            ...(field === undefined ? [] : ["--field", field]),
-            ...limitArgs(limit),
-          ]),
+          markRepeating(
+            await runScript("search-todos.js", [
+              text,
+              ...(field === undefined ? [] : ["--field", field]),
+              ...limitArgs(limit),
+            ]),
+          ),
           "Search a longer or more distinctive substring, or set field to name only.",
         ),
       ),
@@ -643,7 +648,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Update todos",
       description:
-        "Update one or more todos: retitle, edit notes, reschedule (when), set deadline, retag, move to another project, area, or heading, complete, or cancel. A heading applies only within the todo's project, so pair it with list or list_id to move a todo under a heading in another project. Multiple IDs batch through the JSON command, rate-limited to 250 operations per 10 seconds. Repeating todos cannot have when/deadline updated.",
+        "Update one or more todos: retitle, edit notes, reschedule (when), set deadline, retag, move to another project, area, or heading, complete, or cancel. A heading applies only within the todo's project, so pair it with list or list_id to move a todo under a heading in another project. Multiple IDs batch through the JSON command, rate-limited to 250 operations per 10 seconds. A todo read with repeating: true is one instance of a repeating todo: open todos sharing its title are other instances rather than duplicates, completing or canceling it leaves the repeat in place, and Things refuses when/deadline changes on it.",
       inputSchema: {
         ids: todoIds,
         title: z.string().optional(),
@@ -800,7 +805,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Delete todos",
       description:
-        "Move todos to the Trash, where they stay recoverable until it is emptied. An unknown id fails the call with nothing deleted. Prefer update_todos with canceled to keep a todo in the logbook; delete only what should leave no record.",
+        "Move todos to the Trash, where they stay recoverable until it is emptied. An unknown id fails the call with nothing deleted. Prefer update_todos with canceled to keep a todo in the logbook; delete only what should leave no record. No tool reads or restores the Trash: only the Things app can.",
       inputSchema: { ids: todoIds },
       annotations: { destructiveHint: true },
     },

@@ -143,7 +143,7 @@ A command one or two projects use goes in that project's `.claude/settings.json`
 
 `docker` and `linear` run sandboxed: the Docker socket grant above already covers the daemon, and `api.linear.app` is allowlisted. The other host commands (`shortcuts`, `pbcopy`, `pbpaste`, `security`, `defaults`, `screencapture`, `say`, `afplay`, `diskutil`, `networksetup`, `dscl`, `gcloud`, `az`, `code`) rarely escaped, so a rare call takes the unsandboxed retry. **Re-add one globally** when the `sandbox-bypass-effective-command` query ranks it among the top bypassed verbs across several projects.
 
-Most `dangerouslyDisableSandbox` calls are pre-emptive and wrap an excluded command in scaffolding that keeps the chain from matching: `2>&1`, a trailing output filter, a `cd <dir> &&`, or an `export` ([evidence](https://github.com/bendrucker/claude/pull/1829#evidence)). The [`sandbox`](../plugins/sandbox/README.md) plugin lets such a call run and reminds the model of the form that escapes without the flag. It doesn't deny, because a deny costs a turn on every call it fires on. **Retire it** when the `sandbox-bypass-scaffold` query's `scaffolded_pct` stays under 10% for four consecutive weeks.
+Most `dangerouslyDisableSandbox` calls are pre-emptive and wrap an excluded command in scaffolding that keeps the chain from matching: a trailing output filter, a `cd <dir> &&`, or an `export` ([evidence](https://github.com/bendrucker/claude/pull/1829#evidence)). The [`sandbox`](../plugins/sandbox/README.md) plugin lets such a call run and reminds the model of the form that escapes without the flag. It doesn't deny, because a deny costs a turn on every call it fires on. **Retire it** when the `sandbox-bypass-scaffold` query's `scaffolded_pct` stays under 10% for four consecutive weeks.
 
 A new host needs its secret kept outside the sandbox, and never add an upload-capable one casually. A new escaped command must carry its own auth, and if it reaches the network without its own auth, keep it sandboxed.
 
@@ -280,7 +280,7 @@ Headless Chromium dies at startup under the sandbox because it registers Mach se
 
 #### `/dev/fd`
 
-The `/dev/fd` entry is inert, and no path-based rule can replace it. `diff <(echo a) <(echo b)` fails with `Operation not permitted` on `/dev/fd/<n>` even when `(subpath "/dev")` is allowed. The kernel resolves `/dev/fd/<n>` to the underlying pipe, which has no filesystem path for a `subpath` or `regex` filter to match. Process substitution stays broken until upstream changes how the write profile is built.
+No `allowWrite` entry makes process substitution work. `diff <(echo a) <(echo b)` fails with `Operation not permitted` on `/dev/fd/<n>` even when `(subpath "/dev")` is allowed. The kernel resolves `/dev/fd/<n>` to the underlying pipe, which has no filesystem path for a `subpath` or `regex` filter to match. Process substitution stays broken until upstream changes how the write profile is built.
 
 ## Auto Mode Findings
 

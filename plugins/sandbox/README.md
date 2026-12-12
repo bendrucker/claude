@@ -14,10 +14,9 @@ The call: `cd /repo && git push -u origin HEAD 2>&1 | tail -5`, with the flag se
 That call needed no `dangerouslyDisableSandbox`: every command in it matches `sandbox.excludedCommands` (`git:*`), so it runs outside the sandbox on its own.
 Next time, leave the flag off, along with the pieces that keep the chain from matching:
 
-    git push -u origin HEAD
+    git push -u origin HEAD 2>&1
 
 - `cd /repo`: the command already runs in the session's directory.
-- `2>&1`: the harness already captures stderr.
 - `| tail -5`: the harness truncates long output itself.
 ```
 

@@ -8,7 +8,7 @@
 --   One row per (host, week), read from the `sandbox` mod's `bypass` events in `mod_events`.
 --   The mod emits one per Bash call carrying the flag while the sandbox is on, `remind` when
 --   every command in the chain matches an `excludedCommands` entry once a `cd` to the session
---   directory, a flag-backed `export`, `2>&1`, or a trailing output filter is dropped, and
+--   directory, a flag-backed `export`, or a trailing output filter is dropped, and
 --   `allow` otherwise. `scaffolded_pct` is the reminded share. `repeat_pct` is the share of
 --   reminders that followed an earlier one in the same loop, which is how often the note fails
 --   to land. `scaffolds` tallies what the reminded calls carried, and `allow_reasons` why the

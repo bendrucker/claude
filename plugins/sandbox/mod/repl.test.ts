@@ -42,7 +42,7 @@ describe("escaping", () => {
       { command: "cargo build", escape: true },
       { command: null, escape: true },
     ];
-    expect(escaping(calls, PATTERNS, "/repo")).toEqual(["git push"]);
+    expect(escaping(calls, PATTERNS, "/repo")).toEqual(["git push 2>&1"]);
   });
 });
 

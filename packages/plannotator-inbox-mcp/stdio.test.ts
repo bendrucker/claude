@@ -60,8 +60,7 @@ describe("stdio wrapper", () => {
       { jsonrpc: "2.0", id: 1, method: "tools/list" },
       send,
     ]);
-    expect(exitCode).toBe(0);
-    expect(stderr).toBe("");
+    expect({ exitCode, stderr }).toEqual({ exitCode: 0, stderr: "" });
     expect(responses.map((r) => r.id)).toEqual([1, 2]);
     expect(Object.keys(responses[0]!.result.tools[0]!.inputSchema.properties)).toEqual(["body"]);
     expect(responses[1]!.result.structuredContent.received).toEqual({
@@ -73,7 +72,7 @@ describe("stdio wrapper", () => {
 
   // A client reconnecting with a cached tool list calls without listing.
   test("lists tools itself for a call that comes first, and keeps that list", async () => {
-    const { responses } = await drive([
+    const { responses, stderr, exitCode } = await drive([
       send,
       {
         jsonrpc: "2.0",
@@ -82,6 +81,7 @@ describe("stdio wrapper", () => {
         params: { name: "search", arguments: { query: "x" } },
       },
     ]);
+    expect({ exitCode, stderr }).toEqual({ exitCode: 0, stderr: "" });
     expect(responses.map((r) => r.id)).toEqual([2, 3]);
     expect(responses[0]!.result.structuredContent.received.agent_session).toBe("duet");
     expect(responses[1]!.result.structuredContent.received).toEqual({ query: "x" });

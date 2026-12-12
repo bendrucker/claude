@@ -9,17 +9,17 @@ workflows:
     '.github/workflows/cloud-sessions.yml':
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/configure-aws-credentials@v5.1.1'
-        - 'oven-sh/setup-bun@v2'
+        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/eval.yml':
-        - 'actions/cache@v6'
+        - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'astral-sh/setup-uv@v10.3.3'
-        - 'oven-sh/setup-bun@v2'
+        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/hook-e2e.yml':
-        - 'actions/cache@v6'
+        - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
-        - 'oven-sh/setup-bun@v2'
+        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/session-bench.yml':
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/configure-aws-credentials@v5.1.1'
@@ -27,17 +27,17 @@ workflows:
     '.github/workflows/session-lake.yml':
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/configure-aws-credentials@v5.1.1'
-        - 'oven-sh/setup-bun@v2'
+        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/test.yml':
-        - 'actions/cache@v6'
+        - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.3.3'
         - 'gaurav-nelson/github-action-markdown-link-check@v1'
         - 'jdx/mise-action@v5.6.0'
-        - 'oven-sh/setup-bun@v2'
+        - 'oven-sh/setup-bun@v2.2.0'
 dependencies:
-    'actions/cache@v6':
-        ref: 'v6'
+    'actions/cache@v6.1.0':
+        ref: 'v6.1.0'
         commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         owner_id: 44036562
         repo_id: 215566462
@@ -76,11 +76,6 @@ dependencies:
         commit: 'sha1-138657d3802327733c2c415677eb495ff96a46ca'
         owner_id: 216188
         repo_id: 738284564
-    'oven-sh/setup-bun@v2':
-        ref: 'v2'
-        commit: 'sha1-0c5077e51419868618aeaa5fe8019c62421857d6'
-        owner_id: 108928776
-        repo_id: 512644635
     'oven-sh/setup-bun@v2.2.0':
         ref: 'v2.2.0'
         commit: 'sha1-0c5077e51419868618aeaa5fe8019c62421857d6'

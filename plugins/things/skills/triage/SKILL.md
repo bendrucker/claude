@@ -18,7 +18,7 @@ Each todo carries `id`, `name`, `creationDate`, `dueDate`, `activationDate`, and
 
 ## Repeating Task Detection
 
-Apply the midnight heuristic: a task is a repeating instance when `creationDate` ends with `T00:00:00`, midnight local time in ISO. Manually created tasks carry non-zero hours, minutes, or seconds.
+A todo with `repeating: true` is an instance of a repeating todo. Open todos sharing a title are usually several instances of one repeating todo.
 
 Things refuses to reschedule a repeating todo. A `when` update is a no-op on one: the write reports success and the todo stays where it was. That covers Defer, Drop, and the reschedule `reorder_todos` runs on. Keep every repeating instance out of all three, whether or not it is overdue.
 

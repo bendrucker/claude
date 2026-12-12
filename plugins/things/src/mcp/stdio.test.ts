@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { z } from "zod";
+import { INSTRUCTIONS } from "./instructions";
 
 const SERVER = join(import.meta.dirname, "stdio.ts");
 
@@ -83,6 +84,7 @@ const RpcResponse = z.looseObject({
     isError: z.boolean().optional(),
     content: z.array(z.looseObject({ text: z.string() })).optional(),
     tools: z.array(z.looseObject({ name: z.string() })).optional(),
+    instructions: z.string().optional(),
   }),
 });
 type RpcResponse = z.infer<typeof RpcResponse>;
@@ -122,6 +124,10 @@ describe("stdio server", () => {
 
   test("keeps startup stderr quiet", () => {
     expect(result.stderr).toBe("");
+  });
+
+  test("sends the server instructions on initialize", () => {
+    expect(responseTo(lines, 1).instructions).toBe(INSTRUCTIONS);
   });
 
   test("advertises the full tool set", () => {

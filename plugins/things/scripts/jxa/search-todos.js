@@ -4,6 +4,10 @@
 // and get-todo.js serves the rest on request.
 var NOTES_PREVIEW_CHARS = 120;
 
+function isoDate(date) {
+  return date ? date.toISOString() : null;
+}
+
 function run(argv) {
   var text = argv[0];
   var field = "both";
@@ -64,6 +68,7 @@ function run(argv) {
         hasMoreNotes: notes.length > NOTES_PREVIEW_CHARS,
         status: todo.status().toString(),
         tags: todo.tagNames() || "",
+        creationDate: isoDate(todo.creationDate()),
         project: project ? project.name() : null,
       });
     }

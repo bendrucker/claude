@@ -52,9 +52,8 @@ describe("IdentityRewriter", () => {
   test("hides the identity fields from the listed schemas", () => {
     const rewriter = new IdentityRewriter(IDENTITY);
     rewriter.toInbox({ jsonrpc: "2.0", id: 1, method: "tools/list" });
-    const tools = rewriter.toClient(structuredClone(LIST)).result?.tools as Array<{
-      inputSchema: { properties: object; required: string[] };
-    }>;
+    type Tool = { inputSchema: { properties: object; required: string[] } };
+    const tools = rewriter.toClient(structuredClone(LIST)).result?.tools as Tool[];
     expect(Object.keys(tools[0]!.inputSchema.properties)).toEqual(["body"]);
     expect(tools[0]!.inputSchema.required).toEqual(["body"]);
   });

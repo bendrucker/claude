@@ -9,7 +9,8 @@
  */
 
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -33,7 +34,7 @@ const env = {
 
 afterAll(async () => {
   await Bun.spawn([bin, "inbox", "stop"], { env, stdout: "ignore", stderr: "ignore" }).exited;
-  rmSync(root, { recursive: true, force: true });
+  await rm(root, { recursive: true, force: true });
 });
 
 const INIT = [

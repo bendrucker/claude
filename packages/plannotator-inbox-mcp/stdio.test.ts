@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { chmod, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -8,14 +9,14 @@ const FAKE = join(import.meta.dirname, "fixtures", "fake-shim.ts");
 
 const dir = mkdtempSync(join(tmpdir(), "plannotator-inbox-mcp-"));
 const bin = join(dir, "plannotator");
-writeFileSync(bin, `#!/bin/sh\nexec "${process.execPath}" "${FAKE}"\n`);
-chmodSync(bin, 0o755);
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+await Bun.write(bin, `#!/bin/sh\nexec "${process.execPath}" "${FAKE}"\n`);
+await chmod(bin, 0o755);
+afterAll(() => rm(dir, { recursive: true, force: true }));
 
 interface Response {
   id: number;
   result: {
-    tools: Array<{ inputSchema: { properties: object } }>;
+    tools: { inputSchema: { properties: object } }[];
     structuredContent: { received: Record<string, unknown> };
   };
 }

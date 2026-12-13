@@ -47,9 +47,6 @@ export const program = new Command("watch")
   .action(async (flags) => {
     const { dataDir, queue: queues, interval } = flags;
 
-    // Run immediately on start, then loop with an internal sleep so
-    // Monitor sees a single long-lived process (no shell while/sleep loop, which
-    // breaks on macOS due to PATH-stripped eval and nice(5) restrictions).
     while (true) {
       // oxlint-disable-next-line no-await-in-loop -- poll loop: the next iteration only runs after this one finishes.
       await iteration(queues, dataDir);

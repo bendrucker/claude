@@ -486,8 +486,8 @@ describe("rule messages", () => {
       body: `${VISIBLE_PROSE}\n\n${BLOCK_PARAGRAPH}\n\nRenames \`a\`, \`b\`, \`c\`, \`d\`, \`e\`, \`f\`, and \`g\`.`,
       id: "structure-limits",
       fragments: [
-        "visible words 235 > 150, cut 85",
-        "longest paragraph or bullet words 52 > 40, cut 12",
+        "visible words 235 > 150, cut at least 85, aiming for 142",
+        "longest paragraph or bullet words 52 > 40, cut at least 12, aiming for 38",
         "inline code spans 7 > 6, cut 1",
         "`<details>` don't count",
       ],

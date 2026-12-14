@@ -52,7 +52,7 @@ export async function checkDraft(
   if (exceeded.length === 0) return null;
   return {
     decision: "block",
-    reason: `The PR body draft in \`${file}\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. ${limitsReason(exceeded)}`,
+    reason: `The PR body draft in \`${file}\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. ${limitsReason(exceeded, body)}`,
   };
 }
 

@@ -1,6 +1,6 @@
 # `review:follow-up` Eval
 
-A native `claude plugin eval` suite for `review:follow-up`. Each case scaffolds a git repo with `fixture.sh`, invokes `/review:follow-up` on a pull or merge request the reviewer commented on, and grades the follow-up report, with and without the plugins. The skill sets `disable-model-invocation`, so every prompt is the slash command. The without arm receives the same text as a plain request.
+A native `claude plugin eval` suite for `review:follow-up`. Each case scaffolds a git repo with `fixture.sh`, invokes `/review:follow-up` on a pull or merge request the reviewer commented on, and grades the follow-up report, with and without the plugins. Every prompt is the slash command, so the with arm always loads the skill. The without arm receives the same text as a plain request.
 
 | Case | Platform | What it holds |
 | --- | --- | --- |

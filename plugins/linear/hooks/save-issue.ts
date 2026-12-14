@@ -2,8 +2,9 @@
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
+import type { Json, JsonObject } from "../../../packages/decode/index";
 
-const Fields = z.record(z.string(), z.unknown());
+const Fields = z.record(z.string(), z.json());
 
 export const HookInput = z.looseObject({ tool_input: z.unknown() });
 export type HookInput = z.infer<typeof HookInput>;
@@ -30,12 +31,12 @@ export function getDefaultState(assignee: string | undefined): string | undefine
 // is the real field object is unwrapped to flat top-level keys.
 const WRAPPER_KEYS = new Set(["issue", "input", "parameters"]);
 
-function isFieldObject(value: unknown): value is Record<string, unknown> {
+function isFieldObject(value: Json | undefined): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export interface NormalizeResult {
-  input: CreateIssueInput & Record<string, unknown>;
+  input: CreateIssueInput & JsonObject;
   mutated: boolean;
 }
 
@@ -43,9 +44,9 @@ export interface NormalizeResult {
 // alias issueId to id. Unknown fields are left untouched; an allow/deny-list of
 // save_issue fields is too brittle for a hook and drifts against the connector
 // schema, so that guidance lives in the skill prose instead.
-export function normalizeInput(toolInput: Record<string, unknown>): NormalizeResult {
+export function normalizeInput(toolInput: JsonObject): NormalizeResult {
   let mutated = false;
-  let input: Record<string, unknown> = toolInput;
+  let input: JsonObject = toolInput;
 
   const keys = Object.keys(input);
   const wrapperKey = keys.length === 1 ? keys[0] : undefined;
@@ -104,7 +105,7 @@ export function processInput(input: HookInput): SyncHookJSONOutput | null {
   // updatedInput replaces the entire input object and only applies under an
   // "allow" decision, which also bypasses the permission prompt. Echo back every
   // normalized field alongside any injected default state.
-  const updatedInput: Record<string, unknown> = { ...normalized };
+  const updatedInput: JsonObject = { ...normalized };
   if (defaultState != null) {
     updatedInput.state = defaultState;
   }

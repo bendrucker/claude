@@ -11,13 +11,24 @@ export const program = new Command("check.ts")
   .action(async (suite) => {
     await generate(suite);
     const { mismatches, unchecked, prompts, shadowed, earlyClose } = await check(suite);
-    for (const m of mismatches) console.log(`${m.example}: ${m.grader} should ${m.expected}`);
-    for (const c of prompts) console.log(`${c}/prompt.md: empty prompt`);
-    for (const g of earlyClose)
+    for (const m of mismatches) {
+      console.log(`${m.example}: ${m.grader} should ${m.expected}`);
+    }
+    for (const c of prompts) {
+      console.log(`${c}/prompt.md: empty prompt`);
+    }
+    for (const g of earlyClose) {
       console.log(`${g}: \`---\` inside frontmatter; the runner ends it there`);
-    if (unchecked.length > 0) console.log(`No example reaches: ${unchecked.join(", ")}`);
-    if (shadowed.length > 0) console.log(`Case graders shadow suite.yaml: ${shadowed.join(", ")}`);
-    if (mismatches.length > 0 || prompts.length > 0 || earlyClose.length > 0) process.exit(1);
+    }
+    if (unchecked.length > 0) {
+      console.log(`No example reaches: ${unchecked.join(", ")}`);
+    }
+    if (shadowed.length > 0) {
+      console.log(`Case graders shadow suite.yaml: ${shadowed.join(", ")}`);
+    }
+    if (mismatches.length > 0 || prompts.length > 0 || earlyClose.length > 0) {
+      process.exit(1);
+    }
     console.log("Every regex grader agrees with its examples.");
   });
 

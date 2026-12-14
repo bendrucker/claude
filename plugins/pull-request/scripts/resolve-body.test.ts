@@ -4,8 +4,6 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  type BodyPart,
-  type BodySpec,
   effectiveCwd,
   extractBodySpec,
   extractTitle,
@@ -13,6 +11,7 @@ import {
   resolveBody,
   viewCommand,
 } from "./resolve-body";
+import type { BodyPart, BodySpec } from "./resolve-body";
 
 describe("prVerb", () => {
   test.each<[string, string | null]>([
@@ -51,7 +50,9 @@ const parts = (...items: BodyPart[]): BodySpec => ({ kind: "parts", parts: items
 // A same-call heredoc's `text` is what these cases assert on. Its `span` and
 // `dash` get their own tests below.
 function ignoringHeredocMechanics(spec: BodySpec): BodySpec {
-  if (spec.kind !== "parts") return spec;
+  if (spec.kind !== "parts") {
+    return spec;
+  }
   return {
     kind: "parts",
     parts: spec.parts.map((part) => (part.kind === "heredoc" ? literal(part.text) : part)),
@@ -226,7 +227,9 @@ describe("extractBodySpec", () => {
   ])("extractBodySpec(%p) spans exactly the heredoc content", (command) => {
     const spec = extractBodySpec(command);
     const part = spec.kind === "parts" ? spec.parts[0] : undefined;
-    if (part?.kind !== "heredoc") throw new Error("expected a heredoc part");
+    if (part?.kind !== "heredoc") {
+      throw new Error("expected a heredoc part");
+    }
     expect(command.slice(...part.span)).toBe(part.text);
     expect(part.dash).toBe(false);
   });
@@ -236,7 +239,9 @@ describe("extractBodySpec", () => {
       "cat > body.md <<-'EOF'\n\t## A Heading\n\n\tProse.\n\tEOF\ngh pr create --body-file body.md";
     const spec = extractBodySpec(command);
     const part = spec.kind === "parts" ? spec.parts[0] : undefined;
-    if (part?.kind !== "heredoc") throw new Error("expected a heredoc part");
+    if (part?.kind !== "heredoc") {
+      throw new Error("expected a heredoc part");
+    }
     expect(part.dash).toBe(true);
   });
 });
@@ -267,7 +272,9 @@ function codeSnippets(markdown: string): string[] {
       snippets.push(line.trim());
       continue;
     }
-    for (const match of line.matchAll(/`([^`]+)`/g)) snippets.push(match[1] ?? "");
+    for (const match of line.matchAll(/`([^`]+)`/g)) {
+      snippets.push(match[1] ?? "");
+    }
   }
   return snippets;
 }
@@ -287,7 +294,9 @@ const DOCUMENTED_FORMS: [string, string][] = (
 // contract is about the flag reaching the body, so a bare form is run inside the
 // command it belongs to.
 function documentedCommand(snippet: string): string {
-  if (/^(?:gh|glab)\s/.test(snippet)) return snippet;
+  if (/^(?:gh|glab)\s/.test(snippet)) {
+    return snippet;
+  }
   return /--description|(?<![\w-])-d\s/.test(snippet)
     ? `glab mr update ${snippet}`
     : `gh pr edit ${snippet}`;
@@ -327,8 +336,11 @@ describe("resolveBody $TMPDIR candidates", () => {
       const command = `gh pr create --body-file "$TMPDIR/${subdir}/body.md"`;
       expect(await resolveBody(command, "/repo")).toMatchObject({ kind: "text", text: body });
     } finally {
-      if (originalTmpdir === undefined) delete process.env.TMPDIR;
-      else process.env.TMPDIR = originalTmpdir;
+      if (originalTmpdir === undefined) {
+        delete process.env.TMPDIR;
+      } else {
+        process.env.TMPDIR = originalTmpdir;
+      }
       await rm(sandboxDir, { recursive: true, force: true });
     }
   });
@@ -344,8 +356,11 @@ describe("resolveBody $TMPDIR candidates", () => {
         await resolveBody('gh pr create --body-file "$TMPDIR/body.md"', "/repo"),
       ).toMatchObject({ kind: "text", text: body });
     } finally {
-      if (originalTmpdir === undefined) delete process.env.TMPDIR;
-      else process.env.TMPDIR = originalTmpdir;
+      if (originalTmpdir === undefined) {
+        delete process.env.TMPDIR;
+      } else {
+        process.env.TMPDIR = originalTmpdir;
+      }
       await rm(dir, { recursive: true, force: true });
     }
   });
@@ -361,8 +376,11 @@ describe("resolveBody $TMPDIR candidates", () => {
         await resolveBody('gh pr create --body-file "$TMPDIR/body.md"', "/repo"),
       ).toMatchObject({ kind: "text", text: body });
     } finally {
-      if (originalTmpdir === undefined) delete process.env.TMPDIR;
-      else process.env.TMPDIR = originalTmpdir;
+      if (originalTmpdir === undefined) {
+        delete process.env.TMPDIR;
+      } else {
+        process.env.TMPDIR = originalTmpdir;
+      }
     }
   });
 
@@ -382,8 +400,11 @@ describe("resolveBody $TMPDIR candidates", () => {
       const command = `gh pr create --body-file "$TMPDIR/${subdir}/body.md"`;
       expect(await resolveBody(command, "/repo")).toMatchObject({ kind: "text", text: body });
     } finally {
-      if (originalTmpdir === undefined) delete process.env.TMPDIR;
-      else process.env.TMPDIR = originalTmpdir;
+      if (originalTmpdir === undefined) {
+        delete process.env.TMPDIR;
+      } else {
+        process.env.TMPDIR = originalTmpdir;
+      }
       await rm(sandboxDir, { recursive: true, force: true });
       await rm(hookDir, { recursive: true, force: true });
     }
@@ -418,7 +439,9 @@ describe("resolveBody heredoc span", () => {
   it("carries a splice-safe span for a same-call heredoc", async () => {
     const command = "gh pr create --body-file - <<'EOF'\n## A Heading\n\nProse.\nEOF";
     const resolved = await resolveBody(command, "/repo");
-    if (resolved.kind !== "text") throw new Error("expected a text resolution");
+    if (resolved.kind !== "text") {
+      throw new Error("expected a text resolution");
+    }
     expect(resolved.file).toBeNull();
     expect(resolved.heredoc).not.toBeNull();
     const [start, end] = resolved.heredoc?.span ?? [0, 0];
@@ -430,7 +453,9 @@ describe("resolveBody heredoc span", () => {
     const bodyFile = join(dir, "body.md");
     await Bun.write(bodyFile, "## Summary\n\nProse.\n");
     const resolved = await resolveBody(`gh pr create --body-file ${bodyFile}`, "/repo");
-    if (resolved.kind !== "text") throw new Error("expected a text resolution");
+    if (resolved.kind !== "text") {
+      throw new Error("expected a text resolution");
+    }
     expect(resolved.file).toBe(bodyFile);
     expect(resolved.heredoc).toBeNull();
   });

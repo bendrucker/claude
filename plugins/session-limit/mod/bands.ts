@@ -45,22 +45,30 @@ function msUntilReset({ resetsAt, nowMs }: Reading): number {
 export function onPace(reading: Reading): boolean {
   const window = WINDOW_MS[reading.kind];
   const remaining = msUntilReset(reading);
-  if (window == null || !(remaining > 0) || remaining >= window) return false;
+  if (window == null || !(remaining > 0) || remaining >= window) {
+    return false;
+  }
   const elapsed = window - remaining;
   return (reading.percentUsed * window) / elapsed < 100;
 }
 
 export function formatDuration(ms: number): string {
   const minutes = Math.max(1, Math.round(ms / MINUTE_MS));
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) {
+    return `${minutes} min`;
+  }
   const hours = Math.floor(minutes / 60);
-  if (hours >= 48) return `${Math.round(hours / 24)} days`;
+  if (hours >= 48) {
+    return `${Math.round(hours / 24)} days`;
+  }
   const rest = minutes % 60;
   return rest === 0 || hours >= 10 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
 export function formatResetTime(resetsAt: string | undefined): string {
-  if (resetsAt == null) return "at an unknown time";
+  if (resetsAt == null) {
+    return "at an unknown time";
+  }
   return new Date(resetsAt).toLocaleString([], {
     weekday: "short",
     hour: "numeric",
@@ -71,7 +79,9 @@ export function formatResetTime(resetsAt: string | undefined): string {
 // The model has no clock, so a wall time alone can't tell it how close the reset is.
 export function describeReset(reading: Reading): string {
   const remaining = msUntilReset(reading);
-  if (!(remaining > 0)) return `resets ${formatResetTime(reading.resetsAt)}`;
+  if (!(remaining > 0)) {
+    return `resets ${formatResetTime(reading.resetsAt)}`;
+  }
   return `resets in ${formatDuration(remaining)}, at ${formatResetTime(reading.resetsAt)}`;
 }
 
@@ -148,7 +158,9 @@ export function evaluate(
 
   for (const limit of limits) {
     const bands = BANDS[limit.kind];
-    if (!bands) continue;
+    if (!bands) {
+      continue;
+    }
 
     const resetsAt = limit.resetsAt ?? "";
     // A new resetsAt means the block rolled over, so its bands re-arm.
@@ -158,7 +170,9 @@ export function evaluate(
 
     // Announce only the highest band crossed, and only once per block.
     const crossed = crossedBand(limit.percentUsed, bands);
-    if (!crossed || crossed.threshold <= prior) continue;
+    if (!crossed || crossed.threshold <= prior) {
+      continue;
+    }
 
     const reading = { ...limit, nowMs, overage };
     const crossing = {
@@ -171,7 +185,9 @@ export function evaluate(
 
     // An on-pace band stays unannounced, so a later measurement warns if the pace turns.
     if (!crossed.exhausted && onPace(reading)) {
-      if (crossed.threshold > (entry?.paced ?? 0)) paced.push(crossing);
+      if (crossed.threshold > (entry?.paced ?? 0)) {
+        paced.push(crossing);
+      }
       announced[limit.kind] = { band: prior, resetsAt, paced: crossed.threshold };
       continue;
     }

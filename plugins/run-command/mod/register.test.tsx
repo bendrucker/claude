@@ -1,7 +1,8 @@
 import type { EngineInterface, On } from "claude-code";
 
 type ModEventsInput = Parameters<EngineInterface["modEvents"]["emit"]>[0];
-import { describe, expect, test, type Engine } from "claude-code/testing";
+import { describe, expect, test } from "claude-code/testing";
+import type { Engine } from "claude-code/testing";
 
 const PLUGIN = "run-command";
 
@@ -30,7 +31,9 @@ function core(on: On, events: ModEventsInput[] = [], isFilled = true): string[] 
     return <Text>{e.component}</Text>;
   });
   on("prompt.fill", ($, e) => {
-    if (!isFilled) return { isFilled };
+    if (!isFilled) {
+      return { isFilled };
+    }
     fills.push(e.text);
     return { isFilled: true, text: e.text, cursor: e.text.length };
   });

@@ -9,7 +9,6 @@ import { z } from "zod";
 import {
   backgroundId,
   classifyScreen,
-  type CommandResult,
   decodeArg,
   deriveName,
   deriveTitle,
@@ -18,32 +17,35 @@ import {
   detectMux,
   dispatch as dispatchWith,
   DispatchError,
-  type DispatchOptions,
   encodeArg,
   execSession as execSessionWith,
   fetchArgs,
   formatRecord,
   mergeSettings,
-  type Mux,
-  type Pause,
-  type Probe,
   probeWorktreeAdmin,
   readBackgroundStatus,
   readProgramStatus,
   readSender,
   remoteCommand,
-  type ReportedStatus,
-  type RunOptions,
-  type Runner,
-  type Sender,
-  type Settings,
   settingsKeys,
   settingsPatch,
   spawnRunner,
-  type Start,
-  type Status,
   taskSummary,
   withSender,
+} from "./dispatch";
+import type {
+  CommandResult,
+  DispatchOptions,
+  Mux,
+  Pause,
+  Probe,
+  ReportedStatus,
+  RunOptions,
+  Runner,
+  Sender,
+  Settings,
+  Start,
+  Status,
 } from "./dispatch";
 import { appendDispatch, ledgerPath, resolveDataDir } from "./ledger";
 
@@ -125,7 +127,9 @@ function fakeRunner(responses: readonly CommandResult[]): {
     calls.push([...argv]);
     options.push(runOptions);
     const response = responses[index];
-    if (response == null) throw new Error(`unscripted call ${index + 1}: ${argv.join(" ")}`);
+    if (response == null) {
+      throw new Error(`unscripted call ${index + 1}: ${argv.join(" ")}`);
+    }
     index += 1;
     return Promise.resolve(response);
   };
@@ -161,7 +165,9 @@ async function failureOf(attempt: Promise<unknown>): Promise<DispatchError> {
   try {
     await attempt;
   } catch (error) {
-    if (error instanceof DispatchError) return error;
+    if (error instanceof DispatchError) {
+      return error;
+    }
     throw error;
   }
   throw new Error("expected the dispatch to fail");
@@ -173,7 +179,7 @@ function makeOptions(overrides: Partial<DispatchOptions> = {}): DispatchOptions 
     branch: "fix-thing",
     prompt: "do the thing",
     base: "origin/main",
-    timeout: 3_000,
+    timeout: 3000,
     mux: "rex",
     rexSession: "session:s1",
     rexBlock: "block:here",
@@ -362,8 +368,11 @@ describe("detectMux", () => {
     },
     { name: "neither", env: {}, expected: /no multiplexer hosts this session/ },
   ])("$name", ({ env, expected }) => {
-    if (typeof expected === "string") expect(detectMux(env)).toBe(expected);
-    else expect(() => detectMux(env)).toThrow(expected);
+    if (typeof expected === "string") {
+      expect(detectMux(env)).toBe(expected);
+    } else {
+      expect(() => detectMux(env)).toThrow(expected);
+    }
   });
 });
 
@@ -725,8 +734,9 @@ describe("dispatch under rex", () => {
     ]);
 
     const mutating = new Set(["pull", "merge", "checkout", "reset", "rebase"]);
-    for (const call of calls.filter((argv) => argv[0] === "git"))
+    for (const call of calls.filter((argv) => argv[0] === "git")) {
       expect(call.some((arg) => mutating.has(arg))).toBe(false);
+    }
 
     expect(root).toBe("/repo");
     expect(formatRecord(record)).toMatchInlineSnapshot(
@@ -816,7 +826,7 @@ describe("dispatch under rex", () => {
     const { run } = fakeRunner([...rexPath(), REX_CREATED, ...polls.flat()]);
     const { record } = await dispatch(makeOptions(), run, pause);
     expect(record.status).toBe(status);
-    expect(pauses).toEqual(Array.from({ length: polls.length - 1 }, () => 1_000));
+    expect(pauses).toEqual(Array.from({ length: polls.length - 1 }, () => 1000));
   });
 
   test("records what a blocked session reports", async () => {
@@ -1532,7 +1542,7 @@ describe("exec on the host", () => {
     repo: "/repo",
     branch: "fix-thing",
     base: "origin/main",
-    timeout: 3_000,
+    timeout: 3000,
     name: "fix-thing",
     prompt: "-do the thing",
   };
@@ -1761,7 +1771,9 @@ describe("spawnRunner", () => {
 describe("probeWorktreeAdmin", () => {
   let locked: string | null = null;
   afterEach(async () => {
-    if (locked != null) await spawnRunner(["chmod", "755", locked]);
+    if (locked != null) {
+      await spawnRunner(["chmod", "755", locked]);
+    }
     locked = null;
   });
 
@@ -1823,7 +1835,9 @@ describe("ledger", () => {
     try {
       expect(resolveDataDir()).toEndWith(join("plugins", "data", "dispatch-bendrucker"));
     } finally {
-      if (saved != null) process.env.CLAUDE_PLUGIN_DATA = saved;
+      if (saved != null) {
+        process.env.CLAUDE_PLUGIN_DATA = saved;
+      }
     }
   });
 });

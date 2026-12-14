@@ -97,7 +97,9 @@ type RpcResponse = z.infer<typeof RpcResponse>;
 function responseTo(lines: string[], id: number): RpcResponse["result"] {
   const responses = lines.map((line) => RpcResponse.parse(JSON.parse(line)));
   const match = responses.find((response) => response.id === id);
-  if (!match) throw new Error(`no response for request ${id}`);
+  if (!match) {
+    throw new Error(`no response for request ${id}`);
+  }
   return match.result;
 }
 

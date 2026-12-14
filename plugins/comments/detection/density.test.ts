@@ -1,15 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
-  type AddedLineStats,
   addedLines,
   baselineFor,
   densityScore,
   emptyStats,
   measureAddedLines,
-  type ScoredFile,
   sessionScore,
-  type Tier,
 } from "./density";
+import type { AddedLineStats, ScoredFile, Tier } from "./density";
 
 const allAdded = (fragment: string) => new Set(fragment.split("\n").map((_, i) => i + 1));
 
@@ -190,7 +188,7 @@ describe("sessionScore tiers", () => {
     [
       "a strong code file escapes the aggregate docs-pass umbrella",
       [
-        file("docs.ts", { commentChars: 60000, addedLines: 30 }),
+        file("docs.ts", { commentChars: 60_000, addedLines: 30 }),
         file("code.ts", { commentChars: 3500, codeChars: 3000, addedLines: 30 }),
       ],
       "strong",
@@ -198,7 +196,7 @@ describe("sessionScore tiers", () => {
     [
       "strong excess spread across code files escapes the docs-pass umbrella",
       [
-        file("docs.ts", { commentChars: 60000, addedLines: 30 }),
+        file("docs.ts", { commentChars: 60_000, addedLines: 30 }),
         file("one.ts", { commentChars: 1800, codeChars: 1200, addedLines: 15 }),
         file("two.ts", { commentChars: 1800, codeChars: 1200, addedLines: 15 }),
       ],

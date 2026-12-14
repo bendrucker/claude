@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type FetchResult, fetchUrls, newUrls } from "./poll";
+import { fetchUrls, newUrls } from "./poll";
+import type { FetchResult } from "./poll";
 
 describe("fetchUrls", () => {
   test.each<[string, string, FetchResult]>([

@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { z } from "zod";
-import { SLOP_CATEGORIES, VERDICT_ACTIONS, type Verdict } from "./schema";
+import { SLOP_CATEGORIES, VERDICT_ACTIONS } from "./schema";
+import type { Verdict } from "./schema";
 
 /**
  * Shared judge primitives: the versioned prompt and per-verdict validation, used
@@ -86,7 +87,11 @@ export function parseVerdict(value: unknown, label: string | number): Verdict {
     rationale: decoded.rationale,
     rewrite: decoded.action === "rewrite" ? (decoded.rewrite ?? null) : null,
   };
-  if (decoded.suggestedFix != null) verdict.suggestedFix = decoded.suggestedFix;
-  if (decoded.trimTo != null) verdict.trimTo = decoded.trimTo;
+  if (decoded.suggestedFix != null) {
+    verdict.suggestedFix = decoded.suggestedFix;
+  }
+  if (decoded.trimTo != null) {
+    verdict.trimTo = decoded.trimTo;
+  }
   return verdict;
 }

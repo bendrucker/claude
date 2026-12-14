@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { type DocComment, docCommentOf, goDocLead } from "./doc";
+import { docCommentOf, goDocLead } from "./doc";
+import type { DocComment } from "./doc";
 import { extractComments } from "./extract";
 import type { Language } from "./types";
+import type { JsonObject } from "../../../packages/decode/index";
 
-async function classify(source: string, language: Language): Promise<Record<string, unknown>> {
+async function classify(source: string, language: Language): Promise<JsonObject> {
   const lines = source.split("\n");
   const comments = await extractComments(source, language);
   return Object.fromEntries(

@@ -26,7 +26,9 @@ export function blind(flip: boolean): Side {
 }
 
 export function deblind(slot: Slot, left: Side): Pick {
-  if (slot === "tie") return "tie";
+  if (slot === "tie") {
+    return "tie";
+  }
   return slot === "1" ? left : other(left);
 }
 
@@ -43,12 +45,16 @@ export async function judgeBlind(
   const left = blind(rng() < 0.5);
   const primary = await call(left);
   const pick = deblind(primary.pick, left);
-  if (!options.swap) return { pick, left, reason: primary.reason };
+  if (!options.swap) {
+    return { pick, left, reason: primary.reason };
+  }
 
   const swapped = other(left);
   const secondary = await call(swapped);
   const swappedPick = deblind(secondary.pick, swapped);
-  if (swappedPick === pick) return { pick, left, reason: primary.reason };
+  if (swappedPick === pick) {
+    return { pick, left, reason: primary.reason };
+  }
   return {
     pick: "tie",
     left,

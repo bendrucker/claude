@@ -139,8 +139,8 @@ describe("parseAwardResults", () => {
     expect(parsed?.fares).toEqual([
       {
         cabin: "Economy",
-        miles: 13500,
-        standardMiles: 22500,
+        miles: 13_500,
+        standardMiles: 22_500,
         taxes: 5.6,
         awardType: "Saver Award",
         fareClass: "United Economy (XN)",
@@ -174,7 +174,7 @@ describe("parseAwardResults", () => {
 
     expect(fares).toMatchObject([
       { cabin: "Premium Economy", available: false, miles: null },
-      { cabin: "Business/First (lowest)", available: true, miles: 108000 },
+      { cabin: "Business/First (lowest)", available: true, miles: 108_000 },
     ]);
   });
 

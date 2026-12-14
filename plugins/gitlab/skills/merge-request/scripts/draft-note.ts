@@ -57,8 +57,12 @@ export function validateOptions(opts: {
   summary?: string | undefined;
   summaryFile?: string | undefined;
 }): string | null {
-  if (!/^\d+$/.test(opts.iid)) return `Invalid MR iid: ${opts.iid}`;
-  if (opts.approve && opts.requestChanges) return "--approve and --request-changes conflict";
+  if (!/^\d+$/.test(opts.iid)) {
+    return `Invalid MR iid: ${opts.iid}`;
+  }
+  if (opts.approve && opts.requestChanges) {
+    return "--approve and --request-changes conflict";
+  }
   if (opts.summary != null && opts.summaryFile != null) {
     return "--summary and --summary-file conflict";
   }
@@ -72,11 +76,18 @@ export function validateOptions(opts: {
 export function validateEntry(entry: Entry): string | null {
   const hasFile = entry.file != null && entry.file !== "";
   const hasReply = entry.replyTo != null && entry.replyTo !== "";
-  if (hasFile && hasReply) return "file and replyTo conflict";
-  if (entry.line != null && entry.oldLine != null) return "line and oldLine conflict";
-  if ((entry.line != null || entry.oldLine != null) && !hasFile)
+  if (hasFile && hasReply) {
+    return "file and replyTo conflict";
+  }
+  if (entry.line != null && entry.oldLine != null) {
+    return "line and oldLine conflict";
+  }
+  if ((entry.line != null || entry.oldLine != null) && !hasFile) {
     return "line and oldLine need file";
-  if (entry.resolve && !hasReply) return "resolve needs replyTo";
+  }
+  if (entry.resolve && !hasReply) {
+    return "resolve needs replyTo";
+  }
   if (entry.resolve && !FULL_DISCUSSION_ID.test(entry.replyTo ?? "")) {
     return "resolve needs the full 40-character discussion id, since REST takes no prefix";
   }
@@ -101,23 +112,37 @@ export function createArgs(iid: string, entry: Entry, repo?: string): string[] {
     ];
   }
   const args = ["mr", "note", "draft", "create", iid];
-  if (entry.file != null && entry.file !== "") args.push("--file", entry.file);
-  if (entry.line != null) args.push("--line", String(entry.line));
-  if (entry.oldLine != null) args.push("--old-line", String(entry.oldLine));
-  if (entry.replyTo != null && entry.replyTo !== "") args.push("--reply", entry.replyTo);
+  if (entry.file != null && entry.file !== "") {
+    args.push("--file", entry.file);
+  }
+  if (entry.line != null) {
+    args.push("--line", String(entry.line));
+  }
+  if (entry.oldLine != null) {
+    args.push("--old-line", String(entry.oldLine));
+  }
+  if (entry.replyTo != null && entry.replyTo !== "") {
+    args.push("--reply", entry.replyTo);
+  }
   return [...args, ...repoArgs(repo)];
 }
 
 export function publishArgs(opts: ReviewOptions): string[] {
   const args = ["mr", "note", "draft", "publish", opts.iid, "--yes"];
-  if (opts.summary != null && opts.summary !== "") args.push("-m", opts.summary);
-  if (opts.requestChanges) args.push("--reviewer-state", "requested_changes");
+  if (opts.summary != null && opts.summary !== "") {
+    args.push("-m", opts.summary);
+  }
+  if (opts.requestChanges) {
+    args.push("--reviewer-state", "requested_changes");
+  }
   return [...args, ...repoArgs(opts.repo)];
 }
 
 export function approveArgs(opts: ReviewOptions): string[] {
   const args = ["mr", "approve", opts.iid];
-  if (opts.sha != null && opts.sha !== "") args.push("--sha", opts.sha);
+  if (opts.sha != null && opts.sha !== "") {
+    args.push("--sha", opts.sha);
+  }
   return [...args, ...repoArgs(opts.repo)];
 }
 
@@ -150,10 +175,14 @@ export async function runReview(
 
   console.error(`Created ${entries.length - failed} draft notes (${failed} failed)`);
   if (failed > 0) {
-    if (opts.submit) console.error("Skipping publish and approve");
+    if (opts.submit) {
+      console.error("Skipping publish and approve");
+    }
     return 1;
   }
-  if (!opts.submit) return 0;
+  if (!opts.submit) {
+    return 0;
+  }
 
   const published = await run(publishArgs(opts));
   if (!published.ok) {
@@ -185,15 +214,21 @@ const reviewCmd = new Command("review")
   .option("--sha <sha>", "Approve only if the MR head matches this SHA")
   .action(async (iid, flags) => {
     const invalid = validateOptions({ iid, ...flags });
-    if (invalid != null) throw new Error(invalid);
-    if (flags.input == null || flags.input === "") throw new Error("--input is required");
+    if (invalid != null) {
+      throw new Error(invalid);
+    }
+    if (flags.input == null || flags.input === "") {
+      throw new Error("--input is required");
+    }
 
     const entries = z.array(Entry).parse(JSON.parse(await Bun.file(flags.input).text()));
     const problems = entries
       .map((entry, index) => [index, validateEntry(entry)] as const)
       .filter(([, problem]) => problem != null)
       .map(([index, problem]) => `entry ${index}: ${problem}`);
-    if (problems.length > 0) throw new Error(problems.join("\n"));
+    if (problems.length > 0) {
+      throw new Error(problems.join("\n"));
+    }
 
     const summary =
       flags.summaryFile == null ? flags.summary : await Bun.file(flags.summaryFile).text();

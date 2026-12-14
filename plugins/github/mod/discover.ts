@@ -1,3 +1,4 @@
+import type { JsonObject } from "../../../packages/decode/index";
 export type Origin = "branch" | "created" | "stacked" | "manual";
 
 export interface PrRef {
@@ -65,8 +66,12 @@ function withoutAssignments(tokens: string[]): string[] {
 }
 
 function originOf(tokens: string[]): "created" | "stacked" | undefined {
-  if (tokens[0] !== "gh") return undefined;
-  if (tokens[1] === "pr" && tokens[2] === "create") return "created";
+  if (tokens[0] !== "gh") {
+    return undefined;
+  }
+  if (tokens[1] === "pr" && tokens[2] === "create") {
+    return "created";
+  }
   if (
     tokens[1] === "stack" &&
     (tokens[2] === "link" || tokens[2] === "submit" || tokens[2] === "push")
@@ -83,9 +88,13 @@ export function prUrlsOf(
   const origins = new Set<"created" | "stacked">();
   for (const raw of segmentsOf(command)) {
     const origin = originOf(withoutAssignments(raw));
-    if (origin) origins.add(origin);
+    if (origin) {
+      origins.add(origin);
+    }
   }
-  if (origins.size === 0) return [];
+  if (origins.size === 0) {
+    return [];
+  }
   const origin = origins.has("created") ? "created" : "stacked";
 
   const seen = new Set<string>();
@@ -94,17 +103,25 @@ export function prUrlsOf(
     .map((ref) => ({ ref, origin }));
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null;
 }
 
 export function bashOf(event: unknown): { command: string; output: string } | undefined {
-  if (!isRecord(event) || event.tool_name !== "Bash") return undefined;
+  if (!isRecord(event) || event.tool_name !== "Bash") {
+    return undefined;
+  }
   const { tool_input: input, tool_response: response } = event;
-  if (!isRecord(input) || typeof input.command !== "string") return undefined;
+  if (!isRecord(input) || typeof input.command !== "string") {
+    return undefined;
+  }
   const command = input.command;
-  if (typeof response === "string") return { command, output: response };
-  if (!isRecord(response)) return undefined;
+  if (typeof response === "string") {
+    return { command, output: response };
+  }
+  if (!isRecord(response)) {
+    return undefined;
+  }
   const parts = [response.stdout, response.stderr].filter(
     (p): p is string => typeof p === "string",
   );
@@ -113,20 +130,32 @@ export function bashOf(event: unknown): { command: string; output: string } | un
 
 export function parsePrCommand(args: string): PrCommand {
   const tokens = args.trim().split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return { kind: "toggle" };
+  if (tokens.length === 0) {
+    return { kind: "toggle" };
+  }
   const [subcommand, ...rest] = tokens;
-  if (subcommand !== "track" && subcommand !== "untrack") return { kind: "invalid", reason: USAGE };
-  if (rest.length !== 1) return { kind: "invalid", reason: USAGE };
+  if (subcommand !== "track" && subcommand !== "untrack") {
+    return { kind: "invalid", reason: USAGE };
+  }
+  if (rest.length !== 1) {
+    return { kind: "invalid", reason: USAGE };
+  }
   const arg = rest[0];
-  if (arg === undefined) return { kind: "invalid", reason: USAGE };
+  if (arg === undefined) {
+    return { kind: "invalid", reason: USAGE };
+  }
   const ref = parsePrUrl(arg);
   if (subcommand === "track") {
     return ref
       ? { kind: "track", ref }
       : { kind: "invalid", reason: `not a pull request URL: ${arg}` };
   }
-  if (ref) return { kind: "untrack", ref };
+  if (ref) {
+    return { kind: "untrack", ref };
+  }
   const n = Number(/^#?(\d+)$/.exec(arg)?.[1]);
-  if (n > 0) return { kind: "untrack", pr: n };
+  if (n > 0) {
+    return { kind: "untrack", pr: n };
+  }
   return { kind: "invalid", reason: `not a pull request URL or #n: ${arg}` };
 }

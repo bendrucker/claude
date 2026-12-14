@@ -41,13 +41,17 @@ export function parseCooldowns(text: string): Cooldown[] {
   try {
     parsed = JSON.parse(text);
   } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
     return [];
   }
   const entries = z.array(z.unknown()).safeParse(parsed).data ?? [];
   return entries.flatMap((entry) => {
     const record = CooldownEntry.safeParse(entry).data;
-    if (!record) return [];
+    if (!record) {
+      return [];
+    }
     const { remote, ...rest } = record;
     return [remote != null && remote !== "" ? { ...rest, remote } : rest];
   });
@@ -73,9 +77,13 @@ const ZONED = /(?:Z|UTC|GMT|[+-]\d{2}:?\d{2})$/i;
 // everything else as local. Formatting all three as UTC moves the date a day either way.
 function resumeDate(pausedUntil: string): string {
   const iso = ISO_DATE.exec(pausedUntil);
-  if (iso) return iso[0];
+  if (iso) {
+    return iso[0];
+  }
   const parsed = new Date(Date.parse(pausedUntil));
-  if (ZONED.test(pausedUntil.trim())) return parsed.toISOString().slice(0, 10);
+  if (ZONED.test(pausedUntil.trim())) {
+    return parsed.toISOString().slice(0, 10);
+  }
   const month = String(parsed.getMonth() + 1).padStart(2, "0");
   const day = String(parsed.getDate()).padStart(2, "0");
   return `${parsed.getFullYear()}-${month}-${day}`;
@@ -95,7 +103,9 @@ function pause(cooldowns: Cooldown[], provider: string, remote: string | null, n
       latest = record;
     }
   }
-  if (latest === undefined) return null;
+  if (latest === undefined) {
+    return null;
+  }
   return `paused until ${resumeDate(latest.pausedUntil)} (${latest.reason})`;
 }
 
@@ -127,11 +137,15 @@ export async function detect(root: string, options: DetectOptions = {}): Promise
     }
     const cli = which(provider.cli) !== null;
     let presence: string;
-    if (config != null && config !== "" && cli) presence = `repo config (${config}), CLI installed`;
-    else if (config != null && config !== "")
+    if (config != null && config !== "" && cli) {
+      presence = `repo config (${config}), CLI installed`;
+    } else if (config != null && config !== "") {
       presence = `repo config (${config}), CLI not installed`;
-    else if (cli) presence = "CLI installed, no repo config";
-    else continue;
+    } else if (cli) {
+      presence = "CLI installed, no repo config";
+    } else {
+      continue;
+    }
     const paused = pause(records, provider.name, origin, now);
     lines.push(
       `${provider.name}: ${presence}${paused != null && paused !== "" ? `, ${paused}` : ""}`,

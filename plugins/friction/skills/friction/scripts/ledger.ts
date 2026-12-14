@@ -85,7 +85,9 @@ export interface Decision {
 
 export function ledgerPath(): string {
   const { FRICTION_LEDGER, XDG_STATE_HOME } = process.env;
-  if (FRICTION_LEDGER !== undefined && FRICTION_LEDGER !== "") return FRICTION_LEDGER;
+  if (FRICTION_LEDGER !== undefined && FRICTION_LEDGER !== "") {
+    return FRICTION_LEDGER;
+  }
   const state =
     XDG_STATE_HOME !== undefined && XDG_STATE_HOME !== ""
       ? XDG_STATE_HOME
@@ -116,7 +118,9 @@ function addDays(day: string, n: number): string {
 
 export async function readLedger(path: string): Promise<Line[]> {
   const file = Bun.file(path);
-  if (!(await file.exists())) return [];
+  if (!(await file.exists())) {
+    return [];
+  }
   return (await file.text())
     .split("\n")
     .filter((line) => line.trim() !== "")
@@ -124,7 +128,9 @@ export async function readLedger(path: string): Promise<Line[]> {
 }
 
 async function append(path: string, lines: Line[]): Promise<void> {
-  if (lines.length === 0) return;
+  if (lines.length === 0) {
+    return;
+  }
   const file = Bun.file(path);
   const existing = (await file.exists()) ? await file.text() : "";
   mkdirSync(dirname(path), { recursive: true });
@@ -140,12 +146,19 @@ export function reduce(lines: Line[], day: string): Map<string, Entry> {
   >();
   const outcomes = new Map<string, OutcomeLine[]>();
   for (const line of lines) {
-    if (line.day > day) continue;
-    if (line.kind === "outcome") outcomes.set(line.fp, [...(outcomes.get(line.fp) ?? []), line]);
-    if (line.kind !== "finding") continue;
+    if (line.day > day) {
+      continue;
+    }
+    if (line.kind === "outcome") {
+      outcomes.set(line.fp, [...(outcomes.get(line.fp) ?? []), line]);
+    }
+    if (line.kind !== "finding") {
+      continue;
+    }
     const group = groups.get(line.fp);
-    if (group === undefined) groups.set(line.fp, { first: line, latest: line, seen: [line] });
-    else {
+    if (group === undefined) {
+      groups.set(line.fp, { first: line, latest: line, seen: [line] });
+    } else {
       group.latest = line;
       group.seen.push(line);
     }
@@ -161,10 +174,13 @@ export function reduce(lines: Line[], day: string): Map<string, Entry> {
     const days = new Set(counted.filter((f) => f.day >= windowStart).map((f) => f.day));
 
     let status: Status = "open";
-    if (last?.outcome === "filed" || last?.outcome === "picked") status = "filed";
-    else if (last?.outcome === "dismissed" && last.day > addDays(day, -SUPPRESS_DAYS))
+    if (last?.outcome === "filed" || last?.outcome === "picked") {
+      status = "filed";
+    } else if (last?.outcome === "dismissed" && last.day > addDays(day, -SUPPRESS_DAYS)) {
       status = "suppressed";
-    else if (last?.outcome === "resolved" && counted.length === 0) status = "resolved";
+    } else if (last?.outcome === "resolved" && counted.length === 0) {
+      status = "resolved";
+    }
 
     entries.set(fp, {
       fp,
@@ -181,9 +197,13 @@ export function reduce(lines: Line[], day: string): Map<string, Entry> {
 const IMPACT_RANK: Record<Impact, number> = { low: 0, moderate: 1, high: 2 };
 
 function rank(a: Entry, b: Entry): number {
-  if (a.daysSeen !== b.daysSeen) return b.daysSeen - a.daysSeen;
+  if (a.daysSeen !== b.daysSeen) {
+    return b.daysSeen - a.daysSeen;
+  }
   const impact = IMPACT_RANK[b.latest.impact] - IMPACT_RANK[a.latest.impact];
-  if (impact !== 0) return impact;
+  if (impact !== 0) {
+    return impact;
+  }
   return a.firstSeen.localeCompare(b.firstSeen);
 }
 

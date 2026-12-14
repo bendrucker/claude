@@ -19,8 +19,9 @@ const Output = z.record(z.string(), z.array(Alert));
 /** Vale's stdout for `args`. Throws when the binary is missing or Vale reports a runtime failure. */
 export async function vale(args: readonly string[]): Promise<string> {
   const binary = Bun.which("vale");
-  if (binary === null)
+  if (binary === null) {
     throw new Error("vale is not on PATH. Install it: https://vale.sh/docs/install");
+  }
   const proc = Bun.spawn([binary, ...args], { stdout: "pipe", stderr: "pipe" });
   const [stdout, stderr, exitCode] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -28,7 +29,9 @@ export async function vale(args: readonly string[]): Promise<string> {
     proc.exited,
   ]);
   // vale exits 1 when it reports an error-level alert, 2 on a runtime failure.
-  if (exitCode > 1) throw new Error(`vale exited ${exitCode}: ${stdout.trim()}${stderr.trim()}`);
+  if (exitCode > 1) {
+    throw new Error(`vale exited ${exitCode}: ${stdout.trim()}${stderr.trim()}`);
+  }
   return stdout;
 }
 
@@ -43,7 +46,9 @@ export interface LintOptions {
 async function lintOnce(paths: readonly string[], config: string): Promise<Map<string, Alert[]>> {
   // The global config would merge its styles into the caller's.
   const stdout = await vale(["--no-global", `--config=${config}`, "--output=JSON", ...paths]);
-  if (stdout.trim() === "") return new Map();
+  if (stdout.trim() === "") {
+    return new Map();
+  }
   return new Map(Object.entries(decodeJson(Output, stdout, "vale output")));
 }
 
@@ -66,10 +71,14 @@ async function lintSplitting(
   try {
     return await lintOnce(paths, options.config);
   } catch (error) {
-    if (!probed) await probe(options.config);
+    if (!probed) {
+      await probe(options.config);
+    }
     const [path] = paths;
     if (paths.length === 1 && path !== undefined) {
-      if (options.onSkip === undefined) throw error;
+      if (options.onSkip === undefined) {
+        throw error;
+      }
       options.onSkip(path, error);
       return new Map();
     }
@@ -89,9 +98,13 @@ export async function lint(
   paths: readonly string[],
   options: LintOptions,
 ): Promise<Map<string, Alert[]>> {
-  if (paths.length === 0) return new Map();
+  if (paths.length === 0) {
+    return new Map();
+  }
   const size = options.batch ?? 400;
   const alerts = await lintSplitting(paths.slice(0, size), options);
-  for (const [path, found] of await lint(paths.slice(size), options)) alerts.set(path, found);
+  for (const [path, found] of await lint(paths.slice(size), options)) {
+    alerts.set(path, found);
+  }
   return alerts;
 }

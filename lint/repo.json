@@ -13,6 +13,11 @@
   },
   "overrides": [
     {
+      // Scripts, hooks, and eval tools are CLIs: stdout and stderr are their output.
+      "files": ["**/bin/**", "**/scripts/**", "**/hooks/**", "**/evals/**", "packages/**"],
+      "rules": { "no-console": "off" }
+    },
+    {
       "files": ["**/*.workflow.js", "plugins/*/mod/**"],
       "rules": {
         "typescript/no-unsafe-argument": "off",

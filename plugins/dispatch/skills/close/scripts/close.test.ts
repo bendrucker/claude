@@ -3,22 +3,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import type { CommandResult, Runner, RunOptions } from "../../dispatch/scripts/dispatch";
-import {
-  appendDispatch,
-  type ClosedRow,
-  type DispatchLedgerRow,
-  ledgerPath,
-  readLedger,
-} from "../../dispatch/scripts/ledger";
+import { appendDispatch, ledgerPath, readLedger } from "../../dispatch/scripts/ledger";
+import type { ClosedRow, DispatchLedgerRow } from "../../dispatch/scripts/ledger";
 import {
   attachSession,
   closeSession,
   createProgram,
-  type Deps,
   defaultDeps,
   parkSession,
   restoreSession,
 } from "./close";
+import type { Deps } from "./close";
 import { CloseError } from "./errors";
 import { hostMuxer } from "./muxers";
 import { recordEnded, resumerLog, resumeSession, watcherName } from "./resume";
@@ -116,7 +111,9 @@ async function failureOf(attempt: Promise<unknown>): Promise<CloseError> {
   try {
     await attempt;
   } catch (error) {
-    if (error instanceof CloseError) return error;
+    if (error instanceof CloseError) {
+      return error;
+    }
     throw error;
   }
   throw new Error("expected a CloseError");
@@ -200,8 +197,9 @@ describe("closeSession", () => {
     const seen: { rows: number; out: number }[] = [];
     const inner = deps.run;
     deps.run = (argv, options) => {
-      if (argv.slice(0, 3).join(" ") === "rex block close")
+      if (argv.slice(0, 3).join(" ") === "rex block close") {
         seen.push({ rows: readLedger(dataDir).length, out: out.length });
+      }
       return inner(argv, options);
     };
     await closeSession({}, deps);
@@ -289,7 +287,9 @@ describe("closeSession --handoff", () => {
     { name: "without a sessionId", entry: '{"name":"x"}' },
   ])("falls back to --session when the pid file is $name", async ({ entry }) => {
     const config = mkdtempSync(join(tmpdir(), "close-config-"));
-    if (entry != null) await Bun.write(join(config, "sessions", "9.json"), entry);
+    if (entry != null) {
+      await Bun.write(join(config, "sessions", "9.json"), entry);
+    }
     const { deps, spawned } = makeDeps({}, { ...env, CLAUDE_CONFIG_DIR: config });
     await closeSession(options, deps);
     expect(spawned[0]?.argv.slice(2, 5)).toEqual(["resume", "--session", "sess-1"]);
@@ -334,7 +334,9 @@ describe("closeSession --handoff", () => {
 async function written(path: string, attempts = 100): Promise<string> {
   const file = Bun.file(path);
   const text = (await file.exists()) ? (await file.text()).trim() : "";
-  if (text !== "" || attempts <= 1) return text;
+  if (text !== "" || attempts <= 1) {
+    return text;
+  }
   await Bun.sleep(20);
   return written(path, attempts - 1);
 }
@@ -693,7 +695,9 @@ describe("report", () => {
   test("closedRows without the filter returns every close row, skipping dispatch rows", () => {
     const { dataDir } = makeDeps({}, REX_ENV);
     appendDispatch(dispatchRow(), dataDir);
-    for (const row of rows) appendDispatch(row, dataDir);
+    for (const row of rows) {
+      appendDispatch(row, dataDir);
+    }
     expect(closedRows(dataDir, false)).toHaveLength(rows.length);
     expect(closedRows(dataDir, true).map((row) => row.ts)).toEqual(["4"]);
   });
@@ -706,7 +710,9 @@ describe("report", () => {
   test("--count counts parked beside closed and ended", async () => {
     const { deps, out, dataDir } = makeDeps({}, REX_ENV);
     appendDispatch(dispatchRow(), dataDir);
-    for (const row of rows) appendDispatch(row, dataDir);
+    for (const row of rows) {
+      appendDispatch(row, dataDir);
+    }
     appendDispatch(closedRow({ event: "parked" }), dataDir);
     appendDispatch(closedRow({ event: "ended", outcome: "merged" }), dataDir);
     await createProgram(deps).parseAsync(["report", "--count"], { from: "user" });
@@ -715,7 +721,9 @@ describe("report", () => {
 
   test("the command prints JSON rows", async () => {
     const { deps, out, dataDir } = makeDeps({}, REX_ENV);
-    for (const row of rows) appendDispatch(row, dataDir);
+    for (const row of rows) {
+      appendDispatch(row, dataDir);
+    }
     await createProgram(deps).parseAsync(["report", "--left-behind"], { from: "user" });
     expect(out).toEqual([JSON.stringify(rows.find((row) => row.ts === "4"))]);
   });

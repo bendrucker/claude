@@ -48,9 +48,13 @@ export const contextHooks = {
  */
 export function openInvocation(skill: string): string {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(skill);
-  if (match === null) return skill;
+  if (match === null) {
+    return skill;
+  }
   const doc = parseDocument(match[1] ?? "");
-  if (!doc.has("disable-model-invocation")) return skill;
+  if (!doc.has("disable-model-invocation")) {
+    return skill;
+  }
   doc.delete("disable-model-invocation");
   const rest = isMap(doc.contents) && doc.contents.items.length === 0 ? "" : doc.toString();
   return `---\n${rest}---\n${skill.slice(match[0].length)}`;
@@ -77,7 +81,9 @@ export function siblingLinks(skill: string, file: string, text: string): string[
 }
 
 async function exists(repo: string, ref: string | undefined, path: string): Promise<boolean> {
-  if (ref === undefined) return Bun.file(join(repo, path)).exists();
+  if (ref === undefined) {
+    return Bun.file(join(repo, path)).exists();
+  }
   return (await $`git -C ${repo} cat-file -e ${ref}:${path}`.nothrow().quiet()).exitCode === 0;
 }
 
@@ -101,7 +107,9 @@ async function copySiblings(options: WrapOptions, staged: string) {
   await Promise.all(
     kept.map(async ({ skill, target }) => {
       const dest = join(options.out, "skills", relative(dirname(skill), target));
-      if (await Bun.file(dest).exists()) return;
+      if (await Bun.file(dest).exists()) {
+        return;
+      }
       await Bun.write(dest, Bun.file(join(staged, target)));
     }),
   );
@@ -111,7 +119,9 @@ async function copySiblings(options: WrapOptions, staged: string) {
 export async function wrap(options: WrapOptions): Promise<string> {
   const { out, name } = options;
   const all = [...options.skills, ...options.agents, ...options.context];
-  if (options.evals !== undefined) all.push(options.evals);
+  if (options.evals !== undefined) {
+    all.push(options.evals);
+  }
   const staged = mkdtempSync(join(tmpdir(), "wrap-"));
   await stage(options.repo, options.ref, all, staged);
 
@@ -120,7 +130,9 @@ export async function wrap(options: WrapOptions): Promise<string> {
   await Bun.write(join(out, ".claude-plugin/plugin.json"), JSON.stringify({ name }, null, 2));
 
   const copy = async (paths: string[], dir: string) => {
-    if (paths.length === 0) return;
+    if (paths.length === 0) {
+      return;
+    }
     mkdirSync(join(out, dir), { recursive: true });
     await Promise.all(paths.map((p) => $`cp -R ${join(staged, p)} ${join(out, dir, basename(p))}`));
   };
@@ -129,7 +141,9 @@ export async function wrap(options: WrapOptions): Promise<string> {
   await Promise.all(
     options.skills.map(async (p) => {
       const file = Bun.file(join(out, "skills", basename(p), "SKILL.md"));
-      if (await file.exists()) await Bun.write(file, openInvocation(await file.text()));
+      if (await file.exists()) {
+        await Bun.write(file, openInvocation(await file.text()));
+      }
     }),
   );
   await copy(options.agents, "agents");
@@ -137,8 +151,9 @@ export async function wrap(options: WrapOptions): Promise<string> {
   if (options.context.length > 0) {
     await Bun.write(join(out, "hooks/hooks.json"), JSON.stringify(contextHooks, null, 2));
   }
-  if (options.evals !== undefined)
+  if (options.evals !== undefined) {
     await $`cp -R ${join(staged, options.evals)} ${join(out, "evals")}`;
+  }
   await $`rm -rf ${staged}`.quiet();
   return out;
 }

@@ -2,6 +2,7 @@
 
 import { extname } from "node:path";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
+import type { JsonObject } from "../../../packages/decode/index";
 
 export interface HookInput {
   tool_input?: unknown;
@@ -29,17 +30,23 @@ function readDoubleQuoted(command: string, start: number): { value: string; end:
   let j = start + 1;
   for (; j < command.length && command[j] !== '"'; j++) {
     const inner = command.charAt(j);
-    if (inner === "$" || inner === "`") return null;
+    if (inner === "$" || inner === "`") {
+      return null;
+    }
     if (inner === "\\") {
       const escaped = command[j + 1];
-      if (escaped === undefined) return null;
+      if (escaped === undefined) {
+        return null;
+      }
       value += escaped;
       j++;
       continue;
     }
     value += inner;
   }
-  if (j >= command.length) return null;
+  if (j >= command.length) {
+    return null;
+  }
   return { value, end: j };
 }
 
@@ -54,7 +61,9 @@ function tokenize(command: string): string[] | null {
     const char = command.charAt(i);
 
     if (/\s/.test(char)) {
-      if (char === "\n") return null;
+      if (char === "\n") {
+        return null;
+      }
       if (current !== null) {
         tokens.push(current);
         current = null;
@@ -64,7 +73,9 @@ function tokenize(command: string): string[] | null {
 
     if (char === "'") {
       const end = command.indexOf("'", i + 1);
-      if (end === -1) return null;
+      if (end === -1) {
+        return null;
+      }
       current = (current ?? "") + command.slice(i + 1, end);
       i = end;
       continue;
@@ -72,7 +83,9 @@ function tokenize(command: string): string[] | null {
 
     if (char === '"') {
       const quoted = readDoubleQuoted(command, i);
-      if (!quoted) return null;
+      if (!quoted) {
+        return null;
+      }
       current = (current ?? "") + quoted.value;
       i = quoted.end;
       continue;
@@ -80,17 +93,23 @@ function tokenize(command: string): string[] | null {
 
     if (char === "\\") {
       const escaped = command[i + 1];
-      if (escaped === undefined || escaped === "\n") return null;
+      if (escaped === undefined || escaped === "\n") {
+        return null;
+      }
       current = (current ?? "") + escaped;
       i++;
       continue;
     }
 
-    if (OPERATORS.has(char)) return null;
+    if (OPERATORS.has(char)) {
+      return null;
+    }
     current = (current ?? "") + char;
   }
 
-  if (current !== null) tokens.push(current);
+  if (current !== null) {
+    tokens.push(current);
+  }
   return tokens;
 }
 
@@ -147,7 +166,7 @@ function deny(reason: string): void {
   process.stdout.write(`${JSON.stringify(output)}\n`);
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null;
 }
 
@@ -158,7 +177,9 @@ async function main(): Promise<void> {
   let input: HookInput;
   try {
     const parsed: unknown = JSON.parse(await Bun.stdin.text());
-    if (!isObject(parsed)) throw new Error("hook input is not an object");
+    if (!isObject(parsed)) {
+      throw new Error("hook input is not an object");
+    }
     input = parsed;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

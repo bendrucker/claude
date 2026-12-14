@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { loadPrompt, parseVerdict, sha256 } from "./judge";
+import type { JsonObject } from "../../../packages/decode/index";
 
-function raw(over: Record<string, unknown> = {}): Record<string, unknown> {
+function raw(over: JsonObject = {}): JsonObject {
   return {
     action: "trim",
     category: "restate-the-what",
@@ -68,7 +69,7 @@ describe("parseVerdict", () => {
     expect(() => parseVerdict(value, "x")).toThrow(error);
   });
 
-  test.each<{ name: string; over: Record<string, unknown>; error?: RegExp; trimTo?: string }>([
+  test.each<{ name: string; over: JsonObject; error?: RegExp; trimTo?: string }>([
     {
       name: "accepts trimTo on a trim verdict",
       over: { trimTo: "# the kept why" },

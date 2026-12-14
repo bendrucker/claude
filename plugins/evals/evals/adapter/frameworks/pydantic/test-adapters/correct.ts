@@ -95,7 +95,7 @@ export const adapter: Adapter = {
 
   async read(path): Promise<Loaded> {
     const cases = new Map<string, Arms>();
-    for (const report of await reports(path))
+    for (const report of await reports(path)) {
       for (const c of report.cases) {
         const arms = cases.get(c.source_case_name) ?? {};
         arms[report.name] = [
@@ -106,6 +106,7 @@ export const adapter: Adapter = {
         ];
         cases.set(c.source_case_name, arms);
       }
+    }
     return {
       result: { cases: [...cases].map(([name, arms]) => ({ name, arms })) },
       measured: new Map(),
@@ -131,11 +132,12 @@ export const adapter: Adapter = {
 
   async traces(path) {
     const traces = new Map<string, Transcript[]>();
-    for (const report of await reports(path))
+    for (const report of await reports(path)) {
       for (const c of report.cases) {
         const key = `${c.source_case_name}/${report.name}`;
         traces.set(key, [...(traces.get(key) ?? []), { reply: c.output, calls: [] }]);
       }
+    }
     return traces;
   },
 };

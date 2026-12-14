@@ -20,13 +20,19 @@ export async function endorsePrompt(
   dir: string | null = endorsementsDir(),
   events: string = eventsRoot(),
 ): Promise<number> {
-  if (dir === null) return 0;
+  if (dir === null) {
+    return 0;
+  }
   const approval = approvedDrafts(input.prompt, input.cwd ?? process.cwd());
-  if (approval === null) return 0;
+  if (approval === null) {
+    return 0;
+  }
   const results = await Promise.all(
     approval.files.map(async (file) => {
       const draft = Bun.file(file);
-      if (!(await draft.exists())) return false;
+      if (!(await draft.exists())) {
+        return false;
+      }
       await endorse(await draft.text(), dir);
       return true;
     }),
@@ -43,7 +49,9 @@ export async function endorsePrompt(
 
 async function main(): Promise<void> {
   const parsed = PromptInput.safeParse(JSON.parse(await Bun.stdin.text()));
-  if (parsed.success) await endorsePrompt(parsed.data);
+  if (parsed.success) {
+    await endorsePrompt(parsed.data);
+  }
 }
 
 if (import.meta.main) {

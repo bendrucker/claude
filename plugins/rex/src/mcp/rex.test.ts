@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { agentStatus, capturePane, type Exec, listPanes, programName } from "./rex";
+import { agentStatus, capturePane, listPanes, programName } from "./rex";
+import type { Exec } from "./rex";
+import type { Json } from "../../../../packages/decode/index";
 
 const SHELL = "block:01a25bdd-3112-7ad0-aa4d-3d620f65a854";
 const AGENT = "block:01a25bdb-f071-77d2-872a-21e7e1e5e0d2";
@@ -7,14 +9,18 @@ const BROWSER = "block:01a260bb-0000-7000-8000-000000000000";
 const GONE = "block:01a260bb-7f08-7b78-9185-bd61f348370e";
 
 /** Answers each rex argv from a table and records the calls, failing on any it doesn't know. */
-function fakeRex(responses: Record<string, unknown>): Exec & { calls: string[][] } {
+function fakeRex(responses: Record<string, Json | Error>): Exec & { calls: string[][] } {
   const calls: string[][] = [];
   const exec = (args: string[]) => {
     calls.push(args);
     const key = args.join(" ");
-    if (!(key in responses)) return Promise.reject(new Error(`unexpected rex ${key}`));
+    if (!(key in responses)) {
+      return Promise.reject(new Error(`unexpected rex ${key}`));
+    }
     const value = responses[key];
-    if (value instanceof Error) return Promise.reject(value);
+    if (value instanceof Error) {
+      return Promise.reject(value);
+    }
     return Promise.resolve(typeof value === "string" ? value : JSON.stringify(value));
   };
   return Object.assign(exec, { calls });

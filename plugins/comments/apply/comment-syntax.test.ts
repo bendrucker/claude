@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { CommentKind } from "../detection/types";
-import { type CommentStyle, conformToStyle, detectStyle } from "./comment-syntax";
+import { conformToStyle, detectStyle } from "./comment-syntax";
+import type { CommentStyle } from "./comment-syntax";
 import type { EditItem } from "./edits";
 
 /**

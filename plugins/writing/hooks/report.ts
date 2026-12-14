@@ -1,11 +1,6 @@
 import type { ValeAlert } from "../detection/vale";
-import {
-  type Decision,
-  formatContext,
-  formatDecision,
-  type HookEvent,
-  type SyncHookJSONOutput,
-} from "./io";
+import { formatContext, formatDecision } from "./io";
+import type { Decision, HookEvent, SyncHookJSONOutput } from "./io";
 
 export const MAX_REPORTED = 10;
 
@@ -60,10 +55,14 @@ function render(alerts: HookAlert[], omitted: number, filePath: string | undefin
   const lines = [`Vale found ${count} in ${where}.`];
   for (const severity of SEVERITIES) {
     const group = alerts.filter((alert) => alert.severity === severity);
-    if (group.length === 0) continue;
+    if (group.length === 0) {
+      continue;
+    }
     lines.push("", SEVERITY_LEADS[severity], ...group.map(line));
   }
-  if (omitted > 0) lines.push("", `…and ${omitted} more. Lint the text with Vale to see all.`);
+  if (omitted > 0) {
+    lines.push("", `…and ${omitted} more. Lint the text with Vale to see all.`);
+  }
   return lines.join("\n");
 }
 
@@ -81,7 +80,9 @@ export function report(
   }: { event: HookEvent; filePath?: string | undefined; limit?: number },
 ): { output: SyncHookJSONOutput; decision: Decision; shown: HookAlert[]; text: string } | null {
   const ordered = alerts.filter(isReported).toSorted((a, b) => rank(a) - rank(b));
-  if (ordered.length === 0) return null;
+  if (ordered.length === 0) {
+    return null;
+  }
   const shown = ordered.slice(0, limit);
   const text = render(shown, ordered.length - shown.length, filePath);
   const decision = ordered[0]?.decision ?? "context";

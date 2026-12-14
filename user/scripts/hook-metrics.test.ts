@@ -9,10 +9,10 @@ import {
   appendHookMetric,
   classifyOutcome,
   HookMetric,
-  type HookOutcome,
   resolveMetricsPath,
   timeHook,
 } from "./hook-metrics";
+import type { HookOutcome } from "./hook-metrics";
 
 let dir: string;
 
@@ -34,7 +34,9 @@ async function readLines(path: string): Promise<HookMetric[]> {
 
 async function readOne(path: string): Promise<HookMetric> {
   const [entry] = await readLines(path);
-  if (!entry) throw new Error(`no metric written to ${path}`);
+  if (!entry) {
+    throw new Error(`no metric written to ${path}`);
+  }
   return entry;
 }
 

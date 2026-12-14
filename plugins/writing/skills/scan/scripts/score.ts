@@ -20,7 +20,9 @@ export interface ScoreReport {
 }
 
 function density(hits: number, wordCount: number): number {
-  if (wordCount === 0) return 0;
+  if (wordCount === 0) {
+    return 0;
+  }
   return hits / (wordCount / 1000);
 }
 
@@ -29,7 +31,9 @@ export async function scoreFile(filePath: string): Promise<ScoreReport> {
   const [alerts, words] = await Promise.all([lintFile(filePath), valeWords(filePath)]);
   const wordCount = words ?? 0;
   const counts = new Map<string, number>();
-  for (const alert of alerts) counts.set(alert.Check, (counts.get(alert.Check) ?? 0) + 1);
+  for (const alert of alerts) {
+    counts.set(alert.Check, (counts.get(alert.Check) ?? 0) + 1);
+  }
   const checks = [...counts].map(([check, hits]) => ({
     check,
     hits,
@@ -61,7 +65,9 @@ export function renderTable(report: ScoreReport): string {
       b.density === a.density ? a.check.localeCompare(b.check) : b.density - a.density,
     )
     .map((c) => [c.check, String(c.hits), formatDensity(c.density)]);
-  if (rows.length === 0) return `${header}\nNo alerts.`;
+  if (rows.length === 0) {
+    return `${header}\nNo alerts.`;
+  }
   return `${header}\n${table([["Check", "Hits", "Density /1k"], ...rows])}`.trimEnd();
 }
 

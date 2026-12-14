@@ -6,7 +6,8 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { VERDICT_ACTIONS, type VerdictAction } from "../judge/schema";
+import { VERDICT_ACTIONS } from "../judge/schema";
+import type { VerdictAction } from "../judge/schema";
 import type { CommentFeatures } from "./features";
 
 /** Shapes with a measurable rate. Size already drives the score, so these are what it misses. */
@@ -24,10 +25,18 @@ type ShapeFeatures = Pick<
 
 export function commentShapes(features: ShapeFeatures): Shape[] {
   const shapes: Shape[] = [];
-  if (features.dividerRule) shapes.push("divider-rule");
-  if (features.ticketId) shapes.push("ticket-id");
-  if (features.whyMarker) shapes.push("why-marker");
-  if (features.codeAlignment >= HIGH_ALIGNMENT) shapes.push("code-aligned");
+  if (features.dividerRule) {
+    shapes.push("divider-rule");
+  }
+  if (features.ticketId) {
+    shapes.push("ticket-id");
+  }
+  if (features.whyMarker) {
+    shapes.push("why-marker");
+  }
+  if (features.codeAlignment >= HIGH_ALIGNMENT) {
+    shapes.push("code-aligned");
+  }
   return shapes;
 }
 
@@ -70,14 +79,18 @@ export interface AuditHistory {
 
 async function readJson<T>(path: string, schema: z.ZodType<T>): Promise<T | null> {
   const file = Bun.file(path);
-  if (!(await file.exists())) return null;
+  if (!(await file.exists())) {
+    return null;
+  }
   const parsed = schema.safeParse(await file.json().catch(() => null));
   return parsed.success ? parsed.data : null;
 }
 
 async function readRun(jobDir: string): Promise<{ shapes: Shape[]; actioned: boolean }[]> {
   const features = await readJson(join(jobDir, "features.json"), FeaturesFile);
-  if (features === null) return [];
+  if (features === null) {
+    return [];
+  }
   const verdictsDir = join(jobDir, "verdicts");
   const names = await readdir(verdictsDir).catch(() => []);
   const files = await Promise.all(
@@ -91,9 +104,13 @@ async function readRun(jobDir: string): Promise<{ shapes: Shape[]; actioned: boo
   for (const file of files) {
     for (const entry of file?.verdicts ?? []) {
       const row = features[entry.id];
-      if (row === undefined || seen.has(entry.id)) continue;
+      if (row === undefined || seen.has(entry.id)) {
+        continue;
+      }
       const action = entry.verdict.action;
-      if (!isAction(action)) continue;
+      if (!isAction(action)) {
+        continue;
+      }
       seen.add(entry.id);
       pairs.push({ shapes: commentShapes(row), actioned: action !== "keep" });
     }
@@ -111,16 +128,24 @@ export async function readHistory(jobBase: string): Promise<AuditHistory> {
   );
   const history: AuditHistory = { runs: 0, judged: 0, actioned: 0, shapes: [] };
   for (const pairs of runs) {
-    if (pairs.length === 0) continue;
+    if (pairs.length === 0) {
+      continue;
+    }
     history.runs += 1;
     for (const pair of pairs) {
       history.judged += 1;
-      if (pair.actioned) history.actioned += 1;
+      if (pair.actioned) {
+        history.actioned += 1;
+      }
       for (const shape of pair.shapes) {
         const rate = counts.get(shape);
-        if (rate === undefined) continue;
+        if (rate === undefined) {
+          continue;
+        }
         rate.judged += 1;
-        if (pair.actioned) rate.actioned += 1;
+        if (pair.actioned) {
+          rate.actioned += 1;
+        }
       }
     }
   }
@@ -146,10 +171,14 @@ const MAX_WEIGHT = 2;
  */
 export function shapeWeights(history: AuditHistory): Map<Shape, number> {
   const weights = new Map<Shape, number>();
-  if (history.judged === 0 || history.actioned === 0) return weights;
+  if (history.judged === 0 || history.actioned === 0) {
+    return weights;
+  }
   const overall = history.actioned / history.judged;
   for (const rate of history.shapes) {
-    if (rate.judged < MIN_JUDGED) continue;
+    if (rate.judged < MIN_JUDGED) {
+      continue;
+    }
     const lift = rate.actioned / rate.judged / overall;
     weights.set(rate.shape, Math.min(MAX_WEIGHT, Math.max(MIN_WEIGHT, lift)));
   }
@@ -165,6 +194,8 @@ export function shapeWeight(features: ShapeFeatures, weights: ReadonlyMap<Shape,
   const matched = commentShapes(features)
     .map((shape) => weights.get(shape))
     .filter((weight) => weight !== undefined);
-  if (matched.length === 0) return 1;
+  if (matched.length === 0) {
+    return 1;
+  }
   return matched.reduce((sum, weight) => sum + weight, 0) / matched.length;
 }

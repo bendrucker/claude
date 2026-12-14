@@ -1,4 +1,5 @@
-import { type ClosedRow, isClosedRow, readLedger } from "../../dispatch/scripts/ledger";
+import { isClosedRow, readLedger } from "../../dispatch/scripts/ledger";
+import type { ClosedRow } from "../../dispatch/scripts/ledger";
 import type { GitFacts } from "./git";
 import type { Pane } from "./muxer";
 
@@ -39,7 +40,9 @@ export function endedRow(facts: GitFacts, fields: RowFields, outcome: Outcome): 
 export function leftBehind(rows: readonly ClosedRow[]): ClosedRow[] {
   const latest = new Map<string, ClosedRow>();
   for (const row of rows) {
-    if (row.event === "parked") continue;
+    if (row.event === "parked") {
+      continue;
+    }
     const key = row.path ?? row.branch ?? row.ts;
     latest.delete(key);
     latest.set(key, row);
@@ -54,6 +57,8 @@ export function closedRows(dataDir: string, onlyLeftBehind: boolean): ClosedRow[
 
 export function eventCounts(rows: readonly ClosedRow[]): Record<ClosedRow["event"], number> {
   const counts = { closed: 0, parked: 0, ended: 0 };
-  for (const row of rows) counts[row.event] += 1;
+  for (const row of rows) {
+    counts[row.event] += 1;
+  }
   return counts;
 }

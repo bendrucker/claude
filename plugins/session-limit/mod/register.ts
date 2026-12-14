@@ -1,5 +1,6 @@
 import type { On, PluginOptions, StateDollar } from "claude-code";
-import { type Crossing, evaluate, summarize } from "./bands";
+import { evaluate, summarize } from "./bands";
+import type { Crossing } from "./bands";
 
 const MOD = "session-limit";
 const ANNOUNCED = { plugin: "session-limit", key: "announced" } as const;
@@ -57,12 +58,16 @@ export function register(on: On, options: PluginOptions): void {
 
   // /clear and /resume start a new conversation without a session.start.
   on("session.end", async ($, e, next) => {
-    if (e.reason === "clear" || e.reason === "resume") await $.state.set(ANNOUNCED, {});
+    if (e.reason === "clear" || e.reason === "resume") {
+      await $.state.set(ANNOUNCED, {});
+    }
     return next(e);
   });
 
   on("session.measure", async ($, e, next) => {
-    if (!e.changed.includes("rateLimits")) return next(e);
+    if (!e.changed.includes("rateLimits")) {
+      return next(e);
+    }
     const { value: prev = {} } = await $.state.get(ANNOUNCED);
     const { announced, crossings, paced } = evaluate(
       e.rateLimits,
@@ -70,12 +75,13 @@ export function register(on: On, options: PluginOptions): void {
       await $.clock.now(),
       overage,
     );
-    if (paced.length > 0)
+    if (paced.length > 0) {
       void $.modEvents.emit({
         mod: MOD,
         event: "paced",
         detail: { crossings: crossingDetail(paced) },
       });
+    }
     if (crossings.length === 0) {
       await $.state.set(ANNOUNCED, announced);
       return next(e);

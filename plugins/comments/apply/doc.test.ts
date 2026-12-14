@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { docCommentOf } from "../detection/doc";
 import { extractComments } from "../detection/extract";
 import type { Verdict } from "../judge/schema";
-import { computeFileEdits, type EditItem } from "./edits";
+import { computeFileEdits } from "./edits";
+import type { EditItem } from "./edits";
 
 /** Go shapes from a `--all` audit that deleted and flattened godoc. */
 const source = `// Package command holds helpers shared by the resource CRUD commands: delete
@@ -75,7 +76,9 @@ async function editItems(): Promise<EditItem[]> {
   return comments.map((comment) => {
     const lead = /^\/\/ (\w+)/.exec(comment.text)?.[1] ?? "";
     const verdict = verdicts[lead];
-    if (verdict == null) throw new Error(`no verdict for ${lead}`);
+    if (verdict == null) {
+      throw new Error(`no verdict for ${lead}`);
+    }
     return Object.assign(comment, { verdict, doc: docCommentOf(comment, lines, "go") });
   });
 }

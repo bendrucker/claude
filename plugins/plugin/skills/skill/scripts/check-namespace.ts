@@ -9,8 +9,12 @@ export function extractPluginName(filePath: string): string | null {
 }
 
 export function getResourceType(filePath: string): "agent" | "command" | "skill" {
-  if (/\/agents\/.*\.md$/.test(filePath)) return "agent";
-  if (/\/commands\/.*\.md$/.test(filePath)) return "command";
+  if (/\/agents\/.*\.md$/.test(filePath)) {
+    return "agent";
+  }
+  if (/\/commands\/.*\.md$/.test(filePath)) {
+    return "command";
+  }
   return "skill";
 }
 
@@ -24,7 +28,9 @@ export async function getResourceName(filePath: string, type: string): Promise<s
     const match = content.match(/^name:\s*(.+)$/m);
     return match?.[1]?.trim() ?? null;
   } catch (error) {
-    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+      throw error;
+    }
     return null;
   }
 }
@@ -42,7 +48,9 @@ export function checkStuttering(name: string, pluginName: string): string | null
 export function checkSkillNamespace(name: string, pluginName: string): string[] {
   const warnings: string[] = [];
 
-  if (name === pluginName) return warnings;
+  if (name === pluginName) {
+    return warnings;
+  }
 
   const prefix = `${pluginName}:`;
   if (!name.startsWith(prefix)) {
@@ -54,7 +62,9 @@ export function checkSkillNamespace(name: string, pluginName: string): string[] 
   }
 
   const localName = name.slice(prefix.length);
-  if (localName === pluginName) return warnings;
+  if (localName === pluginName) {
+    return warnings;
+  }
 
   const stutterWarning = checkStuttering(localName, pluginName);
   if (stutterWarning != null && stutterWarning !== "") {
@@ -70,16 +80,24 @@ export function checkSkillNamespace(name: string, pluginName: string): string[] 
 export async function processHookInput(input: HookInput): Promise<string[]> {
   const warnings: string[] = [];
 
-  if (input.tool_name !== "Write" && input.tool_name !== "Edit") return warnings;
+  if (input.tool_name !== "Write" && input.tool_name !== "Edit") {
+    return warnings;
+  }
   const filePath = filePathOf(input.tool_input);
-  if (filePath == null || filePath === "") return warnings;
+  if (filePath == null || filePath === "") {
+    return warnings;
+  }
 
   const pluginName = extractPluginName(filePath);
-  if (pluginName == null || pluginName === "") return warnings;
+  if (pluginName == null || pluginName === "") {
+    return warnings;
+  }
 
   const type = getResourceType(filePath);
   const name = await getResourceName(filePath, type);
-  if (name == null || name === "") return warnings;
+  if (name == null || name === "") {
+    return warnings;
+  }
 
   if (type === "skill") {
     return checkSkillNamespace(name, pluginName);

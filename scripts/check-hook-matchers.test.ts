@@ -5,11 +5,15 @@ import { allMatcherEntries, violations } from "./check-hook-matchers";
 function entry(matcher: string | undefined, ...ifs: (string | undefined)[]): MatcherEntryContext {
   const hooks: HookCommand[] = ifs.map((rule) => {
     const hook: HookCommand = { type: "command", command: "bun hook.ts" };
-    if (rule !== undefined) hook.if = rule;
+    if (rule !== undefined) {
+      hook.if = rule;
+    }
     return hook;
   });
   const hookEntry: MatcherEntryContext["entry"] = { hooks };
-  if (matcher !== undefined) hookEntry.matcher = matcher;
+  if (matcher !== undefined) {
+    hookEntry.matcher = matcher;
+  }
   return { file: "plugins/example/hooks/hooks.json", entry: hookEntry };
 }
 

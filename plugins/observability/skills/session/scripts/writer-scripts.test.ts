@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { $ } from "bun";
 import { z } from "zod";
 import { ensureIndex, getDb } from "./db";
-import { type HeldLock, holdLock } from "./lock-holder";
+import { holdLock } from "./lock-holder";
+import type { HeldLock } from "./lock-holder";
 
 // Each test spawns bun processes, which a loaded CI runner can slow several-fold.
 setDefaultTimeout(20_000);

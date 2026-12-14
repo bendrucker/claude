@@ -66,7 +66,9 @@ export function deletedLines(
       line = Number(hunk[1]);
       continue;
     }
-    if (text.startsWith("---")) continue;
+    if (text.startsWith("---")) {
+      continue;
+    }
     if (text.startsWith("-")) {
       removed.add(line);
       line++;
@@ -115,7 +117,9 @@ export function resolveLabel(
   checkouts: Readonly<Record<string, string>>,
 ): { repo: string; commit: string } {
   const groups = QUALIFIED_LABEL.exec(label)?.groups;
-  if (groups?.name === undefined || groups.commit === undefined) return { repo, commit: label };
+  if (groups?.name === undefined || groups.commit === undefined) {
+    return { repo, commit: label };
+  }
   const checkout = checkouts[groups.name];
   if (checkout === undefined) {
     throw new Error(
@@ -138,7 +142,9 @@ function documents(
       throw new Error(`label ${label} does not resolve in ${repo}. Fetch it or pass --checkout.`);
     }
     const parent = git(repo, ["rev-parse", `${commit}^`]).trim();
-    if (parent.length === 0) continue;
+    if (parent.length === 0) {
+      continue;
+    }
     const touched = git(repo, ["diff", "--name-only", parent, commit])
       .trim()
       .split("\n")
@@ -146,13 +152,19 @@ function documents(
 
     for (const file of touched) {
       const before = git(repo, ["show", `${parent}:${file}`]);
-      if (before.length === 0) continue;
+      if (before.length === 0) {
+        continue;
+      }
       labels.docs++;
       const removed = deletedLines(repo, parent, commit, file);
       for (const [index, text] of before.split("\n").entries()) {
-        if (!/\w/.test(text)) continue;
+        if (!/\w/.test(text)) {
+          continue;
+        }
         labels.prose++;
-        if (removed.has(index + 1)) labels.deleted++;
+        if (removed.has(index + 1)) {
+          labels.deleted++;
+        }
       }
       docs.push({ before, removed });
     }
@@ -209,7 +221,9 @@ function percent(value: number): string {
  * evidence against the rule.
  */
 export function verdict(entry: CheckScore, floor: number, minFlagged: number): string {
-  if (entry.flagged < minFlagged) return "too few to judge";
+  if (entry.flagged < minFlagged) {
+    return "too few to judge";
+  }
   return entry.low >= floor ? "clears" : "unproven";
 }
 
@@ -274,7 +288,9 @@ export async function scoreSources(
       labels: { deleted: 0, prose: 0, docs: 0 },
     };
     if (scores.length === 0) {
-      if (name === "human") empty = true;
+      if (name === "human") {
+        empty = true;
+      }
       sections.push(`${name} labels: no check matched anything in the labeled history.`);
       continue;
     }
@@ -291,7 +307,9 @@ export async function scoreSources(
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -350,7 +368,9 @@ export const program = new Command("rule-precision")
     const checkouts: Record<string, string> = { ...DEFAULT_CHECKOUTS };
     for (const entry of flags.checkout) {
       const split = entry.indexOf("=");
-      if (split <= 0) throw new Error(`--checkout ${entry}: expected owner/repo=path`);
+      if (split <= 0) {
+        throw new Error(`--checkout ${entry}: expected owner/repo=path`);
+      }
       checkouts[entry.slice(0, split)] = entry.slice(split + 1);
     }
 
@@ -361,7 +381,9 @@ export const program = new Command("rule-precision")
       minPrecision: flags.minPrecision,
       checkouts,
     });
-    if (config !== flags.config) await rm(dirname(config), { recursive: true, force: true });
+    if (config !== flags.config) {
+      await rm(dirname(config), { recursive: true, force: true });
+    }
 
     if (result.empty) {
       console.error("No check matched anything in the labeled history. Nothing was measured.");

@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
+import type { Json } from "../decode/index";
 
 const Id = z.string().regex(/^[\w-]+$/);
 
@@ -8,12 +9,14 @@ const Id = z.string().regex(/^[\w-]+$/);
 export const Feedback = z.looseObject({ id: Id, feedback: z.looseObject({}) });
 
 /** Every `*.json` in `dir`, keyed by file stem. A missing directory or an unparseable file reads as absent. */
-export async function readJsonDir(dir: string): Promise<Record<string, unknown>> {
+export async function readJsonDir(dir: string): Promise<Record<string, Json>> {
   let names: string[];
   try {
     names = await readdir(dir);
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") return {};
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return {};
+    }
     throw error;
   }
   const read = await Promise.all(
@@ -22,10 +25,12 @@ export async function readJsonDir(dir: string): Promise<Record<string, unknown>>
       .map(async (name) => {
         try {
           const value: unknown = await Bun.file(join(dir, name)).json();
-          return [[name.slice(0, -".json".length), value] as const];
+          return [[name.slice(0, -".json".length), z.json().parse(value)] as const];
         } catch (error) {
           // A half-written file from a crashed save should not hide the rest.
-          if (error instanceof SyntaxError) return [];
+          if (error instanceof SyntaxError) {
+            return [];
+          }
           throw error;
         }
       }),
@@ -49,7 +54,9 @@ export function feedbackEndpoint<T extends { id: string }>(
     },
     async post(req: Request): Promise<Response> {
       const body = schema.safeParse(await req.json());
-      if (!body.success) return new Response(z.prettifyError(body.error), { status: 400 });
+      if (!body.success) {
+        return new Response(z.prettifyError(body.error), { status: 400 });
+      }
       await writeJson(dir, body.data.id, toFile(body.data));
       return Response.json({ ok: true });
     },

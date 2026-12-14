@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type Command, commandsOf, hasFlag, parseCommands, positionals } from "./command-segments";
+import { commandsOf, hasFlag, parseCommands, positionals } from "./command-segments";
+import type { Command } from "./command-segments";
 
 function programs(source: string): string[] {
   return parseCommands(source).map((command) => command.program);
@@ -111,7 +112,9 @@ describe("parseCommands", () => {
 
 function only(source: string): Command {
   const [command] = parseCommands(source);
-  if (command == null) throw new Error(`no command in ${source}`);
+  if (command == null) {
+    throw new Error(`no command in ${source}`);
+  }
   return command;
 }
 

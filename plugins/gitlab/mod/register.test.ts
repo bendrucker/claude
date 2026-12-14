@@ -1,5 +1,6 @@
 import type { On } from "claude-code";
-import { describe, expect, mock, test, type Engine } from "claude-code/testing";
+import { describe, expect, mock, test } from "claude-code/testing";
+import type { Engine } from "claude-code/testing";
 import {
   GRAPH_RETRY_MS,
   IDLE_CAP_MS,
@@ -8,11 +9,12 @@ import {
   QUIET_MS,
   TICK_MS,
 } from "./register.ts";
+import type { Json, JsonObject } from "../../../packages/decode/index";
 
 interface Recorded {
   event: string;
   ok?: boolean;
-  detail?: Readonly<Record<string, unknown>>;
+  detail?: Readonly<Record<string, Json | undefined>>;
 }
 
 const START = { surface: "terminal", isInteractive: true, cwd: "/work" } as const;
@@ -67,7 +69,7 @@ interface World {
   /** GraphQL reviewer nodes, or a string for a failed read. */
   reviewers?: unknown;
   /** The merge request fields the merge query reads. */
-  merge?: Record<string, unknown>;
+  merge?: JsonObject;
   discussions?: unknown[];
   /** Project members by username, with their access level. */
   members?: Record<string, number>;
@@ -84,7 +86,7 @@ interface World {
   /** Refuses the ticker's periods, which ends it. */
   isTickRefused?: boolean;
   /** MRs off the branch by IID, read with `-R`. */
-  others?: Record<number, unknown>;
+  others?: Record<number, Json>;
   /** Jobs of pipeline 51, the pipeline of an MR off the branch. */
   otherJobs?: unknown[];
 }
@@ -103,11 +105,15 @@ function worldOf(on: On, world: World) {
   const waits: (boolean | undefined)[] = [];
   const views: string[] = [];
   on("clock.every", { ms: TICK_MS }, async ($, e, next) => {
-    if (world.isTickRefused === true) throw new Error("refused");
+    if (world.isTickRefused === true) {
+      throw new Error("refused");
+    }
     const slept = world.sleptMs ?? 0;
     delete world.sleptMs;
     // Timers stand still while the host sleeps, so the period ends late by the clock.
-    if (slept > 0) await clock.sleep(slept);
+    if (slept > 0) {
+      await clock.sleep(slept);
+    }
     return next(e);
   });
   const apis: string[] = [];
@@ -160,13 +166,17 @@ function worldOf(on: On, world: World) {
   on("prompt.submit", async ($, e) => {
     submits.push(e.text);
     waits.push(e.wait);
-    if (world.submitMs !== undefined) await clock.sleep(world.submitMs);
+    if (world.submitMs !== undefined) {
+      await clock.sleep(world.submitMs);
+    }
     return world.drop === undefined ? { text: e.text } : { drop: world.drop };
   });
   on("process.run", async ($, e) => {
     const joined = e.argv.join(" ");
     const argv = joined.replace(" --hostname gitlab.example.com", "");
-    if (argv !== joined) hosted.push(argv);
+    if (argv !== joined) {
+      hosted.push(argv);
+    }
     const other = /^glab mr view (\d+) -R gitlab\.example\.com\/g\/r -F json$/.exec(argv);
     if (other !== null) {
       views.push(argv);
@@ -190,21 +200,33 @@ function worldOf(on: On, world: World) {
         },
       };
     }
-    if (argv.startsWith("git ")) return result(`${world.branch}\n`);
+    if (argv.startsWith("git ")) {
+      return result(`${world.branch}\n`);
+    }
     if (argv === "glab --version") {
-      if (world.versionMs !== undefined) await clock.sleep(world.versionMs);
-      if (world.glab instanceof Error) throw world.glab;
+      if (world.versionMs !== undefined) {
+        await clock.sleep(world.versionMs);
+      }
+      if (world.glab instanceof Error) {
+        throw world.glab;
+      }
       return { value: { ...world.glab, isStdoutTruncated: false, isStderrTruncated: false } };
     }
     if (argv.startsWith("glab mr view")) {
       views.push(argv);
-      if (world.slowMs !== undefined) await clock.sleep(world.slowMs);
-      if (argv === "glab mr view 7 -F json") return reply(world.byIid ?? world.view);
+      if (world.slowMs !== undefined) {
+        await clock.sleep(world.slowMs);
+      }
+      if (argv === "glab mr view 7 -F json") {
+        return reply(world.byIid ?? world.view);
+      }
       const view = reply(world.view);
       world.afterView?.();
       return view;
     }
-    if (argv === "glab api user") return reply({ username: "ben" });
+    if (argv === "glab api user") {
+      return reply({ username: "ben" });
+    }
     if (argv.startsWith("glab api graphql") && argv.includes("mergeTrainIndex")) {
       const mergeRequest = { autoMergeEnabled: false, mergeTrainIndex: null, ...world.merge };
       const ciCdSettings = { mergeTrainsEnabled: false };
@@ -213,16 +235,22 @@ function worldOf(on: On, world: World) {
     if (argv.startsWith("glab api graphql")) {
       graphql.push(argv);
       const nodes = world.reviewers ?? [];
-      if (typeof nodes === "string") return reply(nodes);
+      if (typeof nodes === "string") {
+        return reply(nodes);
+      }
       return reply({ data: { project: { mergeRequest: { reviewers: { nodes } } } } });
     }
     apis.push(argv);
-    if (argv.endsWith("/approvals")) return reply(world.approvals ?? approvals());
+    if (argv.endsWith("/approvals")) {
+      return reply(world.approvals ?? approvals());
+    }
     if (argv.includes("/members/all?")) {
       const members = Object.entries(world.members ?? {});
       return reply(members.map(([username, access_level]) => ({ username, access_level })));
     }
-    if (argv.includes("/notes?")) return reply(world.notes ?? []);
+    if (argv.includes("/notes?")) {
+      return reply(world.notes ?? []);
+    }
     if (argv.includes("/discussions?")) {
       return result((world.discussions ?? []).map((row) => JSON.stringify(row)).join("\n"));
     }
@@ -276,7 +304,9 @@ describe("register", () => {
     test("a wait on the watched MR is refused with its pipeline, and its pipeline passing is then sent", async ($, on) => {
       const ran: string[] = [];
       on("tool.call", (_, e) => {
-        if (e.tool === "Bash") ran.push(e.command);
+        if (e.tool === "Bash") {
+          ran.push(e.command);
+        }
         return { result: "ok" };
       });
       const world: World = { branch: "topic", glab: GLAB_OK, view: mr(), jobs: job("running") };
@@ -306,7 +336,9 @@ describe("register", () => {
     test("a read once, a subagent's wait, another author's MR, and an untracked MR all run", async ($, on) => {
       const ran: string[] = [];
       on("tool.call", (_, e) => {
-        if (e.tool === "Bash") ran.push(e.command);
+        if (e.tool === "Bash") {
+          ran.push(e.command);
+        }
         return { result: "ok" };
       });
       const world: World = { branch: "topic", glab: GLAB_OK, view: mr() };
@@ -329,7 +361,9 @@ describe("register", () => {
     test("a wait on another author's MR runs", async ($, on) => {
       const ran: string[] = [];
       on("tool.call", (_, e) => {
-        if (e.tool === "Bash") ran.push(e.command);
+        if (e.tool === "Bash") {
+          ran.push(e.command);
+        }
         return { result: "ok" };
       });
       const world: World = {
@@ -927,10 +961,10 @@ describe("register", () => {
 
     await $.session.start(START);
     await w.clock.settle();
-    world.slowMs = 1_000;
+    world.slowMs = 1000;
     await $.session.end({ reason: "other", sessionId: "s1", resume: { id: "s1" } });
     await $.session.start(START);
-    await w.clock.advance(1_000);
+    await w.clock.advance(1000);
     world.view = "HTTP 502: Bad Gateway";
     await w.clock.advance(19_000);
     world.view = mr();

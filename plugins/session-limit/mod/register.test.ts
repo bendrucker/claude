@@ -1,5 +1,6 @@
 import type { On, SessionRateLimit, UsageUnit } from "claude-code";
-import { type Engine, describe, expect, mock, test } from "claude-code/testing";
+import { describe, expect, mock, test } from "claude-code/testing";
+import type { Engine } from "claude-code/testing";
 import { BANDS, crossedBand, evaluate, formatDuration, formatResetTime } from "./bands";
 
 const FIVE_RESETS = "2026-10-06T21:00:00.000Z";
@@ -25,15 +26,18 @@ function worldOf(
 ): World {
   const world: World = { events: [], announced: [], logs: [] };
   mock.clock(on, { now: NOW });
-  if (append === "refuse") on("session.append", () => ({ deny: "refused" }));
+  if (append === "refuse") {
+    on("session.append", () => ({ deny: "refused" }));
+  }
   on("ui.log", ($, e) => {
     world.logs.push(e.text);
     return { value: undefined };
   });
-  if (append === "throw")
+  if (append === "throw") {
     on("session.append", () => {
       throw new Error("append failed");
     });
+  }
   on("engine.create", async ($, e, next) => ({
     ...(await next(e)),
     modEvents: { emit: () => Promise.resolve() },

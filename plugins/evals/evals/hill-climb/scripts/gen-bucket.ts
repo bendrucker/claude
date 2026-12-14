@@ -152,7 +152,9 @@ export function graders(c: BucketCase): Record<string, string> {
 /** Every generated file of a case by path relative to the suite. */
 export function files(c: BucketCase): Record<string, string> {
   const out: Record<string, string> = { [join(c.name, "case.yaml")]: caseYaml(c) };
-  for (const [file, text] of Object.entries(graders(c))) out[join(c.name, "graders", file)] = text;
+  for (const [file, text] of Object.entries(graders(c))) {
+    out[join(c.name, "graders", file)] = text;
+  }
   return out;
 }
 
@@ -168,4 +170,6 @@ export const program = new Command("gen-bucket.ts")
     console.log(`wrote ${CASES.length} cases`);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

@@ -56,7 +56,9 @@ export function resolveMetricsPath(
   hook: string,
   env: string | undefined = process.env.CLAUDE_HOOK_METRICS,
 ): string | null {
-  if (env !== undefined && OFF_VALUES.has(env.toLowerCase())) return null;
+  if (env !== undefined && OFF_VALUES.has(env.toLowerCase())) {
+    return null;
+  }
   const dir =
     env != null && env !== "" && !ON_VALUES.has(env.toLowerCase())
       ? env
@@ -65,14 +67,19 @@ export function resolveMetricsPath(
 }
 
 export function classifyOutcome(output: SyncHookJSONOutput | null | undefined): HookOutcome {
-  if (!output) return "silent";
+  if (!output) {
+    return "silent";
+  }
   const specific = output.hookSpecificOutput;
   if (specific && "permissionDecision" in specific) {
     return specific.permissionDecision;
   }
-  if (output.decision === "block") return "block";
-  if (specific && "additionalContext" in specific && specific.additionalContext !== "")
+  if (output.decision === "block") {
+    return "block";
+  }
+  if (specific && "additionalContext" in specific && specific.additionalContext !== "") {
     return "context";
+  }
   return "output";
 }
 
@@ -81,7 +88,9 @@ export function appendHookMetric(
   metric: HookMetric,
   path: string | null = resolveMetricsPath(hook),
 ): void {
-  if (path == null || path === "") return;
+  if (path == null || path === "") {
+    return;
+  }
   try {
     mkdirSync(dirname(path), { recursive: true });
     if (Bun.file(path).size > MAX_LOG_BYTES) {
@@ -114,7 +123,9 @@ export async function timeHook<T extends SyncHookJSONOutput | null | undefined>(
       duration_ms: Math.round((performance.now() - started) * 1000) / 1000,
       outcome,
     };
-    if (stage !== undefined) metric.stage = stage;
+    if (stage !== undefined) {
+      metric.stage = stage;
+    }
     appendHookMetric(hook, metric, path);
   };
 

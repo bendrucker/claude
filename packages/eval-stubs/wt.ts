@@ -14,8 +14,12 @@ function git(root: string, args: string[]): { code: number; out: string; err: st
 function checkedOut(root: string, branch: string): string | undefined {
   let path: string | undefined;
   for (const line of git(root, ["worktree", "list", "--porcelain"]).out.split("\n")) {
-    if (line.startsWith("worktree ")) path = line.slice("worktree ".length);
-    if (line === `branch refs/heads/${branch}`) return path;
+    if (line.startsWith("worktree ")) {
+      path = line.slice("worktree ".length);
+    }
+    if (line === `branch refs/heads/${branch}`) {
+      return path;
+    }
   }
   return undefined;
 }
@@ -27,16 +31,21 @@ function print(value: unknown): never {
 
 const flag = (name: string) => argv[argv.indexOf(name) + 1];
 
-if (argv[0] !== "-C" || argv[2] !== "switch") unavailable("wt", argv);
+if (argv[0] !== "-C" || argv[2] !== "switch") {
+  unavailable("wt", argv);
+}
 const root = argv[1] ?? "";
 const rest = argv.slice(3);
 const creating = rest[0] === "--create";
 const branch = (creating ? rest[1] : rest[0]) ?? "";
-if (branch === "" || branch.startsWith("-") || /^(pr|mr):/.test(branch)) unavailable("wt", argv);
+if (branch === "" || branch.startsWith("-") || /^(pr|mr):/.test(branch)) {
+  unavailable("wt", argv);
+}
 
 const existing = checkedOut(root, branch);
-if (existing !== undefined)
+if (existing !== undefined) {
   print({ action: "existing", branch, path: existing, created_branch: false });
+}
 
 const path = join(root, ".worktrees", branch);
 const add = creating

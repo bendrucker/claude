@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from "bun:test";
-import { type ExecFileSyncOptions, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
+import type { ExecFileSyncOptions } from "node:child_process";
 import { join } from "node:path";
 import { z } from "zod";
+import type { JsonObject } from "../../../packages/decode/index";
 
 const script = join(import.meta.dirname, "../skills/shortcut/scripts/discover.swift");
 
@@ -9,19 +11,19 @@ const script = join(import.meta.dirname, "../skills/shortcut/scripts/discover.sw
 // runner builds the module cache from scratch. Bun's 5s default test timeout is
 // tighter than the budget the subprocess itself gets, so the harness kills the
 // test before swift can succeed or report its own error. Both share one budget.
-const timeoutMs = 60000;
-const opts: ExecFileSyncOptions = { encoding: "utf-8", timeout: timeoutMs };
+const timeoutMs = 60_000;
+const opts: ExecFileSyncOptions = { encoding: "utf8", timeout: timeoutMs };
 
-const Entries = z.array(z.record(z.string(), z.unknown()));
+const Entries = z.array(z.record(z.string(), z.json()));
 
-function run(command: string): Record<string, unknown>[] {
+function run(command: string): JsonObject[] {
   return Entries.parse(JSON.parse(execFileSync("swift", [script, command], opts).toString()));
 }
 
 const ci = !(process.env.CI == null || process.env.CI === "");
 
 describe.skipIf(ci)("discover.swift actions", () => {
-  let actions: Record<string, unknown>[];
+  let actions: JsonObject[];
 
   beforeAll(() => {
     actions = run("actions");
@@ -60,7 +62,7 @@ describe.skipIf(ci)("discover.swift actions", () => {
 });
 
 describe.skipIf(ci)("discover.swift apps", () => {
-  let apps: Record<string, unknown>[];
+  let apps: JsonObject[];
 
   beforeAll(() => {
     apps = run("apps");

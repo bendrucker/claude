@@ -50,8 +50,12 @@ export async function readState(dataDir?: string): Promise<InboxState> {
     throw new Error(`Failed to parse state file: ${file.name}`, { cause: error });
   }
   const state = InboxState.safeParse(data);
-  if (state.success) return state.data;
-  if (LegacyState.safeParse(data).success) return { dispatched: [] };
+  if (state.success) {
+    return state.data;
+  }
+  if (LegacyState.safeParse(data).success) {
+    return { dispatched: [] };
+  }
   throw new Error(`Invalid state file: ${file.name}`);
 }
 

@@ -14,7 +14,9 @@ export function extractSkillRoot(filePath: string): string | null {
 
   for (const pattern of patterns) {
     const match = filePath.match(pattern);
-    if (match) return match[1] ?? null;
+    if (match) {
+      return match[1] ?? null;
+    }
   }
 
   return null;
@@ -23,23 +25,33 @@ export function extractSkillRoot(filePath: string): string | null {
 export function validateSkillPath(filePath: string, skillRoot: string): string | null {
   const rel = relative(skillRoot, filePath);
 
-  if (rel === SKILL_MD) return null;
+  if (rel === SKILL_MD) {
+    return null;
+  }
 
   const topDir = rel.split("/")[0];
-  if (ALLOWED_DIRECTORIES.some((dir) => dir === topDir)) return null;
+  if (ALLOWED_DIRECTORIES.some((dir) => dir === topDir)) {
+    return null;
+  }
 
   const allowed = [SKILL_MD, ...ALLOWED_DIRECTORIES.map((d) => `${d}/`)].join(", ");
   return `'${rel}' is outside the standard skill structure. Allowed paths: ${allowed}. See ${SPEC_URL}`;
 }
 
 export function processHookInput(input: HookInput): string[] {
-  if (input.tool_name !== "Write" && input.tool_name !== "Edit") return [];
+  if (input.tool_name !== "Write" && input.tool_name !== "Edit") {
+    return [];
+  }
 
   const filePath = filePathOf(input.tool_input);
-  if (filePath == null || filePath === "") return [];
+  if (filePath == null || filePath === "") {
+    return [];
+  }
 
   const skillRoot = extractSkillRoot(filePath);
-  if (skillRoot == null || skillRoot === "") return [];
+  if (skillRoot == null || skillRoot === "") {
+    return [];
+  }
 
   const warning = validateSkillPath(filePath, skillRoot);
   return warning != null && warning !== "" ? [warning] : [];

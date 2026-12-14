@@ -23,7 +23,9 @@ export async function findSiblingScript(
   ...script: string[]
 ): Promise<string | null> {
   const devPath = join(pluginRoot, "..", plugin, ...script);
-  if (await Bun.file(devPath).exists()) return devPath;
+  if (await Bun.file(devPath).exists()) {
+    return devPath;
+  }
 
   const installedPath = join(pluginRoot, "..", "..", plugin, basename(pluginRoot), ...script);
   return (await Bun.file(installedPath).exists()) ? installedPath : null;

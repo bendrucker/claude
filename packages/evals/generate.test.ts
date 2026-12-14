@@ -14,8 +14,9 @@ test.each<{ name: string; manifest: object | undefined; written: string[] }>([
   { name: "no package.json", manifest: undefined, written: [] },
 ])("a suite with $name", async ({ manifest, written }) => {
   const suite = mkdtempSync(join(tmpdir(), "generate-"));
-  if (manifest !== undefined)
+  if (manifest !== undefined) {
     await Bun.write(join(suite, "package.json"), JSON.stringify(manifest));
+  }
   await generate(suite);
   expect(readdirSync(suite).toSorted()).toEqual(written);
 });

@@ -42,11 +42,15 @@ async function checkPlugin(pluginDir: string, files?: string[]): Promise<string[
   );
 
   for (const { path, text } of read) {
-    if (text === null) continue;
+    if (text === null) {
+      continue;
+    }
     const filePath = join(pluginDir, path);
 
     for (const specifier of scanImports(text, path.endsWith(".tsx") ? "tsx" : "ts")) {
-      if (!specifier.startsWith(".")) continue;
+      if (!specifier.startsWith(".")) {
+        continue;
+      }
 
       const resolved = resolve(dirname(filePath), specifier);
 

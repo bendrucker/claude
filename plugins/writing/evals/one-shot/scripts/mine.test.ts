@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ValeAlert } from "../../../detection/vale";
-import { type Draft, firstDrafts, MIN_WORDS, type Payload, payloadsOf, sample } from "./mine";
+import { firstDrafts, MIN_WORDS, payloadsOf, sample } from "./mine";
+import type { Draft, Payload } from "./mine";
 
 const prose = (word: string) => Array.from({ length: MIN_WORDS }, () => word).join(" ");
 

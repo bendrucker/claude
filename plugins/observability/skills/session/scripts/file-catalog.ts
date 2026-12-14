@@ -34,7 +34,9 @@ export function dirExists(target: string): boolean {
     return true;
   } catch (error) {
     const code = error instanceof Error && "code" in error ? error.code : undefined;
-    if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
+    if (code !== "ENOENT" && code !== "ENOTDIR") {
+      throw error;
+    }
     return false;
   }
 }
@@ -67,7 +69,9 @@ export function indexedFiles(db: Database, source: Source): Promise<CatalogRow[]
  * mount, never "every file was deleted", so it returns undefined and the rows stay.
  */
 export async function diffSource(db: Database, source: Source): Promise<Diff | undefined> {
-  if (!dirExists(source.root)) return undefined;
+  if (!dirExists(source.root)) {
+    return undefined;
+  }
   const scanned = await source.scan(source.root);
   return { scanned, ...diffCatalog(scanned, await indexedFiles(db, source)) };
 }
@@ -101,7 +105,9 @@ export const reap = (db: Database, source: Source, path: string): Promise<void> 
   commit(db, source, path, () => source.remove(db, path));
 
 async function stillScans(source: Source, path: string): Promise<boolean> {
-  if (!dirExists(source.root)) return false;
+  if (!dirExists(source.root)) {
+    return false;
+  }
   return (await source.scan(source.root)).some((file) => file.path === path);
 }
 
@@ -116,7 +122,9 @@ export async function applyDiff(db: Database, source: Source, diff: Diff): Promi
       await db.run("ROLLBACK");
       // A file deleted since the scan is reaped on the next pass.
       // oxlint-disable-next-line no-await-in-loop -- a rare path, rescanned only on failure.
-      if (await stillScans(source, file.path)) throw error;
+      if (await stillScans(source, file.path)) {
+        throw error;
+      }
     }
   }
   for (const file of diff.removed) {

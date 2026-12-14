@@ -53,7 +53,9 @@ export function symbolicator(
   profile: Profile,
   syms: z.infer<typeof Syms> | undefined,
 ): Symbolicate {
-  if (syms === undefined) return () => undefined;
+  if (syms === undefined) {
+    return () => undefined;
+  }
   // samply can write one sidecar entry per load path of the same binary, each holding a
   // disjoint slice of its addresses, so a lib takes the union of every matching entry.
   const byLib = profile.libs.map((lib) => {
@@ -63,12 +65,15 @@ export function symbolicator(
         ? d.debug_name === lib.debugName
         : d.code_id === lib.codeId,
     );
-    for (const entry of entries)
+    for (const entry of entries) {
       for (const [address, index] of entry.known_addresses) {
         const symbol = entry.symbol_table[index]?.symbol;
         const name = symbol === undefined ? undefined : syms.string_table[symbol];
-        if (name !== undefined) names.set(address, name);
+        if (name !== undefined) {
+          names.set(address, name);
+        }
       }
+    }
     return names;
   });
   return (lib, address) => byLib[lib]?.get(address);
@@ -84,7 +89,9 @@ function frameName(
   const resource = thread.funcTable.resource[func] ?? -1;
   const lib = resource >= 0 ? thread.resourceTable.lib[resource] : null;
   const raw = thread.stringArray[thread.funcTable.name[func] ?? -1] ?? "?";
-  if (lib === null || lib === undefined) return raw;
+  if (lib === null || lib === undefined) {
+    return raw;
+  }
   const libName = profile.libs[lib]?.debugName ?? "?";
   const symbol = symbolicate(lib, thread.frameTable.address[frame] ?? -1);
   return `${symbol ?? raw} (${libName})`;
@@ -120,15 +127,21 @@ export function tally(
       const cost = wall
         ? count * profile.meta.interval
         : (thread.samples.threadCPUDelta?.[i] ?? 0) / 1000;
-      if (stack === null || cost === 0) continue;
+      if (stack === null || cost === 0) {
+        continue;
+      }
       result.sum += cost;
       const seen = new Set<string>();
       let first = true;
       for (let s: number | null = stack; s !== null; s = thread.stackTable.prefix[s] ?? null) {
         const fn = name(thread.stackTable.frame[s] ?? -1);
-        if (first) result.self.set(fn, (result.self.get(fn) ?? 0) + cost);
+        if (first) {
+          result.self.set(fn, (result.self.get(fn) ?? 0) + cost);
+        }
         first = false;
-        if (seen.has(fn)) continue;
+        if (seen.has(fn)) {
+          continue;
+        }
         seen.add(fn);
         result.total.set(fn, (result.total.get(fn) ?? 0) + cost);
       }
@@ -253,7 +266,9 @@ export function renderJson(s: Summary): string {
 
 function parseNumber(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -275,8 +290,9 @@ async function main(
   );
   const symsFile = Bun.file(`${path.replace(/\.gz$/, "")}.syms.json`);
   const syms = (await symsFile.exists()) ? Syms.parse(await symsFile.json()) : undefined;
-  if (syms === undefined)
+  if (syms === undefined) {
     console.error("No .syms.json sidecar: re-record with --unstable-presymbolicate for names.\n");
+  }
 
   const filter = argv.flags.process;
   const threads = profile.threads.filter(
@@ -304,4 +320,6 @@ export const program = new Command("samply-top")
     await main(profilePath, flags);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

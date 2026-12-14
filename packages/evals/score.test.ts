@@ -71,8 +71,11 @@ test("scoreSuite hands the score script a relative TMPDIR resolved from its own 
     await scoreSuite(suite, results);
   } finally {
     process.chdir(before.cwd);
-    if (before.tmp === undefined) delete process.env.TMPDIR;
-    else process.env.TMPDIR = before.tmp;
+    if (before.tmp === undefined) {
+      delete process.env.TMPDIR;
+    } else {
+      process.env.TMPDIR = before.tmp;
+    }
   }
   expect(await Bun.file(join(results, "tmpdir")).text()).toBe(join(realpathSync(base), "spill"));
 });

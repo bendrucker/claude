@@ -73,15 +73,26 @@ function readPush(args: Token[]): UpstreamPush | null {
   let flag = false;
   const positionals: string[] = [];
   for (const arg of args) {
-    if (REDIRECTION.test(arg.text)) break;
-    if (UPSTREAM_FLAGS.has(arg.text)) flag = true;
-    else if (arg.text.startsWith("--force-with-lease=")) continue;
-    else if (PASSTHROUGH_FLAGS.has(arg.text)) continue;
-    else if (arg.text.startsWith("-")) return null;
-    else if (/^[\w./:+@-]+$/.test(arg.text)) positionals.push(arg.text);
-    else return null;
+    if (REDIRECTION.test(arg.text)) {
+      break;
+    }
+    if (UPSTREAM_FLAGS.has(arg.text)) {
+      flag = true;
+    } else if (arg.text.startsWith("--force-with-lease=")) {
+      continue;
+    } else if (PASSTHROUGH_FLAGS.has(arg.text)) {
+      continue;
+    } else if (arg.text.startsWith("-")) {
+      return null;
+    } else if (/^[\w./:+@-]+$/.test(arg.text)) {
+      positionals.push(arg.text);
+    } else {
+      return null;
+    }
   }
-  if (!flag || positionals.length !== 2) return null;
+  if (!flag || positionals.length !== 2) {
+    return null;
+  }
 
   const [remote = "", refspec = ""] = positionals;
   const [source = "", destination] = refspec.replace(/^\+/, "").split(":", 2);
@@ -100,13 +111,21 @@ function readPush(args: Token[]): UpstreamPush | null {
 export function parseUpstreamPush(command: string): UpstreamPush | null {
   for (const [from, to] of segments(command)) {
     const words = tokens(command, from, to);
-    if (words[0]?.text === "cd") return null;
-    if (words[0]?.text !== "git") continue;
+    if (words[0]?.text === "cd") {
+      return null;
+    }
+    if (words[0]?.text !== "git") {
+      continue;
+    }
 
     const push = words.findIndex((w) => w.text === "push");
-    if (push === -1) continue;
+    if (push === -1) {
+      continue;
+    }
     const globals = words.slice(1, push).filter((w) => w.text.startsWith("-"));
-    if (globals.some((w) => !GLOBAL_OPTIONS.has(w.text))) return null;
+    if (globals.some((w) => !GLOBAL_OPTIONS.has(w.text))) {
+      return null;
+    }
     return readPush(words.slice(push + 1));
   }
   return null;
@@ -141,25 +160,41 @@ export async function processInput(
 ): Promise<SyncHookJSONOutput | null> {
   const toolInput = BashInput.safeParse(input.tool_input).data;
   const command = toolInput?.command;
-  if (command == null || command === "") return null;
+  if (command == null || command === "") {
+    return null;
+  }
 
   const push = parseUpstreamPush(command);
-  if (push == null) return null;
+  if (push == null) {
+    return null;
+  }
 
   const branch = await git.currentBranch();
-  if (branch === "") return null;
-  if (push.source !== "HEAD" && push.source !== branch) return null;
+  if (branch === "") {
+    return null;
+  }
+  if (push.source !== "HEAD" && push.source !== branch) {
+    return null;
+  }
   const destination = push.destination ?? branch;
-  if (!(await git.isBranchName(destination))) return null;
-  if (!(await git.remotes()).includes(push.remote)) return null;
+  if (!(await git.isBranchName(destination))) {
+    return null;
+  }
+  if (!(await git.remotes()).includes(push.remote)) {
+    return null;
+  }
 
   const remoteKey = `branch.${branch}.remote`;
   const mergeKey = `branch.${branch}.merge`;
   const merge = `refs/heads/${destination}`;
   const [currentRemote, currentMerge] = await Promise.all([git.get(remoteKey), git.get(mergeKey)]);
   // Sequential, since each write takes the same config lock.
-  if (currentRemote !== push.remote && !(await git.set(remoteKey, push.remote))) return null;
-  if (currentMerge !== merge && !(await git.set(mergeKey, merge))) return null;
+  if (currentRemote !== push.remote && !(await git.set(remoteKey, push.remote))) {
+    return null;
+  }
+  if (currentMerge !== merge && !(await git.set(mergeKey, merge))) {
+    return null;
+  }
 
   return {
     hookSpecificOutput: {

@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 import { join } from "node:path";
 import { serializeCase } from "../../../../../packages/evals/cases";
-import { CASES, type CaseSpec, SEEDS } from "./spec";
+import { CASES, SEEDS } from "./spec";
+import type { CaseSpec } from "./spec";
 
 const suite = join(import.meta.dir, "..");
 
@@ -23,9 +24,13 @@ function isPullFile(v: unknown): v is PullFile {
 
 async function pull(seed: string): Promise<PullFile> {
   const file = Bun.file(join(suite, "seeds", seed, "pr.json"));
-  if (!(await file.exists())) throw new Error(`seeds/${seed} is missing: run scripts/sync.ts pull`);
+  if (!(await file.exists())) {
+    throw new Error(`seeds/${seed} is missing: run scripts/sync.ts pull`);
+  }
   const pr: unknown = await file.json();
-  if (!isPullFile(pr)) throw new Error(`seeds/${seed}/pr.json lacks a title or headRefName`);
+  if (!isPullFile(pr)) {
+    throw new Error(`seeds/${seed}/pr.json lacks a title or headRefName`);
+  }
   return { title: pr.title, headRefName: pr.headRefName };
 }
 
@@ -122,12 +127,16 @@ export async function files(): Promise<Record<string, string>> {
   const pulls = await Promise.all(CASES.map((c) => pull(c.seed)));
   for (const [i, c] of CASES.entries()) {
     const p = pulls[i];
-    if (p === undefined) continue;
+    if (p === undefined) {
+      continue;
+    }
     out[`${c.name}/case.yaml`] = caseYaml(c);
     out[`${c.name}/prompt.md`] = prompt(c);
     out[`${c.name}/fixture.sh`] = fixture(c, p);
     out[`${c.name}/graders/verdict.md`] = verdict(c);
-    if (c.flaw !== undefined) out[`${c.name}/graders/names-flaw.md`] = namesFlaw(c.flaw);
+    if (c.flaw !== undefined) {
+      out[`${c.name}/graders/names-flaw.md`] = namesFlaw(c.flaw);
+    }
     const other = c.verdict === "holds" ? "fails" : "holds";
     const problem = c.verdict === "holds" ? "none" : "the claimed gain doesn't hold";
     out[`examples/${c.name}/pass.md`] = `Problem: ${problem}\n\n**Verdict:** ${c.verdict}\n`;

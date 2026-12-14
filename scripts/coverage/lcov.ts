@@ -49,7 +49,9 @@ export function parseLcov(text: string): FileCoverage[] {
 
   for (const raw of text.split("\n")) {
     const line = raw.trim();
-    if (line === "") continue;
+    if (line === "") {
+      continue;
+    }
 
     if (line.startsWith("SF:")) {
       // The path keeps its edge whitespace. Only line-ending `\r`s are stripped.
@@ -62,7 +64,9 @@ export function parseLcov(text: string): FileCoverage[] {
       };
       continue;
     }
-    if (!current) continue;
+    if (!current) {
+      continue;
+    }
 
     if (line.startsWith("DA:")) {
       const [lineNo, count] = line.slice(3).split(",");
@@ -83,7 +87,9 @@ export function parseLcov(text: string): FileCoverage[] {
     }
   }
 
-  if (current) records.push(current);
+  if (current) {
+    records.push(current);
+  }
   return records;
 }
 
@@ -133,7 +139,9 @@ export function formatLcov(reports: FileCoverage[]): string {
 // Collapse sorted line numbers into human-readable ranges: [1,2,3,5,8,9] -> "1-3, 5, 8-9".
 export function formatRanges(lines: number[]): string {
   const [first, ...rest] = lines.toSorted((a, b) => a - b);
-  if (first === undefined) return "";
+  if (first === undefined) {
+    return "";
+  }
 
   const ranges: string[] = [];
   let start = first;

@@ -2,7 +2,8 @@ import { describe, expect, it, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { appendRunLog, type RunLogEntry, resolveLogPath } from "./run-log";
+import { appendRunLog, resolveLogPath } from "./run-log";
+import type { RunLogEntry } from "./run-log";
 
 function entry(overrides: Partial<RunLogEntry> = {}): RunLogEntry {
   return {

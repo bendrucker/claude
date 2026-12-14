@@ -59,10 +59,14 @@ export async function summarize(result: string, options: SummaryOptions = {}): P
   const { costUsd, aggregates } = Summarized.parse(await Bun.file(result).json());
   const delta = aggregates.meanDelta;
   let title = `score ${pct(aggregates.overallScore)}`;
-  if (delta !== null && delta !== undefined) title += `, ${pct(delta)} over no plugin`;
+  if (delta !== null && delta !== undefined) {
+    title += `, ${pct(delta)} over no plugin`;
+  }
   const summary: Summary = { title, cases: aggregates.casesTotal, costUsd };
   const { baseline } = options;
-  if (baseline === undefined) return summary;
+  if (baseline === undefined) {
+    return summary;
+  }
   const columns = await Promise.all([loadColumn(baseline.paths), loadColumn([result])]);
   const tags = options.suite === undefined ? undefined : await native.tags(options.suite);
   const count = flagged({ columns, labels: [], alpha: options.alpha ?? 0.1, tags }).length;

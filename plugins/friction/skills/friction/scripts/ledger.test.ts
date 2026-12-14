@@ -2,15 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  type FindingInput,
-  decide,
-  fingerprint,
-  readLedger,
-  record,
-  recordOutcome,
-  reduce,
-} from "./ledger";
+import { decide, fingerprint, readLedger, record, recordOutcome, reduce } from "./ledger";
+import type { FindingInput } from "./ledger";
 
 function ledger(): string {
   return join(mkdtempSync(join(tmpdir(), "friction-")), "ledger.jsonl");

@@ -11,7 +11,8 @@ import {
   SKILL_PATH,
   SURFACE_NAME,
 } from "./catalog";
-import { loadQueryHeaders, parseQueryHeader, QUERIES_DIR, type QueryHeader } from "./query-header";
+import { loadQueryHeaders, parseQueryHeader, QUERIES_DIR } from "./query-header";
+import type { QueryHeader } from "./query-header";
 
 const VALID = `-- ---
 -- name: demo
@@ -101,7 +102,9 @@ describe("query header", () => {
     const queries = await loadQueries();
     const used = queries.map(([header, sql]) => {
       const names = [...sql.matchAll(/getvariable\('([a-z_]+)'\)/g)].map((match) => match[1]);
-      if (sql.includes("scoped_sessions()")) names.push(...SCOPE_PARAMS);
+      if (sql.includes("scoped_sessions()")) {
+        names.push(...SCOPE_PARAMS);
+      }
       return [header.name, alphabetical([...new Set(names)])] as const;
     });
     const declared = queries.map(
@@ -153,7 +156,9 @@ describe("generated reference docs", () => {
     const committed = await Bun.file(file).text();
     const rendered = render(await loadQueryHeaders(), committed);
 
-    if (process.env.UPDATE_QUERY_CATALOG !== undefined) await Bun.write(file, rendered);
+    if (process.env.UPDATE_QUERY_CATALOG !== undefined) {
+      await Bun.write(file, rendered);
+    }
 
     expect(rendered).toBe(await Bun.file(file).text());
   });
@@ -175,14 +180,18 @@ describe("generated reference docs", () => {
 
   it("refuses to render a dimension no query claims", async () => {
     const headers = await loadQueryHeaders();
-    for (const header of headers) header.dimensions = [];
+    for (const header of headers) {
+      header.dimensions = [];
+    }
     expect(() => renderDiscovery(headers, "")).toThrow(/dimension/);
   });
 
   it("refuses a header naming a dimension the registry does not define", async () => {
     const headers = await loadQueryHeaders();
     const first = headers[0];
-    if (first === undefined) throw new Error("no query headers");
+    if (first === undefined) {
+      throw new Error("no query headers");
+    }
     expect(() => renderDiscovery([{ ...first, dimensions: ["invented"] }, ...headers], "")).toThrow(
       /invented/,
     );

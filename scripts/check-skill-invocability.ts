@@ -21,7 +21,9 @@ export interface SkillFile {
 export function skillGrants(allowedTools: string[]): string[] {
   return allowedTools.flatMap((entry) => {
     const match = /^Skill\(([^)]*)\)$/.exec(entry.trim());
-    if (!match) return [];
+    if (!match) {
+      return [];
+    }
 
     const [target] = (match[1] ?? "").trim().split(/\s+/);
     return target != null && target !== "" ? [target] : [];
@@ -29,10 +31,14 @@ export function skillGrants(allowedTools: string[]): string[] {
 }
 
 function unreachable(target: string, byName: Map<string, SkillFile>): string | undefined {
-  if (USER_INVOCABLE_BUILTINS.has(target)) return "user-invocable-only built-in";
+  if (USER_INVOCABLE_BUILTINS.has(target)) {
+    return "user-invocable-only built-in";
+  }
 
   const targeted = byName.get(target);
-  if (targeted?.disabled) return `disable-model-invocation in ${targeted.path}`;
+  if (targeted?.disabled) {
+    return `disable-model-invocation in ${targeted.path}`;
+  }
 
   // Unresolvable names are third-party plugin skills this repo cannot see.
   return undefined;

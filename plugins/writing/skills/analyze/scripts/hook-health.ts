@@ -2,7 +2,8 @@
 
 import { Command } from "@commander-js/extra-typings";
 import { table } from "table";
-import { emittedOf, RunLogEntry, type RunOutcome, resolveLogPath } from "../../../hooks/run-log";
+import { emittedOf, RunLogEntry, resolveLogPath } from "../../../hooks/run-log";
+import type { RunOutcome } from "../../../hooks/run-log";
 
 export interface Acceptance {
   /** Shown alerts followed by a whole-file re-lint of the same file. */
@@ -37,10 +38,14 @@ export interface HookHealth {
 export function parseLog(text: string): RunLogEntry[] {
   const entries: RunLogEntry[] = [];
   for (const line of text.split("\n")) {
-    if (line.trim() === "") continue;
+    if (line.trim() === "") {
+      continue;
+    }
     try {
       const parsed = RunLogEntry.safeParse(JSON.parse(line));
-      if (parsed.success) entries.push(parsed.data);
+      if (parsed.success) {
+        entries.push(parsed.data);
+      }
     } catch {
       // A torn write from a concurrent session produces a partial line.
     }
@@ -49,7 +54,9 @@ export function parseLog(text: string): RunLogEntry[] {
 }
 
 function percentile(sorted: number[], p: number): number {
-  if (sorted.length === 0) return 0;
+  if (sorted.length === 0) {
+    return 0;
+  }
   const index = Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1);
   return sorted[Math.max(0, index)] ?? 0;
 }
@@ -73,7 +80,9 @@ function tally(
     bucket.unconfirmed += 1;
   } else {
     bucket.revisited += 1;
-    if (!rescanned.includes(check)) bucket.accepted += 1;
+    if (!rescanned.includes(check)) {
+      bucket.accepted += 1;
+    }
   }
   counts.set(check, bucket);
 }
@@ -81,7 +90,9 @@ function tally(
 export function acceptance(entries: RunLogEntry[]): Map<string, Acceptance> {
   const byTarget = new Map<string, RunLogEntry[]>();
   for (const entry of entries) {
-    if (entry.target == null || entry.target === "") continue;
+    if (entry.target == null || entry.target === "") {
+      continue;
+    }
     const key = `${entry.session_id}\u0000${entry.target}`;
     const group = byTarget.get(key) ?? [];
     group.push(entry);
@@ -93,11 +104,15 @@ export function acceptance(entries: RunLogEntry[]): Map<string, Acceptance> {
     const ordered = group.toSorted((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
     for (const [index, entry] of ordered.entries()) {
       const shown = emittedOf(entry);
-      if (shown.length === 0) continue;
+      if (shown.length === 0) {
+        continue;
+      }
       const rescan = ordered
         .slice(index + 1)
         .find((next) => next.checks != null && isWholeFile(next));
-      for (const check of shown) tally(counts, check, rescan?.checks);
+      for (const check of shown) {
+        tally(counts, check, rescan?.checks);
+      }
     }
   }
   return counts;
@@ -142,8 +157,12 @@ export function summarize(entries: RunLogEntry[]): HookHealth {
   for (const entry of entries) {
     byOutcome[entry.outcome] += 1;
     durations.push(entry.duration_ms);
-    if (entry.outcome === "silent" && !entry.suppressed) silentDurations.push(entry.duration_ms);
-    for (const check of emittedOf(entry)) fired.set(check, (fired.get(check) ?? 0) + 1);
+    if (entry.outcome === "silent" && !entry.suppressed) {
+      silentDurations.push(entry.duration_ms);
+    }
+    for (const check of emittedOf(entry)) {
+      fired.set(check, (fired.get(check) ?? 0) + 1);
+    }
   }
 
   durations.sort((a, b) => a - b);
@@ -174,7 +193,9 @@ export function summarize(entries: RunLogEntry[]): HookHealth {
 }
 
 function actedOn(cat: Pick<Acceptance, "revisited" | "accepted">): string {
-  if (cat.revisited === 0) return "n/a";
+  if (cat.revisited === 0) {
+    return "n/a";
+  }
   return `${cat.accepted}/${cat.revisited} ${Math.round((cat.accepted / cat.revisited) * 100)}%`;
 }
 
@@ -203,7 +224,9 @@ export function renderReport(health: HookHealth): string {
             actedOn(src),
           ]),
         ])}`;
-  if (health.checks.length === 0) return `${summary}${sources}`;
+  if (health.checks.length === 0) {
+    return `${summary}${sources}`;
+  }
   const checks = table([
     ["check", "fired", "acted on", "unconfirmed"],
     ...health.checks.map((cat) => [

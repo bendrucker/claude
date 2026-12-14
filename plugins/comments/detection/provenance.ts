@@ -44,7 +44,9 @@ export function parseLinePorcelain(text: string): Map<number, BlamedLine> {
       lines.set(Number(header[2]), current);
       continue;
     }
-    if (current == null) continue;
+    if (current == null) {
+      continue;
+    }
     if (raw.startsWith("\t")) {
       current = null;
       continue;
@@ -52,9 +54,13 @@ export function parseLinePorcelain(text: string): Map<number, BlamedLine> {
     const space = raw.indexOf(" ");
     const key = space === -1 ? raw : raw.slice(0, space);
     const value = space === -1 ? "" : raw.slice(space + 1);
-    if (key === "author") current.author = value;
-    else if (key === "author-mail") current.mail = value.replaceAll(/^<|>$/g, "");
-    else if (key === "author-time") current.time = Number(value);
+    if (key === "author") {
+      current.author = value;
+    } else if (key === "author-mail") {
+      current.mail = value.replaceAll(/^<|>$/g, "");
+    } else if (key === "author-time") {
+      current.time = Number(value);
+    }
   }
   return lines;
 }
@@ -108,11 +114,17 @@ export function provenanceOf(
       uncommitted = true;
       continue;
     }
-    if (line.author !== "") authors.add(line.author);
+    if (line.author !== "") {
+      authors.add(line.author);
+    }
     latest = Math.max(latest, line.time);
     const author = authorSignal(line);
-    if (author != null) signals.add(author);
-    for (const signal of signalsBySha.get(line.sha) ?? []) signals.add(signal);
+    if (author != null) {
+      signals.add(author);
+    }
+    for (const signal of signalsBySha.get(line.sha) ?? []) {
+      signals.add(signal);
+    }
   }
   return {
     uncommitted,
@@ -131,13 +143,18 @@ function limiter(max: number): <T>(task: () => Promise<T>) => Promise<T> {
       const { promise, resolve } = Promise.withResolvers<void>();
       waiting.push(resolve);
       await promise;
-    } else active++;
+    } else {
+      active++;
+    }
     try {
       return await task();
     } finally {
       const next = waiting.shift();
-      if (next) next();
-      else active--;
+      if (next) {
+        next();
+      } else {
+        active--;
+      }
     }
   };
 }
@@ -146,7 +163,7 @@ const GIT_CONCURRENCY = 8;
 
 /** Frames the `git show` batch, as git's own escape: a commit message cannot contain NUL. */
 const NUL = "%x00";
-const NUL_CHAR = "\x00";
+const NUL_CHAR = "\u0000";
 
 interface GitResult {
   exitCode: number;
@@ -182,7 +199,9 @@ export class ProvenanceIndex {
    */
   async blame(path: string): Promise<Map<number, BlamedLine> | null> {
     const result = await this.run(["blame", "--line-porcelain", "--", path]);
-    if (result.exitCode === 0) return parseLinePorcelain(result.text);
+    if (result.exitCode === 0) {
+      return parseLinePorcelain(result.text);
+    }
     const tracked = await this.run(["ls-files", "--error-unmatch", "--", path]);
     return tracked.exitCode === 0 ? null : new Map();
   }
@@ -193,11 +212,12 @@ export class ProvenanceIndex {
     const unresolved = wanted.filter((sha) => !this.signals.has(sha));
     if (unresolved.length > 0) {
       const batch = this.show(unresolved);
-      for (const sha of unresolved)
+      for (const sha of unresolved) {
         this.signals.set(
           sha,
           batch.then((found) => found.get(sha) ?? []),
         );
+      }
     }
     const entries = await Promise.all(
       wanted.map(async (sha): Promise<[string, string[]]> => [
@@ -211,26 +231,36 @@ export class ProvenanceIndex {
   private async show(shas: string[]): Promise<Map<string, string[]>> {
     const found = new Map<string, string[]>();
     const result = await this.run(["show", "-s", `--format=%H${NUL}%B${NUL}`, ...shas]);
-    if (result.exitCode !== 0) return found;
+    if (result.exitCode !== 0) {
+      return found;
+    }
     const wanted = new Set(shas);
     const fields = result.text.split(NUL_CHAR);
     for (let i = 0; i + 1 < fields.length; i += 2) {
       const sha = fields[i]?.trim() ?? "";
-      if (wanted.has(sha)) found.set(sha, commitSignals(fields[i + 1] ?? ""));
+      if (wanted.has(sha)) {
+        found.set(sha, commitSignals(fields[i + 1] ?? ""));
+      }
     }
     return found;
   }
 
   /** Provenance for each comment of one file, in the order given, empty when blame failed. */
   async forFile(path: string, comments: Comment[]): Promise<Provenance[]> {
-    if (comments.length === 0) return [];
+    if (comments.length === 0) {
+      return [];
+    }
     const blame = await this.blame(path);
-    if (blame == null) return [];
+    if (blame == null) {
+      return [];
+    }
     const shas = new Set<string>();
     for (const comment of comments) {
       for (let n = comment.startLine; n <= comment.endLine; n++) {
         const line = blame.get(n);
-        if (line != null) shas.add(line.sha);
+        if (line != null) {
+          shas.add(line.sha);
+        }
       }
     }
     const signals = await this.signalsFor(shas);

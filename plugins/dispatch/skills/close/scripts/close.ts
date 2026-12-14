@@ -1,18 +1,14 @@
 #!/usr/bin/env bun
 import { Command, InvalidArgumentError, Option } from "@commander-js/extra-typings";
-import {
-  readLiveSession,
-  readSender,
-  type Sender,
-  spawnRunner,
-} from "../../dispatch/scripts/dispatch";
+import { readLiveSession, readSender, spawnRunner } from "../../dispatch/scripts/dispatch";
+import type { Sender } from "../../dispatch/scripts/dispatch";
 import {
   appendDispatch,
-  type ClosedRow,
   isClosedRow,
   readLedger,
   resolveDataDir,
 } from "../../dispatch/scripts/ledger";
+import type { ClosedRow } from "../../dispatch/scripts/ledger";
 import { CloseError, errorText } from "./errors";
 import { gitFacts, NO_GIT } from "./git";
 import type { Pane, PaneMux } from "./muxer";
@@ -23,11 +19,11 @@ import {
   kill,
   processId,
   recordEnded,
-  type ResumeDeps,
   resumeSession,
   spawnDetached,
   startResumer,
 } from "./resume";
+import type { ResumeDeps } from "./resume";
 import { closedRow, closedRows, eventCounts, parkedRow } from "./rows";
 
 export interface Deps extends ResumeDeps {
@@ -74,11 +70,12 @@ export async function resolveChildPane(name: string, deps: Deps): Promise<ChildP
             row.sender === sender.name,
         );
   const match = ledger[index];
-  if (match == null || isClosedRow(match) || match.target == null || match.mux === "bg")
+  if (match == null || isClosedRow(match) || match.target == null || match.mux === "bg") {
     throw new CloseError(
       `no pane named ${name} was dispatched by this session, so it cannot be closed from here`,
       2,
     );
+  }
   const mux = match.mux;
   const target = match.target;
   // A pane id freed by an earlier close can be reused by an unrelated pane.
@@ -88,7 +85,9 @@ export async function resolveChildPane(name: string, deps: Deps): Promise<ChildP
       (row) =>
         isClosedRow(row) && row.event === "closed" && row.mux === mux && row.target === target,
     );
-  if (closed) throw new CloseError(`the pane for ${name} was already closed`, 2);
+  if (closed) {
+    throw new CloseError(`the pane for ${name} was already closed`, 2);
+  }
   return { mux, target, path: match.path };
 }
 
@@ -111,11 +110,16 @@ function handoffOf(
   options: CloseOptions,
   session: string | undefined,
 ): { session: string; pr: string } | null {
-  if (options.handoff !== true) return null;
+  if (options.handoff !== true) {
+    return null;
+  }
   const { target, pr } = options;
-  if (target != null) throw new CloseError("--handoff cannot be combined with --target", 2);
-  if (session == null || pr == null)
+  if (target != null) {
+    throw new CloseError("--handoff cannot be combined with --target", 2);
+  }
+  if (session == null || pr == null) {
     throw new CloseError("--handoff requires --session and --pr", 2);
+  }
   return { session, pr };
 }
 
@@ -176,13 +180,14 @@ export async function closeSession(options: CloseOptions, deps: Deps): Promise<C
 function withdrawClose(row: ClosedRow, resumer: number | null, cause: unknown, deps: Deps): void {
   let summary = `close failed: ${errorText(cause)}`;
   let stuck = false;
-  if (resumer != null)
+  if (resumer != null) {
     try {
       deps.kill(resumer);
     } catch (error) {
       summary += `. Stopping resumer ${resumer} failed: ${errorText(error)}`;
       stuck = true;
     }
+  }
   try {
     appendDispatch(
       { ...row, event: "ended", ts: deps.now().toISOString(), outcome: "stopped", summary },
@@ -191,8 +196,9 @@ function withdrawClose(row: ClosedRow, resumer: number | null, cause: unknown, d
   } catch {
     // The ledger itself may be what failed, and the stop result still has to reach the caller.
   }
-  if (stuck)
+  if (stuck) {
     throw new CloseError(`${summary}. Kill process ${resumer} by hand before this session exits.`);
+  }
 }
 
 export interface ParkOptions {
@@ -244,7 +250,9 @@ export async function attachSession(
   fork: string,
   deps: Deps,
 ): Promise<{ mux: PaneMux; pane: string }> {
-  if (!FORK_ID.test(fork)) throw new CloseError(`${fork} is not a background session id`, 2);
+  if (!FORK_ID.test(fork)) {
+    throw new CloseError(`${fork} is not a background session id`, 2);
+  }
   const host = hostMuxer(deps);
   return { mux: host.kind, pane: await host.openAttachPane(fork) };
 }
@@ -253,7 +261,9 @@ async function guarded(action: () => Promise<void>): Promise<void> {
   try {
     await action();
   } catch (error) {
-    if (!(error instanceof CloseError)) throw error;
+    if (!(error instanceof CloseError)) {
+      throw error;
+    }
     console.error(error.message);
     process.exitCode = error.exitCode;
   }
@@ -324,7 +334,9 @@ export function createProgram(deps: Deps): Command {
     .requiredOption("--pr <url>", "pull request the background session watches")
     .requiredOption("--pid <pid>", "process id of the session's foreground claude", (value) => {
       const pid = processId(value);
-      if (pid == null) throw new InvalidArgumentError(`${value} is not a process id`);
+      if (pid == null) {
+        throw new InvalidArgumentError(`${value} is not a process id`);
+      }
       return pid;
     })
     .action((options) => guarded(async () => void (await resumeSession(options, deps))));
@@ -339,7 +351,9 @@ export function createProgram(deps: Deps): Command {
         deps.out(JSON.stringify(eventCounts(rows)));
         return;
       }
-      for (const row of rows) deps.out(JSON.stringify(row));
+      for (const row of rows) {
+        deps.out(JSON.stringify(row));
+      }
     });
 
   return new Command("close")

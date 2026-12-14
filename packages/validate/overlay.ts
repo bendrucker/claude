@@ -1,9 +1,10 @@
 import { join } from "node:path";
-import { applyPatch, type Operation } from "rfc6902";
+import { applyPatch } from "rfc6902";
+import type { Operation } from "rfc6902";
 import { z } from "zod";
 import { decode, decodeFile } from "../decode/index";
 
-export const Schema = z.record(z.string(), z.unknown());
+export const Schema = z.record(z.string(), z.json());
 export type Schema = z.infer<typeof Schema>;
 
 export const SchemaSource = z.looseObject({
@@ -54,9 +55,11 @@ export function applyOverlay(base: Schema, patch: Operation[]): Schema {
  */
 // The value at a JSON Pointer depends on the runtime path string, so no
 // caller-declarable shape exists.
-// oxlint-disable-next-line local/no-unknown-returns
+// oxlint-disable-next-line quality/no-unknown-returns
 export function getPointer(value: unknown, pointer: string): unknown {
-  if (pointer === "") return value;
+  if (pointer === "") {
+    return value;
+  }
   const tokens = pointer
     .slice(1)
     .split("/")
@@ -64,9 +67,13 @@ export function getPointer(value: unknown, pointer: string): unknown {
   let current: unknown = value;
   for (const token of tokens) {
     const container = Indexable.safeParse(current).data;
-    if (!container) return undefined;
+    if (!container) {
+      return undefined;
+    }
     current = Array.isArray(container) ? container[Number(token)] : container[token];
-    if (current === undefined) return undefined;
+    if (current === undefined) {
+      return undefined;
+    }
   }
   return current;
 }
@@ -92,9 +99,13 @@ export interface OverlayConflict {
 export function findOverlayConflicts(base: Schema, patch: Operation[]): OverlayConflict[] {
   const conflicts: OverlayConflict[] = [];
   for (const [index, op] of patch.entries()) {
-    if (op.op !== "add" && op.op !== "replace") continue;
+    if (op.op !== "add" && op.op !== "replace") {
+      continue;
+    }
     const existing = getPointer(base, op.path);
-    if (existing === undefined) continue;
+    if (existing === undefined) {
+      continue;
+    }
     if (Bun.deepEquals(existing, op.value)) {
       conflicts.push({ index, path: op.path, kind: "absorbed" });
     } else if (op.op === "add") {
@@ -118,7 +129,9 @@ export async function loadPatch(schemasDir: string, source: SchemaSource): Promi
 /** Fetch a source's upstream base schema from SchemaStore. */
 export async function fetchBase(url: string): Promise<Schema> {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`fetch ${url} → ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`fetch ${url} → ${response.status}`);
+  }
   return decode(Schema, await response.json(), url);
 }
 
@@ -129,7 +142,9 @@ export async function fetchBase(url: string): Promise<Schema> {
  */
 export async function loadOverlaySchema(schemasDir: string, name: string): Promise<Schema> {
   const source = (await loadSources(schemasDir)).find((entry) => entry.name === name);
-  if (!source) throw new Error(`unknown overlay schema "${name}"`);
+  if (!source) {
+    throw new Error(`unknown overlay schema "${name}"`);
+  }
   const [base, patch] = await Promise.all([fetchBase(source.url), loadPatch(schemasDir, source)]);
   return applyOverlay(base, patch);
 }

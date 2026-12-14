@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { capturePane, listPanes, type Pane, spawnRex } from "./rex";
+import { capturePane, listPanes, spawnRex } from "./rex";
+import type { Pane } from "./rex";
 
 export const MAX_READ_LINES = 400;
 export const MAX_READ_BYTES = 32_768;
@@ -32,9 +33,13 @@ const blockId = z
  */
 export function tail(output: string, lines: number, maxBytes: number = MAX_READ_BYTES): string {
   const kept = output.replace(/\n+$/, "").split("\n").slice(-lines);
-  while (kept.length > 1 && Buffer.byteLength(kept.join("\n")) > maxBytes) kept.shift();
+  while (kept.length > 1 && Buffer.byteLength(kept.join("\n")) > maxBytes) {
+    kept.shift();
+  }
   const text = kept.join("\n");
-  if (Buffer.byteLength(text) <= maxBytes) return text;
+  if (Buffer.byteLength(text) <= maxBytes) {
+    return text;
+  }
   const bytes = Buffer.from(text);
   return bytes
     .subarray(bytes.length - maxBytes)

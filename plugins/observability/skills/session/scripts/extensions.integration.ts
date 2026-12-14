@@ -13,7 +13,11 @@ const PROXY_KEYS = [
 
 function runInit(proxyEnv: Record<string, string>, inherit = false) {
   const env: Record<string, string | undefined> = { ...process.env };
-  if (!inherit) for (const key of PROXY_KEYS) delete env[key];
+  if (!inherit) {
+    for (const key of PROXY_KEYS) {
+      delete env[key];
+    }
+  }
   const proc = Bun.spawnSync(
     [
       "duckdb",

@@ -60,7 +60,9 @@ export interface EndorsementEvent {
 }
 
 export async function recordEndorsement(event: EndorsementEvent, root: string): Promise<void> {
-  if (!/^[\w-]+$/.test(event.sessionId)) return;
+  if (!/^[\w-]+$/.test(event.sessionId)) {
+    return;
+  }
   const dir = join(root, event.sessionId);
   const record = {
     timestamp: new Date().toISOString(),

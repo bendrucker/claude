@@ -16,19 +16,11 @@ import {
   PLUGINS,
   sweep,
 } from "./corpus";
-import {
-  assign,
-  type Flag,
-  type Hit,
-  hitId,
-  type Label,
-  latest,
-  type Pattern,
-  type Score,
-  store,
-} from "./data";
+import { assign, hitId, latest, store } from "./data";
+import type { Flag, Hit, Label, Pattern, Score } from "./data";
 import { sample } from "./sample";
-import { CEILING, type Features, measure } from "./complexity";
+import { CEILING, measure } from "./complexity";
+import type { Features } from "./complexity";
 import {
   best,
   clears,
@@ -37,15 +29,17 @@ import {
   judge,
   labConfig,
   overlaps,
-  type Stage,
   score,
   stage,
   wideConfig,
 } from "./score";
+import type { Stage } from "./score";
 import { locate, toFlags } from "./review";
 import type { Message, QueryFn } from "../eval-judge/index";
-import { type Call, next, PROPOSED, toCall } from "./deck";
-import { propose, type Reply, resolve, spread } from "./propose";
+import { next, PROPOSED, toCall } from "./deck";
+import type { Call } from "./deck";
+import { propose, resolve, spread } from "./propose";
+import type { Reply } from "./propose";
 import { context, reveal, serve } from "./server";
 import { checkRows } from "./status";
 
@@ -403,7 +397,9 @@ describe("next", () => {
     const shown: string[] = [];
     for (let i = 0; i < 50; i++) {
       const card = next(hits, labels, [], seen);
-      if (card === undefined) break;
+      if (card === undefined) {
+        break;
+      }
       seen.add(hitId(card));
       shown.push(card.check);
     }
@@ -672,7 +668,9 @@ describe("propose", () => {
   ])("resolve keeps $name only when it matches verbatim", ({ line, quote, want }) => {
     const hits = resolve("doc.md", lines, { spans: [{ line, quote, reason: "r" }] });
     expect(hits.map((h) => `${h.line}:${h.span[0]}-${h.span[1]}`)).toEqual(want);
-    for (const h of hits) expect(lines[h.line - 1]?.slice(h.span[0] - 1, h.span[1])).toBe(h.match);
+    for (const h of hits) {
+      expect(lines[h.line - 1]?.slice(h.span[0] - 1, h.span[1])).toBe(h.match);
+    }
   });
 
   test("spread takes files round-robin across directories", () => {

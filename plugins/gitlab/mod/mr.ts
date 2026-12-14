@@ -1,8 +1,9 @@
+import type { JsonObject } from "../../../packages/decode/index";
 type Reader<T> = (value: unknown) => T | undefined;
 type Out<R> = R extends Reader<infer T> ? T : never;
 type Shaped<S> = { [K in keyof S]: Out<S[K]> };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+const isRecord = (value: unknown): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const str: Reader<string> = (value) => (typeof value === "string" ? value : undefined);
@@ -30,10 +31,13 @@ const list =
 
 function obj<S extends Record<string, Reader<unknown>>>(shape: S): Reader<Shaped<S>> {
   // Every field holds its own reader's output, so a full read fits the shape.
+  // oxlint-disable-next-line quality/no-unsafe-dictionary-type
   const isRead = (out: Record<string, unknown>): out is Shaped<S> =>
     Object.keys(shape).every((key) => out[key] !== undefined);
   return (value) => {
-    if (!isRecord(value)) return undefined;
+    if (!isRecord(value)) {
+      return undefined;
+    }
     const out = Object.fromEntries(
       Object.entries(shape).map(([key, read]) => [key, read(value[key])]),
     );
@@ -118,7 +122,9 @@ export interface Quote {
 
 // The path is the branch author's to name, so a backtick or control character could break its code span.
 export function locationOf(path: string | null, line: number | null): string | undefined {
-  if (path === null) return undefined;
+  if (path === null) {
+    return undefined;
+  }
   const clean = path.replaceAll(/[`\p{Cc}\p{Cf}]/gu, "");
   return line === null ? clean : `${clean}:${line}`;
 }
@@ -156,7 +162,9 @@ const readNote = map(
       type: n.type,
       createdAt: n.created_at,
     };
-    if (n.position !== null) note.at = n.position;
+    if (n.position !== null) {
+      note.at = n.position;
+    }
     return note;
   },
 );
@@ -218,7 +226,9 @@ const readMerge = map(
   }),
   ({ data: { project } }): Merging => {
     const index = project.mergeRequest.mergeTrainIndex;
-    if (index !== null) return { kind: "queued", position: index + 1 };
+    if (index !== null) {
+      return { kind: "queued", position: index + 1 };
+    }
     const hasQueue = project.ciCdSettings.mergeTrainsEnabled;
     return { kind: project.mergeRequest.autoMergeEnabled ? "auto" : "none", hasQueue };
   },
@@ -354,7 +364,9 @@ export function noiseOf(
     authors: new Set(usernamesOf(ignore)),
     body: undefined,
   };
-  if (ignoreBody === "") return { noise };
+  if (ignoreBody === "") {
+    return { noise };
+  }
   try {
     return { noise: { ...noise, body: new RegExp(ignoreBody) } };
   } catch (error) {
@@ -388,12 +400,20 @@ const CHATTER: [reason: string, test: (body: string, visible: string) => boolean
 ];
 
 function chatterOf(note: Note, noise: Noise): string | undefined {
-  if (noise.authors.has(note.author.toLowerCase())) return "author";
-  if (!isBot(note.author, noise)) return undefined;
+  if (noise.authors.has(note.author.toLowerCase())) {
+    return "author";
+  }
+  if (!isBot(note.author, noise)) {
+    return undefined;
+  }
   // A bot's note on a diff line is a finding.
-  if (note.type === "DiffNote") return undefined;
+  if (note.type === "DiffNote") {
+    return undefined;
+  }
   const text = note.body.trim();
-  if (noise.body?.test(text) === true) return "body";
+  if (noise.body?.test(text) === true) {
+    return "body";
+  }
   const visible = visibleOf(text);
   return CHATTER.find(([, test]) => test(text, visible))?.[0];
 }
@@ -474,9 +494,13 @@ const FOOTER = /Generated (by|with) \[Claude Code\]/;
 const SLACK_MS = 10_000;
 
 function isOwn(body: string, at: string, turns: Span[]): boolean {
-  if (FOOTER.test(body)) return true;
+  if (FOOTER.test(body)) {
+    return true;
+  }
   const time = Date.parse(at);
-  if (Number.isNaN(time)) return true;
+  if (Number.isNaN(time)) {
+    return true;
+  }
   return turns.some(
     ([start, end]) => time >= start - SLACK_MS && time <= (end ?? Infinity) + SLACK_MS,
   );
@@ -484,10 +508,18 @@ function isOwn(body: string, at: string, turns: Span[]): boolean {
 
 function phaseOf(read: Read, failed: string[], pending: number): Phase {
   const pipeline = read.view.pipeline;
-  if (pipeline === null) return "none";
-  if (failed.length > 0) return "failing";
-  if (pending > 0 || PIPELINE_PENDING.has(pipeline.status)) return "pending";
-  if (pipeline.status === "canceled" || pipeline.status === "skipped") return "none";
+  if (pipeline === null) {
+    return "none";
+  }
+  if (failed.length > 0) {
+    return "failing";
+  }
+  if (pending > 0 || PIPELINE_PENDING.has(pipeline.status)) {
+    return "pending";
+  }
+  if (pipeline.status === "canceled" || pipeline.status === "skipped") {
+    return "none";
+  }
   return "passing";
 }
 
@@ -496,8 +528,12 @@ const UNDECIDED = new Set(["checking", "unchecked", "preparing"]);
 // `detailed_merge_status` can lead `has_conflicts`, so either one decides.
 // GitLab reports need_rebase only where the merge method requires an up-to-date branch.
 function blockOf(view: MrView): Block | undefined {
-  if (view.hasConflicts || view.detailedMergeStatus === "conflict") return "conflict";
-  if (UNDECIDED.has(view.detailedMergeStatus ?? "")) return undefined;
+  if (view.hasConflicts || view.detailedMergeStatus === "conflict") {
+    return "conflict";
+  }
+  if (UNDECIDED.has(view.detailedMergeStatus ?? "")) {
+    return undefined;
+  }
   return view.detailedMergeStatus === "need_rebase" ? "behind" : "none";
 }
 
@@ -528,7 +564,9 @@ export function snapshotOf(read: Read): Snapshot {
     }
   }
   // A failed downstream pipeline fails its trigger job, which the jobs list leaves out.
-  if (view.pipeline?.status === "failed" && failed.length === 0) failed.push("pipeline");
+  if (view.pipeline?.status === "failed" && failed.length === 0) {
+    failed.push("pipeline");
+  }
   failed.sort();
   const noise = read.noise ?? NO_NOISE;
   const kept: Snapshot["notes"] = [];
@@ -539,8 +577,11 @@ export function snapshotOf(read: Read): Snapshot {
       continue;
     }
     const reason = chatterOf(note, noise);
-    if (reason === undefined) kept.push({ id, author, ...quoteOf(note.body, note.at) });
-    else muted.push({ id: String(id), author, reason });
+    if (reason === undefined) {
+      kept.push({ id, author, ...quoteOf(note.body, note.at) });
+    } else {
+      muted.push({ id: String(id), author, reason });
+    }
   }
   return {
     mr: view.iid,
@@ -586,9 +627,15 @@ export interface Turn {
 // A request for changes holds the turn until its reviewer is asked again, which
 // resets them to unreviewed. A pending request otherwise follows handled feedback.
 export function turnOf(snapshot: Snapshot): Turn {
-  if (snapshot.asked.length > 0) return { turn: "author", waiting: snapshot.asked };
-  if (snapshot.requested.length > 0) return { turn: "reviewer", waiting: snapshot.requested };
-  if (snapshot.isChangesRequested) return { turn: "author", waiting: [] };
+  if (snapshot.asked.length > 0) {
+    return { turn: "author", waiting: snapshot.asked };
+  }
+  if (snapshot.requested.length > 0) {
+    return { turn: "reviewer", waiting: snapshot.requested };
+  }
+  if (snapshot.isChangesRequested) {
+    return { turn: "author", waiting: [] };
+  }
   return { turn: snapshot.isApproved ? "ready" : "none", waiting: [] };
 }
 
@@ -604,7 +651,9 @@ export function awaitedOf(decisions: Decision[]): Decision[] {
 }
 
 export function baselineOf(snapshot: Snapshot): Promoted[] {
-  if (!isOpen(snapshot) || !isBlocked(snapshot.block)) return [];
+  if (!isOpen(snapshot) || !isBlocked(snapshot.block)) {
+    return [];
+  }
   return [{ action: "promote", kind: snapshot.block }];
 }
 
@@ -627,17 +676,23 @@ function feedbackOf(prev: Snapshot, next: Snapshot, isSameHead: boolean): Decisi
   const before = new Set(prev.approvers);
   const after = new Set(next.approvers);
   for (const author of next.approvers) {
-    if (!before.has(author)) entry(author).approval = "approved";
+    if (!before.has(author)) {
+      entry(author).approval = "approved";
+    }
   }
   const removed = prev.approvers.filter((author) => !after.has(author));
   // A push can reset approvals, which no reviewer did.
   if (removed.length > 0 && !isSameHead) {
     decisions.push({ action: "drop", kind: "approvals.reset", authors: removed });
   } else {
-    for (const author of removed) entry(author).approval = "unapproved";
+    for (const author of removed) {
+      entry(author).approval = "unapproved";
+    }
   }
   for (const note of next.notes.toSorted((a, b) => a.id - b.id)) {
-    if (note.id > prev.noteCursor) entry(note.author).notes.push(quoteOf(note.body, note.at));
+    if (note.id > prev.noteCursor) {
+      entry(note.author).notes.push(quoteOf(note.body, note.at));
+    }
   }
 
   // GitLab names no reviewer for a request for changes.
@@ -656,7 +711,9 @@ function feedbackOf(prev: Snapshot, next: Snapshot, isSameHead: boolean): Decisi
  */
 export function decide(prev: Snapshot, next: Snapshot): Decision[] {
   if (!isOpen(next)) {
-    if (!isOpen(prev)) return [];
+    if (!isOpen(prev)) {
+      return [];
+    }
     return [{ action: "promote", kind: next.state === "merged" ? "mr.merged" : "mr.closed" }];
   }
   const decisions: Decision[] = [];
@@ -679,11 +736,16 @@ export function decide(prev: Snapshot, next: Snapshot): Decision[] {
 
   const known = new Set(isSameHead ? prev.failed : []);
   const failed = next.failed.filter((label) => !known.has(label));
-  if (failed.length > 0) decisions.push({ action: "promote", kind: "ci.failed", failed });
-  else if (next.phase !== prev.phase || !isSameHead) {
-    if (next.phase === "passing") decisions.push({ action: "drop", kind: "ci.passing" });
-    else if (next.phase === "pending") decisions.push({ action: "drop", kind: "ci.pending" });
-    else if (next.phase === "none") decisions.push({ action: "drop", kind: "ci.none" });
+  if (failed.length > 0) {
+    decisions.push({ action: "promote", kind: "ci.failed", failed });
+  } else if (next.phase !== prev.phase || !isSameHead) {
+    if (next.phase === "passing") {
+      decisions.push({ action: "drop", kind: "ci.passing" });
+    } else if (next.phase === "pending") {
+      decisions.push({ action: "drop", kind: "ci.pending" });
+    } else if (next.phase === "none") {
+      decisions.push({ action: "drop", kind: "ci.none" });
+    }
   }
 
   const from = prev.merging.kind;
@@ -699,8 +761,12 @@ export function decide(prev: Snapshot, next: Snapshot): Decision[] {
 
 // An approval and its revocation cancel out, since the model saw neither.
 function approvalOf(carried: Approval, fresh: Approval): Approval {
-  if (fresh === null) return carried;
-  if (carried === null) return fresh;
+  if (fresh === null) {
+    return carried;
+  }
+  if (carried === null) {
+    return fresh;
+  }
   return carried === fresh ? fresh : null;
 }
 
@@ -719,7 +785,9 @@ export function ownedOf(
   snapshot: Snapshot,
   promoted: Promoted[],
 ): { sent: Promoted[]; withheld: Promoted[] } {
-  if (snapshot.isAuthor) return { sent: promoted, withheld: [] };
+  if (snapshot.isAuthor) {
+    return { sent: promoted, withheld: [] };
+  }
   return {
     sent: promoted.filter((d) => UNOWNED.has(d.kind)),
     withheld: promoted.filter((d) => !UNOWNED.has(d.kind)),
@@ -734,14 +802,22 @@ export function ownedOf(
 export function combine(carried: Promoted[], fresh: Promoted[]): Promoted[] {
   const all = [...carried, ...fresh];
   const ended = all.findLast((d) => d.kind === "mr.merged" || d.kind === "mr.closed");
-  if (ended !== undefined) return [ended];
+  if (ended !== undefined) {
+    return [ended];
+  }
   const out: Promoted[] = [];
   const block = all.findLast((d) => d.kind === "conflict" || d.kind === "behind");
-  if (block !== undefined) out.push(block);
+  if (block !== undefined) {
+    out.push(block);
+  }
   const push = all.find((d) => d.kind === "push.foreign");
-  if (push !== undefined) out.push(push);
+  if (push !== undefined) {
+    out.push(push);
+  }
   const dropped = all.findLast((d) => d.kind === "merge.dropped");
-  if (dropped !== undefined) out.push(dropped);
+  if (dropped !== undefined) {
+    out.push(dropped);
+  }
   const failed = all.flatMap((d) => (d.kind === "ci.failed" ? d.failed : []));
   if (failed.length > 0) {
     out.push({ action: "promote", kind: "ci.failed", failed: [...new Set(failed)].toSorted() });
@@ -753,7 +829,9 @@ export function combine(carried: Promoted[], fresh: Promoted[]): Promoted[] {
   }
   const byAuthor = new Map<string, Feedback>();
   for (const d of all) {
-    if (d.kind !== "feedback") continue;
+    if (d.kind !== "feedback") {
+      continue;
+    }
     const held = byAuthor.get(d.author);
     byAuthor.set(d.author, {
       ...d,
@@ -771,7 +849,9 @@ function feedbackLineOf(mr: string, decision: Feedback): string {
   const { author, approval, notes } = decision;
   const count = notes.length;
   const comments = count === 1 ? "1 new comment" : `${count} new comments`;
-  if (approval === null) return `@${author} commented on ${mr} (${comments})`;
+  if (approval === null) {
+    return `@${author} commented on ${mr} (${comments})`;
+  }
   const line =
     approval === "approved"
       ? `@${author} approved ${mr}`
@@ -809,7 +889,9 @@ function quoterOf(trusted: ReadonlySet<string>): (author: string, quotes: Quote[
     const texts = quotes
       .map(({ body, at }) => ({ text: quotableOf(body), at }))
       .filter(({ text }) => text !== "");
-    if (texts.length === 0) return [];
+    if (texts.length === 0) {
+      return [];
+    }
     if (!trusted.has(author.toLowerCase())) {
       return [`(${texts.length} not quoted, from outside the project's members)`];
     }
@@ -823,10 +905,14 @@ function quoterOf(trusted: ReadonlySet<string>): (author: string, quotes: Quote[
       }
       const cut = text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
       room -= Math.min(text.length, max);
-      if (at !== undefined) lines.push(`On \`${at}\`:`);
+      if (at !== undefined) {
+        lines.push(`On \`${at}\`:`);
+      }
       lines.push(...cut.split("\n").map((line) => `> ${line}`.trimEnd()));
     }
-    if (unquoted > 0) lines.push(`(${unquoted} more not quoted)`);
+    if (unquoted > 0) {
+      lines.push(`(${unquoted} more not quoted)`);
+    }
     return lines;
   };
 }
@@ -889,7 +975,9 @@ function pipelineOf(snapshot: Snapshot): string {
   if (snapshot.phase === "pending") {
     return `running, ${snapshot.pending} of ${snapshot.total} jobs pending`;
   }
-  if (snapshot.phase === "failing") return `failing: ${snapshot.failed.map(shown).join(", ")}`;
+  if (snapshot.phase === "failing") {
+    return `failing: ${snapshot.failed.map(shown).join(", ")}`;
+  }
   return snapshot.phase === "passing" ? "passing" : "not started";
 }
 
@@ -969,14 +1057,24 @@ type Ball = "author" | "reviewer" | "merging" | "ci" | "none";
 // would wait on them anyway. An approval nobody was asked for, or a green MR
 // nothing will merge, is the author's.
 function ballOf(snapshot: Snapshot): Ball {
-  if (!isOpen(snapshot)) return "none";
-  if (snapshot.state === "locked") return "merging";
+  if (!isOpen(snapshot)) {
+    return "none";
+  }
+  if (snapshot.state === "locked") {
+    return "merging";
+  }
   const { turn } = turnOf(snapshot);
   const isFixable = isBlocked(snapshot.block) || snapshot.phase === "failing";
   const isUnasked = turn === "none" && snapshot.approvalsLeft > 0;
-  if (isFixable || isUnasked || turn === "author" || snapshot.threads > 0) return "author";
-  if (turn === "reviewer") return "reviewer";
-  if (snapshot.merging.kind !== "none") return "merging";
+  if (isFixable || isUnasked || turn === "author" || snapshot.threads > 0) {
+    return "author";
+  }
+  if (turn === "reviewer") {
+    return "reviewer";
+  }
+  if (snapshot.merging.kind !== "none") {
+    return "merging";
+  }
   return snapshot.phase === "pending" ? "ci" : "author";
 }
 
@@ -1055,14 +1153,17 @@ const TURNS: Record<Turn["turn"], (snapshot: Snapshot, waiting: string[]) => Par
 };
 
 function mergingPart(merging: Merging): Part | undefined {
-  if (merging.kind === "queued")
+  if (merging.kind === "queued") {
     return { text: `${OCT.gitMergeQueue} ${merging.position}`, tone: "merged" };
+  }
   return merging.kind === "auto" ? { text: OCT.gitMerge, tone: "merged" } : undefined;
 }
 
 export function statusPartsOf(snapshot: Snapshot, isBusy = false, isStale = false): Status {
   const ended = ENDED[snapshot.state];
-  if (ended !== undefined) return { lead: undefined, parts: [ended] };
+  if (ended !== undefined) {
+    return { lead: undefined, parts: [ended] };
+  }
   const turn = turnOf(snapshot);
   const parts = [
     BLOCKS[snapshot.block ?? "none"],
@@ -1081,6 +1182,8 @@ export function statusPartsOf(snapshot: Snapshot, isBusy = false, isStale = fals
 export function statusOf(snapshot: Snapshot, isBusy = false, isStale = false): string {
   const { lead, parts } = statusPartsOf(snapshot, isBusy, isStale);
   const details = parts.map((part) => part.text).join(SEP);
-  if (lead === undefined) return details;
+  if (lead === undefined) {
+    return details;
+  }
   return details === "" ? lead.text : `${lead.text.padEnd(LEAD_WIDTH)} │ ${details}`;
 }

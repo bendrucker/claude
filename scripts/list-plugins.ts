@@ -29,7 +29,9 @@ export interface Plugin {
 
 async function readCiConfig(plugin: string): Promise<CiConfig> {
   const path = `plugins/${plugin}/.ci.json`;
-  if (!(await Bun.file(path).exists())) return {};
+  if (!(await Bun.file(path).exists())) {
+    return {};
+  }
   return decodeFile(CiConfig, path);
 }
 
@@ -52,7 +54,9 @@ function pluginNames(files: string[]): Set<string> {
   const plugins = new Set<string>();
   for (const file of files) {
     const match = file.match(/^plugins\/([^/]+)\//);
-    if (match?.[1] != null && match[1] !== "") plugins.add(match[1]);
+    if (match?.[1] != null && match[1] !== "") {
+      plugins.add(match[1]);
+    }
   }
   return plugins;
 }
@@ -68,7 +72,9 @@ function underAny(files: string[], paths: string[]): boolean {
  */
 export function select(plugins: Plugin[], files: string[], alwaysPaths: string[]): string[] {
   const all = plugins.map((plugin) => plugin.name);
-  if (files.length === 0 || underAny(files, alwaysPaths)) return all;
+  if (files.length === 0 || underAny(files, alwaysPaths)) {
+    return all;
+  }
 
   const changed = pluginNames(files);
   return plugins
@@ -90,4 +96,6 @@ async function main(): Promise<void> {
   console.log(JSON.stringify(selected.flatMap((name) => toMatrixEntries(name, configs.get(name)))));
 }
 
-if (import.meta.main) await main();
+if (import.meta.main) {
+  await main();
+}

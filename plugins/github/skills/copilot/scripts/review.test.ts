@@ -2,24 +2,19 @@ import { describe, expect, test } from "bun:test";
 import {
   AGENTIC_TOOL_ARGS,
   ALL_CLASSES,
-  type Angle,
   ANGLES,
   buildPrompt,
   copilotArgs,
   copilotAuth,
-  type Diff,
   daysUntilReset,
   deriveUsage,
   exceedsEntitlement,
-  type Meter,
   resolveTier,
   runCopilot,
   runWithFallback,
-  type Snapshot,
-  type Spawn,
   splitPaths,
-  type Tier,
 } from "./review";
+import type { Angle, Diff, Meter, Snapshot, Spawn, Tier } from "./review";
 
 describe("splitPaths", () => {
   // git only emits these intact with -z. Newline splitting turns each into a path that

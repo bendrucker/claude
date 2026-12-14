@@ -72,12 +72,18 @@ const wordSegmenter = new Intl.Segmenter("en", { granularity: "word" });
 
 function countWords(text: string): number {
   let count = 0;
-  for (const segment of wordSegmenter.segment(text)) if (segment.isWordLike) count++;
+  for (const segment of wordSegmenter.segment(text)) {
+    if (segment.isWordLike) {
+      count++;
+    }
+  }
   return count;
 }
 
 function countInlineCode(node: Nodes, path = false): number {
-  if (node.type === "inlineCode") return !path || PATH_SPAN.test(node.value) ? 1 : 0;
+  if (node.type === "inlineCode") {
+    return !path || PATH_SPAN.test(node.value) ? 1 : 0;
+  }
   return "children" in node
     ? node.children.reduce((n, child) => n + countInlineCode(child, path), 0)
     : 0;
@@ -117,7 +123,11 @@ function tallyList(list: List, tally: Tally): void {
     tally.proseCodeSpans += children.reduce((n, child) => n + countInlineCode(child), 0);
     tally.pathSpans += children.reduce((n, child) => n + countInlineCode(child, true), 0);
     tally.contrastPhrases += countContrast(text);
-    for (const child of item.children) if (child.type === "list") tallyList(child, tally);
+    for (const child of item.children) {
+      if (child.type === "list") {
+        tallyList(child, tally);
+      }
+    }
   }
 }
 
@@ -126,8 +136,9 @@ function tallyBlocks(nodes: RootContent[], tally: Tally): void {
   for (const node of nodes) {
     if (node.type === "html") {
       const delta = detailsDelta(node.value);
-      if (delta === 0 && /<details[\s>]/i.test(node.value))
+      if (delta === 0 && /<details[\s>]/i.test(node.value)) {
         tally.hiddenWords += countWords(node.value.replaceAll(/<[^>]+>/g, " "));
+      }
       detailsDepth = Math.max(0, detailsDepth + delta);
       continue;
     }

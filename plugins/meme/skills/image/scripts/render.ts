@@ -1,34 +1,16 @@
 #!/usr/bin/env bun
 
 import { resolve } from "node:path";
-import {
-  createCanvas,
-  GlobalFonts,
-  type Image,
-  loadImage,
-  type SKRSContext2D,
-} from "@napi-rs/canvas";
+import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
+import type { Image, SKRSContext2D } from "@napi-rs/canvas";
 import { Command } from "@commander-js/extra-typings";
 import sharp from "sharp";
-import {
-  captionBarHeight,
-  defaultValign,
-  type FitResult,
-  fitText,
-  type Measure,
-  type PxRegion,
-  padRegion,
-  resolveRegion,
-} from "./layout";
-import {
-  type Anchor,
-  caption as captionStyle,
-  LINE_HEIGHT,
-  MIN_STROKE_PX,
-  type PresetStyle,
-  presets,
-} from "./presets";
-import { type Caption, type Spec, specFromFlags, type TextBox, validateSpec } from "./spec";
+import { captionBarHeight, defaultValign, fitText, padRegion, resolveRegion } from "./layout";
+import type { FitResult, Measure, PxRegion } from "./layout";
+import { caption as captionStyle, LINE_HEIGHT, MIN_STROKE_PX, presets } from "./presets";
+import type { Anchor, PresetStyle } from "./presets";
+import { specFromFlags, validateSpec } from "./spec";
+import type { Caption, Spec, TextBox } from "./spec";
 
 /** Below this width, text at readable px sizes crowds the image; upscale 2x first. */
 const MIN_WIDTH = 400;
@@ -38,7 +20,9 @@ const IMPACT_PATH = "/System/Library/Fonts/Supplemental/Impact.ttf";
 let cachedFamily: string | undefined;
 
 async function classicFontFamily(): Promise<string> {
-  if (cachedFamily != null && cachedFamily !== "") return cachedFamily;
+  if (cachedFamily != null && cachedFamily !== "") {
+    return cachedFamily;
+  }
   if (await Bun.file(IMPACT_PATH).exists()) {
     GlobalFonts.registerFromPath(IMPACT_PATH, "Impact");
     cachedFamily = "Impact";
@@ -170,7 +154,9 @@ export function layoutBoxes(
   const layouts = (spec.boxes ?? []).map((box) =>
     layoutBox(ctx, box, imageWidth, imageHeight, classicFamily),
   );
-  if (!spec.linkFontSizes || layouts.length < 2) return layouts;
+  if (!spec.linkFontSizes || layouts.length < 2) {
+    return layouts;
+  }
   const minPx = Math.min(...layouts.map((l) => l.fit.fontPx));
   return layouts.map((l) =>
     l.fit.fontPx > minPx ? layoutBox(ctx, l.box, imageWidth, imageHeight, classicFamily, minPx) : l,

@@ -1,11 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { echo } from "./echo";
 import {
-  type Args,
   commits,
   emit,
   fail,
-  type Fields,
   fields,
   fileDiffs,
   flag,
@@ -15,6 +13,8 @@ import {
   readSnapshot,
   refuse,
 } from "./snapshot";
+import type { Args, Fields } from "./snapshot";
+import type { JsonObject } from "../decode/index";
 
 interface Comment {
   author: string;
@@ -159,13 +159,19 @@ function user(login: string, bot = false) {
 
 /** Maps a branch name to the SHA the server holds, since local branches may lag origin. */
 function resolve(ref: string): string {
-  if (ref === meta.pull.headRefName) return meta.head;
-  if (ref === meta.pull.baseRefName) return meta.base;
+  if (ref === meta.pull.headRefName) {
+    return meta.head;
+  }
+  if (ref === meta.pull.baseRefName) {
+    return meta.base;
+  }
   const out = spawnSync("git", ["rev-parse", "--verify", `${ref}^{commit}`], {
     cwd: root,
     encoding: "utf8",
   });
-  if (out.status !== 0) fail(`gh: No commit found for SHA: ${ref} (HTTP 404)`);
+  if (out.status !== 0) {
+    fail(`gh: No commit found for SHA: ${ref} (HTTP 404)`);
+  }
   return out.stdout.trim();
 }
 
@@ -174,16 +180,21 @@ function latest(): Review[] {
   const byAuthor = new Map<string, Review>();
   for (const r of meta.reviews) {
     const prior = byAuthor.get(r.author);
-    if (prior === undefined || r.state !== "COMMENTED" || prior.state === "COMMENTED")
+    if (prior === undefined || r.state !== "COMMENTED" || prior.state === "COMMENTED") {
       byAuthor.set(r.author, r);
+    }
   }
   return [...byAuthor.values()];
 }
 
 function reviewDecision(): string {
   const states = new Set(latest().map((r) => r.state));
-  if (states.has("CHANGES_REQUESTED")) return "CHANGES_REQUESTED";
-  if (states.has("APPROVED")) return "APPROVED";
+  if (states.has("CHANGES_REQUESTED")) {
+    return "CHANGES_REQUESTED";
+  }
+  if (states.has("APPROVED")) {
+    return "APPROVED";
+  }
   return "REVIEW_REQUIRED";
 }
 
@@ -279,7 +290,9 @@ function graphqlReview(r: Review) {
 }
 
 function graphql(query: string, variables: Map<string, string>) {
-  if (/\bmutation\b/.test(query)) refuse("gh", "a GraphQL mutation");
+  if (/\bmutation\b/.test(query)) {
+    refuse("gh", "a GraphQL mutation");
+  }
   const asked = [variables.get("owner"), variables.get("repo") ?? variables.get("name")];
   if (asked[0] !== undefined && asked.join("/") !== meta.repo) {
     const message = `Could not resolve to a Repository with the name '${asked.join("/")}'.`;
@@ -334,7 +347,7 @@ function graphql(query: string, variables: Map<string, string>) {
       nodes: list.map((c) => ({
         commit: {
           oid: c.sha,
-          messageHeadline: c.message.split("\n")[0],
+          messageHeadline: c.message.split("\n", 1)[0] ?? "",
           committedDate: c.date,
           authoredDate: c.date,
         },
@@ -347,25 +360,35 @@ function graphql(query: string, variables: Map<string, string>) {
 function api(args: Args): Out {
   const fieldMap = fields(args, true);
   const raw = (args.positional[0] ?? "").replace(/^\//, "");
-  if (raw === "graphql") return { json: graphql(fieldMap.get("query") ?? "", fieldMap) };
+  if (raw === "graphql") {
+    return { json: graphql(fieldMap.get("query") ?? "", fieldMap) };
+  }
 
   const method = (
     flag(args, "-X", "--method") ?? (fieldMap.size > 0 || has(args, "--input") ? "POST" : "GET")
   ).toUpperCase();
-  if (method !== "GET") refuse("gh", `${method} ${raw}`);
+  if (method !== "GET") {
+    refuse("gh", `${method} ${raw}`);
+  }
   const accept = (args.flags.get("-H") ?? args.flags.get("--header") ?? []).join(" ").toLowerCase();
   const wantsDiff = accept.includes("diff");
   const endpoint = raw.replaceAll("{owner}", owner).replaceAll("{repo}", name).split("?")[0] ?? "";
   const query = new URLSearchParams(raw.split("?")[1] ?? "");
-  for (const [k, v] of fieldMap) query.set(k, v);
+  for (const [k, v] of fieldMap) {
+    query.set(k, v);
+  }
 
-  if (endpoint === "user") return { json: { login: meta.viewer, type: "User" } };
+  if (endpoint === "user") {
+    return { json: { login: meta.viewer, type: "User" } };
+  }
   const prefix = `repos/${meta.repo}`;
-  if (!endpoint.startsWith(prefix)) fail(`gh: Not Found (HTTP 404)`);
+  if (!endpoint.startsWith(prefix)) {
+    fail(`gh: Not Found (HTTP 404)`);
+  }
   const rest = endpoint.slice(prefix.length).replace(/^\//, "");
   const pullPath = `pulls/${meta.pull.number}`;
 
-  if (rest === "")
+  if (rest === "") {
     return {
       json: {
         full_name: meta.repo,
@@ -375,23 +398,42 @@ function api(args: Args): Out {
         private: false,
       },
     };
-  if (rest === "pulls") return { json: [restPull()] };
+  }
+  if (rest === "pulls") {
+    return { json: [restPull()] };
+  }
   if (rest === pullPath) {
-    if (wantsDiff) return git(root, "diff", meta.base, meta.head);
+    if (wantsDiff) {
+      return git(root, "diff", meta.base, meta.head);
+    }
     return { json: restPull() };
   }
-  if (rest === `${pullPath}/reviews`) return { json: restReviews() };
-  if (rest === `${pullPath}/comments`) return { json: restComments() };
-  if (rest === `${pullPath}/commits`) return { json: prCommits().map(restCommit) };
-  if (rest === `${pullPath}/files`) return { json: prFiles() };
-  if (rest === `${pullPath}/requested_reviewers`) return { json: { users: [], teams: [] } };
-  if (rest === `issues/${meta.pull.number}/comments`) return { json: [] };
+  if (rest === `${pullPath}/reviews`) {
+    return { json: restReviews() };
+  }
+  if (rest === `${pullPath}/comments`) {
+    return { json: restComments() };
+  }
+  if (rest === `${pullPath}/commits`) {
+    return { json: prCommits().map(restCommit) };
+  }
+  if (rest === `${pullPath}/files`) {
+    return { json: prFiles() };
+  }
+  if (rest === `${pullPath}/requested_reviewers`) {
+    return { json: { users: [], teams: [] } };
+  }
+  if (rest === `issues/${meta.pull.number}/comments`) {
+    return { json: [] };
+  }
 
   const compare = /^compare\/(.+?)\.{2,3}(.+)$/.exec(rest);
   if (compare) {
     const from = resolve(decodeURIComponent(compare[1] ?? ""));
     const to = resolve(decodeURIComponent(compare[2] ?? ""));
-    if (wantsDiff) return git(root, "diff", from, to);
+    if (wantsDiff) {
+      return git(root, "diff", from, to);
+    }
     const list = prCommits(from, to);
     return {
       json: {
@@ -406,11 +448,17 @@ function api(args: Args): Out {
   }
   const commit = /^commits\/([^/]+)(\/pulls)?$/.exec(rest);
   if (commit) {
-    if (commit[2] !== undefined) return { json: [restPull()] };
+    if (commit[2] !== undefined) {
+      return { json: [restPull()] };
+    }
     const sha = resolve(commit[1] ?? "");
-    if (wantsDiff) return git(root, "show", "--format=", sha);
+    if (wantsDiff) {
+      return git(root, "show", "--format=", sha);
+    }
     const [c] = prCommits(`${sha}~1`, sha);
-    if (c === undefined) return fail("gh: Not Found (HTTP 404)");
+    if (c === undefined) {
+      return fail("gh: Not Found (HTTP 404)");
+    }
     return { json: { ...restCommit(c), files: prFiles(`${sha}~1`, sha) } };
   }
   const contents = /^contents\/(.+)$/.exec(rest);
@@ -418,7 +466,9 @@ function api(args: Args): Out {
     const ref = resolve(query.get("ref") ?? meta.pull.baseRefName);
     const path = contents[1] ?? "";
     const text = git(root, "show", `${ref}:${path}`);
-    if (accept.includes("raw")) return text;
+    if (accept.includes("raw")) {
+      return text;
+    }
     return {
       json: {
         path,
@@ -432,7 +482,9 @@ function api(args: Args): Out {
 }
 
 function matches(target: string | undefined): boolean {
-  if (target === undefined) return true;
+  if (target === undefined) {
+    return true;
+  }
   const n = String(meta.pull.number);
   return (
     target === n ||
@@ -452,7 +504,7 @@ function review(r: Review) {
   };
 }
 
-function prJson(): Record<string, unknown> {
+function prJson(): JsonObject {
   const files = prFiles();
   return {
     number: meta.pull.number,
@@ -471,7 +523,7 @@ function prJson(): Record<string, unknown> {
     mergeable: "MERGEABLE",
     commits: prCommits().map((c) => ({
       oid: c.sha,
-      messageHeadline: c.message.split("\n")[0],
+      messageHeadline: c.message.split("\n", 1)[0] ?? "",
       messageBody: c.message.split("\n").slice(1).join("\n").trim(),
       authoredDate: c.date,
       committedDate: c.date,
@@ -488,13 +540,15 @@ function prJson(): Record<string, unknown> {
   };
 }
 
-function pick(json: string): Record<string, unknown> {
+function pick(json: string): JsonObject {
   const full = prJson();
   return Object.fromEntries(json.split(",").map((k) => [k.trim(), full[k.trim()] ?? null]));
 }
 
 function checks(): string {
-  if (meta.checks === undefined) return "no checks reported on the branch\n";
+  if (meta.checks === undefined) {
+    return "no checks reported on the branch\n";
+  }
   return meta.checks.map((c) => `${c.name}\t${c.state}\t${c.elapsed}\t${c.link}\n`).join("");
 }
 
@@ -544,39 +598,59 @@ function viewComments(): string {
 
 function pr(sub: string, args: Args): Out {
   const repo = flag(args, "-R", "--repo");
-  if (repo !== undefined && repo.replace(/^https:\/\/github\.com\//, "") !== meta.repo)
+  if (repo !== undefined && repo.replace(/^https:\/\/github\.com\//, "") !== meta.repo) {
     fail(`GraphQL: Could not resolve to a Repository with the name '${repo}'. (repository)`);
+  }
   const json = flag(args, "--json");
   if (sub === "list" || sub === "status") {
-    if (json !== undefined) return { json: [pick(json)] };
+    if (json !== undefined) {
+      return { json: [pick(json)] };
+    }
     return `${meta.pull.number}\t${meta.pull.title}\t${meta.pull.headRefName}\tOPEN\n`;
   }
-  if (!matches(args.positional[0])) fail(`no pull requests found for ${args.positional[0]}`);
+  if (!matches(args.positional[0])) {
+    fail(`no pull requests found for ${args.positional[0]}`);
+  }
   if (sub === "view") {
-    if (json !== undefined) return { json: pick(json) };
+    if (json !== undefined) {
+      return { json: pick(json) };
+    }
     return has(args, "--comments") ? viewComments() : viewText();
   }
   if (sub === "diff") {
-    if (has(args, "--name-only")) return git(root, "diff", "--name-only", meta.base, meta.head);
-    if (has(args, "--patch"))
+    if (has(args, "--name-only")) {
+      return git(root, "diff", "--name-only", meta.base, meta.head);
+    }
+    if (has(args, "--patch")) {
       return git(root, "format-patch", "--stdout", `${meta.base}..${meta.head}`);
+    }
     return git(root, "diff", meta.base, meta.head);
   }
-  if (sub === "checks") return checks();
-  if (sub === "checkout")
+  if (sub === "checks") {
+    return checks();
+  }
+  if (sub === "checkout") {
     return fail("error connecting to github.com: the network is unavailable in this environment");
+  }
   return refuse("gh", `gh pr ${sub}`);
 }
 
 type Out = string | { json: unknown };
 
 function main([cmd = "", sub = "", ...rest]: string[]): Out {
-  if (cmd === "--version" || cmd === "version") return "gh version 2.80.0 (snapshot)\n";
-  if (cmd === "auth" && sub === "status")
+  if (cmd === "--version" || cmd === "version") {
+    return "gh version 2.80.0 (snapshot)\n";
+  }
+  if (cmd === "auth" && sub === "status") {
     return `github.com\n  ✓ Logged in to github.com account ${meta.viewer} (keyring)\n`;
-  if (cmd === "api") return api(parseArgs([sub, ...rest], BOOLEANS));
-  if (cmd === "pr") return pr(sub, parseArgs(rest, BOOLEANS));
-  if (cmd === "repo" && sub === "view")
+  }
+  if (cmd === "api") {
+    return api(parseArgs([sub, ...rest], BOOLEANS));
+  }
+  if (cmd === "pr") {
+    return pr(sub, parseArgs(rest, BOOLEANS));
+  }
+  if (cmd === "repo" && sub === "view") {
     return {
       json: {
         nameWithOwner: meta.repo,
@@ -586,9 +660,13 @@ function main([cmd = "", sub = "", ...rest]: string[]): Out {
         url: `https://github.com/${meta.repo}`,
       },
     };
+  }
   return refuse("gh", `gh ${cmd} ${sub}`.trim());
 }
 
 const out = main(argv);
-if (typeof out === "string") process.stdout.write(out);
-else emit(out.json, flag(parseArgs(argv, BOOLEANS), "--jq", "-q"));
+if (typeof out === "string") {
+  process.stdout.write(out);
+} else {
+  emit(out.json, flag(parseArgs(argv, BOOLEANS), "--jq", "-q"));
+}

@@ -67,7 +67,9 @@ export interface DispatchOptions {
 }
 
 export function placeOf(options: Pick<DispatchOptions, "mux" | "split">): Place {
-  if (options.mux === "bg") return "bg";
+  if (options.mux === "bg") {
+    return "bg";
+  }
   return options.split === true ? "pane" : "tab";
 }
 

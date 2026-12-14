@@ -4,14 +4,8 @@ import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CommentFeatures } from "./features";
-import {
-  type AuditHistory,
-  commentShapes,
-  MIN_JUDGED,
-  readHistory,
-  shapeWeight,
-  shapeWeights,
-} from "./history";
+import { commentShapes, MIN_JUDGED, readHistory, shapeWeight, shapeWeights } from "./history";
+import type { AuditHistory } from "./history";
 
 const EMPTY_HISTORY: AuditHistory = { runs: 0, judged: 0, actioned: 0, shapes: [] };
 

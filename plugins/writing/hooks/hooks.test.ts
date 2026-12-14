@@ -13,6 +13,7 @@ import {
   PROSE_FLAGS,
 } from "./messages";
 import config from "./hooks.json";
+import type { JsonObject } from "../../../packages/decode/index";
 
 interface HookCommand {
   type: string;
@@ -33,7 +34,9 @@ function scriptName(command: string): string {
 function findCommand(matcher: string, script: string): string {
   const entry = preToolUse.find((candidate) => candidate.matcher === matcher);
   const hook = entry?.hooks.find((candidate) => scriptName(candidate.command) === script);
-  if (!hook) throw new Error(`hooks.json is missing ${script} under matcher ${matcher}`);
+  if (!hook) {
+    throw new Error(`hooks.json is missing ${script} under matcher ${matcher}`);
+  }
   return hook.command;
 }
 
@@ -81,7 +84,9 @@ describe("PreToolUse gating", () => {
     expect(command).toContain(GIT_MESSAGE_GUARD);
     expect(command).toContain(INPUT_FILE_GUARD);
     expect(command).toContain(REVIEW_STDIN_GUARD);
-    for (const flag of BODY_FILE_FLAGS) expect(`${flag} `).toMatch(new RegExp(alternation));
+    for (const flag of BODY_FILE_FLAGS) {
+      expect(`${flag} `).toMatch(new RegExp(alternation));
+    }
   });
 });
 
@@ -101,7 +106,7 @@ describe("inline guard behavior", () => {
 
   async function runGuard(
     command: string,
-    input: Record<string, unknown>,
+    input: JsonObject,
   ): Promise<{ exitCode: number | null; calls: string[] }> {
     const log = join(binDir, `calls-${Math.random().toString(36).slice(2)}.log`);
     const proc = Bun.spawnSync(["sh", "-c", command], {
@@ -190,7 +195,7 @@ describe("inline guard behavior", () => {
     expect(result.calls).toEqual(runs ? ["bun /plugin/hooks/lint.ts"] : []);
   });
 
-  test.each<{ name: string; input: Record<string, unknown>; runs: boolean }>([
+  test.each<{ name: string; input: JsonObject; runs: boolean }>([
     {
       name: "thread reply",
       input: { text: "The sweep ran overnight and found two stale entries." },

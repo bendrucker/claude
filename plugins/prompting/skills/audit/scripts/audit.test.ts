@@ -15,10 +15,10 @@ import {
   units,
   verifyCheck,
   verifyProposals,
-  type Check,
-  type Proposal,
 } from "./audit";
+import type { Check, Proposal } from "./audit";
 import { assertTargets, program as editProgram } from "./edit";
+import type { JsonObject } from "../../../../../packages/decode/index";
 
 const SCRATCH_PARENT = tmpdir();
 
@@ -42,7 +42,9 @@ async function run(root: string, ...argv: string[]): Promise<void> {
 async function sh(cwd: string, ...argv: string[]): Promise<string> {
   const proc = Bun.spawn(argv, { cwd, stdout: "pipe", stderr: "pipe" });
   const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  if (code !== 0) throw new Error(`${argv.join(" ")} exited ${code}`);
+  if (code !== 0) {
+    throw new Error(`${argv.join(" ")} exited ${code}`);
+  }
   return out.trim();
 }
 
@@ -111,7 +113,9 @@ describe("edit", () => {
   ])("deletes $name cleanly", ({ text, quote, expected }) => {
     const result = edit(text, quote, "");
     expect(typeof result).toBe("object");
-    if (typeof result === "string") return;
+    if (typeof result === "string") {
+      return;
+    }
     expect(result.text).toBe(expected);
     expect(text.slice(0, result.start) + result.removed + result.text.slice(result.start)).toBe(
       text,
@@ -399,13 +403,18 @@ describe("audit commands", () => {
   });
 
   afterAll(async () => {
-    if (savedEvents === undefined) delete process.env[EVENTS_DIR_VAR];
-    else process.env[EVENTS_DIR_VAR] = savedEvents;
-    if (savedSession !== undefined) process.env.CLAUDE_CODE_SESSION_ID = savedSession;
+    if (savedEvents === undefined) {
+      delete process.env[EVENTS_DIR_VAR];
+    } else {
+      process.env[EVENTS_DIR_VAR] = savedEvents;
+    }
+    if (savedSession !== undefined) {
+      process.env.CLAUDE_CODE_SESSION_ID = savedSession;
+    }
     await Bun.$`rm -rf ${base}`.quiet();
   });
 
-  async function readEvents(name: string): Promise<Record<string, unknown>[]> {
+  async function readEvents(name: string): Promise<JsonObject[]> {
     const dir = join(events, "cli");
     const files = (
       await Array.fromAsync(new Bun.Glob("prompting-audit.*.jsonl").scan({ cwd: dir }))
@@ -415,7 +424,7 @@ describe("audit commands", () => {
       .split("\n")
       .filter((line) => line !== "");
     return lines
-      .map((line) => z.record(z.string(), z.unknown()).parse(JSON.parse(line)))
+      .map((line) => z.record(z.string(), z.json()).parse(JSON.parse(line)))
       .filter((record) => record.event_name === name);
   }
 

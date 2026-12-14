@@ -1,17 +1,21 @@
 import { basename, join } from "node:path";
 import { z } from "zod";
 import { applyToBranch, isCleanTree } from "../../../apply/branch";
-import { computeFileEdits, type EditItem } from "../../../apply/edits";
+import { computeFileEdits } from "../../../apply/edits";
+import type { EditItem } from "../../../apply/edits";
 import { formatContent } from "../../../apply/format";
 import { collectVerdicts, matchVerdicts } from "../../../apply/join";
-import { color, type ReportItem, renderReport, summarize } from "../../../apply/report";
+import { color, renderReport, summarize } from "../../../apply/report";
+import type { ReportItem } from "../../../apply/report";
 import { docCommentOf } from "../../../detection/doc";
 import { extractComments, languageForPath } from "../../../detection/extract";
 import type { Comment, Language } from "../../../detection/types";
 import { verdictPath } from "../../../judge/adapter";
-import { type JobShard, readShard, type ShardRef } from "../../../judge/job";
+import { readShard } from "../../../judge/job";
+import type { JobShard, ShardRef } from "../../../judge/job";
 import type { Verdict } from "../../../judge/schema";
-import { AuditError, type AuditIo } from "./io";
+import { AuditError } from "./io";
+import type { AuditIo } from "./io";
 
 export interface ApplyOptions {
   /** The job dir preflight printed. */
@@ -85,7 +89,9 @@ async function readShards(jobDir: string): Promise<JobShard[]> {
 function judgedPaths(shards: JobShard[]): string[] {
   const paths = new Set<string>();
   for (const shard of shards) {
-    for (const comment of shard.comments) paths.add(comment.path);
+    for (const comment of shard.comments) {
+      paths.add(comment.path);
+    }
   }
   return [...paths];
 }
@@ -151,7 +157,9 @@ export async function apply(options: ApplyOptions, io: AuditIo): Promise<ApplyRe
     const language = languageForPath(path);
     const file = Bun.file(path);
     // oxlint-disable-next-line no-await-in-loop -- the report lists findings in judged-path order and the body threads shared accumulators.
-    if (language == null || language === "" || !(await file.exists())) continue;
+    if (language == null || language === "" || !(await file.exists())) {
+      continue;
+    }
     // oxlint-disable-next-line no-await-in-loop -- the report lists findings in judged-path order and the body threads shared accumulators.
     const source = await file.text();
     const lines = source.split("\n");
@@ -175,7 +183,9 @@ export async function apply(options: ApplyOptions, io: AuditIo): Promise<ApplyRe
         manual.push(`${path}:${skip.startLine}  ${skip.detail}`);
         skippedComments.add(`${path}:${skip.startLine}`);
       }
-      if (result.content !== source) edits.set(path, result.content);
+      if (result.content !== source) {
+        edits.set(path, result.content);
+      }
     }
   }
 
@@ -201,7 +211,9 @@ export async function apply(options: ApplyOptions, io: AuditIo): Promise<ApplyRe
   }
 
   for (const item of items) {
-    if (skippedComments.has(`${item.path}:${item.startLine}`)) item.skipped = true;
+    if (skippedComments.has(`${item.path}:${item.startLine}`)) {
+      item.skipped = true;
+    }
   }
 
   const drift = [...verdicts.keys()].filter((id) => !matched.has(id));
@@ -232,7 +244,9 @@ export async function apply(options: ApplyOptions, io: AuditIo): Promise<ApplyRe
   }
   if (manual.length > 0) {
     io.warn(color.yellow(`Left ${manual.length} comment(s) for manual handling:`));
-    for (const skip of manual) io.warn(`  ${skip}`);
+    for (const skip of manual) {
+      io.warn(`  ${skip}`);
+    }
   }
 
   return { items, edits, branch, drift, manual };

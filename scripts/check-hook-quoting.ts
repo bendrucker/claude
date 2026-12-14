@@ -14,7 +14,9 @@ async function checkQuoting(): Promise<string[]> {
   for (const plugin of plugins) {
     for (const { file, command: hook } of hookCommands(plugin)) {
       // oxlint-disable-next-line no-template-curly-in-string -- the literal text this check looks for in a hook command.
-      if (!hook.command.includes("${CLAUDE_PLUGIN_ROOT}")) continue;
+      if (!hook.command.includes("${CLAUDE_PLUGIN_ROOT}")) {
+        continue;
+      }
 
       if (hook.command.search(UNQUOTED_PATH) !== -1) {
         // oxlint-disable-next-line no-template-curly-in-string -- names the variable in the report, so it must stay unexpanded.

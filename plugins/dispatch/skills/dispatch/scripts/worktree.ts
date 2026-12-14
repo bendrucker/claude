@@ -2,17 +2,14 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { BARE_COMMAND } from "./launch";
-import { type Checkout, DispatchError, type DispatchRecord, type WorktreeOptions } from "./record";
+import { DispatchError } from "./record";
+import type { Checkout, DispatchRecord, WorktreeOptions } from "./record";
 import type { ResolveRepo } from "./repo";
 import { required, requiredJson } from "./required";
-import {
-  type CommandResult,
-  type Pause,
-  type Runner,
-  type RunOptions,
-  spawnRunner,
-} from "./runner";
-import { mergeSettings, parseSettings, type Settings, settingsKeys } from "./settings";
+import { spawnRunner } from "./runner";
+import type { CommandResult, Pause, Runner, RunOptions } from "./runner";
+import { mergeSettings, parseSettings, settingsKeys } from "./settings";
+import type { Settings } from "./settings";
 
 // wt's pr:<n> and mr:<n> shortcuts, or a PR or MR URL.
 export const CHANGE_PATTERN =
@@ -34,7 +31,9 @@ const WtSwitched = z.object({
 // remote, and fetching one the repository does not have would fail the dispatch.
 function baseRemote(remotes: ReadonlySet<string>, base: string): string | null {
   const candidate = base.split("/")[0];
-  if (candidate == null || candidate === base) return null;
+  if (candidate == null || candidate === base) {
+    return null;
+  }
   return remotes.has(candidate) ? candidate : null;
 }
 
@@ -52,8 +51,9 @@ function retryConfigLock(run: Runner, budgetMs: number, pause: Pause): Runner {
     waited: number,
   ): Promise<CommandResult> => {
     const result = await run(argv, options);
-    if (result.code === 0 || !CONFIG_LOCK_HELD.test(result.stderr) || waited >= budgetMs)
+    if (result.code === 0 || !CONFIG_LOCK_HELD.test(result.stderr) || waited >= budgetMs) {
       return result;
+    }
     await pause(LOCK_PAUSE_MS);
     return attempt(argv, options, waited + LOCK_PAUSE_MS);
   };
@@ -64,7 +64,9 @@ function retryConfigLock(run: Runner, budgetMs: number, pause: Pause): Runner {
 // fetch the same repository over HTTPS into the remote's own tracking refs.
 export function fetchArgs(remote: string, url: string): string[] {
   const ssh = /^(?:git@github\.com:|ssh:\/\/git@github\.com\/)(.+?)(?:\.git)?\/?$/.exec(url.trim());
-  if (ssh?.[1] == null) return [remote];
+  if (ssh?.[1] == null) {
+    return [remote];
+  }
   return [`https://github.com/${ssh[1]}.git`, `+refs/heads/*:refs/remotes/${remote}/*`];
 }
 
@@ -72,7 +74,9 @@ export function fetchArgs(remote: string, url: string): string[] {
 // into them comes up broken. The session can still repair it, so a failure is
 // recorded rather than fatal.
 async function initSubmodules(run: Runner, path: string): Promise<string | undefined> {
-  if (!(await Bun.file(join(path, ".gitmodules")).exists())) return undefined;
+  if (!(await Bun.file(join(path, ".gitmodules")).exists())) {
+    return undefined;
+  }
   const result = await run(["git", "-C", path, "submodule", "update", "--init", "--recursive"], {
     timeoutMs: FETCH_TIMEOUT_MS,
     env: { GIT_TERMINAL_PROMPT: "0" },
@@ -88,15 +92,19 @@ async function writeSettings(
   partial: DispatchRecord,
 ): Promise<string[]> {
   const keys = settingsKeys(patch);
-  if (keys.length === 0) return [];
+  if (keys.length === 0) {
+    return [];
+  }
   const ignored = await run(["git", "-C", path, "check-ignore", "--quiet", SETTINGS_FILE]);
-  if (ignored.code === 1)
+  if (ignored.code === 1) {
     throw new DispatchError(
       `${SETTINGS_FILE} is not git-ignored in ${path}, so the settings were not written`,
       partial,
     );
-  if (ignored.code !== 0)
+  }
+  if (ignored.code !== 0) {
     throw new DispatchError(failureText(ignored, "git check-ignore"), partial);
+  }
 
   const file = Bun.file(join(path, SETTINGS_FILE));
   let existing: Settings = {};
@@ -124,7 +132,9 @@ async function fetchBase(
   base: string,
 ): Promise<void> {
   const remote = baseRemote(remotes, base);
-  if (remote == null) return;
+  if (remote == null) {
+    return;
+  }
   const url = await required(run, ["git", "-C", root, "remote", "get-url", remote], null);
   const fetchOptions: RunOptions = {
     timeoutMs: FETCH_TIMEOUT_MS,
@@ -134,8 +144,9 @@ async function fetchBase(
   // Without an HTTPS credential, a private repository is reachable only over the remote's own URL.
   const https =
     args.length > 1 ? await run(["git", "-C", root, "fetch", ...args], fetchOptions) : null;
-  if (https?.code !== 0)
+  if (https?.code !== 0) {
     await required(run, ["git", "-C", root, "fetch", remote], null, fetchOptions);
+  }
 }
 
 async function branchExists(
@@ -172,7 +183,9 @@ async function defaultBase(
   root: string,
   remotes: ReadonlySet<string>,
 ): Promise<string> {
-  if (!remotes.has("upstream")) return "origin/main";
+  if (!remotes.has("upstream")) {
+    return "origin/main";
+  }
   const head = await run([
     "git",
     "-C",
@@ -193,21 +206,30 @@ async function switchTarget(
   remotes: ReadonlySet<string>,
   options: WorktreeOptions,
 ): Promise<string[]> {
-  if (CHANGE_PATTERN.test(options.branch)) return [options.branch];
+  if (CHANGE_PATTERN.test(options.branch)) {
+    return [options.branch];
+  }
   // A local branch needs nothing from the network.
-  if (await branchExists(run, root, new Set(), options.branch)) return [options.branch];
+  if (await branchExists(run, root, new Set(), options.branch)) {
+    return [options.branch];
+  }
   const base = options.base ?? (await defaultBase(run, root, remotes));
   await fetchBase(run, root, remotes, base);
-  if (await branchExists(run, root, remotes, options.branch)) return [options.branch];
+  if (await branchExists(run, root, remotes, options.branch)) {
+    return [options.branch];
+  }
 
   const verified = await run(["git", "-C", root, "rev-parse", "--verify", "--quiet", base]);
-  if (verified.code !== 0)
+  if (verified.code !== 0) {
     throw new DispatchError(`base ${JSON.stringify(base)} names no commit in ${root}`, null);
+  }
   return ["--create", options.branch, "--base", base];
 }
 
 function checkoutOf(switched: z.infer<typeof WtSwitched>): Checkout {
-  if (switched.action === "existing") return "existing-worktree";
+  if (switched.action === "existing") {
+    return "existing-worktree";
+  }
   return switched.created_branch === true ? "new-branch" : "existing-branch";
 }
 
@@ -228,7 +250,9 @@ export const probeWorktreeAdmin: Probe = async (root) => {
     "--path-format=absolute",
     "--git-common-dir",
   ]);
-  if (common.code !== 0) return null;
+  if (common.code !== 0) {
+    return null;
+  }
   const admin = join(common.stdout.trim(), "worktrees");
   try {
     await mkdir(admin, { recursive: true });
@@ -236,7 +260,9 @@ export const probeWorktreeAdmin: Probe = async (root) => {
     return null;
   } catch (error) {
     const code = error instanceof Error && "code" in error ? error.code : null;
-    if (typeof code !== "string" || !DENIED.has(code)) return null;
+    if (typeof code !== "string" || !DENIED.has(code)) {
+      return null;
+    }
     return `${admin} is not writable, so this ran inside the Claude Code sandbox. ${BARE_COMMAND}`;
   }
 };
@@ -265,12 +291,15 @@ export async function prepareWorktree(
     .find((line) => line.startsWith("worktree "))
     ?.slice("worktree ".length)
     .trim();
-  if (root == null || root === "")
+  if (root == null || root === "") {
     throw new DispatchError(`git named no worktree for ${repo}`, null);
+  }
 
   try {
     const denied = await probe(root);
-    if (denied != null) throw new DispatchError(denied, null);
+    if (denied != null) {
+      throw new DispatchError(denied, null);
+    }
     const listedRemotes = await required(run, ["git", "-C", root, "remote"], null);
     const remotes = new Set(
       listedRemotes.stdout
@@ -307,11 +336,15 @@ export async function prepareWorktree(
     };
 
     const submoduleError = await initSubmodules(run, path);
-    if (submoduleError != null) partial.submoduleError = submoduleError;
+    if (submoduleError != null) {
+      partial.submoduleError = submoduleError;
+    }
     partial.settings = await writeSettings(run, path, options.settings ?? {}, partial);
     return { root, path, partial };
   } catch (error) {
-    if (error instanceof DispatchError) error.root ??= root;
+    if (error instanceof DispatchError) {
+      error.root ??= root;
+    }
     throw error;
   }
 }

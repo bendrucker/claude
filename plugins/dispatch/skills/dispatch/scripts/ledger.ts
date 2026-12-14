@@ -57,9 +57,12 @@ export type LedgerRow = DispatchLedgerRow | ClosedRow;
 // A cached plugin resolves no import across a plugin boundary, so each plugin
 // resolves its own data dir.
 export function resolveDataDir(override?: string): string {
-  if (override != null && override !== "") return override;
-  if (process.env.CLAUDE_PLUGIN_DATA != null && process.env.CLAUDE_PLUGIN_DATA !== "")
+  if (override != null && override !== "") {
+    return override;
+  }
+  if (process.env.CLAUDE_PLUGIN_DATA != null && process.env.CLAUDE_PLUGIN_DATA !== "") {
     return process.env.CLAUDE_PLUGIN_DATA;
+  }
   return join(homedir(), ".claude", "plugins", "data", "dispatch-bendrucker");
 }
 
@@ -90,7 +93,9 @@ export function parseLedgerLine(line: string): LedgerRow | null {
 
 export function readLedger(dataDir: string): LedgerRow[] {
   const file = ledgerPath(dataDir);
-  if (!existsSync(file)) return [];
+  if (!existsSync(file)) {
+    return [];
+  }
   return readFileSync(file, "utf8")
     .split("\n")
     .filter((line) => line.trim() !== "")

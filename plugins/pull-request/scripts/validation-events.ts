@@ -7,6 +7,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Waiver } from "./limits-verdict";
 import type { Structure } from "./structure";
+import type { JsonObject } from "../../../packages/decode/index";
 
 export interface Validation {
   sessionId: string;
@@ -24,7 +25,7 @@ export function eventsRoot(env: Record<string, string | undefined> = process.env
   return join(base, "mod-events");
 }
 
-export function validationRecord(event: Validation, at: Date): Record<string, unknown> {
+export function validationRecord(event: Validation, at: Date): JsonObject {
   const ok = event.rules.length === 0;
   return {
     timestamp: at.toISOString(),
@@ -44,7 +45,9 @@ export function validationRecord(event: Validation, at: Date): Record<string, un
 }
 
 export async function recordValidation(event: Validation, root: string): Promise<void> {
-  if (!/^[\w-]+$/.test(event.sessionId)) return;
+  if (!/^[\w-]+$/.test(event.sessionId)) {
+    return;
+  }
   const dir = join(root, event.sessionId);
   try {
     await mkdir(dir, { recursive: true });

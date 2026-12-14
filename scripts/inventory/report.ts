@@ -33,7 +33,9 @@ function flag(value: boolean): string {
 }
 
 function truncate(value: string, limit: number): string {
-  if (limit <= 0 || value.length <= limit) return value;
+  if (limit <= 0 || value.length <= limit) {
+    return value;
+  }
   return `${value.slice(0, limit - 1)}…`;
 }
 
@@ -198,13 +200,19 @@ function columns(inventory: Inventory, kind: Kind, width: number): Columns {
 
 /** The records behind a kind, for `--json`. */
 export function records(inventory: Inventory, kind: Kind): Inventory | Inventory[keyof Inventory] {
-  if (kind === "summary") return inventory;
-  if (kind === "mcp") return inventory.mcpServers;
+  if (kind === "summary") {
+    return inventory;
+  }
+  if (kind === "mcp") {
+    return inventory.mcpServers;
+  }
   return inventory[kind];
 }
 
 export function render({ kind, head, rows }: Section): string {
-  if (rows.length === 0) return `No ${kind} found.`;
+  if (rows.length === 0) {
+    return `No ${kind} found.`;
+  }
 
   // Rules between every row would double the line count of a listing that
   // lands in a context window.

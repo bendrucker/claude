@@ -84,7 +84,9 @@ export const program = new Command("inbox")
 
     for (const arg of rawParams) {
       const eqIndex = arg.indexOf("=");
-      if (eqIndex === -1) continue;
+      if (eqIndex === -1) {
+        continue;
+      }
       const key = arg.slice(0, eqIndex);
       const value = arg.slice(eqIndex + 1);
       if (INBOX_PARAMS.has(key)) {

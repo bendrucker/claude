@@ -41,11 +41,17 @@ export function parse(text: string): Report {
   let highWater: number | undefined;
   for (const raw of text.split("\n")) {
     const footprint = /^Physical footprint \(peak\):\s+([\d.]+)([KMG])/.exec(raw);
-    if (footprint !== null) footprintPeak = parseSize(footprint[1] ?? "", footprint[2] ?? "");
+    if (footprint !== null) {
+      footprintPeak = parseSize(footprint[1] ?? "", footprint[2] ?? "");
+    }
     const mark = /^High water mark of allocated heap \+ VM memory:\s+([\d.]+) ([KMG])B/.exec(raw);
-    if (mark !== null) highWater = parseSize(mark[1] ?? "", mark[2] ?? "");
+    if (mark !== null) {
+      highWater = parseSize(mark[1] ?? "", mark[2] ?? "");
+    }
     const m = treeLine.exec(raw);
-    if (m === null) continue;
+    if (m === null) {
+      continue;
+    }
     const label = m[5] ?? "";
     const frame = frameName.exec(label);
     const node: Node = {
@@ -56,7 +62,9 @@ export function parse(text: string): Report {
       lib: frame?.[2],
       children: [],
     };
-    while (stack.length > 1 && (stack.at(-1)?.depth ?? -1) >= node.depth) stack.pop();
+    while (stack.length > 1 && (stack.at(-1)?.depth ?? -1) >= node.depth) {
+      stack.pop();
+    }
     stack.at(-1)?.children.push(node);
     stack.push(node);
   }
@@ -87,18 +95,25 @@ export function tally(report: Report, skip?: RegExp, match?: RegExp): Tally {
     const own = node.children.length > 0 && rest <= slack ? 0 : Math.max(0, rest);
     if (own > 0) {
       result.sum += own;
-      for (const f of new Set(here.filter((n) => !isAllocator(n)).map(label)))
+      for (const f of new Set(here.filter((n) => !isAllocator(n)).map(label))) {
         result.inclusive.set(f, (result.inclusive.get(f) ?? 0) + own);
+      }
       const site = here.findLast((n) => !isAllocator(n));
       if (site !== undefined) {
         const key = label(site);
         result.sites.set(key, (result.sites.get(key) ?? 0) + own);
       }
-      if (match !== undefined && here.some((n) => match.test(label(n)))) result.matched += own;
+      if (match !== undefined && here.some((n) => match.test(label(n)))) {
+        result.matched += own;
+      }
     }
-    for (const c of node.children) walk(c, here);
+    for (const c of node.children) {
+      walk(c, here);
+    }
   };
-  for (const r of report.roots) walk(r, []);
+  for (const r of report.roots) {
+    walk(r, []);
+  }
   return result;
 }
 
@@ -150,12 +165,13 @@ export function summarize(
     sites: rank(t, "sites", top, truncate),
     inclusive: rank(t, "inclusive", top, truncate),
   };
-  if (match !== undefined)
+  if (match !== undefined) {
     summary.match = {
       pattern: match.source,
       mb: t.matched / MB,
       percent: (t.matched / t.sum) * 100,
     };
+  }
   return summary;
 }
 
@@ -172,10 +188,11 @@ export function renderText(s: Summary): string {
   const lines = [
     `High-water heap ${fixed(s.highWaterMb)} MB of ${fixed(s.footprintPeakMb)} MB peak footprint (${fixed(s.coveragePercent)}% covered). Tree attributes ${s.attributedMb.toFixed(1)} MB.`,
   ];
-  if (s.match !== undefined)
+  if (s.match !== undefined) {
     lines.push(
       `${s.match.mb.toFixed(1)} MB (${s.match.percent.toFixed(1)}%) live at peak under /${s.match.pattern}/.`,
     );
+  }
   lines.push(
     "Allocation sites (deepest frame outside the allocator):",
     ranking(s.sites),
@@ -193,7 +210,9 @@ export function renderJson(s: Summary): string {
 
 function int(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n)) throw new InvalidArgumentError("Not an integer.");
+  if (!Number.isInteger(n)) {
+    throw new InvalidArgumentError("Not an integer.");
+  }
   return n;
 }
 
@@ -225,4 +244,6 @@ export const program = new Command("heap-top")
     console.log(options.json === true ? renderJson(summary) : renderText(summary));
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

@@ -16,19 +16,29 @@ const AUTH_FAILURES = [/invalid_grant/, /no access or refresh token/i, /\b401 Un
 // stderr only, so a log that prints an auth error on stdout is not mistaken for
 // glab's own failure.
 function outputText(input: HookInput): string {
-  if ("error" in input && typeof input.error === "string") return input.error;
-  if (!("tool_response" in input)) return "";
+  if ("error" in input && typeof input.error === "string") {
+    return input.error;
+  }
+  if (!("tool_response" in input)) {
+    return "";
+  }
   const response = input.tool_response;
   return isRecord(response) && typeof response.stderr === "string" ? response.stderr : "";
 }
 
 export function processInput(input: HookInput): SyncHookJSONOutput | null {
   const command = bashCommand(input.tool_input);
-  if (command == null || !command.includes("glab")) return null;
-  if (commandsOf(parseCommands(command), "glab").length === 0) return null;
+  if (command == null || !command.includes("glab")) {
+    return null;
+  }
+  if (commandsOf(parseCommands(command), "glab").length === 0) {
+    return null;
+  }
 
   const output = outputText(input);
-  if (!AUTH_FAILURES.some((pattern) => pattern.test(output))) return null;
+  if (!AUTH_FAILURES.some((pattern) => pattern.test(output))) {
+    return null;
+  }
 
   return {
     hookSpecificOutput: {
@@ -41,7 +51,9 @@ export function processInput(input: HookInput): SyncHookJSONOutput | null {
 
 async function main(): Promise<void> {
   const input = await readHookInput(isPostToolUse, "auth");
-  if (input == null) return;
+  if (input == null) {
+    return;
+  }
 
   const output = processInput(input);
   if (output) {

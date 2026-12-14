@@ -1,13 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  isCabin,
-  parseGrid,
-  parseResults,
-  searchUrl,
-  tfs,
-  type SearchParams,
-} from "./google-flights";
+import { isCabin, parseGrid, parseResults, searchUrl, tfs } from "./google-flights";
+import type { SearchParams } from "./google-flights";
 
 // `tfs` is a protobuf message Google parses positionally, so a wrong byte does
 // not fail. It silently searches for something else. These snapshots are the

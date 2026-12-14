@@ -23,8 +23,12 @@ function words(text: string): string[] {
 /** Whether a case name, after its leading verb, is a run of words lifted from its input. */
 export function restates(name: string, input: string): boolean {
   const named = words(name);
-  if (VERBS.has(named[0] ?? "")) named.shift();
-  if (named.length === 0) return false;
+  if (VERBS.has(named[0] ?? "")) {
+    named.shift();
+  }
+  if (named.length === 0) {
+    return false;
+  }
   return ` ${words(input).join(" ")} `.includes(` ${named.join(" ")} `);
 }
 

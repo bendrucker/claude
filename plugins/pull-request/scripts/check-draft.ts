@@ -33,9 +33,13 @@ export async function checkDraft(
   waivers: DraftWaivers = WAIVERS,
 ): Promise<SyncHookJSONOutput | null> {
   const file = input.tool_input.file_path;
-  if (!DRAFT_NAME.test(basename(file))) return null;
+  if (!DRAFT_NAME.test(basename(file))) {
+    return null;
+  }
   const draft = Bun.file(file);
-  if (!(await draft.exists())) return null;
+  if (!(await draft.exists())) {
+    return null;
+  }
   const body = await draft.text();
   const { exceeded, waiver } = await judgeLimits(body, {
     endorsed: (text) => isEndorsed(text, waivers.endorsements),
@@ -49,7 +53,9 @@ export async function checkDraft(
       events,
     );
   }
-  if (exceeded.length === 0) return null;
+  if (exceeded.length === 0) {
+    return null;
+  }
   return {
     decision: "block",
     reason: `The PR body draft in \`${file}\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. ${limitsReason(exceeded)}`,
@@ -58,9 +64,13 @@ export async function checkDraft(
 
 async function main(): Promise<void> {
   const parsed = DraftInput.safeParse(JSON.parse(await Bun.stdin.text()));
-  if (!parsed.success) return;
+  if (!parsed.success) {
+    return;
+  }
   const output = await checkDraft(parsed.data);
-  if (output) process.stdout.write(`${JSON.stringify(output)}\n`);
+  if (output) {
+    process.stdout.write(`${JSON.stringify(output)}\n`);
+  }
 }
 
 if (import.meta.main) {

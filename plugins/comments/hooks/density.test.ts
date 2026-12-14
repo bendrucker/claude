@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { z } from "zod";
+import type { JsonObject } from "../../../packages/decode/index";
 
 const Decision = z.object({ decision: z.string(), reason: z.string() });
 
@@ -46,7 +47,7 @@ afterEach(async () => {
   await rm(transcripts, { recursive: true, force: true });
 });
 
-const edit = (path: string, input: Record<string, unknown> = {}) =>
+const edit = (path: string, input: JsonObject = {}) =>
   `${JSON.stringify({
     message: {
       content: [{ type: "tool_use", name: "Edit", input: { file_path: path, ...input } }],
@@ -61,7 +62,7 @@ async function writeTranscript(content: string): Promise<string> {
   return path;
 }
 
-async function runHook(input: Record<string, unknown>): Promise<string> {
+async function runHook(input: JsonObject): Promise<string> {
   const proc = Bun.spawn(["bun", HOOK], { env: process.env, stdin: "pipe", stdout: "pipe" });
   await proc.stdin.write(JSON.stringify({ cwd: repo, ...input }));
   await proc.stdin.end();

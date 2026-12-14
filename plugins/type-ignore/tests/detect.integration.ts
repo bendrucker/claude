@@ -4,13 +4,11 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { PostToolUseHookInput } from "@anthropic-ai/claude-agent-sdk";
 import { formatOutput, isCleanupAgentActive, processInput } from "../hooks/detect";
+import type { JsonObject } from "../../../packages/decode/index";
 
 const MARKER_DIR = "/tmp/claude/type-ignore-active";
 
-function mockPostToolUseInput(
-  toolName: string,
-  toolInput: Record<string, unknown>,
-): PostToolUseHookInput {
+function mockPostToolUseInput(toolName: string, toolInput: JsonObject): PostToolUseHookInput {
   return {
     session_id: "test-session",
     hook_event_name: "PostToolUse",

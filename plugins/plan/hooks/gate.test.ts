@@ -309,16 +309,25 @@ describe("harness invocation", () => {
 // read as healthy throughout.
 describe("recorded re-presents", () => {
   function rule(reason: string): string {
-    if (reason === DENY_REASON) return "unchanged";
-    if (reason === APPEND_ONLY_REASON) return "append-only";
-    if (reason === sizeReason(0) || reason === sizeReason(1)) return "size";
+    if (reason === DENY_REASON) {
+      return "unchanged";
+    }
+    if (reason === APPEND_ONLY_REASON) {
+      return "append-only";
+    }
+    if (reason === sizeReason(0) || reason === sizeReason(1)) {
+      return "size";
+    }
     return "unrecognized";
   }
 
   function label(run: GateRun): string {
-    if (run.exitCode !== 0 || run.stderr !== "")
+    if (run.exitCode !== 0 || run.stderr !== "") {
       return `gate failed (${run.exitCode}): ${run.stderr}`;
-    if (run.stdout.trim() === "") return "allowed";
+    }
+    if (run.stdout.trim() === "") {
+      return "allowed";
+    }
     const { hookSpecificOutput } = GateOutput.parse(JSON.parse(run.stdout));
     const reason = hookSpecificOutput.permissionDecisionReason ?? "";
     return `${hookSpecificOutput.permissionDecision}:${rule(reason)}`;

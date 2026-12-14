@@ -1,4 +1,5 @@
-import { type Hit, hitId, type Label, type Queued } from "./data";
+import { hitId } from "./data";
+import type { Hit, Label, Queued } from "./data";
 
 export interface Item extends Hit {
   id: string;

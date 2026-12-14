@@ -2,15 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  CLOSED,
-  eventsPath,
-  type Host,
-  rexReviewArgs,
-  type RexReview,
-  sessionHost,
-  tailEvents,
-} from "./attention";
+import { CLOSED, eventsPath, rexReviewArgs, sessionHost, tailEvents } from "./attention";
+import type { Host, RexReview } from "./attention";
 
 describe("sessionHost", () => {
   test.each<[string, Record<string, string | undefined>, Host]>([
@@ -70,7 +63,9 @@ describe("tailEvents", () => {
     writes: ((path: string) => Promise<void>)[],
   ): Promise<string[]> {
     const path = join(await mkdtemp(join(tmpdir(), "events-")), "block.events");
-    if (initial !== undefined) await Bun.write(path, initial);
+    if (initial !== undefined) {
+      await Bun.write(path, initial);
+    }
     const lines: string[] = [];
     const done = tailEvents(
       path,

@@ -12,9 +12,11 @@ import {
   SKILL_GLOBS,
   scopeOf,
 } from "../assets";
-import { collect, filter, hookEntries, type Inventory } from "./collect";
+import { collect, filter, hookEntries } from "./collect";
+import type { Inventory } from "./collect";
 import { scanMod } from "./mods";
-import { isKind, KINDS, type Kind, render, section } from "./report";
+import { isKind, KINDS, render, section } from "./report";
+import type { Kind } from "./report";
 
 const fixture: Inventory = {
   plugins: [

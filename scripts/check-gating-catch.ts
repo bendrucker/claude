@@ -26,7 +26,9 @@ export function uncaught(report: z.infer<typeof Report>): string[] {
 
 if (import.meta.main) {
   const dir = argv[2];
-  if (dir === undefined) throw new Error("usage: check-gating-catch.ts <plugin dir>");
+  if (dir === undefined) {
+    throw new Error("usage: check-gating-catch.ts <plugin dir>");
+  }
   const { exitCode, stdout, stderr } = await $`claude plugin validate ${dir} --json`
     .nothrow()
     .quiet();

@@ -3,7 +3,8 @@ import { Database } from "bun:sqlite";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type DuckDBConnection, DuckDBInstance } from "@duckdb/node-api";
+import { DuckDBInstance } from "@duckdb/node-api";
+import type { DuckDBConnection } from "@duckdb/node-api";
 
 // Each case writes synthetic telemetry, runs a source's load.sql and one named
 // query exactly as collect.sh does, and compares the rows.
@@ -152,7 +153,9 @@ describe("osquery", () => {
   test("saturation averages each minute, so one idle sample neither breaks nor makes it", async () => {
     // Minute 0 averages 8.3% around one 40% sample. Minute 1 holds at 12%.
     const idle = (t: number) => {
-      if (t === T0 + 30) return 40;
+      if (t === T0 + 30) {
+        return 40;
+      }
       return t < T0 + 60 ? 2 : 12;
     };
     const rows = await osquery(every10s(T0 - 10, 2, hostCpu(idle)), "saturation");

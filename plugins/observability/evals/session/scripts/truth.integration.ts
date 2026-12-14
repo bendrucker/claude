@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { ensureIndex, getDb } from "../../../skills/session/scripts/db";
-import { loadTruth, type TruthRow } from "./score";
+import { loadTruth } from "./score";
+import type { TruthRow } from "./score";
+import type { JsonObject } from "../../../../../packages/decode/index";
 
 const dir = mkdtempSync(join(tmpdir(), "session-eval-truth-"));
 const index = join(dir, "index", "session.duckdb");
@@ -43,7 +45,7 @@ const context = (uuid: string, hookName: string) => ({
   timestamp: "2026-10-01T00:00:00Z",
   attachment: { type: "hook_additional_context", hookName },
 });
-const apiError = (uuid: string, error: Record<string, unknown>) => ({
+const apiError = (uuid: string, error: JsonObject) => ({
   ...base,
   type: "system",
   subtype: "api_error",

@@ -1,6 +1,7 @@
 import { describe, expect, it, test } from "bun:test";
 import { join } from "node:path";
-import { type HookInput, processInput } from "./auth";
+import { processInput } from "./auth";
+import type { HookInput } from "./auth";
 
 function mockFailure(command: string, error: string): HookInput {
   return {

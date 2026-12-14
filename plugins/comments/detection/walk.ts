@@ -12,7 +12,9 @@ export interface WalkOptions {
  * so a change to glob semantics applies to diff, repo, and MR alike.
  */
 export function matchesPathGlobs(pathGlobs?: string[]): (path: string) => boolean {
-  if (!pathGlobs || pathGlobs.length === 0) return () => true;
+  if (!pathGlobs || pathGlobs.length === 0) {
+    return () => true;
+  }
   const globs = pathGlobs.map((pattern) => new Glob(pattern));
   return (path) => globs.some((glob) => glob.match(path));
 }
@@ -34,7 +36,9 @@ export function isVendoredPath(path: string, vendoredRoots: string[]): boolean {
 
 /** Drop files under a vendored root. Pure over its inputs. */
 export function excludeVendored(files: string[], vendoredRoots: string[]): string[] {
-  if (vendoredRoots.length === 0) return files;
+  if (vendoredRoots.length === 0) {
+    return files;
+  }
   return files.filter((path) => !isVendoredPath(path, vendoredRoots));
 }
 
@@ -49,8 +53,12 @@ export async function listVendoredRoots(): Promise<string[]> {
   const roots = new Set<string>();
   for (const file of result.text().split("\n").filter(Boolean)) {
     const slash = file.lastIndexOf("/");
-    if (slash === -1) continue;
-    if (/^LICENSE(\.(txt|md))?$/i.test(file.slice(slash + 1))) roots.add(file.slice(0, slash));
+    if (slash === -1) {
+      continue;
+    }
+    if (/^LICENSE(\.(txt|md))?$/i.test(file.slice(slash + 1))) {
+      roots.add(file.slice(0, slash));
+    }
   }
   return [...roots];
 }

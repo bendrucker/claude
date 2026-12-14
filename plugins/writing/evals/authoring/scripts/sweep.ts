@@ -38,7 +38,9 @@ export function sampleChunks(files: { name: string; text: string }[], budget: nu
     let current: string[] = [];
     let currentWords = 0;
     for (const paragraph of text.split(/\n\s*\n/)) {
-      if (taken >= perFile) break;
+      if (taken >= perFile) {
+        break;
+      }
       const words = countWords(paragraph);
       current.push(paragraph);
       currentWords += words;
@@ -49,7 +51,9 @@ export function sampleChunks(files: { name: string; text: string }[], budget: nu
         currentWords = 0;
       }
     }
-    if (current.length > 0) chunks.push({ source: name, text: current.join("\n\n") });
+    if (current.length > 0) {
+      chunks.push({ source: name, text: current.join("\n\n") });
+    }
   }
   return chunks;
 }
@@ -121,9 +125,15 @@ export function lift(
 const MIN_SUPPORT = 10;
 
 export function levelFor(liftValue: number, voicePer1k: number, support: number): Level {
-  if (support < MIN_SUPPORT) return "warning";
-  if (liftValue < 2) return "NO";
-  if (liftValue >= 5 && voicePer1k < 0.1) return "error";
+  if (support < MIN_SUPPORT) {
+    return "warning";
+  }
+  if (liftValue < 2) {
+    return "NO";
+  }
+  if (liftValue >= 5 && voicePer1k < 0.1) {
+    return "error";
+  }
   return "warning";
 }
 
@@ -180,7 +190,9 @@ export async function sweep(
     hits: new Map<string, number>(),
   };
   for (const { tally } of surfaces) {
-    for (const [check, n] of tally.hits) drafts.hits.set(check, (drafts.hits.get(check) ?? 0) + n);
+    for (const [check, n] of tally.hits) {
+      drafts.hits.set(check, (drafts.hits.get(check) ?? 0) + n);
+    }
   }
   const checks = new Set([...voice.hits.keys(), ...drafts.hits.keys(), ...(await aiTellsChecks())]);
   return [...checks]
@@ -219,7 +231,9 @@ export function levelLines(rows: SweepRow[]): string[] {
 
 function int(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 1) throw new InvalidArgumentError("Not a positive integer.");
+  if (!Number.isInteger(n) || n < 1) {
+    throw new InvalidArgumentError("Not a positive integer.");
+  }
   return n;
 }
 

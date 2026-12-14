@@ -17,11 +17,11 @@ describe("AMOUNT", () => {
     ["$5", 5],
     ["$234", 234],
     ["$1,234", 1234],
-    ["$1,234,567", 1234567],
+    ["$1,234,567", 1_234_567],
     // United writes taxes with cents and miles with a fractional thousand.
     ["$5.60", 5.6],
     // Ungrouped four-digit amounts appear where the page omits the separator.
-    ["$22500", 22500],
+    ["$22500", 22_500],
     // Truncated mid-format. Each of these parsed as a real fare before.
     ["$1,", null],
     ["$1,2", null],

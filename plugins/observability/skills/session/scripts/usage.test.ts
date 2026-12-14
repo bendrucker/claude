@@ -95,12 +95,12 @@ describe("formatTopSessions", () => {
       ╔══════════╤═══════╤════════╤══════╤════════╗
       ║ SESSION  │ HOST  │ REPO   │ MSGS │ COST $ ║
       ╟──────────┼───────┼────────┼──────┼────────╢
-      ║ abcdef12 │ local │ claude │ 412  │ \x1B[33m12.35\x1B[39m  ║
+      ║ abcdef12 │ local │ claude │ 412  │ \u001B[33m12.35\u001B[39m  ║
       ╟──────────┼───────┼────────┼──────┼────────╢
-      ║ fedcba09 │ work  │ -      │ 8    │ \x1B[33m0.40\x1B[39m   ║
+      ║ fedcba09 │ work  │ -      │ 8    │ \u001B[33m0.40\u001B[39m   ║
       ╚══════════╧═══════╧════════╧══════╧════════╝
 
-      \x1B[2mPass --session <id> for a burn timeline. Cost is an estimate (see README).\x1B[0m"
+      \u001B[2mPass --session <id> for a burn timeline. Cost is an estimate (see README).\u001B[0m"
     `);
   });
 
@@ -115,12 +115,12 @@ describe("formatTimeline", () => {
       "╔═════════════════╤══════╤══════════════════════════╤════════╤══════╗
       ║ TIME            │ MSGS │ BURN                     │ COST $ │ MISS ║
       ╟─────────────────┼──────┼──────────────────────────┼────────┼──────╢
-      ║ Aug 30 11:00 AM │ 12   │ \x1B[36m████████████████████████\x1B[39m │ \x1B[33m1.50\x1B[39m   │ 0.20 ║
+      ║ Aug 30 11:00 AM │ 12   │ \u001B[36m████████████████████████\u001B[39m │ \u001B[33m1.50\u001B[39m   │ 0.20 ║
       ╟─────────────────┼──────┼──────────────────────────┼────────┼──────╢
-      ║ Aug 30 11:10 AM │ 3    │ \x1B[36m████\x1B[39m                     │ \x1B[33m0.25\x1B[39m   │ \x1B[31m0.75\x1B[39m ║
+      ║ Aug 30 11:10 AM │ 3    │ \u001B[36m████\u001B[39m                     │ \u001B[33m0.25\u001B[39m   │ \u001B[31m0.75\u001B[39m ║
       ╚═════════════════╧══════╧══════════════════════════╧════════╧══════╝
 
-      session abcdef12\x1B[2m | \x1B[0m2 buckets of 10m\x1B[2m | \x1B[0m15 msgs\x1B[2m | \x1B[0mout 4,800 tok\x1B[2m | \x1B[0mcache read 160,000 / write 30,000 tok\x1B[2m | \x1B[0mpeak context 91,000 tok\x1B[2m | \x1B[0m\x1B[33m~$1.75 est\x1B[0m"
+      session abcdef12\u001B[2m | \u001B[0m2 buckets of 10m\u001B[2m | \u001B[0m15 msgs\u001B[2m | \u001B[0mout 4,800 tok\u001B[2m | \u001B[0mcache read 160,000 / write 30,000 tok\u001B[2m | \u001B[0mpeak context 91,000 tok\u001B[2m | \u001B[0m\u001B[33m~$1.75 est\u001B[0m"
     `);
   });
 

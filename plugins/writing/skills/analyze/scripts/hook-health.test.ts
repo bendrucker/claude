@@ -1,6 +1,7 @@
 import { describe, expect, it, test } from "bun:test";
 import type { RunLogEntry } from "../../../hooks/run-log";
-import { type Acceptance, acceptance, parseLog, renderReport, summarize } from "./hook-health";
+import { acceptance, parseLog, renderReport, summarize } from "./hook-health";
+import type { Acceptance } from "./hook-health";
 
 function entry(overrides: Partial<RunLogEntry> = {}): RunLogEntry {
   return {

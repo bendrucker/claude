@@ -7,13 +7,14 @@ import {
   buildJsonPayload,
   coerceAttributes,
   DEFAULT_LINK_BASE,
-  type DispatchResult,
   dispatch,
   warnFallback,
 } from "../../scripts/url";
+import type { DispatchResult } from "../../scripts/url";
 import { runScript } from "./jxa";
 import { markRepeating } from "./repeating";
-import { requireTags, type TagRequirer } from "./tags";
+import { requireTags } from "./tags";
+import type { TagRequirer } from "./tags";
 
 const LIST_IDS = {
   inbox: "TMInboxListSource",
@@ -71,7 +72,9 @@ const Siblings = z.record(z.string(), z.unknown());
 
 function readItems(payload: unknown): unknown[] | null {
   const bare = ItemList.safeParse(payload);
-  if (bare.success) return bare.data;
+  if (bare.success) {
+    return bare.data;
+  }
   return ItemsField.safeParse(payload).data?.items ?? null;
 }
 
@@ -82,8 +85,11 @@ function fittingCount(items: unknown[]): number {
   let high = items.length;
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
-    if (payloadBytes(items.slice(0, mid)) <= budget) low = mid;
-    else high = mid - 1;
+    if (payloadBytes(items.slice(0, mid)) <= budget) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
   }
   return low;
 }
@@ -108,10 +114,12 @@ export type TruncatedPayload = z.infer<typeof TruncatedPayload>;
  */
 // The within-budget branch returns the payload as it arrived, so only the
 // capped branch has a shape.
-// oxlint-disable-next-line local/no-unknown-returns
+// oxlint-disable-next-line quality/no-unknown-returns
 export function limitItems(payload: unknown, guidance: string): unknown {
   const items = readItems(payload);
-  if (items === null || payloadBytes(payload) <= MAX_PAYLOAD_BYTES) return payload;
+  if (items === null || payloadBytes(payload) <= MAX_PAYLOAD_BYTES) {
+    return payload;
+  }
 
   const returned = fittingCount(items);
   const omitted = items.length - returned;
@@ -220,7 +228,9 @@ export function writeParams(args: WriteArgs): Map<string, string> {
   const params = new Map<string, string>();
   for (const [name, value] of Object.entries<WriteArgs[keyof WriteArgs]>(args)) {
     const attribute = ATTRIBUTES[name];
-    if (attribute === undefined || value === undefined) continue;
+    if (attribute === undefined || value === undefined) {
+      continue;
+    }
     params.set(
       attribute.param,
       Array.isArray(value) ? value.join(attribute.separator ?? "\n") : String(value),
@@ -269,7 +279,9 @@ export function validateCaptureTitles(title?: string, titles?: string[]): void {
   if ((title?.trim() ?? "") === "" && (titles?.length ?? 0) === 0) {
     throw new Error("title or titles is required");
   }
-  if (titles) validateNonBlank(titles, "titles");
+  if (titles) {
+    validateNonBlank(titles, "titles");
+  }
 }
 
 /**
@@ -574,9 +586,13 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       },
     },
     async ({ headings, ...args }) => {
-      if (args.todos) validateNonBlank(args.todos, "todos");
+      if (args.todos) {
+        validateNonBlank(args.todos, "todos");
+      }
       for (const [index, heading] of (headings ?? []).entries()) {
-        if (heading.todos) validateNonBlank(heading.todos, `headings[${index}].todos`);
+        if (heading.todos) {
+          validateNonBlank(heading.todos, `headings[${index}].todos`);
+        }
       }
       await client.ensureRunning();
       const params = writeParams({
@@ -698,8 +714,10 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       const payloadAttributes = Object.fromEntries(attributes);
       const applied: string[] = [];
       for (const [index, batch] of chunk(ids, BATCH_SIZE).entries()) {
-        // oxlint-disable-next-line no-await-in-loop -- deliberate pacing: the Things URL scheme drops batches sent back to back.
-        if (index > 0) await client.pace(BATCH_DELAY_MS);
+        if (index > 0) {
+          // oxlint-disable-next-line no-await-in-loop -- deliberate pacing: the Things URL scheme drops batches sent back to back.
+          await client.pace(BATCH_DELAY_MS);
+        }
         const params = new Map<string, string>();
         params.set("data", buildJsonPayload(batch, payloadAttributes));
         try {

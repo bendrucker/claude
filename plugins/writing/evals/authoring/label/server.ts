@@ -21,7 +21,9 @@ const align = join(import.meta.dir, "align.ts");
 /** Deterministic left/right screen assignment from the pair id, stable across reloads. */
 export function computeLeft(id: string): "a" | "b" {
   let sum = 0;
-  for (let i = 0; i < id.length; i++) sum += id.codePointAt(i) ?? 0;
+  for (let i = 0; i < id.length; i++) {
+    sum += id.codePointAt(i) ?? 0;
+  }
   return sum % 2 === 0 ? "a" : "b";
 }
 
@@ -30,8 +32,11 @@ export function interleaveBySurface<T extends { surface: string }>(pairs: T[]): 
   const bySurface = new Map<string, T[]>();
   for (const p of pairs) {
     const bucket = bySurface.get(p.surface);
-    if (bucket) bucket.push(p);
-    else bySurface.set(p.surface, [p]);
+    if (bucket) {
+      bucket.push(p);
+    } else {
+      bySurface.set(p.surface, [p]);
+    }
   }
   const buckets = [...bySurface.values()];
   const out: T[] = [];
@@ -86,8 +91,9 @@ export function createHandler(opts: ServerOptions) {
     if (url.pathname === "/align.js") {
       const build = await Bun.build({ entrypoints: [align], target: "browser", format: "esm" });
       const [bundle] = build.outputs;
-      if (!build.success || !bundle)
+      if (!build.success || !bundle) {
         throw new AggregateError(build.logs, "bundling align.ts failed");
+      }
       return new Response(await bundle.text(), {
         headers: { "content-type": "text/javascript; charset=utf-8" },
       });
@@ -104,12 +110,22 @@ export function createHandler(opts: ServerOptions) {
         return Response.json(await loadPairs(pairsDir));
       }
 
-      if (url.pathname === "/api/labels" && req.method === "GET") return labels.get();
-      if (url.pathname === "/api/labels" && req.method === "POST") return labels.post(req);
+      if (url.pathname === "/api/labels" && req.method === "GET") {
+        return labels.get();
+      }
+      if (url.pathname === "/api/labels" && req.method === "POST") {
+        return labels.post(req);
+      }
     } else {
-      if (url.pathname === "/api/samples") return fileResponse(opts.dataPath, "application/json");
-      if (url.pathname === "/api/feedback" && req.method === "GET") return feedback.get();
-      if (url.pathname === "/api/feedback" && req.method === "POST") return feedback.post(req);
+      if (url.pathname === "/api/samples") {
+        return fileResponse(opts.dataPath, "application/json");
+      }
+      if (url.pathname === "/api/feedback" && req.method === "GET") {
+        return feedback.get();
+      }
+      if (url.pathname === "/api/feedback" && req.method === "POST") {
+        return feedback.post(req);
+      }
     }
 
     return new Response("not found", { status: 404 });
@@ -118,7 +134,9 @@ export function createHandler(opts: ServerOptions) {
 
 function port(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n)) throw new InvalidArgumentError("Not an integer.");
+  if (!Number.isInteger(n)) {
+    throw new InvalidArgumentError("Not an integer.");
+  }
   return n;
 }
 

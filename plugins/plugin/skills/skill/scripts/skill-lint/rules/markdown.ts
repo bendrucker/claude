@@ -18,7 +18,9 @@ export function codeSpans(body: string): Span[] {
   const spans: Span[] = [];
   visit(fromMarkdown(body), "code", (node) => {
     const { start, end } = node.position ?? {};
-    if (start?.offset === undefined || end?.offset === undefined) return;
+    if (start?.offset === undefined || end?.offset === undefined) {
+      return;
+    }
     spans.push({ start: start.offset, end: end.offset });
   });
   return spans;
@@ -39,9 +41,13 @@ export function lineAt(content: string, offset: number): number {
 export function boldLabelLines(body: string): number[] {
   const lines: number[] = [];
   visit(fromMarkdown(body), "strong", (node, index, parent) => {
-    if (node.position?.start.column !== 1 || index == null || parent == null) return;
+    if (node.position?.start.column !== 1 || index == null || parent == null) {
+      return;
+    }
     const next = parent.children[index + 1];
-    if (next?.type !== "text" || !next.value.startsWith(":")) return;
+    if (next?.type !== "text" || !next.value.startsWith(":")) {
+      return;
+    }
     lines.push(node.position.start.line);
   });
   return lines;

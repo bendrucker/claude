@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Message, QueryFn } from "../../../../../packages/eval-judge/index";
-import { type Draft, fill, rewriteDraft } from "./run";
+import { fill, rewriteDraft } from "./run";
+import type { Draft } from "./run";
 
 const makeDraft = (overrides: Partial<Draft> = {}): Draft => ({
   id: "abc",

@@ -6,13 +6,13 @@ import {
   loadSummary,
   logPath,
   median,
-  type Meta,
   permutationP,
   pool,
   progress,
   relativeMad,
   render,
 } from "./compare";
+import type { Meta } from "./compare";
 
 function seeded(seed: number): () => number {
   let state = seed;

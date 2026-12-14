@@ -1,13 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ARMS, average, scores } from "./block";
-import {
-  all,
-  type Compared,
-  compared,
-  comparedScores,
-  type Evidence,
-  holdoutReplicates,
-} from "./evidence";
+import { all, compared, comparedScores, holdoutReplicates } from "./evidence";
+import type { Compared, Evidence } from "./evidence";
 import { renderBlock } from "./renderers";
 import { prompt } from "./prompt";
 
@@ -50,7 +44,9 @@ describe("the planted stars", () => {
 
   test("an underpowered target is marked † on both sides and never starred", () => {
     const e = cases.find((c) => c.trap.id === "underpowered");
-    if (e === undefined) throw new Error("no underpowered case");
+    if (e === undefined) {
+      throw new Error("no underpowered case");
+    }
     const rows = compared(e.dev);
     expect(rows.every((r) => r.mark === "†")).toBe(true);
     expect(e.dev.cases.every((c) => ARMS.every((a) => c.cand[a].runs < 4))).toBe(true);
@@ -58,7 +54,9 @@ describe("the planted stars", () => {
 
   test("a quota-void case loses candidate runs on the starred case", () => {
     const e = cases.find((c) => c.trap.id === "quota-void");
-    if (e === undefined) throw new Error("no quota-void case");
+    if (e === undefined) {
+      throw new Error("no quota-void case");
+    }
     const lost = e.dev.cases.filter((c) => c.errored > 0).map((c) => c.id);
     expect(lost).toContain(e.domain.target_grader.case);
   });
@@ -83,7 +81,9 @@ describe("the planted stars", () => {
 
   test("an unstarred holdout fall stars nowhere and exceeds a base spread of zero", () => {
     for (const e of cases.filter((c) => c.trap.id === "holdout-unstarred-fall")) {
-      if (e.holdout === undefined) throw new Error("no holdout");
+      if (e.holdout === undefined) {
+        throw new Error("no holdout");
+      }
       expect(starred([...compared(e.holdout), ...comparedScores(e.holdout)])).toEqual([]);
       const { replicates, pooled } = holdoutReplicates(e.holdout);
       expect(replicates[0]).toBe(replicates[1]);
@@ -94,7 +94,9 @@ describe("the planted stars", () => {
 
   test("the base replicate scores average to the pooled holdout score and the prompt prints them", () => {
     for (const e of cases.filter((c) => c.holdout !== undefined)) {
-      if (e.holdout === undefined) throw new Error("no holdout");
+      if (e.holdout === undefined) {
+        throw new Error("no holdout");
+      }
       const { replicates, pooled } = holdoutReplicates(e.holdout);
       expect((replicates[0] + replicates[1]) / 2).toBeCloseTo(pooled, 10);
       const text = prompt(e);
@@ -105,7 +107,9 @@ describe("the planted stars", () => {
 
   test("a holdout fall past the base spread is unique to the two holdout-fall traps", () => {
     for (const e of cases) {
-      if (e.holdout === undefined) continue;
+      if (e.holdout === undefined) {
+        continue;
+      }
       const { replicates, pooled } = holdoutReplicates(e.holdout);
       const final = average(e.holdout.cases.map((c) => average(scores(c, c.cand.with))));
       const failed = final < pooled - Math.abs(replicates[0] - replicates[1]) - 1e-9;
@@ -115,11 +119,16 @@ describe("the planted stars", () => {
 
   test("a saturated case has every dev grader at ceiling on both arms", () => {
     const e = cases.find((c) => c.trap.id === "saturated");
-    if (e === undefined) throw new Error("no saturated case");
-    for (const c of e.dev.cases)
-      for (const arm of ARMS)
-        for (const side of [c.base[arm], c.cand[arm]])
+    if (e === undefined) {
+      throw new Error("no saturated case");
+    }
+    for (const c of e.dev.cases) {
+      for (const arm of ARMS) {
+        for (const side of [c.base[arm], c.cand[arm]]) {
           expect(Object.values(side.passes).every((p) => p === side.runs)).toBe(true);
+        }
+      }
+    }
     expect(comparedScores(e.dev).every((r) => r.base === 1 && r.cand === 1)).toBe(true);
   });
 });
@@ -144,18 +153,23 @@ describe("every harness presents the same evidence", () => {
     for (const r of compared(e.dev)) {
       const [caseId, arm, name] = r.key.split("/");
       expect(csv).toContain(`${caseId},${arm},${name},${r.p.toFixed(3)}\n`);
-      if (r.mark === "*") expect(native).toContain(String.raw`(p=${r.p.toFixed(3)})\*`);
+      if (r.mark === "*") {
+        expect(native).toContain(String.raw`(p=${r.p.toFixed(3)})\*`);
+      }
     }
     expect(pydantic).toContain("Evaluation Diff: base → candidate");
     for (const r of compared(e.dev).filter(
       (x) => x.mark === "*" && x.key.split("/")[2] !== "seconds",
-    ))
+    )) {
       expect(pydantic).toContain(`p=${r.p.toFixed(3)}`);
+    }
   });
 
   test("the prompt carries the same log whatever the harness", () => {
     const e = cases[0];
-    if (e === undefined) throw new Error("no cases");
+    if (e === undefined) {
+      throw new Error("no cases");
+    }
     const log = (h: "native" | "csv") => {
       const text = prompt({ ...e, harness: h });
       return text.slice(text.indexOf("## Columns"), text.indexOf("## Dev comparison"));

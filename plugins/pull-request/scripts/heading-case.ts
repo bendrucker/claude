@@ -41,7 +41,7 @@ const STOPWORD_SET = new Set(AP_STOPWORDS);
 // AP casing runs. It carries no whitespace, so it reads as one word and keeps
 // the code span's position (first/last-word rules stay correct), and it is never
 // a stopword, so casing leaves it untouched.
-const PLACEHOLDER = String.fromCodePoint(0xe000);
+const PLACEHOLDER = String.fromCodePoint(0xe0_00);
 
 export interface Heading {
   children: PhrasingContent[];
@@ -117,7 +117,9 @@ function restore(text: string, codeSpans: string[]): string {
 // `IOS`). An internal capital marks those so they aren't re-cased.
 function isIdentifier(segment: string): boolean {
   const letters = segment.replaceAll(/[^A-Za-z]/g, "");
-  if (letters.length < 2) return false;
+  if (letters.length < 2) {
+    return false;
+  }
   return /[A-Z]/.test(letters.slice(1));
 }
 
@@ -140,8 +142,12 @@ function caseHyphenated(original: string): string {
   return original
     .split("-")
     .map((segment, index) => {
-      if (isIdentifier(segment)) return segment;
-      if (index > 0 && STOPWORD_SET.has(segment.toLowerCase())) return segment.toLowerCase();
+      if (isIdentifier(segment)) {
+        return segment;
+      }
+      if (index > 0 && STOPWORD_SET.has(segment.toLowerCase())) {
+        return segment.toLowerCase();
+      }
       return capitalize(segment);
     })
     .join("-");
@@ -162,15 +168,25 @@ const DOTTED_IDENTIFIER = /[A-Za-z0-9]\.[a-z0-9]/;
 // hyphenated compounds get per-segment casing, everything else takes the
 // library's position-aware result.
 function caseWord(original: string, cased: string): string {
-  if (original.includes(PLACEHOLDER)) return original;
+  if (original.includes(PLACEHOLDER)) {
+    return original;
+  }
   // A leading dash marks a CLI flag, which is a code token even unbackticked.
   // Casing it produces `--Format` and `-N`.
-  if (original.startsWith("-")) return original;
+  if (original.startsWith("-")) {
+    return original;
+  }
   // Tested ahead of the hyphen split, which cases each segment on its own and
   // turned `ci-config.json` into `Ci-config.json`.
-  if (DOTTED_IDENTIFIER.test(original)) return original;
-  if (original.includes("-")) return caseHyphenated(original);
-  if (isIdentifier(original)) return original;
+  if (DOTTED_IDENTIFIER.test(original)) {
+    return original;
+  }
+  if (original.includes("-")) {
+    return caseHyphenated(original);
+  }
+  if (isIdentifier(original)) {
+    return original;
+  }
   return cased;
 }
 
@@ -221,11 +237,15 @@ interface Analysis {
 
 function analyze({ combined, codeSpans }: ParsedHeading): Analysis | null {
   const words = [...combined.matchAll(/\S+/g)];
-  if (words.length === 0) return null;
+  if (words.length === 0) {
+    return null;
+  }
 
   const trimmed = combined.trim();
   const cased = apStyleTitleCase(trimmed, { stopwords: AP_STOPWORDS }).trim().split(/\s+/);
-  if (words.length !== cased.length) return null;
+  if (words.length !== cased.length) {
+    return null;
+  }
 
   const suggested: string[] = [];
   const corrections: Correction[] = [];
@@ -237,7 +257,9 @@ function analyze({ combined, codeSpans }: ParsedHeading): Analysis | null {
       corrections.push({ combinedStart: match.index, original: word, suggested: next });
     }
   }
-  if (corrections.length === 0) return null;
+  if (corrections.length === 0) {
+    return null;
+  }
 
   return {
     violation: {
@@ -270,7 +292,9 @@ function editFor(spans: TextSpan[], correction: Correction): Edit | null {
     (candidate) =>
       correction.combinedStart >= candidate.combinedStart && end <= candidate.combinedEnd,
   );
-  if (span === undefined) return null;
+  if (span === undefined) {
+    return null;
+  }
   const start = span.sourceStart + (correction.combinedStart - span.combinedStart);
   return { start, end: start + correction.original.length, text: correction.suggested };
 }
@@ -282,7 +306,9 @@ function editsFor(heading: ParsedHeading, corrections: Correction[]): Edit[] | n
   const edits: Edit[] = [];
   for (const correction of corrections) {
     const edit = editFor(heading.spans, correction);
-    if (edit === null) return null;
+    if (edit === null) {
+      return null;
+    }
     edits.push(edit);
   }
   return edits;
@@ -302,7 +328,9 @@ export function correctHeadingCase(body: string): HeadingCaseFix {
   const edits: Edit[] = [];
   for (const heading of parseHeadings(body)) {
     const analysis = analyze(heading);
-    if (analysis === null) continue;
+    if (analysis === null) {
+      continue;
+    }
     const mapped = editsFor(heading, analysis.corrections);
     if (mapped === null) {
       skipped.push(analysis.violation);

@@ -73,21 +73,28 @@ export async function processSessionStart(
   }
 
   // Local checkouts keep engine types from earlier plugin loads, and CI generates its own.
-  if (env.CLAUDE_CODE_REMOTE !== "true") return installed ? context(INSTALLED) : null;
+  if (env.CLAUDE_CODE_REMOTE !== "true") {
+    return installed ? context(INSTALLED) : null;
+  }
   const missing = await deps.missingTypes();
-  if (missing.length === 0) return installed ? context(INSTALLED) : null;
-  if ((await deps.spawn(["bun", "scripts/mod-types.ts"])) !== 0)
+  if (missing.length === 0) {
+    return installed ? context(INSTALLED) : null;
+  }
+  if ((await deps.spawn(["bun", "scripts/mod-types.ts"])) !== 0) {
     return failed(
       "bun run mod-types",
       "lint and type checks will flag mods that import `claude-code`",
     );
+  }
   return context(`Generated mod engine types for ${missing.join(", ")}.`);
 }
 
 // Desktop runs project hooks from the main checkout even in a `.claude/worktrees/<name>`
 // session, so the session's own checkout comes from the input's `cwd`.
 async function checkoutRoot(cwd: string | undefined): Promise<string> {
-  if (cwd === undefined) return ROOT;
+  if (cwd === undefined) {
+    return ROOT;
+  }
   const git = Bun.spawn(["git", "rev-parse", "--show-toplevel"], {
     cwd,
     stdout: "pipe",
@@ -103,7 +110,9 @@ async function main(): Promise<void> {
   const output = await timeHook("mod-types", input, (setStage) =>
     processSessionStart(process.env, deps, setStage),
   );
-  if (output) process.stdout.write(`${JSON.stringify(output)}\n`);
+  if (output) {
+    process.stdout.write(`${JSON.stringify(output)}\n`);
+  }
 }
 
 if (import.meta.main) {

@@ -38,7 +38,9 @@ function* unquotedMatches(
   for (const match of maskQuoted(text).matchAll(lead)) {
     const at = match.index + match[0].length;
     const rest = text.slice(at).match(tail);
-    if (rest !== null) yield { at, match: rest };
+    if (rest !== null) {
+      yield { at, match: rest };
+    }
   }
 }
 
@@ -72,7 +74,9 @@ function stripHeredocs(command: string): string {
   for (const raw of command.split("\n")) {
     const open = pending[0];
     if (open !== undefined) {
-      if ((open.stripTabs ? raw.replace(/^\t+/, "") : raw) === open.delimiter) pending.shift();
+      if ((open.stripTabs ? raw.replace(/^\t+/, "") : raw) === open.delimiter) {
+        pending.shift();
+      }
       continue;
     }
     const line = withoutComment(raw);
@@ -108,11 +112,17 @@ function unquote(value: string): string {
 function subshellClosed(masked: string, from: number): boolean {
   const rest = masked.slice(from);
   const inBackticks = (masked.slice(0, from).match(BACKTICK)?.length ?? 0) % 2 === 1;
-  if (inBackticks && rest.search(BACKTICK) !== -1) return true;
+  if (inBackticks && rest.search(BACKTICK) !== -1) {
+    return true;
+  }
   let depth = 0;
   for (const char of rest) {
-    if (char === "(") depth++;
-    if (char === ")" && --depth < 0) return true;
+    if (char === "(") {
+      depth++;
+    }
+    if (char === ")" && --depth < 0) {
+      return true;
+    }
   }
   return false;
 }
@@ -142,21 +152,29 @@ function directoryBefore(scope: string, cwd: string, expand: Expand): string {
   const masked = maskQuoted(scope);
   let dir = cwd;
   for (const { at, match } of unquotedMatches(scope, CD_LEAD, CD_TARGET)) {
-    if (subshellClosed(masked, at)) continue;
+    if (subshellClosed(masked, at)) {
+      continue;
+    }
     const word = match[1] ?? "";
     const target = unquote(word);
     const quoted = word !== target;
-    if (target === "" || target === "-" || SHELL_EXPANSION_PATTERN.test(target)) return cwd;
+    if (target === "" || target === "-" || SHELL_EXPANSION_PATTERN.test(target)) {
+      return cwd;
+    }
     let next = isAbsolute(target) ? target : join(dir, target);
     // A quoted tilde is literal. `~user` needs a passwd lookup the hook does not do.
     if (word.startsWith("~")) {
-      if (target !== "~" && !target.startsWith("~/")) return cwd;
+      if (target !== "~" && !target.startsWith("~/")) {
+        return cwd;
+      }
       next = join(homedir(), target.slice(1));
     }
     // A cd into a missing path, a file, or a glob naming several directories
     // fails and leaves the shell where it was.
     const [found, ...others] = expand(next, quoted);
-    if (found !== undefined && others.length === 0) dir = found;
+    if (found !== undefined && others.length === 0) {
+      dir = found;
+    }
   }
   return dir;
 }
@@ -220,7 +238,9 @@ export async function processInput(input: PreToolUseHookInput): Promise<SyncHook
 // detached ("HEAD"), or on another branch.
 async function defaultBranchCheckedOut(dir: string): Promise<string | null> {
   const rev = await revParse(dir);
-  if (rev === null) return null;
+  if (rev === null) {
+    return null;
+  }
   const [repoRoot, currentBranch] = rev.trim().split("\n");
   if (
     repoRoot == null ||

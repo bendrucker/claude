@@ -1,12 +1,14 @@
 import { z } from "zod";
 import { backgroundId, detachedEnv } from "./mux";
-import { DispatchError, type DispatchOptions, type DispatchRecord } from "./record";
+import { DispatchError } from "./record";
+import type { DispatchOptions, DispatchRecord } from "./record";
 import { requiredJson } from "./required";
 import type { Pause, Runner } from "./runner";
-import { classifyScreen, readBackgroundStatus, readProgramStatus, type Status } from "./status";
+import { classifyScreen, readBackgroundStatus, readProgramStatus } from "./status";
+import type { Status } from "./status";
 
 const SPLIT_RIGHT_COLUMNS = 160;
-const POLL_MS = 1_000;
+const POLL_MS = 1000;
 const WORKTREE_LINE = /^dispatch worktree: (\S+)$/m;
 const BRANCH_LINE = /^dispatch branch: (\S+)$/m;
 
@@ -31,7 +33,9 @@ const BlockSize = z.object({ columns: z.number() });
 // A block whose size cannot be read splits to the right, as Rex does by default.
 async function splitDirection(run: Runner, block: string): Promise<"right" | "below"> {
   const result = await run(["rex", "block", "call", "-b", block, "size"]);
-  if (result.code !== 0) return "right";
+  if (result.code !== 0) {
+    return "right";
+  }
   let json: unknown;
   try {
     json = JSON.parse(result.stdout);
@@ -40,7 +44,9 @@ async function splitDirection(run: Runner, block: string): Promise<"right" | "be
     return "right";
   }
   const parsed = BlockSize.safeParse(json);
-  if (!parsed.success) return "right";
+  if (!parsed.success) {
+    return "right";
+  }
   return parsed.data.columns >= SPLIT_RIGHT_COLUMNS ? "right" : "below";
 }
 
@@ -115,11 +121,17 @@ async function pollBackground(ctx: Context, last: boolean): Promise<Status> {
   const reported =
     listed.code === 0 ? readBackgroundStatus(listed.stdout, partial.target, partial.name) : null;
   if (reported != null && reported.status !== "unknown") {
-    if (reported.kind != null) partial.blockedKind = reported.kind;
-    if (reported.message != null) partial.blockedMessage = reported.message;
+    if (reported.kind != null) {
+      partial.blockedKind = reported.kind;
+    }
+    if (reported.message != null) {
+      partial.blockedMessage = reported.message;
+    }
     return reported.status;
   }
-  if (!last) return "unknown";
+  if (!last) {
+    return "unknown";
+  }
   return pollScreen(run, partial, ["claude", "logs", partial.target ?? partial.name]);
 }
 
@@ -129,7 +141,9 @@ export async function pollScreen(
   argv: readonly string[],
 ): Promise<Status> {
   const captured = await run(argv);
-  if (captured.code !== 0) return "unknown";
+  if (captured.code !== 0) {
+    return "unknown";
+  }
   partial.path ??= WORKTREE_LINE.exec(captured.stdout)?.[1] ?? null;
   partial.branch = BRANCH_LINE.exec(captured.stdout)?.[1] ?? partial.branch;
   return classifyScreen(captured.stdout);
@@ -157,8 +171,12 @@ export async function pollRex(
   ]);
   const reported = called.code === 0 ? readProgramStatus(called.stdout) : null;
   if (reported != null) {
-    if (reported.kind != null) partial.blockedKind = reported.kind;
-    if (reported.message != null) partial.blockedMessage = reported.message;
+    if (reported.kind != null) {
+      partial.blockedKind = reported.kind;
+    }
+    if (reported.message != null) {
+      partial.blockedMessage = reported.message;
+    }
     return reported.status;
   }
   const screen = await pollScreen(run, partial, [
@@ -179,7 +197,9 @@ export async function awaitStatus(
 ): Promise<Status> {
   const attempt = async (left: number): Promise<Status> => {
     const status = await poll(left <= 1);
-    if (status !== "unknown" || left <= 1) return status;
+    if (status !== "unknown" || left <= 1) {
+      return status;
+    }
     await pause(POLL_MS);
     return attempt(left - 1);
   };
@@ -188,6 +208,8 @@ export async function awaitStatus(
 
 export function localPoll(ctx: Context): (last: boolean) => Promise<Status> {
   const { run, partial } = ctx;
-  if (partial.mux === "bg") return (last) => pollBackground(ctx, last);
+  if (partial.mux === "bg") {
+    return (last) => pollBackground(ctx, last);
+  }
   return (last) => pollRex(run, partial, [], last);
 }

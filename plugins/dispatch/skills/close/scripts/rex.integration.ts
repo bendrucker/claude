@@ -26,7 +26,9 @@ const Window = z.object({
 
 async function rexJson<T>(schema: z.ZodType<T>, argv: string[]): Promise<T> {
   const result = await spawnRunner(["rex", ...argv]);
-  if (result.code !== 0) throw new Error(`rex ${argv.join(" ")}: ${result.stderr}`);
+  if (result.code !== 0) {
+    throw new Error(`rex ${argv.join(" ")}: ${result.stderr}`);
+  }
   return schema.parse(JSON.parse(result.stdout));
 }
 
@@ -64,7 +66,9 @@ describe.skipIf(!ready)("close under Rex", () => {
   });
 
   afterAll(async () => {
-    if (session !== "") await spawnRunner(["rex", "kill", session]);
+    if (session !== "") {
+      await spawnRunner(["rex", "kill", session]);
+    }
   });
 
   async function stateOf(block: string): Promise<string | null | undefined> {

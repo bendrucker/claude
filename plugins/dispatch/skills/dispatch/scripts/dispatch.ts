@@ -5,7 +5,6 @@ import { z } from "zod";
 import {
   awaitStatus,
   claudeArgs,
-  type Context,
   launchBackground,
   launchRex,
   localPoll,
@@ -13,31 +12,25 @@ import {
   pollScreen,
   RexCreated,
 } from "./launch";
-import { appendDispatch, type DispatchLedgerRow, resolveDataDir } from "./ledger";
-import { describeMuxDefault, detectMux, type Mux, MUXES } from "./mux";
+import type { Context } from "./launch";
+import { appendDispatch, resolveDataDir } from "./ledger";
+import type { DispatchLedgerRow } from "./ledger";
+import { describeMuxDefault, detectMux, MUXES } from "./mux";
+import type { Mux } from "./mux";
 import { deriveName, deriveTitle, taskSummary, titleOf } from "./naming";
-import {
-  DispatchError,
-  type DispatchOptions,
-  type DispatchRecord,
-  type DispatchResult,
-  formatRecord,
-  placeOf,
-  type WorktreeOptions,
-} from "./record";
-import { type ResolveRepo, resolveRepo } from "./repo";
+import { DispatchError, formatRecord, placeOf } from "./record";
+import type { DispatchOptions, DispatchRecord, DispatchResult, WorktreeOptions } from "./record";
+import { resolveRepo } from "./repo";
+import type { ResolveRepo } from "./repo";
 import { requiredJson } from "./required";
-import { type Pause, type Runner, spawnRunner } from "./runner";
+import { spawnRunner } from "./runner";
+import type { Pause, Runner } from "./runner";
 import { readSender, withSender } from "./sender";
 import { createSessionsCommand, currentSession } from "./sessions";
-import {
-  mergeSettings,
-  parseSettings,
-  type Settings,
-  settingsKeys,
-  settingsPatch,
-} from "./settings";
-import { CHANGE_PATTERN, type Probe, prepareWorktree, probeWorktreeAdmin } from "./worktree";
+import { mergeSettings, parseSettings, settingsKeys, settingsPatch } from "./settings";
+import type { Settings } from "./settings";
+import { CHANGE_PATTERN, prepareWorktree, probeWorktreeAdmin } from "./worktree";
+import type { Probe } from "./worktree";
 
 export * from "./mux";
 export * from "./naming";
@@ -71,76 +64,92 @@ export function encodeArg(text: string): string {
 }
 
 export function decodeArg(value: string, label: string): string {
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(value) || value.length % 4 !== 0)
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(value) || value.length % 4 !== 0) {
     throw new Error(`${label} is not base64`);
+  }
   return Buffer.from(value, "base64").toString("utf8");
 }
 
 function validateCommon(
   options: WorktreeOptions & { prompt: string; name?: string | undefined },
 ): void {
-  if (!BRANCH_PATTERN.test(options.branch) && !CHANGE_PATTERN.test(options.branch))
+  if (!BRANCH_PATTERN.test(options.branch) && !CHANGE_PATTERN.test(options.branch)) {
     throw new DispatchError(
       `branch ${JSON.stringify(options.branch)} must match ${BRANCH_PATTERN.source} or ${CHANGE_PATTERN.source}`,
       null,
     );
-  if (options.name != null && !AGENT_NAME_PATTERN.test(options.name))
+  }
+  if (options.name != null && !AGENT_NAME_PATTERN.test(options.name)) {
     throw new DispatchError(
       `agent name ${JSON.stringify(options.name)} must match ${AGENT_NAME_PATTERN.source}`,
       null,
     );
+  }
   // A ref may hold ~, ^, and @{}, so only a leading dash that a parser would
   // read as a flag is out.
-  if (options.base != null && (options.base.startsWith("-") || options.base.trim() === ""))
+  if (options.base != null && (options.base.startsWith("-") || options.base.trim() === "")) {
     throw new DispatchError(`base ${JSON.stringify(options.base)} must name a ref`, null);
+  }
   const promptBytes = Buffer.byteLength(options.prompt);
-  if (promptBytes > MAX_PROMPT_BYTES)
+  if (promptBytes > MAX_PROMPT_BYTES) {
     throw new DispatchError(
       `the prompt is ${promptBytes} bytes, over the ${MAX_PROMPT_BYTES} an argument carries. Point the session at a file instead of pasting its contents.`,
       null,
     );
+  }
 }
 
 function validate(options: DispatchOptions): void {
   validateCommon(options);
-  if (options.title != null && (options.title.trim() === "" || /[\n\r]/.test(options.title)))
+  if (options.title != null && (options.title.trim() === "" || /[\n\r]/.test(options.title))) {
     throw new DispatchError("--title must be one non-empty line", null);
-  if (options.title != null && options.title.length > MAX_TITLE)
+  }
+  if (options.title != null && options.title.length > MAX_TITLE) {
     throw new DispatchError(`--title must be at most ${MAX_TITLE} characters`, null);
+  }
   if (options.host != null) {
     validateRemote(options, options.host);
     return;
   }
-  if (options.split === true && options.mux !== "rex")
+  if (options.split === true && options.mux !== "rex") {
     throw new DispatchError("--split needs --mux rex", null);
-  if (options.mux === "rex" && options.split === true && (options.rexBlock ?? "") === "")
+  }
+  if (options.mux === "rex" && options.split === true && (options.rexBlock ?? "") === "") {
     throw new DispatchError("--split needs REX_BLOCK to name the block to split", null);
-  if (options.mux === "rex" && options.split !== true && (options.rexSession ?? "") === "")
+  }
+  if (options.mux === "rex" && options.split !== true && (options.rexSession ?? "") === "") {
     throw new DispatchError(
       "a Rex tab needs a session: pass --session <id or label> (`rex ls` lists them)",
       null,
     );
+  }
 }
 
 function validateRemote(options: DispatchOptions, host: string): void {
-  if (options.mux !== "rex") throw new DispatchError("--host needs --mux rex", null);
-  if (options.split === true)
+  if (options.mux !== "rex") {
+    throw new DispatchError("--host needs --mux rex", null);
+  }
+  if (options.split === true) {
     throw new DispatchError("--split opens beside this block, so it cannot take --host", null);
-  if ((options.rexSession ?? "") === "")
+  }
+  if ((options.rexSession ?? "") === "") {
     throw new DispatchError(
       `--host needs --session naming a session on ${host} (\`rex -S ${host} ls\` lists them)`,
       null,
     );
+  }
   const encoded = [
     ["the prompt", encodeArg(options.prompt)],
     ["the settings", encodeArg(JSON.stringify(options.settings ?? {}))],
   ] as const;
-  for (const [label, value] of encoded)
-    if (value.length > MAX_ARG_BYTES)
+  for (const [label, value] of encoded) {
+    if (value.length > MAX_ARG_BYTES) {
       throw new DispatchError(
         `${label} encodes to ${value.length} bytes, over the ${MAX_ARG_BYTES} one argument carries to another machine`,
         null,
       );
+    }
+  }
 }
 
 // The words after `rex window new --`, which run the launcher on the host.
@@ -218,7 +227,7 @@ async function dispatchRemote(
     options.timeout,
   );
   // A program status report skips the screen, which is where the path shows.
-  if (record.path == null)
+  if (record.path == null) {
     await pollScreen(run, record, [
       "rex",
       ...server,
@@ -227,6 +236,7 @@ async function dispatchRemote(
       record.target ?? "",
       "--trim",
     ]);
+  }
   return { root: options.repo, record };
 }
 
@@ -238,7 +248,9 @@ export async function dispatch(
   resolve: ResolveRepo = resolveRepo,
 ): Promise<DispatchResult> {
   validate(options);
-  if (options.host != null) return dispatchRemote(options, options.host, run, pause);
+  if (options.host != null) {
+    return dispatchRemote(options, options.host, run, pause);
+  }
 
   const wanted = options.name ?? deriveName(options.branch);
 
@@ -257,7 +269,9 @@ export async function dispatch(
     partial.status = await awaitStatus(localPoll(ctx), pause, options.timeout);
     return { root, record: partial };
   } catch (error) {
-    if (error instanceof DispatchError) error.root ??= root;
+    if (error instanceof DispatchError) {
+      error.root ??= root;
+    }
     throw error;
   }
 }
@@ -292,8 +306,9 @@ export async function execSession(
     resolve,
   );
   process.stdout.write(`dispatch worktree: ${path}\ndispatch branch: ${partial.branch}\n`);
-  if (partial.submoduleError != null)
+  if (partial.submoduleError != null) {
     process.stderr.write(`warning: submodules were not initialized: ${partial.submoduleError}\n`);
+  }
   return start(
     ["claude", ...claudeArgs(options.name, options.prompt, ["--remote-control", options.name])],
     path,
@@ -301,7 +316,9 @@ export async function execSession(
 }
 
 async function readPrompt(path: string | undefined): Promise<string> {
-  if (path == null || path === "") return Bun.stdin.text();
+  if (path == null || path === "") {
+    return Bun.stdin.text();
+  }
   return Bun.file(path)
     .text()
     .catch((error: unknown) => {
@@ -312,9 +329,12 @@ async function readPrompt(path: string | undefined): Promise<string> {
 }
 
 function inspectHint(record: DispatchRecord): string {
-  if (record.mux === "rex" && record.host != null)
+  if (record.mux === "rex" && record.host != null) {
     return `rex -S ${record.host} capture -b ${record.target ?? "<block>"} --trim`;
-  if (record.mux === "rex") return `rex capture -b ${record.target ?? "<block>"} --trim`;
+  }
+  if (record.mux === "rex") {
+    return `rex capture -b ${record.target ?? "<block>"} --trim`;
+  }
   return `claude logs ${record.target ?? record.name}`;
 }
 
@@ -391,9 +411,15 @@ export const program = new Command("dispatch")
     if (flags.exec) {
       try {
         const { branch, name, promptBase64, settingsBase64 } = flags;
-        if (branch == null || branch === "") throw new Error("--branch is required");
-        if (name == null || name === "") throw new Error("--name is required");
-        if (promptBase64 == null) throw new Error("--prompt-base64 is required");
+        if (branch == null || branch === "") {
+          throw new Error("--branch is required");
+        }
+        if (name == null || name === "") {
+          throw new Error("--name is required");
+        }
+        if (promptBase64 == null) {
+          throw new Error("--prompt-base64 is required");
+        }
         const settings =
           settingsBase64 == null
             ? {}
@@ -413,8 +439,9 @@ export const program = new Command("dispatch")
         process.stdout.write(
           `dispatch failed: ${error instanceof Error ? error.message.trim() : String(error)}\n`,
         );
-        if (error instanceof DispatchError && error.partial != null)
+        if (error instanceof DispatchError && error.partial != null) {
           process.stdout.write(`${formatRecord(error.partial)}\n`);
+        }
         process.exit(1);
       }
     }
@@ -519,19 +546,23 @@ export const program = new Command("dispatch")
         settings,
       });
 
-      if (record.submoduleError != null)
+      if (record.submoduleError != null) {
         process.stderr.write(
           `warning: submodules in ${record.path} were not initialized: ${record.submoduleError}\n`,
         );
-      if (record.status !== "working")
+      }
+      if (record.status !== "working") {
         process.stderr.write(
           `warning: ${record.name} is ${record.status} after ${flags.timeout}ms. Read its screen with \`${inspectHint(record)}\`.\n`,
         );
+      }
 
       writeLedger(record, root, "dispatched");
       process.stdout.write(`${formatRecord(record)}\n`);
     } catch (error) {
-      if (!(error instanceof DispatchError)) throw error;
+      if (!(error instanceof DispatchError)) {
+        throw error;
+      }
       process.stderr.write(error.message.endsWith("\n") ? error.message : `${error.message}\n`);
       // The record reaches the caller before the ledger is touched, so a ledger
       // failure cannot cost them the only copy of it.

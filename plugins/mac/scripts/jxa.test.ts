@@ -1,12 +1,7 @@
 import { describe, expect, it, test } from "bun:test";
 import { join } from "node:path";
-import {
-  type RunResult,
-  isRetriableAppleEventsError,
-  parseArgv,
-  runWithRetry,
-  validateAppScope,
-} from "./jxa";
+import { isRetriableAppleEventsError, parseArgv, runWithRetry, validateAppScope } from "./jxa";
+import type { RunResult } from "./jxa";
 
 interface ScopeResult {
   valid: boolean;
@@ -184,7 +179,7 @@ describe("isRetriableAppleEventsError", () => {
       "Connection Invalid to com.apple.hiservices-xpcservice",
       true,
     ],
-    ["matches the -10004 code surfacing as the exit code", -10004, "", true],
+    ["matches the -10004 code surfacing as the exit code", -10_004, "", true],
     ["matches the -600 code surfacing as the exit code", -600, "", true],
     [
       "does not match an unrelated execution error",
@@ -206,7 +201,9 @@ describe("runWithRetry", () => {
     const run = (args: string[]) => {
       calls.push(args);
       const next = results.shift();
-      if (!next) throw new Error("runner called more times than expected");
+      if (!next) {
+        throw new Error("runner called more times than expected");
+      }
       return Promise.resolve(next);
     };
     return { run, calls };

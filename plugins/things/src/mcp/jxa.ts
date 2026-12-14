@@ -25,7 +25,7 @@ const JxaFailure = z.looseObject({ error: z.unknown().transform(String) });
 
 // A JXA script prints whatever Things answered, and the tool that asked decides
 // what shape that is, so this seam has no domain type of its own.
-// oxlint-disable-next-line local/no-unknown-returns
+// oxlint-disable-next-line quality/no-unknown-returns
 export async function runScript(script: string, args: string[]): Promise<unknown> {
   const runner = await findJxaRunner();
   if (runner == null || runner === "") {
@@ -53,6 +53,8 @@ export async function runScript(script: string, args: string[]): Promise<unknown
 
   const result: unknown = JSON.parse(stdout);
   const failure = JxaFailure.safeParse(result);
-  if (failure.success) throw new Error(failure.data.error);
+  if (failure.success) {
+    throw new Error(failure.data.error);
+  }
   return result;
 }

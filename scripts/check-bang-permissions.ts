@@ -22,7 +22,9 @@ export function bangCommands(markdown: string): string[] {
   const commands: string[] = [];
   visit(fromMarkdown(markdown), "inlineCode", (node, index, parent) => {
     const previous = index === undefined ? undefined : parent?.children[index - 1];
-    if (previous?.type === "text" && previous.value.endsWith("!")) commands.push(node.value);
+    if (previous?.type === "text" && previous.value.endsWith("!")) {
+      commands.push(node.value);
+    }
   });
   return commands;
 }
@@ -35,12 +37,16 @@ export function subcommands(command: string): string[][] {
   let quote: "'" | '"' | null = null;
 
   const endWord = () => {
-    if (word !== "") words.push(word);
+    if (word !== "") {
+      words.push(word);
+    }
     word = "";
   };
   const endCommand = () => {
     endWord();
-    if (words.length > 0) result.push(words);
+    if (words.length > 0) {
+      result.push(words);
+    }
     words = [];
   };
 
@@ -48,8 +54,11 @@ export function subcommands(command: string): string[][] {
     const char = command[i] ?? "";
     if (quote !== null) {
       word += char;
-      if (char === "\\" && quote === '"') word += command[++i] ?? "";
-      else if (char === quote) quote = null;
+      if (char === "\\" && quote === '"') {
+        word += command[++i] ?? "";
+      } else if (char === quote) {
+        quote = null;
+      }
       continue;
     }
     if (char === "'" || char === '"') {
@@ -80,8 +89,11 @@ function withoutRedirections(words: string[]): string[] {
   for (let i = 0; i < words.length; i++) {
     const word = words[i] ?? "";
     const match = REDIRECT.exec(word);
-    if (!match) kept.push(word);
-    else if (match[1] === "") i++;
+    if (!match) {
+      kept.push(word);
+    } else if (match[1] === "") {
+      i++;
+    }
   }
   return kept;
 }
@@ -95,9 +107,15 @@ function globToRegExp(glob: string, separator: boolean): RegExp {
     .split(/(\/\*\*|\*\*|\*)/)
     .map((part) => {
       // `dir/**` covers `dir` itself as well as everything under it.
-      if (part === "/**") return "(?:/.*)?";
-      if (part === "**") return ".*";
-      if (part === "*") return separator ? "[^/]*" : ".*";
+      if (part === "/**") {
+        return "(?:/.*)?";
+      }
+      if (part === "**") {
+        return ".*";
+      }
+      if (part === "*") {
+        return separator ? "[^/]*" : ".*";
+      }
       return RegExp.escape(part);
     })
     .join("");
@@ -106,9 +124,13 @@ function globToRegExp(glob: string, separator: boolean): RegExp {
 
 /** Whether a Bash permission rule pre-approves one simple command's text. */
 export function allowsCommand(rule: string, command: string): boolean {
-  if (rule === "Bash" || rule === "Bash(*)") return true;
+  if (rule === "Bash" || rule === "Bash(*)") {
+    return true;
+  }
   const match = /^Bash\((.*)\)$/s.exec(rule);
-  if (!match) return false;
+  if (!match) {
+    return false;
+  }
   const pattern = match[1] ?? "";
   if (pattern.endsWith(":*")) {
     const prefix = pattern.slice(0, -2);
@@ -120,7 +142,9 @@ export function allowsCommand(rule: string, command: string): boolean {
 /** Whether a path-scoped Read or Edit rule covers a path. A bare `Read` does not. */
 export function allowsPath(rule: string, tool: "Read" | "Edit", path: string): boolean {
   const match = new RegExp(`^${tool}\\((.*)\\)$`, "s").exec(rule);
-  if (!match) return false;
+  if (!match) {
+    return false;
+  }
   const scoped = match[1] ?? "";
   const pattern = scoped.startsWith("//") ? scoped.slice(1) : scoped;
   return globToRegExp(pattern, true).test(path);
@@ -132,8 +156,12 @@ function isOutsidePath(word: string): boolean {
 }
 
 function rulesOf(value: unknown): string[] {
-  if (typeof value === "string") return value.split(",").map((rule) => rule.trim());
-  if (Array.isArray(value)) return value.filter((rule) => typeof rule === "string");
+  if (typeof value === "string") {
+    return value.split(",").map((rule) => rule.trim());
+  }
+  if (Array.isArray(value)) {
+    return value.filter((rule) => typeof rule === "string");
+  }
   return [];
 }
 
@@ -171,15 +199,20 @@ export function unquotedPathVariables(command: string): string[] {
   for (let i = 0; i < command.length; i++) {
     const char = command[i] ?? "";
     if (quote !== null) {
-      if (char === "\\" && quote === '"') i++;
-      else if (char === quote) quote = null;
+      if (char === "\\" && quote === '"') {
+        i++;
+      } else if (char === quote) {
+        quote = null;
+      }
     } else if (char === "'" || char === '"') {
       quote = char;
     } else if (char === "\\") {
       i++;
     } else {
       const match = PATH_VARIABLE.exec(command.slice(i));
-      if (match) found.push(match[0]);
+      if (match) {
+        found.push(match[0]);
+      }
     }
   }
   return found;

@@ -28,7 +28,9 @@ async function checkSkillHookVars(): Promise<string[]> {
   for await (const file of assetPaths(SKILL_GLOBS)) {
     const data = frontmatter(await Bun.file(join(root, file)).text(), file);
     const hooks = decode(SkillHooks, data.hooks, `${file} hooks`);
-    if (!hooks) continue;
+    if (!hooks) {
+      continue;
+    }
 
     for (const entry of Object.values(hooks).flat()) {
       for (const hook of entry.hooks ?? []) {

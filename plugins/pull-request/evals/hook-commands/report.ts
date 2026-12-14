@@ -36,13 +36,17 @@ const Entry = z.looseObject({
 });
 
 function blocks(line: string): Block[] {
-  if (line.trim() === "") return [];
+  if (line.trim() === "") {
+    return [];
+  }
   let entry: z.infer<typeof Entry> | undefined;
   try {
     entry = Entry.safeParse(JSON.parse(line)).data;
   } catch (error) {
     // A live transcript's last line can be cut mid-write, and it holds no finished tool call.
-    if (error instanceof SyntaxError) return [];
+    if (error instanceof SyntaxError) {
+      return [];
+    }
     throw error;
   }
   return z.array(Block).safeParse(entry?.message?.content).data ?? [];
@@ -51,7 +55,9 @@ function blocks(line: string): Block[] {
 const TextPart = z.looseObject({ text: z.string().optional() });
 
 function text(content: unknown): string {
-  if (typeof content === "string") return content;
+  if (typeof content === "string") {
+    return content;
+  }
   const parts = z.array(TextPart).safeParse(content).data ?? [];
   return parts.map((part) => part.text ?? "").join("\n");
 }
@@ -59,11 +65,17 @@ function text(content: unknown): string {
 /** Where the hook takes the body from, before any file is read. */
 export function bodySource(command: string): string {
   const spec = extractBodySpec(command);
-  if (spec.kind === "none") return "none";
-  if (spec.kind === "unreadable") return `unreadable: ${spec.detail}`;
+  if (spec.kind === "none") {
+    return "none";
+  }
+  if (spec.kind === "unreadable") {
+    return `unreadable: ${spec.detail}`;
+  }
   return spec.parts
     .map((part) => {
-      if (part.kind !== "file") return part.kind;
+      if (part.kind !== "file") {
+        return part.kind;
+      }
       const name = part.writer?.split(" ")[0];
       return name === undefined ? `file ${part.path}` : `file ${part.path} after ${name}`;
     })
@@ -73,19 +85,26 @@ export function bodySource(command: string): string {
 function before(command: string, verb: string): string {
   const names: string[] = [];
   for (const step of parseShell(command)) {
-    if (step.argv.slice(0, 3).map(literal).join(" ") === verb) break;
+    if (step.argv.slice(0, 3).map(literal).join(" ") === verb) {
+      break;
+    }
     names.push(literal(step.argv[0]) ?? "?");
   }
   return names.join(" && ");
 }
 
 export function outcome(result: Block | undefined): string {
-  if (result === undefined) return "no result";
+  if (result === undefined) {
+    return "no result";
+  }
   const body = text(result.content);
   const reason = body.match(/^- (.*)$/m)?.[1];
-  if (body.includes("Fix the PR body") && reason !== undefined)
+  if (body.includes("Fix the PR body") && reason !== undefined) {
     return `denied: ${reason.slice(0, 100)}`;
-  if (result.is_error === true) return `error: ${body.split("\n")[0]?.slice(0, 100) ?? ""}`;
+  }
+  if (result.is_error === true) {
+    return `error: ${body.split("\n")[0]?.slice(0, 100) ?? ""}`;
+  }
   return "ran";
 }
 
@@ -103,13 +122,17 @@ export function rows(trace: string, name: string): Row[] {
       ) {
         uses.set(block.id ?? "", block.input.command);
       }
-      if (block.type === "tool_result") results.set(block.tool_use_id ?? "", block);
+      if (block.type === "tool_result") {
+        results.set(block.tool_use_id ?? "", block);
+      }
     }
   }
   const found: Row[] = [];
   for (const [id, command] of uses) {
     const verb = prVerb(command);
-    if (verb === null) continue;
+    if (verb === null) {
+      continue;
+    }
     found.push({
       trace: name,
       verb,
@@ -122,7 +145,9 @@ export function rows(trace: string, name: string): Row[] {
 }
 
 async function traceFiles(path: string): Promise<string[]> {
-  if (path.endsWith(".jsonl")) return [path];
+  if (path.endsWith(".jsonl")) {
+    return [path];
+  }
   const dir = basename(path) === "traces" ? path : join(path, "traces");
   const names = await readdir(dir);
   return names.filter((name) => name.endsWith(".jsonl")).map((name) => join(dir, name));
@@ -138,10 +163,11 @@ if (import.meta.main) {
   console.log(
     "| trace | verb | runs first | body source | outcome |\n| --- | --- | --- | --- | --- |",
   );
-  for (const row of all)
+  for (const row of all) {
     console.log(
       `| ${cells(row)
         .map((cell) => cell.replaceAll("|", String.raw`\|`))
         .join(" | ")} |`,
     );
+  }
 }

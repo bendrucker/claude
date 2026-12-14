@@ -5,6 +5,7 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import type { JsonObject } from "../../../../../packages/decode/index";
 
 type Env = Record<string, string | undefined>;
 
@@ -12,7 +13,7 @@ export interface IndexEvent {
   event: "refresh" | "query";
   ok: boolean;
   ms: number;
-  detail: Record<string, unknown>;
+  detail: JsonObject;
 }
 
 export function eventsRoot(env: Env = process.env): string {
@@ -28,16 +29,14 @@ function sessionOf(env: Env): string | undefined {
   return id !== undefined && /^[\w-]+$/.test(id) ? id : undefined;
 }
 
-export function eventRecord(
-  event: IndexEvent,
-  at: Date,
-  sessionId?: string,
-): Record<string, unknown> {
-  const attributes: Record<string, unknown> = {
+export function eventRecord(event: IndexEvent, at: Date, sessionId?: string): JsonObject {
+  const attributes: JsonObject = {
     ...event.detail,
     duration_ms: Math.round(event.ms),
   };
-  if (sessionId !== undefined) attributes["session.id"] = sessionId;
+  if (sessionId !== undefined) {
+    attributes["session.id"] = sessionId;
+  }
   return {
     timestamp: at.toISOString(),
     severity_text: event.ok ? "INFO" : "WARN",
@@ -57,7 +56,9 @@ export function errorClass(error: unknown): string {
 
 // Skipped under `bun test`, whose fixture indexes would otherwise land in the live log.
 export async function emit(event: IndexEvent, env: Env = process.env): Promise<void> {
-  if (env.NODE_ENV === "test") return;
+  if (env.NODE_ENV === "test") {
+    return;
+  }
   const at = new Date();
   const sessionId = sessionOf(env);
   const dir = join(eventsRoot(env), sessionId ?? "cli");

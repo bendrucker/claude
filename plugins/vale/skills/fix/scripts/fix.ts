@@ -3,7 +3,8 @@
 import { relative } from "node:path";
 import { Command, Option } from "@commander-js/extra-typings";
 import { table } from "table";
-import { apply, Level, type Outcome, preflight } from "./job";
+import { apply, Level, preflight } from "./job";
+import type { Outcome } from "./job";
 
 export function report(outcomes: readonly Outcome[], cwd = process.cwd()): string {
   const rows = outcomes.map((outcome) => [

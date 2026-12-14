@@ -19,11 +19,18 @@ export function createHandler(opts: ServerOptions): (req: Request) => Promise<Re
   const feedback = feedbackEndpoint(opts.feedbackDir, Feedback, (body) => body.feedback);
   return async (req) => {
     const url = new URL(req.url);
-    if (url.pathname === "/" || url.pathname === "/index.html")
+    if (url.pathname === "/" || url.pathname === "/index.html") {
       return fileResponse(join(import.meta.dirname, "index.html"), "text/html; charset=utf-8");
-    if (url.pathname === "/api/samples") return fileResponse(opts.dataPath, "application/json");
-    if (url.pathname === "/api/feedback" && req.method === "GET") return feedback.get();
-    if (url.pathname === "/api/feedback" && req.method === "POST") return feedback.post(req);
+    }
+    if (url.pathname === "/api/samples") {
+      return fileResponse(opts.dataPath, "application/json");
+    }
+    if (url.pathname === "/api/feedback" && req.method === "GET") {
+      return feedback.get();
+    }
+    if (url.pathname === "/api/feedback" && req.method === "POST") {
+      return feedback.post(req);
+    }
     return new Response("not found", { status: 404 });
   };
 }

@@ -16,9 +16,9 @@ import {
   runOf,
   siblings,
   toplevel,
-  type Unverified,
   writeJsonl,
 } from "./audit";
+import type { Unverified } from "./audit";
 import { AGENT_FACING } from "../../scan/scripts/scan";
 
 /**
@@ -61,8 +61,11 @@ export function partition(
   const unverified: Unverified[] = [];
   for (const proposal of proposals) {
     const why = outcomes.get(proposal.id) ?? null;
-    if (why === null) verified.push(proposal);
-    else unverified.push({ id: proposal.id, file: proposal.file, why });
+    if (why === null) {
+      verified.push(proposal);
+    } else {
+      unverified.push({ id: proposal.id, file: proposal.file, why });
+    }
   }
   return { verified, unverified };
 }
@@ -133,9 +136,15 @@ const revertCommand = new Command("revert")
       });
     }
     await writeJsonl(paths.rejections, [...merged.values()]);
-    for (const id of result.reverted) console.log(`reverted: ${id}`);
-    for (const miss of result.failed) console.log(`failed: ${miss.id}: ${miss.why}`);
-    if (result.failed.length > 0) process.exitCode = 1;
+    for (const id of result.reverted) {
+      console.log(`reverted: ${id}`);
+    }
+    for (const miss of result.failed) {
+      console.log(`failed: ${miss.id}: ${miss.why}`);
+    }
+    if (result.failed.length > 0) {
+      process.exitCode = 1;
+    }
   });
 
 export const program = new Command("edit")

@@ -30,8 +30,11 @@ WHERE running <= month_bytes * fraction
 function commonDir(paths: string[]): string {
   const [first = ""] = paths;
   let end = first.lastIndexOf("/") + 1;
-  for (const p of paths)
-    while (!p.startsWith(first.slice(0, end))) end = first.lastIndexOf("/", end - 2) + 1;
+  for (const p of paths) {
+    while (!p.startsWith(first.slice(0, end))) {
+      end = first.lastIndexOf("/", end - 2) + 1;
+    }
+  }
   return first.slice(0, end);
 }
 
@@ -59,7 +62,7 @@ export async function snapshot(db: string, out: string, bytes: number): Promise<
      SET partitioned_write_max_open_files = 16;
      COPY (SELECT r.data, f.id FROM raw r JOIN (VALUES ${ids}) f(id, source_file) USING (source_file)
            WHERE r.host = 'local' AND r.data IS NOT NULL ORDER BY f.id, r.source_line)
-     TO ${sqlLiteral(staging)} (FORMAT csv, HEADER false, QUOTE '', ESCAPE '', DELIMITER '\x01', PARTITION_BY id, OVERWRITE)`,
+     TO ${sqlLiteral(staging)} (FORMAT csv, HEADER false, QUOTE '', ESCAPE '', DELIMITER '\u0001', PARTITION_BY id, OVERWRITE)`,
     z.unknown(),
   );
   const root = commonDir(files.map((f) => f.source_file));

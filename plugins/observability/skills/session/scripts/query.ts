@@ -23,9 +23,13 @@ export interface QueryAdapter {
 }
 
 export function sqlLiteral(value: string | number | null): string {
-  if (value === null) return "NULL";
+  if (value === null) {
+    return "NULL";
+  }
   if (typeof value === "number") {
-    if (!Number.isFinite(value)) throw new Error(`Cannot bind non-finite number: ${value}`);
+    if (!Number.isFinite(value)) {
+      throw new Error(`Cannot bind non-finite number: ${value}`);
+    }
     return String(value);
   }
   return `'${value.replaceAll("'", "''")}'`;
@@ -35,7 +39,9 @@ export function sqlLiteral(value: string | number | null): string {
 // quoted as a SQL identifier, which no parameter binding covers.
 function* bindings(params: QueryParams): Generator<[string, string | number | null]> {
   for (const [key, value] of Object.entries(params)) {
-    if (value === undefined) continue;
+    if (value === undefined) {
+      continue;
+    }
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) {
       throw new Error(`Invalid query parameter name: ${key}`);
     }
@@ -118,7 +124,9 @@ export function cliAdapter(dbPath: string, options: CliOptions = {}): QueryAdapt
         proc.exited,
       ]);
 
-      if (signal.aborted) throw new Error(`duckdb timed out after ${timeoutMs}ms`);
+      if (signal.aborted) {
+        throw new Error(`duckdb timed out after ${timeoutMs}ms`);
+      }
       if (code !== 0) {
         const detail = err.trim();
         throw new Error(detail !== "" ? detail : `duckdb exited ${code}`);

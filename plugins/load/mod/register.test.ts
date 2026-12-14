@@ -1,5 +1,6 @@
 import type { AgentInfo, EngineInterface, On, ProcessRunResult } from "claude-code";
-import { type Engine, type MockClock, describe, expect, mock, test } from "claude-code/testing";
+import { describe, expect, mock, test } from "claude-code/testing";
+import type { Engine, MockClock } from "claude-code/testing";
 
 type ModEventsInput = Parameters<EngineInterface["modEvents"]["emit"]>[0];
 
@@ -67,23 +68,30 @@ function worldOf(on: On): World {
   on("session.end", ($, e) => ({ sessionId: e.sessionId }));
   on("process.run", ($, e) => {
     const [bin, ...args] = e.argv;
-    if (bin === "ps") return { value: ran(world.ps) };
-    if (bin === "sysctl") return { value: ran(world.load) };
+    if (bin === "ps") {
+      return { value: ran(world.ps) };
+    }
+    if (bin === "sysctl") {
+      return { value: ran(world.load) };
+    }
     if (args.at(-1) === "close") {
       const session = args[1] ?? "";
       world.closed.push(session);
       world.live.delete(session);
       return { value: ran("") };
     }
-    if (world.list) return { value: world.list };
+    if (world.list) {
+      return { value: world.list };
+    }
     const sessions = [...world.live];
     return { value: ran(JSON.stringify({ success: true, data: { sessions } })) };
   });
   on("tool.call", ($, e) => {
     if (e.tool === "Bash") {
       world.ran.push(e.command);
-      for (const match of e.command.matchAll(/--session (\S+) open/g))
+      for (const match of e.command.matchAll(/--session (\S+) open/g)) {
         world.live.add(match[1] ?? "");
+      }
     }
     return { result: "ok" };
   });
@@ -158,7 +166,9 @@ describe("register", () => {
     world.list = ran(JSON.stringify({ data: { sessions: "nope" } }));
     const malformed = await bash($, "agent-browser --session ev-3 open z", "a1");
 
-    for (const result of [failed, garbled, malformed]) expect(result.deny).toBeUndefined();
+    for (const result of [failed, garbled, malformed]) {
+      expect(result.deny).toBeUndefined();
+    }
     expect(world.ran).toHaveLength(3);
     expect(names(world)).toEqual(["error", "error", "error"]);
 

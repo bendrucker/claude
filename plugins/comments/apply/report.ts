@@ -2,10 +2,10 @@ import type { Verdict } from "../judge/schema";
 
 /** ANSI colors (0-15) remap under the terminal theme, so they adapt to light/dark. */
 export const color = {
-  dim: (s: string): string => `\x1b[2m${s}\x1b[0m`,
-  bold: (s: string): string => `\x1b[1m${s}\x1b[0m`,
-  red: (s: string): string => `\x1b[31m${s}\x1b[0m`,
-  yellow: (s: string): string => `\x1b[33m${s}\x1b[0m`,
+  dim: (s: string): string => `\u001b[2m${s}\u001b[0m`,
+  bold: (s: string): string => `\u001b[1m${s}\u001b[0m`,
+  red: (s: string): string => `\u001b[31m${s}\u001b[0m`,
+  yellow: (s: string): string => `\u001b[33m${s}\u001b[0m`,
 };
 
 /** One flagged comment to render: location, the judge's verdict, and its text. */
@@ -25,7 +25,9 @@ function firstLine(text: string): string {
 }
 
 function actionLabel(verdict: Verdict): string {
-  if (verdict.action !== "trim") return verdict.action;
+  if (verdict.action !== "trim") {
+    return verdict.action;
+  }
   return verdict.trimTo != null && verdict.trimTo !== "" ? "trim" : "delete";
 }
 
@@ -54,7 +56,9 @@ export function summarize(items: ReportItem[]): string {
  */
 export function renderReport(items: ReportItem[], options: { fix: boolean }): string {
   const flagged = items.filter((item) => item.verdict.action !== "keep");
-  if (flagged.length === 0) return color.dim("No slop comments found.");
+  if (flagged.length === 0) {
+    return color.dim("No slop comments found.");
+  }
 
   const byFile = new Map<string, ReportItem[]>();
   for (const item of flagged) {
@@ -74,7 +78,9 @@ export function renderReport(items: ReportItem[], options: { fix: boolean }): st
       );
       lines.push(`      ${verdict.rationale}`);
       if (verdict.action === "rewrite" && verdict.rewrite != null && verdict.rewrite !== "") {
-        if (text != null && text !== "") lines.push(color.dim(`      old: ${firstLine(text)}`));
+        if (text != null && text !== "") {
+          lines.push(color.dim(`      old: ${firstLine(text)}`));
+        }
         lines.push(color.dim(`      new: ${firstLine(verdict.rewrite)}`));
       }
       if (options.fix && verdict.suggestedFix != null && verdict.suggestedFix !== "") {

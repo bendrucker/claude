@@ -27,7 +27,9 @@ async function readBlocks(): Promise<Map<string, string>> {
   const readme = await Bun.file(join(import.meta.dirname, "README.md")).text();
   const blocks = new Map<string, string>();
   visit(fromMarkdown(readme), "code", (node: Code) => {
-    if (node.lang !== null && node.lang !== undefined) blocks.set(node.lang, node.value);
+    if (node.lang !== null && node.lang !== undefined) {
+      blocks.set(node.lang, node.value);
+    }
   });
   return blocks;
 }
@@ -73,10 +75,16 @@ function take(entry: Entry, path: string): Json {
     return value;
   }
   let parent: Json | undefined = entry[root];
-  for (const key of keys.slice(0, -1)) parent = isMap(parent) ? parent[key] : undefined;
-  if (!isMap(parent)) throw new Error(`${path} is missing`);
+  for (const key of keys.slice(0, -1)) {
+    parent = isMap(parent) ? parent[key] : undefined;
+  }
+  if (!isMap(parent)) {
+    throw new Error(`${path} is missing`);
+  }
   const last = keys.at(-1) ?? "";
-  if (!(last in parent)) throw new Error(`${path} is missing`);
+  if (!(last in parent)) {
+    throw new Error(`${path} is missing`);
+  }
   const value = parent[last] ?? null;
   delete parent[last];
   return value;
@@ -89,14 +97,18 @@ function put(entry: Entry, path: string, value: Json): void {
     return;
   }
   const target = entry[root];
-  if (!isMap(target) || keys.length > 1) throw new Error(`cannot set ${path}`);
+  if (!isMap(target) || keys.length > 1) {
+    throw new Error(`cannot set ${path}`);
+  }
   target[keys[0] ?? ""] = value;
 }
 
 function peek(entry: Entry, path: string): Json | undefined {
   const [root, keys] = keysOf(path);
   let value: Json | undefined = entry[root];
-  for (const key of keys) value = isMap(value) ? value[key] : undefined;
+  for (const key of keys) {
+    value = isMap(value) ? value[key] : undefined;
+  }
   return value;
 }
 
@@ -114,7 +126,9 @@ const GOTIME: [string, string][] = [
 
 function layoutPattern(layout: string): RegExp {
   let pattern = layout;
-  for (const [token, re] of GOTIME) pattern = pattern.replace(token, re);
+  for (const [token, re] of GOTIME) {
+    pattern = pattern.replace(token, re);
+  }
   return new RegExp(`^${pattern}$`);
 }
 

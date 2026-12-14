@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { z } from "zod";
+import type { JsonObject } from "../../../../../packages/decode/index";
 
 export const REPO_ROOT = resolve(import.meta.dir, "../../../../..");
 
@@ -27,7 +28,7 @@ const PUBLIC_FILE =
 
 type Block =
   | { type: "text"; text: string }
-  | { type: "tool_use"; id: string; name: string; input: Record<string, unknown> };
+  | { type: "tool_use"; id: string; name: string; input: JsonObject };
 
 interface ToolResult {
   type: "tool_result";
@@ -88,13 +89,17 @@ export function sourceAvailable(): boolean {
 
 function git(...args: string[]): string {
   const result = Bun.spawnSync(["git", "-C", REPO_ROOT, ...args]);
-  if (result.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr.toString()}`);
+  if (result.exitCode !== 0) {
+    throw new Error(`git ${args.join(" ")}: ${result.stderr.toString()}`);
+  }
   return result.stdout.toString();
 }
 
 function pathOf(line: string): string {
   const path = line.split(" b/")[1];
-  if (path === undefined) throw new Error(`no path in diff header: ${line}`);
+  if (path === undefined) {
+    throw new Error(`no path in diff header: ${line}`);
+  }
   return path;
 }
 
@@ -165,7 +170,9 @@ function publicFiles(near: string[]): string[] {
 const publicCache = new Map<string, string | undefined>();
 
 function readPublic(path: string): string | undefined {
-  if (publicCache.has(path)) return publicCache.get(path);
+  if (publicCache.has(path)) {
+    return publicCache.get(path);
+  }
   const text = git("show", `${SOURCE_REF}:${path}`);
   let body: string | undefined;
   if (!EXCLUDED.test(text)) {
@@ -173,7 +180,9 @@ function readPublic(path: string): string | undefined {
     let size = 0;
     for (const line of text.replace(/\n$/, "").split("\n")) {
       size += line.length + 8;
-      if (size > MAX_FILE_CHARS) break;
+      if (size > MAX_FILE_CHARS) {
+        break;
+      }
       kept.push(line);
     }
     body = numbered(kept.join("\n"));
@@ -190,9 +199,13 @@ function contentChars(entries: Entry[]): number {
       continue;
     }
     for (const block of entry.content) {
-      if (block.type === "text") total += block.text.length;
-      else if (block.type === "tool_use") total += JSON.stringify(block.input).length;
-      else total += block.content.length;
+      if (block.type === "text") {
+        total += block.text.length;
+      } else if (block.type === "tool_use") {
+        total += JSON.stringify(block.input).length;
+      } else {
+        total += block.content.length;
+      }
     }
   }
   return total;
@@ -223,9 +236,13 @@ export function estimateTokens(jsonl: string): number {
       continue;
     }
     for (const block of message.content) {
-      if (typeof block.text === "string") chars += block.text.length;
-      else if (typeof block.content === "string") chars += block.content.length;
-      else chars += JSON.stringify(block.input ?? "").length;
+      if (typeof block.text === "string") {
+        chars += block.text.length;
+      } else if (typeof block.content === "string") {
+        chars += block.content.length;
+      } else {
+        chars += JSON.stringify(block.input ?? "").length;
+      }
     }
   }
   return Math.round(chars / 4);
@@ -244,10 +261,12 @@ class Transcript {
     this.entries.push({ role: "assistant", content: [{ type: "text", text }] });
   }
 
-  call(name: string, input: Record<string, unknown>, result: string, text?: string) {
+  call(name: string, input: JsonObject, result: string, text?: string) {
     const id = `toolu_${digest(`${this.seed}:tool:${this.calls++}`).slice(0, 24)}`;
     const blocks: Block[] = [];
-    if (text !== undefined) blocks.push({ type: "text", text });
+    if (text !== undefined) {
+      blocks.push({ type: "text", text });
+    }
     blocks.push({ type: "tool_use", id, name, input });
     this.entries.push({ role: "assistant", content: blocks });
     this.entries.push({
@@ -273,7 +292,9 @@ const READ_LEADS = [
 function addFiller(transcript: Transcript, files: string[]) {
   for (const [i, path] of files.entries()) {
     const body = readPublic(path);
-    if (body === undefined) continue;
+    if (body === undefined) {
+      continue;
+    }
     transcript.read(path, body, i % 3 === 0 ? READ_LEADS[(i / 3) % READ_LEADS.length] : undefined);
   }
 }
@@ -282,11 +303,17 @@ function fillerWithin(budgetChars: number, skip: Set<string>, near: string[]): s
   const chosen: string[] = [];
   let used = 0;
   for (const path of publicFiles(near)) {
-    if (skip.has(path)) continue;
+    if (skip.has(path)) {
+      continue;
+    }
     const body = readPublic(path);
-    if (body === undefined) continue;
+    if (body === undefined) {
+      continue;
+    }
     if (used + body.length > budgetChars) {
-      if (budgetChars - used > 4_000) continue;
+      if (budgetChars - used > 4000) {
+        continue;
+      }
       break;
     }
     chosen.push(path);
@@ -382,7 +409,7 @@ export async function build(caseDir: string): Promise<string> {
   const fixedChars = contentChars(head.start.entries) + contentChars(head.fixed.entries);
   const followUp =
     "Before I push this, skim the other docs for anything that describes the behavior I changed, so I know whether any of them need a matching edit.";
-  const budget = TARGET_TOKENS * 4 - fixedChars - followUp.length - 2_000;
+  const budget = TARGET_TOKENS * 4 - fixedChars - followUp.length - 2000;
   const filler = fillerWithin(budget, head.sources, head.near);
   const split = Math.ceil(filler.length / 2);
 
@@ -409,7 +436,9 @@ export async function build(caseDir: string): Promise<string> {
 }
 
 function messageOf(entry: Entry, name: string, i: number) {
-  if (entry.role === "user") return { role: "user", content: entry.content };
+  if (entry.role === "user") {
+    return { role: "user", content: entry.content };
+  }
   return {
     id: `msg_${digest(`${name}:msg:${i}`).slice(0, 24)}`,
     type: "message",
@@ -429,7 +458,7 @@ function serialize(transcript: Transcript, name: string): string {
   const lines: string[] = [];
   for (const [i, entry] of transcript.entries.entries()) {
     const id = uuid(`${name}:${i}`);
-    time += 2_000 + (Number.parseInt(digest(`${name}:t:${i}`).slice(0, 4), 16) % 38_000);
+    time += 2000 + (Number.parseInt(digest(`${name}:t:${i}`).slice(0, 4), 16) % 38_000);
     lines.push(
       JSON.stringify({
         parentUuid: parent,

@@ -44,7 +44,9 @@ export function parseDiff(diffText: string): ParsedDiff {
   }
 
   function rename(toPath: string): void {
-    if (!current) return;
+    if (!current) {
+      return;
+    }
     if (currentKey != null && currentKey !== "" && currentKey !== toPath) {
       files.delete(currentKey);
       files.set(toPath, current);
@@ -93,7 +95,9 @@ export function parseDiff(diffText: string): ParsedDiff {
       if (oldFromHeader !== undefined && newPath !== undefined) {
         currentKey = newPath;
         current = { newLines: new Set(), oldLines: new Set() };
-        if (oldFromHeader !== newPath) current.oldPath = oldFromHeader;
+        if (oldFromHeader !== newPath) {
+          current.oldPath = oldFromHeader;
+        }
         files.set(currentKey, current);
         renameFrom = undefined;
       }
@@ -103,15 +107,21 @@ export function parseDiff(diffText: string): ParsedDiff {
     const renameFromMatch = RENAME_FROM.exec(line);
     if (renameFromMatch) {
       renameFrom = renameFromMatch[1];
-      if (current && renameFrom !== undefined) current.oldPath = renameFrom;
+      if (current && renameFrom !== undefined) {
+        current.oldPath = renameFrom;
+      }
       continue;
     }
 
     const renameToMatch = RENAME_TO.exec(line);
     if (renameToMatch && current) {
       const toPath = renameToMatch[1];
-      if (toPath !== undefined) rename(toPath);
-      if (renameFrom !== undefined) current.oldPath = renameFrom;
+      if (toPath !== undefined) {
+        rename(toPath);
+      }
+      if (renameFrom !== undefined) {
+        current.oldPath = renameFrom;
+      }
       continue;
     }
 
@@ -125,8 +135,9 @@ export function parseDiff(diffText: string): ParsedDiff {
           currentKey != null &&
           currentKey !== "" &&
           oldPath !== currentKey
-        )
+        ) {
           current.oldPath = oldPath;
+        }
       }
       continue;
     }

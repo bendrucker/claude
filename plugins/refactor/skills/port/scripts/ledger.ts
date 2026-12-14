@@ -29,8 +29,9 @@ export function merge(previous: Ledger, observations: Observation[]): Ledger {
   const seen = new Map<string, Row>();
   for (const o of observations) {
     const row = seen.get(o.fingerprint);
-    if (row) row.count++;
-    else
+    if (row) {
+      row.count++;
+    } else {
       seen.set(o.fingerprint, {
         fingerprint: o.fingerprint,
         checkpoint: o.checkpoint,
@@ -41,23 +42,25 @@ export function merge(previous: Ledger, observations: Observation[]): Ledger {
         new: o.new,
         note: "",
       });
+    }
   }
   const rows: Row[] = [];
   for (const before of previous.rows) {
     const now = seen.get(before.fingerprint);
     seen.delete(before.fingerprint);
-    if (now)
+    if (now) {
       rows.push({
         ...now,
         status: before.status === "fixed" ? "open" : before.status,
         note: before.note,
       });
-    else
+    } else {
       rows.push({
         ...before,
         count: 0,
         status: before.status === "open" ? "fixed" : before.status,
       });
+    }
   }
   rows.push(...seen.values());
   return { rows: rows.toSorted((a, b) => b.count - a.count) };

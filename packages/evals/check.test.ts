@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { check, earlyClose, emptyPrompts, type Mismatch, shadowed } from "./check";
+import { check, earlyClose, emptyPrompts, shadowed } from "./check";
+import type { Mismatch } from "./check";
 
 async function suite(files: Record<string, string>): Promise<string> {
   const dir = mkdtempSync(join(tmpdir(), "check-"));

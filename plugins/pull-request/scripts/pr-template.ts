@@ -38,7 +38,7 @@ export async function findTemplate(provider: Provider, repoRoot: string): Promis
 
 function getRepoRoot(): string {
   return execSync("git rev-parse --show-toplevel", {
-    encoding: "utf-8",
+    encoding: "utf8",
     stdio: ["pipe", "pipe", "pipe"],
   }).trim();
 }

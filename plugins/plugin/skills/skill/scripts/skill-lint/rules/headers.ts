@@ -3,7 +3,9 @@ import { boldLabelLines } from "./markdown";
 
 function frontmatterOffset(content: SkillContent): number {
   const prefixLength = content.raw.length - content.body.length;
-  if (prefixLength <= 0) return 0;
+  if (prefixLength <= 0) {
+    return 0;
+  }
   return content.raw.slice(0, prefixLength).split("\n").length - 1;
 }
 

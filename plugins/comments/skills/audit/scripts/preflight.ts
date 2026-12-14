@@ -1,33 +1,20 @@
 import { join } from "node:path";
 import { isCleanTree } from "../../../apply/branch";
 import { color } from "../../../apply/report";
-import {
-  type CollectedComment,
-  type CollectOptions,
-  collectDiff,
-  collectRepo,
-  type MrSource,
-  resolveMrSource,
-} from "../../../detection/collect";
-import { densityWeights, type ScoredFile } from "../../../detection/density";
+import { collectDiff, collectRepo, resolveMrSource } from "../../../detection/collect";
+import type { CollectedComment, CollectOptions, MrSource } from "../../../detection/collect";
+import { densityWeights } from "../../../detection/density";
+import type { ScoredFile } from "../../../detection/density";
 import type { DiffOptions } from "../../../detection/diff";
-import {
-  type AuditHistory,
-  MIN_JUDGED,
-  readHistory,
-  shapeWeight,
-  shapeWeights,
-} from "../../../detection/history";
-import { rankCommentsWeighted, type SortKey } from "../../../detection/rank";
+import { MIN_JUDGED, readHistory, shapeWeight, shapeWeights } from "../../../detection/history";
+import type { AuditHistory } from "../../../detection/history";
+import { rankCommentsWeighted } from "../../../detection/rank";
+import type { SortKey } from "../../../detection/rank";
 import type { JudgeAdapter } from "../../../judge/adapter";
-import {
-  buildJob,
-  type BuildJobOptions,
-  DEFAULT_JOB_BASE,
-  writeJob,
-  type WrittenJob,
-} from "../../../judge/job";
-import { AuditError, type AuditIo } from "./io";
+import { buildJob, DEFAULT_JOB_BASE, writeJob } from "../../../judge/job";
+import type { BuildJobOptions, WrittenJob } from "../../../judge/job";
+import { AuditError } from "./io";
+import type { AuditIo } from "./io";
 
 /**
  * Fixed token cost of one judging agent beyond its comment payload: the Claude
@@ -70,7 +57,9 @@ function preview(text: string): string {
  * rather than appearing the run it starts to matter.
  */
 export function describeHistory(history: AuditHistory): string | null {
-  if (history.judged === 0) return null;
+  if (history.judged === 0) {
+    return null;
+  }
   const rate = `${Math.round((history.actioned / history.judged) * 100)}%`;
   const parts = [
     `History: ${history.actioned}/${history.judged} judged comments actioned across ${history.runs} runs (${rate}).`,
@@ -99,7 +88,9 @@ async function collect(
   onFileDensity: (file: ScoredFile) => void,
 ): Promise<CollectedComment[]> {
   const scope: CollectOptions = { onFileDensity };
-  if (options.pathGlobs) scope.pathGlobs = options.pathGlobs;
+  if (options.pathGlobs) {
+    scope.pathGlobs = options.pathGlobs;
+  }
   if (options.all) {
     if (!(await isCleanTree())) {
       throw new AuditError(
@@ -109,8 +100,12 @@ async function collect(
     return collectRepo(scope);
   }
   const diff: DiffOptions = {};
-  if (options.base != null && options.base !== "") diff.base = options.base;
-  if (options.mr != null && options.mr !== "") diff.mr = options.mr;
+  if (options.base != null && options.base !== "") {
+    diff.base = options.base;
+  }
+  if (options.mr != null && options.mr !== "") {
+    diff.mr = options.mr;
+  }
   let mrSource: MrSource | null = null;
   if (diff.mr != null) {
     mrSource = await resolveMrSource(diff.mr);
@@ -162,8 +157,9 @@ export async function preflight(
   }
 
   const jobOptions: BuildJobOptions = { fix: options.fix };
-  if (options.shardSize != null && options.shardSize !== 0)
+  if (options.shardSize != null && options.shardSize !== 0) {
     jobOptions.shardSize = options.shardSize;
+  }
   const descriptor = await buildJob(limited, jobOptions);
   const written = await writeJob(descriptor, options.jobBase);
   // An --mr job records comment text from the remote MR ref, but apply trims
@@ -199,7 +195,9 @@ export async function preflight(
     );
   }
   const evidence = describeHistory(history);
-  if (evidence !== null) io.log(color.dim(evidence));
+  if (evidence !== null) {
+    io.log(color.dim(evidence));
+  }
   io.log("");
 
   await judge(written);

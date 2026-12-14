@@ -52,7 +52,9 @@ function parseSegments(lines: string[]): Segment[] {
   const segments: Segment[] = [];
 
   for (const [index, line] of lines.entries()) {
-    if (!line.startsWith(TRAVEL_TIME)) continue;
+    if (!line.startsWith(TRAVEL_TIME)) {
+      continue;
+    }
 
     const origin = airport(lines[index - 1]);
     const destination = airport(lines[index + 2]);
@@ -69,13 +71,16 @@ function parseSegments(lines: string[]): Segment[] {
       !present(flightLine) ||
       !present(cabin) ||
       !present(aircraftLine)
-    )
+    ) {
       continue;
+    }
 
     const flightMatch = FLIGHT.exec(flightLine);
     const carrier = flightMatch?.[1];
     const flight = flightMatch?.[2];
-    if (!present(carrier) || !present(flight)) continue;
+    if (!present(carrier) || !present(flight)) {
+      continue;
+    }
 
     // The aircraft line repeats the flight code with no separator, as in
     // "Airbus A320UA 817". Trimming the code off the end leaves the aircraft.
@@ -87,15 +92,21 @@ function parseSegments(lines: string[]): Segment[] {
     let warning: string | null = null;
     for (let cursor = index + 6; cursor < lines.length; cursor++) {
       const detail = lines[cursor];
-      if (!present(detail) || detail.startsWith(TRAVEL_TIME) || detail.startsWith("###")) break;
+      if (!present(detail) || detail.startsWith(TRAVEL_TIME) || detail.startsWith("###")) {
+        break;
+      }
       const bullet = BULLET.exec(detail)?.[1];
       if (present(bullet)) {
         amenities.push(bullet);
         continue;
       }
       // Anything unbulleted straight after the aircraft is Google's on-time note.
-      if (cursor === index + 6) warning = detail;
-      if (amenities.length > 0) break;
+      if (cursor === index + 6) {
+        warning = detail;
+      }
+      if (amenities.length > 0) {
+        break;
+      }
     }
 
     segments.push({
@@ -121,13 +132,17 @@ function parseFares(lines: string[]): Fare[] {
   const fares: Fare[] = [];
 
   for (const [index, line] of lines.entries()) {
-    if (!line.startsWith("### ")) continue;
+    if (!line.startsWith("### ")) {
+      continue;
+    }
 
     const amenities: string[] = [];
     let price: number | null = null;
     for (let cursor = index + 1; cursor < lines.length; cursor++) {
       const detail = lines[cursor];
-      if (!present(detail) || detail.startsWith("###")) break;
+      if (!present(detail) || detail.startsWith("###")) {
+        break;
+      }
       const bullet = BULLET.exec(detail)?.[1];
       if (present(bullet)) {
         amenities.push(bullet);
@@ -137,12 +152,16 @@ function parseFares(lines: string[]): Fare[] {
         price = money(detail);
         continue;
       }
-      if (amenities.length > 0) break;
+      if (amenities.length > 0) {
+        break;
+      }
     }
 
     // Every fare enumerates what it includes. Other `###` sections on the page,
     // such as Price insights, carry a dollar figure but no such list.
-    if (amenities.length === 0) continue;
+    if (amenities.length === 0) {
+      continue;
+    }
     fares.push({ name: line.slice(4).trim(), price, amenities });
   }
 

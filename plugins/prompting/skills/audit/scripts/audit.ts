@@ -7,6 +7,7 @@ import { Command } from "@commander-js/extra-typings";
 import { table } from "table";
 import { z } from "zod";
 import { AGENT_FACING } from "../../scan/scripts/scan";
+import type { JsonObject } from "../../../../../packages/decode/index";
 
 export const CLASSES = [
   "no-op",
@@ -101,7 +102,9 @@ async function git(root: string, args: string[]): Promise<string> {
     new Response(proc.stderr).text(),
     proc.exited,
   ]);
-  if (code !== 0) throw new Error(`git ${args.join(" ")}: ${stderr.trim()}`);
+  if (code !== 0) {
+    throw new Error(`git ${args.join(" ")}: ${stderr.trim()}`);
+  }
   return stdout;
 }
 
@@ -118,7 +121,9 @@ export async function repoName(root: string): Promise<string> {
 export async function readJsonl<T>(path: string, schema: z.ZodType<T>): Promise<T[]> {
   const text = await Bun.file(path).text();
   return text.split("\n").flatMap((line, index) => {
-    if (line.trim() === "") return [];
+    if (line.trim() === "") {
+      return [];
+    }
     try {
       return [schema.parse(JSON.parse(line))];
     } catch (error) {
@@ -172,7 +177,9 @@ function deletionSpan(text: string, start: number, end: number): [number, number
     const afterBlank = text[to] === "\n";
     const beforeBlank = from >= 2 && text[from - 1] === "\n" && text[from - 2] === "\n";
     if (from === 0 && afterBlank) {
-      while (text[to] === "\n") to++;
+      while (text[to] === "\n") {
+        to++;
+      }
     } else if (beforeBlank && (afterBlank || to === text.length)) {
       from--;
     } else if (newline === -1 && from > 0) {
@@ -183,9 +190,13 @@ function deletionSpan(text: string, start: number, end: number): [number, number
   let from = start;
   let to = end;
   if (leading) {
-    while (text[to] === " " || text[to] === "\t") to++;
+    while (text[to] === " " || text[to] === "\t") {
+      to++;
+    }
   } else if (trailing) {
-    while (text[from - 1] === " " || text[from - 1] === "\t") from--;
+    while (text[from - 1] === " " || text[from - 1] === "\t") {
+      from--;
+    }
   } else if (text[from - 1] === " " && text[to] === " ") {
     to++;
   }
@@ -205,8 +216,12 @@ export function edit(
   replacement: string,
 ): Edit | "missing" | "ambiguous" {
   const at = quote === "" ? -1 : text.indexOf(quote);
-  if (at === -1) return "missing";
-  if (text.includes(quote, at + 1)) return "ambiguous";
+  if (at === -1) {
+    return "missing";
+  }
+  if (text.includes(quote, at + 1)) {
+    return "ambiguous";
+  }
   const [start, end] =
     replacement === "" ? deletionSpan(text, at, at + quote.length) : [at, at + quote.length];
   return {
@@ -230,9 +245,13 @@ export function unedit(text: string, applied: Applied): string | undefined {
   ];
   for (const [head, tail] of anchors) {
     const needle = head + inserted + tail;
-    if (needle === "") continue;
+    if (needle === "") {
+      continue;
+    }
     const at = text.indexOf(needle);
-    if (at === -1 || text.includes(needle, at + 1)) continue;
+    if (at === -1 || text.includes(needle, at + 1)) {
+      continue;
+    }
     const start = at + head.length;
     return text.slice(0, start) + removed + text.slice(start + inserted.length);
   }
@@ -281,8 +300,12 @@ const CHECK_TIMEOUT_MS = 120_000;
  */
 export async function verifyCheck(root: string, check: Check): Promise<string | undefined> {
   const path = resolve(root, check.file);
-  if (!path.startsWith(`${resolve(root)}/`)) return "check file is outside the repository";
-  if (await Bun.file(path).exists()) return "check file already exists";
+  if (!path.startsWith(`${resolve(root)}/`)) {
+    return "check file is outside the repository";
+  }
+  if (await Bun.file(path).exists()) {
+    return "check file already exists";
+  }
   if ((await Bun.$`test -d ${dirname(path)}`.nothrow().quiet()).exitCode !== 0) {
     return "check file's directory does not exist";
   }
@@ -303,7 +326,9 @@ export async function verifyCheck(root: string, check: Check): Promise<string | 
       new Response(proc.stderr).text(),
       proc.exited,
     ]);
-    if (code === 0) return "the command passed the planted violation";
+    if (code === 0) {
+      return "the command passed the planted violation";
+    }
     if (!`${stdout}${stderr}`.includes(basename(path))) {
       return `the command exited ${code} without naming the check file`;
     }
@@ -330,8 +355,11 @@ export async function verifyProposals(
         ? undefined
         : // oxlint-disable-next-line no-await-in-loop -- two checks may plant the same path.
           await verifyCheck(root, proposal.check);
-    if (why === undefined) result.verified.push(proposal);
-    else result.unverified.push({ id: proposal.id, file: proposal.file, why });
+    if (why === undefined) {
+      result.verified.push(proposal);
+    } else {
+      result.unverified.push({ id: proposal.id, file: proposal.file, why });
+    }
   }
   return result;
 }
@@ -374,8 +402,11 @@ export async function applyProposals(
     const delta = result.inserted.length - result.removed.length;
     const file = points.get(proposal.file) ?? [];
     for (const point of file) {
-      if (point.at >= end) point.at += delta;
-      else if (point.at > result.start) point.at = result.start;
+      if (point.at >= end) {
+        point.at += delta;
+      } else if (point.at > result.start) {
+        point.at = result.start;
+      }
     }
     file.push({
       applied: {
@@ -423,7 +454,9 @@ export async function revertEdits(
   const result: RevertResult = { reverted: [], failed: [] };
   const known = new Set(applied.map((row) => row.id));
   for (const id of ids) {
-    if (!known.has(id)) result.failed.push({ id, why: "not an applied proposal" });
+    if (!known.has(id)) {
+      result.failed.push({ id, why: "not an applied proposal" });
+    }
   }
   const targets = applied.filter((row) => ids.includes(row.id)).toReversed();
   const texts = await readFiles(
@@ -487,7 +520,9 @@ const rate = (part: number, whole: number): string =>
 export function classTable(verdicts: readonly Verdict[]): string {
   const rows = CLASSES.flatMap((name) => {
     const proposed = verdicts.filter((verdict) => verdict.class === name);
-    if (proposed.length === 0) return [];
+    if (proposed.length === 0) {
+      return [];
+    }
     const accepted = proposed.filter((verdict) => verdict.accepted).length;
     return [[name, String(proposed.length), String(accepted), rate(accepted, proposed.length)]];
   });
@@ -501,7 +536,9 @@ export function classTable(verdicts: readonly Verdict[]): string {
 
 export function eventsRoot(env: Env = process.env): string {
   const override = env[EVENTS_DIR_VAR];
-  if (override !== undefined && override !== "") return override;
+  if (override !== undefined && override !== "") {
+    return override;
+  }
   const config = env.CLAUDE_CONFIG_DIR;
   const base = config !== undefined && config !== "" ? config : join(homedir(), ".claude");
   return join(base, "mod-events");
@@ -514,16 +551,14 @@ function sessionOf(env: Env): string | undefined {
 
 export interface AuditEvent {
   event: "proposal" | "verdict";
-  detail: Record<string, unknown>;
+  detail: JsonObject;
 }
 
-export function eventRecord(
-  event: AuditEvent,
-  at: Date,
-  sessionId?: string,
-): Record<string, unknown> {
-  const attributes: Record<string, unknown> = { ...event.detail };
-  if (sessionId !== undefined) attributes["session.id"] = sessionId;
+export function eventRecord(event: AuditEvent, at: Date, sessionId?: string): JsonObject {
+  const attributes: JsonObject = { ...event.detail };
+  if (sessionId !== undefined) {
+    attributes["session.id"] = sessionId;
+  }
   return {
     timestamp: at.toISOString(),
     severity_text: "INFO",
@@ -539,8 +574,12 @@ export function eventRecord(
 // never land in the live log.
 export async function emit(events: readonly AuditEvent[], env: Env = process.env): Promise<void> {
   const overridden = (env[EVENTS_DIR_VAR] ?? "") !== "";
-  if (env.NODE_ENV === "test" && !overridden) return;
-  if (events.length === 0) return;
+  if (env.NODE_ENV === "test" && !overridden) {
+    return;
+  }
+  if (events.length === 0) {
+    return;
+  }
   const at = new Date();
   const sessionId = sessionOf(env);
   const dir = join(eventsRoot(env), sessionId ?? "cli");
@@ -587,7 +626,9 @@ const unitsCommand = new Command("units")
       console.log(JSON.stringify(found, null, 2));
       return;
     }
-    for (const { unit, files } of found) console.log([unit, ...files].join("\t"));
+    for (const { unit, files } of found) {
+      console.log([unit, ...files].join("\t"));
+    }
   });
 
 const checkCommand = new Command("check")

@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import type { PreToolUseHookInput } from "@anthropic-ai/claude-agent-sdk";
 import { getDefaultState, normalizeInput, processInput } from "./save-issue";
+import type { JsonObject } from "../../../packages/decode/index";
 
 function mockInput(
-  toolInput: Record<string, unknown>,
+  toolInput: JsonObject,
   toolName = "mcp__claude_ai_Linear__save_issue",
 ): PreToolUseHookInput {
   return {

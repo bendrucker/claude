@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { z } from "zod";
-import { createHandler, type Pair } from "./ab-server";
+import { createHandler } from "./ab-server";
+import type { Pair } from "./ab-server";
 
 function makePair(overrides: Partial<Pair> = {}): Pair {
   return {

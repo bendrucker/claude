@@ -2,7 +2,6 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
   compactDatabase,
-  type Database,
   ensureIndex,
   ensureSchema,
   getDb,
@@ -10,7 +9,10 @@ import {
   profilesDir,
   sessionDbPath,
 } from "./db";
-import { emit as emitEvent, errorClass, type IndexEvent } from "./events";
+import type { Database } from "./db";
+import { emit as emitEvent, errorClass } from "./events";
+import type { IndexEvent } from "./events";
+import type { JsonObject } from "../../../../../packages/decode/index";
 
 export interface WriterDeps {
   open?: (dataDir: string) => Promise<Database>;
@@ -40,10 +42,10 @@ export function isLockError(error: unknown): boolean {
   return /lock/i.test(String(error));
 }
 
-function recorder(deps: WriterDeps, extra: Record<string, unknown> = {}) {
+function recorder(deps: WriterDeps, extra: JsonObject = {}) {
   const started = performance.now();
   const emit = deps.emit ?? emitEvent;
-  return (outcome: string, detail: Record<string, unknown> = {}): Promise<void> =>
+  return (outcome: string, detail: JsonObject = {}): Promise<void> =>
     emit({
       event: "refresh",
       ok: outcome !== "error" && outcome !== "killed",
@@ -60,8 +62,12 @@ export async function checkStamp(
 ): Promise<boolean> {
   const record = recorder(deps);
   const stamp = Bun.file(stampPath(dataDir));
-  if (!(await Bun.file(sessionDbPath(dataDir)).exists()) || !(await stamp.exists())) return false;
-  if (Date.now() - stamp.lastModified >= maxAgeMs) return false;
+  if (!(await Bun.file(sessionDbPath(dataDir)).exists()) || !(await stamp.exists())) {
+    return false;
+  }
+  if (Date.now() - stamp.lastModified >= maxAgeMs) {
+    return false;
+  }
   await record("stamp-fresh");
   return true;
 }
@@ -80,7 +86,9 @@ async function openWriter(dataDir: string, deps: WriterDeps, lockWaitMs = 750): 
       // oxlint-disable-next-line no-await-in-loop -- retry loop: an attempt runs only because the previous one hit the write lock.
       return await open(dataDir);
     } catch (error) {
-      if (!isLockError(error) || performance.now() >= deadline) throw error;
+      if (!isLockError(error) || performance.now() >= deadline) {
+        throw error;
+      }
     }
     // oxlint-disable-next-line no-await-in-loop -- backoff between lock retries.
     await Bun.sleep(retryDelayMs);
@@ -169,12 +177,16 @@ export async function withReader<T>(
   dataDir: string,
   work: (db: Database) => Promise<T>,
 ): Promise<T | undefined> {
-  if (!(await Bun.file(sessionDbPath(dataDir)).exists())) return undefined;
+  if (!(await Bun.file(sessionDbPath(dataDir)).exists())) {
+    return undefined;
+  }
   let db: Database;
   try {
     db = await getReadOnlyDb(dataDir);
   } catch (error) {
-    if (!isLockError(error)) throw error;
+    if (!isLockError(error)) {
+      throw error;
+    }
     console.error("session index: a refresh holds the index, skipping it");
     return undefined;
   }

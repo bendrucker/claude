@@ -6,7 +6,8 @@ import { DuckDBInstance } from "@duckdb/node-api";
 import { $ } from "bun";
 import { z } from "zod";
 import { nodeAdapter, runQuery as runOnAdapter } from "./query";
-import { type Source, applyDiff, diffSource, dirExists } from "./file-catalog";
+import { applyDiff, diffSource, dirExists } from "./file-catalog";
+import type { Source } from "./file-catalog";
 import { ensureProfiles, ensureTelemetry } from "./telemetry";
 
 const RESOURCES_DIR = join(import.meta.dirname, "..", "resources");
@@ -111,7 +112,9 @@ async function readSql(dir: string, name: string): Promise<string> {
 
 function getLocalRoot(projectsDir?: string): string {
   const dir = projectsDir ?? process.env.CLAUDE_PROJECTS_DIR;
-  if (dir != null && dir !== "") return dir;
+  if (dir != null && dir !== "") {
+    return dir;
+  }
 
   if (process.env.HOME == null || process.env.HOME === "") {
     throw new Error("Cannot locate projects directory: set CLAUDE_PROJECTS_DIR or HOME");
@@ -121,7 +124,9 @@ function getLocalRoot(projectsDir?: string): string {
 
 export function getImportsDir(importsDir?: string): string {
   const dir = importsDir ?? process.env.CLAUDE_SESSION_IMPORTS_DIR;
-  if (dir != null && dir !== "") return dir;
+  if (dir != null && dir !== "") {
+    return dir;
+  }
 
   if (process.env.HOME == null || process.env.HOME === "") {
     throw new Error("Cannot locate imports directory: set CLAUDE_SESSION_IMPORTS_DIR or HOME");
@@ -134,7 +139,9 @@ export function isHostLabel(label: string): boolean {
 }
 
 export function importRoot(label: string, importsDir?: string): string {
-  if (!isHostLabel(label)) throw new Error(`Invalid host label "${label}"`);
+  if (!isHostLabel(label)) {
+    throw new Error(`Invalid host label "${label}"`);
+  }
   return join(getImportsDir(importsDir), label);
 }
 
@@ -143,7 +150,9 @@ export function importRoot(label: string, importsDir?: string): string {
 // CLAUDE_SESSION_INDEX_DIR overrides it for tests and dev runs.
 export function getDataDir(): string {
   const override = process.env.CLAUDE_SESSION_INDEX_DIR;
-  if (override != null && override !== "") return override;
+  if (override != null && override !== "") {
+    return override;
+  }
   return defaultDataDir();
 }
 
@@ -165,7 +174,9 @@ export async function migrateLegacyIndex(
   const found = await Promise.all(candidates.map((dir) => Bun.file(sessionDbPath(dir)).exists()));
   const legacy = candidates.filter((_, i) => found[i]);
   const [source] = legacy;
-  if (source === undefined) return;
+  if (source === undefined) {
+    return;
+  }
   if (legacy.length > 1 || dirExists(dataDir)) {
     console.error(
       `session index: found ${[...legacy, dataDir].filter(dirExists).join(", ")}; moving none. Keep one and delete the rest.`,
@@ -197,7 +208,9 @@ function readDirEntries(dir: string) {
   try {
     return readdirSync(dir, { withFileTypes: true });
   } catch (error) {
-    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+      throw error;
+    }
     return [];
   }
 }
@@ -259,7 +272,9 @@ export interface ScannedFile {
 export function scanJsonlFiles(root: string): ScannedFile[] {
   const files: ScannedFile[] = [];
   for (const entry of readdirSync(root, { withFileTypes: true, recursive: true })) {
-    if (!entry.isFile() || !entry.name.endsWith(".jsonl")) continue;
+    if (!entry.isFile() || !entry.name.endsWith(".jsonl")) {
+      continue;
+    }
     const full = join(entry.parentPath, entry.name);
     const file = Bun.file(full);
     files.push({ path: full, mtime: Math.trunc(file.lastModified), size: file.size });
@@ -277,7 +292,9 @@ async function applySchema(db: Database): Promise<void> {
     // oxlint-disable-next-line no-await-in-loop -- schema files apply in sorted order; later DDL depends on tables earlier DDL created.
     await db.run(sql);
   }
-  if (!(await tableExists(db, "raw"))) await db.run(await rawDdl(db, "raw"));
+  if (!(await tableExists(db, "raw"))) {
+    await db.run(await rawDdl(db, "raw"));
+  }
 }
 
 // raw's shape: the projected columns come from pinned_columns (00_pinned.sql), the
@@ -382,7 +399,9 @@ async function migrateIfNeeded(db: Database): Promise<boolean> {
         )
       )[0]?.version ?? 0)
     : 0;
-  if (version >= INDEX_VERSION) return false;
+  if (version >= INDEX_VERSION) {
+    return false;
+  }
 
   await dropDerived(db);
   return true;
@@ -416,7 +435,9 @@ async function reconcilePinned(db: Database): Promise<boolean> {
   const hash = await importHash(db);
   if (hash === fingerprint) {
     // The same rows re-encoded, so nothing derived from raw goes stale.
-    if (await rawDataUncompressed(db)) await rewriteRaw(db);
+    if (await rawDataUncompressed(db)) {
+      await rewriteRaw(db);
+    }
     return false;
   }
 
@@ -431,13 +452,17 @@ async function reconcilePinned(db: Database): Promise<boolean> {
   // recoverable, so the run that adopts it rebuilds once rather than inheriting the
   // question.
   await invalidateDerived(db);
-  if (rewrite) await rewriteRaw(db);
+  if (rewrite) {
+    await rewriteRaw(db);
+  }
   await db.run("UPDATE index_meta SET import_hash = $hash", { hash: fingerprint });
   return rewrite;
 }
 
 async function importHash(db: Database): Promise<string | null | undefined> {
-  if (!(await tableExists(db, "index_meta"))) return undefined;
+  if (!(await tableExists(db, "index_meta"))) {
+    return undefined;
+  }
   // SELECT * because an index_meta older than import_hash lacks the column.
   const [row] = await db.query(
     "SELECT * FROM index_meta",
@@ -470,7 +495,9 @@ async function rawMatchesProjection(db: Database): Promise<boolean> {
 }
 
 export async function getDb(dataDir: string): Promise<Database> {
-  if (dataDir === defaultDataDir()) await migrateLegacyIndex(dataDir);
+  if (dataDir === defaultDataDir()) {
+    await migrateLegacyIndex(dataDir);
+  }
   return createDatabase(sessionDbPath(dataDir));
 }
 
@@ -666,9 +693,13 @@ export async function ensureIndex(
     // oxlint-disable-next-line no-await-in-loop -- one DuckDB connection serves the refresh; concurrent statements on it interleave.
     const diff = await diffSource(db, source);
     lap("scan");
-    if (diff === undefined) continue;
+    if (diff === undefined) {
+      continue;
+    }
     corpusBytes += diff.scanned.reduce((sum, f) => sum + f.size, 0);
-    if (diff.changed.length === 0 && diff.removed.length === 0) continue;
+    if (diff.changed.length === 0 && diff.removed.length === 0) {
+      continue;
+    }
 
     if (!derivedInvalidated) {
       // oxlint-disable-next-line no-await-in-loop -- one DuckDB connection serves the refresh; concurrent statements on it interleave.

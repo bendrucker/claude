@@ -1,5 +1,6 @@
 import type { EngineInterface, RenderElement, RenderInput } from "claude-code";
-import { OCT, type Part, SEP, type Snapshot, isOpen, statusPartsOf, turnOf } from "./mr.ts";
+import { OCT, SEP, isOpen, statusPartsOf, turnOf } from "./mr.ts";
+import type { Part, Snapshot } from "./mr.ts";
 
 export const PANE = "mr";
 export const MUTED = "muted";
@@ -44,7 +45,9 @@ const ORDER = { failed: 0, pending: 1, passed: 2 } as const;
 
 function ago(ms: number): string {
   const minutes = Math.floor(Math.abs(ms) / 60_000);
-  if (minutes < 1) return "";
+  if (minutes < 1) {
+    return "";
+  }
   return minutes < 60 ? `${minutes}m` : `${Math.round(minutes / 6) / 10}h`;
 }
 
@@ -56,9 +59,12 @@ const people = (names: string[]) => names.map((name) => `@${name}`).join(", ");
 
 function checkParts(s: Snapshot): Part[] {
   const passed = s.total - s.pending - s.failed.length;
-  if (s.total === 0) return [{ text: "none reported", tone: "subtle" }];
-  if (passed === s.total)
+  if (s.total === 0) {
+    return [{ text: "none reported", tone: "subtle" }];
+  }
+  if (passed === s.total) {
     return [{ text: `${OCT.checkCircle} all ${s.total} passed`, tone: "success" }];
+  }
   return kept([
     s.failed.length > 0
       ? { text: `${OCT.xCircle} ${s.failed.length} failed`, tone: "error" }

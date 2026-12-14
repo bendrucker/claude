@@ -19,11 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
-      - uses: ./.github/actions/claude-code
+      - uses: $/.github/actions/claude-code
 
       - name: Generate mod engine types
         run: bun run mod-types
@@ -38,11 +38,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
-      - uses: ./.github/actions/claude-code
+      - uses: $/.github/actions/claude-code
 
       - name: Generate mod engine types
         run: bun run mod-types
@@ -54,9 +54,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
       - name: Run tests
         run: bun test ./.claude ./user scripts/
@@ -65,9 +65,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
       # evals/scripts/duckdb.ts shells out to the duckdb CLI, so the report tests
       # need it on PATH. Same installer the plugin job uses.
@@ -97,13 +97,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
       # prose-lab lints against the writing plugin's Vale config and its synced packages.
       - name: Install Vale
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@v5.6.0
         with:
           working_directory: plugins/writing
           cache: false
@@ -193,9 +193,9 @@ jobs:
       plugins: ${{ steps.list.outputs.plugins }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
       - name: List local plugins
         id: list
@@ -230,7 +230,7 @@ jobs:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Inspect plugin
         id: inspect
@@ -246,9 +246,9 @@ jobs:
           echo "has_swift=$(find "plugins/$plugin" -name '*.swift' | grep -q . && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "has_playwright=$(find "plugins/$plugin" -name package.json -not -path '*/node_modules/*' -print0 | xargs -0 grep -lF '"playwright"' 2>/dev/null | grep -q . && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      - uses: ./.github/actions/claude-code
+      - uses: $/.github/actions/claude-code
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
       # The evals adapter suite's tests hand rescore calls to the real uv.
       - if: matrix.plugin.name == 'evals'
@@ -287,7 +287,7 @@ jobs:
 
       - name: Cache Playwright browsers
         if: runner.os == 'Linux' && steps.inspect.outputs.has_playwright == 'true'
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
@@ -309,7 +309,7 @@ jobs:
 
       - name: Install plugin tools
         if: hashFiles(format('plugins/{0}/mise.toml', matrix.plugin.name)) != ''
-        uses: jdx/mise-action@v5
+        uses: jdx/mise-action@v5.6.0
         with:
           working_directory: plugins/${{ matrix.plugin.name }}
           # The cache key globs every file in the workspace (~24s), while a cold install takes ~3s.
@@ -360,7 +360,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Check markdown links
         uses: gaurav-nelson/github-action-markdown-link-check@v1
@@ -373,9 +373,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
       - name: Lint skills
         run: bun run skill-lint --strict "user/skills/*"
@@ -385,11 +385,11 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
 
-      - uses: ./.github/actions/bun-install
+      - uses: $/.github/actions/bun-install
 
       - name: Measure coverage on changed files
         run: |
@@ -402,12 +402,12 @@ jobs:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@v2.2.0
 
-      - uses: ./.github/actions/claude-code
+      - uses: $/.github/actions/claude-code
 
       - name: Setup Claude configuration
         run: |

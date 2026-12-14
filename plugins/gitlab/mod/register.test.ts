@@ -1,4 +1,4 @@
-import type { On } from "claude-code";
+import type { EngineInterface, On } from "claude-code";
 import { describe, expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 import {
@@ -14,7 +14,7 @@ import type { Json, JsonObject } from "../../../packages/decode/index";
 interface Recorded {
   event: string;
   ok?: boolean;
-  detail?: Readonly<Record<string, Json | undefined>>;
+  detail?: Parameters<EngineInterface["modEvents"]["emit"]>[0]["detail"];
 }
 
 const START = { surface: "terminal", isInteractive: true, cwd: "/work" } as const;

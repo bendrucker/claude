@@ -1,4 +1,4 @@
-import type { On } from "claude-code";
+import type { EngineInterface, On } from "claude-code";
 import { describe, expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 import { ARM_MS } from "./actions.ts";
@@ -9,7 +9,7 @@ interface Recorded {
   event: string;
   ok?: boolean;
   ms?: number;
-  detail?: Readonly<Record<string, Json | undefined>>;
+  detail?: Parameters<EngineInterface["modEvents"]["emit"]>[0]["detail"];
 }
 
 const START = { surface: "terminal", isInteractive: true, cwd: "/work" } as const;

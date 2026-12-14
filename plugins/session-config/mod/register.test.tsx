@@ -1,8 +1,7 @@
-import type { AgentInfo, On, TurnStepInput } from "claude-code";
+import type { AgentInfo, EngineInterface, On, TurnStepInput } from "claude-code";
 import { describe, expect, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 import { dialOf, hintOf } from "./register.tsx";
-import type { Json } from "../../../packages/decode/index";
 
 const START = { surface: "terminal", isInteractive: true, cwd: "/work" } as const;
 
@@ -14,7 +13,7 @@ const IDLE_AUTO = "(shift+tab to cycle) · ← for agents";
 function worldOf(on: On, model: string, term?: string) {
   const events: {
     event: string;
-    detail?: Readonly<Record<string, Json | undefined>> | undefined;
+    detail?: Parameters<EngineInterface["modEvents"]["emit"]>[0]["detail"] | undefined;
   }[] = [];
   const hints: string[] = [];
   const invalidations: unknown[] = [];

@@ -63,8 +63,8 @@ const bypass = ($: Engine, command: string, agentId?: string) =>
 
 const cell = ($: Engine, code: string, agentId?: string) => {
   const input = { tool: "REPL", code, tool_use_id: "toolu_2", ...(agentId && { agentId }) };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- REPL is missing from the generated tool table.
-  return $.tool.call(input);
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion, quality/no-chained-type-assertions -- REPL is missing from the generated tool table.
+  return $.tool.call(input as unknown as Parameters<Engine["tool"]["call"]>[0]);
 };
 
 const FLAGGED = `await tools.Bash({command: 'cd /repo && git push 2>&1 | tail -2', dangerouslyDisableSandbox: true});

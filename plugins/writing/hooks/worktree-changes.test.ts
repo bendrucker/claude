@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { lintFile, valeAlerts } from "../detection/vale";
 import { newAlerts } from "./edit-scope";
-import { detectChanges, hunksOf, snapshot } from "./worktree-changes";
+import { detectChanges, hunksOf, parseStatus, snapshot } from "./worktree-changes";
 
 const originalTmpdir = process.env.TMPDIR;
 let stateDir: string;
@@ -123,6 +123,77 @@ describe("detectChanges", () => {
 
   test("reports a missing snapshot", async () => {
     expect(await detectChanges(session, repo, lintsMarkdown)).toEqual({ status: "no-snapshot" });
+  });
+
+  test("reports a path that contains spaces", async () => {
+    await snapshot(session, repo, lintsMarkdown);
+    await write("release notes.md", "a\n");
+    expect(await changedLines()).toEqual({ "release notes.md": [1] });
+  });
+
+  test("resolves paths from the repo root when cwd is a subdirectory", async () => {
+    await mkdir(join(repo, "docs"));
+    await snapshot(session, join(repo, "docs"), lintsMarkdown);
+    await write("docs/guide.md", "a\n");
+    const detection = await detectChanges(session, join(repo, "docs"), lintsMarkdown);
+    expect(detection).toEqual({
+      status: "changed",
+      files: [{ path: join(repo, "docs/guide.md"), original: "", added: new Set([1]) }],
+    });
+  });
+
+  test("skips a file the call deleted", async () => {
+    await snapshot(session, repo, lintsMarkdown);
+    await rm(join(repo, "doc.md"));
+    expect(await changedLines()).toEqual({});
+  });
+
+  test("reports no repo outside a worktree", async () => {
+    expect(await detectChanges(session, parent, lintsMarkdown)).toEqual({ status: "no-repo" });
+  });
+});
+
+describe("parseStatus", () => {
+  const oid = "370fee3a6940f5263d3cbf5aa5923169176f334b";
+  const ordinary = (xy: string, path: string): string =>
+    `1 ${xy} N... 100644 100644 100644 ${oid} ${oid} ${path}`;
+
+  test.each<{ name: string; entries: string[]; head: string | null; dirty: string[] }>([
+    {
+      name: "a born branch",
+      entries: [`# branch.oid ${oid}`, "# branch.head main"],
+      head: oid,
+      dirty: [],
+    },
+    {
+      name: "an unborn branch",
+      entries: ["# branch.oid (initial)", "? a.md"],
+      head: null,
+      dirty: ["a.md"],
+    },
+    { name: "a modified file", entries: [ordinary(".M", "doc.md")], head: null, dirty: ["doc.md"] },
+    {
+      name: "a path with spaces",
+      entries: [ordinary("A.", "a b c.md")],
+      head: null,
+      dirty: ["a b c.md"],
+    },
+    { name: "a worktree deletion", entries: [ordinary(".D", "gone.md")], head: null, dirty: [] },
+    { name: "a staged deletion", entries: [ordinary("D.", "gone.md")], head: null, dirty: [] },
+    {
+      name: "an unmerged file",
+      entries: [`u UU N... 100644 100644 100644 100644 ${oid} ${oid} ${oid} both.md`],
+      head: null,
+      dirty: ["both.md"],
+    },
+    {
+      name: "an unmerged deletion",
+      entries: [`u UD N... 100644 100644 000000 100644 ${oid} ${oid} ${oid} theirs.md`],
+      head: null,
+      dirty: [],
+    },
+  ])("reads $name", ({ entries, head, dirty }) => {
+    expect(parseStatus(`${entries.join("\0")}\0`)).toEqual({ head, dirty });
   });
 });
 

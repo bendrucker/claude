@@ -42,20 +42,72 @@ async function git(cwd: string, args: string[]): Promise<{ code: number; stdout:
   return { code, stdout };
 }
 
-export async function repoRoot(cwd: string): Promise<string | null> {
+interface Worktree {
+  root: string;
+  /** Null on an unborn branch. */
+  head: string | null;
+  /** Repo-relative paths of modified, added, and untracked files that still exist, gitignored files left out. */
+  dirty: string[];
+}
+
+const STATUS_ARGS = [
+  "status",
+  "--porcelain=v2",
+  "-z",
+  "--branch",
+  "--untracked-files=all",
+  "--no-renames",
+];
+
+/** Space-separated fields before the path in a porcelain v2 ordinary (`1`) or unmerged (`u`) entry. */
+const FIELDS_BEFORE_PATH: Record<string, number> = { "1": 8, u: 10 };
+
+function dirtyPath(entry: string): string | null {
+  if (entry.startsWith("? ")) {
+    return entry.slice(2);
+  }
+  const fields = FIELDS_BEFORE_PATH[entry[0] ?? ""];
+  if (fields === undefined) {
+    return null;
+  }
+  const parts = entry.split(" ");
+  return parts[1]?.includes("D") ? null : parts.slice(fields).join(" ");
+}
+
+export function parseStatus(stdout: string): Pick<Worktree, "head" | "dirty"> {
+  let head: string | null = null;
+  const dirty: string[] = [];
+  for (const entry of stdout.split("\0")) {
+    if (entry.startsWith("# branch.oid ")) {
+      const oid = entry.slice("# branch.oid ".length);
+      head = oid === "(initial)" ? null : oid;
+      continue;
+    }
+    const path = dirtyPath(entry);
+    if (path !== null) {
+      dirty.push(path);
+    }
+  }
+  return { head, dirty };
+}
+
+/** The repo holding `cwd`, its HEAD, and its dirty files, from two concurrent git calls. */
+export async function worktreeOf(cwd: string): Promise<Worktree | null> {
   if (cwd === "") {
     return null;
   }
-  const { code, stdout } = await git(cwd, ["rev-parse", "--show-toplevel"]).catch(() => ({
-    code: 1,
-    stdout: "",
-  }));
-  return code === 0 ? stdout.trim() : null;
-}
-
-async function headOf(root: string): Promise<string | null> {
-  const { code, stdout } = await git(root, ["rev-parse", "--verify", "-q", "HEAD"]);
-  return code === 0 ? stdout.trim() : null;
+  const results = await Promise.all([
+    git(cwd, ["rev-parse", "--show-toplevel"]),
+    git(cwd, STATUS_ARGS),
+  ]).catch(() => null);
+  if (results === null) {
+    return null;
+  }
+  const [toplevel, status] = results;
+  if (toplevel.code !== 0 || status.code !== 0) {
+    return null;
+  }
+  return { root: toplevel.stdout.trim(), ...parseStatus(status.stdout) };
 }
 
 function sha16(text: string): string {
@@ -69,22 +121,6 @@ function stateDir(sessionId: string, root: string): string {
 
 function copyPath(dir: string, relative: string): string {
   return join(dir, "files", sha16(relative));
-}
-
-// `git status --porcelain -z` separates "XY path" entries with NUL. With renames off, every entry holds one path.
-/** Repo-relative paths of modified, added, and untracked files that still exist, gitignored files left out. */
-export async function dirtyFiles(root: string): Promise<string[]> {
-  const { stdout } = await git(root, [
-    "status",
-    "--porcelain",
-    "-z",
-    "--untracked-files=all",
-    "--no-renames",
-  ]);
-  return stdout
-    .split("\0")
-    .filter((entry) => entry.length > 3 && !entry.slice(0, 2).includes("D"))
-    .map((entry) => entry.slice(3));
 }
 
 async function statOf(path: string): Promise<z.infer<typeof Entry> | null> {
@@ -107,16 +143,17 @@ async function readManifest(dir: string): Promise<Manifest | null> {
 
 /** Record HEAD and copy each dirty file Vale lints, which gives the next detection its baseline. */
 export async function snapshot(sessionId: string, cwd: string, lints: Lints): Promise<boolean> {
-  const root = await repoRoot(cwd);
-  if (root === null) {
+  const worktree = await worktreeOf(cwd);
+  if (worktree === null) {
     return false;
   }
+  const { root } = worktree;
   const dir = stateDir(sessionId, root);
   const previous = (await readManifest(dir))?.files ?? {};
   const files: Manifest["files"] = {};
   await mkdir(join(dir, "files"), { recursive: true });
   await Promise.all(
-    (await dirtyFiles(root)).map(async (relative) => {
+    worktree.dirty.map(async (relative) => {
       const absolute = join(root, relative);
       if (!(await lints(absolute))) {
         return;
@@ -133,7 +170,7 @@ export async function snapshot(sessionId: string, cwd: string, lints: Lints): Pr
       files[relative] = entry;
     }),
   );
-  const manifest: Manifest = { head: await headOf(root), files };
+  const manifest: Manifest = { head: worktree.head, files };
   await Bun.write(join(dir, "manifest.json"), JSON.stringify(manifest));
   return true;
 }
@@ -194,10 +231,11 @@ export async function detectChanges(
   cwd: string,
   lints: Lints,
 ): Promise<Detection> {
-  const root = await repoRoot(cwd);
-  if (root === null) {
+  const worktree = await worktreeOf(cwd);
+  if (worktree === null) {
     return { status: "no-repo" };
   }
+  const { root, head, dirty } = worktree;
   const dir = stateDir(sessionId, root);
   const manifest = await readManifest(dir);
   if (manifest === null) {
@@ -205,7 +243,6 @@ export async function detectChanges(
   }
 
   const candidates = new Set<string>();
-  const head = await headOf(root);
   if (head !== manifest.head) {
     if (manifest.head === null || head === null) {
       return { status: "head-reset" };
@@ -221,7 +258,6 @@ export async function detectChanges(
     }
   }
 
-  const dirty = await dirtyFiles(root);
   const entries = await Promise.all(dirty.map((relative) => statOf(join(root, relative))));
   for (const [index, relative] of dirty.entries()) {
     const known = manifest.files[relative];

@@ -313,8 +313,11 @@ const RULES = [
   rule({
     id: "structure-limits",
     tier: "deny",
-    detect: (body, context) => nonEmpty(context.limits ?? exceededLimits(measureStructure(body))),
-    message: limitsReason,
+    detect: (body, context) => {
+      const exceeded = nonEmpty(context.limits ?? exceededLimits(measureStructure(body)));
+      return exceeded === null ? null : { exceeded, body };
+    },
+    message: ({ exceeded, body }) => limitsReason(exceeded, body),
   }),
   rule({
     id: "title-length",

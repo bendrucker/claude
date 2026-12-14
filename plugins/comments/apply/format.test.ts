@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type FormatResult, formatContent, renderTemplate } from "./format";
+import { formatContent, renderTemplate } from "./format";
+import type { FormatResult } from "./format";
 
 describe("renderTemplate", () => {
   test.each<[string, string, string]>([

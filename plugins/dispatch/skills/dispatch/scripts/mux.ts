@@ -3,7 +3,9 @@ export type Mux = (typeof MUXES)[number];
 
 // The host multiplexer is the default, and bg never is.
 export function detectMux(env: Readonly<Record<string, string | undefined>>): Mux {
-  if (env.REX_BLOCK != null && env.REX_BLOCK !== "") return "rex";
+  if (env.REX_BLOCK != null && env.REX_BLOCK !== "") {
+    return "rex";
+  }
   throw new Error("no multiplexer hosts this session; pass --mux rex or --mux bg");
 }
 
@@ -30,7 +32,9 @@ export function detachedEnv(
 // `claude --bg` prints the id `claude attach` takes, alone or inside a hint.
 export function backgroundId(stdout: string): string | null {
   const hinted = /claude (?:attach|logs|stop) (\S+)/.exec(stdout)?.[1];
-  if (hinted != null) return hinted;
+  if (hinted != null) {
+    return hinted;
+  }
   const lines = stdout.split("\n").filter((line) => line.trim() !== "");
   const only = lines.length === 1 ? lines[0]?.trim() : undefined;
   return only != null && /^\S+$/.test(only) ? only : null;

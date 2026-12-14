@@ -7,13 +7,8 @@ import { $ } from "bun";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { getBorderCharacters, table } from "table";
 import { z } from "zod";
-import {
-  fetchModels,
-  isFamily,
-  isUnavailableModel,
-  type ModelList,
-  modelCandidates,
-} from "./models";
+import { fetchModels, isFamily, isUnavailableModel, modelCandidates } from "./models";
+import type { ModelList } from "./models";
 
 // Families, resolved per run to the newest model of each this account can use.
 const DEFAULT_MODEL = "terra";
@@ -46,12 +41,12 @@ const DEGRADE_BELOW = 150;
 // prompt is more input tokens against a fixed plan budget. --force is what lifts it.
 const DEFAULT_MAX_BYTES = 120_000;
 
-const DIM = "\x1b[2m";
-const RED = "\x1b[31m";
-const YELLOW = "\x1b[33m";
-const CYAN = "\x1b[36m";
-const BOLD = "\x1b[1m";
-const RESET = "\x1b[0m";
+const DIM = "\u001b[2m";
+const RED = "\u001b[31m";
+const YELLOW = "\u001b[33m";
+const CYAN = "\u001b[36m";
+const BOLD = "\u001b[1m";
+const RESET = "\u001b[0m";
 
 export interface Diff {
   base: string;
@@ -91,15 +86,21 @@ export interface Meter {
  * month-end tail shrinks `days`, which lifts `pace` and loosens the bar on what is left.
  */
 export function resolveTier(pace: number): Tier {
-  if (pace < 25) return "constrained";
-  if (pace > 60) return "abundant";
+  if (pace < 25) {
+    return "constrained";
+  }
+  if (pace > 60) {
+    return "abundant";
+  }
   return "normal";
 }
 
 /** Whole days from now until the reset, floored at 1 so `pace` stays finite on reset day. */
 export function daysUntilReset(resetDate: string, now: Date): number {
   const reset = Date.parse(`${resetDate}T00:00:00Z`);
-  if (Number.isNaN(reset)) throw new Error(`Unparseable quota_reset_date: ${resetDate}`);
+  if (Number.isNaN(reset)) {
+    throw new Error(`Unparseable quota_reset_date: ${resetDate}`);
+  }
   return Math.max(1, Math.ceil((reset - now.getTime()) / 86_400_000));
 }
 
@@ -296,7 +297,9 @@ function gitOk(args: string[], cwd: string): boolean {
 /** Prefer the remote tracking ref so the review sees what the PR would merge. */
 function resolveBase(cwd: string): string {
   for (const ref of ["@{upstream}", "origin/main", "origin/master", "main", "master"]) {
-    if (gitOk(["rev-parse", "--verify", "--quiet", ref], cwd)) return ref;
+    if (gitOk(["rev-parse", "--verify", "--quiet", ref], cwd)) {
+      return ref;
+    }
   }
   return "HEAD~1";
 }
@@ -489,13 +492,17 @@ export function copilotAuth(
   env: Record<string, string | undefined>,
   ghToken: () => string | null,
 ): Record<string, string> | null {
-  if (TOKEN_VARS.some((name) => (env[name] ?? "") !== "")) return {};
+  if (TOKEN_VARS.some((name) => (env[name] ?? "") !== "")) {
+    return {};
+  }
   const token = ghToken();
   return token === null ? null : { COPILOT_GITHUB_TOKEN: token };
 }
 
 function ghAuthToken(): string | null {
-  if (Bun.which("gh") === null) return null;
+  if (Bun.which("gh") === null) {
+    return null;
+  }
   // A keychain prompt in a headless session never answers, and a timeout reads as no token.
   const result = Bun.spawnSync(["gh", "auth", "token"], {
     stdout: "pipe",
@@ -563,7 +570,9 @@ const DEFAULT_API = "https://api.individual.githubcopilot.com";
 function apiToken(auth: Record<string, string>): string | null {
   for (const name of TOKEN_VARS) {
     const value = auth[name] ?? process.env[name] ?? "";
-    if (value !== "") return value;
+    if (value !== "") {
+      return value;
+    }
   }
   return null;
 }
@@ -580,10 +589,14 @@ async function resolveCandidates(
   const token = apiToken(auth);
   let list: ModelList;
   try {
-    if (token === null) throw new Error("No GitHub token to list models with.");
+    if (token === null) {
+      throw new Error("No GitHub token to list models with.");
+    }
     list = await fetchModels(apiBase ?? DEFAULT_API, token);
   } catch (error) {
-    if (!isFamily(requested)) return [requested];
+    if (!isFamily(requested)) {
+      return [requested];
+    }
     throw error;
   }
   const candidates = modelCandidates(requested, list);
@@ -716,10 +729,14 @@ async function collectContents(diff: Diff, cwd: string, maxBytes: number) {
     // The prompt goes to a third-party service, and a repo symlink can point anywhere:
     // a dotfiles checkout linking to ~/.ssh would otherwise inline a private key. The diff
     // still shows the link itself, which is the reviewable part.
-    if (resolved !== root && !resolved.startsWith(root + sep)) continue;
+    if (resolved !== root && !resolved.startsWith(root + sep)) {
+      continue;
+    }
 
     const file = Bun.file(resolved);
-    if (file.size === 0) continue;
+    if (file.size === 0) {
+      continue;
+    }
     // A thousand small changed files can each sit under perFileCap and still blow the prompt in aggregate.
     if (file.size > perFileCap || running + file.size > maxBytes) {
       skipped.push(path);
@@ -735,7 +752,9 @@ async function collectContents(diff: Diff, cwd: string, maxBytes: number) {
 
 function parseNumber(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -871,7 +890,9 @@ async function main(flags: {
   let unresolved = "";
   try {
     const lookupAuth = argv.flags.dryRun ? (copilotAuth(process.env, ghAuthToken) ?? {}) : auth;
-    if (argv.flags.dryRun) apiBase = readCopilotUser().endpoints?.api;
+    if (argv.flags.dryRun) {
+      apiBase = readCopilotUser().endpoints?.api;
+    }
     candidates = await resolveCandidates(model, apiBase, lookupAuth);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
@@ -988,8 +1009,12 @@ async function main(flags: {
       console.log(`\n${BOLD}## ${result.angle.title}${RESET}\n`);
     }
     console.log(result.output.trim());
-    if (result.credits !== null) spent += result.credits;
-    if (result.exitCode !== 0) failed = true;
+    if (result.credits !== null) {
+      spent += result.credits;
+    }
+    if (result.exitCode !== 0) {
+      failed = true;
+    }
   }
 
   console.error("");
@@ -1030,4 +1055,6 @@ export const program = new Command("copilot-review")
     await main(flags);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

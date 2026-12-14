@@ -4,7 +4,8 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
-import { type Check, guard, pushedBranch } from "./push";
+import { guard, pushedBranch } from "./push";
+import type { Check } from "./push";
 
 describe("pushedBranch", () => {
   test.each<{ name: string; command: string; branch: string | null }>([

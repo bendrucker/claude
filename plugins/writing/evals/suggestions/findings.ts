@@ -2,7 +2,8 @@
 
 import { join } from "node:path";
 import { z } from "zod";
-import { type HookAlert, MAX_REPORTED, report } from "../../hooks/report";
+import { MAX_REPORTED, report } from "../../hooks/report";
+import type { HookAlert } from "../../hooks/report";
 
 const Severity = z.enum(["error", "warning", "suggestion"]);
 const Arm = z.enum(["flat", "inline", "stop"]);
@@ -42,7 +43,9 @@ export function locate(scenario: Scenario, text: string): HookAlert[] {
   const lines = text.split("\n");
   return scenario.findings.flatMap((finding) => {
     const row = lines.findIndex((line) => line.includes(finding.phrase));
-    if (row === -1) return [];
+    if (row === -1) {
+      return [];
+    }
     const column = (lines[row] ?? "").indexOf(finding.phrase) + 1;
     return [
       {
@@ -79,7 +82,9 @@ export function renderFlat(alerts: HookAlert[], filePath: string): string {
     `Vale found ${alerts.length} alerts in \`${filePath}\`. Fix them in one pass.`,
     "",
   ];
-  for (const alert of alerts) lines.push(`- ${alert.at} ${alert.check}: ${alert.message}`);
+  for (const alert of alerts) {
+    lines.push(`- ${alert.at} ${alert.check}: ${alert.message}`);
+  }
   return lines.join("\n");
 }
 
@@ -93,7 +98,9 @@ export function surface(
   alerts: HookAlert[],
   filePath: string,
 ): { context: string; pending: DeferredAlert[] } {
-  if (arm === "flat") return { context: renderFlat(alerts, filePath), pending: [] };
+  if (arm === "flat") {
+    return { context: renderFlat(alerts, filePath), pending: [] };
+  }
   const held = arm === "stop" ? alerts.filter((alert) => alert.severity === "suggestion") : [];
   const now = alerts.filter((alert) => !held.includes(alert));
   const result = report(now, { event: "PostToolUse", filePath });
@@ -117,7 +124,9 @@ async function main(): Promise<void> {
     : { fired: false, pending: [] };
 
   if (input.hook_event_name === "Stop") {
-    if (state.pending.length === 0) return;
+    if (state.pending.length === 0) {
+      return;
+    }
     const { pending } = state;
     await Bun.write(statePath, JSON.stringify({ ...state, pending: [] }));
     process.stdout.write(
@@ -127,11 +136,15 @@ async function main(): Promise<void> {
   }
 
   const filePath = input.tool_input?.file_path ?? "";
-  if (state.fired || !filePath.endsWith(scenario.path)) return;
+  if (state.fired || !filePath.endsWith(scenario.path)) {
+    return;
+  }
   const alerts = locate(scenario, await Bun.file(filePath).text());
   const { context, pending } = surface(arm, alerts, scenario.path);
   await Bun.write(statePath, JSON.stringify({ fired: true, pending }));
-  if (context === "") return;
+  if (context === "") {
+    return;
+  }
   process.stdout.write(
     `${JSON.stringify({ hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: context } })}\n`,
   );

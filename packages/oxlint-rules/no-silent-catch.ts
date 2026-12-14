@@ -1,4 +1,5 @@
-import { defineRule, type ESTree } from "@oxlint/plugins";
+import { defineRule } from "@oxlint/plugins";
+import type { ESTree } from "@oxlint/plugins";
 
 function unwrapParentheses(node: ESTree.Expression): ESTree.Expression {
   let current = node;
@@ -11,15 +12,25 @@ function unwrapParentheses(node: ESTree.Expression): ESTree.Expression {
 /** Matches the literal defaults a swallow returns: `null`, `undefined`, `false`, `""`, `[]`, `{}`. */
 function isDefaultValue(expression: ESTree.Expression): boolean {
   const value = unwrapParentheses(expression);
-  if (value.type === "Identifier") return value.name === "undefined";
-  if (value.type === "ArrayExpression") return value.elements.length === 0;
-  if (value.type === "ObjectExpression") return value.properties.length === 0;
-  if (value.type !== "Literal" || "regex" in value) return false;
+  if (value.type === "Identifier") {
+    return value.name === "undefined";
+  }
+  if (value.type === "ArrayExpression") {
+    return value.elements.length === 0;
+  }
+  if (value.type === "ObjectExpression") {
+    return value.properties.length === 0;
+  }
+  if (value.type !== "Literal" || "regex" in value) {
+    return false;
+  }
   return value.value === null || value.value === false || value.value === "";
 }
 
 function returnsDefault(statement: ESTree.Statement): boolean {
-  if (statement.type !== "ReturnStatement") return false;
+  if (statement.type !== "ReturnStatement") {
+    return false;
+  }
   return statement.argument === null || isDefaultValue(statement.argument);
 }
 
@@ -40,9 +51,15 @@ export const noSilentCatchRule = defineRule({
     return {
       CatchClause(node) {
         const [statement] = node.body.body;
-        if (node.body.body.length !== 1 || statement === undefined) return;
-        if (!returnsDefault(statement)) return;
-        if (context.sourceCode.getCommentsInside(node.body).length > 0) return;
+        if (node.body.body.length !== 1 || statement === undefined) {
+          return;
+        }
+        if (!returnsDefault(statement)) {
+          return;
+        }
+        if (context.sourceCode.getCommentsInside(node.body).length > 0) {
+          return;
+        }
         context.report({ node, messageId: "silent" });
       },
     };

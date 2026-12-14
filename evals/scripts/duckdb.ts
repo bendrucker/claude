@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { decodeJson } from "../../packages/decode/index";
-import { expectSuccess, type RunCommand, runCommand } from "./command";
+import { expectSuccess, runCommand } from "./command";
+import type { RunCommand } from "./command";
 
 export function literal(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
@@ -23,6 +24,8 @@ export async function query<S extends z.ZodType>(
   const command = ["duckdb", "-json", "-c", sql];
   const result = expectSuccess(command, await run(command));
   const text = result.stdout.trim();
-  if (text === "") return [];
+  if (text === "") {
+    return [];
+  }
   return decodeJson(z.array(schema), text, "duckdb -json output");
 }

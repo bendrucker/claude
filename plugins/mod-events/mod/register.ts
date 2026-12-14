@@ -31,7 +31,9 @@ function parsePs(stdout: string): Map<number, Process> {
   const table = new Map<number, Process>();
   for (const line of stdout.split("\n")) {
     const match = /^\s*(\d+)\s+(\d+)\s+(.+?)\s*$/.exec(line);
-    if (match === null) continue;
+    if (match === null) {
+      continue;
+    }
     const [, pid, ppid, command] = match;
     const name = command?.split("/").at(-1) ?? "";
     table.set(Number(pid), { pid: Number(pid), ppid: Number(ppid), name });
@@ -41,15 +43,23 @@ function parsePs(stdout: string): Map<number, Process> {
 
 function reachOf(table: Map<number, Process>, pid: number): Surface {
   for (let p = table.get(pid); p !== undefined && p.pid > 1; p = table.get(p.ppid)) {
-    if (p.name === "mosh-server") return "mosh";
-    if (p.name === "sshd" || p.name.startsWith("sshd-")) return "ssh";
+    if (p.name === "mosh-server") {
+      return "mosh";
+    }
+    if (p.name === "sshd" || p.name.startsWith("sshd-")) {
+      return "ssh";
+    }
   }
   return "local";
 }
 
 function summarize(clients: Surface[], isSsh: boolean): Surface {
-  if (clients.includes("mosh")) return "mosh";
-  if (isSsh || clients.includes("ssh")) return "ssh";
+  if (clients.includes("mosh")) {
+    return "mosh";
+  }
+  if (isSsh || clients.includes("ssh")) {
+    return "ssh";
+  }
   return "local";
 }
 
@@ -64,12 +74,16 @@ export function surfaceOf(
   multiplexer: string,
   remote?: string,
 ): { surface: Surface; clients: Surface[] } {
-  if (remote === "true") return { surface: "cloud", clients: [] };
+  if (remote === "true") {
+    return { surface: "cloud", clients: [] };
+  }
   const clients: Surface[] = [];
   if (ps !== undefined) {
     const table = parsePs(ps);
     for (const p of table.values()) {
-      if (p.name === multiplexer && p.ppid > 1) clients.push(reachOf(table, p.pid));
+      if (p.name === multiplexer && p.ppid > 1) {
+        clients.push(reachOf(table, p.pid));
+      }
     }
   }
   // Panes inherit the multiplexer server's env, so `SSH_CONNECTION` speaks for the session only without clients.
@@ -98,10 +112,15 @@ async function flush($: EngineInterface, chunk: Chunk): Promise<void> {
 }
 
 async function rootOf($: EngineInterface, log: Log): Promise<string | undefined> {
-  if (log.root !== undefined) return log.root;
+  if (log.root !== undefined) {
+    return log.root;
+  }
   const [config, home] = await Promise.all([$.env.get("CLAUDE_CONFIG_DIR"), $.env.get("HOME")]);
-  if (config !== undefined && config !== "") log.root = `${config}/mod-events`;
-  else if (home !== undefined) log.root = `${home}/.claude/mod-events`;
+  if (config !== undefined && config !== "") {
+    log.root = `${config}/mod-events`;
+  } else if (home !== undefined) {
+    log.root = `${home}/.claude/mod-events`;
+  }
   return log.root;
 }
 
@@ -144,7 +163,9 @@ async function record($: EngineInterface, log: Log, input: ModEventsInput): Prom
     $.session.id(),
     resourceOf($, log),
   ]);
-  if (root === undefined) return;
+  if (root === undefined) {
+    return;
+  }
   log.instance ??= ts;
   const line = toRecord(input, ts, session, resource);
   const text = `${JSON.stringify(line)}\n`;

@@ -45,16 +45,30 @@ export function readProgramStatus(stdout: string): ReportedStatus | null {
     return null;
   }
   const parsed = ProgramStatus.safeParse(json);
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    return null;
+  }
   const claude = parsed.data.records.filter((record) => record.effective_app === "claude-code");
   const record = claude.find((entry) => entry.id == null) ?? claude[0];
-  if (record == null) return null;
-  if (record.state === "working" || record.state === "done") return { status: "working" };
-  if (record.state === "error") return { status: "failed" };
-  if (record.state !== "blocked") return { status: "unknown" };
+  if (record == null) {
+    return null;
+  }
+  if (record.state === "working" || record.state === "done") {
+    return { status: "working" };
+  }
+  if (record.state === "error") {
+    return { status: "failed" };
+  }
+  if (record.state !== "blocked") {
+    return { status: "unknown" };
+  }
   const blocked: ReportedStatus = { status: "blocked" };
-  if (record.kind != null) blocked.kind = record.kind;
-  if (record.msg != null) blocked.message = record.msg;
+  if (record.kind != null) {
+    blocked.kind = record.kind;
+  }
+  if (record.msg != null) {
+    blocked.message = record.msg;
+  }
   return blocked;
 }
 
@@ -90,30 +104,48 @@ export function readBackgroundStatus(
     return null;
   }
   const parsed = BackgroundAgents.safeParse(json);
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    return null;
+  }
   const entry = parsed.data.find((agent) =>
     target == null ? agent.name === name : agent.id === target,
   );
-  if (entry == null) return null;
-  if (entry.state === "failed" || entry.state === "stopped") return { status: "failed" };
+  if (entry == null) {
+    return null;
+  }
+  if (entry.state === "failed" || entry.state === "stopped") {
+    return { status: "failed" };
+  }
   if (entry.state === "blocked" || entry.status === "waiting") {
     const blocked: ReportedStatus = { status: "blocked" };
     const kind = entry.waitingFor == null ? undefined : WAITING_KINDS[entry.waitingFor];
-    if (kind != null) blocked.kind = kind;
-    if (entry.waitingFor != null) blocked.message = entry.waitingFor;
+    if (kind != null) {
+      blocked.kind = kind;
+    }
+    if (entry.waitingFor != null) {
+      blocked.message = entry.waitingFor;
+    }
     return blocked;
   }
-  if (entry.state === "working" || entry.state === "done" || entry.status === "busy")
+  if (entry.state === "working" || entry.state === "done" || entry.status === "busy") {
     return { status: "working" };
+  }
   return { status: "unknown" };
 }
 
 export function classifyScreen(screen: string): Status {
   const tail = screen.split("\n").slice(-SCREEN_TAIL_LINES).join("\n");
-  if (EXEC_FAILED.test(tail)) return "failed";
-  if (DIALOG.test(tail)) return "blocked";
-  if ([BUSY_SPINNER, SPINNER_LINE, TURN_DONE].some((pattern) => pattern.test(tail)))
+  if (EXEC_FAILED.test(tail)) {
+    return "failed";
+  }
+  if (DIALOG.test(tail)) {
+    return "blocked";
+  }
+  if ([BUSY_SPINNER, SPINNER_LINE, TURN_DONE].some((pattern) => pattern.test(tail))) {
     return "working";
-  if (ANSWERED.test(screen)) return "working";
+  }
+  if (ANSWERED.test(screen)) {
+    return "working";
+  }
   return "unknown";
 }

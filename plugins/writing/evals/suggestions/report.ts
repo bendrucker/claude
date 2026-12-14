@@ -2,7 +2,8 @@
 
 import { join } from "node:path";
 import { table } from "table";
-import { type Result, readResult } from "../../../../packages/evals/result";
+import { readResult } from "../../../../packages/evals/result";
+import type { Result } from "../../../../packages/evals/result";
 
 const KINDS = ["error", "warning", "tp", "fp", "task"] as const;
 type Kind = (typeof KINDS)[number];
@@ -47,7 +48,9 @@ export function tally(results: Result[]): Map<string, Map<Kind, Cell>> {
     out.set(arm, kinds);
     const cell = kinds.get(kind) ?? { passed: 0, total: 0 };
     cell.total += 1;
-    if (passed) cell.passed += 1;
+    if (passed) {
+      cell.passed += 1;
+    }
     kinds.set(kind, cell);
   }
   return out;
@@ -70,7 +73,9 @@ function row(arm: string, kinds: Map<Kind, Cell>): string[] {
 }
 
 async function main(dirs: string[]): Promise<void> {
-  if (dirs.length === 0) throw new Error("usage: report.ts <results dir>...");
+  if (dirs.length === 0) {
+    throw new Error("usage: report.ts <results dir>...");
+  }
   const results = await Promise.all(
     dirs.map(async (dir) => readResult(join(dir, "aggregate-result.json"))),
   );
@@ -78,4 +83,6 @@ async function main(dirs: string[]): Promise<void> {
   process.stdout.write(table([["arm", ...KINDS.map((k) => HEADERS[k])], ...rows]));
 }
 
-if (import.meta.main) await main(process.argv.slice(2));
+if (import.meta.main) {
+  await main(process.argv.slice(2));
+}

@@ -17,6 +17,9 @@ test.each<{ name: string; binary: string; codesign: string; expected: string | u
   },
 ])("$name", ({ binary, codesign, expected }) => {
   const blocker = injectionBlocker(binary, codesign);
-  if (expected === undefined) expect(blocker).toBeUndefined();
-  else expect(blocker).toContain(expected);
+  if (expected === undefined) {
+    expect(blocker).toBeUndefined();
+  } else {
+    expect(blocker).toContain(expected);
+  }
 });

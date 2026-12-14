@@ -8,7 +8,6 @@ import {
   alignVerdicts,
   carriesFact,
   clearVerdicts,
-  type Fixture,
   fixtureToShardComment,
   gateFailures,
   loadFixtures,
@@ -16,6 +15,7 @@ import {
   RETENTION_CEILING,
   scoreResults,
 } from "./eval";
+import type { Fixture } from "./eval";
 
 function fixture(over: Partial<Fixture>): Fixture {
   return {
@@ -331,7 +331,9 @@ describe("fixture corpus", () => {
     for (const f of fixtures) {
       expect(f.context.length).toBeGreaterThan(0);
       expect(fixtureToShardComment(f)).toMatchObject({ id: f.id, text: f.comment });
-      if (f.action === "rewrite") expect(f.rewrite?.length).toBeGreaterThan(0);
+      if (f.action === "rewrite") {
+        expect(f.rewrite?.length).toBeGreaterThan(0);
+      }
     }
   });
 

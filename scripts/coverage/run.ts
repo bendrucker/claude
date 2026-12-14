@@ -2,7 +2,8 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative } from "node:path";
-import { type FileCoverage, merge, parseLcov } from "./lcov";
+import { merge, parseLcov } from "./lcov";
+import type { FileCoverage } from "./lcov";
 
 export const repoRoot = join(import.meta.dirname, "..", "..");
 
@@ -17,7 +18,9 @@ function hasTests(dir: string): boolean {
   try {
     return readdirSync(dir).some((entry) => entry.endsWith(".test.ts"));
   } catch (error) {
-    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+      throw error;
+    }
     return false;
   }
 }
@@ -25,7 +28,9 @@ function hasTests(dir: string): boolean {
 function nearestTestDir(relFile: string): string {
   let dir = dirname(relFile);
   while (dir !== "" && dir !== "." && dir !== "..") {
-    if (hasTests(join(repoRoot, dir))) return `./${dir}`;
+    if (hasTests(join(repoRoot, dir))) {
+      return `./${dir}`;
+    }
     dir = dirname(dir);
   }
   return "./";
@@ -37,13 +42,21 @@ export function resolveScope(file: string): string {
   const rel = toRepoRelative(file);
 
   const plugin = rel.match(/^(plugins\/[^/]+)\//);
-  if (plugin) return `${plugin[1]}/`;
+  if (plugin) {
+    return `${plugin[1]}/`;
+  }
 
   const pkg = rel.match(/^(packages\/[^/]+)\//);
-  if (pkg) return `${pkg[1]}/`;
+  if (pkg) {
+    return `${pkg[1]}/`;
+  }
 
-  if (rel.startsWith(".claude/")) return "./.claude";
-  if (rel.startsWith("user/")) return "./user";
+  if (rel.startsWith(".claude/")) {
+    return "./.claude";
+  }
+  if (rel.startsWith("user/")) {
+    return "./user";
+  }
 
   return nearestTestDir(rel);
 }

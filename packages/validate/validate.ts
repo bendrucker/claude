@@ -1,4 +1,5 @@
-import Ajv, { type ErrorObject, type ValidateFunction } from "ajv";
+import Ajv from "ajv";
+import type { ErrorObject, ValidateFunction } from "ajv";
 
 export type { ErrorObject } from "ajv";
 
@@ -27,7 +28,7 @@ export interface ValidationResult {
 
 interface CacheEntry {
   validate: ValidateFunction;
-  schema: Record<string, unknown>;
+  schema: Schema;
 }
 
 const validatorCache = new Map<string, CacheEntry>();
@@ -110,11 +111,15 @@ export async function validateFile(
 }
 
 export function reportAndExit({ errors, warnings }: ValidationResult): void {
-  for (const w of warnings) console.log(w);
+  for (const w of warnings) {
+    console.log(w);
+  }
 
   if (errors.length > 0) {
     console.log("Validation errors:\n");
-    for (const e of errors) console.log(e);
+    for (const e of errors) {
+      console.log(e);
+    }
     process.exit(1);
   }
 }

@@ -4,17 +4,11 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import {
-  type Database,
-  type ScannedFile,
-  ensureIndex,
-  ensureSchema,
-  getDb,
-  profilesDir,
-  runQuery,
-} from "./db";
+import { ensureIndex, ensureSchema, getDb, profilesDir, runQuery } from "./db";
+import type { Database, ScannedFile } from "./db";
 import { MiB, overCap } from "./retention";
-import { type Source, dirExists, syncSource } from "./file-catalog";
+import { dirExists, syncSource } from "./file-catalog";
+import type { Source } from "./file-catalog";
 import { PROFILES_MARKER, parseDebugLog, prune } from "./telemetry";
 
 const fixturesDir = join(import.meta.dirname, "..", "fixtures", "sessions");
@@ -269,7 +263,9 @@ describe("mods query", () => {
   it("reports each mod's events with the surface on the heartbeat", async () => {
     const projectsDir = join(tmpDir, "claude", "projects");
     const sessionDir = join(tmpDir, "claude", "mod-events", "s1");
-    for (const dir of [projectsDir, sessionDir]) mkdirSync(dir, { recursive: true });
+    for (const dir of [projectsDir, sessionDir]) {
+      mkdirSync(dir, { recursive: true });
+    }
     const jsonl = (...events: object[]) => events.map((e) => `${JSON.stringify(e)}\n`).join("");
     await Bun.write(
       join(sessionDir, "mod-events.1.0.jsonl"),
@@ -317,7 +313,9 @@ describe("sandbox-bypass-scaffold query", () => {
   it("reports the weekly share of bypasses the sandbox mod reminded on, and its repeats", async () => {
     const projectsDir = join(tmpDir, "claude", "projects");
     const sessionDir = join(tmpDir, "claude", "mod-events", "s1");
-    for (const dir of [projectsDir, sessionDir]) mkdirSync(dir, { recursive: true });
+    for (const dir of [projectsDir, sessionDir]) {
+      mkdirSync(dir, { recursive: true });
+    }
     const bypass = (attributes: object) => ({
       ...makeModRecord({ mod: "sandbox", event_name: "sandbox.bypass" }),
       attributes: { ...attributes, "session.id": "s1" },
@@ -452,7 +450,9 @@ describe("query profiles", () => {
       stderr: "pipe",
     });
     const stderr = await new Response(proc.stderr).text();
-    if ((await proc.exited) !== 0) throw new Error(`duckdb failed: ${stderr}`);
+    if ((await proc.exited) !== 0) {
+      throw new Error(`duckdb failed: ${stderr}`);
+    }
   }
 
   const profiles = () => readdirSync(profilesDir(tmpDir)).filter((name) => name.endsWith(".json"));

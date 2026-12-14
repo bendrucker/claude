@@ -4,7 +4,8 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { endorse } from "./endorsement";
-import { checkDraft as checkHook, type DraftInput, type DraftWaivers } from "./check-draft";
+import { checkDraft as checkHook } from "./check-draft";
+import type { DraftInput, DraftWaivers } from "./check-draft";
 
 const NO_WAIVERS: DraftWaivers = { endorsements: null, branchBody: () => Promise.resolve(null) };
 

@@ -129,17 +129,22 @@ function proseCuts(markdown: string): Range[] {
   const cuts: Range[] = [];
   const cut = (node: Nodes) => {
     const { start, end } = node.position ?? {};
-    if (start?.offset !== undefined && end?.offset !== undefined)
+    if (start?.offset !== undefined && end?.offset !== undefined) {
       cuts.push([start.offset, end.offset]);
+    }
   };
   visit(fromMarkdown(markdown), (node) => {
-    if (node.type === "code") cut(node);
-    else if ((node.type === "link" || node.type === "image") && isBadge(node)) cut(node);
-    else if (node.type === "paragraph" && node.position !== undefined) {
+    if (node.type === "code") {
+      cut(node);
+    } else if ((node.type === "link" || node.type === "image") && isBadge(node)) {
+      cut(node);
+    } else if (node.type === "paragraph" && node.position !== undefined) {
       let offset = node.position.start.offset ?? 0;
       const paragraph = markdown.slice(offset, node.position.end.offset);
       for (const line of paragraph.split("\n")) {
-        if (TABLE_ROW.test(line)) cuts.push([offset, offset + line.length]);
+        if (TABLE_ROW.test(line)) {
+          cuts.push([offset, offset + line.length]);
+        }
         offset += line.length + 1;
       }
     }
@@ -152,7 +157,9 @@ function cutRanges(text: string, ranges: Range[]): string {
   let out = "";
   let at = 0;
   for (const [from, to] of ranges.toSorted((a, b) => a[0] - b[0])) {
-    if (to <= at) continue;
+    if (to <= at) {
+      continue;
+    }
     const lineStart = text.lastIndexOf("\n", from - 1) + 1;
     const lineEndIndex = text.indexOf("\n", to);
     const lineEnd = lineEndIndex === -1 ? text.length : lineEndIndex;
@@ -170,7 +177,9 @@ function cutRanges(text: string, ranges: Range[]): string {
 export function extractAddedProse(patch: string): string {
   const added: string[] = [];
   for (const line of patch.split("\n")) {
-    if (line.startsWith("+++") || !line.startsWith("+")) continue;
+    if (line.startsWith("+++") || !line.startsWith("+")) {
+      continue;
+    }
     added.push(line.slice(1));
   }
   const markdown = added.join("\n");
@@ -195,7 +204,9 @@ export function candidateBody(
   targetFiles: { filename: string; patch?: string | undefined }[],
   minWords: number,
 ): string {
-  if (countPlainWords(message) >= minWords) return message;
+  if (countPlainWords(message) >= minWords) {
+    return message;
+  }
   const extracted = targetFiles
     .map((f) => extractAddedProse(f.patch ?? ""))
     .filter((text) => text.length > 0)
@@ -223,7 +234,9 @@ function normalizeForMatch(text: string): string {
 // Short needles are rejected rather than risking a false exclusion.
 export function textAppearsInCommand(command: string, needle: string): boolean {
   const normalized = normalizeForMatch(needle);
-  if (normalized.length < 8) return false;
+  if (normalized.length < 8) {
+    return false;
+  }
   return normalizeForMatch(command).includes(normalized);
 }
 
@@ -277,10 +290,14 @@ export function weave<T>(items: T[], length: (item: T) => number): T[] {
   let hi = sorted.length - 1;
   while (lo <= hi) {
     const first = sorted[lo++];
-    if (first !== undefined) woven.push(first);
+    if (first !== undefined) {
+      woven.push(first);
+    }
     if (lo <= hi) {
       const last = sorted[hi--];
-      if (last !== undefined) woven.push(last);
+      if (last !== undefined) {
+        woven.push(last);
+      }
     }
   }
   return woven;
@@ -312,7 +329,9 @@ export function selectSample<T extends { repo: string; body: string }>(
   while (added && selected.length < limit) {
     added = false;
     for (const repo of order) {
-      if ((taken.get(repo) ?? 0) >= maxPerRepo) continue;
+      if ((taken.get(repo) ?? 0) >= maxPerRepo) {
+        continue;
+      }
       const next = buckets.get(repo)?.shift();
       if (next && selected.length < limit) {
         selected.push(next);
@@ -430,7 +449,9 @@ async function gh(args: string[]): Promise<string> {
     new Response(proc.stderr).text(),
     proc.exited,
   ]);
-  if (code !== 0) throw new Error(`gh ${args.join(" ")} failed (${code}): ${err.trim()}`);
+  if (code !== 0) {
+    throw new Error(`gh ${args.join(" ")} failed (${code}): ${err.trim()}`);
+  }
   return out;
 }
 
@@ -524,7 +545,9 @@ async function listAuthoredCommits(
   until?: string,
 ): Promise<string[]> {
   const params = new URLSearchParams({ author: "bendrucker", path, since, per_page: "100" });
-  if (until != null) params.set("until", until);
+  if (until != null) {
+    params.set("until", until);
+  }
   const out = await gh(["api", `repos/${repo}/commits?${params.toString()}`]);
   const rows = decodeJson(
     z.array(CommitSummary),
@@ -582,7 +605,9 @@ const SKILL_PATHS = [
 
 // SKILL.md files under a test fixtures/ tree are synthetic.
 function isSkillPath(filename: string): boolean {
-  if (filename.includes("/fixtures/")) return false;
+  if (filename.includes("/fixtures/")) {
+    return false;
+  }
   return (
     filename.endsWith("SKILL.md") ||
     filename.endsWith("CLAUDE.md") ||
@@ -620,10 +645,18 @@ async function minePrs(
   const oldItems = await searchAuthored("prs", `<${PRE_CLAUDE_CODE.slice(0, 10)}`);
   const newItems = await searchAuthored("prs", `>=${POST_WINDOW.slice(0, 10)}`);
   const eligible = [...oldItems, ...newItems].filter((item) => {
-    if (item.repository.isPrivate) return false;
-    if (!isEligibleDate(item.createdAt)) return false;
-    if (hasAiMarkers(item.body)) return false;
-    if (proseLength(item.body) < 300) return false;
+    if (item.repository.isPrivate) {
+      return false;
+    }
+    if (!isEligibleDate(item.createdAt)) {
+      return false;
+    }
+    if (hasAiMarkers(item.body)) {
+      return false;
+    }
+    if (proseLength(item.body) < 300) {
+      return false;
+    }
     if (
       isPostWindow(item.createdAt) &&
       linkedPrs.has(`${item.repository.nameWithOwner}#${item.number}`)
@@ -640,7 +673,9 @@ async function minePrs(
   const candidates: RawCandidate[] = [];
   for (const { item, detail, diff } of fetched) {
     const repo = item.repository.nameWithOwner;
-    if (!fitsDiffBudget(diff)) continue;
+    if (!fitsDiffBudget(diff)) {
+      continue;
+    }
     candidates.push({
       surface: "pr",
       repo,
@@ -665,10 +700,18 @@ async function mineIssues(
   const oldItems = await searchAuthored("issues", `<${PRE_CLAUDE_CODE.slice(0, 10)}`);
   const newItems = await searchAuthored("issues", `>=${POST_WINDOW.slice(0, 10)}`);
   const eligible = [...oldItems, ...newItems].filter((item) => {
-    if (item.repository.isPrivate) return false;
-    if (!isEligibleDate(item.createdAt)) return false;
-    if (hasAiMarkers(item.body)) return false;
-    if (proseLength(item.body) < 300) return false;
+    if (item.repository.isPrivate) {
+      return false;
+    }
+    if (!isEligibleDate(item.createdAt)) {
+      return false;
+    }
+    if (hasAiMarkers(item.body)) {
+      return false;
+    }
+    if (proseLength(item.body) < 300) {
+      return false;
+    }
     const repo = item.repository.nameWithOwner;
     if (
       isPostWindow(item.createdAt) &&
@@ -723,14 +766,22 @@ async function mineDocCommits(
   const candidates: RawCandidate[] = [];
   for (const { repo, sha, commit } of fetched) {
     const when = commit.commit.author.date;
-    if (!isEligibleDate(when)) continue;
+    if (!isEligibleDate(when)) {
+      continue;
+    }
     const subject = commit.commit.message.split("\n")[0] ?? "";
-    if (hasAiMarkers(commit.commit.message)) continue;
-    if (isPostWindow(when) && hasMatchingCommand(gitCommitCalls, repo, when, subject)) continue;
+    if (hasAiMarkers(commit.commit.message)) {
+      continue;
+    }
+    if (isPostWindow(when) && hasMatchingCommand(gitCommitCalls, repo, when, subject)) {
+      continue;
+    }
 
     const files = commit.files ?? [];
     const targetFiles = files.filter((f) => filterFile(f.filename));
-    if (targetFiles.length === 0) continue;
+    if (targetFiles.length === 0) {
+      continue;
+    }
     if (
       isPostWindow(when) &&
       targetFiles.some((f) => hasTouchedFile(fileTouches, repo, when, f.filename))
@@ -738,14 +789,18 @@ async function mineDocCommits(
       continue;
     }
     const wordsAdded = targetFiles.reduce((sum, f) => sum + countProseWordsAdded(f.patch ?? ""), 0);
-    if (wordsAdded < minWords) continue;
+    if (wordsAdded < minWords) {
+      continue;
+    }
 
     const diff: DiffStats = {
       files: files.length,
       changedLines: files.reduce((sum, f) => sum + f.additions + f.deletions, 0),
       binaryFiles: files.filter((f) => isBinaryPath(f.filename)).length,
     };
-    if (!fitsDiffBudget(diff, { maxFiles: 10, maxLines: 600 })) continue;
+    if (!fitsDiffBudget(diff, { maxFiles: 10, maxLines: 600 })) {
+      continue;
+    }
 
     candidates.push({
       surface,
@@ -919,7 +974,9 @@ async function main(flags: MineFlags) {
 
 function int(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n)) throw new InvalidArgumentError("Not an integer.");
+  if (!Number.isInteger(n)) {
+    throw new InvalidArgumentError("Not an integer.");
+  }
   return n;
 }
 
@@ -944,4 +1001,6 @@ export const program = new Command("mine")
   .option("--skill-target <n>", "skill candidates to select", int, 4)
   .action(main);
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

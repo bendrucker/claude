@@ -29,22 +29,30 @@ export function simpleCommands(command: string): string[][] {
   let quote: "'" | '"' | null = null;
 
   const endWord = () => {
-    if (inWord) words.push(word);
+    if (inWord) {
+      words.push(word);
+    }
     word = "";
     inWord = false;
   };
   const endCommand = () => {
     endWord();
-    if (words.length > 0) commands.push(words);
+    if (words.length > 0) {
+      commands.push(words);
+    }
     words = [];
   };
 
   for (let i = 0; i < command.length; i++) {
     const char = command[i] ?? "";
     if (quote !== null) {
-      if (char === quote) quote = null;
-      else if (quote === '"' && char === "\\" && i + 1 < command.length) word += command[++i];
-      else word += char;
+      if (char === quote) {
+        quote = null;
+      } else if (quote === '"' && char === "\\" && i + 1 < command.length) {
+        word += command[++i];
+      } else {
+        word += char;
+      }
     } else if (char === "'" || char === '"') {
       quote = char;
       inWord = true;
@@ -66,12 +74,20 @@ export function simpleCommands(command: string): string[][] {
 
 function ghSubcommand(words: string[]): [string, string] | null {
   let i = 0;
-  while (i < words.length && (PREFIX_WORDS.has(words[i] ?? "") || ASSIGNMENT.test(words[i] ?? "")))
+  while (
+    i < words.length &&
+    (PREFIX_WORDS.has(words[i] ?? "") || ASSIGNMENT.test(words[i] ?? ""))
+  ) {
     i++;
-  if (words[i] !== "gh") return null;
+  }
+  if (words[i] !== "gh") {
+    return null;
+  }
   i++;
   // Global flags such as `-R owner/repo` stand between `gh` and its subcommand.
-  while ((words[i] ?? "").startsWith("-")) i += (words[i] ?? "").includes("=") ? 1 : 2;
+  while ((words[i] ?? "").startsWith("-")) {
+    i += (words[i] ?? "").includes("=") ? 1 : 2;
+  }
   return [words[i] ?? "", words[i + 1] ?? ""];
 }
 

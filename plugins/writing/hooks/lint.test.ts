@@ -24,8 +24,11 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
-  if (originalTmpdir === undefined) delete process.env.TMPDIR;
-  else process.env.TMPDIR = originalTmpdir;
+  if (originalTmpdir === undefined) {
+    delete process.env.TMPDIR;
+  } else {
+    process.env.TMPDIR = originalTmpdir;
+  }
   await rm(stateDir, { recursive: true, force: true });
   await rm(docs, { recursive: true, force: true });
 });
@@ -50,7 +53,9 @@ async function edited(
 ): Promise<PostToolUseHookInput> {
   const absolute = name.startsWith("/");
   const filePath = absolute ? name : join(docs, name);
-  if (!absolute) await Bun.write(filePath, content);
+  if (!absolute) {
+    await Bun.write(filePath, content);
+  }
   return {
     hook_event_name: "PostToolUse",
     session_id: crypto.randomUUID(),
@@ -380,7 +385,9 @@ describe("Bash calls", () => {
   ])("logs nothing for $name", async ({ snapshotFirst }) => {
     const repo = await repoWith({ "doc.md": "Plain.\n" });
     const session = crypto.randomUUID();
-    if (snapshotFirst) await snapshot(session, repo, lints);
+    if (snapshotFirst) {
+      await snapshot(session, repo, lints);
+    }
     expect(await dispatchBash(bash(repo, session), 1_000_000, lints)).toEqual({
       output: null,
       logs: [],

@@ -27,7 +27,9 @@ export function collectVerdicts(shards: unknown[]): Map<string, Verdict> {
       throw new Error(`Verdict shard ${parsed.error.issues[0]?.message}`);
     }
     for (const entry of parsed.data.verdicts) {
-      if (map.has(entry.id)) throw new Error(`Verdict id ${entry.id} appears more than once`);
+      if (map.has(entry.id)) {
+        throw new Error(`Verdict id ${entry.id} appears more than once`);
+      }
       map.set(entry.id, parseVerdict(entry.verdict, entry.id));
     }
   }
@@ -57,7 +59,9 @@ export function matchVerdicts(
   for (const comment of comments) {
     const id = commentId(path, comment);
     const verdict = verdicts.get(id);
-    if (verdict) matches.push({ id, comment, verdict });
+    if (verdict) {
+      matches.push({ id, comment, verdict });
+    }
   }
   return matches;
 }

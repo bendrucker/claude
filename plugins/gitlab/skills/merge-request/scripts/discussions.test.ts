@@ -1,8 +1,6 @@
 import { describe, expect, it, test } from "bun:test";
 import {
   Discussion,
-  type DiscussionSummary,
-  type FilterOptions,
   deduplicateDiscussions,
   discussionsArgs,
   filterDiscussions,
@@ -12,8 +10,10 @@ import {
   parseNdjson,
   truncateBody,
 } from "./discussions";
+import type { DiscussionSummary, FilterOptions } from "./discussions";
+import type { JsonObject } from "../../../json.ts";
 
-function makeNote(overrides: Record<string, unknown> = {}) {
+function makeNote(overrides: JsonObject = {}) {
   return {
     author: { username: "reviewer" },
     body: "Needs work",
@@ -23,7 +23,7 @@ function makeNote(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function makeDiscussion(id: string, noteOverrides: Record<string, unknown> = {}): Discussion {
+function makeDiscussion(id: string, noteOverrides: JsonObject = {}): Discussion {
   return { id, notes: [makeNote(noteOverrides)] };
 }
 
@@ -243,7 +243,7 @@ describe("null position fields", () => {
   // GitLab nulls the side of a position that does not exist: old_line and
   // old_path on a purely added line, new_line and new_path on a deleted one.
   // Requiring numbers there rejected every thread on an added line.
-  test.each<{ name: string; position: Record<string, unknown> }>([
+  test.each<{ name: string; position: JsonObject }>([
     {
       name: "added line",
       position: { old_line: null, new_line: 42, old_path: null, new_path: "src/a.ts" },

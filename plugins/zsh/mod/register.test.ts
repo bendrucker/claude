@@ -1,5 +1,6 @@
 import type { EngineInterface, On, ProcessRunResult } from "claude-code";
-import { type Engine, describe, expect, mock, test } from "claude-code/testing";
+import { describe, expect, mock, test } from "claude-code/testing";
+import type { Engine } from "claude-code/testing";
 
 type ModEventsInput = Parameters<EngineInterface["modEvents"]["emit"]>[0];
 
@@ -27,11 +28,15 @@ function worldOf(on: On, env: Record<string, string>, probe: ProcessRunResult | 
   }));
   on("modEvents.emit", ($, e) => (world.events.push(e), { value: undefined }));
   on("process.run", () => {
-    if (probe instanceof Error) throw probe;
+    if (probe instanceof Error) {
+      throw probe;
+    }
     return { value: probe };
   });
   on("tool.call", ($, e) => {
-    if (e.tool === "Bash") world.ran.push(e.command);
+    if (e.tool === "Bash") {
+      world.ran.push(e.command);
+    }
     return { result: world.output, text: world.output };
   });
   return world;

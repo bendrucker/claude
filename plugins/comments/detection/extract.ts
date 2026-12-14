@@ -1,10 +1,5 @@
-import {
-  type BundledLanguage,
-  bundledLanguages,
-  createHighlighter,
-  type Highlighter,
-  type ThemedToken,
-} from "shiki";
+import { bundledLanguages, createHighlighter } from "shiki";
+import type { BundledLanguage, Highlighter, ThemedToken } from "shiki";
 import { isShebangLine } from "./exempt";
 import { lineStartOffsets, sliceRange } from "./offsets";
 import type { Comment, CommentKind, Language } from "./types";
@@ -32,7 +27,9 @@ function bundledLanguage(language: Language): BundledLanguage | null {
 }
 
 async function loadLanguage(highlighter: Highlighter, language: BundledLanguage): Promise<void> {
-  if (highlighter.getLoadedLanguages().includes(language)) return;
+  if (highlighter.getLoadedLanguages().includes(language)) {
+    return;
+  }
   await highlighter.loadLanguage(bundledLanguages[language]);
 }
 
@@ -49,8 +46,12 @@ function kindForScopes(scopes: string[]): CommentKind | null {
   ) {
     return "docstring";
   }
-  if (has("comment.block")) return "block";
-  if (has("comment.line")) return "line";
+  if (has("comment.block")) {
+    return "block";
+  }
+  if (has("comment.line")) {
+    return "line";
+  }
   return null;
 }
 
@@ -111,7 +112,9 @@ function coalesceLineRuns(comments: Comment[], lines: string[]): Comment[] {
 function isDocstringPosition(lines: string[], startLine: number): boolean {
   for (let i = startLine - 2; i >= 0; i--) {
     const trimmed = (lines[i] ?? "").trim();
-    if (trimmed === "" || trimmed.startsWith("#")) continue;
+    if (trimmed === "" || trimmed.startsWith("#")) {
+      continue;
+    }
     return trimmed.endsWith(":");
   }
   return true;
@@ -147,9 +150,13 @@ function extract(highlighter: Highlighter, source: string, language: BundledLang
   for (const [index, lineTokens] of tokens.entries()) {
     const lineNo = index + 1;
     for (const token of lineTokens) {
-      if (token.content.length === 0) continue;
+      if (token.content.length === 0) {
+        continue;
+      }
       const kind = kindForScopes(scopesOf(token));
-      if (kind == null) continue;
+      if (kind == null) {
+        continue;
+      }
       const startColumn = token.offset - (lineStart[index] ?? 0);
       const endColumn = startColumn + token.content.length;
       // Merge the token into the current comment when it abuts it on the same
@@ -166,7 +173,9 @@ function extract(highlighter: Highlighter, source: string, language: BundledLang
         current.endColumn = endColumn;
         current.kind = mergeKind(current.kind, kind);
       } else {
-        if (current != null) comments.push(current);
+        if (current != null) {
+          comments.push(current);
+        }
         // C-family grammars fold the whitespace before a trailing comment into
         // the opening token; start at the first non-whitespace so the text and
         // startColumn line up with the delimiter.
@@ -182,7 +191,9 @@ function extract(highlighter: Highlighter, source: string, language: BundledLang
       }
     }
   }
-  if (current != null) comments.push(current);
+  if (current != null) {
+    comments.push(current);
+  }
 
   const merged = coalesceLineRuns(comments, lines);
 
@@ -207,7 +218,9 @@ function extract(highlighter: Highlighter, source: string, language: BundledLang
 
 export async function extractComments(source: string, language: Language): Promise<Comment[]> {
   const bundled = bundledLanguage(language);
-  if (bundled == null) return [];
+  if (bundled == null) {
+    return [];
+  }
   const highlighter = await getHighlighter();
   await loadLanguage(highlighter, bundled);
   return extract(highlighter, source, bundled);
@@ -259,7 +272,9 @@ const extensions: Record<string, Language> = {
 
 export function languageForPath(path: string): Language | null {
   const dot = path.lastIndexOf(".");
-  if (dot === -1) return null;
+  if (dot === -1) {
+    return null;
+  }
   const ext = path.slice(dot + 1).toLowerCase();
   return extensions[ext] ?? null;
 }

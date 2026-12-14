@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import {
   buildDispatchArgs,
   PERMISSION_MODES,
-  type PermissionMode,
   parseBackgroundedId,
   parsePermissionMode,
 } from "./args";
+import type { PermissionMode } from "./args";
 
 const ESC = String.fromCodePoint(27);
 const modeRows: [PermissionMode][] = PERMISSION_MODES.map((mode) => [mode]);

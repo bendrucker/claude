@@ -53,8 +53,12 @@ export type RunLogEntry = z.infer<typeof RunLogFields>;
 const INJECTION_OUTCOMES = new Set<RunOutcome>(["context", "deny"]);
 
 export function emittedOf(entry: RunLogEntry): string[] {
-  if (entry.emitted) return entry.emitted;
-  if (entry.check == null || entry.check === "" || entry.suppressed === true) return [];
+  if (entry.emitted) {
+    return entry.emitted;
+  }
+  if (entry.check == null || entry.check === "" || entry.suppressed === true) {
+    return [];
+  }
   return INJECTION_OUTCOMES.has(entry.outcome) ? [entry.check] : [];
 }
 
@@ -69,13 +73,19 @@ const ON_VALUES = new Set(["1", "true", "on"]);
 export function resolveLogPath(
   env: string | undefined = process.env.WRITING_HOOKS_LOG,
 ): string | null {
-  if (env !== undefined && OFF_VALUES.has(env.toLowerCase())) return null;
-  if (env != null && env !== "" && !ON_VALUES.has(env.toLowerCase())) return env;
+  if (env !== undefined && OFF_VALUES.has(env.toLowerCase())) {
+    return null;
+  }
+  if (env != null && env !== "" && !ON_VALUES.has(env.toLowerCase())) {
+    return env;
+  }
   return join(homedir(), ".claude", "writing-hooks", "log.jsonl");
 }
 
 export function appendRunLog(entry: RunLogEntry, path: string | null = resolveLogPath()): void {
-  if (path == null || path === "") return;
+  if (path == null || path === "") {
+    return;
+  }
   try {
     mkdirSync(dirname(path), { recursive: true });
     const file = Bun.file(path);

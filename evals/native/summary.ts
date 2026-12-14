@@ -18,8 +18,12 @@ export const program = new Command("summary.ts")
       return;
     }
     const baseline = options.baseline === undefined ? undefined : findResults(options.baseline);
-    if (baseline?.length === 0) program.error(`No aggregate-result.json under ${options.baseline}`);
-    if (baseline !== undefined) await generate(suite);
+    if (baseline?.length === 0) {
+      program.error(`No aggregate-result.json under ${options.baseline}`);
+    }
+    if (baseline !== undefined) {
+      await generate(suite);
+    }
     const summary = await summarize(result, {
       suite,
       baseline: baseline === undefined ? undefined : { label: options.label, paths: baseline },

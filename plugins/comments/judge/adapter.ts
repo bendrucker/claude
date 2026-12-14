@@ -1,5 +1,6 @@
 import { join } from "node:path";
-import { readShard, type ShardComment, type ShardRef, type WrittenJob } from "./job";
+import { readShard } from "./job";
+import type { ShardComment, ShardRef, WrittenJob } from "./job";
 import type { Verdict } from "./schema";
 
 /**

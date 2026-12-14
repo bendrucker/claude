@@ -144,9 +144,13 @@ function fileSuggestion(
 export function matchRoute(path: string): RouteMatch | null {
   for (const route of routes) {
     const params: unknown = route.pattern.match(path);
-    if (!isParams(params)) continue;
+    if (!isParams(params)) {
+      continue;
+    }
     const ids = [params.number, params.id].filter((id) => id !== undefined);
-    if (ids.every((id) => DIGITS.test(id))) return { route, params };
+    if (ids.every((id) => DIGITS.test(id))) {
+      return { route, params };
+    }
   }
   return null;
 }
@@ -160,7 +164,9 @@ export function parseGitLabUrl(url: string): { type: string; suggestion: string 
     "",
   );
   const firstSegment = projectPath.split("/")[0] ?? "";
-  if (!projectPath.includes("/") || RESERVED_FIRST_SEGMENTS.has(firstSegment)) return null;
+  if (!projectPath.includes("/") || RESERVED_FIRST_SEGMENTS.has(firstSegment)) {
+    return null;
+  }
 
   const project = { host, path: projectPath };
   if (resourceIndex === -1) {
@@ -168,7 +174,9 @@ export function parseGitLabUrl(url: string): { type: string; suggestion: string 
   }
 
   const matched = matchRoute(pathname.slice(pathname.indexOf("/-/") + 1));
-  if (!matched) return null;
+  if (!matched) {
+    return null;
+  }
   return {
     type: matched.route.type,
     suggestion: matched.route.suggestion(matched.params, project),
@@ -186,23 +194,31 @@ export function formatOutput(decision: "deny" | "ask", reason: string): SyncHook
 }
 
 function fetchedUrl(input: HookInput): URL | null {
-  if (!isRecord(input.tool_input) || typeof input.tool_input.url !== "string") return null;
+  if (!isRecord(input.tool_input) || typeof input.tool_input.url !== "string") {
+    return null;
+  }
   return URL.canParse(input.tool_input.url) ? new URL(input.tool_input.url) : null;
 }
 
 // hooks.json matches every WebFetch because the `domain:` form of `if` never fires, so the host is checked here.
 export function processInput(input: HookInput): SyncHookJSONOutput | null {
   const url = fetchedUrl(input);
-  if (url == null || !isGitLabHost(url.hostname)) return null;
+  if (url == null || !isGitLabHost(url.hostname)) {
+    return null;
+  }
 
   const parsed = parseGitLabUrl(url.href);
-  if (parsed) return formatOutput("deny", parsed.suggestion);
+  if (parsed) {
+    return formatOutput("deny", parsed.suggestion);
+  }
   return formatOutput("ask", "Unknown GitLab URL pattern.");
 }
 
 async function main(): Promise<void> {
   const input = await readHookInput(isPreToolUse, "fetch");
-  if (input == null) return;
+  if (input == null) {
+    return;
+  }
 
   const output = processInput(input);
   if (output) {

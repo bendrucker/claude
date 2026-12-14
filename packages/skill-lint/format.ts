@@ -5,7 +5,9 @@ import type {
 } from "../../plugins/plugin/skills/skill/scripts/skill-lint/types";
 
 function statusIcon(result: RuleResult): string {
-  if (result.severity === "info") return "info";
+  if (result.severity === "info") {
+    return "info";
+  }
   return result.passed ? "pass" : result.severity;
 }
 

@@ -2,27 +2,30 @@ import { describe, expect, it, test } from "bun:test";
 import {
   clearApiErrors,
   deriveEvents,
-  type Event,
   fetchPipeline,
-  type InternalState,
   initialState,
   isFatalError,
-  type JobRecord,
   jobsContradictSuccess,
   normalizePipelineStatus,
-  type Probe,
   parseMrUrl,
   parseProject,
   probeMr,
   probePipeline,
-  type Run,
-  type RunResult,
-  type RunTarget,
   registerApiError,
   resolveMergeStatus,
-  type WatchOptions,
   watchLoop,
 } from "./watch";
+import type {
+  Event,
+  InternalState,
+  JobRecord,
+  Probe,
+  Run,
+  RunResult,
+  RunTarget,
+  WatchOptions,
+} from "./watch";
+import type { JsonObject } from "../../../json.ts";
 
 function makeProbe(overrides: Partial<Probe> = {}): Probe {
   return {
@@ -59,13 +62,15 @@ function makeRun(routes: Record<string, RunResult | RunResult[]>): {
       calls.push(args);
       const key = `${args[0]} ${args[1]}`;
       const queue = queues.get(key);
-      if (!queue) throw new Error(`unexpected glab call: ${args.join(" ")}`);
+      if (!queue) {
+        throw new Error(`unexpected glab call: ${args.join(" ")}`);
+      }
       return (queue.length > 1 ? queue.shift() : queue[0]) ?? fail("empty route");
     },
   };
 }
 
-const mrView = (fields: Record<string, unknown> = {}): RunResult =>
+const mrView = (fields: JsonObject = {}): RunResult =>
   ok(
     JSON.stringify({
       sha: "head-sha",
@@ -77,7 +82,7 @@ const mrView = (fields: Record<string, unknown> = {}): RunResult =>
     }),
   );
 
-const ciGet = (fields: Record<string, unknown> = {}): RunResult =>
+const ciGet = (fields: JsonObject = {}): RunResult =>
   ok(
     JSON.stringify({
       id: 901,
@@ -626,7 +631,9 @@ describe("api-error tracking", () => {
 
   it("resets on success so a later streak emits again", () => {
     let state = initialState();
-    for (let i = 0; i < 3; i += 1) state = registerApiError(state, 5).state;
+    for (let i = 0; i < 3; i += 1) {
+      state = registerApiError(state, 5).state;
+    }
     state = clearApiErrors(state);
     expect(state.apiErrorCount).toBe(0);
     const emitted: Event[] = [];

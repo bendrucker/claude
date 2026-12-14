@@ -4,7 +4,11 @@ import { check, GRADERS } from "../../scripts/check";
 
 // A pre-commit hook runs these with GIT_DIR and GIT_INDEX_FILE set, which would point the
 // fixture repos at this one.
-for (const key of Object.keys(process.env)) if (key.startsWith("GIT_")) delete process.env[key];
+for (const key of Object.keys(process.env)) {
+  if (key.startsWith("GIT_")) {
+    delete process.env[key];
+  }
+}
 
 const dir = join(import.meta.dirname, "test-adapters");
 

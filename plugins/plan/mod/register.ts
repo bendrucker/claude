@@ -10,7 +10,9 @@ function percent(chars: number): number {
 
 // Both figures round down so a plan under the limit never reads 10k or 100%.
 export function statusText(chars: number): string | undefined {
-  if (chars < SHOWN_FROM) return undefined;
+  if (chars < SHOWN_FROM) {
+    return undefined;
+  }
   return `${Math.floor(chars / 100) / 10}k (${percent(chars)}%)`;
 }
 
@@ -48,7 +50,9 @@ export function register(on: On): void {
 
   // /clear and /resume start a new conversation without a session.start.
   on("session.end", ($, e, next) => {
-    if (e.reason !== "clear" && e.reason !== "resume") return next(e);
+    if (e.reason !== "clear" && e.reason !== "resume") {
+      return next(e);
+    }
     planning = false;
     planFile = undefined;
     wasOver = false;
@@ -63,7 +67,9 @@ export function register(on: On): void {
 
   on("session.compact", async ($, e, next) => {
     const result = await next(e);
-    if (e.agentId === undefined && result.skip === undefined) injected = false;
+    if (e.agentId === undefined && result.skip === undefined) {
+      injected = false;
+    }
     return result;
   }).catch(($, e, next) => next(e));
 
@@ -71,7 +77,9 @@ export function register(on: On): void {
   // Its full wording opens every planning session and follows every compaction, whichever
   // way plan mode was reached, so the guidelines ride on the first one.
   on("prompt.attachment", { type: "plan_mode" }, async ($, e, next) => {
-    if (e.agentId !== undefined) return next(e);
+    if (e.agentId !== undefined) {
+      return next(e);
+    }
     planning = true;
     const path = e.detail?.planFilePath;
     if (path !== undefined && path !== planFile) {
@@ -80,7 +88,9 @@ export function register(on: On): void {
       delegated = false;
     }
     const result = await next(e);
-    if (injected || e.detail?.reminder !== "full" || result.text === null) return result;
+    if (injected || e.detail?.reminder !== "full" || result.text === null) {
+      return result;
+    }
     injected = true;
     let guidelines: string;
     try {
@@ -95,7 +105,9 @@ export function register(on: On): void {
 
   // Plan mode can end without ExitPlanMode, as when the user cycles out of it.
   on("prompt.attachment", { type: "plan_mode_exit" }, ($, e, next) => {
-    if (e.agentId !== undefined) return next(e);
+    if (e.agentId !== undefined) {
+      return next(e);
+    }
     planning = false;
     if (shown) {
       shown = false;
@@ -106,8 +118,9 @@ export function register(on: On): void {
 
   on("tool.call", { tool: ["Write", "Edit"] }, async ($, e, next) => {
     const result = await next(e);
-    if (!planning || e.file_path !== planFile || result.deny !== undefined || result.isError)
+    if (!planning || e.file_path !== planFile || result.deny !== undefined || result.isError) {
       return result;
+    }
 
     let plan: string;
     try {
@@ -124,7 +137,9 @@ export function register(on: On): void {
     const over = chars > LIMIT;
     const file = basename(e.file_path);
     const text = statusText(chars);
-    if (text !== undefined || shown) $.ui.status(text);
+    if (text !== undefined || shown) {
+      $.ui.status(text);
+    }
     shown = text !== undefined;
     await $.modEvents.emit({
       mod: "plan",
@@ -168,12 +183,16 @@ export function register(on: On): void {
   on("tool.call", { tool: "ExitPlanMode" }, async ($, e, next) => {
     const result = await next(e);
     const denied = result.deny !== undefined || result.isError === true;
-    if (!denied) planning = false;
+    if (!denied) {
+      planning = false;
+    }
     if (!denied && shown) {
       shown = false;
       $.ui.status(undefined);
     }
-    if (planFile === undefined) return result;
+    if (planFile === undefined) {
+      return result;
+    }
 
     let chars: number;
     try {

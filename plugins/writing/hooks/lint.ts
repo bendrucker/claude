@@ -5,12 +5,17 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { getExtension, isMemoryPath, isPlanPath, isScratchPath } from "../detection/paths";
 import { lintFile, valeAlerts } from "../detection/vale";
-import { type EditScope, editScopeOf, newAlerts } from "./edit-scope";
-import { formatContext, isPlanMode, type SyncHookJSONOutput, toolInputOf } from "./io";
-import { decisionOf, hookAlertOf, type HookAlert, MAX_REPORTED, report } from "./report";
-import { appendRunLog, type RunLogEntry, type RunOutcome } from "./run-log";
+import { editScopeOf, newAlerts } from "./edit-scope";
+import type { EditScope } from "./edit-scope";
+import { formatContext, isPlanMode, toolInputOf } from "./io";
+import type { SyncHookJSONOutput } from "./io";
+import { decisionOf, hookAlertOf, MAX_REPORTED, report } from "./report";
+import type { HookAlert } from "./report";
+import { appendRunLog } from "./run-log";
+import type { RunLogEntry, RunOutcome } from "./run-log";
 import { recentlyFired, recordFired } from "./session-state";
-import { detectChanges, type Lints, lintTargets } from "./worktree-changes";
+import { detectChanges, lintTargets } from "./worktree-changes";
+import type { Lints } from "./worktree-changes";
 
 export type HookInput = PreToolUseHookInput | PostToolUseHookInput;
 
@@ -61,8 +66,12 @@ export async function dispatch(
     tool: input.tool_name,
     ext: hasPath ? getExtension(filePath) : "",
   };
-  if (input.tool_use_id !== "") base.tool_use_id = input.tool_use_id;
-  if (hasPath) base.target = targetOf(filePath);
+  if (input.tool_use_id !== "") {
+    base.tool_use_id = input.tool_use_id;
+  }
+  if (hasPath) {
+    base.target = targetOf(filePath);
+  }
 
   const finish = (
     output: SyncHookJSONOutput | null,
@@ -73,10 +82,18 @@ export async function dispatch(
     log: { ...base, duration_ms: Math.round(performance.now() - start), outcome, ...extra },
   });
 
-  if (isPlanMode(input)) return finish(null, "silent");
-  if (input.hook_event_name === "PostToolUse" && !hasPath) return finish(null, "silent");
-  if (hasPath && isScratchPath(filePath, input.cwd)) return finish(null, "skipped-scratch");
-  if (hasPath && (isPlanPath(filePath) || isMemoryPath(filePath))) return finish(null, "silent");
+  if (isPlanMode(input)) {
+    return finish(null, "silent");
+  }
+  if (input.hook_event_name === "PostToolUse" && !hasPath) {
+    return finish(null, "silent");
+  }
+  if (hasPath && isScratchPath(filePath, input.cwd)) {
+    return finish(null, "skipped-scratch");
+  }
+  if (hasPath && (isPlanPath(filePath) || isMemoryPath(filePath))) {
+    return finish(null, "silent");
+  }
 
   // A failed lint is logged without `checks`, so it never reads as a clean run.
   let alerts: HookAlert[] = [];
@@ -100,12 +117,16 @@ export async function dispatch(
   }
   const scoped: Partial<RunLogEntry> =
     unedited > 0 ? { checks, unedited_alerts: unedited } : { checks };
-  if (alerts.length === 0) return finish(null, "silent", scoped);
+  if (alerts.length === 0) {
+    return finish(null, "silent", scoped);
+  }
 
   const { kept, muted } = await unmuted(alerts, input.session_id, base.target, now);
 
   const extra = scoped;
-  if (muted.size > 0) extra.suppressed_checks = [...muted];
+  if (muted.size > 0) {
+    extra.suppressed_checks = [...muted];
+  }
   const result = report(kept, { event: input.hook_event_name, filePath });
   if (!result) {
     extra.check = [...muted][0];
@@ -133,7 +154,9 @@ async function unmuted(
   const kept: HookAlert[] = [];
   for (const alert of alerts) {
     if (alert.decision === "context") {
-      if (muted.has(alert.check)) continue;
+      if (muted.has(alert.check)) {
+        continue;
+      }
       // oxlint-disable-next-line no-await-in-loop -- reads one small state file per check, and the loop is bounded by the checks found.
       if (await recentlyFired(sessionId, keyOf(alert.check, target), now)) {
         muted.add(alert.check);
@@ -151,8 +174,10 @@ async function recordAll(
   target: string | undefined,
   now: number,
 ): Promise<void> {
-  // oxlint-disable-next-line no-await-in-loop -- sequential writes to one state file; concurrent read-modify-write would drop checks.
-  for (const check of checks) await recordFired(sessionId, keyOf(check, target), now);
+  for (const check of checks) {
+    // oxlint-disable-next-line no-await-in-loop -- sequential writes to one state file; concurrent read-modify-write would drop checks.
+    await recordFired(sessionId, keyOf(check, target), now);
+  }
 }
 
 export interface BashDispatchResult {
@@ -167,10 +192,14 @@ export async function dispatchBash(
   now: number = Date.now(),
   lints: Lints = lintTargets(input.cwd),
 ): Promise<BashDispatchResult> {
-  if (isPlanMode(input)) return { output: null, logs: [] };
+  if (isPlanMode(input)) {
+    return { output: null, logs: [] };
+  }
   const start = performance.now();
   const detection = await detectChanges(input.session_id, input.cwd, lints);
-  if (detection.status !== "changed") return { output: null, logs: [] };
+  if (detection.status !== "changed") {
+    return { output: null, logs: [] };
+  }
 
   const sections: string[] = [];
   const logs: RunLogEntry[] = [];
@@ -187,7 +216,9 @@ export async function dispatchBash(
       duration_ms: 0,
       outcome: "silent",
     };
-    if (input.tool_use_id !== "") row.tool_use_id = input.tool_use_id;
+    if (input.tool_use_id !== "") {
+      row.tool_use_id = input.tool_use_id;
+    }
     logs.push(row);
     let linted: Awaited<ReturnType<typeof lintEdited>>;
     try {
@@ -199,15 +230,21 @@ export async function dispatchBash(
       continue;
     }
     row.checks = linted.checks;
-    if (linted.unedited > 0) row.unedited_alerts = linted.unedited;
+    if (linted.unedited > 0) {
+      row.unedited_alerts = linted.unedited;
+    }
     // oxlint-disable-next-line no-await-in-loop -- see above.
     const { kept, muted } = await unmuted(linted.alerts, input.session_id, target, now);
-    if (muted.size > 0) row.suppressed_checks = [...muted];
+    if (muted.size > 0) {
+      row.suppressed_checks = [...muted];
+    }
     const result =
       budget > 0
         ? report(kept, { event: "PostToolUse", filePath: file.path, limit: budget })
         : null;
-    if (result === null) continue;
+    if (result === null) {
+      continue;
+    }
     const emitted = unique(result.shown.map((alert) => alert.check));
     // oxlint-disable-next-line no-await-in-loop -- see above.
     await recordAll(emitted, input.session_id, target, now);
@@ -216,7 +253,9 @@ export async function dispatchBash(
     Object.assign(row, { outcome: "context", check: emitted[0], emitted });
   }
   const duration = Math.round(performance.now() - start);
-  for (const row of logs) row.duration_ms = duration;
+  for (const row of logs) {
+    row.duration_ms = duration;
+  }
   const output = sections.length === 0 ? null : formatContext("PostToolUse", sections.join("\n\n"));
   return { output, logs };
 }
@@ -259,7 +298,9 @@ async function main(): Promise<void> {
     input.hook_event_name === "PostToolUse" && input.tool_name === "Bash"
       ? await dispatchBash(input)
       : await dispatch(input).then((result) => ({ output: result.output, logs: [result.log] }));
-  for (const log of logs) appendRunLog(log);
+  for (const log of logs) {
+    appendRunLog(log);
+  }
   if (output) {
     process.stdout.write(`${JSON.stringify(output)}\n`);
   }

@@ -8,7 +8,9 @@ export async function mapPool<T, R>(
   const queue = items.entries();
   const worker = async (): Promise<void> => {
     const next = queue.next();
-    if (next.done) return;
+    if (next.done) {
+      return;
+    }
     const [index, item] = next.value;
     results[index] = await fn(item, index);
     return worker();

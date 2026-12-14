@@ -61,7 +61,9 @@ describe("metricsPath", () => {
 
 function ancestors(dir: string): string[] {
   const dirs = [dir];
-  while (dirname(dirs.at(-1) ?? "/") !== dirs.at(-1)) dirs.push(dirname(dirs.at(-1) ?? "/"));
+  while (dirname(dirs.at(-1) ?? "/") !== dirs.at(-1)) {
+    dirs.push(dirname(dirs.at(-1) ?? "/"));
+  }
   return dirs;
 }
 

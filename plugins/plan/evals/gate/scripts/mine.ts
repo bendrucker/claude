@@ -5,7 +5,8 @@ import { Command } from "@commander-js/extra-typings";
 import { z } from "zod";
 import { getDataDir, sessionDbPath } from "../../../../observability/skills/session/scripts/db";
 import { cliAdapter, runQuery } from "../../../../observability/skills/session/scripts/query";
-import { classifyResponse, type Present } from "../../../hooks/decisions";
+import { classifyResponse } from "../../../hooks/decisions";
+import type { Present } from "../../../hooks/decisions";
 
 // Mine every ExitPlanMode presentation since the gate switched to deny (#1216,
 // 2026-08-15): the plan text, the response the call received, and the model that
@@ -113,7 +114,9 @@ export const program = new Command("mine")
     await Bun.write(options.out, `${JSON.stringify(presents, null, 2)}\n`);
 
     const hosts = new Map<string, number>();
-    for (const present of presents) hosts.set(present.host, (hosts.get(present.host) ?? 0) + 1);
+    for (const present of presents) {
+      hosts.set(present.host, (hosts.get(present.host) ?? 0) + 1);
+    }
     const summary = [...hosts].map(([host, n]) => `${host}=${n}`).join(", ");
     console.log(`${presents.length} presentations (${summary}) -> ${options.out}`);
   });

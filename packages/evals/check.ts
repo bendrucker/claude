@@ -2,14 +2,8 @@ import { globSync } from "node:fs";
 import { basename, dirname, extname, join, relative } from "node:path";
 import { parse } from "yaml";
 import { z } from "zod";
-import {
-  caseGraders,
-  frontmatter,
-  type Graders,
-  type Recorded,
-  sharedFor,
-  verdict,
-} from "./graders";
+import { caseGraders, frontmatter, sharedFor, verdict } from "./graders";
+import type { Graders, Recorded } from "./graders";
 import { listCases } from "./layout";
 import { readSuite } from "./suite";
 import { traceReply } from "./trace";
@@ -30,7 +24,9 @@ async function readFiles(dir: string): Promise<Map<string, string> | undefined> 
     cwd: dir,
     withFileTypes: true,
   }).filter((e) => e.isFile());
-  if (entries.length === 0) return undefined;
+  if (entries.length === 0) {
+    return undefined;
+  }
   const read = entries.map(async (e) => {
     const path = join(e.parentPath, e.name);
     return [relative(dir, path), await Bun.file(path).text()] as const;
@@ -73,7 +69,9 @@ export async function emptyPrompts(suite: string): Promise<string[]> {
   const bad = await Promise.all(
     cases.map(async (c) => {
       const file = Bun.file(join(suite, c, "prompt.md"));
-      if (!(await file.exists())) return [];
+      if (!(await file.exists())) {
+        return [];
+      }
       return /^(undefined|null)?$/.test((await file.text()).trim()) ? [c] : [];
     }),
   );
@@ -92,7 +90,9 @@ export async function earlyClose(suite: string): Promise<string[]> {
     files.map(async (f) => {
       const text = await Bun.file(join(suite, f)).text();
       const match = /^---\n([\s\S]*?)\n---/.exec(text);
-      if (match === null) return [];
+      if (match === null) {
+        return [];
+      }
       return text.indexOf("---", 3) === match[0].length - 3 ? [] : [f];
     }),
   );
@@ -137,11 +137,14 @@ export async function check(suite: string): Promise<Checked> {
       const [run, fail] = await readExample(join(suite, example));
       const known: Graders = graders.get(name) ?? new Map();
       const unknown = fail.filter((g) => !known.has(g));
-      if (unknown.length > 0)
+      if (unknown.length > 0) {
         throw new Error(`${example} names unknown graders: ${unknown.join(", ")}`);
+      }
       return [...known].flatMap(([g, grader]): Mismatch[] => {
         const passed = verdict(grader, run);
-        if (passed === undefined) return [];
+        if (passed === undefined) {
+          return [];
+        }
         reached.add(`${name}/${g}`);
         const expected = fail.includes(g) ? "fail" : "pass";
         return passed === (expected === "pass") ? [] : [{ example, grader: g, expected }];

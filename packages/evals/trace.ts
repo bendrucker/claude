@@ -47,7 +47,9 @@ export type Measured = Partial<Record<Measure, number | undefined>>;
 export function traceReply(trace: string): string | undefined {
   for (const line of trace.trim().split("\n").toReversed()) {
     const entry = TraceLine.parse(JSON.parse(line));
-    if (entry.type === "result" && entry.result !== undefined) return entry.result;
+    if (entry.type === "result" && entry.result !== undefined) {
+      return entry.result;
+    }
   }
   return undefined;
 }
@@ -68,8 +70,12 @@ export interface TokenUsage {
 
 function usageOf({ modelUsage, usage }: ResultLine): TokenUsage | undefined {
   const models = Object.values(modelUsage ?? {});
-  if (models.length === 0 && usage != null) models.push(usage);
-  if (models.length === 0) return undefined;
+  if (models.length === 0 && usage != null) {
+    models.push(usage);
+  }
+  if (models.length === 0) {
+    return undefined;
+  }
   const sum = (pick: (m: ModelUsage) => number | undefined) =>
     models.reduce((n, m) => n + (pick(m) ?? 0), 0);
   const output = sum((m) => m.outputTokens);
@@ -93,7 +99,9 @@ export function traceUsage(trace: string): TokenUsage | undefined {
 /** A trace's measures from its last `result` line, each absent when that line lacks it. */
 export function traceMeasures(trace: string): Measured {
   const last = lastResult(trace);
-  if (last === undefined) return {};
+  if (last === undefined) {
+    return {};
+  }
   return {
     words: last.result?.split(/\s+/).filter(Boolean).length,
     turns: last.num_turns ?? undefined,
@@ -106,7 +114,9 @@ export function traceMeasures(trace: string): Measured {
 /** Strips a session's temp prefix so the same file reads the same across runs. */
 export function shortPath(path: string): string {
   const cwd = path.indexOf("/home/cwd/");
-  if (cwd !== -1) return path.slice(cwd + "/home/cwd/".length);
+  if (cwd !== -1) {
+    return path.slice(cwd + "/home/cwd/".length);
+  }
   const plugins = path.lastIndexOf("/plugins/");
   return plugins === -1 ? path : path.slice(plugins + "/plugins/".length);
 }
@@ -126,11 +136,16 @@ export function calls(trace: string): string[] {
     })
     .flatMap((block) => {
       const use = ToolUse.safeParse(block);
-      if (!use.success) return [];
+      if (!use.success) {
+        return [];
+      }
       const { name, input } = use.data;
-      if (name === "Read" && input.file_path !== undefined)
+      if (name === "Read" && input.file_path !== undefined) {
         return [`Read ${shortPath(input.file_path)}`];
-      if (name === "Skill" && input.skill !== undefined) return [`Skill ${input.skill}`];
+      }
+      if (name === "Skill" && input.skill !== undefined) {
+        return [`Skill ${input.skill}`];
+      }
       return [name];
     });
 }

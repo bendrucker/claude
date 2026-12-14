@@ -1,12 +1,15 @@
 import type { ButtonProps, On, RenderElement } from "claude-code";
-import { blocks, LIMIT, pick, runAlls, type RunAll } from "./commands.ts";
+import { blocks, LIMIT, pick, runAlls } from "./commands.ts";
+import type { RunAll } from "./commands.ts";
 
 const MOD = "run-command";
 const KEY = "run-command:";
 const RUN_ALL = /^run-command:all(\d+):/;
 /** The command a button's key carries, read back when it is pressed. */
 export function pressed(element: string): string | undefined {
-  if (!element.startsWith(KEY)) return undefined;
+  if (!element.startsWith(KEY)) {
+    return undefined;
+  }
   const rest = element.slice(KEY.length);
   return rest.slice(rest.indexOf(":") + 1);
 }
@@ -54,7 +57,9 @@ export function register(on: On): void {
 
   // /clear and /resume start a new conversation without a session.start.
   on("session.end", ($, e, next) => {
-    if (e.reason !== "clear" && e.reason !== "resume") return next(e);
+    if (e.reason !== "clear" && e.reason !== "resume") {
+      return next(e);
+    }
     latest = { requestId: "", found: [], runs: [] };
     seen.clear();
     shownFor = undefined;
@@ -82,7 +87,9 @@ export function register(on: On): void {
       seen.add(e.requestId);
       latest = { requestId: e.requestId, found, runs: runAlls(grouped) };
     }
-    if (!shell || found.length === 0) return drawing;
+    if (!shell || found.length === 0) {
+      return drawing;
+    }
     const { Box, Button } = $.ui.resolve(e);
     return (
       <Box flexDirection="column">
@@ -126,7 +133,9 @@ export function register(on: On): void {
 
   // The list's hotkeys stay inert while the shell prompt holds the keys.
   on("prompt.edit", ($, e, next) => {
-    if (!listed || e.text !== "") return next(e);
+    if (!listed || e.text !== "") {
+      return next(e);
+    }
     const run = e.inputText === "0" ? latest.runs[0] : undefined;
     if (run !== undefined) {
       const detail = { count: run.count, source: "digit" };
@@ -134,20 +143,26 @@ export function register(on: On): void {
       return next({ ...e, inputText: run.command });
     }
     const command = pick(e.inputText, latest.found);
-    if (command === undefined) return next(e);
+    if (command === undefined) {
+      return next(e);
+    }
     void $.modEvents.emit({ mod: MOD, event: "pick", detail: { command, source: "digit" } });
     return next({ ...e, inputText: command });
   });
 
   on("ui.press", { plugin: "run-command" }, async ($, e, next) => {
     const command = pressed(e.element);
-    if (command === undefined) return next(e);
+    if (command === undefined) {
+      return next(e);
+    }
     const { isFilled, refusal } = await $.prompt.fill({ text: command, mode: "insert" });
     const outcome: { source: string; filled: boolean; refusal?: string } = {
       source: "click",
       filled: isFilled,
     };
-    if (refusal) outcome.refusal = refusal;
+    if (refusal) {
+      outcome.refusal = refusal;
+    }
     const index = RUN_ALL.exec(e.element)?.[1];
     if (index !== undefined) {
       // The list may have moved on since the button drew, so only a matching run gives the count.

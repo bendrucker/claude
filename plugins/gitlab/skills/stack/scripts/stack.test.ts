@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import type { MergeRequestDetail } from "../../../scripts/merge";
-import { type Forge, discover, land, layerStatus, restack } from "./stack";
+import { discover, land, layerStatus, restack } from "./stack";
+import type { Forge, LogEvent } from "./stack";
 
 Object.assign(process.env, {
   GIT_CONFIG_GLOBAL: "/dev/null",
@@ -39,7 +40,9 @@ async function squashMerge(branch: string, opts: { deleteBranch: boolean }): Pro
   await git(helper, "merge", "--squash", "-q", `origin/${branch}`);
   await git(helper, "commit", "-qm", `squash ${branch}`);
   await git(helper, "push", "-q", "origin", "main");
-  if (opts.deleteBranch) await git(helper, "push", "-q", "origin", "--delete", branch);
+  if (opts.deleteBranch) {
+    await git(helper, "push", "-q", "origin", "--delete", branch);
+  }
 }
 
 function mr(iid: number, source: string, target: string, head: string): MergeRequestDetail {
@@ -63,7 +66,9 @@ function forge(mrs: MergeRequestDetail[], onArm?: (m: MergeRequestDetail) => Pro
   const heads = new Map(mrs.map((m) => [m.iid, [m.sha ?? ""]]));
   const find = (iid: number) => {
     const m = mrs.find((x) => x.iid === iid);
-    if (!m) throw new Error(`no !${iid}`);
+    if (!m) {
+      throw new Error(`no !${iid}`);
+    }
     return m;
   };
   const api: Forge = {
@@ -152,8 +157,8 @@ afterEach(async () => {
 });
 
 const log = () => {
-  const events: Record<string, unknown>[] = [];
-  return { events, push: (e: Record<string, unknown>) => void events.push(e) };
+  const events: LogEvent[] = [];
+  return { events, push: (e: LogEvent) => void events.push(e) };
 };
 
 describe("restack", () => {

@@ -45,17 +45,21 @@ export function hintOf(
   columns?: number,
 ): { hint: string; hasLabel: boolean } {
   const parts = hint.split(SEPARATOR).filter((part) => part !== "" && !KEY_HELP.has(part.trim()));
-  if (parts.length > 0) return { hint: joined(parts), hasLabel: false };
+  if (parts.length > 0) {
+    return { hint: joined(parts), hasLabel: false };
+  }
   const room = columns === undefined ? Infinity : columns - ROW_RESERVE;
   for (const part of label) {
-    if (cells([...parts, part].join(SEPARATOR)) > room) break;
+    if (cells([...parts, part].join(SEPARATOR)) > room) {
+      break;
+    }
     parts.push(part);
   }
   return { hint: parts.join(SEPARATOR), hasLabel: parts.length > 0 };
 }
 
 // Nerd Font md-circle-slice-1 through 8, an eight-step fill ramp.
-const DIAL_BASE = 0xf0a9e;
+const DIAL_BASE = 0xf_0a_9e;
 
 export interface Dial {
   glyph: string;
@@ -69,21 +73,30 @@ export function dialOf({
   tokens,
   percent,
 }: Pick<SessionContextUsage, "tokens" | "percent">): Dial | undefined {
-  if (percent === undefined) return undefined;
+  if (percent === undefined) {
+    return undefined;
+  }
   const pct = Math.round(percent);
   const exceeds = (tokens ?? 0) > 200_000;
   let color: Color;
-  if (pct >= 80 || (exceeds && pct >= 45)) color = "error";
-  else if (pct >= 65) color = "claude";
-  else if (pct >= 40 || exceeds) color = "warning";
-  else color = "success";
+  if (pct >= 80 || (exceeds && pct >= 45)) {
+    color = "error";
+  } else if (pct >= 65) {
+    color = "claude";
+  } else if (pct >= 40 || exceeds) {
+    color = "warning";
+  } else {
+    color = "success";
+  }
   const glyph = String.fromCodePoint(DIAL_BASE + Math.min(7, Math.floor((pct * 7) / 100)));
   return { glyph, percent: pct, color };
 }
 
 /** Comma-separated `TERM_PROGRAM` values, matched case-insensitively. */
 export function termsOf(list: unknown): Set<string> {
-  if (typeof list !== "string") return new Set();
+  if (typeof list !== "string") {
+    return new Set();
+  }
   return new Set(
     list
       .split(",")
@@ -109,14 +122,20 @@ interface Config {
 
 function labelOf({ family, effort }: Config): string[] {
   const parts: string[] = [];
-  if (family !== undefined) parts.push(family);
-  if (typeof effort === "string" && effort !== DEFAULT_EFFORT) parts.push(effort);
+  if (family !== undefined) {
+    parts.push(family);
+  }
+  if (typeof effort === "string" && effort !== DEFAULT_EFFORT) {
+    parts.push(effort);
+  }
   return parts;
 }
 
 function refresh($: EngineInterface, config: Config) {
   const label = labelOf(config);
-  if (label.join(SEPARATOR) === config.label.join(SEPARATOR)) return;
+  if (label.join(SEPARATOR) === config.label.join(SEPARATOR)) {
+    return;
+  }
   config.label = label;
   $.ui.invalidate("ui.render");
   void $.modEvents.emit({
@@ -128,7 +147,9 @@ function refresh($: EngineInterface, config: Config) {
 
 function redial($: EngineInterface, config: Config, context: SessionContextUsage) {
   const dial = dialOf(context);
-  if (dial?.percent === config.dial?.percent && dial?.color === config.dial?.color) return;
+  if (dial?.percent === config.dial?.percent && dial?.color === config.dial?.color) {
+    return;
+  }
   config.dial = dial;
   $.ui.invalidate("ui.render");
 }
@@ -148,7 +169,9 @@ export function register(on: On, options: PluginOptions): void {
   }).catch(($, e, next) => next(e));
 
   on("session.measure", ($, e, next) => {
-    if (e.changed.includes("context")) redial($, config, e.context);
+    if (e.changed.includes("context")) {
+      redial($, config, e.context);
+    }
     return next(e);
   });
 
@@ -188,7 +211,9 @@ export function register(on: On, options: PluginOptions): void {
       $.ui.invalidate("ui.render");
     }
     const drawn = hint === e.props.hint ? next(e) : next({ ...e, props: { ...e.props, hint } });
-    if (!hasLabel || dial === undefined || mark === undefined) return drawn;
+    if (!hasLabel || dial === undefined || mark === undefined) {
+      return drawn;
+    }
     const { Box, Text } = $.ui.resolve(e);
     return (
       <Box flexDirection="row">
@@ -205,10 +230,14 @@ export function register(on: On, options: PluginOptions): void {
 
   on("ui.render", { component: "SessionMode" }, ($, e, next) => {
     const isNarrow = (e.viewport?.columns ?? Infinity) < NARROW;
-    if (config.isInHint || e.surface !== "terminal") return next(e);
+    if (config.isInHint || e.surface !== "terminal") {
+      return next(e);
+    }
     const label = isNarrow ? [] : config.label;
     const { dial } = config;
-    if (dial === undefined && label.length === 0) return next(e);
+    if (dial === undefined && label.length === 0) {
+      return next(e);
+    }
     const modes = [...e.props.modes, label.join(SEPARATOR)].filter((m) => m !== "").join(" & ");
     const { Box, Text } = $.ui.resolve(e);
     return (

@@ -3,7 +3,8 @@
 import { globSync } from "node:fs";
 import { join } from "node:path";
 import { $ } from "bun";
-import { type Corpus, DOTFILES } from "../../../../../packages/eval-corpus/bucket";
+import { DOTFILES } from "../../../../../packages/eval-corpus/bucket";
+import type { Corpus } from "../../../../../packages/eval-corpus/bucket";
 import { syncCommand } from "../../../../../packages/eval-corpus/sync";
 
 /** The pr-body corpus as laid out under an `evals` directory. */
@@ -40,7 +41,9 @@ export function corpusAt(evals: string): Corpus {
     // S3 drops file modes, and the runner executes each case's scaffold script.
     afterPull: async () => {
       const scripts = globSync("*/fixture.sh", { cwd: scenarios });
-      if (scripts.length > 0) await $`chmod +x ${scripts}`.cwd(scenarios);
+      if (scripts.length > 0) {
+        await $`chmod +x ${scripts}`.cwd(scenarios);
+      }
     },
   };
 }

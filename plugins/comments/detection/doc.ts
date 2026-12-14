@@ -63,8 +63,12 @@ function ownsLines(comment: Comment, lines: string[]): boolean {
 function declarationAfter(comment: Comment, lines: string[], skip: RegExp | null): string | null {
   for (let i = comment.endLine; i < lines.length; i++) {
     const line = lines[i] ?? "";
-    if (isBlank(line)) return null;
-    if (skip?.test(line.trim())) continue;
+    if (isBlank(line)) {
+      return null;
+    }
+    if (skip?.test(line.trim())) {
+      continue;
+    }
     return line;
   }
   return null;
@@ -75,7 +79,9 @@ const indentOf = (line: string): number => line.length - line.trimStart().length
 function enclosingOpener(lines: string[], index: number, indent: number): string | null {
   for (let i = index - 1; i >= 0; i--) {
     const line = lines[i] ?? "";
-    if (!isBlank(line) && indentOf(line) < indent) return line;
+    if (!isBlank(line) && indentOf(line) < indent) {
+      return line;
+    }
   }
   return null;
 }
@@ -84,20 +90,28 @@ const goExported = (name: string): boolean => /^\p{Lu}/u.test(name);
 
 function goDoc(comment: Comment, lines: string[], path: string | undefined): DocComment | null {
   const next = declarationAfter(comment, lines, null);
-  if (next == null) return null;
+  if (next == null) {
+    return null;
+  }
   // godoc and the doc linters skip `_test.go`, so nothing in it is API or required.
   const api = !(path?.endsWith("_test.go") ?? false);
   const pkg = GO_PACKAGE.exec(next);
-  if (pkg) return { target: "module", subject: pkg[1] ?? null, exported: api, required: api };
+  if (pkg) {
+    return { target: "module", subject: pkg[1] ?? null, exported: api, required: api };
+  }
   const decl = GO_DECL.exec(next);
   if (decl?.[1] != null) {
     const exported = api && goExported(decl[1]);
     return { target: "declaration", subject: decl[1], exported, required: exported };
   }
   const spec = GO_SPEC.exec(next);
-  if (spec?.[1] == null) return null;
+  if (spec?.[1] == null) {
+    return null;
+  }
   const opener = enclosingOpener(lines, comment.startLine - 1, indentOf(next));
-  if (opener == null) return null;
+  if (opener == null) {
+    return null;
+  }
   const exported = api && goExported(spec[1]);
   // A grouped const, var, or type spec is linted like a top-level one. A struct field or interface method is not.
   if (GO_GROUP.test(opener)) {
@@ -114,18 +128,26 @@ function rustDoc(comment: Comment, lines: string[]): DocComment | null {
   if (/^(?:\/\/!|\/\*!)/.test(text)) {
     return { target: "module", subject: null, exported: true, required: false };
   }
-  if (!/^(?:\/\/\/(?!\/)|\/\*\*(?![*/]))/.test(text)) return null;
+  if (!/^(?:\/\/\/(?!\/)|\/\*\*(?![*/]))/.test(text)) {
+    return null;
+  }
   const next = declarationAfter(comment, lines, /^(?:#!?\[|\/\/)/);
-  if (next == null) return null;
+  if (next == null) {
+    return null;
+  }
   const item = RUST_ITEM.exec(next.trim());
   const exported = /^pub\s/.test(next.trim());
   return { target: "declaration", subject: item?.[2] ?? null, exported, required: false };
 }
 
 function jsDoc(comment: Comment, lines: string[]): DocComment | null {
-  if (!/^\/\*\*(?![*/])/.test(comment.text.trimStart())) return null;
+  if (!/^\/\*\*(?![*/])/.test(comment.text.trimStart())) {
+    return null;
+  }
   const next = declarationAfter(comment, lines, /^(?:@\w|\/\/)/);
-  if (next == null) return null;
+  if (next == null) {
+    return null;
+  }
   const trimmed = next.trim();
   const decl = JS_DECL.exec(trimmed);
   if (decl) {
@@ -143,7 +165,9 @@ function jsDoc(comment: Comment, lines: string[]): DocComment | null {
 }
 
 function cFamilyExported(language: Language, line: string, name: string | null): boolean {
-  if (/\b(?:private|fileprivate|internal)\b/.test(line)) return false;
+  if (/\b(?:private|fileprivate|internal)\b/.test(line)) {
+    return false;
+  }
   switch (language) {
     case "java":
     case "csharp":
@@ -161,9 +185,13 @@ function cFamilyDoc(comment: Comment, lines: string[], language: Language): DocC
   const text = comment.text.trimStart();
   const slashes = language !== "java" && language !== "kotlin" && language !== "scala";
   const isDoc = /^\/\*\*(?![*/])/.test(text) || (slashes && /^\/\/\/(?!\/)/.test(text));
-  if (!isDoc) return null;
+  if (!isDoc) {
+    return null;
+  }
   const next = declarationAfter(comment, lines, /^(?:@\w|\[\w|\/\/)/);
-  if (next == null) return null;
+  if (next == null) {
+    return null;
+  }
   const trimmed = next.trim();
   const name =
     C_FAMILY_KEYWORD.exec(trimmed)?.[1] ??
@@ -179,18 +207,26 @@ function cFamilyDoc(comment: Comment, lines: string[], language: Language): DocC
 }
 
 function pythonDoc(comment: Comment, lines: string[]): DocComment | null {
-  if (comment.kind !== "docstring") return null;
+  if (comment.kind !== "docstring") {
+    return null;
+  }
   let significant = false;
   let depth = 0;
   // Walks up a multi-line signature, across blank lines inside its parentheses, to its `def` or `class` line.
   for (let i = comment.startLine - 2; i >= 0; i--) {
     const trimmed = (lines[i] ?? "").trim();
-    if (trimmed === "" && significant && depth <= 0) break;
-    if (trimmed === "" || trimmed.startsWith("#")) continue;
+    if (trimmed === "" && significant && depth <= 0) {
+      break;
+    }
+    if (trimmed === "" || trimmed.startsWith("#")) {
+      continue;
+    }
     depth += (trimmed.match(/[)\]]/g)?.length ?? 0) - (trimmed.match(/[([]/g)?.length ?? 0);
     significant = true;
     const name = PYTHON_DEF.exec(trimmed)?.[1];
-    if (name == null) continue;
+    if (name == null) {
+      continue;
+    }
     const exported = !name.startsWith("_") || /^__\w+__$/.test(name);
     return { target: "declaration", subject: name, exported, required: false };
   }
@@ -209,14 +245,24 @@ export function docCommentOf(
   language: Language,
   path?: string,
 ): DocComment | null {
-  if (language === "python") return pythonDoc(comment, lines);
-  if (!ownsLines(comment, lines)) return null;
-  if (language === "go") return goDoc(comment, lines, path);
-  if (language === "rust") return rustDoc(comment, lines);
+  if (language === "python") {
+    return pythonDoc(comment, lines);
+  }
+  if (!ownsLines(comment, lines)) {
+    return null;
+  }
+  if (language === "go") {
+    return goDoc(comment, lines, path);
+  }
+  if (language === "rust") {
+    return rustDoc(comment, lines);
+  }
   if (language === "typescript" || language === "tsx" || language === "javascript") {
     return jsDoc(comment, lines);
   }
-  if (C_FAMILY.has(language)) return cFamilyDoc(comment, lines, language);
+  if (C_FAMILY.has(language)) {
+    return cFamilyDoc(comment, lines, language);
+  }
   return null;
 }
 
@@ -226,7 +272,9 @@ export function docCommentOf(
  * there is no subject to anchor on.
  */
 export function goDocLead(doc: DocComment): RegExp | null {
-  if (doc.subject == null) return null;
+  if (doc.subject == null) {
+    return null;
+  }
   const name = RegExp.escape(doc.subject);
   return doc.target === "module"
     ? new RegExp(`^Package\\s+${name}\\b`)

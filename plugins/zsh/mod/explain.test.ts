@@ -1,5 +1,6 @@
 import { describe, expect, test } from "claude-code/testing";
-import { type Class, explain } from "./explain";
+import { explain } from "./explain";
+import type { Class } from "./explain";
 
 describe("explain", () => {
   test("each class matches real zsh output", () => {

@@ -9,18 +9,16 @@ import { table } from "table";
 import { z } from "zod";
 import { stripCommentMarkers } from "../apply/edits";
 import { collectVerdicts } from "../apply/join";
-import { type DocComment, DocCommentSchema } from "../detection/doc";
-import { type Provenance, ProvenanceSchema } from "../detection/provenance";
+import { DocCommentSchema } from "../detection/doc";
+import type { DocComment } from "../detection/doc";
+import { ProvenanceSchema } from "../detection/provenance";
+import type { Provenance } from "../detection/provenance";
 import type { CommentKind, Language } from "../detection/types";
 import { agentJudge } from "../judge/adapter";
-import { buildJob, type ShardComment, writeJob } from "../judge/job";
-import {
-  SLOP_CATEGORIES,
-  type SlopCategory,
-  VERDICT_ACTIONS,
-  type Verdict,
-  type VerdictAction,
-} from "../judge/schema";
+import { buildJob, writeJob } from "../judge/job";
+import type { ShardComment } from "../judge/job";
+import { SLOP_CATEGORIES, VERDICT_ACTIONS } from "../judge/schema";
+import type { SlopCategory, Verdict, VerdictAction } from "../judge/schema";
 
 /**
  * One labeled comment with the surrounding context the judge sees. `action`
@@ -164,14 +162,30 @@ function validateFixture(value: unknown, file: string): Fixture {
     action: decoded.action,
     category: decoded.category ?? null,
   };
-  if (decoded.trimTo != null) fixture.trimTo = decoded.trimTo;
-  if (decoded.rewrite != null) fixture.rewrite = decoded.rewrite;
-  if (decoded.fact != null) fixture.fact = [decoded.fact].flat();
-  if (decoded.quoted != null) fixture.quoted = decoded.quoted;
-  if (decoded.provenance != null) fixture.provenance = decoded.provenance;
-  if (decoded.doc != null) fixture.doc = decoded.doc;
-  if (decoded.source != null) fixture.source = decoded.source;
-  if (decoded.note != null) fixture.note = decoded.note;
+  if (decoded.trimTo != null) {
+    fixture.trimTo = decoded.trimTo;
+  }
+  if (decoded.rewrite != null) {
+    fixture.rewrite = decoded.rewrite;
+  }
+  if (decoded.fact != null) {
+    fixture.fact = [decoded.fact].flat();
+  }
+  if (decoded.quoted != null) {
+    fixture.quoted = decoded.quoted;
+  }
+  if (decoded.provenance != null) {
+    fixture.provenance = decoded.provenance;
+  }
+  if (decoded.doc != null) {
+    fixture.doc = decoded.doc;
+  }
+  if (decoded.source != null) {
+    fixture.source = decoded.source;
+  }
+  if (decoded.note != null) {
+    fixture.note = decoded.note;
+  }
   return fixture;
 }
 
@@ -213,8 +227,12 @@ export function carriesFact(text: string, facts: string[]): boolean {
 }
 
 function survivingText(fixture: Fixture, verdict: Verdict): string {
-  if (verdict.action === "keep") return fixture.comment;
-  if (verdict.action === "rewrite") return verdict.rewrite ?? "";
+  if (verdict.action === "keep") {
+    return fixture.comment;
+  }
+  if (verdict.action === "rewrite") {
+    return verdict.rewrite ?? "";
+  }
   return verdict.trimTo ?? "";
 }
 
@@ -282,13 +300,19 @@ function outcomeOf(
   surviving: string,
 ): "pass" | ActionMismatch["reason"] {
   const { fact } = fixture;
-  if (fact == null) return verdict.action === fixture.action ? "pass" : "action";
+  if (fact == null) {
+    return verdict.action === fixture.action ? "pass" : "action";
+  }
   if (fixture.action === "keep") {
     return verdict.action === "keep" || carriesFact(surviving, fact) ? "pass" : "fact";
   }
   if (fixture.trimTo != null) {
-    if (verdict.action === "keep") return "action";
-    if (!carriesFact(surviving, fact)) return "fact";
+    if (verdict.action === "keep") {
+      return "action";
+    }
+    if (!carriesFact(surviving, fact)) {
+      return "fact";
+    }
     return overCeiling(surviving, fixture.comment) ? "retention" : "pass";
   }
   return verdict.action === fixture.action ? "pass" : "action";
@@ -317,7 +341,9 @@ export function scoreResults(fixtures: Fixture[], verdicts: Verdict[]): Metrics 
   };
   for (const [i, fixture] of fixtures.entries()) {
     const verdict = verdicts[i];
-    if (!verdict) continue;
+    if (!verdict) {
+      continue;
+    }
     metrics.total++;
     const bucket = fixture.quoted == null ? metrics.headline : metrics.quoted;
     const surviving = survivingText(fixture, verdict);
@@ -325,10 +351,14 @@ export function scoreResults(fixtures: Fixture[], verdicts: Verdict[]): Metrics 
     const passed = outcome === "pass";
     if (fixture.action === "keep") {
       bucket.keeps++;
-      if (!passed) bucket.destructive++;
+      if (!passed) {
+        bucket.destructive++;
+      }
     } else {
       bucket.slop++;
-      if (verdict.action !== "keep") bucket.flagged++;
+      if (verdict.action !== "keep") {
+        bucket.flagged++;
+      }
     }
     if (passed) {
       metrics.correct++;
@@ -342,7 +372,9 @@ export function scoreResults(fixtures: Fixture[], verdicts: Verdict[]): Metrics 
         predicted: verdict.action,
         reason: outcome,
       });
-      if (fixture.action === "keep") metrics.keepViolations.push(fixture.id);
+      if (fixture.action === "keep") {
+        metrics.keepViolations.push(fixture.id);
+      }
     }
     if (fixture.trimTo != null && (outcome === "pass" || outcome === "retention")) {
       metrics.retention[fixture.id] = surviving.length / fixture.trimTo.length;
@@ -377,7 +409,9 @@ function report(fixtures: Fixture[], verdicts: Verdict[], metrics: Metrics): str
   const rows: string[][] = [["id", "expected", "predicted", "category", "retained", "ok"]];
   for (const [i, fixture] of fixtures.entries()) {
     const verdict = verdicts[i];
-    if (!verdict) continue;
+    if (!verdict) {
+      continue;
+    }
     const ratio = metrics.retention[fixture.id];
     rows.push([
       fixture.quoted == null ? fixture.id : `${fixture.id} (quoted)`,
@@ -411,8 +445,11 @@ export function alignVerdicts(fixtures: Fixture[], verdicts: Map<string, Verdict
   const unjudged: string[] = [];
   for (const fixture of fixtures) {
     const verdict = verdicts.get(fixture.id);
-    if (verdict) aligned.push(verdict);
-    else unjudged.push(fixture.id);
+    if (verdict) {
+      aligned.push(verdict);
+    } else {
+      unjudged.push(fixture.id);
+    }
   }
   const ids = new Set(fixtures.map((fixture) => fixture.id));
   const foreign = [...verdicts.keys()].filter((id) => !ids.has(id));
@@ -423,7 +460,9 @@ export function alignVerdicts(fixtures: Fixture[], verdicts: Map<string, Verdict
   if (foreign.length > 0) {
     problems.push(`Verdicts name ${foreign.length} unknown comment(s): ${foreign.join(", ")}`);
   }
-  if (problems.length > 0) throw new Error(problems.join(". "));
+  if (problems.length > 0) {
+    throw new Error(problems.join(". "));
+  }
   return aligned;
 }
 
@@ -530,7 +569,9 @@ function gateOn(fixtures: Fixture[], verdicts: Verdict[], gate: boolean): number
 }
 
 async function score(jobDir: string | undefined, gate: boolean): Promise<number> {
-  if (jobDir == null || jobDir === "") throw new Error("--job <dir> is required.");
+  if (jobDir == null || jobDir === "") {
+    throw new Error("--job <dir> is required.");
+  }
   const fixtures = await loadFixtures();
   return gateOn(fixtures, alignVerdicts(fixtures, await readJobVerdicts(jobDir)), gate);
 }

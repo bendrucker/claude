@@ -8,15 +8,11 @@ import {
   isFresh,
   jsonSchema,
   judgeBlind,
-  type Message,
-  type Pick,
   promptHash,
-  type QueryFn,
-  type Side,
-  type Slot,
   structured,
   subscriptionEnv,
 } from "./index";
+import type { Message, Pick, QueryFn, Side, Slot } from "./index";
 
 describe("blind / deblind", () => {
   test.each<{ flip: boolean; left: Side }>([
@@ -150,8 +146,11 @@ describe("structured", () => {
       expect(calls[0]?.env).not.toHaveProperty("ANTHROPIC_API_KEY");
       expect(calls[0]?.outputFormat).toEqual({ type: "json_schema", schema: jsonSchema(Reply) });
     } finally {
-      if (previous === undefined) delete process.env.ANTHROPIC_API_KEY;
-      else process.env.ANTHROPIC_API_KEY = previous;
+      if (previous === undefined) {
+        delete process.env.ANTHROPIC_API_KEY;
+      } else {
+        process.env.ANTHROPIC_API_KEY = previous;
+      }
     }
   });
 

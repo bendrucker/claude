@@ -10,6 +10,7 @@ import {
 import { Alert as FixAlert, lint as fixLint } from "../../plugins/vale/skills/fix/scripts/job";
 import { Alert as WritingAlert, lintFile } from "../../plugins/writing/detection/vale";
 import { Alert, lint } from "./index";
+import type { JsonObject } from "../decode/index";
 
 const FILES = {
   "clean.md": "Clean.\n",
@@ -88,9 +89,9 @@ describe("lint", () => {
 
 /** A cached plugin cannot import packages/, so its runner is a copy. These tests pin each copy to this one. */
 describe("plugin runners", () => {
-  const shape = (schema: z.ZodObject): Record<string, unknown> =>
+  const shape = (schema: z.ZodObject): JsonObject =>
     z
-      .record(z.string(), z.unknown())
+      .record(z.string(), z.json())
       .parse(
         JSON.parse(
           JSON.stringify(z.toJSONSchema(schema), (_, value: unknown) =>

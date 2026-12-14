@@ -6,15 +6,14 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import {
   baseRate,
   candidateConfig,
-  type CheckScore,
   deletedLines,
-  type Labels,
   loadLabelSources,
   measure,
   render,
   scoreSources,
   verdict,
 } from "./precision";
+import type { CheckScore, Labels } from "./precision";
 import { VALE_CONFIG } from "../../skills/scan/scripts/vale";
 
 const BEFORE = `# Doc
@@ -46,7 +45,9 @@ tokens:
 beforeAll(async () => {
   // Under a pre-commit hook, inherited GIT_* variables point every git call in the scratch repo at the outer commit's index.
   for (const key of Object.keys(process.env)) {
-    if (key.startsWith("GIT_")) delete process.env[key];
+    if (key.startsWith("GIT_")) {
+      delete process.env[key];
+    }
   }
   repo = mkdtempSync(join(tmpdir(), "rule-precision-"));
   await $`git init -q`.cwd(repo).quiet();

@@ -8,7 +8,9 @@ import { generate } from "../../packages/evals/generate";
 
 function float(value: string): number {
   const n = Number(value);
-  if (!Number.isFinite(n)) throw new InvalidArgumentError("Not a number.");
+  if (!Number.isFinite(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -52,7 +54,9 @@ export const program = new Command("compare.ts")
     float,
   )
   .action(async (columns, options) => {
-    if (options.suite !== undefined) await generate(options.suite);
+    if (options.suite !== undefined) {
+      await generate(options.suite);
+    }
     const paths = columns.map((c) => c.split(","));
     const adapter = await resolveAdapter(options.adapter).catch((error: unknown) =>
       program.error(error instanceof Error ? error.message : String(error)),

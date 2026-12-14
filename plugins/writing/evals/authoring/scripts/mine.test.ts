@@ -4,7 +4,6 @@ import * as gs from "@hegeldev/hegel/generators";
 import {
   assignSplit,
   candidateBody,
-  type Candidate,
   countProseWordsAdded,
   extractAddedProse,
   fitsDiffBudget,
@@ -21,13 +20,11 @@ import {
   renderBriefsMarkdown,
   repoShortName,
   selectSample,
-  type SplitCandidate,
-  type Surface,
   textAppearsInCommand,
-  type ToolCallRow,
   weave,
   withinHours,
 } from "./mine";
+import type { Candidate, SplitCandidate, Surface, ToolCallRow } from "./mine";
 
 function makeCandidate(overrides: Partial<Candidate> = {}): Candidate {
   return {

@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 
-import { type Browser, chromium } from "playwright";
+import { chromium } from "playwright";
+import type { Browser } from "playwright";
 
 import { renderFile } from "./render-html";
 

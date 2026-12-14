@@ -2,7 +2,8 @@ import { mean, median, min } from "simple-statistics";
 import { table } from "table";
 import type { Cell, Column } from "./column";
 import { pFloor, pValue } from "./stats";
-import { type Measure, measures } from "./trace";
+import { measures } from "./trace";
+import type { Measure } from "./trace";
 
 export interface RenderOptions {
   columns: Column[];
@@ -32,9 +33,13 @@ const fmt = (xs: number[], digits: number) => (xs.length > 0 ? mean(xs).toFixed(
  * could ever star it.
  */
 export function mark(base: number[], xs: number[], alpha: number): string {
-  if (base.length === 0 || xs.length === 0) return "";
+  if (base.length === 0 || xs.length === 0) {
+    return "";
+  }
   const p = pValue(base, xs);
-  if (pFloor(base.length, xs.length) >= alpha) return ` (p=${p.toFixed(2)})†`;
+  if (pFloor(base.length, xs.length) >= alpha) {
+    return ` (p=${p.toFixed(2)})†`;
+  }
   return ` (p=${p.toFixed(3)})${p < alpha ? "*" : ""}`;
 }
 
@@ -51,7 +56,9 @@ const med = (xs: number[], digits: number) => (xs.length > 0 ? median(xs).toFixe
 function ratioCells(series: number[][], digits: number): string[] {
   const [base = [], ...rest] = series;
   const cells = rest.map((xs) => {
-    if (xs.length === 0 || base.length === 0 || median(base) === 0) return med(xs, digits);
+    if (xs.length === 0 || base.length === 0 || median(base) === 0) {
+      return med(xs, digits);
+    }
     return `${med(xs, digits)} (x${(median(xs) / median(base)).toFixed(2)})`;
   });
   return [med(base, digits), ...cells];
@@ -155,8 +162,9 @@ function sections({ columns, alpha, tags }: RenderOptions): Section[] {
         const all: string[][] = [];
         if (keys.length > 1) {
           for (const arm of ARMS) {
-            if (keys.some((key) => key.endsWith(`/${arm}`)))
+            if (keys.some((key) => key.endsWith(`/${arm}`))) {
               all.push([`all/${arm}`, ...pooled(arm)]);
+            }
           }
           all.push(["all", ...pooled(undefined)]);
         }
@@ -180,8 +188,11 @@ function sections({ columns, alpha, tags }: RenderOptions): Section[] {
 
   const graderNames = new Set<string>();
   for (const column of columns) {
-    for (const cell of column.values())
-      for (const name of cell.graders.keys()) graderNames.add(name);
+    for (const cell of column.values()) {
+      for (const name of cell.graders.keys()) {
+        graderNames.add(name);
+      }
+    }
   }
   const graderPoolRows =
     keys.length > 1
@@ -240,7 +251,9 @@ const scoreSections = new Set(["Tag score", "Case score", "Grader pass rate"]);
 function namedRows(all: Section[], patterns: string[]): string[][] {
   const byLabel = new Map<string, string[]>();
   for (const [title, head, rows] of all) {
-    if (!scoreSections.has(title)) continue;
+    if (!scoreSections.has(title)) {
+      continue;
+    }
     for (const r of rows) {
       const label = r
         .slice(0, head.length)
@@ -250,7 +263,9 @@ function namedRows(all: Section[], patterns: string[]): string[][] {
     }
   }
   const missing = patterns.filter((p) => !byLabel.has(p));
-  if (missing.length > 0) throw new Error(`No score row named ${missing.join(", ")}`);
+  if (missing.length > 0) {
+    throw new Error(`No score row named ${missing.join(", ")}`);
+  }
   return patterns.map((p) => byLabel.get(p) ?? []);
 }
 
@@ -283,9 +298,13 @@ export function render(options: RenderOptions): string {
     hasCost && missing.some((n) => n > 0)
       ? `Runs skipped for cost, missing costUsd: ${labels.map((l, i) => `${l} ${missing[i] ?? 0}`).join(", ")}.\n`
       : undefined;
-  if (missingNote !== undefined) out.push(missingNote);
+  if (missingNote !== undefined) {
+    out.push(missingNote);
+  }
   if (!options.markdown) {
-    for (const [title, head, rows] of all) out.push(title, table([[...head, ...labels], ...rows]));
+    for (const [title, head, rows] of all) {
+      out.push(title, table([[...head, ...labels], ...rows]));
+    }
     return out.join("\n");
   }
 

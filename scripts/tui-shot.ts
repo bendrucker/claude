@@ -9,7 +9,9 @@ const GRID = { cols: 80, rows: 24 };
 
 function int(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n) || n <= 0) throw new InvalidArgumentError("Not a positive integer.");
+  if (!Number.isInteger(n) || n <= 0) {
+    throw new InvalidArgumentError("Not a positive integer.");
+  }
   return n;
 }
 
@@ -22,14 +24,21 @@ export function parseKeys(source: string): KeyAction[] {
   const actions: KeyAction[] = [];
   for (const raw of source.split("\n")) {
     const line = raw.trim();
-    if (line === "" || line.startsWith("#")) continue;
+    if (line === "" || line.startsWith("#")) {
+      continue;
+    }
     const space = line.indexOf(" ");
     const verb = space === -1 ? line : line.slice(0, space);
     const rest = space === -1 ? "" : line.slice(space + 1);
-    if (verb === "text") actions.push({ kind: "text", value: rest });
-    else if (verb === "key") actions.push({ kind: "key", value: rest.split(/\s+/) });
-    else if (verb === "wait") actions.push({ kind: "wait", ms: int(rest) });
-    else throw new Error(`unknown keys action: ${line}`);
+    if (verb === "text") {
+      actions.push({ kind: "text", value: rest });
+    } else if (verb === "key") {
+      actions.push({ kind: "key", value: rest.split(/\s+/) });
+    } else if (verb === "wait") {
+      actions.push({ kind: "wait", ms: int(rest) });
+    } else {
+      throw new Error(`unknown keys action: ${line}`);
+    }
   }
   return actions;
 }
@@ -83,7 +92,9 @@ async function rex(args: string[]): Promise<string> {
     new Response(proc.stderr).text(),
     proc.exited,
   ]);
-  if (code !== 0) throw new Error(`rex ${args.join(" ")}: ${err.trim()}`);
+  if (code !== 0) {
+    throw new Error(`rex ${args.join(" ")}: ${err.trim()}`);
+  }
   return out;
 }
 
@@ -93,7 +104,9 @@ async function browser(args: string[]): Promise<void> {
     stderr: "pipe",
   });
   const [err, code] = await Promise.all([new Response(proc.stderr).text(), proc.exited]);
-  if (code !== 0) throw new Error(`agent-browser ${args.join(" ")}: ${err.trim()}`);
+  if (code !== 0) {
+    throw new Error(`agent-browser ${args.join(" ")}: ${err.trim()}`);
+  }
 }
 
 async function settle(session: string, timeoutMs: number, quietMs: number): Promise<void> {
@@ -104,7 +117,9 @@ async function settle(session: string, timeoutMs: number, quietMs: number): Prom
     await Bun.sleep(quietMs);
     // oxlint-disable-next-line no-await-in-loop -- see above.
     const current = await rex(["capture", "-s", session, "--trim"]);
-    if (current.trim() !== "" && current === previous) return;
+    if (current.trim() !== "" && current === previous) {
+      return;
+    }
     previous = current;
   }
   throw new Error(`screen did not settle within ${timeoutMs}ms`);
@@ -159,9 +174,13 @@ export async function shoot(command: string[], options: ShotOptions): Promise<Sh
     // oxlint-disable no-await-in-loop -- keystrokes replay in order, each after the screen settles.
     // A `wait` stands in for settling, so a screen that keeps animating can still be caught mid-run.
     for (const [index, action] of actions.entries()) {
-      if (action.kind === "text") await rex(["send", "-s", session, action.value]);
-      else if (action.kind === "key") await rex(["send-key", "-s", session, ...action.value]);
-      else await Bun.sleep(action.ms);
+      if (action.kind === "text") {
+        await rex(["send", "-s", session, action.value]);
+      } else if (action.kind === "key") {
+        await rex(["send-key", "-s", session, ...action.value]);
+      } else {
+        await Bun.sleep(action.ms);
+      }
       if (action.kind !== "wait" && actions[index + 1]?.kind !== "wait") {
         await settle(session, options.timeout, options.quiet);
       }
@@ -191,7 +210,7 @@ export const program = new Command("tui-shot")
   .option("--out <dir>", "output directory", "tmp/shots")
   .option("--background <css>", "page background behind the capture", "#1d1f21")
   .option("--foreground <css>", "default text color of the capture", "#c5c8c6")
-  .option("--timeout <ms>", "settle timeout per step", int, 60000)
+  .option("--timeout <ms>", "settle timeout per step", int, 60_000)
   .option("--quiet <ms>", "interval two matching captures must span", int, 1500)
   .option("--font-size <px>", "font size of the rendered capture", int, 15)
   .argument("<command...>", "command to run in the pty")

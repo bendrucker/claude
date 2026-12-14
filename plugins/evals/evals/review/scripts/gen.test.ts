@@ -4,14 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { files } from "./gen";
-import { CASES, type Plant } from "./spec";
+import { CASES } from "./spec";
+import type { Plant } from "./spec";
 
 const suite = join(import.meta.dir, "..");
 const seed = join(suite, "seeds/show-me-stop");
 // The seeds live in the eval bucket, so a checkout without them skips every test that reads one.
 const seeded = await Bun.file(join(seed, "pr.json")).exists();
 const pulled = describe.skipIf(!seeded);
-if (!seeded) console.warn(`${seed} is absent, so these tests skip: run scripts/sync.ts pull`);
+if (!seeded) {
+  console.warn(`${seed} is absent, so these tests skip: run scripts/sync.ts pull`);
+}
 
 const generated = seeded ? await files() : {};
 

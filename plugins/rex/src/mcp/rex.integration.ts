@@ -27,7 +27,9 @@ describe.skipIf(!ready)("rex CLI", () => {
 
   test("captures a pane's scrollback", async () => {
     const [pane] = await listPanes(exec);
-    if (!pane) throw new Error("no panes");
+    if (!pane) {
+      throw new Error("no panes");
+    }
     expect(typeof (await capturePane(exec, pane.block_id))).toBe("string");
   });
 

@@ -77,7 +77,9 @@ test("linkFontSizes re-fits every box at the smallest fitted size", () => {
     },
   ];
   const [short, long] = layoutBoxes(ctx, { boxes }, 800, 600, "sans-serif");
-  if (!short || !long) throw new Error("expected two layouts");
+  if (!short || !long) {
+    throw new Error("expected two layouts");
+  }
   expect(short.fit.fontPx).toBeGreaterThan(long.fit.fontPx);
   const [shortLinked, longLinked] = layoutBoxes(
     ctx,
@@ -86,7 +88,9 @@ test("linkFontSizes re-fits every box at the smallest fitted size", () => {
     600,
     "sans-serif",
   );
-  if (!shortLinked || !longLinked) throw new Error("expected two layouts");
+  if (!shortLinked || !longLinked) {
+    throw new Error("expected two layouts");
+  }
   expect(shortLinked.fit.fontPx).toBe(longLinked.fit.fontPx);
   expect(longLinked.fit.fontPx).toBe(long.fit.fontPx);
 });

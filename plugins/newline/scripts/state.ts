@@ -18,7 +18,9 @@ async function readStore(): Promise<StateStore> {
   try {
     return StateStore.parse(await file.json());
   } catch (error) {
-    if (!(error instanceof SyntaxError) && !(error instanceof z.ZodError)) throw error;
+    if (!(error instanceof SyntaxError) && !(error instanceof z.ZodError)) {
+      throw error;
+    }
     return {};
   }
 }

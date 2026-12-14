@@ -38,7 +38,9 @@ export function newUrls(fetched: string[], dispatched: ReadonlySet<string>): str
   const result: string[] = [];
   const seen = new Set<string>();
   for (const url of fetched) {
-    if (dispatched.has(url) || seen.has(url)) continue;
+    if (dispatched.has(url) || seen.has(url)) {
+      continue;
+    }
     seen.add(url);
     result.push(url);
   }
@@ -63,7 +65,9 @@ export const program = new Command("poll")
     const results = await Promise.all(flags.queue.map(fetchUrls));
     for (let i = 0; i < results.length; i++) {
       const result = results[i];
-      if (!result) continue;
+      if (!result) {
+        continue;
+      }
       if (!result.ok) {
         console.error(
           JSON.stringify({

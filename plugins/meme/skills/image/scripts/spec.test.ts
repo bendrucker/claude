@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type Spec, specFromFlags, validateSpec } from "./spec";
+import { specFromFlags, validateSpec } from "./spec";
+import type { Spec } from "./spec";
 
 describe("validateSpec", () => {
   test.each([

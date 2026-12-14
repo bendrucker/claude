@@ -3,14 +3,11 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { z } from "zod";
-import {
-  cacheKey,
-  promptHash,
-  type QueryFn,
-  structured,
-} from "../../../../../packages/eval-judge/index";
+import { cacheKey, promptHash, structured } from "../../../../../packages/eval-judge/index";
+import type { QueryFn } from "../../../../../packages/eval-judge/index";
 import { mapPool } from "../../../../../packages/evals/pool";
-import { lintProse, type ValeAlert } from "../../../detection/vale";
+import { lintProse } from "../../../detection/vale";
+import type { ValeAlert } from "../../../detection/vale";
 
 const REWRITE_TEMPLATE = await Bun.file(join(import.meta.dirname, "rewrite-prompt.md")).text();
 const MEANING_TEMPLATE = await Bun.file(join(import.meta.dirname, "meaning-prompt.md")).text();
@@ -111,13 +108,17 @@ const CachedKey = z.object({ key: z.string() });
 
 async function cachedKey(path: string): Promise<string | undefined> {
   const file = Bun.file(path);
-  if (!(await file.exists())) return undefined;
+  if (!(await file.exists())) {
+    return undefined;
+  }
   return CachedKey.safeParse(await file.json()).data?.key;
 }
 
 const positive = (value: string) => {
   const parsed = Number.parseInt(value, 10);
-  if (!(parsed > 0)) throw new InvalidArgumentError("expected a positive integer");
+  if (!(parsed > 0)) {
+    throw new InvalidArgumentError("expected a positive integer");
+  }
   return parsed;
 };
 
@@ -146,7 +147,9 @@ const program = new Command()
     await mapPool(drafts, options.concurrency, async (draft) => {
       const path = join(out, `${draft.id}.json`);
       const key = keyOf(draft, await scanDraft(draft, draft.text), run);
-      if ((await cachedKey(path)) === key) return;
+      if ((await cachedKey(path)) === key) {
+        return;
+      }
       await Bun.write(path, `${JSON.stringify(await rewriteDraft(draft, run), null, 2)}\n`);
       written += 1;
       console.error(`${draft.id} (${written})`);
@@ -154,4 +157,6 @@ const program = new Command()
     console.error(`${written} rewritten, ${drafts.length - written} cached, in ${out}`);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

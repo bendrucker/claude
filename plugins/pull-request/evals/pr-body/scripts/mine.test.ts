@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";
-import { type FetchedPr, type Item, type MinedPr, selectSample, toItem, weave } from "./mine";
+import { selectSample, toItem, weave } from "./mine";
+import type { FetchedPr, Item, MinedPr } from "./mine";
 
 function makeItem(overrides: Partial<Item>): Item {
   return {

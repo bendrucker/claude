@@ -49,8 +49,12 @@ export function passes(grader: z.output<typeof RegexGrader>, text: string): bool
 }
 
 function recordedText(target: unknown, run: Recorded): string | undefined {
-  if (target === undefined || target === "last_message") return run.reply;
-  if (target === "trace") return run.trace;
+  if (target === undefined || target === "last_message") {
+    return run.reply;
+  }
+  if (target === "trace") {
+    return run.trace;
+  }
   const file = FileTarget.safeParse(target);
   return file.success ? run.files?.get(file.data.path) : undefined;
 }
@@ -62,7 +66,9 @@ function recordedText(target: unknown, run: Recorded): string | undefined {
  */
 export function verdict(grader: GraderFile, run: Recorded): boolean | undefined {
   const parsed = RegexGrader.safeParse(grader);
-  if (!parsed.success) return undefined;
+  if (!parsed.success) {
+    return undefined;
+  }
   const text = recordedText(parsed.data.target, run);
   return text === undefined ? undefined : passes(parsed.data, text);
 }
@@ -106,9 +112,13 @@ export async function shareGraders(suite: string, shared: SharedGraders): Promis
   const copies = cases.flatMap((name) =>
     sharedFor(shared, name).map(async (grader) => {
       const dest = Bun.file(join(suite, name, "graders", `${grader}.md`));
-      if (await dest.exists()) return;
+      if (await dest.exists()) {
+        return;
+      }
       const source = Bun.file(join(suite, "graders", `${grader}.md`));
-      if (!(await source.exists())) throw new Error(`suite.yaml names a missing grader: ${grader}`);
+      if (!(await source.exists())) {
+        throw new Error(`suite.yaml names a missing grader: ${grader}`);
+      }
       await Bun.write(dest, await source.text());
     }),
   );

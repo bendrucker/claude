@@ -1,3 +1,4 @@
+import type { JsonObject } from "../../../json.ts";
 export interface Capture {
   exit: number;
   stdout: string;
@@ -23,17 +24,26 @@ function clip(text: string): string {
 
 function middles(a: string, b: string): [string, string] {
   let start = 0;
-  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  while (start < a.length && start < b.length && a[start] === b[start]) {
+    start++;
+  }
   let end = 0;
-  while (end < a.length - start && end < b.length - start && a.at(-1 - end) === b.at(-1 - end))
+  while (end < a.length - start && end < b.length - start && a.at(-1 - end) === b.at(-1 - end)) {
     end++;
+  }
   return [a.slice(start, a.length - end), b.slice(start, b.length - end)];
 }
 
 function kindOf(oldMid: string, newMid: string): string {
-  if (oldMid.trim() === "" && newMid.trim() === "") return "whitespace";
-  if (oldMid.toLowerCase() === newMid.toLowerCase()) return "case";
-  if (/^[\d.,\s-]+$/.test(oldMid) && /^[\d.,\s-]+$/.test(newMid)) return "number";
+  if (oldMid.trim() === "" && newMid.trim() === "") {
+    return "whitespace";
+  }
+  if (oldMid.toLowerCase() === newMid.toLowerCase()) {
+    return "case";
+  }
+  if (/^[\d.,\s-]+$/.test(oldMid) && /^[\d.,\s-]+$/.test(newMid)) {
+    return "number";
+  }
   return "text";
 }
 
@@ -45,29 +55,41 @@ function jsonValue(text: string): { ok: true; value: unknown } | { ok: false } {
   }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function jsonDiff(a: unknown, b: unknown, path: string): string | undefined {
   if (Array.isArray(a) && Array.isArray(b)) {
-    if (a.length !== b.length) return `${path}:length`;
+    if (a.length !== b.length) {
+      return `${path}:length`;
+    }
     for (let i = 0; i < a.length; i++) {
       const found = jsonDiff(a[i], b[i], `${path}[]`);
-      if (found !== undefined) return found;
+      if (found !== undefined) {
+        return found;
+      }
     }
     return undefined;
   }
   if (isRecord(a) && isRecord(b)) {
     for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
-      if (!(key in b)) return `${path}.${key}:missing`;
-      if (!(key in a)) return `${path}.${key}:extra`;
+      if (!(key in b)) {
+        return `${path}.${key}:missing`;
+      }
+      if (!(key in a)) {
+        return `${path}.${key}:extra`;
+      }
       const found = jsonDiff(a[key], b[key], `${path}.${key}`);
-      if (found !== undefined) return found;
+      if (found !== undefined) {
+        return found;
+      }
     }
     return undefined;
   }
-  if (typeof a !== typeof b) return `${path}:type`;
+  if (typeof a !== typeof b) {
+    return `${path}:type`;
+  }
   return a === b ? undefined : `${path}:value`;
 }
 
@@ -101,7 +123,9 @@ function streamDiff(
     return { fingerprint: "line-order", old: "", new: "" };
   }
   let i = 0;
-  while (i < oldLines.length && i < newLines.length && oldLines[i] === newLines[i]) i++;
+  while (i < oldLines.length && i < newLines.length && oldLines[i] === newLines[i]) {
+    i++;
+  }
   const oldLine = oldLines[i];
   const newLine = newLines[i];
   if (oldLine === undefined || newLine === undefined) {

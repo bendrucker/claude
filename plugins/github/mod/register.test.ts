@@ -1,13 +1,15 @@
-import type { On } from "claude-code";
-import { describe, expect, mock, test, type Engine } from "claude-code/testing";
+import type { EngineInterface, On } from "claude-code";
+import { describe, expect, mock, test } from "claude-code/testing";
+import type { Engine } from "claude-code/testing";
 import { ARM_MS } from "./actions.ts";
 import { IDLE_CAP_MS, MAX_ATTEMPTS, POLL_MS, QUIET_MS, TICK_MS } from "./register.ts";
+import type { Json, JsonObject } from "../json.ts";
 
 interface Recorded {
   event: string;
   ok?: boolean;
   ms?: number;
-  detail?: Readonly<Record<string, unknown>>;
+  detail?: Parameters<EngineInterface["modEvents"]["emit"]>[0]["detail"];
 }
 
 const START = { surface: "terminal", isInteractive: true, cwd: "/work" } as const;
@@ -29,7 +31,7 @@ const check = (conclusion: string) => ({
   startedAt: "2026-10-06T10:00:00Z",
 });
 
-const pr = (conclusion: string, reviews: unknown[] = []) => ({
+const pr = (conclusion: string, reviews: Json[] = []) => ({
   number: 7,
   url: "https://github.com/o/r/pull/7",
   state: "OPEN",
@@ -59,11 +61,11 @@ interface World {
   /** The current ETag of each REST path the gate probes; one left out answers 200 bare. */
   etags?: Record<string, string>;
   /** The GraphQL pull request the extras query reads. */
-  extras?: Record<string, unknown>;
+  extras?: JsonObject;
   /** The extras query fails, as a GraphQL rate limit makes it. */
   isExtrasFailing?: boolean;
   /** Each PR read by number, keyed by what follows `gh pr view`, such as `9 -R github.com/o/r`. */
-  byNumber?: Record<string, unknown>;
+  byNumber?: JsonObject;
   /** What a pane action's gh call prints, by the argv it starts with; one left out prints nothing. */
   acts?: Record<string, { exitCode: number; stdout: string; stderr: string }>;
 }
@@ -85,11 +87,15 @@ function worldOf(on: On, world: World) {
   const views: string[] = [];
   const acted: string[] = [];
   on("clock.every", { ms: TICK_MS }, async ($, e, next) => {
-    if (world.isTickRefused === true) throw new Error("refused");
+    if (world.isTickRefused === true) {
+      throw new Error("refused");
+    }
     const slept = world.sleptMs ?? 0;
     delete world.sleptMs;
     // Timers stand still while the host sleeps, so the period ends late by the clock.
-    if (slept > 0) await clock.sleep(slept);
+    if (slept > 0) {
+      await clock.sleep(slept);
+    }
     return next(e);
   });
   const probes: string[] = [];
@@ -134,7 +140,9 @@ function worldOf(on: On, world: World) {
   on("prompt.submit", async ($, e) => {
     submits.push(e.text);
     waits.push(e.wait);
-    if (world.submitMs !== undefined) await clock.sleep(world.submitMs);
+    if (world.submitMs !== undefined) {
+      await clock.sleep(world.submitMs);
+    }
     return world.drop === undefined ? { text: e.text } : { drop: world.drop };
   });
   on("process.run", async ($, e) => {
@@ -223,8 +231,12 @@ function worldOf(on: On, world: World) {
       };
     }
     if (argv === "gh --version") {
-      if (world.versionMs !== undefined) await clock.sleep(world.versionMs);
-      if (world.gh instanceof Error) throw world.gh;
+      if (world.versionMs !== undefined) {
+        await clock.sleep(world.versionMs);
+      }
+      if (world.gh instanceof Error) {
+        throw world.gh;
+      }
       return { value: { ...world.gh, isStdoutTruncated: false, isStderrTruncated: false } };
     }
     const act = /^gh (pr merge|run |api repos\/)/.test(argv);
@@ -238,7 +250,9 @@ function worldOf(on: On, world: World) {
       };
     }
     views.push(argv);
-    if (world.slowMs !== undefined) await clock.sleep(world.slowMs);
+    if (world.slowMs !== undefined) {
+      await clock.sleep(world.slowMs);
+    }
     const selector = argv.includes(" -R ")
       ? argv.slice("gh pr view ".length).split(" --json")[0]
       : undefined;
@@ -283,7 +297,7 @@ const runOf = (args: string) => ({
 const URL_9 = "https://github.com/o/r/pull/9";
 const VIEW_9 = "9 -R github.com/o/r";
 
-const other = (conclusion: string, fields: Record<string, unknown> = {}) => ({
+const other = (conclusion: string, fields: JsonObject = {}) => ({
   ...pr(conclusion),
   number: 9,
   url: URL_9,
@@ -299,7 +313,9 @@ describe("register", () => {
     test("a wait on the watched PR is refused with its state, and its checks passing is then sent", async ($, on) => {
       const ran: string[] = [];
       on("tool.call", (_, e) => {
-        if (e.tool === "Bash") ran.push(e.command);
+        if (e.tool === "Bash") {
+          ran.push(e.command);
+        }
         return { result: "ok" };
       });
       const world: World = { branch: "topic", gh: GH_OK, view: pr("") };
@@ -331,7 +347,9 @@ describe("register", () => {
     test("a wait on another author's PR runs", async ($, on) => {
       const ran: string[] = [];
       on("tool.call", (_, e) => {
-        if (e.tool === "Bash") ran.push(e.command);
+        if (e.tool === "Bash") {
+          ran.push(e.command);
+        }
         return { result: "ok" };
       });
       const world: World = {
@@ -351,7 +369,9 @@ describe("register", () => {
     test("a read once, a subagent's wait, and a wait on another PR all run", async ($, on) => {
       const ran: string[] = [];
       on("tool.call", (_, e) => {
-        if (e.tool === "Bash") ran.push(e.command);
+        if (e.tool === "Bash") {
+          ran.push(e.command);
+        }
         return { result: "ok" };
       });
       const world: World = { branch: "topic", gh: GH_OK, view: pr("") };
@@ -701,7 +721,7 @@ describe("register", () => {
   });
 
   test("another author's PR withholds its conflict, failures, and feedback but sends its merge", async ($, on) => {
-    const theirs = (over: Record<string, unknown> = {}) => ({
+    const theirs = (over: JsonObject = {}) => ({
       ...pr("SUCCESS"),
       author: { login: "alice" },
       mergeable: "CONFLICTING",
@@ -975,10 +995,10 @@ describe("register", () => {
 
     await $.session.start(START);
     await w.clock.settle();
-    world.slowMs = 1_000;
+    world.slowMs = 1000;
     await $.session.end({ reason: "other", sessionId: "s1", resume: { id: "s1" } });
     await $.session.start(START);
-    await w.clock.advance(1_000);
+    await w.clock.advance(1000);
     world.view = "HTTP 502: Bad Gateway";
     await w.clock.advance(19_000);
     world.view = pr("");

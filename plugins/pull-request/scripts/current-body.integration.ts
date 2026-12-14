@@ -30,8 +30,12 @@ test("reads the branch's MR body through glab on a GitLab remote", async () => {
     port: 0,
     fetch(request) {
       const path = new URL(request.url).pathname;
-      if (path.endsWith("/merge_requests")) return Response.json([mr]);
-      if (path.includes("/merge_requests/7")) return Response.json(mr);
+      if (path.endsWith("/merge_requests")) {
+        return Response.json([mr]);
+      }
+      if (path.includes("/merge_requests/7")) {
+        return Response.json(mr);
+      }
       return Response.json({});
     },
   });

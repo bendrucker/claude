@@ -39,7 +39,9 @@ export interface Summary {
 
 function tally(findings: { Check: string }[]): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const { Check: check } of findings) counts.set(check, (counts.get(check) ?? 0) + 1);
+  for (const { Check: check } of findings) {
+    counts.set(check, (counts.get(check) ?? 0) + 1);
+  }
   return counts;
 }
 
@@ -62,10 +64,14 @@ export function summarize(results: Result[]): Summary {
       entry.drafts += 1;
       entry.before += count;
       entry.residual += after.get(check) ?? 0;
-      if (!result.meaning.preserved) entry.lossy += 1;
+      if (!result.meaning.preserved) {
+        entry.lossy += 1;
+      }
     }
     for (const [check, count] of after) {
-      if (!before.has(check)) row(check).introduced += count;
+      if (!before.has(check)) {
+        row(check).introduced += count;
+      }
     }
   }
   const ratios = results.map((result) => result.words.after / Math.max(1, result.words.before));
@@ -141,4 +147,6 @@ const program = new Command()
     console.log(render(summarize(both), summarize(base.filter((result) => ids.has(result.id)))));
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

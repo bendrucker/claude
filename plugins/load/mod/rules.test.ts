@@ -1,7 +1,7 @@
 import { describe, expect, test } from "claude-code/testing";
-import { type Census, browserCalls, judge } from "./browser";
+import { browserCalls, judge } from "./browser";
+import type { Census } from "./browser";
 import {
-  type Machine,
   judge as judgeCaps,
   loadPerCore,
   parseCaps,
@@ -9,6 +9,7 @@ import {
   pressureLevel,
   processes,
 } from "./caps";
+import type { Machine } from "./caps";
 import { segments } from "./command";
 import { level, reminder } from "./pace";
 

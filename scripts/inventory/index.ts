@@ -2,12 +2,15 @@
 
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { isScope, SCOPES } from "../assets";
-import { collect, filter, type Filters } from "./collect";
+import { collect, filter } from "./collect";
+import type { Filters } from "./collect";
 import { isKind, KINDS, records, render, section } from "./report";
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -44,8 +47,12 @@ export const program = new Command("inventory")
     }
 
     const criteria: Filters = {};
-    if (plugin != null && plugin !== "") criteria.plugin = plugin;
-    if (scope != null) criteria.scope = scope;
+    if (plugin != null && plugin !== "") {
+      criteria.plugin = plugin;
+    }
+    if (scope != null) {
+      criteria.scope = scope;
+    }
     const inventory = filter(await collect(), criteria);
 
     if (json === true) {

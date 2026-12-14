@@ -49,7 +49,9 @@ export async function* assetPaths(patterns: string[]): AsyncGenerator<string> {
     // directory is absent yields nothing.
     // oxlint-disable-next-line no-await-in-loop -- an async generator streaming matches in pattern order; the consumer drives it.
     for await (const path of new Bun.Glob(pattern).scan({ cwd: root, dot: true })) {
-      if (!isFixture(path)) yield path;
+      if (!isFixture(path)) {
+        yield path;
+      }
     }
   }
 }
@@ -64,8 +66,12 @@ export async function readAll<T>(
 }
 
 export function scopeOf(path: string): Scope {
-  if (path.startsWith("plugins/")) return "plugin";
-  if (path.startsWith("user/")) return "user";
+  if (path.startsWith("plugins/")) {
+    return "plugin";
+  }
+  if (path.startsWith("user/")) {
+    return "user";
+  }
   return "project";
 }
 
@@ -79,7 +85,9 @@ export interface Origin {
 export function origin(path: string): Origin {
   const plugin = path.startsWith("plugins/") ? path.split("/")[1] : undefined;
   const result: Origin = { scope: scopeOf(path), path };
-  if (plugin != null && plugin !== "") result.plugin = plugin;
+  if (plugin != null && plugin !== "") {
+    result.plugin = plugin;
+  }
   return result;
 }
 
@@ -101,11 +109,15 @@ export function namespaced(path: string, name: string): string {
  * where the two match. User and project skills carry no namespace.
  */
 export function skillName(path: string, frontmatterName?: string): string {
-  if (frontmatterName != null && frontmatterName !== "") return frontmatterName;
+  if (frontmatterName != null && frontmatterName !== "") {
+    return frontmatterName;
+  }
 
   const segments = path.split("/");
   const skill = segments.at(-2) ?? "";
-  if (segments[0] !== "plugins") return skill;
+  if (segments[0] !== "plugins") {
+    return skill;
+  }
 
   const plugin = segments[1];
   return skill === plugin ? plugin : `${plugin}:${skill}`;

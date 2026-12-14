@@ -112,10 +112,16 @@ export function judge(
     const verdicts = deciding.map((label) => label.verdict);
     const flagged = flags.some((flag) => overlaps(flag, hit));
     const decided = flagged || verdicts.includes("right") || verdicts.includes("wrong");
-    if (flagged || verdicts.includes("right")) right++;
-    else if (verdicts.includes("wrong")) wrong++;
-    else if (verdicts.length === 0) unlabeled.push(hit);
-    if (decided && !flagged && user.length === 0) byModel++;
+    if (flagged || verdicts.includes("right")) {
+      right++;
+    } else if (verdicts.includes("wrong")) {
+      wrong++;
+    } else if (verdicts.length === 0) {
+      unlabeled.push(hit);
+    }
+    if (decided && !flagged && user.length === 0) {
+      byModel++;
+    }
   }
   return { right, wrong, byModel, unlabeled };
 }
@@ -166,8 +172,12 @@ export function promotable(entry: Pick<Score, "right" | "wrong" | "low" | "compl
 export type Stage = "collecting" | "generalizing" | "ready" | "shipped";
 
 export function stage(pattern: Pattern, found: Evidence, top: Score | undefined): Stage {
-  if (pattern.check !== undefined) return "shipped";
-  if (found.positives.length < MIN_POSITIVES || found.files < MIN_FILES) return "collecting";
+  if (pattern.check !== undefined) {
+    return "shipped";
+  }
+  if (found.positives.length < MIN_POSITIVES || found.files < MIN_FILES) {
+    return "collecting";
+  }
   return top !== undefined && promotable(top) ? "ready" : "generalizing";
 }
 
@@ -182,7 +192,9 @@ export function best(scores: readonly Score[], pattern: string): Score | undefin
     .toSorted((a, b) => (b.low === a.low ? b.recall - a.recall : b.low - a.low));
   const eligible = ranked.filter(promotable);
   const top = eligible[0];
-  if (top === undefined) return ranked[0];
+  if (top === undefined) {
+    return ranked[0];
+  }
   return eligible
     .filter((entry) => entry.high >= top.low)
     .toSorted((a, b) => a.complexity - b.complexity)[0];

@@ -79,11 +79,15 @@ const letters = (atom: Atom) =>
   (atom.type === "CharacterSet" && (atom.kind === "any" || (atom.kind === "word" && !atom.negate)));
 
 function consumes(atom: Atom, test: (atom: Atom) => boolean): boolean {
-  if (atom.type === "CharacterClass")
+  if (atom.type === "CharacterClass") {
     return atom.negate || atom.elements.some((member) => consumes(member, test));
-  if (atom.type === "Quantifier") return consumes(atom.element, test);
-  if (atom.type === "Group" || atom.type === "CapturingGroup")
+  }
+  if (atom.type === "Quantifier") {
+    return consumes(atom.element, test);
+  }
+  if (atom.type === "Group" || atom.type === "CapturingGroup") {
     return atom.alternatives.some((alt) => alt.elements.some((member) => consumes(member, test)));
+  }
   return test(atom);
 }
 
@@ -100,22 +104,35 @@ function measurePattern(source: string, features: Features): void {
   let gap: Quantifier | undefined;
   const alternatives = (node: { alternatives: readonly Alternative[] }) => {
     const count = node.alternatives.length;
-    if (count < 2) return;
-    if (negated > 0) features.exceptionWords += count;
-    else features.branches += count - 1;
+    if (count < 2) {
+      return;
+    }
+    if (negated > 0) {
+      features.exceptionWords += count;
+    } else {
+      features.branches += count - 1;
+    }
   };
   visitRegExpAST(ast, {
     onPatternEnter: alternatives,
     onGroupEnter: alternatives,
     onCapturingGroupEnter: alternatives,
     onAssertionEnter: (node) => {
-      if (!lookaround(node.kind)) return;
+      if (!lookaround(node.kind)) {
+        return;
+      }
       features.lookarounds++;
-      if ("negate" in node && node.negate) negated++;
-      if ("alternatives" in node) alternatives(node);
+      if ("negate" in node && node.negate) {
+        negated++;
+      }
+      if ("alternatives" in node) {
+        alternatives(node);
+      }
     },
     onAssertionLeave: (node) => {
-      if (lookaround(node.kind) && "negate" in node && node.negate) negated--;
+      if (lookaround(node.kind) && "negate" in node && node.negate) {
+        negated--;
+      }
     },
     // A gap nested inside a counted gap widens the same span and counts once.
     onQuantifierEnter: (node) => {
@@ -125,7 +142,9 @@ function measurePattern(source: string, features: Features): void {
       }
     },
     onQuantifierLeave: (node) => {
-      if (node === gap) gap = undefined;
+      if (node === gap) {
+        gap = undefined;
+      }
     },
   });
 }
@@ -142,7 +161,9 @@ export function measure(yaml: string): Complexity {
     exceptions: rule.exceptions?.length ?? 0,
     tokens: sources.length,
   };
-  for (const source of sources) measurePattern(source, features);
+  for (const source of sources) {
+    measurePattern(source, features);
+  }
   const score =
     WEIGHTS.lookarounds * features.lookarounds +
     WEIGHTS.gaps * features.gaps +

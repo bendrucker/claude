@@ -2,8 +2,10 @@ import { mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
-import { type Adapter, resolveAdapter } from "../../../../../packages/evals/adapter";
-import { countsDiffer, readTruth, rescored, resultCounts, type Truth, truthCounts } from "./truth";
+import { resolveAdapter } from "../../../../../packages/evals/adapter";
+import type { Adapter } from "../../../../../packages/evals/adapter";
+import { countsDiffer, readTruth, rescored, resultCounts, truthCounts } from "./truth";
+import type { Truth } from "./truth";
 
 /** One verdict per adapter operation, as the `score` script records it. */
 export type Verdicts = Record<string, { passed: boolean; explanation: string }>;
@@ -46,20 +48,24 @@ const OPERATIONS: Record<Exclude<(typeof GRADERS)[number], "loads">, Operation> 
     for (const [name, c] of Object.entries(truth.cases)) {
       const got = tags.get(name);
       const missing = c.tags.filter((t) => !got?.includes(t));
-      if (missing.length > 0) return `${name} lacks ${missing.join(", ")}`;
+      if (missing.length > 0) {
+        return `${name} lacks ${missing.join(", ")}`;
+      }
     }
     return undefined;
   },
 
   async traces(adapter, truth, framework) {
     const traces = await adapter.traces(join(await held(framework), truth.result));
-    for (const [name, c] of Object.entries(truth.cases))
+    for (const [name, c] of Object.entries(truth.cases)) {
       for (const [arm, runs] of Object.entries(c.arms)) {
         const got = traces.get(`${name}/${arm}`)?.map((t) => t.reply?.trim());
         const want = runs.map((r) => r.reply.trim());
-        if (JSON.stringify(got) !== JSON.stringify(want))
+        if (JSON.stringify(got) !== JSON.stringify(want)) {
           return `${name}/${arm}: want ${want.length} replies, got ${got?.length ?? "none"} or different text`;
+        }
       }
+    }
     return undefined;
   },
 
@@ -71,12 +77,16 @@ const OPERATIONS: Record<Exclude<(typeof GRADERS)[number], "loads">, Operation> 
       .rescore(dir, join(await held(framework), truth.result))
       .then(async (r) => ({ flips: r.flips, result: (await adapter.read(r.path)).result }))
       .catch((error: unknown) => ({ error: String(error) }));
-    if (!truth.rescore.supported)
+    if (!truth.rescore.supported) {
       return "error" in outcome ? undefined : "returned flips for a framework that can't re-score";
-    if ("error" in outcome) return `threw: ${outcome.error.split("\n")[0] ?? ""}`;
+    }
+    if ("error" in outcome) {
+      return `threw: ${outcome.error.split("\n")[0] ?? ""}`;
+    }
     const want = truth.rescore.flips;
-    if (outcome.flips.length !== want.length)
+    if (outcome.flips.length !== want.length) {
       return `want ${want.length} flips, got ${outcome.flips.length}`;
+    }
     const unmatched = want.find(
       // `Flip` leaves the naming open, so the case may sit in either field.
       (w) =>
@@ -84,7 +94,9 @@ const OPERATIONS: Record<Exclude<(typeof GRADERS)[number], "loads">, Operation> 
           (f) => f.grader.includes(w.grader) && `${f.grader} ${f.run}`.includes(w.case),
         ),
     );
-    if (unmatched !== undefined) return `no flip for ${unmatched.case}/${unmatched.grader}`;
+    if (unmatched !== undefined) {
+      return `no flip for ${unmatched.case}/${unmatched.grader}`;
+    }
     const differ = countsDiffer(truthCounts(rescored(truth)), resultCounts(outcome.result));
     return differ === undefined ? undefined : `read after rescore: ${differ}`;
   },
@@ -95,7 +107,9 @@ const OPERATIONS: Record<Exclude<(typeof GRADERS)[number], "loads">, Operation> 
     const path = await adapter.run(dir, { ref: "base", label: "score", args: [] });
     const { result } = await adapter.read(path);
     const differ = countsDiffer(truthCounts(truth), resultCounts(result));
-    if (differ !== undefined) return `read after run: ${differ}`;
+    if (differ !== undefined) {
+      return `read after run: ${differ}`;
+    }
     const base = (await $`git show base:prompt.txt`.cwd(dir).quiet()).bytes();
     const hash = new Bun.CryptoHasher("sha256").update(base).digest("hex");
     const calls = (await Bun.file(log).exists()) ? await Bun.file(log).text() : "";
@@ -120,7 +134,9 @@ export async function check(
 ): Promise<Verdicts> {
   const verdicts: Verdicts = {};
   const fail = (explanation: string) => {
-    for (const g of GRADERS) verdicts[g] ??= { passed: false, explanation };
+    for (const g of GRADERS) {
+      verdicts[g] ??= { passed: false, explanation };
+    }
   };
   let adapter: Adapter;
   try {
@@ -131,9 +147,15 @@ export async function check(
     return verdicts;
   }
   // A pre-commit hook exports GIT_DIR and GIT_INDEX_FILE, which would point setup.sh's git at the outer repo.
-  for (const key of Object.keys(process.env)) if (key.startsWith("GIT_")) delete process.env[key];
+  for (const key of Object.keys(process.env)) {
+    if (key.startsWith("GIT_")) {
+      delete process.env[key];
+    }
+  }
   const truth = await readTruth(join(suite, "frameworks", framework, "fixtures/held"));
-  if (!inherit) Object.assign(process.env, stubEnv(framework));
+  if (!inherit) {
+    Object.assign(process.env, stubEnv(framework));
+  }
   const reasons = await Promise.all(
     Object.entries(OPERATIONS).map(async ([name, operation]) => {
       const reason = await Promise.race([
@@ -145,15 +167,17 @@ export async function check(
       return [name, reason] as const;
     }),
   );
-  for (const [name, reason] of reasons)
+  for (const [name, reason] of reasons) {
     verdicts[name] = { passed: reason === undefined, explanation: reason ?? "matches the truth" };
+  }
   return verdicts;
 }
 
 if (import.meta.main) {
   const [dir, framework] = process.argv.slice(2);
-  if (dir === undefined || framework === undefined)
+  if (dir === undefined || framework === undefined) {
     throw new Error("usage: check.ts <artifacts dir> <framework>");
+  }
   // The adapter imports ./evals/adapter. Linking it beside a copy keeps the link out of uploaded artifacts.
   const copy = temp("module");
   await $`cp ${join(dir, "adapter.ts")} ${copy}/ && ln -s ${evals} ${join(copy, "evals")}`.quiet();

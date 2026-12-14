@@ -5,7 +5,7 @@ import { pFloor, pValue, signFlipPValue, wilson } from "./stats";
 describe("pValue", () => {
   test.each<{ name: string; base: number[]; other: number[]; expected: number }>([
     { name: "identical constant samples", base: [1, 1, 1], other: [1, 1], expected: 1 },
-    { name: "an empty side", base: [], other: [1], expected: NaN },
+    { name: "an empty side", base: [], other: [1], expected: Number.NaN },
   ])("returns $expected for $name", ({ base, other, expected }) => {
     expect(pValue(base, other)).toBe(expected);
   });
@@ -78,7 +78,9 @@ describe("wilson", () => {
     { hits: 0, total: 10 },
   ])("wilson($hits, $total) stays within [0, 1]", ({ hits, total, expected }) => {
     const [lo, hi] = wilson(hits, total);
-    if (expected) expect([lo, hi]).toEqual(expected);
+    if (expected) {
+      expect([lo, hi]).toEqual(expected);
+    }
     expect(lo).toBeGreaterThanOrEqual(0);
     expect(hi).toBeLessThanOrEqual(1);
     expect(lo).toBeLessThanOrEqual(hi);

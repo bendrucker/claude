@@ -3,7 +3,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Result } from "../../../../../packages/evals/result";
-import { applyLimits, type Body, bodyOf, render } from "./limits";
+import { applyLimits, bodyOf, render } from "./limits";
+import type { Body } from "./limits";
 
 const long = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`).join(" ");
 const spans = (n: number) => Array.from({ length: n }, (_, i) => `\`c${i}\``).join(" ");

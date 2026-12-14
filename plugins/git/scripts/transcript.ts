@@ -7,15 +7,21 @@ export async function readTranscriptTail(path: string, tailBytes: number): Promi
   try {
     const file = Bun.file(path);
     const size = file.size;
-    if (size === 0) return [];
+    if (size === 0) {
+      return [];
+    }
 
     const start = Math.max(0, size - tailBytes);
     const lines = (await file.slice(start).text()).split("\n");
-    if (start > 0) lines.shift();
+    if (start > 0) {
+      lines.shift();
+    }
 
     const entries: unknown[] = [];
     for (const line of lines) {
-      if (line.trim() === "") continue;
+      if (line.trim() === "") {
+        continue;
+      }
       try {
         entries.push(JSON.parse(line));
       } catch {
@@ -24,7 +30,9 @@ export async function readTranscriptTail(path: string, tailBytes: number): Promi
     }
     return entries;
   } catch (error) {
-    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+      throw error;
+    }
     return [];
   }
 }

@@ -9,7 +9,9 @@ const stateDir = join(homedir(), ".local", "state", "rex-review");
 
 function sh(...argv: string[]): string {
   const proc = Bun.spawnSync(argv, { stdout: "pipe", stderr: "pipe" });
-  if (proc.exitCode !== 0) throw new Error(`${argv.join(" ")}: ${proc.stderr.toString()}`);
+  if (proc.exitCode !== 0) {
+    throw new Error(`${argv.join(" ")}: ${proc.stderr.toString()}`);
+  }
   return proc.stdout.toString().trim();
 }
 
@@ -25,8 +27,12 @@ async function until<T>(
   end = Date.now() + 10_000,
 ): Promise<T> {
   const value = await probe();
-  if (value !== undefined) return value;
-  if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+  if (value !== undefined) {
+    return value;
+  }
+  if (Date.now() > end) {
+    throw new Error(`timed out waiting for ${what}`);
+  }
   await Bun.sleep(150);
   return until(what, probe, end);
 }
@@ -38,7 +44,9 @@ async function reviewBlock(agent: string): Promise<string | undefined> {
     const id = (await Bun.file(join(stateDir, "blocks", agent)).text()).trim();
     return ReviewState.parse(await Bun.file(join(stateDir, `${id}.json`)).json()).review;
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") return undefined;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return undefined;
+    }
     throw error;
   }
 }
@@ -101,7 +109,9 @@ function open(agent: string, cwd: string, ...args: string[]): string {
     stdout: "pipe",
     stderr: "pipe",
   });
-  if (proc.exitCode !== 0) throw new Error(proc.stderr.toString());
+  if (proc.exitCode !== 0) {
+    throw new Error(proc.stderr.toString());
+  }
   return proc.stdout.toString().trim();
 }
 
@@ -129,9 +139,13 @@ describe.skipIf(!ready)("attention under Rex", () => {
   });
 
   afterEach(async () => {
-    for (const watch of watches.splice(0)) watch.kill();
+    for (const watch of watches.splice(0)) {
+      watch.kill();
+    }
     const split = await reviewBlock(agent);
-    if (split !== undefined) Bun.spawnSync(["rex", "block", "close", split]);
+    if (split !== undefined) {
+      Bun.spawnSync(["rex", "block", "close", split]);
+    }
     // A review that failed to settle leaves its record behind for the next test.
     await rm(join(stateDir, "blocks", agent), { force: true });
   });
@@ -192,6 +206,8 @@ describe.skipIf(!ready)("attention under Rex", () => {
         ? true
         : undefined;
     });
-    for (const split of splits) sh("rex", "block", "close", split);
+    for (const split of splits) {
+      sh("rex", "block", "close", split);
+    }
   }, 30_000);
 });

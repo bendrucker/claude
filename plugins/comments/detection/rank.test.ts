@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";
-import { rankComments, rankCommentsWeighted, type SortKey, scoreComment } from "./rank";
+import { rankComments, rankCommentsWeighted, scoreComment } from "./rank";
+import type { SortKey } from "./rank";
 import type { Comment } from "./types";
 
 function comment(over: Partial<Comment> = {}): Comment {

@@ -15,9 +15,13 @@ export function deriveName(branch: string): string {
 
 export function deriveTitle(branch: string): string {
   const change = /^(pr|mr):(\d+)$/.exec(branch);
-  if (change?.[1] != null) return `${change[1].toUpperCase()} ${change[2]}`;
+  if (change?.[1] != null) {
+    return `${change[1].toUpperCase()} ${change[2]}`;
+  }
   const url = /\/(pull|merge_requests)\/(\d+)\/?$/.exec(branch);
-  if (url?.[1] != null) return `${url[1] === "pull" ? "PR" : "MR"} ${url[2]}`;
+  if (url?.[1] != null) {
+    return `${url[1] === "pull" ? "PR" : "MR"} ${url[2]}`;
+  }
   const segments = branch.split("/");
   const words = (segments.length > 1 ? segments.slice(1) : segments)
     .join("/")

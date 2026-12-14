@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { Command } from "@commander-js/extra-typings";
 import { z } from "zod";
 import { listTraces, resultPath, scoredDir } from "../../../../../packages/evals/layout";
-import { type Result, type ScoredRun, writeResult } from "../../../../../packages/evals/result";
+import { writeResult } from "../../../../../packages/evals/result";
+import type { Result, ScoredRun } from "../../../../../packages/evals/result";
 import { traceReply } from "../../../../../packages/evals/trace";
 import { leadRank, OffCpuTruth } from "./offcpu";
 import { citedShare, Truth } from "./ranking";
@@ -32,7 +33,9 @@ function scoreReply(reply: string, truth: CaseTruth, profile: string): ScoredRun
 export async function scoreResults(suite: string, results: string): Promise<Result> {
   const scored = listTraces(results).map(async (ref) => {
     const truthFile = Bun.file(join(suite, ref.case, "truth.json"));
-    if (!(await truthFile.exists())) return [];
+    if (!(await truthFile.exists())) {
+      return [];
+    }
     const truth = CaseTruth.parse(await truthFile.json());
     const profile = await Bun.file(join(suite, ref.case, truth.profile)).text();
     const reply = traceReply(await Bun.file(ref.path).text()) ?? "";
@@ -59,4 +62,6 @@ export const program = new Command("score.ts")
     console.log((await Promise.all(writes)).join("\n"));
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

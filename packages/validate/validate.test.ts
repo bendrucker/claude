@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type ErrorObject, formatError, validateFile } from "./validate";
+import { formatError, validateFile } from "./validate";
+import type { ErrorObject } from "./validate";
 
 let tempDir: string;
 let schemaPath: string;
@@ -148,8 +149,11 @@ describe("formatError", () => {
     } finally {
       for (const key of ["CI", "GITHUB_ACTIONS"] as const) {
         const value = original[key];
-        if (value === undefined) delete process.env[key];
-        else process.env[key] = value;
+        if (value === undefined) {
+          delete process.env[key];
+        } else {
+          process.env[key] = value;
+        }
       }
     }
   });

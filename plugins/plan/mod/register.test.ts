@@ -1,5 +1,6 @@
 import type { EngineInterface, On, PromptAttachmentInput, ToolCallResult } from "claude-code";
-import { type Engine, describe, expect, test } from "claude-code/testing";
+import { describe, expect, test } from "claude-code/testing";
+import type { Engine } from "claude-code/testing";
 import { DELEGATION_FROM, LIMIT, overText, statusText } from "./register.ts";
 
 const PLAN = "/Users/u/.claude/plans/quiet-otter.md";
@@ -40,7 +41,9 @@ function worldOf(
   on("fs.read", (_, e) => {
     const [, shipped] = /\/references\/([^/]+)$/.exec(e.path) ?? [];
     const text = shipped === undefined ? world.files[e.path] : world.references[shipped];
-    if (text === undefined) throw new Error("ENOENT");
+    if (text === undefined) {
+      throw new Error("ENOENT");
+    }
     return { value: text };
   });
   on("ui.status", (_, e) => {
@@ -63,7 +66,9 @@ function planMode($: Engine, { planFilePath = PLAN, reminder = "full", agentId }
     origin: { kind: "engine" },
     detail: { reminder, planFilePath, hasPlan: false },
   };
-  if (agentId !== undefined) input.agentId = agentId;
+  if (agentId !== undefined) {
+    input.agentId = agentId;
+  }
   return $.prompt.attachment(input);
 }
 
@@ -83,7 +88,7 @@ function write($: Engine, world: World, chars: number, filePath = PLAN) {
 
 describe("statusText", () => {
   test("shows from 90%, rounding down so a plan under the limit never reads 10k or 100%", () => {
-    expect([8_999, 9_000, LIMIT - 1, 10_234, 12_034].map(statusText)).toEqual([
+    expect([8999, 9000, LIMIT - 1, 10_234, 12_034].map(statusText)).toEqual([
       undefined,
       "9k (90%)",
       "9.9k (99%)",
@@ -97,7 +102,7 @@ describe("register", () => {
   test("counts UTF-16 code units the way the gate does", async ($, on) => {
     const world = worldOf(on);
     await planMode($);
-    world.files[PLAN] = "é".repeat(9_500);
+    world.files[PLAN] = "é".repeat(9500);
     await $.tool.call({ tool: "Write", file_path: PLAN, content: "", tool_use_id: "t1" });
     expect(world.status).toEqual(["9.5k (95%)"]);
   });
@@ -125,7 +130,7 @@ describe("register", () => {
   test("ignores plan edits after the plan is approved", async ($, on) => {
     const world = worldOf(on);
     await planMode($);
-    await write($, world, 9_000);
+    await write($, world, 9000);
     await $.tool.call({ tool: "ExitPlanMode", tool_use_id: "t2" });
     await write($, world, 11_700);
     expect(world.status).toEqual(["9k (90%)", undefined]);
@@ -147,19 +152,19 @@ describe("register", () => {
 
   test("counts only the plan file the plan-mode reminder names", async ($, on) => {
     const world = worldOf(on);
-    await write($, world, 9_500);
+    await write($, world, 9500);
     await planMode($);
-    await write($, world, 9_900, "/Users/u/.claude/plans/quiet-otter-decisions.md");
-    await write($, world, 9_100);
+    await write($, world, 9900, "/Users/u/.claude/plans/quiet-otter-decisions.md");
+    await write($, world, 9100);
     expect(world.status).toEqual(["9.1k (91%)"]);
   });
 
   test("clears the count when the plan drops under 90%", async ($, on) => {
     const world = worldOf(on);
     await planMode($);
-    await write($, world, 9_500);
-    await write($, world, 8_000);
-    await write($, world, 7_000);
+    await write($, world, 9500);
+    await write($, world, 8000);
+    await write($, world, 7000);
     expect(world.status).toEqual(["9.5k (95%)", undefined]);
   });
 
@@ -173,7 +178,7 @@ describe("register", () => {
   test("clears the count when the file cannot be read", async ($, on) => {
     const world = worldOf(on);
     await planMode($);
-    await write($, world, 9_500);
+    await write($, world, 9500);
     delete world.files[PLAN];
     const result = await $.tool.call({
       tool: "Write",
@@ -190,16 +195,16 @@ describe("register", () => {
     await planMode($);
     await write($, world, 12_000);
     await write($, world, 11_000);
-    await write($, world, 9_000);
-    await write($, world, 9_500);
+    await write($, world, 9000);
+    await write($, world, 9500);
     const counts = world.events.filter((e) => e.event === "count" || e.event === "crossed");
     expect(counts.map((e) => [e.event, e.detail?.chars, e.detail?.direction])).toEqual([
       ["count", 12_000, undefined],
       ["crossed", 12_000, "over"],
       ["count", 11_000, undefined],
-      ["count", 9_000, undefined],
-      ["crossed", 9_000, "under"],
-      ["count", 9_500, undefined],
+      ["count", 9000, undefined],
+      ["crossed", 9000, "under"],
+      ["count", 9500, undefined],
     ]);
     expect(counts[0]).toEqual({
       mod: "plan",
@@ -211,14 +216,14 @@ describe("register", () => {
   test("logs each presentation and clears the count once a plan is approved", async ($, on) => {
     const world = worldOf(on);
     await planMode($);
-    await write($, world, 9_000);
+    await write($, world, 9000);
     await $.tool.call({ tool: "ExitPlanMode", tool_use_id: "t2" });
     expect(world.status).toEqual(["9k (90%)", undefined]);
     expect(world.events.at(-1)).toEqual({
       mod: "plan",
       event: "present",
       ok: true,
-      detail: { file: "quiet-otter.md", chars: 9_000, limit: LIMIT, over: false },
+      detail: { file: "quiet-otter.md", chars: 9000, limit: LIMIT, over: false },
     });
   });
 

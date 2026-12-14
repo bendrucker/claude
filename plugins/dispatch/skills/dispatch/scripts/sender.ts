@@ -1,7 +1,8 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { type Runner, spawnRunner } from "./runner";
+import { spawnRunner } from "./runner";
+import type { Runner } from "./runner";
 
 export interface SenderMux {
   kind: "rex";
@@ -34,7 +35,9 @@ export async function readSender(
   run: Runner = spawnRunner,
 ): Promise<Sender | null> {
   const entry = await readSessionEntry(env, SessionEntry);
-  if (entry == null) return null;
+  if (entry == null) {
+    return null;
+  }
   return { name: entry.name, mux: await senderMux(env, run) };
 }
 
@@ -53,7 +56,9 @@ async function readSessionEntry<T>(
   schema: z.ZodType<T>,
 ): Promise<T | null> {
   const pid = env.CLAUDE_PID;
-  if (pid == null || !/^\d+$/.test(pid)) return null;
+  if (pid == null || !/^\d+$/.test(pid)) {
+    return null;
+  }
   const file = Bun.file(join(claudeConfigDir(env), "sessions", `${pid}.json`));
   let json: unknown;
   try {
@@ -71,7 +76,9 @@ async function senderMux(
   run: Runner,
 ): Promise<SenderMux | null> {
   const rex = env.REX_BLOCK;
-  if (rex == null || rex === "") return null;
+  if (rex == null || rex === "") {
+    return null;
+  }
   return { kind: "rex", id: rex, machine: await rexAddress(run) };
 }
 
@@ -79,7 +86,9 @@ async function senderMux(
 // reaches it from another machine.
 async function rexAddress(run: Runner): Promise<string | null> {
   const result = await run(["rex", "whoami", "--json"]);
-  if (result.code !== 0) return null;
+  if (result.code !== 0) {
+    return null;
+  }
   let json: unknown;
   try {
     json = JSON.parse(result.stdout);
@@ -89,12 +98,16 @@ async function rexAddress(run: Runner): Promise<string | null> {
   }
   const parsed = RexWhoami.safeParse(json);
   const tailscale = parsed.success ? parsed.data.tailscale : null;
-  if (tailscale?.state !== "running") return null;
+  if (tailscale?.state !== "running") {
+    return null;
+  }
   return tailscale.dns_name ?? null;
 }
 
 function remoteHint(mux: SenderMux): string {
-  if (mux.machine == null) return "";
+  if (mux.machine == null) {
+    return "";
+  }
   return ` From another machine, pass \`-S ${mux.machine}\` to \`rex\` to address that block.`;
 }
 
@@ -113,7 +126,11 @@ export function withSender(prompt: string, sender: Sender | null, close: boolean
       `The Claude session \`${sender.name}\`${where} dispatched this task. Reach it with \`SendMessage\` to \`${sender.name}\`.${hint}`,
     );
   }
-  if (close) lines.push(CLOSE_WHEN_OPEN);
-  if (lines.length === 0) return prompt;
+  if (close) {
+    lines.push(CLOSE_WHEN_OPEN);
+  }
+  if (lines.length === 0) {
+    return prompt;
+  }
   return `${prompt.trimEnd()}\n\n---\n\n${lines.join("\n\n")}\n`;
 }

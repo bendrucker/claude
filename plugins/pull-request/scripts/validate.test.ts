@@ -5,7 +5,8 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { endorse } from "./endorsement";
-import { type HookInput, processInput as processHook, type Waivers } from "./validate";
+import { processInput as processHook } from "./validate";
+import type { HookInput, Waivers } from "./validate";
 
 const NO_WAIVERS: Waivers = { endorsements: null, currentBody: () => Promise.resolve(null) };
 

@@ -3,9 +3,10 @@ import { rm } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { $ } from "bun";
 import { stringify } from "yaml";
+import type { JsonObject } from "../decode/index";
 
 /** Serializes a `case.yaml` without line wrapping. */
-export function serializeCase(file: Record<string, unknown>): string {
+export function serializeCase(file: JsonObject): string {
   return stringify(file, { lineWidth: 0 });
 }
 
@@ -32,7 +33,9 @@ export async function writeCases(
     Object.entries(files).map(async ([f, text]) => {
       const path = join(suite, f);
       const file = Bun.file(path);
-      if ((await file.exists()) && (await file.text()) === text) return undefined;
+      if ((await file.exists()) && (await file.text()) === text) {
+        return undefined;
+      }
       const tmp = `${path}.${crypto.randomUUID()}.tmp`;
       await Bun.write(tmp, text);
       await $`mv ${tmp} ${path}`;

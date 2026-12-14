@@ -1,4 +1,5 @@
-import { type Segment, splitPrefix } from "./command";
+import { splitPrefix } from "./command";
+import type { Segment } from "./command";
 
 export type Effect = "launch" | "close" | "close-all" | "none";
 
@@ -94,9 +95,13 @@ export function browserCalls(segments: Segment[]): BrowserCall[] {
     let start = 0;
     if (RUNNERS.has(argv[0] ?? "")) {
       start = 1;
-      while ((argv[start] ?? "").startsWith("-")) start++;
+      while ((argv[start] ?? "").startsWith("-")) {
+        start++;
+      }
     }
-    if (!isAgentBrowser(argv[start])) continue;
+    if (!isAgentBrowser(argv[start])) {
+      continue;
+    }
     calls.push(parse(argv.slice(start + 1), env.get("AGENT_BROWSER_SESSION")));
   }
   return calls;
@@ -140,7 +145,9 @@ export function judge(calls: BrowserCall[], census: Census, sessions: number): V
   const mine = new Set(census.mine);
   const pending = new Set(census.pending);
   for (const session of launching) {
-    if (pending.has(session)) continue;
+    if (pending.has(session)) {
+      continue;
+    }
     const held = [...mine].filter((owned) => owned !== session);
     if (held.length > 0) {
       return {

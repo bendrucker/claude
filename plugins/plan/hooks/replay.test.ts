@@ -4,15 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PreToolUseHookInput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import {
-  assertDistinctSessions,
-  bySession,
-  caseId,
-  type Decision,
-  gateRule,
-  type Present,
-  Presents,
-} from "./decisions";
+import { assertDistinctSessions, bySession, caseId, gateRule, Presents } from "./decisions";
+import type { Decision, Present } from "./decisions";
 import { processInput } from "./gate";
 
 // Replay presentations through the gate as it is checked out now, one state
@@ -29,7 +22,9 @@ const ReplayRow = z.object({
 type ReplayRow = z.infer<typeof ReplayRow>;
 
 function replayDecision(reason: string | undefined): Decision {
-  if (reason === undefined) return "none";
+  if (reason === undefined) {
+    return "none";
+  }
   const rule = gateRule(reason);
   return rule === null ? "unknown" : `gate:${rule}`;
 }
@@ -55,7 +50,9 @@ async function replaySession(
   rows: ReplayRow[] = [],
 ): Promise<ReplayRow[]> {
   const present = presents[index];
-  if (present === undefined) return rows;
+  if (present === undefined) {
+    return rows;
+  }
   const output = await processInput(hookInput(present), stateRoot);
   const specific = output?.hookSpecificOutput;
   const reason =
@@ -156,7 +153,9 @@ describe("mined corpus", () => {
 
       const tally = new Map<string, number>();
       for (const row of rows) {
-        if (!row.actual.startsWith("gate:") && !row.replay.startsWith("gate:")) continue;
+        if (!row.actual.startsWith("gate:") && !row.replay.startsWith("gate:")) {
+          continue;
+        }
         const key = `${row.actual} -> ${row.replay}`;
         tally.set(key, (tally.get(key) ?? 0) + 1);
       }

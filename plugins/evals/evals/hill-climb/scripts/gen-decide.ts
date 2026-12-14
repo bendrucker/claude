@@ -2,7 +2,8 @@
 import { join } from "node:path";
 import { Command } from "@commander-js/extra-typings";
 import { serializeCase, writeCases } from "../../../../../packages/evals/cases";
-import { all, type Decision, DECISIONS, type Evidence } from "./evidence";
+import { all, DECISIONS } from "./evidence";
+import type { Decision, Evidence } from "./evidence";
 import { prompt, SYSTEM } from "./prompt";
 
 const DECISION_PATTERN: Record<Decision, string> = {
@@ -109,7 +110,9 @@ export function files(e: Evidence): Record<string, string> {
     [join(e.name, "case.yaml")]: caseYaml(e),
     [join(e.name, "prompt.md")]: prompt(e),
   };
-  for (const [file, text] of Object.entries(graders(e))) out[join(e.name, "graders", file)] = text;
+  for (const [file, text] of Object.entries(graders(e))) {
+    out[join(e.name, "graders", file)] = text;
+  }
   return out;
 }
 
@@ -125,4 +128,6 @@ export const program = new Command("gen-decide.ts")
     console.log(`wrote ${cases.length} cases`);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

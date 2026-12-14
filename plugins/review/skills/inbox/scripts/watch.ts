@@ -11,7 +11,9 @@ async function iteration(queues: string[], dataDir: string | undefined): Promise
 
   for (let i = 0; i < results.length; i++) {
     const result = results[i];
-    if (!result) continue;
+    if (!result) {
+      continue;
+    }
     if (!result.ok) {
       console.error(
         JSON.stringify({ type: "source-error", source: queues[i], detail: result.reason }),
@@ -27,7 +29,9 @@ async function iteration(queues: string[], dataDir: string | undefined): Promise
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 

@@ -19,8 +19,11 @@ export interface FileScore {
 export function wordCount(text: string): number {
   let count = 0;
   visit(fromMarkdown(text.replace(FRONTMATTER, "")), (node) => {
-    if (node.type === "text") count += node.value.match(WORD)?.length ?? 0;
-    else if (node.type === "inlineCode") count += 1;
+    if (node.type === "text") {
+      count += node.value.match(WORD)?.length ?? 0;
+    } else if (node.type === "inlineCode") {
+      count += 1;
+    }
   });
   return count;
 }
@@ -30,7 +33,9 @@ async function walk(dir: string): Promise<string[]> {
   const nested = await Promise.all(
     entries.map(async (entry) => {
       const path = join(dir, entry.name);
-      if (entry.isDirectory()) return SKIPPED_DIRS.has(entry.name) ? [] : walk(path);
+      if (entry.isDirectory()) {
+        return SKIPPED_DIRS.has(entry.name) ? [] : walk(path);
+      }
       return entry.isFile() || entry.isSymbolicLink() ? [path] : [];
     }),
   );
@@ -67,7 +72,9 @@ export async function scoreFiles(
 }
 
 function density(alerts: number, words: number): string {
-  if (words === 0) return alerts === 0 ? "0.00" : "-";
+  if (words === 0) {
+    return alerts === 0 ? "0.00" : "-";
+  }
   return ((alerts * 1000) / words).toFixed(2);
 }
 
@@ -77,7 +84,9 @@ export function commonRoot(roots: readonly string[]): string {
   let depth = first.length;
   for (const parts of rest) {
     depth = Math.min(depth, parts.length);
-    while (depth > 0 && parts.slice(0, depth).some((part, i) => part !== first[i])) depth--;
+    while (depth > 0 && parts.slice(0, depth).some((part, i) => part !== first[i])) {
+      depth--;
+    }
   }
   const common = first.slice(0, depth).join(sep);
   return common === "" ? sep : common;

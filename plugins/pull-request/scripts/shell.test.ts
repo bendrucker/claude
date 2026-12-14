@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { literal, parseShell, type ShellCommand } from "./shell";
+import { literal, parseShell } from "./shell";
+import type { ShellCommand } from "./shell";
 
 // The parse layer is what every body rule stands on.
 function summarize(command: string, env: NodeJS.ProcessEnv = {}) {

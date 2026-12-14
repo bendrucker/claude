@@ -1,12 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  type BodyContext,
-  decide,
-  headingCaseCorrection,
-  type RuleId,
-  type RuleMatch,
-  scanBody,
-} from "./body-rules";
+import { decide, headingCaseCorrection, scanBody } from "./body-rules";
+import type { BodyContext, RuleId, RuleMatch } from "./body-rules";
 
 // Four short sentences, 29 words. Bulk for a test that needs a large body,
 // without tripping the run-on detector on its own.
@@ -508,7 +502,9 @@ describe("rule messages", () => {
     },
   ])("$name", async ({ body, context, id, fragments }) => {
     const message = (await scanBody(body, context)).find((match) => match.id === id)?.message;
-    for (const fragment of fragments) expect(message).toContain(fragment);
+    for (const fragment of fragments) {
+      expect(message).toContain(fragment);
+    }
   });
 });
 

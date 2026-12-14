@@ -2,7 +2,8 @@ import { describe, expect, it, test } from "bun:test";
 import { join } from "node:path";
 import { z } from "zod";
 import type { PreToolUseHookSpecificOutput } from "@anthropic-ai/claude-agent-sdk";
-import { formatOutput, type HookInput, matchRoute, parseGitLabUrl, processInput } from "./fetch";
+import { formatOutput, matchRoute, parseGitLabUrl, processInput } from "./fetch";
+import type { HookInput } from "./fetch";
 
 function mockInput(url: string): HookInput {
   return {
@@ -18,7 +19,9 @@ function mockInput(url: string): HookInput {
 
 function getOutput(input: HookInput): PreToolUseHookSpecificOutput | null {
   const output = processInput(input)?.hookSpecificOutput;
-  if (output?.hookEventName !== "PreToolUse") return null;
+  if (output?.hookEventName !== "PreToolUse") {
+    return null;
+  }
   return output;
 }
 

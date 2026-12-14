@@ -136,11 +136,19 @@ const FUNCTION_WORDS = new Set([
 
 function isContentWord(word: string): boolean {
   const bare = word.replaceAll(/[.,:?!"'()]/g, "");
-  if (bare === CODE_SENTINEL) return false;
-  if (bare.length === 0) return false;
+  if (bare === CODE_SENTINEL) {
+    return false;
+  }
+  if (bare.length === 0) {
+    return false;
+  }
   // Tokens with internal code shape (digits, slashes, backticks) are not prose.
-  if (/[`/_]/.test(word) || /\d/.test(bare)) return false;
-  if (/^[A-Z0-9]+$/.test(bare)) return false; // acronym, fine
+  if (/[`/_]/.test(word) || /\d/.test(bare)) {
+    return false;
+  }
+  if (/^[A-Z0-9]+$/.test(bare)) {
+    return false;
+  } // acronym, fine
   return !FUNCTION_WORDS.has(bare.toLowerCase());
 }
 
@@ -148,15 +156,21 @@ export function classifyPrHeading(heading: string): PrHeadingResult {
   const signals: string[] = [];
   const raw = heading.trim();
 
-  if (/\?\s*$/.test(raw)) signals.push("trailing question mark");
-  if (/[.](?<!\.\.\.)\s*$/.test(raw) && !/\b[A-Z]\.$/.test(raw)) signals.push("trailing period");
+  if (/\?\s*$/.test(raw)) {
+    signals.push("trailing question mark");
+  }
+  if (/[.](?<!\.\.\.)\s*$/.test(raw) && !/\b[A-Z]\.$/.test(raw)) {
+    signals.push("trailing period");
+  }
 
   // A comma outside code/quotes signals list/clause structure. The contrast idiom ", not Y" is a
   // tight label device the user keeps ("`-F`, not `-f`"), so it is exempt.
   const maskedForComma = maskCode(raw)
     .replaceAll(/"[^"]*"/g, CODE_SENTINEL)
     .replaceAll(/,\s*not\b/gi, "");
-  if (maskedForComma.includes(",")) signals.push("comma (clause/list)");
+  if (maskedForComma.includes(",")) {
+    signals.push("comma (clause/list)");
+  }
 
   // A short label parenthetical is fine ("(Historical)", "(Working Notes)"). Flag parentheticals
   // that contain a comma or a predicate verb (a clause).
@@ -167,8 +181,11 @@ export function classifyPrHeading(heading: string): PrHeadingResult {
     const innerWords = tokens(innerMasked).map(normalize);
     const hasComma = innerMasked.replaceAll(/"[^"]*"/g, CODE_SENTINEL).includes(",");
     const hasPredicate = innerWords.some((w) => PREDICATE_VERBS.has(w));
-    if (hasComma) signals.push("parenthetical clause (comma)");
-    else if (hasPredicate) signals.push("parenthetical clause (verb)");
+    if (hasComma) {
+      signals.push("parenthetical clause (comma)");
+    } else if (hasPredicate) {
+      signals.push("parenthetical clause (verb)");
+    }
   }
 
   const noParen = raw.replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -190,7 +207,9 @@ export function classifyPrHeading(heading: string): PrHeadingResult {
   }
 
   const predicate = lower.find((w) => PREDICATE_VERBS.has(w));
-  if (predicate != null && predicate !== "") signals.push(`predicate verb "${predicate}"`);
+  if (predicate != null && predicate !== "") {
+    signals.push(`predicate verb "${predicate}"`);
+  }
 
   if (toks.length >= 3 && lower.some((w) => RELATIVE_PRONOUNS.has(w))) {
     signals.push("relative clause");
@@ -217,7 +236,9 @@ export function classifyPrHeading(heading: string): PrHeadingResult {
   // Very long headings read as sentences. Count prose tokens (exclude code sentinel) so a code-
   // heavy label is not penalized.
   const proseLen = toks.filter((t) => t !== CODE_SENTINEL).length;
-  if (proseLen >= 8) signals.push(`long (${proseLen} prose words)`);
+  if (proseLen >= 8) {
+    signals.push(`long (${proseLen} prose words)`);
+  }
 
   return { flagged: signals.length > 0, signals };
 }

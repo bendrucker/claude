@@ -1,6 +1,8 @@
 import { describe, expect, test } from "claude-code/testing";
-import { cellsOf, fit, URGENCY, widthOf, type Chip, type Fitted, type Placed } from "./footer.tsx";
-import { OCT, type Part } from "./pr.ts";
+import { cellsOf, fit, URGENCY, widthOf } from "./footer.tsx";
+import type { Chip, Fitted, Placed } from "./footer.tsx";
+import { OCT } from "./pr.ts";
+import type { Part } from "./pr.ts";
 
 const part = (text: string, tone: Part["tone"]): Part => ({ text, tone });
 
@@ -17,7 +19,9 @@ const chip = (pr: number, over: Partial<Chip> = {}): Chip => ({
 });
 
 const placedOf = (fitted: Fitted): Placed[] => {
-  if (fitted.kind !== "chips") throw new Error("expected chips");
+  if (fitted.kind !== "chips") {
+    throw new Error("expected chips");
+  }
   return fitted.placed;
 };
 
@@ -110,7 +114,9 @@ describe("five chips", () => {
   ];
   const shape = (budget: number) => {
     const fitted = fit(five, budget);
-    if (fitted.kind === "count") return fitted;
+    if (fitted.kind === "count") {
+      return fitted;
+    }
     return { tiers: fitted.placed.map((p) => `${p.chip.pr}:${p.tier}`), rest: fitted.rest };
   };
 

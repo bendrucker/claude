@@ -1,11 +1,13 @@
 import type { EngineInterface, On } from "claude-code";
-import { type Engine, describe, expect, test } from "claude-code/testing";
+import { describe, expect, test } from "claude-code/testing";
+import type { Engine } from "claude-code/testing";
+import type { JsonObject } from "../json.ts";
 
 type ModEventsInput = Parameters<EngineInterface["modEvents"]["emit"]>[0];
 
 interface World {
   /** Each source's settings. */
-  settings: Record<string, Record<string, unknown>> | Error;
+  settings: Record<string, JsonObject> | Error;
   ran: string[];
   events: ModEventsInput[];
   /** Whether auto mode refuses Code Mode cells. */
@@ -31,14 +33,19 @@ function worldOf(on: On): World {
   }));
   on("modEvents.emit", ($, e) => (world.events.push(e), { value: undefined }));
   on("settings.read", ($, e) => {
-    if (world.settings instanceof Error) throw world.settings;
+    if (world.settings instanceof Error) {
+      throw world.settings;
+    }
     return { value: world.settings[e.source ?? ""] ?? {} };
   });
   on("session.cwd", () => ({ value: "/repo" }));
   on("tool.call", ($, e) => {
-    if (e.tool === "Bash") world.ran.push(e.command);
-    if ((e.tool as string) === "REPL" && world.refuse)
+    if (e.tool === "Bash") {
+      world.ran.push(e.command);
+    }
+    if ((e.tool as string) === "REPL" && world.refuse) {
       return { isError: true, result: null, text: REFUSAL };
+    }
     return { result: "ok" };
   });
   return world;
@@ -56,7 +63,7 @@ const bypass = ($: Engine, command: string, agentId?: string) =>
 
 const cell = ($: Engine, code: string, agentId?: string) => {
   const input = { tool: "REPL", code, tool_use_id: "toolu_2", ...(agentId && { agentId }) };
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- REPL is missing from the generated tool table.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion, quality/no-chained-type-assertions -- REPL is missing from the generated tool table.
   return $.tool.call(input as unknown as Parameters<Engine["tool"]["call"]>[0]);
 };
 

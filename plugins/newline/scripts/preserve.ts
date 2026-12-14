@@ -38,8 +38,12 @@ export async function processInput(
   input: PostToolUseHookInput,
 ): Promise<SyncHookJSONOutput | null> {
   const filePath = filePathOf(input.tool_input);
-  if (filePath == null || filePath === "") return null;
-  if (isMemoryPath(filePath)) return null;
+  if (filePath == null || filePath === "") {
+    return null;
+  }
+  if (isMemoryPath(filePath)) {
+    return null;
+  }
 
   const hadNewline = await getState("newline", filePath);
   const message = await preserveNewlineState(filePath, hadNewline);

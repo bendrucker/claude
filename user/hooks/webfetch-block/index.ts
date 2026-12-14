@@ -2,7 +2,8 @@
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { type HookInput, readHookInput } from "../../scripts/hook-input";
+import { readHookInput } from "../../scripts/hook-input";
+import type { HookInput } from "../../scripts/hook-input";
 import { timeHook } from "../../scripts/hook-metrics";
 
 const WebFetchInput = z.looseObject({ url: z.string() });
@@ -49,7 +50,9 @@ export function formatOutput(
 
 export function processInput(input: HookInput): SyncHookJSONOutput | null {
   const url = WebFetchInput.safeParse(input.tool_input).data?.url;
-  if (url === undefined) return null;
+  if (url === undefined) {
+    return null;
+  }
 
   for (const blocked of blockedPatterns) {
     if (blocked.pattern.test(url)) {

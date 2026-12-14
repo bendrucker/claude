@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Cooldown, detect, parseCooldowns } from "./detect-bot";
+import { detect, parseCooldowns } from "./detect-bot";
+import type { Cooldown } from "./detect-bot";
 
 const NOW = new Date("2026-08-02T00:00:00Z");
 const REMOTE = "git@github.com:bendrucker/claude.git";

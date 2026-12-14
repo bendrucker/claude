@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { z } from "zod";
 import type { CommentKind } from "../detection/types";
 import type { Verdict } from "../judge/schema";
-import { computeFileEdits, type EditItem, type FileEditOptions } from "./edits";
+import { computeFileEdits } from "./edits";
+import type { EditItem, FileEditOptions } from "./edits";
 
 function verdict(over: Partial<Verdict> = {}): Verdict {
   return {

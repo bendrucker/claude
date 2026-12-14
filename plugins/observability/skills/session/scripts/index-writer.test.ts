@@ -4,17 +4,13 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { z } from "zod";
-import { type Database, getDb, sessionDbPath } from "./db";
+import { getDb, sessionDbPath } from "./db";
+import type { Database } from "./db";
 import type { IndexEvent } from "./events";
-import {
-  checkStamp,
-  refreshIndex,
-  stampPath,
-  type WriterDeps,
-  withReader,
-  withWriter,
-} from "./index-writer";
-import { type HeldLock, holdLock } from "./lock-holder";
+import { checkStamp, refreshIndex, stampPath, withReader, withWriter } from "./index-writer";
+import type { WriterDeps } from "./index-writer";
+import { holdLock } from "./lock-holder";
+import type { HeldLock } from "./lock-holder";
 
 // The lock tests spawn a bun process, which a loaded CI runner can slow several-fold.
 setDefaultTimeout(20_000);
@@ -182,8 +178,12 @@ describe("checkStamp", () => {
     { name: "a stamp with no index", maxAgeMs: 60_000, stamp: true, index: false, fresh: false },
   ])("reads $name as fresh=$fresh", async ({ maxAgeMs, stamp, index: hasIndex, fresh }) => {
     mkdirSync(dataDir, { recursive: true });
-    if (hasIndex) await Bun.write(sessionDbPath(dataDir), "");
-    if (stamp) await Bun.write(stampPath(dataDir), "");
+    if (hasIndex) {
+      await Bun.write(sessionDbPath(dataDir), "");
+    }
+    if (stamp) {
+      await Bun.write(stampPath(dataDir), "");
+    }
 
     expect(await checkStamp(dataDir, maxAgeMs, deps())).toBe(fresh);
     expect(outcomes()).toEqual(fresh ? ["stamp-fresh"] : []);

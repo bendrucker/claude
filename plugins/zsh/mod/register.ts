@@ -1,6 +1,8 @@
 import type { EngineInterface, On } from "claude-code";
-import { type Class, explain } from "./explain";
-import { PROBE, type Shell, fallback, probed, resolve } from "./shell";
+import { explain } from "./explain";
+import type { Class } from "./explain";
+import { PROBE, fallback, probed, resolve } from "./shell";
+import type { Shell } from "./shell";
 
 const MOD = "zsh";
 
@@ -36,7 +38,9 @@ export function register(on: On): void {
       event: "session.start",
       detail: { shell: shell.path, version: shell.version, active: shell.active },
     });
-    if (shell.error !== null) failed($, "session.start", "probe", shell.error);
+    if (shell.error !== null) {
+      failed($, "session.start", "probe", shell.error);
+    }
     return next(e);
   }).catch(($, e, next) => {
     failed($, "session.start", next.error.kind, next.error.message);
@@ -45,16 +49,22 @@ export function register(on: On): void {
 
   // /clear and /resume start a new conversation without a session.start.
   on("session.end", ($, e, next) => {
-    if (e.reason === "clear" || e.reason === "resume") state.seen.clear();
+    if (e.reason === "clear" || e.reason === "resume") {
+      state.seen.clear();
+    }
     return next(e);
   });
 
   on("tool.call", { tool: "Bash" }, async ($, e, next) => {
     const shell = state.shell;
-    if (shell === undefined || !shell.active) return next(e);
+    if (shell === undefined || !shell.active) {
+      return next(e);
+    }
 
     const r = await next(e);
-    if (r.deny !== undefined) return r;
+    if (r.deny !== undefined) {
+      return r;
+    }
 
     const notes = explain(r.text ?? "", state.seen);
     for (const n of notes) {
@@ -64,7 +74,9 @@ export function register(on: On): void {
         detail: { class: n.class, repeat: n.repeat },
       });
     }
-    if (notes.length === 0) return r;
+    if (notes.length === 0) {
+      return r;
+    }
     return { ...r, context: [...(r.context ?? []), ...notes.map((n) => n.note)] };
     // Fails open: a broken note must never block the command.
   }).catch(($, e, next) => {

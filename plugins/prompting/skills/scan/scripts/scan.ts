@@ -2,9 +2,11 @@
 import { relative, resolve } from "node:path";
 import { Command } from "@commander-js/extra-typings";
 import { table } from "table";
-import { followImports, importers, scanRoots, type Unscanned } from "./imports";
+import { followImports, importers, scanRoots } from "./imports";
+import type { Unscanned } from "./imports";
 import { documents, renderScores, scoreFiles } from "./score";
-import { type Alert, lint } from "./vale";
+import { lint } from "./vale";
+import type { Alert } from "./vale";
 
 // Pass `--all` for a prompt that lives somewhere else, such as a string in a
 // product repo extracted to a file.
@@ -31,7 +33,9 @@ export async function scan(paths: readonly string[], all: boolean): Promise<Scan
   ]);
   const reported = new Set([...alerts.keys()].map((path) => resolve(path)));
   for (const [path, found] of await lint(targets, { glob: DOCUMENTS })) {
-    if (!reported.has(resolve(path))) alerts.set(path, found);
+    if (!reported.has(resolve(path))) {
+      alerts.set(path, found);
+    }
   }
   return { alerts, imports: targets, unscanned };
 }
@@ -98,8 +102,11 @@ export const program = new Command("scan")
         );
       }
     }
-    if (options.score === true && options.quiet !== true) await printScores(paths, all, result);
-    else if (options.quiet !== true && alerts.size > 0) printSummary(alerts);
+    if (options.score === true && options.quiet !== true) {
+      await printScores(paths, all, result);
+    } else if (options.quiet !== true && alerts.size > 0) {
+      printSummary(alerts);
+    }
     process.exit(fails(alerts) ? 1 : 0);
   });
 

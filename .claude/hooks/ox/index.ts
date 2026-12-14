@@ -142,7 +142,9 @@ async function oxWorkingTree(filePath: string): Promise<string | undefined> {
 
 function commandOutput(error: unknown): string | null {
   const failure = CommandFailure.safeParse(error);
-  if (!failure.success) return null;
+  if (!failure.success) {
+    return null;
+  }
   const output = [failure.data.stdout, failure.data.stderr]
     .map((stream) => stream?.trim())
     .filter(Boolean)

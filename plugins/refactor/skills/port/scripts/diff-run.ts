@@ -3,8 +3,10 @@
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Command, Option } from "@commander-js/extra-typings";
-import { type Capture, firstDivergence } from "./fingerprint";
-import { Ledger, merge, type Observation, toMarkdown } from "./ledger";
+import { firstDivergence } from "./fingerprint";
+import type { Capture } from "./fingerprint";
+import { Ledger, merge, toMarkdown } from "./ledger";
+import type { Observation } from "./ledger";
 
 export interface RunOptions {
   old: string;
@@ -39,8 +41,9 @@ async function capture(template: string, input: string, opts: RunOptions): Promi
 
 function normalize(text: string, opts: RunOptions): string {
   let result = text;
-  for (const pattern of opts.normalize)
+  for (const pattern of opts.normalize) {
     result = result.replaceAll(new RegExp(pattern, "g"), "<normalized>");
+  }
   return result;
 }
 
@@ -50,7 +53,9 @@ async function pool<T, R>(items: T[], size: number, work: (item: T) => Promise<R
   async function worker(): Promise<void> {
     const i = next++;
     const item = items[i];
-    if (item === undefined) return;
+    if (item === undefined) {
+      return;
+    }
     results.set(i, await work(item));
     return worker();
   }
@@ -63,7 +68,9 @@ async function pool<T, R>(items: T[], size: number, work: (item: T) => Promise<R
 
 async function readLedger(path: string): Promise<Ledger> {
   const file = Bun.file(path);
-  if (!(await file.exists())) return { rows: [] };
+  if (!(await file.exists())) {
+    return { rows: [] };
+  }
   return Ledger.parse(await file.json());
 }
 
@@ -139,7 +146,11 @@ export const program = new Command("diff-run")
       );
     }
     console.log(`ledger: ${resolve(o.out, "ledger.md")}`);
-    if (matched + exempt < total) process.exitCode = 1;
+    if (matched + exempt < total) {
+      process.exitCode = 1;
+    }
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

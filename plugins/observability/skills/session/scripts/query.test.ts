@@ -5,16 +5,10 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { type Database, ensureIndex, getDb } from "./db";
-import {
-  cliAdapter,
-  nodeAdapter,
-  type QueryParams,
-  type QueryProcess,
-  renderSetVariables,
-  runQuery,
-  type SpawnDuckdb,
-} from "./query";
+import { ensureIndex, getDb } from "./db";
+import type { Database } from "./db";
+import { cliAdapter, nodeAdapter, renderSetVariables, runQuery } from "./query";
+import type { QueryParams, QueryProcess, SpawnDuckdb } from "./query";
 
 describe("renderSetVariables", () => {
   test.each([

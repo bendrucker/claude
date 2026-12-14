@@ -1,6 +1,7 @@
 import { expect, it, test } from "bun:test";
 import { SKILL_GLOBS, skillName } from "./assets";
-import { type SkillFile, skillFiles, skillGrants, violations } from "./check-skill-invocability";
+import { skillFiles, skillGrants, violations } from "./check-skill-invocability";
+import type { SkillFile } from "./check-skill-invocability";
 
 test.each<string>([...SKILL_GLOBS])("discovers skills matching %s", async (pattern) => {
   const root = pattern.split("/")[0];

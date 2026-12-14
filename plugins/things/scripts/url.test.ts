@@ -6,7 +6,6 @@ import { join } from "node:path";
 import {
   buildJsonPayload,
   coerceAttributes,
-  type DispatchActions,
   dispatch,
   findXcallRunner,
   isSandboxBlockedHandoff,
@@ -14,6 +13,8 @@ import {
   XcallError,
   xcallBackstopMs,
 } from "./url";
+import type { DispatchActions } from "./url";
+import type { JsonObject } from "../json.ts";
 
 const Payload = z.array(z.looseObject({ attributes: z.record(z.string(), z.unknown()) }));
 
@@ -54,7 +55,7 @@ describe("buildJsonPayload", () => {
     expect(() => buildJsonPayload(["ABC"], {})).toThrow("At least one attribute is required");
   });
 
-  test.each<[string, Record<string, string>, Record<string, unknown>]>([
+  test.each<[string, Record<string, string>, JsonObject]>([
     [
       "coerces boolean attributes to actual booleans",
       { completed: "true", canceled: "false" },

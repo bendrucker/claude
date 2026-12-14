@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { HookEvent } from "./io";
-import { decisionOf, type HookAlert, MAX_REPORTED, report, type Severity } from "./report";
+import { decisionOf, MAX_REPORTED, report } from "./report";
+import type { HookAlert, Severity } from "./report";
 
 function makeAlert(overrides: Partial<HookAlert> = {}): HookAlert {
   return {

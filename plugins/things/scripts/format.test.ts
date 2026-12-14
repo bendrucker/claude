@@ -51,7 +51,9 @@ describe("selectColumns", () => {
   ])("%s", (_name, columns, expectedHeaders, expectedRows) => {
     const [h, r] = selectColumns(headers, rows, columns);
     expect(h).toEqual(expectedHeaders);
-    if (expectedRows) expect(r).toEqual(expectedRows);
+    if (expectedRows) {
+      expect(r).toEqual(expectedRows);
+    }
   });
 
   test("exits with error for unknown column", () => {

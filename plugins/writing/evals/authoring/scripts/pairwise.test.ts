@@ -7,7 +7,8 @@ import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";
 import { decodeFile } from "../../../../../packages/decode/index";
 import { isFresh } from "../../../../../packages/eval-judge/index";
-import { Pair, type Judgment, type Key, type Label, type Pick } from "./pairs";
+import { Pair } from "./pairs";
+import type { Judgment, Key, Label, Pick } from "./pairs";
 import {
   agreementOf,
   cacheKey,

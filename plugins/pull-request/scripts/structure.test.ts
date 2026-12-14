@@ -1,12 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { measureStructure as measureForEval } from "../evals/pr-body/structure";
-import {
-  exceededLimits,
-  limitsReason,
-  measureStructure,
-  overlongBlocks,
-  type Structure,
-} from "./structure";
+import { exceededLimits, limitsReason, measureStructure, overlongBlocks } from "./structure";
+import type { Structure } from "./structure";
 
 const FENCE = "```";
 

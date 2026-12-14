@@ -21,14 +21,20 @@ export function missingVariants(
   resolvePluginName: (server: string) => string | null,
 ): string[] {
   const match = MCP_PATTERN.exec(pattern);
-  if (!match) return [];
+  if (!match) {
+    return [];
+  }
 
   const server = match[1];
   const tool = match[2];
-  if (server == null || server === "" || tool == null || tool === "") return [];
+  if (server == null || server === "" || tool == null || tool === "") {
+    return [];
+  }
 
   const pluginName = resolvePluginName(server);
-  if (pluginName == null || pluginName === "") return [];
+  if (pluginName == null || pluginName === "") {
+    return [];
+  }
 
   const errors: string[] = [];
   const pluginVariant = `mcp__plugin_${pluginName}_${server}__${tool}`;
@@ -67,7 +73,9 @@ async function checkMatchers(): Promise<string[]> {
 
   for (const plugin of plugins) {
     for (const { file, entry } of matcherEntries(plugin)) {
-      if (typeof entry.matcher !== "string") continue;
+      if (typeof entry.matcher !== "string") {
+        continue;
+      }
       const patterns = entry.matcher.split("|");
 
       for (const pattern of patterns) {

@@ -6,7 +6,8 @@ import { table } from "table";
 import { z } from "zod";
 import { legend, mark } from "../../../../../packages/evals/compare";
 import { listTraces } from "../../../../../packages/evals/layout";
-import { type TokenUsage, traceUsage } from "../../../../../packages/evals/trace";
+import { traceUsage } from "../../../../../packages/evals/trace";
+import type { TokenUsage } from "../../../../../packages/evals/trace";
 import { scoreText } from "../../../skills/scan/scripts/score";
 import { extractDeliverable, parseMap } from "./pairwise";
 
@@ -22,7 +23,9 @@ const ToolResultBlock = z.looseObject({
 const TextBlock = z.looseObject({ text: z.string().optional() });
 
 function blockText(content: unknown): string {
-  if (typeof content === "string") return content;
+  if (typeof content === "string") {
+    return content;
+  }
   if (Array.isArray(content)) {
     return content.map((block) => TextBlock.safeParse(block).data?.text ?? "").join("\n");
   }
@@ -50,14 +53,22 @@ const HARNESS_PREFIX = /^\s*PreToolUse:\w+ hook error:\s*/;
 export function hookDenies(trace: string): number {
   let count = 0;
   for (const raw of trace.trim().split("\n")) {
-    if (raw === "") continue;
+    if (raw === "") {
+      continue;
+    }
     const line = User.safeParse(JSON.parse(raw));
-    if (!line.success) continue;
+    if (!line.success) {
+      continue;
+    }
     for (const block of line.data.message.content) {
       const result = ToolResultBlock.safeParse(block);
-      if (!result.success || result.data.is_error !== true) continue;
+      if (!result.success || result.data.is_error !== true) {
+        continue;
+      }
       const text = blockText(result.data.content).replace(HARNESS_PREFIX, "");
-      if (WRITING_DENY_MARKERS.some((marker) => text.includes(marker))) count++;
+      if (WRITING_DENY_MARKERS.some((marker) => text.includes(marker))) {
+        count++;
+      }
     }
   }
   return count;
@@ -66,7 +77,9 @@ export function hookDenies(trace: string): number {
 /** Trope density per 1000 words. */
 export async function tropeDensity(text: string): Promise<number> {
   const report = await scoreText(text);
-  if (report.wordCount === 0) return 0;
+  if (report.wordCount === 0) {
+    return 0;
+  }
   const hits = report.checks.reduce((sum, c) => sum + c.hits, 0);
   return hits / (report.wordCount / 1000);
 }
@@ -87,7 +100,9 @@ export async function loadRuns(
   const traces = results.flatMap((result) => {
     const dir = result.endsWith(".json") ? dirname(result) : result;
     const found = listTraces(dir);
-    if (found.length === 0) throw new Error(`No traces/*.jsonl in ${dir}`);
+    if (found.length === 0) {
+      throw new Error(`No traces/*.jsonl in ${dir}`);
+    }
     return found;
   });
   const read = await Promise.all(
@@ -96,7 +111,9 @@ export async function loadRuns(
 
   const measured = await Promise.all(
     read.map(async ([ref, text]) => {
-      if (ref.arm !== "with" && ref.arm !== "without") return undefined;
+      if (ref.arm !== "with" && ref.arm !== "without") {
+        return undefined;
+      }
       const draft = extractDeliverable(text, files.get(ref.case));
       const metrics: RunMetrics = {
         tokens: traceUsage(text),
@@ -109,7 +126,9 @@ export async function loadRuns(
 
   const out: Runs = new Map();
   for (const run of measured) {
-    if (run === undefined) continue;
+    if (run === undefined) {
+      continue;
+    }
     const { key, metrics } = run;
     const cell = out.get(key) ?? [];
     cell.push(metrics);
@@ -255,7 +274,9 @@ export function render(options: RenderOptions): string {
 
 function float(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -306,4 +327,6 @@ export const program = new Command("metrics.ts")
     );
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

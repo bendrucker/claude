@@ -1,11 +1,12 @@
 import type { EngineInterface, On, Settings } from "claude-code";
 import { cellCalls, escaping, refusalNote, sessionNote } from "./repl";
 import { judge, message } from "./scaffold";
+import type { JsonObject } from "../json.ts";
 
 const MOD = "sandbox";
 
 /** Code Mode's cell tool, typed as a listed one: the generated tool table leaves it out. */
-// oxlint-disable-next-line typescript/no-unsafe-type-assertion, local/no-chained-type-assertions -- REPL is missing from the generated tool table.
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion, quality/no-chained-type-assertions -- REPL is missing from the generated tool table.
 const REPL = "REPL" as string as "Bash";
 
 function failed($: EngineInterface, hook: string, kind: string, text?: string): void {
@@ -16,7 +17,7 @@ function failed($: EngineInterface, hook: string, kind: string, text?: string): 
 
 const SOURCES = ["user", "project", "local", "flag", "policy"] as const;
 
-function sandboxOf(settings: Settings): Record<string, unknown> {
+function sandboxOf(settings: Settings): JsonObject {
   const sandbox: unknown = settings.sandbox;
   return sandbox !== null && typeof sandbox === "object" ? { ...sandbox } : {};
 }
@@ -32,7 +33,9 @@ async function excluded($: EngineInterface): Promise<string[]> {
     sandboxOf,
   );
   const enabled = sources.findLast((sandbox) => typeof sandbox.enabled === "boolean")?.enabled;
-  if (enabled !== true) return [];
+  if (enabled !== true) {
+    return [];
+  }
   const entries = sources.flatMap(({ excludedCommands }) =>
     Array.isArray(excludedCommands) ? excludedCommands : [],
   );
@@ -53,9 +56,13 @@ export function register(on: On): void {
   const reminded = new Map<string, number>();
 
   on("tool.call", { tool: "Bash" }, async ($, e, next) => {
-    if (e.dangerouslyDisableSandbox !== true) return next(e);
+    if (e.dangerouslyDisableSandbox !== true) {
+      return next(e);
+    }
     const patterns = await excluded($);
-    if (patterns.length === 0) return next(e);
+    if (patterns.length === 0) {
+      return next(e);
+    }
 
     // A subagent's shell may start in its own worktree, which the session's
     // cwd does not name, so a `cd` there is never judged redundant.
@@ -63,7 +70,9 @@ export function register(on: On): void {
     const verdict = judge(e.command, patterns, cwd);
     const agent = e.agentId ?? null;
     const repeat = reminded.get(agent ?? "") ?? 0;
-    if (verdict.escapes) reminded.set(agent ?? "", repeat + 1);
+    if (verdict.escapes) {
+      reminded.set(agent ?? "", repeat + 1);
+    }
     void $.modEvents.emit({
       mod: MOD,
       event: "bypass",
@@ -79,7 +88,9 @@ export function register(on: On): void {
     // A deny costs a turn on every call it fires on, so the bypass runs and
     // the rewrite rides along for next time.
     const result = await next(e);
-    if (!verdict.escapes || result.deny !== undefined) return result;
+    if (!verdict.escapes || result.deny !== undefined) {
+      return result;
+    }
     return { ...result, context: [...(result.context ?? []), message(verdict)] };
     // Fails open: a broken parse must never block a bypass the person allowed.
   }).catch(($, e, next) => {
@@ -94,7 +105,9 @@ export function register(on: On): void {
   // the Bash hook above never hears a refused cell's calls.
   on("tool.call", { tool: REPL }, async ($, e, next) => {
     const patterns = await excluded($);
-    if (patterns.length === 0) return next(e);
+    if (patterns.length === 0) {
+      return next(e);
+    }
     const result = await next(e);
     const code = "code" in e && typeof e.code === "string" ? e.code : "";
     const flagged = cellCalls(code).filter((call) => call.escape);
@@ -113,7 +126,9 @@ export function register(on: On): void {
       refused && flagged.length > 0
         ? escaping(flagged, patterns, e.agentId === undefined ? await $.session.cwd() : null)
         : [];
-    if (refused && flagged.length > 0) context.push(refusalNote(commands));
+    if (refused && flagged.length > 0) {
+      context.push(refusalNote(commands));
+    }
     void $.modEvents.emit({
       mod: MOD,
       event: "cell",
@@ -125,7 +140,9 @@ export function register(on: On): void {
         agent: e.agentId ?? null,
       },
     });
-    if (context.length === 0 || result.deny !== undefined) return result;
+    if (context.length === 0 || result.deny !== undefined) {
+      return result;
+    }
     return { ...result, context: [...(result.context ?? []), ...context] };
   }).catch(($, e, next) => {
     failed($, "tool.call:REPL", next.error.kind, next.error.message);

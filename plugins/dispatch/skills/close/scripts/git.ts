@@ -23,7 +23,9 @@ function output(result: { code: number; stdout: string }): string | null {
 
 export async function gitFacts(run: Runner, cwd: string): Promise<GitFacts> {
   const top = await run(["git", "rev-parse", "--show-toplevel"], { cwd });
-  if (top.code !== 0) return NO_GIT;
+  if (top.code !== 0) {
+    return NO_GIT;
+  }
   const [branch, head, status, upstream] = await Promise.all([
     run(["git", "branch", "--show-current"], { cwd }),
     run(["git", "rev-parse", "HEAD"], { cwd }),

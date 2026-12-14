@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createTagRequirer, type TagActions } from "./tags";
+import { createTagRequirer } from "./tags";
+import type { TagActions } from "./tags";
 
 /**
  * Serves a mutable tag list and counts what the requirer asked Things for, so a

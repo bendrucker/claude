@@ -72,7 +72,9 @@ function encodeLeg(leg: Leg, nonstop: boolean): number[] {
   }
 
   const body = [0x12, 0x0a, ...ascii(leg.date)];
-  if (nonstop) body.push(0x28, 0x00);
+  if (nonstop) {
+    body.push(0x28, 0x00);
+  }
   body.push(0x6a, 0x07, 0x08, 0x01, 0x12, 0x03, ...ascii(leg.origin));
   body.push(0x72, 0x07, 0x08, 0x01, 0x12, 0x03, ...ascii(leg.destination));
   return [0x1a, body.length, ...body];
@@ -89,10 +91,14 @@ function bags(count: number, label: string): number {
 
 export function tfs(params: SearchParams): string {
   const { legs, cabin = "economy", nonstop = true, noBasic = false } = params;
-  if (legs.length === 0) throw new Error("at least one leg is required");
+  if (legs.length === 0) {
+    throw new Error("at least one leg is required");
+  }
 
   const message = [0x08, 0x1c, 0x10, 0x02];
-  for (const leg of legs) message.push(...encodeLeg(leg, nonstop));
+  for (const leg of legs) {
+    message.push(...encodeLeg(leg, nonstop));
+  }
   message.push(0x40, 0x01, 0x48, CABINS[cabin]);
   if (params.carryOn !== undefined || params.checked !== undefined) {
     // Both counts share one field group, so asking for a checked bag alone still
@@ -111,7 +117,9 @@ export function tfs(params: SearchParams): string {
   message.push(0x70, 0x01);
   message.push(0x82, 0x01, 0x0b, 0x08, ...Array.from({ length: 9 }, () => 0xff), 0x01);
   message.push(0x98, 0x01, legs.length > 1 ? ROUND_TRIP : ONE_WAY);
-  if (noBasic) message.push(0xc8, 0x01, 0x01);
+  if (noBasic) {
+    message.push(0xc8, 0x01, 0x01);
+  }
 
   return Buffer.from(Uint8Array.from(message)).toString("base64url");
 }
@@ -172,7 +180,9 @@ const PRICE = new RegExp(String.raw`\$(${AMOUNT})`);
 
 function minutesOfDay(time: string): number {
   const match = /(\d+):(\d+)/.exec(time);
-  if (!match) return 0;
+  if (!match) {
+    return 0;
+  }
   const hour = Number(match[1]) % 12;
   const pm = time.toUpperCase().includes("PM");
   return (hour + (pm ? 12 : 0)) * 60 + Number(match[2]);
@@ -200,14 +210,19 @@ export function parseResults(text: string): Row[] {
       !present(arriveDay) ||
       !present(airline) ||
       !present(duration)
-    )
+    ) {
       continue;
+    }
     // A duration in the carrier slot means the regex lined up with some other
     // repeated layout on the page. Skip it.
-    if (DURATION.test(airline)) continue;
+    if (DURATION.test(airline)) {
+      continue;
+    }
 
-    const key = [depart, arriveTime, departDay, airline].join("\x00");
-    if (seen.has(key)) continue;
+    const key = [depart, arriveTime, departDay, airline].join("\u0000");
+    if (seen.has(key)) {
+      continue;
+    }
     seen.add(key);
 
     // The tail holds the fields Google renders after the itinerary line. Stopping
@@ -240,11 +255,11 @@ export function parseResults(text: string): Row[] {
   return rows.toSorted((a, b) => minutesOfDay(a.depart) - minutesOfDay(b.depart));
 }
 
-const DIM = "\x1b[90m";
-const RED = "\x1b[31m";
-const GREEN = "\x1b[32m";
-const YELLOW = "\x1b[33m";
-const RESET = "\x1b[0m";
+const DIM = "\u001b[90m";
+const RED = "\u001b[31m";
+const GREEN = "\u001b[32m";
+const YELLOW = "\u001b[33m";
+const RESET = "\u001b[0m";
 
 /**
  * A cell of the Date grid overlay. `back` is null on a one-way search.
@@ -273,7 +288,9 @@ const GRID_DATE = /StaticText "([A-Z][a-z]{2} \d{1,2})"/g;
  */
 export function parseGrid(text: string): GridCell[] {
   const start = text.indexOf('grid "Date grid"');
-  if (start === -1) return [];
+  if (start === -1) {
+    return [];
+  }
   const scope = text.slice(start);
 
   const cells: GridCell[] = [];
@@ -281,7 +298,9 @@ export function parseGrid(text: string): GridCell[] {
 
   for (const match of scope.matchAll(GRID_CELL)) {
     const price = amount(match[1]);
-    if (price === null) continue;
+    if (price === null) {
+      continue;
+    }
     const rest = match[2] ?? "";
     let tier: "cheapest" | "low" | null;
     if (rest.includes("cheapest price")) {
@@ -302,7 +321,9 @@ export function parseGrid(text: string): GridCell[] {
     }
   }
 
-  if (cells.length > 0) return cells;
+  if (cells.length > 0) {
+    return cells;
+  }
 
   // One-way: the header dates run in the same order as the cells. The grid has no
   // closing marker in the tree, so the header count is what bounds it. Any further
@@ -345,7 +366,9 @@ function render(rows: Row[], truncate: number): string {
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -375,7 +398,9 @@ const urlCmd = new Command("url")
     }
 
     const legs: Leg[] = [{ date: depart, origin, destination }];
-    if (present(back)) legs.push({ date: back, origin: destination, destination: origin });
+    if (present(back)) {
+      legs.push({ date: back, origin: destination, destination: origin });
+    }
 
     console.log(
       searchUrl({
@@ -404,8 +429,12 @@ const parseCmd = new Command("parse")
     }
 
     let rows = parsedRows;
-    if (!flags.redEye) rows = rows.filter((row) => !row.redEye);
-    if (!flags.basic) rows = rows.filter((row) => !row.basic);
+    if (!flags.redEye) {
+      rows = rows.filter((row) => !row.redEye);
+    }
+    if (!flags.basic) {
+      rows = rows.filter((row) => !row.basic);
+    }
     if (rows.length === 0) {
       console.error(`every one of the ${parsedRows.length} itineraries was filtered out`);
       process.exit(1);
@@ -421,10 +450,16 @@ const parseCmd = new Command("parse")
 /** Round trips lay out as a departure-by-return matrix. One-ways are a single row. */
 function renderGrid(cells: GridCell[]): string {
   const money = (cell: GridCell | undefined): string => {
-    if (!cell) return `${DIM}-${RESET}`;
+    if (!cell) {
+      return `${DIM}-${RESET}`;
+    }
     const price = `$${cell.price.toLocaleString()}`;
-    if (cell.tier === "cheapest") return `${GREEN}${price}${RESET}`;
-    if (cell.tier === "low") return `${YELLOW}${price}${RESET}`;
+    if (cell.tier === "cheapest") {
+      return `${GREEN}${price}${RESET}`;
+    }
+    if (cell.tier === "low") {
+      return `${YELLOW}${price}${RESET}`;
+    }
     return price;
   };
 
@@ -467,8 +502,12 @@ const bookingCmd = new Command("booking")
       console.log(
         `${segment.origin} -> ${segment.destination}  ${segment.departTime} - ${segment.arriveTime}  ${segment.duration}  ${segment.carrier} ${segment.flight}  ${segment.aircraft}`,
       );
-      if (present(segment.warning)) console.log(`  ${RED}${segment.warning}${RESET}`);
-      if (present(segment.legroom)) console.log(`  ${DIM}${segment.legroom}${RESET}`);
+      if (present(segment.warning)) {
+        console.log(`  ${RED}${segment.warning}${RESET}`);
+      }
+      if (present(segment.legroom)) {
+        console.log(`  ${DIM}${segment.legroom}${RESET}`);
+      }
     }
 
     if (booking.fares.length > 0) {

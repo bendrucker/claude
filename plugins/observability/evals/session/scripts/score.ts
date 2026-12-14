@@ -6,7 +6,8 @@ import { table } from "table";
 import { z } from "zod";
 import { mean } from "simple-statistics";
 import { listTraces, scoredDir } from "../../../../../packages/evals/layout";
-import { type ScoredRun, writeResult } from "../../../../../packages/evals/result";
+import { writeResult } from "../../../../../packages/evals/result";
+import type { ScoredRun } from "../../../../../packages/evals/result";
 import { traceReply } from "../../../../../packages/evals/trace";
 import { statements } from "../../bench/sql";
 
@@ -57,8 +58,12 @@ function numbers(line: string): number[] {
 }
 
 function matches(line: string, row: TruthRow, tolerance: number): boolean {
-  if (row.key != null && !line.toLowerCase().includes(row.key.toLowerCase())) return false;
-  if (row.value == null) return true;
+  if (row.key != null && !line.toLowerCase().includes(row.key.toLowerCase())) {
+    return false;
+  }
+  if (row.value == null) {
+    return true;
+  }
   const want = row.value;
   return numbers(line).some((n) => Math.abs(n - want) <= tolerance * Math.max(1, Math.abs(want)));
 }
@@ -76,14 +81,18 @@ export function overlap(reply: string, truth: Truth): { recall: number; precisio
   const ids = truth.rows.map((row) => (row.value == null ? row.key?.toLowerCase() : undefined));
   if (ids.length > 0 && ids.every((k) => k?.replace(SESSION, "") === "")) {
     const named = new Set(reply.toLowerCase().match(SESSION));
-    if (named.size === 0) return { recall, precision: recall };
+    if (named.size === 0) {
+      return { recall, precision: recall };
+    }
     return { recall, precision: [...named].filter((s) => ids.includes(s)).length / named.size };
   }
   const keyed = truth.rows.some((row) => row.key != null);
   const answers = lines.filter((l) => ITEM.test(l) && numbers(l).length > 0);
   const rows = answers.filter((l) => ROW.test(l));
   const items = rows.length > 0 ? rows : answers;
-  if (!keyed || items.length === 0) return { recall, precision: recall };
+  if (!keyed || items.length === 0) {
+    return { recall, precision: recall };
+  }
   const right = items.filter((l) => truth.rows.some((row) => matches(l, row, truth.tolerance)));
   return { recall, precision: right.length / items.length };
 }
@@ -136,7 +145,9 @@ export function processOf(trace: string, reference?: RegExp): Process {
     }),
   );
   const errors = blocks.filter((b) => {
-    if (b.type !== "tool_result") return false;
+    if (b.type !== "tool_result") {
+      return false;
+    }
     const r = Result.parse(b);
     return (
       sql.has(r.tool_use_id) && (r.is_error === true || SQL_ERROR.test(JSON.stringify(r.content)))
@@ -168,7 +179,9 @@ export async function scoreResults(results: string, index: string): Promise<Scor
   const runs = listTraces(results).map(async (ref) => {
     const { case: name, arm } = ref;
     const dir = join(SUITE, name);
-    if (!(await Bun.file(join(dir, "truth.sql")).exists())) return [];
+    if (!(await Bun.file(join(dir, "truth.sql")).exists())) {
+      return [];
+    }
     const pending = truths.get(name) ?? loadTruth(dir, index);
     truths.set(name, pending);
     const truth = await pending;
@@ -241,8 +254,9 @@ export const program = new Command("score.ts")
         .toSorted(([a], [b]) => a.localeCompare(b))
         .map(([key, runs]) => {
           const cells = [key, String(runs.length)];
-          for (const c of COLUMNS)
+          for (const c of COLUMNS) {
             cells.push(mean(runs.map((r) => Number(r[c]))).toFixed(c === "tokens" ? 0 : 2));
+          }
           return cells;
         });
       console.log(table([["case arm", "runs", ...COLUMNS], ...rows]));

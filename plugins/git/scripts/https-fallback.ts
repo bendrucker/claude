@@ -172,7 +172,9 @@ function subcommandIndex(args: string[]): number {
       skipValue = true;
       continue;
     }
-    if (token.startsWith("-")) continue;
+    if (token.startsWith("-")) {
+      continue;
+    }
     return index;
   }
   return -1;
@@ -192,7 +194,9 @@ function positionalIndices(args: string[], from: number): number[] {
       skipValue = true;
       continue;
     }
-    if (token.startsWith("-")) continue;
+    if (token.startsWith("-")) {
+      continue;
+    }
     indices.push(index);
   }
   return indices;
@@ -257,7 +261,9 @@ function defaultRefspec(subcommand: string, remote: string, repo: RepoState): st
  */
 export function rewriteCommand(command: string, target: Provider, repo: RepoState): Retry | null {
   const invocation = findNetworkInvocation(command);
-  if (!invocation) return null;
+  if (!invocation) {
+    return null;
+  }
   const { subcommand, start, end, subcommandAt } = invocation;
   const args = [...invocation.args];
 
@@ -270,21 +276,31 @@ export function rewriteCommand(command: string, target: Provider, repo: RepoStat
     url = httpsUrl(target, sshPath(args[urlAt] ?? "", target) ?? "");
     args[urlAt] = url;
   } else {
-    if (!REMOTE_SUBCOMMANDS.has(subcommand) || args.some((arg) => MULTI_REMOTE_FLAGS.has(arg)))
+    if (!REMOTE_SUBCOMMANDS.has(subcommand) || args.some((arg) => MULTI_REMOTE_FLAGS.has(arg))) {
       return null;
+    }
     const positionals = positionalIndices(args, subcommandAt + 1);
     const [remoteAt, ...refspecs] = positionals;
     remote = remoteAt === undefined ? (repo.upstream?.remote ?? "origin") : (args[remoteAt] ?? "");
     const configured = repo.remotes[remote];
-    if (configured === undefined && remoteAt === undefined) return null;
+    if (configured === undefined && remoteAt === undefined) {
+      return null;
+    }
     const path = configured === undefined ? UNKNOWN_PATH : sshPath(configured, target);
-    if (path === null) return null;
+    if (path === null) {
+      return null;
+    }
     url = httpsUrl(target, path);
 
     const rest = refspecs.length > 0 ? [] : defaultRefspec(subcommand, remote, repo);
-    if (rest === null) return null;
-    if (remoteAt === undefined) args.push(url, ...rest);
-    else args.splice(remoteAt, 1, url, ...rest);
+    if (rest === null) {
+      return null;
+    }
+    if (remoteAt === undefined) {
+      args.push(url, ...rest);
+    } else {
+      args.splice(remoteAt, 1, url, ...rest);
+    }
   }
 
   const kept = subcommand === "push" ? args.filter((arg) => !UPSTREAM_FLAGS.has(arg)) : args;
@@ -338,8 +354,11 @@ export function parseRepoState(config: string, branch: string): RepoState {
     }
     const key = BRANCH_KEY.exec(line);
     if (key?.[1] === branch && key[3] !== undefined) {
-      if (key[2] === "remote") upstream.remote = key[3];
-      else upstream.merge = key[3];
+      if (key[2] === "remote") {
+        upstream.remote = key[3];
+      } else {
+        upstream.merge = key[3];
+      }
     }
   }
   return {
@@ -381,7 +400,9 @@ export async function processInput(
   setStage?: (stage: string) => void,
 ): Promise<SyncHookJSONOutput | null> {
   const command = BashInput.safeParse(input.tool_input).data?.command;
-  if (command == null || command === "") return null;
+  if (command == null || command === "") {
+    return null;
+  }
 
   if (gitNetworkSubcommand(command) == null || gitNetworkSubcommand(command) === "") {
     setStage?.("not-network");

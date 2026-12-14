@@ -6,12 +6,7 @@ import {
   deriveChecksState,
   deriveEvents,
   deriveRunListState,
-  type Event,
-  type ExecFn,
-  type ExecResult,
-  type InternalState,
   initialState,
-  type Probe,
   parsePrUrl,
   parseRepo,
   probeBranch,
@@ -20,8 +15,8 @@ import {
   registerApiError,
   resolveMergeable,
   selectRunId,
-  type WatcherState,
 } from "./watch";
+import type { Event, ExecFn, ExecResult, InternalState, Probe, WatcherState } from "./watch";
 
 const noopSleep = (): Promise<void> => Promise.resolve();
 
@@ -699,7 +694,9 @@ describe("probePr (gh schema integration)", () => {
     ]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") return;
+    if (result.kind !== "ok") {
+      return;
+    }
     expect(result.probe.state).toBe("success");
     expect(result.probe.sha).toBe("abc123");
     // A green poll has no run to name and skips the lookup, so no `gh run list`
@@ -717,11 +714,15 @@ describe("probePr (gh schema integration)", () => {
     const seen: string[] = [];
     const recordingExec: ExecFn = (command) => {
       seen.push(command);
-      if (command.startsWith("gh pr view")) return ok(prJson);
+      if (command.startsWith("gh pr view")) {
+        return ok(prJson);
+      }
       if (command.startsWith("gh pr checks")) {
         return ok(JSON.stringify([{ state: "SUCCESS", bucket: "pass", name: "x" }]));
       }
-      if (command.startsWith("gh run list")) return ok("[]");
+      if (command.startsWith("gh run list")) {
+        return ok("[]");
+      }
       throw new Error(`unexpected: ${command}`);
     };
     probePr(42, "owner/repo", recordingExec);
@@ -781,7 +782,9 @@ describe("probePr (gh schema integration)", () => {
     ]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") return;
+    if (result.kind !== "ok") {
+      return;
+    }
     expect(result.probe.state).toBe("failing");
   });
 
@@ -792,9 +795,9 @@ describe("probePr (gh schema integration)", () => {
       { state: "SKIPPED", bucket: "skipping", name: "claude" },
     ]);
     const runsJson = JSON.stringify([
-      { databaseId: 33220884467, headSha: "abc123", conclusion: "skipped" },
-      { databaseId: 33223106137, headSha: "abc123", conclusion: "cancelled" },
-      { databaseId: 33220042301, headSha: "abc123", conclusion: "failure" },
+      { databaseId: 33_220_884_467, headSha: "abc123", conclusion: "skipped" },
+      { databaseId: 33_223_106_137, headSha: "abc123", conclusion: "cancelled" },
+      { databaseId: 33_220_042_301, headSha: "abc123", conclusion: "failure" },
     ]);
     const { exec } = makeExec([
       { match: "gh pr view", result: ok(prJson) },
@@ -803,7 +806,9 @@ describe("probePr (gh schema integration)", () => {
     ]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") return;
+    if (result.kind !== "ok") {
+      return;
+    }
     expect(result.probe.state).toBe("failing");
     expect(result.probe.runId).toBe("33220042301");
   });
@@ -814,8 +819,8 @@ describe("probePr (gh schema integration)", () => {
       { state: "FAILURE", bucket: "fail", name: "Greptile Review" },
     ]);
     const runsJson = JSON.stringify([
-      { databaseId: 33220884467, headSha: "abc123", conclusion: "skipped" },
-      { databaseId: 33223106137, headSha: "abc123", conclusion: "success" },
+      { databaseId: 33_220_884_467, headSha: "abc123", conclusion: "skipped" },
+      { databaseId: 33_223_106_137, headSha: "abc123", conclusion: "success" },
     ]);
     const { exec } = makeExec([
       { match: "gh pr view", result: ok(prJson) },
@@ -824,7 +829,9 @@ describe("probePr (gh schema integration)", () => {
     ]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") return;
+    if (result.kind !== "ok") {
+      return;
+    }
     expect(result.probe.state).toBe("failing");
     expect(result.probe.runId).toBeNull();
   });
@@ -836,7 +843,7 @@ describe("probePr (gh schema integration)", () => {
       { state: "SKIPPED", bucket: "skipping", name: "automerge" },
     ]);
     const runsJson = JSON.stringify([
-      { databaseId: 33220884467, headSha: "abc123", conclusion: "skipped" },
+      { databaseId: 33_220_884_467, headSha: "abc123", conclusion: "skipped" },
     ]);
     const { exec } = makeExec([
       { match: "gh pr view", result: ok(prJson) },
@@ -845,7 +852,9 @@ describe("probePr (gh schema integration)", () => {
     ]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") return;
+    if (result.kind !== "ok") {
+      return;
+    }
     expect(result.probe.state).toBe("success");
   });
 
@@ -853,11 +862,15 @@ describe("probePr (gh schema integration)", () => {
     const seen: string[] = [];
     const recordingExec: ExecFn = (command) => {
       seen.push(command);
-      if (command.startsWith("gh pr view")) return ok(prJson);
+      if (command.startsWith("gh pr view")) {
+        return ok(prJson);
+      }
       if (command.startsWith("gh pr checks")) {
         return ok(JSON.stringify([{ state: "FAILURE", bucket: "fail", name: "x" }]));
       }
-      if (command.startsWith("gh run list")) return ok("[]");
+      if (command.startsWith("gh run list")) {
+        return ok("[]");
+      }
       throw new Error(`unexpected: ${command}`);
     };
     probePr(42, "owner/repo", recordingExec);
@@ -908,7 +921,9 @@ describe("probePr (gh schema integration)", () => {
     const { exec } = makeExec([{ match: "gh pr view", result: ok(noSha) }]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("error");
-    if (result.kind !== "error") return;
+    if (result.kind !== "error") {
+      return;
+    }
     expect(result.stderr).toContain("headRefOid");
   });
 
@@ -927,7 +942,9 @@ describe("probePr (gh schema integration)", () => {
     ]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") return;
+    if (result.kind !== "ok") {
+      return;
+    }
     expect(result.probe.state).toBe("queued");
   });
 
@@ -943,7 +960,9 @@ describe("probePr (gh schema integration)", () => {
     ]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("error");
-    if (result.kind !== "error") return;
+    if (result.kind !== "error") {
+      return;
+    }
     expect(result.stderr).toContain("Unknown JSON field");
     expect(result.rateLimited).toBe(false);
   });
@@ -963,7 +982,9 @@ describe("probePr (gh schema integration)", () => {
     const { exec } = makeExec([{ match: "gh pr view", result: ok(partialJson) }]);
     const result = probePr(42, "owner/repo", exec);
     expect(result.kind).toBe("error");
-    if (result.kind !== "error") return;
+    if (result.kind !== "error") {
+      return;
+    }
     expect(result.stderr).toContain("headRefName");
   });
 });
@@ -978,7 +999,7 @@ describe("probeBranch (gh schema integration)", () => {
   it("maps a successful run-list payload to state=success", () => {
     const runJson = JSON.stringify([
       {
-        databaseId: 12345,
+        databaseId: 12_345,
         headSha: "deadbeef",
         status: "completed",
         conclusion: "success",
@@ -987,7 +1008,9 @@ describe("probeBranch (gh schema integration)", () => {
     const { exec } = makeExec([{ match: "gh run list", result: ok(runJson) }]);
     const result = probeBranch("owner/repo", "main", exec);
     expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") return;
+    if (result.kind !== "ok") {
+      return;
+    }
     expect(result.probe.state).toBe("success");
     expect(result.probe.runId).toBe("12345");
     expect(result.probe.sha).toBe("deadbeef");
@@ -997,7 +1020,9 @@ describe("probeBranch (gh schema integration)", () => {
     const { exec } = makeExec([{ match: "gh run list", result: err("auth required") }]);
     const result = probeBranch("owner/repo", "main", exec);
     expect(result.kind).toBe("error");
-    if (result.kind !== "error") return;
+    if (result.kind !== "error") {
+      return;
+    }
     expect(result.stderr).toContain("auth required");
   });
 });
@@ -1021,7 +1046,9 @@ describe("probeRunId (gh schema integration)", () => {
     const { exec } = makeExec([{ match: "gh run view", result: ok(runJson) }]);
     const result = probeRunId("555", "owner/repo", exec);
     expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") return;
+    if (result.kind !== "ok") {
+      return;
+    }
     expect(result.probe.state).toBe("failing");
     expect(result.probe.runId).toBe("555");
   });
@@ -1032,7 +1059,9 @@ describe("probeRunId (gh schema integration)", () => {
     ]);
     const result = probeRunId("555", "owner/repo", exec);
     expect(result.kind).toBe("error");
-    if (result.kind !== "error") return;
+    if (result.kind !== "error") {
+      return;
+    }
     expect(result.stderr).toContain("network timeout");
   });
 });

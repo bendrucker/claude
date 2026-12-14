@@ -1,7 +1,8 @@
 import { extname, resolve } from "node:path";
 
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
-import { type Browser, chromium } from "playwright";
+import { chromium } from "playwright";
+import type { Browser } from "playwright";
 
 export interface RenderOptions {
   scale?: number;
@@ -60,7 +61,9 @@ export async function renderFile(
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 

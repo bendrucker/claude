@@ -1,8 +1,7 @@
 import type { EngineInterface, On, PluginOptions } from "claude-code";
-import { type BrowserCall, type Census, browserCalls, judge } from "./browser";
+import { browserCalls, judge } from "./browser";
+import type { BrowserCall, Census } from "./browser";
 import {
-  type Cap,
-  type Machine,
   judge as judgeCaps,
   loadPerCore,
   parseCaps,
@@ -10,8 +9,10 @@ import {
   pressureLevel,
   processes,
 } from "./caps";
+import type { Cap, Machine } from "./caps";
 import { segments } from "./command";
-import { type Level, type Thresholds, level, reminder } from "./pace";
+import { level, reminder } from "./pace";
+import type { Level, Thresholds } from "./pace";
 
 const MOD = "load";
 const MAIN = "main";
@@ -66,7 +67,9 @@ async function liveSessions($: EngineInterface): Promise<Set<string>> {
     ["agent-browser", "session", "list", "--json"],
     { timeoutMs: 5000 },
   );
-  if (exitCode !== 0) throw new Error(`agent-browser session list exited ${exitCode}: ${stderr}`);
+  if (exitCode !== 0) {
+    throw new Error(`agent-browser session list exited ${exitCode}: ${stderr}`);
+  }
   const parsed: unknown = JSON.parse(stdout);
   const sessions =
     typeof parsed === "object" &&
@@ -77,7 +80,9 @@ async function liveSessions($: EngineInterface): Promise<Set<string>> {
     "sessions" in parsed.data
       ? parsed.data.sessions
       : undefined;
-  if (!Array.isArray(sessions)) throw new Error(`unexpected session list: ${stdout}`);
+  if (!Array.isArray(sessions)) {
+    throw new Error(`unexpected session list: ${stdout}`);
+  }
   return new Set(sessions.filter((s) => typeof s === "string"));
 }
 
@@ -112,13 +117,19 @@ async function pace(
   config: Config,
   owner: string,
 ): Promise<string | undefined> {
-  if (config.pace.remind <= 0) return undefined;
+  if (config.pace.remind <= 0) {
+    return undefined;
+  }
   const now = await sampled($, state, config);
   const grade = level(now, config.pace);
   const told = state.told.get(owner) ?? 0;
   // A calmer machine re-arms the reminder for when load climbs again.
-  if (grade < told) state.told.set(owner, grade);
-  if (grade <= told) return undefined;
+  if (grade < told) {
+    state.told.set(owner, grade);
+  }
+  if (grade <= told) {
+    return undefined;
+  }
   state.told.set(owner, grade);
   void $.modEvents.emit({
     mod: MOD,
@@ -138,7 +149,9 @@ async function pace(
 function census(state: State, owner: string, isSubagent: boolean, live: Set<string>): Census {
   const mine = new Set<string>();
   for (const [session, by] of state.owners) {
-    if (by === owner && (live.has(session) || state.pending.has(session))) mine.add(session);
+    if (by === owner && (live.has(session) || state.pending.has(session))) {
+      mine.add(session);
+    }
   }
   // The main loop may close every session.
   const others = isSubagent ? new Set([...live].filter((s) => !mine.has(s))) : new Set<string>();
@@ -204,8 +217,12 @@ function record(state: State, calls: BrowserCall[], owner: string, live: Set<str
 
 function forget(state: State, calls: BrowserCall[]): void {
   for (const call of calls) {
-    if (call.effect === "close") state.owners.delete(call.session);
-    if (call.effect === "close-all") state.owners.clear();
+    if (call.effect === "close") {
+      state.owners.delete(call.session);
+    }
+    if (call.effect === "close-all") {
+      state.owners.clear();
+    }
   }
 }
 
@@ -243,7 +260,9 @@ export function register(on: On, options: PluginOptions): void {
   // Runs after the tool, so the sample never delays the call itself.
   on("tool.call", async ($, e, next) => {
     const result = await next(e);
-    if (result.deny !== undefined) return result;
+    if (result.deny !== undefined) {
+      return result;
+    }
     const text = await pace($, state, config, e.agentId ?? MAIN);
     return text === undefined ? result : { ...result, context: [...(result.context ?? []), text] };
   }).catch(($, e, next) => {
@@ -255,7 +274,9 @@ export function register(on: On, options: PluginOptions): void {
     const parts = segments(e.command);
     const calls = browserCalls(parts);
     const plan = planCaps(config.caps, parts);
-    if (calls.length === 0 && plan.pools.length === 0) return next(e);
+    if (calls.length === 0 && plan.pools.length === 0) {
+      return next(e);
+    }
 
     const owner = e.agentId ?? MAIN;
     const agent = e.agentId ?? null;
@@ -299,7 +320,9 @@ export function register(on: On, options: PluginOptions): void {
           agent,
         },
       });
-      if (verdict.deny !== undefined) return { deny: verdict.deny };
+      if (verdict.deny !== undefined) {
+        return { deny: verdict.deny };
+      }
     }
 
     state.starting.push(...plan.pools);
@@ -314,10 +337,16 @@ export function register(on: On, options: PluginOptions): void {
     try {
       return await next(e);
     } finally {
-      for (const session of launched) state.pending.delete(session);
-      for (const pool of plan.pools) state.starting.splice(state.starting.indexOf(pool), 1);
+      for (const session of launched) {
+        state.pending.delete(session);
+      }
+      for (const pool of plan.pools) {
+        state.starting.splice(state.starting.indexOf(pool), 1);
+      }
       forget(state, calls);
-      if (launched.length > 0) await sweep($, state);
+      if (launched.length > 0) {
+        await sweep($, state);
+      }
     }
     // Fails open: refusing on a broken probe would block every matching call.
   }).catch(($, e, next) => {
@@ -338,12 +367,16 @@ export function register(on: On, options: PluginOptions): void {
       .filter(([session, owner]) => owner === e.agent_id && !state.pending.has(session))
       .map(([session]) => session);
     await Promise.all(sessions.map((s) => close($, state, s, "agent-stop", 5000)));
-    if (sessions.length > 0) await sweep($, state);
+    if (sessions.length > 0) {
+      await sweep($, state);
+    }
     return next(e);
   }).catch(($, e, next) => next(e));
 
   on("session.end", async ($, e, next) => {
-    if (CONTINUING.has(e.reason)) return next(e);
+    if (CONTINUING.has(e.reason)) {
+      return next(e);
+    }
     state.sweep?.cancel();
     state.sweep = undefined;
     // session.end shares 1.5s across hooks. The idle timeout catches stragglers.

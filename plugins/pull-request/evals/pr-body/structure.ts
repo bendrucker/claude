@@ -68,7 +68,11 @@ const sentenceSeg = new Intl.Segmenter("en", { granularity: "sentence" });
 
 export function countWords(text: string): number {
   let n = 0;
-  for (const s of wordSeg.segment(text)) if (s.isWordLike) n++;
+  for (const s of wordSeg.segment(text)) {
+    if (s.isWordLike) {
+      n++;
+    }
+  }
   return n;
 }
 
@@ -118,31 +122,47 @@ interface Acc {
 }
 
 function countImages(node: Nodes): number {
-  if (node.type === "image" || node.type === "imageReference") return 1;
-  if (node.type === "html" && /<img\s/i.test(node.value)) return 1;
+  if (node.type === "image" || node.type === "imageReference") {
+    return 1;
+  }
+  if (node.type === "html" && /<img\s/i.test(node.value)) {
+    return 1;
+  }
   return "children" in node ? node.children.reduce((n, c) => n + countImages(c), 0) : 0;
 }
 
 function countInlineCode(node: Nodes, path = false): number {
-  if (node.type === "inlineCode") return !path || PATH_SPAN.test(node.value) ? 1 : 0;
+  if (node.type === "inlineCode") {
+    return !path || PATH_SPAN.test(node.value) ? 1 : 0;
+  }
   return "children" in node ? node.children.reduce((n, c) => n + countInlineCode(c, path), 0) : 0;
 }
 
 function isWall(list: List): boolean {
   const items = list.children;
-  if (items.length < WALL_MIN_ITEMS) return false;
-  if (items.some((item) => item.children.some((c) => c.type === "list"))) return false;
+  if (items.length < WALL_MIN_ITEMS) {
+    return false;
+  }
+  if (items.some((item) => item.children.some((c) => c.type === "list"))) {
+    return false;
+  }
   const texts = items.map(ownText);
-  if (mean(texts.map(countWords)) < WALL_MEAN_WORDS) return false;
+  if (mean(texts.map(countWords)) < WALL_MEAN_WORDS) {
+    return false;
+  }
   const dense = texts.filter((t) => /[,;]/.test(t) || sentences(t).length >= 2).length;
   return dense * 2 >= items.length;
 }
 
 function visitList(list: List, acc: Acc): void {
   acc.listSizes.push(list.children.length);
-  if (isWall(list)) acc.wallLists++;
+  if (isWall(list)) {
+    acc.wallLists++;
+  }
   for (const item of list.children) {
-    if (item.checked !== null && item.checked !== undefined) acc.checkboxes++;
+    if (item.checked !== null && item.checked !== undefined) {
+      acc.checkboxes++;
+    }
     const text = ownText(item);
     const words = countWords(text);
     acc.bulletWords.push(words);
@@ -155,7 +175,9 @@ function visitList(list: List, acc: Acc): void {
     acc.visibleImages += countImages(item);
     acc.proseText.push(text);
     for (const child of item.children) {
-      if (child.type !== "list") continue;
+      if (child.type !== "list") {
+        continue;
+      }
       acc.nestedLists++;
       visitList(child, acc);
     }
@@ -167,7 +189,9 @@ function visitChildren(children: RootContent[], acc: Acc, collapsed: boolean): v
   for (const node of children) {
     if (node.type === "html") {
       const { opens, delta } = detailsDelta(node.value);
-      if (opens > 0 && depth === 0 && !collapsed) acc.collapsedBlocks++;
+      if (opens > 0 && depth === 0 && !collapsed) {
+        acc.collapsedBlocks++;
+      }
       // A <details> glued to its body without a blank line stays one html node.
       if (opens > 0 && delta === 0) {
         acc.collapsedWords += countWords(node.value.replaceAll(/<[^>]+>/g, " "));
@@ -180,8 +204,12 @@ function visitChildren(children: RootContent[], acc: Acc, collapsed: boolean): v
     const hidden = collapsed || depth > 0;
     if (hidden) {
       if (node.type === "code") {
-        if (node.lang !== "mermaid") acc.fenceWords += countWords(node.value);
-      } else acc.collapsedWords += countWords(toString(node));
+        if (node.lang !== "mermaid") {
+          acc.fenceWords += countWords(node.value);
+        }
+      } else {
+        acc.collapsedWords += countWords(toString(node));
+      }
       continue;
     }
     // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- other block types carry no prose
@@ -200,7 +228,9 @@ function visitChildren(children: RootContent[], acc: Acc, collapsed: boolean): v
         const ss = sentences(text);
         acc.paragraphWords.push(words);
         acc.sentencesPerParagraph.push(ss.length);
-        for (const s of ss) acc.sentenceWords.push(countWords(s));
+        for (const s of ss) {
+          acc.sentenceWords.push(countWords(s));
+        }
         acc.visibleWords += words;
         acc.visibleImages += countImages(node);
         acc.inlineCode += countInlineCode(node);
@@ -220,8 +250,11 @@ function visitChildren(children: RootContent[], acc: Acc, collapsed: boolean): v
         break;
       case "code":
         acc.visibleCodeLines += node.value.split("\n").length;
-        if (node.lang === "mermaid") acc.mermaidFigures++;
-        else acc.fenceWords += countWords(node.value);
+        if (node.lang === "mermaid") {
+          acc.mermaidFigures++;
+        } else {
+          acc.fenceWords += countWords(node.value);
+        }
         break;
       case "blockquote":
         visitChildren(node.children, acc, false);

@@ -1,11 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  familyModels,
-  isUnavailableModel,
-  type ModelList,
-  modelCandidates,
-  parseModel,
-} from "./models";
+import { familyModels, isUnavailableModel, modelCandidates, parseModel } from "./models";
+import type { ModelList } from "./models";
 
 type Entry = ModelList["data"][number];
 

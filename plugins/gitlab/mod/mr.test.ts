@@ -1,13 +1,6 @@
 import { describe, expect, test } from "claude-code/testing";
 import {
   parseMerge,
-  type Approval,
-  type Decision,
-  type Promoted,
-  type Quote,
-  type Job,
-  type Read,
-  type Snapshot,
   decide,
   messageOf,
   QUOTE_MAX,
@@ -23,6 +16,7 @@ import {
   snapshotOf,
   statusOf,
 } from "./mr.ts";
+import type { Approval, Decision, Promoted, Quote, Job, Read, Snapshot } from "./mr.ts";
 
 const job = (name: string, status: string, over: Partial<Job> = {}): Job => ({
   id: 100,

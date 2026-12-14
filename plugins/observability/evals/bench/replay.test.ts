@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { type Sample, summarize } from "./replay";
+import { summarize } from "./replay";
+import type { Sample } from "./replay";
 
 const sample = (arm: string, wall: number, run: number): Sample => ({
   query: "q",

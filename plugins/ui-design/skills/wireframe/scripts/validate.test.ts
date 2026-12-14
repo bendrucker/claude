@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import path from "node:path";
 
-import { type Violation, validate, validateFile, validateFiles } from "./validate";
+import { validate, validateFile, validateFiles } from "./validate";
+import type { Violation } from "./validate";
 
 const assetsDir = path.join(import.meta.dirname, "..", "assets");
 const fixturesDir = path.join(import.meta.dirname, "fixtures");

@@ -1,14 +1,6 @@
 import { describe, expect, test } from "claude-code/testing";
 import {
   parseExtras,
-  type Extras,
-  type CheckNode,
-  type Decision,
-  type PrView,
-  type Promoted,
-  type Quote,
-  type Snapshot,
-  type Span,
   awaitedOf,
   baselineOf,
   combine,
@@ -21,6 +13,7 @@ import {
   snapshotOf,
   statusOf,
 } from "./pr.ts";
+import type { Extras, CheckNode, Decision, PrView, Promoted, Quote, Snapshot, Span } from "./pr.ts";
 
 const run = (name: string, status: string, conclusion = "", startedAt = "2026-10-06T10:00:00Z") =>
   ({

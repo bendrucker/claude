@@ -29,8 +29,9 @@ export type Lint = (config: string, paths: readonly string[]) => Promise<Map<str
 
 export const lint: Lint = async (config, paths) => {
   const binary = Bun.which("vale");
-  if (binary === null)
+  if (binary === null) {
     throw new Error("vale is not on PATH. Install it: https://vale.sh/docs/install");
+  }
   const proc = Bun.spawn([binary, "--no-global", `--config=${config}`, "--output=JSON", ...paths], {
     stdout: "pipe",
     stderr: "pipe",
@@ -41,7 +42,9 @@ export const lint: Lint = async (config, paths) => {
     proc.exited,
   ]);
   // vale exits 1 when it reports an error-level alert, 2 on a runtime failure.
-  if (exitCode > 1) throw new Error(`vale exited ${exitCode}: ${stdout.trim()}${stderr.trim()}`);
+  if (exitCode > 1) {
+    throw new Error(`vale exited ${exitCode}: ${stdout.trim()}${stderr.trim()}`);
+  }
   return new Map(
     Object.entries(Output.parse(JSON.parse(stdout === "" ? "{}" : stdout))).map(
       ([file, alerts]) => [resolve(file), alerts],
@@ -58,10 +61,14 @@ const key = (alert: Alert): string => `${alert.Check}|${alert.Match}`;
 /** Alerts in `after` beyond what `before` already had, matched by check and text so a moved line still matches. */
 export function introduced(before: readonly Alert[], after: readonly Alert[]): Alert[] {
   const remaining = new Map<string, number>();
-  for (const alert of before) remaining.set(key(alert), (remaining.get(key(alert)) ?? 0) + 1);
+  for (const alert of before) {
+    remaining.set(key(alert), (remaining.get(key(alert)) ?? 0) + 1);
+  }
   return after.filter((alert) => {
     const left = remaining.get(key(alert)) ?? 0;
-    if (left === 0) return true;
+    if (left === 0) {
+      return true;
+    }
     remaining.set(key(alert), left - 1);
     return false;
   });

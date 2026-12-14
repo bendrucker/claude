@@ -117,7 +117,9 @@ export function prViewArgs(target: string | undefined): string[] {
 }
 
 async function resolvePrUrl(target: string | undefined): Promise<string> {
-  if (target != null && URL.canParse(target)) return target;
+  if (target != null && URL.canParse(target)) {
+    return target;
+  }
 
   const proc = Bun.spawn(prViewArgs(target), { stdout: "pipe", stderr: "pipe" });
   const stdout = await new Response(proc.stdout).text();
@@ -138,7 +140,9 @@ export function resolveRole(
   viewer: string,
   prAuthor: string,
 ): Role | null {
-  if (roleFlag == null || roleFlag === "") return detectRole(viewer, prAuthor);
+  if (roleFlag == null || roleFlag === "") {
+    return detectRole(viewer, prAuthor);
+  }
   return Role.safeParse(roleFlag).data ?? null;
 }
 
@@ -333,7 +337,9 @@ async function main(
 
   do {
     const variables: Record<string, string | number | undefined> = { owner, repo, number };
-    if (cursor != null && cursor !== "") variables.cursor = cursor;
+    if (cursor != null && cursor !== "") {
+      variables.cursor = cursor;
+    }
 
     // oxlint-disable-next-line no-await-in-loop -- cursor pagination: each page's cursor comes from the response before it.
     const result = await fetchGraphQL(QUERY, variables);
@@ -410,4 +416,6 @@ export const program = new Command("pr-comments")
     });
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

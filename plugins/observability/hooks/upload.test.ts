@@ -3,8 +3,6 @@ import { mkdtempSync, mkdirSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  type Failure,
-  type FailureKind,
   due,
   failureKind,
   failureMessage,
@@ -17,6 +15,7 @@ import {
   unreported,
   uploadFiles,
 } from "./upload";
+import type { Failure, FailureKind } from "./upload";
 
 describe("parseTarget", () => {
   test("uses the regional endpoint when a region is set", () => {
@@ -107,7 +106,9 @@ describe("uploadFiles", () => {
       (rel) => `https://bucket/secret-prefix/${rel}`,
       sizes,
       (url) => {
-        if (url.endsWith("a.jsonl")) return Promise.resolve(new Response(null, { status: 403 }));
+        if (url.endsWith("a.jsonl")) {
+          return Promise.resolve(new Response(null, { status: 403 }));
+        }
         if (url.endsWith("b.jsonl")) {
           return Promise.reject(
             Object.assign(new Error(`Unable to connect to ${url}`), { code: "ConnectionRefused" }),

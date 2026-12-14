@@ -64,8 +64,12 @@ async function ghGraphQL<S extends z.ZodType>(
 }
 
 async function readBody(body?: string, file?: string): Promise<string> {
-  if (body != null && body !== "") return body;
-  if (file != null && file !== "") return (await Bun.file(file).text()).trim();
+  if (body != null && body !== "") {
+    return body;
+  }
+  if (file != null && file !== "") {
+    return (await Bun.file(file).text()).trim();
+  }
   return (await Bun.stdin.text()).trim();
 }
 

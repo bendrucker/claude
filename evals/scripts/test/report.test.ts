@@ -10,10 +10,10 @@ import {
   projectMonthly,
   render,
   summarize,
-  type SuiteRow,
   views,
   WINDOW_DAYS,
 } from "../report";
+import type { SuiteRow } from "../report";
 import { resultFiles } from "../../../packages/evals/suite";
 
 const CORPUS = join(import.meta.dirname, "corpus");

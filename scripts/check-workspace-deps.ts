@@ -32,7 +32,9 @@ function declaredPackages(pkg: PackageJson): Set<string> {
 export function importedPackages(source: string): Set<string> {
   const packages = new Set<string>();
   for (const specifier of scanImports(source)) {
-    if (specifier.startsWith(".") || specifier.startsWith("/") || isBuiltin(specifier)) continue;
+    if (specifier.startsWith(".") || specifier.startsWith("/") || isBuiltin(specifier)) {
+      continue;
+    }
     packages.add(packageName(specifier));
   }
   return packages;
@@ -157,12 +159,18 @@ export async function findViolations(changed: string[] = []): Promise<string[]> 
   }
 
   for (const scan of scanned) {
-    if (scan === null) continue;
+    if (scan === null) {
+      continue;
+    }
     const packages = declared.get(scan.dir);
-    if (packages === undefined) continue;
+    if (packages === undefined) {
+      continue;
+    }
 
     for (const pkg of scan.imported) {
-      if (packages.has(pkg) || packages.has(`@types/${pkg}`)) continue;
+      if (packages.has(pkg) || packages.has(`@types/${pkg}`)) {
+        continue;
+      }
       const key = `${scan.dir}\0${pkg}`;
       if (!violations.has(key)) {
         violations.set(key, `${scan.dir}: missing dependency "${pkg}" (imported by ${scan.file})`);

@@ -3,15 +3,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ImportedHost } from "./db";
-import {
-  localFiles,
-  parseSource,
-  plan,
-  pullHosts,
-  s3Location,
-  type Source,
-  uploadStaleness,
-} from "./pull";
+import { localFiles, parseSource, plan, pullHosts, s3Location, uploadStaleness } from "./pull";
+import type { Source } from "./pull";
 
 const DAY = 86_400_000;
 

@@ -7,7 +7,9 @@ export type Host = { kind: "rex"; block: string } | { kind: "none" };
 
 export function sessionHost(env: Record<string, string | undefined> = process.env): Host {
   const block = env.REX_BLOCK;
-  if (block != null && block !== "") return { kind: "rex", block };
+  if (block != null && block !== "") {
+    return { kind: "rex", block };
+  }
   return { kind: "none" };
 }
 
@@ -28,9 +30,15 @@ export interface RexReview {
 // A document always opens in plannotator-tui. Only Hunk has a live mode.
 export function rexReviewArgs(block: string, review: RexReview = {}): string[] {
   const args = ["do", "review_changes", `block=${block}`];
-  if (review.doc != null) return [...args, `doc=${resolve(review.doc)}`];
-  if (review.base != null && review.base !== "") args.push(`base=${review.base}`);
-  if (review.app !== "hunk") return args;
+  if (review.doc != null) {
+    return [...args, `doc=${resolve(review.doc)}`];
+  }
+  if (review.base != null && review.base !== "") {
+    args.push(`base=${review.base}`);
+  }
+  if (review.app !== "hunk") {
+    return args;
+  }
   return [...args, "app=hunk", `mode=${review.batch === true ? "batch" : "live"}`];
 }
 
@@ -46,7 +54,9 @@ type Read = { missing: true } | { missing: false; offset: number; lines: string[
 // Whole lines written since `offset`. A shorter file is a new review's, read from the top.
 async function readFrom(path: string, offset: number): Promise<Read> {
   const file = Bun.file(path);
-  if (!(await file.exists())) return { missing: true };
+  if (!(await file.exists())) {
+    return { missing: true };
+  }
   const start = file.size < offset ? 0 : offset;
   const bytes = await file.slice(start).bytes();
   // A partial last line waits for the rest of its write.
@@ -64,7 +74,7 @@ async function readFrom(path: string, offset: number): Promise<Read> {
 export async function tailEvents(
   path: string,
   emit: (line: string) => void,
-  { pollMs = 200, graceMs = 5_000 } = {},
+  { pollMs = 200, graceMs = 5000 } = {},
 ): Promise<void> {
   const file = Bun.file(path);
   const exists = await file.exists();
@@ -86,8 +96,12 @@ export async function tailEvents(
       seen = true;
       offset = read.offset;
       const closed = read.lines.findIndex((line) => line.startsWith(CLOSED));
-      for (const line of closed === -1 ? read.lines : read.lines.slice(0, closed + 1)) emit(line);
-      if (closed !== -1) return;
+      for (const line of closed === -1 ? read.lines : read.lines.slice(0, closed + 1)) {
+        emit(line);
+      }
+      if (closed !== -1) {
+        return;
+      }
     }
     // oxlint-disable-next-line no-await-in-loop -- polling waits between reads.
     await Bun.sleep(pollMs);
@@ -98,7 +112,9 @@ function rexOpen(block: string, review: RexReview): void {
   const result = Bun.spawnSync(["rex", ...rexReviewArgs(block, review)], {
     stdio: ["ignore", "inherit", "inherit"],
   });
-  if (result.exitCode !== 0) process.exit(1);
+  if (result.exitCode !== 0) {
+    process.exit(1);
+  }
   const surface = review.doc == null && review.app === "hunk" ? "Hunk" : "plannotator-tui";
   console.log(`opened ${surface} beside ${block}`);
 }
@@ -120,15 +136,23 @@ const openCmd = new Command("open")
       cmd.help({ error: true });
     }
     const host = sessionHost();
-    if (host.kind === "none") fail("no Rex block: run the browser gate");
+    if (host.kind === "none") {
+      fail("no Rex block: run the browser gate");
+    }
     const doc = flags.doc;
-    if (doc != null && !(await Bun.file(doc).exists())) fail(`no such file: ${doc}`);
+    if (doc != null && !(await Bun.file(doc).exists())) {
+      fail(`no such file: ${doc}`);
+    }
     const { app } = flags;
-    if (app != null && !isApp(app)) fail(`--app must be ${apps.join(" or ")}`);
+    if (app != null && !isApp(app)) {
+      fail(`--app must be ${apps.join(" or ")}`);
+    }
     if (flags.diff) {
       rexOpen(host.block, { base: flags.base, batch: flags.batch === true, app: app ?? undefined });
     }
-    if (doc != null) rexOpen(host.block, { doc });
+    if (doc != null) {
+      rexOpen(host.block, { doc });
+    }
     process.exit(0);
   });
 
@@ -136,7 +160,9 @@ const watchCmd = new Command("watch")
   .description("Print each review note as Ben saves it until the review closes")
   .action(async () => {
     const host = sessionHost();
-    if (host.kind !== "rex") fail("watch needs a Rex block");
+    if (host.kind !== "rex") {
+      fail("watch needs a Rex block");
+    }
     // Each stdout line is one Monitor event.
     await tailEvents(eventsPath(host.block), (line) => {
       console.log(line);

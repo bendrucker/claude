@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { render, type Result, summarize } from "./report";
+import { render, summarize } from "./report";
+import type { Result } from "./report";
 
 const makeResult = (overrides: Partial<Result> = {}): Result => ({
   id: "a",

@@ -43,7 +43,9 @@ export interface Target {
 // so the hook sends it unsigned.
 export function parseTarget(url: string, region: string | undefined): Target | undefined {
   const match = /^s3:\/\/([^/]+)\/?(.*?)\/?$/.exec(url);
-  if (match === null) return undefined;
+  if (match === null) {
+    return undefined;
+  }
   const [, bucket, prefix] = match;
   const host =
     region !== undefined && region !== ""
@@ -65,7 +67,9 @@ export function sessionFiles(transcript: string, modEventsDir?: string): [string
     file,
     relative(root, file),
   ]);
-  if (modEventsDir === undefined) return files;
+  if (modEventsDir === undefined) {
+    return files;
+  }
   return [
     ...files,
     ...jsonlIn(modEventsDir).map((file): [string, string] => [
@@ -119,7 +123,9 @@ export async function uploadFiles(
   await Promise.all(
     files.map(async ([file, rel]) => {
       const body = Bun.file(file);
-      if (!(await body.exists()) || sizes[file] === body.size) return;
+      if (!(await body.exists()) || sizes[file] === body.size) {
+        return;
+      }
       attempted += 1;
       try {
         const res = await put(urlOf(rel), { method: "PUT", body });
@@ -152,7 +158,9 @@ function errorCode(error: unknown): string {
 export type FailureKind = "unsigned" | "http" | "network";
 
 export function failureKind(attempted: number, failures: Failure[]): FailureKind {
-  if (failures.length === attempted && failures.every((f) => f.status === 403)) return "unsigned";
+  if (failures.length === attempted && failures.every((f) => f.status === 403)) {
+    return "unsigned";
+  }
   return failures.some((f) => f.status !== undefined) ? "http" : "network";
 }
 
@@ -164,7 +172,9 @@ export function unreported(
   failures: Failure[],
   reported: string[],
 ): FailureKind | undefined {
-  if (failures.length === 0) return undefined;
+  if (failures.length === 0) {
+    return undefined;
+  }
   const kind = failureKind(attempted, failures);
   return reported.includes(kind) ? undefined : kind;
 }
@@ -183,6 +193,25 @@ export function failureMessage(kind: FailureKind, failures: Failure[]): string {
   return `session upload failed (${kind}): ${MESSAGES[kind]}. ${files}`;
 }
 
+interface FailureRecord {
+  timestamp: string;
+  severity_text: "WARN";
+  severity_number: 13;
+  event_name: string;
+  attributes: {
+    kind: FailureKind;
+    message: string;
+    hook: string;
+    attempted: number;
+    failed: number;
+    statuses: number[];
+    failures: Failure[];
+    "session.id": string;
+  };
+  resource: Record<string, string>;
+  scope: { name: string };
+}
+
 // The mod-events record for a run with failures, so the session index's `mods`
 // query counts it as a failed `session-upload.upload`.
 export function failureRecord(
@@ -191,7 +220,7 @@ export function failureRecord(
   failures: Failure[],
   sessionId: string,
   at: Date,
-): Record<string, unknown> {
+): FailureRecord {
   const kind = failureKind(attempted, failures);
   const statuses = [
     ...new Set(failures.flatMap((f) => (f.status === undefined ? [] : [f.status]))),
@@ -218,10 +247,10 @@ export function failureRecord(
 
 // Appends to the session's own mod-events directory, which this hook uploads,
 // so the record reaches the bucket on the first upload that succeeds.
-export async function recordFailure(dir: string, record: Record<string, unknown>): Promise<void> {
+export async function recordFailure(dir: string, record: FailureRecord): Promise<void> {
   try {
     await mkdir(dir, { recursive: true });
-    const day = String(record.timestamp).slice(0, 10);
+    const day = record.timestamp.slice(0, 10);
     await appendFile(join(dir, `${UPLOAD_MOD}.${day}.jsonl`), `${JSON.stringify(record)}\n`);
   } catch (error) {
     console.error(`session upload: failure event not recorded: ${String(error)}`);
@@ -231,7 +260,9 @@ export async function recordFailure(dir: string, record: Record<string, unknown>
 async function main(): Promise<void> {
   const env = process.env;
   const url = env.CLAUDE_SESSION_UPLOAD_URL ?? "";
-  if (env.CLAUDE_CODE_REMOTE !== "true" || url === "") return;
+  if (env.CLAUDE_CODE_REMOTE !== "true" || url === "") {
+    return;
+  }
   const target = parseTarget(url, env.AWS_REGION);
   if (target === undefined) {
     console.error(`CLAUDE_SESSION_UPLOAD_URL must be s3://bucket/prefix, got ${url}`);
@@ -239,7 +270,9 @@ async function main(): Promise<void> {
   }
 
   const input = HookInput.parse(await Bun.stdin.json());
-  if (input.transcript_path === "") return;
+  if (input.transcript_path === "") {
+    return;
+  }
   const session = env.CLAUDE_CODE_REMOTE_SESSION_ID ?? input.session_id;
   const root = dirname(input.transcript_path);
   // The mod-events plugin writes beside projects/, keyed by the local session id.
@@ -255,7 +288,9 @@ async function main(): Promise<void> {
       .catch(() => ({})),
   );
   const now = Date.now();
-  if (!due(input.hook_event_name, state.uploadedAt, now)) return;
+  if (!due(input.hook_event_name, state.uploadedAt, now)) {
+    return;
+  }
   state.uploadedAt = now;
 
   const { attempted, failures } = await uploadFiles(
@@ -280,4 +315,6 @@ async function main(): Promise<void> {
   await Bun.write(statePath, JSON.stringify(state));
 }
 
-if (import.meta.main) await main();
+if (import.meta.main) {
+  await main();
+}

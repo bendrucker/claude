@@ -40,11 +40,15 @@ function firstLine(error: unknown): string {
 
 function checkBlock(node: Code): string | null {
   const lang = node.lang?.toLowerCase();
-  if (lang == null || lang === "") return null;
+  if (lang == null || lang === "") {
+    return null;
+  }
 
   // A `fragment` token in the info string opts a deliberately-partial or
   // multi-example block out of single-module parsing.
-  if (node.meta?.split(/\s+/).includes("fragment")) return null;
+  if (node.meta?.split(/\s+/).includes("fragment")) {
+    return null;
+  }
 
   if (lang === "json") {
     try {
@@ -56,7 +60,9 @@ function checkBlock(node: Code): string | null {
   }
 
   const loader = LOADERS[lang];
-  if (loader == null) return null;
+  if (loader == null) {
+    return null;
+  }
 
   try {
     transpilerFor(loader).transformSync(node.value);
@@ -68,14 +74,18 @@ function checkBlock(node: Code): string | null {
 
 export async function checkFile(file: string): Promise<string[]> {
   const text = await readTracked(file, root);
-  if (text === null) return [];
+  if (text === null) {
+    return [];
+  }
 
   const ast = fromMarkdown(text);
   const violations: string[] = [];
 
   visit(ast, "code", (node: Code) => {
     const error = checkBlock(node);
-    if (error === null) return;
+    if (error === null) {
+      return;
+    }
     const line = node.position?.start.line ?? 0;
     violations.push(
       `${file}:${line} [${node.lang}] ${error}. Fix the syntax error or tag the fence with 'fragment' to skip parsing.`,

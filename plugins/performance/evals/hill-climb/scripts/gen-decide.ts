@@ -483,7 +483,9 @@ export function loadLine(ncpu: number, rs: Round[]): string {
   const flagged = rs.flatMap((r, i) =>
     Math.max(r.loadBefore, r.loadAfter) > 2 * ncpu ? [i + 1] : [],
   );
-  if (flagged.length === 0) return `load: no round above 2×${ncpu} cpus`;
+  if (flagged.length === 0) {
+    return `load: no round above 2×${ncpu} cpus`;
+  }
   return `load: ${flagged.length} of ${rs.length} rounds above 2×${ncpu} cpus (${flagged.join(", ")}). Re-run an accept that rests on them`;
 }
 
@@ -725,11 +727,14 @@ export const program = new Command("gen-decide.ts")
     for (const c of cases) {
       files[join(c.name, "case.yaml")] = caseYaml(c);
       files[join(c.name, "prompt.md")] = c.prompt;
-      for (const [file, text] of Object.entries(graders(c.truth)))
+      for (const [file, text] of Object.entries(graders(c.truth))) {
         files[join(c.name, "graders", file)] = text;
+      }
     }
     await writeCases(suite, files, { prefix: "decide-" });
     console.log(`wrote ${cases.length} cases`);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

@@ -146,7 +146,9 @@ const CWD_RELATIVE = /\bread_\w+\(\s*'[^~/']/;
  */
 export async function checkViews(a: Arm): Promise<void> {
   // A lake holds tables only. Its views come from the arm's own reader init.
-  if (a.lake !== undefined) return;
+  if (a.lake !== undefined) {
+    return;
+  }
   const views = await Bun.file(join(a.skill, "resources", "views.sql")).text();
   const want = new Bun.CryptoHasher("sha256").update(views).digest("hex");
   const [row] = await duckdbJson(
@@ -154,10 +156,11 @@ export async function checkViews(a: Arm): Promise<void> {
     "SELECT views_hash FROM index_meta",
     z.object({ views_hash: z.string().nullable() }),
   );
-  if (row?.views_hash !== want)
+  if (row?.views_hash !== want) {
     throw new Error(
       `arm ${a.name}: ${a.db} was built with a different views.sql than ${a.skill}. Rebuild it with \`bench.ts build --skill ${a.skill}\`.`,
     );
+  }
 }
 
 /** Every group that ran out of memory, the top group per hot surface, then the most frequent. */
@@ -201,9 +204,15 @@ export async function replaySet(db: string, top: number): Promise<Query[]> {
   const picked = new Set(ranked.filter((g) => g.ooms > 0).slice(0, 10));
   for (const c of COVER) {
     const g = ranked.find((r) => r.covers.includes(c));
-    if (g) picked.add(g);
+    if (g) {
+      picked.add(g);
+    }
   }
-  for (const g of ranked) if (picked.size < top) picked.add(g);
+  for (const g of ranked) {
+    if (picked.size < top) {
+      picked.add(g);
+    }
+  }
   return [...picked]
     .map(({ ids, ...q }) => Object.assign(q, { sessions: ids.size }))
     .toSorted((a, b) => b.count - a.count);
@@ -377,7 +386,9 @@ export function summarize(samples: Sample[], key: (s: Sample) => string): Row[] 
 
 const mb = (n: number | undefined) => (n === undefined ? "-" : (n / 2 ** 20).toFixed(0));
 const sec = (n: number | undefined) => {
-  if (n === undefined || Number.isNaN(n)) return "-";
+  if (n === undefined || Number.isNaN(n)) {
+    return "-";
+  }
   return n < 1 ? `${(n * 1000).toFixed(0)}ms` : `${n.toFixed(2)}s`;
 };
 const pct = (n: number | undefined) =>

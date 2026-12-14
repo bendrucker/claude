@@ -13,7 +13,9 @@ async function commitExists(cwd: string, sha: string): Promise<boolean> {
     });
     return (await proc.exited) === 0;
   } catch (error) {
-    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+      throw error;
+    }
     return false;
   }
 }

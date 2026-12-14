@@ -38,7 +38,9 @@ type SurfaceColumns = z.infer<typeof SurfaceColumns>;
 export function renderMap(rows: SurfaceColumns[]): string {
   const byName = new Map(rows.map((row) => [row.table_name, row.cols]));
   const missing = SURFACES.filter((name) => !byName.has(name));
-  if (missing.length > 0) throw new Error(`schema map missing ${missing.join(", ")}`);
+  if (missing.length > 0) {
+    throw new Error(`schema map missing ${missing.join(", ")}`);
+  }
   return SURFACES.map((name) => `${name}: ${byName.get(name)?.join(" ")}`).join("\n");
 }
 
@@ -47,7 +49,7 @@ export function renderMap(rows: SurfaceColumns[]): string {
 // PATH, an index missing a surface) falls through to the committed map. It goes stale
 // only when `views.sql` changes, which db.test.ts catches.
 async function liveMap(): Promise<string> {
-  const adapter = cliAdapter(sessionDbPath(getDataDir()), { timeoutMs: 5_000 });
+  const adapter = cliAdapter(sessionDbPath(getDataDir()), { timeoutMs: 5000 });
   return renderMap(await runQuery(adapter, { sql: COLUMN_QUERY }, SurfaceColumns));
 }
 

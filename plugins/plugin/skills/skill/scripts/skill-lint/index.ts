@@ -25,7 +25,9 @@ export async function lintSkill(skillDir: string): Promise<SkillLintResult> {
   const refTokens = await Promise.all(
     referenceResults.map(async (ref) => {
       const refFile = Bun.file(join(skillDir, ref.path));
-      if (!(await refFile.exists())) return 0;
+      if (!(await refFile.exists())) {
+        return 0;
+      }
       return estimateTokens(await refFile.text());
     }),
   );

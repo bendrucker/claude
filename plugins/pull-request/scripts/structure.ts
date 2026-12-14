@@ -257,12 +257,16 @@ const MARGIN_KEYS: ReadonlySet<LimitKey> = new Set(["visibleWords", "maxBlockWor
 
 function cutDetail(limit: ExceededLimit): string {
   const cut = limit.measured - limit.limit;
-  if (!MARGIN_KEYS.has(limit.key)) return `cut ${cut}`;
+  if (!MARGIN_KEYS.has(limit.key)) {
+    return `cut ${cut}`;
+  }
   return `cut at least ${cut}, aiming for ${limit.limit - Math.max(2, Math.ceil(limit.limit * 0.05))}`;
 }
 
 function blockList(limit: ExceededLimit, body: string): string {
-  if (limit.key !== "maxBlockWords" || body === "") return "";
+  if (limit.key !== "maxBlockWords" || body === "") {
+    return "";
+  }
   const blocks = overlongBlocks(body, limit.limit);
   return blocks.length < 2
     ? ""

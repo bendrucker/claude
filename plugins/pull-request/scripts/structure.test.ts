@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { measureStructure as measureForEval } from "../evals/pr-body/structure";
-import { exceededLimits, measureStructure, type Structure } from "./structure";
+import {
+  exceededLimits,
+  limitsReason,
+  measureStructure,
+  overlongBlocks,
+  type Structure,
+} from "./structure";
 
 const FENCE = "```";
 
@@ -167,5 +173,36 @@ describe("exceededLimits", () => {
     expect(exceededLimits(measureStructure(`${prose}\n\n${list}`)).map((l) => l.label)).toEqual([
       "visible words",
     ]);
+  });
+});
+
+describe("limitsReason", () => {
+  const words = (n: number, word: string) => Array.from({ length: n }, () => word).join(" ");
+  const body = `${words(44, "alpha")}\n\n- ${words(71, "beta")}\n- ${words(43, "gamma")}\n\nShort.`;
+
+  test("overlongBlocks lists every block past the limit, longest first", () => {
+    expect(overlongBlocks(body, 40).map((b) => b.words)).toEqual([71, 44, 43]);
+    expect(overlongBlocks(body, 40)[0]?.opening).toBe("beta beta beta beta beta beta…");
+  });
+
+  test("names every overlong block so one rewrite clears them all", () => {
+    const reason = limitsReason(exceededLimits(measureStructure(body)), body);
+    expect(reason).toContain(
+      'longest paragraph or bullet words 71 > 40, cut at least 31, aiming for 38. 3 blocks are over: "beta beta beta beta beta beta…" (71), "alpha alpha alpha alpha alpha alpha…" (44), "gamma gamma gamma gamma gamma gamma…" (43)',
+    );
+  });
+
+  test("asks for margin on word limits only", () => {
+    const reason = limitsReason(
+      exceededLimits({
+        visibleWords: 156,
+        maxBlockWords: 40,
+        proseCodeSpans: 7,
+        pathSpans: 1,
+        contrastPhrases: 1,
+      }),
+    );
+    expect(reason).toContain("visible words 156 > 150, cut at least 6, aiming for 142");
+    expect(reason).toContain("inline code spans 7 > 6, cut 1)");
   });
 });

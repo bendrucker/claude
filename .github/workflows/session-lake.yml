@@ -65,3 +65,14 @@ jobs:
       - name: Checkpoint
         if: github.event.schedule == '30 10 * * 0' || inputs.checkpoint
         run: bun "$SCRIPTS/lake.ts" checkpoint --state-dir "$RUNNER_TEMP/lake"
+      - name: Check the index is current
+        if: ${{ !cancelled() }}
+        # A publish over a stale index succeeds while writing nothing, so fail the
+        # run when the Studio's 4-hourly refresh hasn't stamped the index in 36h.
+        shell: bash
+        run: |
+          stamp="$CLAUDE_SESSION_INDEX_DIR/last-refresh"
+          if [ -z "$(find "$stamp" -mmin -2160 2>/dev/null)" ]; then
+            echo "::error::The session index was last refreshed $(date -u -r "$stamp" +%FT%TZ 2>/dev/null || echo never), over 36h ago"
+            exit 1
+          fi

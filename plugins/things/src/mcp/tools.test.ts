@@ -15,7 +15,7 @@ import {
   writeParams,
 } from "./tools";
 import type { ThingsClient } from "./tools";
-import type { JsonObject } from "../../../../packages/decode/index";
+import type { JsonObject } from "../../json.ts";
 
 describe("chunk", () => {
   test.each<[string, number[], number, number[][]]>([

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { z } from "zod";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 const Decision = z.object({ decision: z.string(), reason: z.string() });
 

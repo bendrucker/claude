@@ -1,4 +1,4 @@
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 type Reader<T> = (value: unknown) => T | undefined;
 type Out<R> = R extends Reader<infer T> ? T : never;
 type Shaped<S> = { [K in keyof S]: Out<S[K]> };

@@ -1,4 +1,4 @@
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 export interface Capture {
   exit: number;
   stdout: string;

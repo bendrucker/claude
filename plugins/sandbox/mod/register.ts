@@ -1,7 +1,7 @@
 import type { EngineInterface, On, Settings } from "claude-code";
 import { cellCalls, escaping, refusalNote, sessionNote } from "./repl";
 import { judge, message } from "./scaffold";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 const MOD = "sandbox";
 

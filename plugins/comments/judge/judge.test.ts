@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { loadPrompt, parseVerdict, sha256 } from "./judge";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 function raw(over: JsonObject = {}): JsonObject {
   return {

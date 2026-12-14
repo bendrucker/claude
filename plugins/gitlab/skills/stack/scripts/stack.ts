@@ -4,7 +4,7 @@ import { $ } from "bun";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { z } from "zod";
 import { MergeRequestDetail, arm, errorText, mergeArgs } from "../../../scripts/merge";
-import type { Json, JsonObject } from "../../../../../packages/decode/index";
+import type { Json, JsonObject } from "../../../json.ts";
 
 const StackMR = MergeRequestDetail.extend({
   reviewers: z.array(z.looseObject({ username: z.string() })).optional(),

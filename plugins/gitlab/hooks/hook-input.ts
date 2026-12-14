@@ -3,7 +3,7 @@ import type {
   PostToolUseHookInput,
   PreToolUseHookInput,
 } from "@anthropic-ai/claude-agent-sdk";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 export function isRecord(value: unknown): value is JsonObject {
   return value != null && typeof value === "object";

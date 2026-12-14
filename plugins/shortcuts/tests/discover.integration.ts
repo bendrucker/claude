@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import type { ExecFileSyncOptions } from "node:child_process";
 import { join } from "node:path";
 import { z } from "zod";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 const script = join(import.meta.dirname, "../skills/shortcut/scripts/discover.swift");
 

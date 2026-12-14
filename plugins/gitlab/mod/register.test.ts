@@ -9,7 +9,7 @@ import {
   QUIET_MS,
   TICK_MS,
 } from "./register.ts";
-import type { Json, JsonObject } from "../../../packages/decode/index";
+import type { Json, JsonObject } from "../json.ts";
 
 interface Recorded {
   event: string;

@@ -7,7 +7,7 @@ import { Command } from "@commander-js/extra-typings";
 import { table } from "table";
 import { z } from "zod";
 import { AGENT_FACING } from "../../scan/scripts/scan";
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 
 export const CLASSES = [
   "no-op",

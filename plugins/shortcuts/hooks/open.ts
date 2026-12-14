@@ -2,7 +2,7 @@
 
 import { extname } from "node:path";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 export interface HookInput {
   tool_input?: unknown;

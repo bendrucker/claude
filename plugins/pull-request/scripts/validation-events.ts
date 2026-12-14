@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import type { Waiver } from "./limits-verdict";
 import type { Structure } from "./structure";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 export interface Validation {
   sessionId: string;

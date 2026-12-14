@@ -24,7 +24,7 @@ import { emit } from "./events";
 import { FALLBACK_PATH, renderMap, schemaMap, SurfaceColumns, SURFACES } from "./schema";
 import { loadQueryHeaders } from "./query-header";
 import { ensureTelemetry } from "./telemetry";
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 
 async function backdate(target: string) {
   // Bun's shell builtin touch lacks -t, so use the system binary.

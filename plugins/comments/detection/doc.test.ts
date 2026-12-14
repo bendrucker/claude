@@ -3,7 +3,7 @@ import { docCommentOf, goDocLead } from "./doc";
 import type { DocComment } from "./doc";
 import { extractComments } from "./extract";
 import type { Language } from "./types";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 async function classify(source: string, language: Language): Promise<JsonObject> {
   const lines = source.split("\n");

@@ -1,7 +1,7 @@
 import type { EngineInterface, On } from "claude-code";
 import { describe, expect, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 type ModEventsInput = Parameters<EngineInterface["modEvents"]["emit"]>[0];
 

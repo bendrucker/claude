@@ -19,7 +19,7 @@ import { enumerateHosts, getDataDir, LOCAL_HOST, sessionDbPath } from "./db";
 import { emit, errorClass } from "./events";
 import { renderSetVariables } from "./query";
 import type { QueryParams } from "./query";
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 
 const RESOURCES_DIR = join(import.meta.dirname, "..", "resources");
 const LAKE_SQL = join(RESOURCES_DIR, "lake");

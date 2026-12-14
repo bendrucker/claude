@@ -13,7 +13,7 @@ import {
   PROSE_FLAGS,
 } from "./messages";
 import config from "./hooks.json";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 interface HookCommand {
   type: string;

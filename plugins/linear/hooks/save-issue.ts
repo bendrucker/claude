@@ -2,7 +2,7 @@
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import type { Json, JsonObject } from "../../../packages/decode/index";
+import type { Json, JsonObject } from "../json.ts";
 
 const Fields = z.record(z.string(), z.json());
 

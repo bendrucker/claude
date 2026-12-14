@@ -25,7 +25,7 @@ import type {
   RunTarget,
   WatchOptions,
 } from "./watch";
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 
 function makeProbe(overrides: Partial<Probe> = {}): Probe {
   return {

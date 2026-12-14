@@ -3,7 +3,7 @@ import { describe, expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 import { ARM_MS } from "./actions.ts";
 import { IDLE_CAP_MS, MAX_ATTEMPTS, POLL_MS, QUIET_MS, TICK_MS } from "./register.ts";
-import type { Json, JsonObject } from "../../../packages/decode/index";
+import type { Json, JsonObject } from "../json.ts";
 
 interface Recorded {
   event: string;

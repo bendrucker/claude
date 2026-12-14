@@ -24,7 +24,7 @@ import type { NarrationTell, WrappedParagraph } from "./prose";
 import { classifyPrHeading } from "./sentence-heading";
 import { exceededLimits, limitsReason, measureStructure } from "./structure";
 import type { ExceededLimit } from "./structure";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 /** Facts about the repository the rules consult only when a body warrants it. */
 export interface RepoContext {

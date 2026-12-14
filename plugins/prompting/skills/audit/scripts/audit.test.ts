@@ -18,7 +18,7 @@ import {
 } from "./audit";
 import type { Check, Proposal } from "./audit";
 import { assertTargets, program as editProgram } from "./edit";
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 
 const SCRATCH_PARENT = tmpdir();
 

@@ -1,4 +1,4 @@
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 export interface MrRef {
   /** Host with port when present, e.g. `gitlab.com` or `git.corp:8443`. */
   host: string;

@@ -15,7 +15,7 @@ import {
   pathCandidates,
 } from "./messages";
 import { report } from "./report";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 async function processInput(input: PreToolUseHookInput): Promise<SyncHookJSONOutput | null> {
   return report(await lintMessages(input), { event: "PreToolUse" })?.output ?? null;

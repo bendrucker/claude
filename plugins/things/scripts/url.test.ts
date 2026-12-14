@@ -14,7 +14,7 @@ import {
   xcallBackstopMs,
 } from "./url";
 import type { DispatchActions } from "./url";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 const Payload = z.array(z.looseObject({ attributes: z.record(z.string(), z.unknown()) }));
 

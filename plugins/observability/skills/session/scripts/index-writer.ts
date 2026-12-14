@@ -12,7 +12,7 @@ import {
 import type { Database } from "./db";
 import { emit as emitEvent, errorClass } from "./events";
 import type { IndexEvent } from "./events";
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 
 export interface WriterDeps {
   open?: (dataDir: string) => Promise<Database>;

@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { Pane } from "./rex";
 import { MAX_READ_BYTES, registerTools, tail } from "./tools";
 import type { RexClient } from "./tools";
-import type { JsonObject } from "../../../../packages/decode/index";
+import type { JsonObject } from "../../json.ts";
 
 const BLOCK = "block:01a25bdd-3112-7ad0-aa4d-3d620f65a854";
 

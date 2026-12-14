@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { editedPaths } from "./transcript";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 const toolUse = (name: string, input: JsonObject) =>
   JSON.stringify({ message: { content: [{ type: "tool_use", name, input }] } });

@@ -9,7 +9,7 @@ import {
   validateOptions,
 } from "./draft-note";
 import type { Entry, ReviewOptions, Run, RunResult } from "./draft-note";
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 
 const ok: RunResult = { ok: true, stdout: "1", stderr: "" };
 const fail: RunResult = { ok: false, stdout: "", stderr: "boom" };

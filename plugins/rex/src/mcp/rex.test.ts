@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { agentStatus, capturePane, listPanes, programName } from "./rex";
 import type { Exec } from "./rex";
-import type { Json } from "../../../../packages/decode/index";
+import type { Json } from "../../json.ts";
 
 const SHELL = "block:01a25bdd-3112-7ad0-aa4d-3d620f65a854";
 const AGENT = "block:01a25bdb-f071-77d2-872a-21e7e1e5e0d2";

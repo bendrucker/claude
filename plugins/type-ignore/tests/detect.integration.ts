@@ -4,7 +4,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { PostToolUseHookInput } from "@anthropic-ai/claude-agent-sdk";
 import { formatOutput, isCleanupAgentActive, processInput } from "../hooks/detect";
-import type { JsonObject } from "../../../packages/decode/index";
+import type { JsonObject } from "../json.ts";
 
 const MARKER_DIR = "/tmp/claude/type-ignore-active";
 

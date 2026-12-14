@@ -11,7 +11,7 @@ import {
   truncateBody,
 } from "./discussions";
 import type { DiscussionSummary, FilterOptions } from "./discussions";
-import type { JsonObject } from "../../../../../packages/decode/index";
+import type { JsonObject } from "../../../json.ts";
 
 function makeNote(overrides: JsonObject = {}) {
   return {

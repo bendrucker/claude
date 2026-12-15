@@ -318,9 +318,7 @@ test("collect finds this repo's assets", async () => {
 
   expect(inventory.plugins.length).toBeGreaterThan(20);
   expect(inventory.skills.filter((s) => !s.modelInvocable)).not.toBeEmpty();
-  expect(new Set(inventory.hooks.map((h) => h.scope))).toEqual(
-    new Set(["plugin", "user", "project"]),
-  );
+  expect(new Set(inventory.hooks.map((h) => h.scope))).toEqual(new Set(["plugin", "project"]));
 });
 
 await mkdir(join(root, "tmp"), { recursive: true });

@@ -71,6 +71,6 @@ test("the pull-request matcher that never fired", () => {
 // settings and never fired, because this check only ever read plugin hooks.
 test("scans both settings files alongside the plugins", async () => {
   const files = new Set((await allMatcherEntries()).map((context) => context.file));
-  expect(files).toContain("user/settings.json");
+  expect(files).toContain("managed/settings.json");
   expect(files).toContain(".claude/settings.json");
 });

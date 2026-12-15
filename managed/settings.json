@@ -104,6 +104,17 @@
     "PLANNOTATOR_PLAN_REVIEW": "false"
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -z \"$CLAUDE_ENV_FILE\" ] || grep -qs 'mise activate' \"$CLAUDE_ENV_FILE\" || echo 'if command -v mise >/dev/null 2>&1; then if [ -n \"$ZSH_VERSION\" ]; then eval \"$(mise activate zsh)\"; elif [ -n \"$BASH_VERSION\" ]; then eval \"$(mise activate bash)\"; fi; fi' >> \"$CLAUDE_ENV_FILE\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "WorktreeRemove": [
       {
         "hooks": [

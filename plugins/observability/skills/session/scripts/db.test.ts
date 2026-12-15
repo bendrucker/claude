@@ -34,6 +34,7 @@ async function backdate(target: string) {
 const fixturesDir = join(import.meta.dirname, "..", "fixtures", "sessions");
 const resourcesDir = join(import.meta.dirname, "..", "resources");
 const plansFixtureDir = join(import.meta.dirname, "..", "fixtures", "plans");
+const osqueryFixtureDir = join(import.meta.dirname, "..", "fixtures", "osquery");
 // Outside skills/, where a plugin load would register these as the plugin's own skills.
 const skillsFixtureDir = join(import.meta.dirname, "..", "..", "..", "fixtures", "skills");
 
@@ -2510,6 +2511,38 @@ describe("stop-hook-noop-detector query", () => {
   });
 });
 
+describe("busy-minutes query", () => {
+  it("joins the busiest minute to the session working then and its tagged CPU", async () => {
+    const rows = await runQuery(
+      db,
+      "busy-minutes",
+      z.object({
+        minute: z.coerce.date().transform((date) => date.toISOString()),
+        busy_pct: z.number(),
+        top_groups: z.string().nullable(),
+        session_id: z.string().nullable(),
+        calls: z.coerce.number(),
+        commands: z.string().nullable(),
+        agent_cpu_s: z.number().nullable(),
+      }),
+      { osquery_dir: osqueryFixtureDir, limit: "1" },
+    );
+    expect(rows).toMatchInlineSnapshot(`
+      [
+        {
+          "agent_cpu_s": 30,
+          "busy_pct": 95,
+          "calls": 2,
+          "commands": "npm test",
+          "minute": "2024-01-17T14:02:00.000Z",
+          "session_id": "tools-session",
+          "top_groups": "node 0.4",
+        },
+      ]
+    `);
+  });
+});
+
 describe("plan-sections query", () => {
   const plansGlob = join(plansFixtureDir, "*.md");
   const featurePlan = join(plansFixtureDir, "feature-plan.md");
@@ -3863,6 +3896,7 @@ const fixtureGlobs: Record<string, string> = {
   frontmatter_glob: join(import.meta.dirname, "..", "SKILL.md"),
   metrics_glob: join(fixturesDir, "..", "hook-metrics", "*.jsonl"),
   log_path: join(fixturesDir, "..", "writing-hooks", "log.jsonl"),
+  osquery_dir: osqueryFixtureDir,
   plans_glob: join(plansFixtureDir, "*.md"),
   plugin_skill_glob: join(skillsFixtureDir, "cache/*/*/*/skills/*/SKILL.md"),
   user_skill_glob: join(skillsFixtureDir, "user/*/SKILL.md"),

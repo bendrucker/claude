@@ -53,6 +53,7 @@ The query lines are generated from those headers. Edit the header, then regenera
 These read files rather than the index, each through a self-defaulting glob that `SET VARIABLE` overrides and `~` expands to home. The two marked with an extension load it with `-cmd ".read resources/extensions.sql"` after `-init resources/limits.sql`. For a new markdown or YAML need, feed the glob to `read_markdown_sections` or `read_yaml_frontmatter` rather than reinventing regex parsing, and never materialize file bodies into a column.
 
 <!-- generated:on-disk-queries -->
+- `busy-minutes` [`osquery_dir`, `limit`]: The busiest minutes in osquery's snapshot log. Each lists the process groups using the CPU and the sessions working then, with their tool calls and the CPU of the processes osquery tagged with their session.
 - `hook-config-vs-observed` [`hook`, `hook_config_glob`]: Hooks configured on disk but never observed firing in the index, left-joined so the `observed_fires = 0` rows surface.
 - `hook-self-timing` [`metrics_glob`, `hook`]: Hook latency from the hooks' own clocks, read off `~/.claude/hook-metrics/*.jsonl` rather than the index.
 - `plan-sections` [`plans_glob`, `markdown` extension]: One row per markdown section across plan files on disk, joined to the session that produced each plan.

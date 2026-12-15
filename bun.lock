@@ -68,6 +68,9 @@
     },
     "packages/eval-stubs": {
       "name": "@bendrucker/claude-eval-stubs",
+      "devDependencies": {
+        "zod": "^4.4.3",
+      },
     },
     "packages/evals": {
       "name": "@bendrucker/claude-evals",

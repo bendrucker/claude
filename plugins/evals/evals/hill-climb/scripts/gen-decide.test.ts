@@ -6,7 +6,8 @@ import { z } from "zod";
 import { check } from "../../../../../packages/evals/check";
 import { generate } from "../../../../../packages/evals/generate";
 import { loadGraders, verdict } from "../../../../../packages/evals/graders";
-import { all, DECISIONS, type Decision, HARNESSES } from "./evidence";
+import { all, DECISIONS, HARNESSES } from "./evidence";
+import type { Decision } from "./evidence";
 import { files, lastDecision } from "./gen-decide";
 import { CASES, files as bucketFiles, lastBucket } from "./gen-bucket";
 
@@ -48,7 +49,9 @@ describe("committed cases match the generators", () => {
 describe("the decide family", () => {
   const count = (key: (c: (typeof cases)[number]) => string) => {
     const counts: Record<string, number> = {};
-    for (const c of cases) counts[key(c)] = (counts[key(c)] ?? 0) + 1;
+    for (const c of cases) {
+      counts[key(c)] = (counts[key(c)] ?? 0) + 1;
+    }
     return counts;
   };
 
@@ -194,7 +197,10 @@ test("every regex grader agrees with its examples, and each trap has a passing o
   const withPass = new Set(
     globSync("examples/*/pass.md", { cwd: suite }).map((f) => f.split("/")[1]),
   );
-  for (const trap of new Set(cases.map((c) => c.trap.id)))
+  for (const trap of new Set(cases.map((c) => c.trap.id))) {
     expect(cases.some((c) => c.trap.id === trap && withPass.has(c.name))).toBe(true);
-  for (const c of CASES) expect(withPass.has(c.name)).toBe(true);
+  }
+  for (const c of CASES) {
+    expect(withPass.has(c.name)).toBe(true);
+  }
 });

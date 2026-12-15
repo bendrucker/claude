@@ -15,6 +15,7 @@ import {
   pathCandidates,
 } from "./messages";
 import { report } from "./report";
+import type { JsonObject } from "../json.ts";
 
 async function processInput(input: PreToolUseHookInput): Promise<SyncHookJSONOutput | null> {
   return report(await lintMessages(input), { event: "PreToolUse" })?.output ?? null;
@@ -25,7 +26,9 @@ function decisionOf(output: SyncHookJSONOutput | null): {
   context: string | undefined;
 } {
   const specific = output?.hookSpecificOutput;
-  if (specific?.hookEventName !== "PreToolUse") return { decision: undefined, context: undefined };
+  if (specific?.hookEventName !== "PreToolUse") {
+    return { decision: undefined, context: undefined };
+  }
   return { decision: specific.permissionDecision, context: specific.additionalContext };
 }
 
@@ -41,7 +44,7 @@ function mockBash(command: string): PreToolUseHookInput {
   };
 }
 
-function mockMcp(tool_name: string, tool_input: Record<string, unknown>): PreToolUseHookInput {
+function mockMcp(tool_name: string, tool_input: JsonObject): PreToolUseHookInput {
   return { ...mockBash(""), tool_name, tool_input };
 }
 
@@ -550,7 +553,9 @@ describe("isProse properties", () => {
       gs.arrays(gs.oneOf(word, word, word, number), { minSize: 3, maxSize: 30 }),
     );
     let text = tc.draw(capitalized);
-    for (const w of words) text += tc.draw(separator) + w;
+    for (const w of words) {
+      text += tc.draw(separator) + w;
+    }
     return text + tc.draw(terminator);
   });
   const noise = gs.text({
@@ -561,7 +566,9 @@ describe("isProse properties", () => {
   test("a capitalized run of words ending in a terminator is prose", () => {
     hegel.test((tc) => {
       const text = tc.draw(sentence);
-      if (!isProse(text)) throw new Error(`not prose: ${JSON.stringify(text)}`);
+      if (!isProse(text)) {
+        throw new Error(`not prose: ${JSON.stringify(text)}`);
+      }
     });
   });
 
@@ -582,7 +589,9 @@ describe("isProse properties", () => {
         ]),
       );
       const wrapped = open + text + close;
-      if (!isProse(wrapped)) throw new Error(`not prose: ${JSON.stringify(wrapped)}`);
+      if (!isProse(wrapped)) {
+        throw new Error(`not prose: ${JSON.stringify(wrapped)}`);
+      }
     });
   });
 
@@ -591,7 +600,9 @@ describe("isProse properties", () => {
       const text = tc.draw(sentence);
       const code = tc.draw(gs.text({ alphabet: "abc-_./ ={}$", minSize: 1, maxSize: 40 }));
       const spanned = `${text.slice(0, -1)} \`${code}\`${text.slice(-1)}`;
-      if (!isProse(spanned)) throw new Error(`not prose: ${JSON.stringify(spanned)}`);
+      if (!isProse(spanned)) {
+        throw new Error(`not prose: ${JSON.stringify(spanned)}`);
+      }
     });
   });
 
@@ -600,7 +611,9 @@ describe("isProse properties", () => {
       const text = tc.draw(sentence);
       const other = tc.draw(noise);
       for (const joined of [`${text}\n${other}`, `${other}\n${text}`]) {
-        if (!isProse(joined)) throw new Error(`not prose: ${JSON.stringify(joined)}`);
+        if (!isProse(joined)) {
+          throw new Error(`not prose: ${JSON.stringify(joined)}`);
+        }
       }
     });
   });
@@ -611,7 +624,9 @@ describe("isProse properties", () => {
         gs.arrays(gs.text({ alphabet: "aZ09_-./:'\"*#()!?é’", maxSize: 40 }), { maxSize: 3 }),
       );
       const text = parts.join(tc.draw(separator));
-      if (isProse(text)) throw new Error(`prose: ${JSON.stringify(text)}`);
+      if (isProse(text)) {
+        throw new Error(`prose: ${JSON.stringify(text)}`);
+      }
     });
   });
 
@@ -638,7 +653,9 @@ describe("isProse properties", () => {
             ),
         ),
       );
-      if (isProse(text)) throw new Error(`prose: ${JSON.stringify(text)}`);
+      if (isProse(text)) {
+        throw new Error(`prose: ${JSON.stringify(text)}`);
+      }
     });
   });
 
@@ -649,7 +666,9 @@ describe("isProse properties", () => {
         const parts = tc.draw(gs.arrays(gs.oneOf(sentence, noise), { minSize: 1, maxSize: 4 }));
         const text = parts.join(tc.draw(gs.sampledFrom(["", " ", "\n", "`"])));
         const stdin = JSON.stringify({ tool_name: "mcp__x__y", tool_input: { body: text } });
-        if (isProse(text) && !guard.test(stdin)) throw new Error(`guard skips prose: ${stdin}`);
+        if (isProse(text) && !guard.test(stdin)) {
+          throw new Error(`guard skips prose: ${stdin}`);
+        }
       },
       { testCases: 1000 },
     );

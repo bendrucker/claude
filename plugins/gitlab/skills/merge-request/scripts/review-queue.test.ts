@@ -1,11 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  assertComplete,
-  type CurrentUser,
-  filterReviewQueue,
-  QUERY,
-  type ReviewState,
-} from "./review-queue";
+import { assertComplete, filterReviewQueue, QUERY } from "./review-queue";
+import type { CurrentUser, ReviewState } from "./review-queue";
 
 function mrNode(
   reference: string,

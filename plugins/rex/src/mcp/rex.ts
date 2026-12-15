@@ -29,7 +29,9 @@ export function spawnRex(bin: string = process.env.REX_BIN ?? "rex"): Exec {
       proc.exited,
     ]);
     if (code !== 0) {
-      console.error(JSON.stringify({ component: "rex-mcp", args: args.slice(0, 2), code, stderr }));
+      process.stderr.write(
+        `${JSON.stringify({ component: "rex-mcp", args: args.slice(0, 2), code, stderr })}\n`,
+      );
       throw new Error(`rex ${args.slice(0, 2).join(" ")} exited ${code}`);
     }
     return stdout;
@@ -117,14 +119,18 @@ async function blockCall<S extends z.ZodType>(
   } catch (error) {
     // A pane that exited after `block ls`, or one without this method, is safe
     // to list with empty fields. spawnRex has already logged rex's stderr.
-    console.error(JSON.stringify({ component: "rex-mcp", block, method, error: String(error) }));
+    process.stderr.write(
+      `${JSON.stringify({ component: "rex-mcp", block, method, error: String(error) })}\n`,
+    );
     return null;
   }
   let value: unknown;
   try {
     value = JSON.parse(output);
   } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
     return null;
   }
   const parsed = schema.safeParse(value);

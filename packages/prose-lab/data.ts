@@ -119,14 +119,18 @@ export async function entries(dir: string): Promise<string[]> {
   try {
     return await readdir(dir);
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return [];
+    }
     throw error;
   }
 }
 
 export async function readJsonl<T>(schema: z.ZodType<T>, path: string): Promise<T[]> {
   const file = Bun.file(path);
-  if (!(await file.exists())) return [];
+  if (!(await file.exists())) {
+    return [];
+  }
   return (await file.text())
     .split("\n")
     .filter((line) => line.trim() !== "")
@@ -134,7 +138,9 @@ export async function readJsonl<T>(schema: z.ZodType<T>, path: string): Promise<
 }
 
 export async function appendJsonl(path: string, records: readonly unknown[]): Promise<void> {
-  if (records.length === 0) return;
+  if (records.length === 0) {
+    return;
+  }
   const file = Bun.file(path);
   const before = (await file.exists()) ? await file.text() : "";
   await Bun.write(path, before + records.map((record) => `${JSON.stringify(record)}\n`).join(""));
@@ -158,7 +164,9 @@ export function assign(
     ...flags.map((flag) => [flag.id, flag] as const),
   ]);
   const missing = ids.filter((id) => !byId.has(id));
-  if (missing.length > 0) throw new Error(`Unknown ids: ${missing.join(", ")}`);
+  if (missing.length > 0) {
+    throw new Error(`Unknown ids: ${missing.join(", ")}`);
+  }
   const wanted = new Set(ids);
   const pick = <T extends { id: string }>(records: readonly T[]): T[] =>
     records.flatMap((record) => (wanted.has(record.id) ? [{ ...record, pattern: slug, ts }] : []));

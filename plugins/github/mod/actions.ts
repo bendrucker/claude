@@ -1,6 +1,8 @@
 import type { EngineInterface } from "claude-code";
-import { parsePrUrl, type PrRef } from "./discover.ts";
-import { OCT, type Part, type Snapshot } from "./pr.ts";
+import { parsePrUrl } from "./discover.ts";
+import type { PrRef } from "./discover.ts";
+import { OCT } from "./pr.ts";
+import type { Part, Snapshot } from "./pr.ts";
 
 export type Action = "merge" | "rerun";
 
@@ -19,9 +21,15 @@ const RERUNNABLE = new Set(["failure", "timed_out", "startup_failure"]);
 export function mergeModeOf(
   s: Pick<Snapshot, "state" | "block" | "phase" | "reviewDecision" | "merging">,
 ): MergeMode | undefined {
-  if (s.state !== "OPEN" || s.block === "conflict" || s.merging.kind !== "none") return undefined;
-  if (s.phase === "failing" || s.reviewDecision === "CHANGES_REQUESTED") return undefined;
-  if (s.merging.hasQueue) return "queue";
+  if (s.state !== "OPEN" || s.block === "conflict" || s.merging.kind !== "none") {
+    return undefined;
+  }
+  if (s.phase === "failing" || s.reviewDecision === "CHANGES_REQUESTED") {
+    return undefined;
+  }
+  if (s.merging.hasQueue) {
+    return "queue";
+  }
   const isReady =
     s.phase !== "pending" && s.block !== "behind" && s.reviewDecision !== "REVIEW_REQUIRED";
   return isReady ? "now" : "auto";
@@ -64,13 +72,17 @@ const repoOf = (ref: PrRef) => `${ref.host}/${ref.owner}/${ref.repo}`;
 
 function refOf(s: Snapshot): PrRef {
   const ref = parsePrUrl(s.url);
-  if (ref === undefined) throw new Error(`not a pull request: ${s.url}`);
+  if (ref === undefined) {
+    throw new Error(`not a pull request: ${s.url}`);
+  }
   return ref;
 }
 
 async function gh($: EngineInterface, argv: string[], cwd: string): Promise<string> {
   const result = await $.process.run(["gh", ...argv], { cwd, timeoutMs: 30_000 });
-  if (result.exitCode === 0) return result.stdout;
+  if (result.exitCode === 0) {
+    return result.stdout;
+  }
   const line = result.stderr.trim().split("\n")[0] ?? "";
   throw new Error(line === "" ? `gh ${argv[0]} ${argv[1]} exited ${result.exitCode}` : line);
 }
@@ -89,10 +101,14 @@ export async function merge(
     const path = `repos/${ref.owner}/${ref.repo}`;
     const allowed = await gh($, ["api", path, "--hostname", ref.host, "--jq", fields], cwd);
     const method = methodFlagOf(allowed);
-    if (method === undefined) throw new Error(`${ref.owner}/${ref.repo} allows no merge method`);
+    if (method === undefined) {
+      throw new Error(`${ref.owner}/${ref.repo} allows no merge method`);
+    }
     argv.push(method);
   }
-  if (mode === "auto") argv.push("--auto");
+  if (mode === "auto") {
+    argv.push("--auto");
+  }
   await gh($, argv, cwd);
   const done = { now: "merged", auto: "auto-merge on for", queue: "queued" }[mode];
   return { text: `${OCT.gitMerge} ${done} #${s.pr}`, tone: "merged" };

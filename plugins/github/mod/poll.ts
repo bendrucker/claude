@@ -1,4 +1,5 @@
-import { type PrRef, parsePrUrl } from "./discover.ts";
+import { parsePrUrl } from "./discover.ts";
+import type { PrRef } from "./discover.ts";
 
 /** Which PR a `gh pr checks|view` names: the branch's when it names none. */
 export type Target =
@@ -46,34 +47,56 @@ function argsOf(text: string): {
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i] ?? "";
     const [flag = "", inline] = token.split("=", 2);
-    if (flag === "--watch") isWatch = true;
-    if (flag === "-R" || flag === "--repo") repo = inline ?? tokens[i + 1];
+    if (flag === "--watch") {
+      isWatch = true;
+    }
+    if (flag === "-R" || flag === "--repo") {
+      repo = inline ?? tokens[i + 1];
+    }
     if (token.startsWith("-")) {
-      if (inline === undefined && VALUED.has(flag)) i++;
-    } else selector ??= token;
+      if (inline === undefined && VALUED.has(flag)) {
+        i++;
+      }
+    } else {
+      selector ??= token;
+    }
   }
   return { selector, repo, isWatch };
 }
 
 function targetOf(selector: string | undefined, repo: string | undefined): Target {
-  if (selector === undefined) return { kind: "branch" };
+  if (selector === undefined) {
+    return { kind: "branch" };
+  }
   const ref = parsePrUrl(selector);
-  if (ref !== undefined) return { kind: "url", ref };
+  if (ref !== undefined) {
+    return { kind: "url", ref };
+  }
   const number = /^#?(\d+)$/.exec(selector)?.[1];
-  if (number !== undefined) return { kind: "number", pr: Number(number), repo };
+  if (number !== undefined) {
+    return { kind: "number", pr: Number(number), repo };
+  }
   return { kind: "other", selector };
 }
 
 /** The wait a command does on a PR, or undefined for one that reads it once or not at all. */
 export function pollOf(command: string): Poll | undefined {
   const match = GH_PR.exec(command);
-  if (match === null) return undefined;
+  if (match === null) {
+    return undefined;
+  }
   const [, sub, rest = ""] = match;
   const { selector, repo, isWatch } = argsOf(rest);
   const target = targetOf(selector, repo);
-  if (LOOP.test(command)) return { kind: "loop", target };
-  if (sub === "checks" && isWatch) return { kind: "watch", target };
-  if (SLEEP.test(command.slice(0, match.index))) return { kind: "sleep", target };
+  if (LOOP.test(command)) {
+    return { kind: "loop", target };
+  }
+  if (sub === "checks" && isWatch) {
+    return { kind: "watch", target };
+  }
+  if (SLEEP.test(command.slice(0, match.index))) {
+    return { kind: "sleep", target };
+  }
   return undefined;
 }
 
@@ -84,6 +107,8 @@ export function isRepoOf(url: string, repo: string): boolean {
 }
 
 export function commandOf(input: unknown): string | undefined {
-  if (typeof input !== "object" || input === null || !("command" in input)) return undefined;
+  if (typeof input !== "object" || input === null || !("command" in input)) {
+    return undefined;
+  }
   return typeof input.command === "string" ? input.command : undefined;
 }

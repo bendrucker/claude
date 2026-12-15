@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { $ } from "bun";
 import { Command as CommanderCommand } from "@commander-js/extra-typings";
 import { findSiblingScript } from "../src/marketplace";
-import { requireTags, type TagRequirer } from "../src/mcp/tags";
+import { requireTags } from "../src/mcp/tags";
+import type { TagRequirer } from "../src/mcp/tags";
 import { ensureThingsRunning } from "./ensure-running";
 import { parseTags } from "./tags";
 
@@ -90,7 +91,9 @@ async function openUrl(
     // and forward it to stderr, where both the CLI and tailgate's logs read it.
     const result = background ? await $`open -g ${url}`.quiet() : await $`open ${url}`.quiet();
     const output = result.stdout.toString() + result.stderr.toString();
-    if (output !== "") process.stderr.write(output);
+    if (output !== "") {
+      process.stderr.write(output);
+    }
   } catch (error) {
     if (error instanceof $.ShellError) {
       const stderr = error.stderr.toString();
@@ -155,7 +158,9 @@ export async function resolveTagParams(
 ): Promise<void> {
   for (const key of TAG_PARAMS) {
     const requested = parseTags(params.get(key));
-    if (requested.length === 0) continue;
+    if (requested.length === 0) {
+      continue;
+    }
     // oxlint-disable-next-line no-await-in-loop -- the requirer caches the tag list across calls and creates the missing ones.
     params.set(key, (await requirer(requested, createMissing)).join(","));
   }
@@ -293,7 +298,9 @@ async function xcall(runner: string, url: string): Promise<string> {
     new Response(proc.stderr).text(),
   ]);
   const code = await proc.exited;
-  if (code !== 0) throw new XcallError(code, stderr);
+  if (code !== 0) {
+    throw new XcallError(code, stderr);
+  }
   return text.trim();
 }
 
@@ -370,12 +377,15 @@ export async function dispatch(
  * Services, so this is a warning rather than a failure.
  */
 export function warnFallback(result: DispatchResult): void {
-  if (result.fallbackReason === null) return;
+  if (result.fallbackReason === null) {
+    return;
+  }
   console.error(
     `warning: no todo id available because ${result.fallbackReason}. The change was sent fire-and-forget via open.`,
   );
-  if (result.fallbackDetail != null && result.fallbackDetail !== "")
+  if (result.fallbackDetail != null && result.fallbackDetail !== "") {
     console.error(result.fallbackDetail);
+  }
 }
 
 export const program = new CommanderCommand("url")
@@ -400,7 +410,9 @@ export const program = new CommanderCommand("url")
     const params = new Map<string, string>();
     for (const arg of rawParams) {
       const eqIndex = arg.indexOf("=");
-      if (eqIndex === -1) continue;
+      if (eqIndex === -1) {
+        continue;
+      }
       const key = arg.slice(0, eqIndex);
       const value = arg.slice(eqIndex + 1);
       if (key === "id") {
@@ -452,7 +464,9 @@ export const program = new CommanderCommand("url")
     } else if (result.output !== null) {
       console.log(result.output);
     }
-    if (flags.callback) warnFallback(result);
+    if (flags.callback) {
+      warnFallback(result);
+    }
   });
 
 if (import.meta.main) {

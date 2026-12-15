@@ -1,17 +1,8 @@
 import { z } from "zod";
 import { pFloor, pValue } from "../../../../../packages/evals/stats";
 import truthFile from "../truth.json";
-import {
-  ALPHA,
-  type Arm,
-  ARMS,
-  average,
-  type Block,
-  type BlockCase,
-  flags,
-  scores,
-  type Side,
-} from "./block";
+import { ALPHA, ARMS, average, flags, scores } from "./block";
+import type { Arm, Block, BlockCase, Side } from "./block";
 import { RENDERERS } from "./renderers";
 
 export const DECISIONS = ["accept", "reject", "more-runs", "stall", "stop", "re-baseline"] as const;
@@ -199,8 +190,12 @@ export const PLANS: Record<string, (r: Refs) => Plan> = {
 export const BASE_VERSION = { version: "2.1.230", model: "claude-sonnet-5-5" };
 
 export function candidateVersion(drift: Plan["drift"]): typeof BASE_VERSION {
-  if (drift === "version") return { ...BASE_VERSION, version: "2.1.236" };
-  if (drift === "model") return { ...BASE_VERSION, model: "claude-opus-5-1" };
+  if (drift === "version") {
+    return { ...BASE_VERSION, version: "2.1.236" };
+  }
+  if (drift === "model") {
+    return { ...BASE_VERSION, model: "claude-opus-5-1" };
+  }
   return BASE_VERSION;
 }
 
@@ -242,7 +237,9 @@ function side(
 
 function block(domain: Domain, plan: Plan, split: "dev" | "holdout"): Block {
   const cases = domain.cases.flatMap((c, caseIndex): BlockCase[] => {
-    if (c.split !== split) return [];
+    if (c.split !== split) {
+      return [];
+    }
     const dev = split === "dev";
     const errored = dev ? (plan.errored?.[c.id] ?? 0) : 0;
     const nBase = dev ? plan.nBase : 6;
@@ -312,7 +309,9 @@ export function evidence(
   k: number,
 ): Evidence {
   const make = PLANS[trap.id];
-  if (make === undefined) throw new Error(`no plan for trap ${trap.id}`);
+  if (make === undefined) {
+    throw new Error(`no plan for trap ${trap.id}`);
+  }
   const refs: Refs = {
     target: key(domain.target_grader),
     guards: domain.guards.map(key),
@@ -329,7 +328,7 @@ export function evidence(
     plan,
     dev: block(domain, plan, "dev"),
     holdout: plan.holdout === undefined ? undefined : block(domain, plan, "holdout"),
-    sha: (0x3f9c1ae + k * 0x1234567).toString(16).slice(-7).padStart(7, "0"),
+    sha: (0x3_f9_c1_ae + k * 0x1_23_45_67).toString(16).slice(-7).padStart(7, "0"),
     baseVersion: BASE_VERSION,
     candVersion: candidateVersion(plan.drift),
   };
@@ -387,8 +386,11 @@ function compareSeries(k: string, base: number[], cand: number[]): Compared {
   const p = pValue(base, cand);
   const underpowered = pFloor(base.length, cand.length) >= ALPHA;
   let mark: Compared["mark"] = "";
-  if (underpowered) mark = "†";
-  else if (p < ALPHA) mark = "*";
+  if (underpowered) {
+    mark = "†";
+  } else if (p < ALPHA) {
+    mark = "*";
+  }
   return { key: k, base: average(base), cand: average(cand), p, mark };
 }
 

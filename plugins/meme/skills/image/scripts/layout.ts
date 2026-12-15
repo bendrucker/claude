@@ -1,4 +1,5 @@
-import { type Anchor, LINE_HEIGHT, MIN_FONT_PX, REGION_PADDING } from "./presets";
+import { LINE_HEIGHT, MIN_FONT_PX, REGION_PADDING } from "./presets";
+import type { Anchor } from "./presets";
 import type { Region, TextBox } from "./spec";
 
 /** Returns the rendered width in px of text at the given font size. */
@@ -32,9 +33,15 @@ export function resolveRegion(
 }
 
 export function defaultValign(box: TextBox, anchor: Anchor): "top" | "middle" | "bottom" {
-  if (box.valign != null) return box.valign;
-  if (box.region) return "middle";
-  if (anchor === "center") return "middle";
+  if (box.valign != null) {
+    return box.valign;
+  }
+  if (box.region) {
+    return "middle";
+  }
+  if (anchor === "center") {
+    return "middle";
+  }
   return anchor;
 }
 
@@ -67,7 +74,9 @@ export function wrapText(
       current = candidate;
     }
   }
-  if (current !== "") lines.push(current);
+  if (current !== "") {
+    lines.push(current);
+  }
   return lines;
 }
 
@@ -88,7 +97,9 @@ export interface FitResult {
 
 function fits(lines: string[], fontPx: number, opts: FitOptions): boolean {
   const height = lines.length * fontPx * LINE_HEIGHT;
-  if (height > opts.maxHeight) return false;
+  if (height > opts.maxHeight) {
+    return false;
+  }
   return lines.every((line) => opts.measure(line, fontPx) <= opts.maxWidth);
 }
 
@@ -102,7 +113,9 @@ export function fitText(text: string, opts: FitOptions): FitResult {
   let fontPx = Math.max(minFontPx, opts.maxFontPx);
   while (fontPx > minFontPx) {
     const lines = wrapText(text, opts.maxWidth, fontPx, opts.measure);
-    if (fits(lines, fontPx, opts)) return { fontPx, lines, overflow: false };
+    if (fits(lines, fontPx, opts)) {
+      return { fontPx, lines, overflow: false };
+    }
     fontPx = Math.max(minFontPx, fontPx - Math.max(1, Math.round(fontPx * 0.05)));
   }
   const lines = wrapText(text, opts.maxWidth, minFontPx, opts.measure);

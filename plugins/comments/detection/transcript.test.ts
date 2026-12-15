@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { editedPaths } from "./transcript";
+import type { JsonObject } from "../json.ts";
 
-const toolUse = (name: string, input: Record<string, unknown>) =>
+const toolUse = (name: string, input: JsonObject) =>
   JSON.stringify({ message: { content: [{ type: "tool_use", name, input }] } });
 
 describe("editedPaths", () => {

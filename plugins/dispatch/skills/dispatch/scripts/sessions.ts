@@ -49,8 +49,12 @@ export function parseDescriptions(text: string): Descriptions {
     const descriptions = new Map<string, string>();
     const orders = new Map<string, number>();
     for (const entry of parsed.session) {
-      if (entry.description != null) descriptions.set(entry.name, entry.description);
-      if (entry.order != null) orders.set(entry.name, entry.order);
+      if (entry.description != null) {
+        descriptions.set(entry.name, entry.description);
+      }
+      if (entry.order != null) {
+        orders.set(entry.name, entry.order);
+      }
     }
     return { descriptions, orders };
   } catch (error) {
@@ -65,7 +69,9 @@ export function parseDescriptions(text: string): Descriptions {
 
 export async function loadDescriptions(file: string): Promise<Descriptions> {
   const handle = Bun.file(file);
-  if (!(await handle.exists())) return { descriptions: new Map(), orders: new Map() };
+  if (!(await handle.exists())) {
+    return { descriptions: new Map(), orders: new Map() };
+  }
   return parseDescriptions(await handle.text());
 }
 
@@ -89,8 +95,9 @@ export async function applyOrder(
     const argv = ["session", "move", session.id, "--index", String(index + 1)];
     // oxlint-disable-next-line no-await-in-loop -- each index assumes the earlier moves finished.
     const result = await run(["rex", ...(server == null ? [] : ["-S", server]), ...argv]);
-    if (result.code !== 0)
+    if (result.code !== 0) {
       throw new Error(`rex session move ${session.label} failed: ${result.stderr.trim()}`);
+    }
   }
 }
 
@@ -126,7 +133,9 @@ async function rexJson<T>(
 ): Promise<T> {
   const result = await run(["rex", ...(server == null ? [] : ["-S", server]), ...args]);
   const reason = result.stderr.trim();
-  if (result.code !== 0) throw new Error(reason === "" ? `rex ${args[0]} failed` : reason);
+  if (result.code !== 0) {
+    throw new Error(reason === "" ? `rex ${args[0]} failed` : reason);
+  }
   return schema.parse(JSON.parse(result.stdout));
 }
 
@@ -137,7 +146,9 @@ async function blockCwd(
 ): Promise<string | undefined> {
   try {
     const proc = await rexJson(run, server, ["block", "call", "-b", id, "process"], ProcessSchema);
-    if (proc.foreground?.cwd != null) return proc.foreground.cwd;
+    if (proc.foreground?.cwd != null) {
+      return proc.foreground.cwd;
+    }
     return (await rexJson(run, server, ["block", "call", "-b", id, "pwd"], PwdSchema)).pwd;
   } catch {
     // A block without a process has no directory to report.
@@ -150,7 +161,9 @@ export async function listLiveSessions(run: RexRunner, server?: string): Promise
   try {
     list = await rexJson(run, server, ["ls", "--json"], SessionListSchema);
   } catch (error) {
-    if (server != null) throw new HostUnreachableError(server);
+    if (server != null) {
+      throw new HostUnreachableError(server);
+    }
     throw error;
   }
   return Promise.all(
@@ -202,7 +215,9 @@ export async function currentSession(
 ): Promise<string | undefined> {
   const fallback = env.REX_SESSION === "" ? undefined : env.REX_SESSION;
   const block = env.REX_BLOCK ?? "";
-  if (block === "") return fallback;
+  if (block === "") {
+    return fallback;
+  }
   try {
     const inspected = await rexJson(
       run,
@@ -235,9 +250,13 @@ export function createSessionsCommand(run: RexRunner): Command {
         process.exit(1);
       }
       const { descriptions, orders, warning } = await loadDescriptions(options.sessionsFile);
-      if (warning != null) process.stderr.write(`warning: ${warning}\n`);
+      if (warning != null) {
+        process.stderr.write(`warning: ${warning}\n`);
+      }
       const sessions = sortSessions(live, orders);
-      if (options.applyOrder) await applyOrder(run, options.host, sessions, orders);
+      if (options.applyOrder) {
+        await applyOrder(run, options.host, sessions, orders);
+      }
       process.stdout.write(renderSessions(sessions, descriptions));
     });
 }

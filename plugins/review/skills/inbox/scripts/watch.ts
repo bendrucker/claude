@@ -11,7 +11,9 @@ async function iteration(queues: string[], dataDir: string | undefined): Promise
 
   for (let i = 0; i < results.length; i++) {
     const result = results[i];
-    if (!result) continue;
+    if (!result) {
+      continue;
+    }
     if (!result.ok) {
       console.error(
         JSON.stringify({ type: "source-error", source: queues[i], detail: result.reason }),
@@ -27,7 +29,9 @@ async function iteration(queues: string[], dataDir: string | undefined): Promise
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -47,9 +51,6 @@ export const program = new Command("watch")
   .action(async (flags) => {
     const { dataDir, queue: queues, interval } = flags;
 
-    // Run immediately on start, then loop with an internal sleep so
-    // Monitor sees a single long-lived process (no shell while/sleep loop, which
-    // breaks on macOS due to PATH-stripped eval and nice(5) restrictions).
     while (true) {
       // oxlint-disable-next-line no-await-in-loop -- poll loop: the next iteration only runs after this one finishes.
       await iteration(queues, dataDir);

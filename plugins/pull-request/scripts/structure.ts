@@ -27,7 +27,7 @@ export interface Structure {
   contrastPhrases: number;
 }
 
-type LimitKey =
+export type LimitKey =
   | "visibleWords"
   | "maxBlockWords"
   | "proseCodeSpans"
@@ -72,12 +72,18 @@ const wordSegmenter = new Intl.Segmenter("en", { granularity: "word" });
 
 function countWords(text: string): number {
   let count = 0;
-  for (const segment of wordSegmenter.segment(text)) if (segment.isWordLike) count++;
+  for (const segment of wordSegmenter.segment(text)) {
+    if (segment.isWordLike) {
+      count++;
+    }
+  }
   return count;
 }
 
 function countInlineCode(node: Nodes, path = false): number {
-  if (node.type === "inlineCode") return !path || PATH_SPAN.test(node.value) ? 1 : 0;
+  if (node.type === "inlineCode") {
+    return !path || PATH_SPAN.test(node.value) ? 1 : 0;
+  }
   return "children" in node
     ? node.children.reduce((n, child) => n + countInlineCode(child, path), 0)
     : 0;
@@ -93,14 +99,27 @@ function detailsDelta(html: string): number {
   return (html.match(/<details[\s>]/gi) ?? []).length - (html.match(/<\/details>/gi) ?? []).length;
 }
 
+/** A visible paragraph or list item, by its word count and opening words. */
+export interface Block {
+  words: number;
+  opening: string;
+}
+
 interface Tally {
   proseWords: number;
   listWords: number;
-  blockWords: number[];
+  blocks: Block[];
   proseCodeSpans: number;
   hiddenWords: number;
   pathSpans: number;
   contrastPhrases: number;
+}
+
+const OPENING_WORDS = 6;
+
+function block(text: string, words: number): Block {
+  const opening = text.trim().split(/\s+/).slice(0, OPENING_WORDS).join(" ");
+  return { words, opening: words > OPENING_WORDS ? `${opening}…` : opening };
 }
 
 function ownChildren(item: ListItem): RootContent[] {
@@ -113,11 +132,15 @@ function tallyList(list: List, tally: Tally): void {
     const text = children.map((child) => toString(child)).join(" ");
     const words = countWords(text);
     tally.listWords += words;
-    tally.blockWords.push(words);
+    tally.blocks.push(block(text, words));
     tally.proseCodeSpans += children.reduce((n, child) => n + countInlineCode(child), 0);
     tally.pathSpans += children.reduce((n, child) => n + countInlineCode(child, true), 0);
     tally.contrastPhrases += countContrast(text);
-    for (const child of item.children) if (child.type === "list") tallyList(child, tally);
+    for (const child of item.children) {
+      if (child.type === "list") {
+        tallyList(child, tally);
+      }
+    }
   }
 }
 
@@ -126,8 +149,9 @@ function tallyBlocks(nodes: RootContent[], tally: Tally): void {
   for (const node of nodes) {
     if (node.type === "html") {
       const delta = detailsDelta(node.value);
-      if (delta === 0 && /<details[\s>]/i.test(node.value))
+      if (delta === 0 && /<details[\s>]/i.test(node.value)) {
         tally.hiddenWords += countWords(node.value.replaceAll(/<[^>]+>/g, " "));
+      }
       detailsDepth = Math.max(0, detailsDepth + delta);
       continue;
     }
@@ -141,7 +165,7 @@ function tallyBlocks(nodes: RootContent[], tally: Tally): void {
       const text = toString(node);
       const words = countWords(text);
       tally.proseWords += words;
-      tally.blockWords.push(words);
+      tally.blocks.push(block(text, words));
       tally.proseCodeSpans += countInlineCode(node);
       tally.pathSpans += countInlineCode(node, true);
       tally.contrastPhrases += countContrast(text);
@@ -158,23 +182,28 @@ function tallyBlocks(nodes: RootContent[], tally: Tally): void {
   }
 }
 
-export function measureStructure(body: string): Structure {
+function tallyBody(body: string): Tally {
   const root = fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] });
-  const tally: Tally = {
+  const result: Tally = {
     proseWords: 0,
     listWords: 0,
-    blockWords: [],
+    blocks: [],
     proseCodeSpans: 0,
     hiddenWords: 0,
     pathSpans: 0,
     contrastPhrases: 0,
   };
-  tallyBlocks(root.children, tally);
+  tallyBlocks(root.children, result);
+  return result;
+}
+
+export function measureStructure(body: string): Structure {
+  const tally = tallyBody(body);
   return {
     visibleWords: tally.proseWords + tally.listWords,
     proseWords: tally.proseWords,
     listWords: tally.listWords,
-    maxBlockWords: Math.max(0, ...tally.blockWords),
+    maxBlockWords: Math.max(0, ...tally.blocks.map((b) => b.words)),
     proseCodeSpans: tally.proseCodeSpans,
     hiddenWords: tally.hiddenWords,
     pathSpans: tally.pathSpans,
@@ -182,7 +211,15 @@ export function measureStructure(body: string): Structure {
   };
 }
 
+/** Visible paragraphs and list items longer than limit words, longest first. */
+export function overlongBlocks(body: string, limit: number): Block[] {
+  return tallyBody(body)
+    .blocks.filter((b) => b.words > limit)
+    .toSorted((a, b) => b.words - a.words);
+}
+
 export interface ExceededLimit {
+  key: LimitKey;
   label: string;
   measured: number;
   limit: number;
@@ -201,14 +238,48 @@ export function exceededLimits(
   return LIMIT_KEYS.flatMap((key) => {
     const limit = Math.max(LIMITS[key], current?.[key] ?? 0);
     return structure[key] > limit
-      ? [{ label: LIMIT_LABELS[key], measured: structure[key], limit, fromPr: limit > LIMITS[key] }]
+      ? [
+          {
+            key,
+            label: LIMIT_LABELS[key],
+            measured: structure[key],
+            limit,
+            fromPr: limit > LIMITS[key],
+          },
+        ]
       : [];
   });
 }
 
-export function limitsReason(exceeded: ExceededLimit[]): string {
+// Word counts a model trims to the exact limit tend to land a word or two over
+// it, so word limits ask for a few words of margin.
+const MARGIN_KEYS: ReadonlySet<LimitKey> = new Set(["visibleWords", "maxBlockWords"]);
+
+function cutDetail(limit: ExceededLimit): string {
+  const cut = limit.measured - limit.limit;
+  if (!MARGIN_KEYS.has(limit.key)) {
+    return `cut ${cut}`;
+  }
+  return `cut at least ${cut}, aiming for ${limit.limit - Math.max(2, Math.ceil(limit.limit * 0.05))}`;
+}
+
+function blockList(limit: ExceededLimit, body: string): string {
+  if (limit.key !== "maxBlockWords" || body === "") {
+    return "";
+  }
+  const blocks = overlongBlocks(body, limit.limit);
+  return blocks.length < 2
+    ? ""
+    : `. ${blocks.length} blocks are over: ${blocks.map((b) => `"${b.opening}" (${b.words})`).join(", ")}`;
+}
+
+/** Why a body fails its limits, naming every overlong block when given the body. */
+export function limitsReason(exceeded: ExceededLimit[], body = ""): string {
   const detail = exceeded
-    .map(({ label, measured, limit }) => `${label} ${measured} > ${limit}, cut ${measured - limit}`)
+    .map(
+      (limit) =>
+        `${limit.label} ${limit.measured} > ${limit.limit}, ${cutDetail(limit)}${blockList(limit, body)}`,
+    )
     .join("; ");
   const raised = exceeded.some(({ fromPr }) => fromPr)
     ? " A limit the PR's current body already exceeds holds at that body's count."

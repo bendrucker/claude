@@ -59,7 +59,9 @@ function calendarSpan(days: string[]): number {
   const sorted = days.toSorted();
   const first = sorted[0];
   const last = sorted.at(-1);
-  if (first == null || last == null) return 1;
+  if (first == null || last == null) {
+    return 1;
+  }
   const elapsed = Date.parse(`${last}T00:00:00Z`) - Date.parse(`${first}T00:00:00Z`);
   return Math.max(Math.round(elapsed / 86_400_000) + 1, 1);
 }

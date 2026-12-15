@@ -1,13 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { APPEND_ONLY_REASON, DENY_REASON, sizeReason } from "./gate";
-import {
-  assertDistinctSessions,
-  bySession,
-  caseId,
-  classifyResponse,
-  type Decision,
-  type Present,
-} from "./decisions";
+import { assertDistinctSessions, bySession, caseId, classifyResponse } from "./decisions";
+import type { Decision, Present } from "./decisions";
 
 describe("classifyResponse", () => {
   it.each<[string, string | null, Decision]>([

@@ -12,7 +12,9 @@ const Input = z.looseObject({
 
 async function main(): Promise<void> {
   const input = Input.parse(JSON.parse(await Bun.stdin.text()));
-  if (isPlanMode(input)) return;
+  if (isPlanMode(input)) {
+    return;
+  }
   await snapshot(input.session_id, input.cwd, lintTargets(input.cwd));
 }
 

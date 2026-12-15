@@ -51,7 +51,9 @@ async function casePins(suite: string): Promise<Pin[]> {
 
 async function latest(name: string): Promise<string> {
   const response = await fetch(`https://registry.npmjs.org/${name.replace("/", "%2F")}/latest`);
-  if (!response.ok) throw new Error(`registry returned ${response.status} for ${name}`);
+  if (!response.ok) {
+    throw new Error(`registry returned ${response.status} for ${name}`);
+  }
   return Latest.parse(await response.json()).version;
 }
 

@@ -1,6 +1,8 @@
 import { Command } from "@commander-js/extra-typings";
-import { type Corpus, type Direction, key, PROFILES } from "./bucket";
-import { s3, type S3Options, type Storage } from "./storage";
+import { key, PROFILES } from "./bucket";
+import type { Corpus, Direction } from "./bucket";
+import { s3 } from "./storage";
+import type { S3Options, Storage } from "./storage";
 
 export async function sync(corpus: Corpus, direction: Direction, storage: Storage): Promise<void> {
   await Promise.all(
@@ -22,7 +24,9 @@ function leaf(corpus: Corpus, direction: Direction, storage: (options: S3Options
     .option("--dry-run", "print what would change")
     .action(async (options) => {
       await sync(corpus, direction, storage(options));
-      if (direction === "pull" && !options.dryRun) await corpus.afterPull?.();
+      if (direction === "pull" && !options.dryRun) {
+        await corpus.afterPull?.();
+      }
     });
 }
 

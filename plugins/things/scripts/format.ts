@@ -1,13 +1,19 @@
 export { table } from "table";
 
 export function formatDate(value: string | null): string {
-  if (value == null || value === "") return "";
+  if (value == null || value === "") {
+    return "";
+  }
   return value.slice(0, 10);
 }
 
 export function stringify(value: unknown): string {
-  if (Array.isArray(value)) return value.map(stringify).join(", ");
-  if (typeof value === "object" && value !== null) return JSON.stringify(value);
+  if (Array.isArray(value)) {
+    return value.map(stringify).join(", ");
+  }
+  if (typeof value === "object" && value !== null) {
+    return JSON.stringify(value);
+  }
   return String(value);
 }
 
@@ -18,7 +24,9 @@ export function selectColumns(
   rows: string[][],
   columns: string[] | undefined,
 ): [string[], string[][]] {
-  if (!columns || columns.length === 0) return [headers, rows];
+  if (!columns || columns.length === 0) {
+    return [headers, rows];
+  }
 
   const headerMap = new Map(headers.map((header, index) => [normalize(header), { header, index }]));
 

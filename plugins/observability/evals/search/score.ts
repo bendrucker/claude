@@ -9,7 +9,8 @@ import { table } from "table";
 import { z } from "zod";
 import { signFlipPValue } from "../../../../packages/evals/stats";
 import { renderSetVariables } from "../../skills/session/scripts/query";
-import { type Labeled, type Scored, score } from "./metrics";
+import { score } from "./metrics";
+import type { Labeled, Scored } from "./metrics";
 
 const SKILL = join(import.meta.dirname, "..", "..", "skills", "session");
 const INDEX = join(import.meta.dirname, "..", "session", "data", "session.duckdb");
@@ -90,7 +91,9 @@ function parseArm(value: string, previous: Arm[] = []): Arm[] {
 
 function count(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 1) throw new InvalidArgumentError("Not a positive count.");
+  if (!Number.isInteger(n) || n < 1) {
+    throw new InvalidArgumentError("Not a positive count.");
+  }
   return n;
 }
 
@@ -98,7 +101,9 @@ const f = (n: number) => n.toFixed(3);
 
 /** Blank for the base arm, and `-` when no query's P@5 moved. */
 function pCell(p: number | undefined): string {
-  if (p === undefined) return "";
+  if (p === undefined) {
+    return "";
+  }
   return Number.isNaN(p) ? "-" : f(p);
 }
 
@@ -149,8 +154,9 @@ const program = new Command()
       ({ name, skill, index }) => ({ name, skill, index: index ?? o.index }),
     );
     const labels = await loadLabels(o.labels, o.tag);
-    if (labels.length === 0)
+    if (labels.length === 0) {
       throw new Error(`No labels in ${o.labels}${o.tag === undefined ? "" : ` tagged ${o.tag}`}`);
+    }
     const runs: Run[] = [];
     for (const l of labels) {
       for (const a of arms) {
@@ -208,4 +214,6 @@ const program = new Command()
     );
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

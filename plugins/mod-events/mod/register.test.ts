@@ -1,5 +1,6 @@
 import type { On } from "claude-code";
-import { describe, expect, mock, test, type Engine, type Plugin } from "claude-code/testing";
+import { describe, expect, mock, test } from "claude-code/testing";
+import type { Engine, Plugin } from "claude-code/testing";
 import type { ModEventsInput, ModEventsRecord } from "../types";
 import { surfaceOf } from "./register.ts";
 
@@ -49,8 +50,12 @@ function world(
   on("session.version", () => ({ value: { version: "2.1.291" } }));
   on("turn.start", ($, e) => ({ turnId: e.turnId }));
   on("fs.write", async ($, e) => {
-    if (!isWritable) throw new Error("EACCES");
-    if (writeMs > 0) await clock.sleep(writeMs);
+    if (!isWritable) {
+      throw new Error("EACCES");
+    }
+    if (writeMs > 0) {
+      await clock.sleep(writeMs);
+    }
     writes.set(e.path, e.text);
     history.push({ path: e.path, text: e.text });
     return { value: undefined };
@@ -134,7 +139,9 @@ describe("emit", () => {
       ]);
       for (const [i, write] of w.history.entries()) {
         const previous = w.history.slice(0, i).findLast((earlier) => earlier.path === write.path);
-        if (previous !== undefined) expect(write.text.startsWith(previous.text)).toBe(true);
+        if (previous !== undefined) {
+          expect(write.text.startsWith(previous.text)).toBe(true);
+        }
       }
     },
   );

@@ -87,7 +87,9 @@ describe("check.ts", () => {
       { name: "nonexistent file", write: false, content: "", expected: null },
     ])("returns $expected for $name", async ({ write, content, expected }) => {
       const filePath = join(testDir, "file.txt");
-      if (write) await Bun.write(filePath, content);
+      if (write) {
+        await Bun.write(filePath, content);
+      }
       const target = write ? filePath : "/nonexistent/file.txt";
       expect(await hasTrailingNewline(target)).toBe(expected);
     });
@@ -128,7 +130,9 @@ describe("ensure.ts", () => {
       { name: "nonexistent file", write: false, content: "", message: null, newline: null },
     ])("$name", async ({ write, content, message, newline }) => {
       const filePath = join(testDir, "file.txt");
-      if (write) await Bun.write(filePath, content);
+      if (write) {
+        await Bun.write(filePath, content);
+      }
       const target = write ? filePath : "/nonexistent/file.txt";
       expect(await ensureTrailingNewline(target)).toBe(message);
       if (newline !== null) {

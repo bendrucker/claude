@@ -4,7 +4,8 @@
 import { rename } from "node:fs/promises";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { type BodyContext, decide, headingCaseCorrection, scanBody } from "./body-rules";
+import { decide, headingCaseCorrection, scanBody } from "./body-rules";
+import type { BodyContext } from "./body-rules";
 import { currentBody } from "./current-body";
 import { endorsementsDir, isEndorsed } from "./endorsement";
 import type { HeadingCaseViolation } from "./heading-case";
@@ -105,8 +106,12 @@ export async function processInput(
   const file = resolved.kind === "text" ? resolved.file : null;
   if (file !== null) {
     const correction = headingCaseCorrection(body, matches);
-    if (correction === null) return decide(matches);
-    if (!(await replaceFile(file, correction.body))) return decide(matches);
+    if (correction === null) {
+      return decide(matches);
+    }
+    if (!(await replaceFile(file, correction.body))) {
+      return decide(matches);
+    }
     return decide(
       matches.filter((match) => match.id !== "heading-case"),
       correctionNote(file, correction.headings),

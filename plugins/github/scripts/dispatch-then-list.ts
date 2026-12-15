@@ -22,21 +22,29 @@ interface CommandInput {
 }
 
 function hasCommand(toolInput: unknown): toolInput is CommandInput {
-  if (toolInput == null || typeof toolInput !== "object" || !("command" in toolInput)) return false;
+  if (toolInput == null || typeof toolInput !== "object" || !("command" in toolInput)) {
+    return false;
+  }
   return typeof toolInput.command === "string";
 }
 
 function field(value: unknown, key: string): string | null {
-  if (value == null || typeof value !== "object") return null;
-  const found: unknown = Reflect.get(value, key);
+  if (value == null || typeof value !== "object") {
+    return null;
+  }
+  const found: unknown = Object.getOwnPropertyDescriptor(value, key)?.value;
   return typeof found === "string" ? found : null;
 }
 
 export function decide(input: unknown): SyncHookJSONOutput | null {
-  const toolInput: unknown =
-    input != null && typeof input === "object" ? Reflect.get(input, "tool_input") : null;
-  if (!hasCommand(toolInput)) return null;
-  if (!invokesWorkflowRun(toolInput.command) || !invokesRunList(toolInput.command)) return null;
+  const toolInput =
+    input != null && typeof input === "object" && "tool_input" in input ? input.tool_input : null;
+  if (!hasCommand(toolInput)) {
+    return null;
+  }
+  if (!invokesWorkflowRun(toolInput.command) || !invokesRunList(toolInput.command)) {
+    return null;
+  }
   return {
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
@@ -50,7 +58,9 @@ export function decide(input: unknown): SyncHookJSONOutput | null {
 export function metricsPath(
   env: string | undefined = process.env.CLAUDE_HOOK_METRICS,
 ): string | null {
-  if (env !== undefined && OFF_VALUES.has(env.toLowerCase())) return null;
+  if (env !== undefined && OFF_VALUES.has(env.toLowerCase())) {
+    return null;
+  }
   const dir =
     env != null && env !== "" && !ON_VALUES.has(env.toLowerCase())
       ? env
@@ -59,7 +69,9 @@ export function metricsPath(
 }
 
 function record(input: unknown, denied: boolean, started: number, path: string | null): void {
-  if (path === null) return;
+  if (path === null) {
+    return;
+  }
   const metric = {
     ts: new Date().toISOString(),
     session_id: field(input, "session_id") ?? "",
@@ -81,7 +93,9 @@ async function main(): Promise<void> {
   const input: unknown = JSON.parse(await Bun.stdin.text());
   const output = decide(input);
   record(input, output !== null, started, metricsPath());
-  if (output) process.stdout.write(`${JSON.stringify(output)}\n`);
+  if (output) {
+    process.stdout.write(`${JSON.stringify(output)}\n`);
+  }
 }
 
 if (import.meta.main) {

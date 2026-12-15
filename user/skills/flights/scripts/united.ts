@@ -62,7 +62,9 @@ const CABINS = new Set([
 
 function miles(token: string): number | null {
   const value = amount((MILES.exec(token) ?? BARE_MILES.exec(token))?.[1]);
-  if (value === null) return null;
+  if (value === null) {
+    return null;
+  }
   // "22.5k" is thousands. A bare "22500" is already absolute.
   return /k$/i.test(token.replace(/\s*miles$/i, "")) ? Math.round(value * 1000) : value;
 }
@@ -70,7 +72,9 @@ function miles(token: string): number | null {
 function firstMatch(lines: string[], pattern: RegExp): string | null {
   for (const line of lines) {
     const captured = pattern.exec(line)?.[1];
-    if (present(captured)) return captured;
+    if (present(captured)) {
+      return captured;
+    }
   }
   return null;
 }
@@ -79,7 +83,9 @@ function parseFares(lines: string[]): AwardFare[] {
   const fares: AwardFare[] = [];
 
   for (const [index, line] of lines.entries()) {
-    if (!CABINS.has(line)) continue;
+    if (!CABINS.has(line)) {
+      continue;
+    }
 
     const window = lines.slice(index + 1, index + 22);
     const stop = window.findIndex((entry) => CABINS.has(entry) || entry === "Not available");
@@ -88,7 +94,9 @@ function parseFares(lines: string[]): AwardFare[] {
     const amounts: number[] = [];
     for (const entry of scope) {
       const value = miles(entry);
-      if (value !== null) amounts.push(value);
+      if (value !== null) {
+        amounts.push(value);
+      }
     }
 
     const discounted = scope.includes("Was") && scope.includes("Now");
@@ -150,8 +158,9 @@ export function parseAwardResults(text: string): UnitedFlight[] {
     const arriveTime = firstMatch(block, ARRIVING);
     const origin = firstMatch(block, ORIGIN);
     const destination = firstMatch(block, DESTINATION);
-    if (!present(departTime) || !present(arriveTime) || !present(origin) || !present(destination))
+    if (!present(departTime) || !present(arriveTime) || !present(origin) || !present(destination)) {
       continue;
+    }
 
     flights.push({
       stops: block[0] ?? "?",
@@ -208,14 +217,16 @@ export function searchUrl(
   return `https://www.united.com/en/us/fsr/choose-flights?${params}`;
 }
 
-const DIM = "\x1b[90m";
-const GREEN = "\x1b[32m";
-const YELLOW = "\x1b[33m";
-const RESET = "\x1b[0m";
+const DIM = "\u001b[90m";
+const GREEN = "\u001b[32m";
+const YELLOW = "\u001b[33m";
+const RESET = "\u001b[0m";
 
 function minutesOfDay(time: string): number {
   const match = /(\d+):(\d+)/.exec(time);
-  if (!match) return 0;
+  if (!match) {
+    return 0;
+  }
   const hour = Number(match[1]) % 12;
   return (hour + (time.toUpperCase().includes("PM") ? 12 : 0)) * 60 + Number(match[2]);
 }

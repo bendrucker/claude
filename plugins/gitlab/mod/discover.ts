@@ -1,3 +1,4 @@
+import type { JsonObject } from "../json.ts";
 export interface MrRef {
   /** Host with port when present, e.g. `gitlab.com` or `git.corp:8443`. */
   host: string;
@@ -65,9 +66,14 @@ function withoutAssignments(tokens: string[]): string[] {
 function gitSubcommand(tokens: string[]): string | undefined {
   for (let i = 1; i < tokens.length; i++) {
     const token = tokens[i];
-    if (token === undefined) break;
-    if (token === "-C" || token === "-c") i++;
-    else if (!token.startsWith("-")) return token;
+    if (token === undefined) {
+      break;
+    }
+    if (token === "-C" || token === "-c") {
+      i++;
+    } else if (!token.startsWith("-")) {
+      return token;
+    }
   }
   return undefined;
 }
@@ -80,14 +86,20 @@ function viewedRefs(output: string): MrRef[] {
   const lines = output.split("\n").map((line) => line.replace(/^\s*remote:\s*/, ""));
   const refs: MrRef[] = [];
   for (const [i, line] of lines.entries()) {
-    if (!/View merge request for\b/.test(line)) continue;
+    if (!/View merge request for\b/.test(line)) {
+      continue;
+    }
     for (const next of lines.slice(i + 1)) {
       if (next.trim() === "") {
-        if (refs.length > 0) break;
+        if (refs.length > 0) {
+          break;
+        }
         continue;
       }
       const found = refsIn(next);
-      if (found.length === 0) break;
+      if (found.length === 0) {
+        break;
+      }
       refs.push(...found);
     }
   }
@@ -100,27 +112,43 @@ export function mrUrlsOf(command: string, output: string): MrRef[] {
   let pushed = false;
   for (const raw of segmentsOf(command)) {
     const tokens = withoutAssignments(raw);
-    if (tokens[0] === "glab" && isGlabCreate(tokens)) created = true;
-    if (tokens[0] === "git" && gitSubcommand(tokens) === "push") pushed = true;
+    if (tokens[0] === "glab" && isGlabCreate(tokens)) {
+      created = true;
+    }
+    if (tokens[0] === "git" && gitSubcommand(tokens) === "push") {
+      pushed = true;
+    }
   }
-  if (created) refs.push(...refsIn(output));
-  if (pushed) refs.push(...viewedRefs(output));
+  if (created) {
+    refs.push(...refsIn(output));
+  }
+  if (pushed) {
+    refs.push(...viewedRefs(output));
+  }
 
   const seen = new Set<string>();
   return refs.filter((ref) => !seen.has(ref.key) && seen.add(ref.key));
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null;
 }
 
 export function bashOf(event: unknown): { command: string; output: string } | undefined {
-  if (!isRecord(event) || event.tool_name !== "Bash") return undefined;
+  if (!isRecord(event) || event.tool_name !== "Bash") {
+    return undefined;
+  }
   const { tool_input: input, tool_response: response } = event;
-  if (!isRecord(input) || typeof input.command !== "string") return undefined;
+  if (!isRecord(input) || typeof input.command !== "string") {
+    return undefined;
+  }
   const command = input.command;
-  if (typeof response === "string") return { command, output: response };
-  if (!isRecord(response)) return undefined;
+  if (typeof response === "string") {
+    return { command, output: response };
+  }
+  if (!isRecord(response)) {
+    return undefined;
+  }
   const parts = [response.stdout, response.stderr].filter(
     (p): p is string => typeof p === "string",
   );
@@ -129,21 +157,33 @@ export function bashOf(event: unknown): { command: string; output: string } | un
 
 export function parseMrCommand(args: string): MrCommand {
   const tokens = args.trim().split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return { kind: "toggle" };
+  if (tokens.length === 0) {
+    return { kind: "toggle" };
+  }
   const [subcommand, ...rest] = tokens;
-  if (subcommand !== "track" && subcommand !== "untrack") return { kind: "invalid", reason: USAGE };
-  if (rest.length !== 1) return { kind: "invalid", reason: USAGE };
+  if (subcommand !== "track" && subcommand !== "untrack") {
+    return { kind: "invalid", reason: USAGE };
+  }
+  if (rest.length !== 1) {
+    return { kind: "invalid", reason: USAGE };
+  }
   const arg = rest[0];
-  if (arg === undefined) return { kind: "invalid", reason: USAGE };
+  if (arg === undefined) {
+    return { kind: "invalid", reason: USAGE };
+  }
   const ref = parseMrUrl(arg);
   if (subcommand === "track") {
     return ref
       ? { kind: "track", ref }
       : { kind: "invalid", reason: `not a merge request URL: ${arg}` };
   }
-  if (ref) return { kind: "untrack", ref };
+  if (ref) {
+    return { kind: "untrack", ref };
+  }
   const iid = /^!?(\d+)$/.exec(arg);
   const n = Number(iid?.[1]);
-  if (n > 0) return { kind: "untrack", iid: n };
+  if (n > 0) {
+    return { kind: "untrack", iid: n };
+  }
   return { kind: "invalid", reason: `not a merge request URL or !iid: ${arg}` };
 }

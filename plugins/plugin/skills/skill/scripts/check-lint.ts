@@ -11,7 +11,9 @@ type LintSkillFn = (dir: string) => SkillLintResult | Promise<SkillLintResult>;
 // A references/*.md edit lints the skill that owns it, so reference-scoped rules
 // reach the author at the edit rather than waiting for CI.
 function skillDirOf(filePath: string): string | null {
-  if (basename(filePath) === "SKILL.md") return dirname(filePath);
+  if (basename(filePath) === "SKILL.md") {
+    return dirname(filePath);
+  }
 
   const parent = dirname(filePath);
   return basename(parent) === "references" ? dirname(parent) : null;
@@ -25,11 +27,15 @@ async function lintMessages(skillDir: string, lintSkill: LintSkillFn): Promise<s
     // A references/ directory outside a skill has no SKILL.md to lint.
     return [];
   }
-  if (result.errors === 0 && result.warnings === 0) return [];
+  if (result.errors === 0 && result.warnings === 0) {
+    return [];
+  }
 
   const messages: string[] = [];
   for (const r of result.results) {
-    if (r.passed) continue;
+    if (r.passed) {
+      continue;
+    }
     const where = r.reference === undefined ? "" : ` (${r.reference})`;
     messages.push(`[${r.severity}] ${r.rule}${where}: ${r.message}`);
   }
@@ -41,13 +47,19 @@ export async function processPostToolUse(
   lintSkill: LintSkillFn = defaultLintSkill,
 ): Promise<SyncHookJSONOutput | null> {
   const filePath = filePathOf(input.tool_input);
-  if (filePath == null || filePath === "") return null;
+  if (filePath == null || filePath === "") {
+    return null;
+  }
 
   const skillDir = skillDirOf(filePath);
-  if (skillDir == null) return null;
+  if (skillDir == null) {
+    return null;
+  }
 
   const messages = await lintMessages(skillDir, lintSkill);
-  if (messages.length === 0) return null;
+  if (messages.length === 0) {
+    return null;
+  }
 
   return {
     hookSpecificOutput: {

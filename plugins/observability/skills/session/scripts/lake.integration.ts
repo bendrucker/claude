@@ -4,10 +4,12 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
-import { type DuckDBConnection, DuckDBInstance } from "@duckdb/node-api";
+import { DuckDBInstance } from "@duckdb/node-api";
+import type { DuckDBConnection } from "@duckdb/node-api";
 import { z } from "zod";
 import { ensureIndex, getDb, sessionDbPath } from "./db";
-import { LakeBudgetError, type LakeOptions, publish, queryLake, readerInit } from "./lake";
+import { LakeBudgetError, publish, queryLake, readerInit } from "./lake";
+import type { LakeOptions } from "./lake";
 
 const fixturesDir = join(import.meta.dirname, "..", "fixtures", "sessions");
 

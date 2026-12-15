@@ -3,7 +3,6 @@ import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";
 import {
   coveredLines,
-  type FileCoverage,
   formatLcov,
   formatRanges,
   lineCoverage,
@@ -11,6 +10,7 @@ import {
   parseLcov,
   uncoveredLines,
 } from "./lcov";
+import type { FileCoverage } from "./lcov";
 
 // A trailing `\r` is indistinguishable from a CRLF line ending.
 const fileCoverage: gs.PrintableGenerator<FileCoverage> = gs.record({
@@ -21,7 +21,9 @@ const fileCoverage: gs.PrintableGenerator<FileCoverage> = gs.record({
 });
 
 function defined<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error("expected a value");
+  if (value === undefined) {
+    throw new Error("expected a value");
+  }
   return value;
 }
 

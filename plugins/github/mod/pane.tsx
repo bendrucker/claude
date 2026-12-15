@@ -1,6 +1,8 @@
 import type { EngineInterface, RenderElement, RenderInput } from "claude-code";
-import { type Action, canRerun, mergeLabel, mergeModeOf } from "./actions.ts";
-import { nameOf, OCT, type Part, SEP, type Snapshot, statusPartsOf, turnOf } from "./pr.ts";
+import { canRerun, mergeLabel, mergeModeOf } from "./actions.ts";
+import type { Action } from "./actions.ts";
+import { nameOf, OCT, SEP, statusPartsOf, turnOf } from "./pr.ts";
+import type { Part, Snapshot } from "./pr.ts";
 
 export const PANE = "pr";
 export const MUTED = "muted";
@@ -77,7 +79,9 @@ const DECISIONS: Record<string, Part> = {
 
 function ago(ms: number): string {
   const minutes = Math.floor(Math.abs(ms) / 60_000);
-  if (minutes < 1) return "";
+  if (minutes < 1) {
+    return "";
+  }
   return minutes < 60 ? `${minutes}m` : `${Math.round(minutes / 6) / 10}h`;
 }
 
@@ -89,9 +93,12 @@ const people = (names: string[]) => names.map((name) => `@${name}`).join(", ");
 
 function checkParts(s: Snapshot): Part[] {
   const passed = s.total - s.pending - s.failed.length;
-  if (s.total === 0) return [{ text: "none reported", tone: "subtle" }];
-  if (passed === s.total)
+  if (s.total === 0) {
+    return [{ text: "none reported", tone: "subtle" }];
+  }
+  if (passed === s.total) {
     return [{ text: `${OCT.checkCircle} all ${s.total} passed`, tone: "success" }];
+  }
   return kept([
     s.failed.length > 0
       ? { text: `${OCT.xCircle} ${s.failed.length} failed`, tone: "error" }
@@ -141,7 +148,9 @@ function mergeParts(s: Snapshot): Part[] {
 
 // A narrow pane keeps a subtle part only when it is the section's whole answer.
 function essential(parts: Part[], isNarrow: boolean): Part[] {
-  if (!isNarrow) return parts;
+  if (!isNarrow) {
+    return parts;
+  }
   const loud = parts.filter((part) => part.tone !== "subtle");
   return loud.length > 0 ? loud : parts;
 }
@@ -180,8 +189,12 @@ export function drawPane(
   const next = seen.due - now;
   const nextText = next >= 60_000 ? `in ${ago(next)}` : "soon";
   let timing = `polled ${since(now - seen.polledAt)} · next ${nextText}`;
-  if (isNarrow) timing = `next ${nextText}`;
-  if (seen.isPolling) timing = "refreshing…";
+  if (isNarrow) {
+    timing = `next ${nextText}`;
+  }
+  if (seen.isPolling) {
+    timing = "refreshing…";
+  }
   const footer = (
     <Box flexDirection="row" justifyContent="space-between" marginTop={1}>
       <Text dimColor>{timing}</Text>
@@ -236,7 +249,9 @@ export function drawPane(
         />
       ),
     ].filter((button) => button !== undefined);
-    if (buttons.length === 0) return undefined;
+    if (buttons.length === 0) {
+      return undefined;
+    }
     return (
       <Box flexDirection="row" flexWrap="wrap" columnGap={2}>
         {buttons}

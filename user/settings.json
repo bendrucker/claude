@@ -143,7 +143,7 @@
       "source": {
         "source": "github",
         "repo": "backnotprop/plannotator",
-        "ref": "v0.29.29"
+        "ref": "v0.29.32"
       }
     }
   },
@@ -327,6 +327,7 @@
     "AGENT_BROWSER_IDLE_TIMEOUT_MS": "600000",
     "CLAUDE_CODE_DISABLE_ARTIFACT": "1",
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
-    "PLANNOTATOR_INBOX_NOTES": "0"
+    "PLANNOTATOR_INBOX_NOTES": "0",
+    "CLAUDE_CODE_AUTO_CONNECT_IDE": "true"
   }
 }

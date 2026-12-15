@@ -12,12 +12,16 @@ export function segments(command: string): Segment[] {
   let word: string | undefined;
 
   const endWord = () => {
-    if (word !== undefined) words.push(word);
+    if (word !== undefined) {
+      words.push(word);
+    }
     word = undefined;
   };
   const endSegment = (isBackground: boolean) => {
     endWord();
-    if (words.length > 0) out.push({ words, isBackground });
+    if (words.length > 0) {
+      out.push({ words, isBackground });
+    }
     words = [];
   };
 
@@ -73,14 +77,20 @@ export function splitPrefix(words: string[]): { env: Map<string, string>; argv: 
   let i = 0;
   for (; i < words.length; i++) {
     const word = words[i] ?? "";
-    if (PREFIXES.has(word)) continue;
+    if (PREFIXES.has(word)) {
+      continue;
+    }
     if (word === "timeout") {
-      while (i + 1 < words.length && !DURATION.test(words[i + 1] ?? "")) i++;
+      while (i + 1 < words.length && !DURATION.test(words[i + 1] ?? "")) {
+        i++;
+      }
       i++;
       continue;
     }
     const match = ASSIGNMENT.exec(word);
-    if (match === null) break;
+    if (match === null) {
+      break;
+    }
     env.set(match[1] ?? "", match[2] ?? "");
   }
   return { env, argv: words.slice(i) };

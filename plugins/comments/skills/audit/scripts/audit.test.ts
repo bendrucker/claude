@@ -5,12 +5,15 @@ import { basename, join } from "node:path";
 import { $ } from "bun";
 import { z } from "zod";
 import type { Shape, ShapeRate } from "../../../detection/history";
-import { shardJudge, type ShardJudge } from "../../../judge/adapter";
+import { shardJudge } from "../../../judge/adapter";
+import type { ShardJudge } from "../../../judge/adapter";
 import type { ShardComment, WrittenJob } from "../../../judge/job";
 import type { Verdict } from "../../../judge/schema";
-import { apply, type ApplyOptions, type ApplyResult } from "./apply";
+import { apply } from "./apply";
+import type { ApplyOptions, ApplyResult } from "./apply";
 import type { AuditIo } from "./io";
-import { describeHistory, preflight, type PreflightOptions } from "./preflight";
+import { describeHistory, preflight } from "./preflight";
+import type { PreflightOptions } from "./preflight";
 
 const TS_SOURCE = [
   "// increment the counter",
@@ -83,7 +86,9 @@ const SCRIPT: [needle: string, verdict: Verdict][] = [
 
 function verdictFor(comment: ShardComment): Verdict {
   const hit = SCRIPT.find(([needle]) => comment.text.includes(needle));
-  if (!hit) throw new Error(`No scripted verdict for ${comment.path}: ${comment.text}`);
+  if (!hit) {
+    throw new Error(`No scripted verdict for ${comment.path}: ${comment.text}`);
+  }
   return hit[1];
 }
 
@@ -171,7 +176,9 @@ async function judgedJob(options: Partial<PreflightOptions> = {}): Promise<Writt
     { ...PREFLIGHT, jobBase: jobs, ...options },
     { io: capture().io, judge: shardJudge(scripted) },
   );
-  if (!job) throw new Error("preflight found no comments");
+  if (!job) {
+    throw new Error("preflight found no comments");
+  }
   return job;
 }
 
@@ -441,7 +448,9 @@ describe("apply", () => {
       { ...PREFLIGHT, jobBase: join(root, "unjudged") },
       { io: capture().io, judge: () => Promise.resolve() },
     );
-    if (!unjudged) throw new Error("preflight found no comments");
+    if (!unjudged) {
+      throw new Error("preflight found no comments");
+    }
     expect(await rejection(runApply(unjudged))).toMatch(/No verdicts for shard\(s\) 0 in/);
   });
 
@@ -471,7 +480,9 @@ describe("apply", () => {
     const first = await readJson(firstPath, VerdictFile);
     const second = await readJson(secondPath, VerdictFile);
     const moved = second.verdicts.pop();
-    if (!moved) throw new Error("second shard has no verdicts");
+    if (!moved) {
+      throw new Error("second shard has no verdicts");
+    }
     first.verdicts.push(moved);
     await Bun.write(firstPath, JSON.stringify(first));
     await Bun.write(secondPath, JSON.stringify(second));

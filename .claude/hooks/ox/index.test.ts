@@ -13,6 +13,7 @@ import {
   processPostToolUse,
   runOxlintAgent,
 } from ".";
+import type { JsonObject } from "../../../packages/decode/index";
 
 // Every check here spawns oxlint over a real fixture.
 setDefaultTimeout(30_000);
@@ -31,10 +32,7 @@ function contextFrom(result: SyncHookJSONOutput | null): string | undefined {
 
 let tempDir: string;
 
-function mockPostToolUseInput(
-  toolName: string,
-  toolInput: Record<string, unknown>,
-): PostToolUseHookInput {
+function mockPostToolUseInput(toolName: string, toolInput: JsonObject): PostToolUseHookInput {
   return {
     session_id: "test-session",
     hook_event_name: "PostToolUse",

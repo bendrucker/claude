@@ -51,7 +51,9 @@ function getLanguage(filePath: string): string | null {
 
 export function findIgnorePattern(content: string, language: string): PatternMatch | null {
   const config = LANGUAGES[language];
-  if (!config) return null;
+  if (!config) {
+    return null;
+  }
   for (const pattern of config.patterns) {
     const match = content.match(pattern.regex);
     if (match) {
@@ -67,7 +69,9 @@ export function hasNewIgnore(
   language: string,
 ): PatternMatch | null {
   const newPattern = findIgnorePattern(newString, language);
-  if (!newPattern) return null;
+  if (!newPattern) {
+    return null;
+  }
 
   const oldPattern = findIgnorePattern(oldString, language);
   if (oldPattern && newPattern.match === oldPattern.match) {
@@ -94,7 +98,9 @@ function getMarkerPath(sessionId: string): string {
 export async function isCleanupAgentActive(sessionId: string): Promise<boolean> {
   const markerPath = getMarkerPath(sessionId);
   const file = Bun.file(markerPath);
-  if (!(await file.exists())) return false;
+  if (!(await file.exists())) {
+    return false;
+  }
   const age = Date.now() - file.lastModified;
   if (age > MARKER_TTL_MS) {
     await file.delete();
@@ -132,12 +138,16 @@ export async function processInput(
 
   if (toolName === "Write") {
     const writeInput = WriteInput.safeParse(input.tool_input).data;
-    if (!writeInput) return null;
+    if (!writeInput) {
+      return null;
+    }
     filePath = writeInput.file_path;
     newContent = writeInput.content;
   } else if (toolName === "Edit") {
     const editInput = EditInput.safeParse(input.tool_input).data;
-    if (!editInput) return null;
+    if (!editInput) {
+      return null;
+    }
     filePath = editInput.file_path;
     oldContent = editInput.old_string;
     newContent = editInput.new_string;

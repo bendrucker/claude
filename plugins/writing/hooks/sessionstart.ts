@@ -3,4 +3,6 @@
 import { ensurePackages, valeBinary } from "../detection/vale";
 
 const binary = valeBinary();
-if (binary !== null) await ensurePackages(binary);
+if (binary !== null) {
+  await ensurePackages(binary);
+}

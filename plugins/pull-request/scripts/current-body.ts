@@ -32,7 +32,9 @@ async function view(cli: keyof typeof OUTPUT, argv: string[], cwd: string): Prom
       timeout: TIMEOUT_MS,
     });
     const [stdout, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-    if (code !== 0) return null;
+    if (code !== 0) {
+      return null;
+    }
     return output.schema.safeParse(JSON.parse(stdout)).data ?? null;
   } catch {
     // A missing CLI, an unparsable reply, or a timeout means the edit is

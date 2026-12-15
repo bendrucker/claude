@@ -12,9 +12,9 @@ import {
 
 const SCHEMAS_DIR = join(import.meta.dirname, "../../schemas");
 
-const green = (s: string) => `\x1b[32m${s}\x1b[0m`;
-const red = (s: string) => `\x1b[31m${s}\x1b[0m`;
-const yellow = (s: string) => `\x1b[33m${s}\x1b[0m`;
+const green = (s: string) => `\u001b[32m${s}\u001b[0m`;
+const red = (s: string) => `\u001b[31m${s}\u001b[0m`;
+const yellow = (s: string) => `\u001b[33m${s}\u001b[0m`;
 
 const check = new Command("check").action(async () => {
   let failed = false;
@@ -52,7 +52,9 @@ const check = new Command("check").action(async () => {
       }
     }
   }
-  if (failed) process.exit(1);
+  if (failed) {
+    process.exit(1);
+  }
   if (warned) {
     console.log(yellow("\nSchema overlays apply, but some ops overwrite an upstream definition."));
     return;

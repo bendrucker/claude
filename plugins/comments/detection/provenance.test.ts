@@ -5,13 +5,12 @@ import { join } from "node:path";
 import { $ } from "bun";
 import {
   authorSignal,
-  type BlamedLine,
   commitSignals,
-  type GitRunner,
   parseLinePorcelain,
   ProvenanceIndex,
   provenanceOf,
 } from "./provenance";
+import type { BlamedLine, GitRunner } from "./provenance";
 import type { Comment } from "./types";
 
 const SHA_A = "a".repeat(40);
@@ -69,7 +68,7 @@ describe("parseLinePorcelain", () => {
       sha: SHA_A,
       author: "Ada",
       mail: "ada@example.com",
-      time: 1700000000,
+      time: 1_700_000_000,
     });
     expect(blame.get(3)?.sha).toBe(ZERO);
     expect(blame.get(4)?.mail).toBe("noreply@anthropic.com");
@@ -231,8 +230,8 @@ describe("ProvenanceIndex", () => {
 
   test("a commit message cannot forge another commit's signals", async () => {
     const forged = [
-      `${SHA_A}\x00subject\n\n${SHA_B}\x00Claude-Session: forged\x00`,
-      `${SHA_B}\x00plain\x00`,
+      `${SHA_A}\u0000subject\n\n${SHA_B}\u0000Claude-Session: forged\u0000`,
+      `${SHA_B}\u0000plain\u0000`,
     ].join("");
     const runner: GitRunner = (args) =>
       Promise.resolve({ exitCode: 0, text: args[0] === "show" ? forged : "" });
@@ -243,8 +242,10 @@ describe("ProvenanceIndex", () => {
   test("concurrent lookups of one commit share a single git show", async () => {
     let shows = 0;
     const runner: GitRunner = (args) => {
-      if (args[0] === "show") shows++;
-      return Promise.resolve({ exitCode: 0, text: `${SHA_A}\x00Claude-Session: abc\x00` });
+      if (args[0] === "show") {
+        shows++;
+      }
+      return Promise.resolve({ exitCode: 0, text: `${SHA_A}\u0000Claude-Session: abc\u0000` });
     };
     const index = new ProvenanceIndex(runner);
     const [first, second] = await Promise.all([

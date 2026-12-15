@@ -28,14 +28,17 @@ const falseNegatives: { text: string; signals: string[] }[] = [];
 for (const item of labeled) {
   const { flagged, signals } = classifyPrHeading(item.text);
   const isBad = item.verdict === "bad";
-  if (isBad && flagged) tp++;
-  else if (isBad && !flagged) {
+  if (isBad && flagged) {
+    tp++;
+  } else if (isBad && !flagged) {
     fn++;
     falseNegatives.push({ text: item.text, signals });
   } else if (!isBad && flagged) {
     fp++;
     falsePositives.push({ text: item.text, signals });
-  } else tn++;
+  } else {
+    tn++;
+  }
 }
 
 const precision = tp + fp === 0 ? 0 : tp / (tp + fp);

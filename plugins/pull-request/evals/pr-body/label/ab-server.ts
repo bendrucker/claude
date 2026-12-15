@@ -43,8 +43,9 @@ export function createHandler({
   const byId = new Map(pairs.map((p) => [p.id, p]));
   return async (req) => {
     const url = new URL(req.url);
-    if (url.pathname === "/")
+    if (url.pathname === "/") {
       return fileResponse(join(import.meta.dirname, "ab.html"), "text/html; charset=utf-8");
+    }
     if (url.pathname === "/api/pairs") {
       const labels = await savedLabels(labelsDir);
       return Response.json(
@@ -61,9 +62,13 @@ export function createHandler({
     const labelId = /^\/api\/label\/([\w-]+)$/.exec(url.pathname)?.[1];
     if (labelId !== undefined && req.method === "POST") {
       const pair = byId.get(labelId);
-      if (pair === undefined) return new Response("unknown pair", { status: 404 });
+      if (pair === undefined) {
+        return new Response("unknown pair", { status: 404 });
+      }
       const label = Label.safeParse(await req.json());
-      if (!label.success) return new Response(z.prettifyError(label.error), { status: 400 });
+      if (!label.success) {
+        return new Response(z.prettifyError(label.error), { status: 400 });
+      }
       await writeJson(labelsDir, pair.id, {
         id: pair.id,
         group: pair.group,

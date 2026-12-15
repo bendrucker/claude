@@ -3,14 +3,9 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import {
-  hookDenies,
-  loadRuns,
-  render,
-  type Runs,
-  tropeDensity,
-  WRITING_DENY_MARKERS,
-} from "./metrics";
+import { hookDenies, loadRuns, render, tropeDensity, WRITING_DENY_MARKERS } from "./metrics";
+import type { Runs } from "./metrics";
+import type { JsonObject } from "../../../../../packages/decode/index";
 
 const line = (obj: object): string => JSON.stringify(obj);
 
@@ -21,7 +16,7 @@ const toolUseResult = (toolUseId: string, text: string, isError = true) => ({
   },
 });
 
-const resultLine = (extra: Record<string, unknown> = {}) => ({
+const resultLine = (extra: JsonObject = {}) => ({
   type: "result",
   subtype: "success",
   result: "done",
@@ -116,7 +111,9 @@ describe("loadRuns and render", () => {
 
   function traceWith(tokens: number, denyText: string | undefined, out: string): string {
     const lines: object[] = [];
-    if (denyText !== undefined) lines.push(toolUseResult("t1", denyText));
+    if (denyText !== undefined) {
+      lines.push(toolUseResult("t1", denyText));
+    }
     lines.push(
       resultLine({
         result: `<out>\n${out}\n</out>`,

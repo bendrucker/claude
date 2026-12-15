@@ -1,10 +1,11 @@
 import { table } from "table";
-import { type FileCoverage, formatRanges, lineCoverage, uncoveredLines } from "./lcov";
+import { formatRanges, lineCoverage, uncoveredLines } from "./lcov";
+import type { FileCoverage } from "./lcov";
 
 // ANSI colors 0-15 (remapped by the terminal theme). See .claude/rules/scripts.md.
-const RESET = "\x1b[0m";
+const RESET = "\u001b[0m";
 function color(code: number, text: string): string {
-  return `\x1b[${code}m${text}${RESET}`;
+  return `\u001b[${code}m${text}${RESET}`;
 }
 
 function pctColor(pct: number): (text: string) => string {
@@ -25,7 +26,9 @@ function sortByCoverage(reports: FileCoverage[]): FileCoverage[] {
 }
 
 export function terminalReport(reports: FileCoverage[]): string {
-  if (reports.length === 0) return "No coverage data.";
+  if (reports.length === 0) {
+    return "No coverage data.";
+  }
 
   const sorted = sortByCoverage(reports);
   const rows = sorted.map((fc) => {
@@ -40,7 +43,9 @@ export function terminalReport(reports: FileCoverage[]): string {
   const details: string[] = [];
   for (const fc of sorted) {
     const uncovered = uncoveredLines(fc);
-    if (uncovered.length === 0) continue;
+    if (uncovered.length === 0) {
+      continue;
+    }
     details.push(`${color(31, fc.file)}: ${uncovered.join(", ")}`);
   }
 

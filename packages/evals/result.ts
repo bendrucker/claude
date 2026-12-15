@@ -1,7 +1,8 @@
 import { rm } from "node:fs/promises";
 import { mean } from "simple-statistics";
 import { z } from "zod";
-import { type RunRef, resultPath, tracePath, tracesDir } from "./layout";
+import { resultPath, tracePath, tracesDir } from "./layout";
+import type { RunRef } from "./layout";
 
 /**
  * The runner's `aggregate-result.json`, parsed loosely: the runner adds fields without renaming
@@ -47,10 +48,14 @@ export async function readResult(path: string): Promise<Result> {
  * recorded score.
  */
 export function score(run: Run, arm: string): number | null {
-  if (run.aborted !== undefined) return run.score;
+  if (run.aborted !== undefined) {
+    return run.score;
+  }
   const graders = run.graders.filter((g) => g.scored && (arm === "with" || !g.withOnly));
   const total = graders.reduce((sum, g) => sum + g.weight, 0);
-  if (total === 0) return run.score;
+  if (total === 0) {
+    return run.score;
+  }
   return graders.reduce((sum, g) => sum + (g.passed ? g.weight : 0), 0) / total;
 }
 
@@ -76,7 +81,9 @@ export function erroredRuns(result: Result): Errored[] {
     Object.entries(c.arms).flatMap(([arm, runs]) =>
       runs.flatMap((run, i) => {
         const error = runError(run);
-        if (error === undefined) return [];
+        if (error === undefined) {
+          return [];
+        }
         return [{ label: `${c.name}/${arm}/${i}: ${error}`, graded: run.graders.length > 0 }];
       }),
     ),
@@ -147,7 +154,11 @@ export async function writeResult(
 
 /** Every run in a result, in case, arm, and run order. */
 export function* eachRun(result: Result): Iterable<RunRef & { run: Run }> {
-  for (const c of result.cases)
-    for (const [arm, list] of Object.entries(c.arms))
-      for (const [n, run] of list.entries()) yield { case: c.name, arm, n, run };
+  for (const c of result.cases) {
+    for (const [arm, list] of Object.entries(c.arms)) {
+      for (const [n, run] of list.entries()) {
+        yield { case: c.name, arm, n, run };
+      }
+    }
+  }
 }

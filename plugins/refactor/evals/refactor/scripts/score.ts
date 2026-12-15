@@ -2,11 +2,8 @@
 
 import { z } from "zod";
 import { resultPath } from "../../../../../packages/evals/layout";
-import {
-  Case as RunnerCase,
-  type Grader,
-  Result as RunnerResult,
-} from "../../../../../packages/evals/result";
+import { Case as RunnerCase, Result as RunnerResult } from "../../../../../packages/evals/result";
+import type { Grader } from "../../../../../packages/evals/result";
 
 const CaseGrader = z.looseObject({
   name: z.string(),
@@ -95,7 +92,9 @@ function rescoreCase(c: Case): Case {
 
 if (import.meta.main) {
   const [output] = process.argv.slice(2);
-  if (output === undefined) throw new Error("usage: score.ts <results dir>");
+  if (output === undefined) {
+    throw new Error("usage: score.ts <results dir>");
+  }
   const path = resultPath(output);
   const result = Result.parse(await Bun.file(path).json());
   const cases = result.cases.map(rescoreCase);

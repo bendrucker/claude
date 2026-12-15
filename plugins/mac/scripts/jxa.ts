@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { Command } from "@commander-js/extra-typings";
-import { type Node, parse } from "acorn";
+import { parse } from "acorn";
+import type { Node } from "acorn";
 import { z } from "zod";
 
 const AstNode = z.looseObject({ type: z.string() });
@@ -24,7 +25,9 @@ interface ValidationResult {
 function stripShebang(source: string): string {
   if (source.startsWith("#!")) {
     const newline = source.indexOf("\n");
-    if (newline === -1) return "";
+    if (newline === -1) {
+      return "";
+    }
     return source.slice(newline + 1);
   }
   return source;
@@ -39,7 +42,9 @@ function childNodes(value: unknown): AstNode[] {
 function walkNode(node: AstNode, visitor: (n: AstNode) => void): void {
   visitor(node);
   for (const value of Object.values(node)) {
-    for (const child of childNodes(value)) walkNode(child, visitor);
+    for (const child of childNodes(value)) {
+      walkNode(child, visitor);
+    }
   }
 }
 
@@ -59,7 +64,9 @@ export function validateAppScope(source: string, app: string): ValidationResult 
 
   walkNode(AstNode.parse(ast), (node) => {
     const call = CallExpression.safeParse(node);
-    if (!call.success) return;
+    if (!call.success) {
+      return;
+    }
     const callee = call.data.callee;
 
     // Application.currentApplication() — always allowed
@@ -72,9 +79,13 @@ export function validateAppScope(source: string, app: string): ValidationResult 
     }
 
     // Application("SomeApp")
-    if (Identifier.safeParse(callee).data?.name !== "Application") return;
+    if (Identifier.safeParse(callee).data?.name !== "Application") {
+      return;
+    }
     const first = StringLiteral.safeParse(AnyList.parse(node.arguments)[0]).data;
-    if (first && first.value !== app) violations.push(first.value);
+    if (first && first.value !== app) {
+      violations.push(first.value);
+    }
   });
 
   return { valid: violations.length === 0, violations };
@@ -91,10 +102,12 @@ export interface RunResult {
 // (-10004) and errAEEventNotHandled / "application isn't running" (-600). Retries
 // clear the transient case; a persistent failure (e.g. a sandbox deny) still
 // surfaces after the final attempt.
-const RETRIABLE_APPLE_EVENTS_CODES = [-10004, -600];
+const RETRIABLE_APPLE_EVENTS_CODES = [-10_004, -600];
 
 export function isRetriableAppleEventsError(exitCode: number, stderr: string): boolean {
-  if (stderr.includes("Connection Invalid")) return true;
+  if (stderr.includes("Connection Invalid")) {
+    return true;
+  }
   return RETRIABLE_APPLE_EVENTS_CODES.some(
     (code) => exitCode === code || stderr.includes(`(${code})`),
   );
@@ -172,9 +185,13 @@ function runnerArgvEnd(argv: string[]): number {
   let positionals = 0;
   let expression = false;
   for (let i = 0; i < argv.length; i++) {
-    if (positionals >= (expression ? 1 : 2)) return i;
+    if (positionals >= (expression ? 1 : 2)) {
+      return i;
+    }
     const token = argv[i] ?? "";
-    if (token === "--") return i;
+    if (token === "--") {
+      return i;
+    }
     if (token === "-e" || token === "--expression") {
       expression = true;
       i++;
@@ -202,7 +219,9 @@ export function parseArgv(argv: string[]): ParsedArgv {
   // Callers that wrote an explicit `--` to force passthrough keep working: the
   // runner absorbs one separator so osascript never receives it as an argument.
   const separator = args.indexOf("--");
-  if (separator !== -1) args.splice(separator, 1);
+  if (separator !== -1) {
+    args.splice(separator, 1);
+  }
 
   return {
     app,

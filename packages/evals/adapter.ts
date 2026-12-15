@@ -55,9 +55,13 @@ const Shape = z.object({
 
 /** A built-in adapter by name, or a module path whose default or `adapter` export is one. */
 export async function resolveAdapter(spec: string | undefined): Promise<Adapter> {
-  if (spec === undefined) return native;
+  if (spec === undefined) {
+    return native;
+  }
   const built = BUILT_IN[spec];
-  if (built !== undefined) return built;
+  if (built !== undefined) {
+    return built;
+  }
   const path = resolve(spec);
   const mod: unknown = await import(path);
   const exports = z.object({ default: z.unknown(), adapter: z.unknown() }).partial().parse(mod);

@@ -7,13 +7,14 @@ import { costRatios, render } from "./compare";
 import { erroredRuns, readResult } from "./result";
 import { loadTags } from "./suite";
 import { traceMeasures, traceUsage } from "./trace";
+import type { JsonObject } from "../decode/index";
 
 interface RunSpec {
   score: number;
   graders: [name: string, passed: boolean, scored?: boolean, explanation?: string][];
   reply?: string | undefined;
   /** Fields of the trace's result line beside the reply. */
-  stats?: Record<string, unknown>;
+  stats?: JsonObject;
   error?: string | null | undefined;
   costUsd?: number | undefined;
   turns?: number | undefined;

@@ -4,13 +4,8 @@
 // Extended for bun:test, which upstream does not cover. The framework table
 // replaces upstream's hardcoded vi/jest checks.
 
-import {
-  defineRule,
-  type ESTree,
-  type Scope,
-  type SourceCode,
-  type Variable,
-} from "@oxlint/plugins";
+import { defineRule } from "@oxlint/plugins";
+import type { ESTree, Scope, SourceCode, Variable } from "@oxlint/plugins";
 
 /** Module-mocking entry points, keyed by the object they hang off. */
 const MOCKERS = new Map<string, { source: string; methods: ReadonlySet<string> }>([
@@ -29,26 +24,38 @@ function resolveVariable(
   let scope: Scope | null = sourceCode.getScope(identifier);
   while (scope !== null) {
     const variable = scope.set.get(identifier.name);
-    if (variable !== undefined) return variable;
+    if (variable !== undefined) {
+      return variable;
+    }
     scope = scope.upper;
   }
   return null;
 }
 
 function importedName(node: ESTree.Node): string | null {
-  if (node.type !== "ImportSpecifier") return null;
+  if (node.type !== "ImportSpecifier") {
+    return null;
+  }
   return node.imported.type === "Identifier" ? node.imported.name : node.imported.value;
 }
 
 /** The mocking framework `expression` refers to, or null when it names something else. */
 function mocker(sourceCode: SourceCode, expression: ESTree.Expression): ReadonlySet<string> | null {
-  if (expression.type !== "Identifier") return null;
+  if (expression.type !== "Identifier") {
+    return null;
+  }
   const entry = MOCKERS.get(expression.name);
-  if (entry === undefined) return null;
-  if (sourceCode.isGlobalReference(expression)) return entry.methods;
+  if (entry === undefined) {
+    return null;
+  }
+  if (sourceCode.isGlobalReference(expression)) {
+    return entry.methods;
+  }
 
   const variable = resolveVariable(sourceCode, expression);
-  if (variable === null || variable.defs.length === 0) return entry.methods;
+  if (variable === null || variable.defs.length === 0) {
+    return entry.methods;
+  }
 
   const imported = variable.defs.some((definition) => {
     if (definition.type !== "ImportBinding" || definition.parent?.type !== "ImportDeclaration") {
@@ -73,9 +80,13 @@ function propertyName(node: ESTree.MemberExpression): string | null {
 }
 
 function isModuleMock(sourceCode: SourceCode, callee: ESTree.Expression): boolean {
-  if (callee.type !== "MemberExpression") return false;
+  if (callee.type !== "MemberExpression") {
+    return false;
+  }
   const methods = mocker(sourceCode, callee.object);
-  if (methods === null) return false;
+  if (methods === null) {
+    return false;
+  }
   const name = propertyName(callee);
   return name !== null && methods.has(name);
 }
@@ -95,8 +106,12 @@ export const noModuleMockingRule = defineRule({
   createOnce(context) {
     return {
       CallExpression(node) {
-        if (node.callee.type === "Super" || node.callee.type === "V8IntrinsicExpression") return;
-        if (!isModuleMock(context.sourceCode, node.callee)) return;
+        if (node.callee.type === "Super" || node.callee.type === "V8IntrinsicExpression") {
+          return;
+        }
+        if (!isModuleMock(context.sourceCode, node.callee)) {
+          return;
+        }
         context.report({ node, messageId: "moduleMock" });
       },
     };

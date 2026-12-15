@@ -2,8 +2,10 @@ import type { PreToolUseHookInput } from "@anthropic-ai/claude-agent-sdk";
 import { stripCode } from "../detection/code-spans";
 import { valeAlerts } from "../detection/vale";
 import { toolInputOf } from "./io";
-import { decisionOf, hookAlertOf, type HookAlert } from "./report";
-import { parseShell, type ShellArg, type ShellCommand } from "./shell";
+import { decisionOf, hookAlertOf } from "./report";
+import type { HookAlert } from "./report";
+import { parseShell } from "./shell";
+import type { ShellArg, ShellCommand } from "./shell";
 
 // The full set of Bash prose surfaces this hook scans. The hooks.json Bash
 // guard is derived from these. hooks.test.ts enforces the sync.
@@ -46,17 +48,27 @@ export function isProse(value: string): boolean {
   for (const sentence of text.split(/(?<=\w[.!?])\s+|\n+/)) {
     const trimmed = sentence.trim();
     const tokens = trimmed.split(/[ \t]+/);
-    if (tokens.length < MIN_SENTENCE_TOKENS || !/[\w)"'’*][.!?:][)"'’*_]*$/.test(trimmed)) continue;
+    if (tokens.length < MIN_SENTENCE_TOKENS || !/[\w)"'’*][.!?:][)"'’*_]*$/.test(trimmed)) {
+      continue;
+    }
     const words = tokens.filter((token) => PROSE_WORD.test(token)).length;
-    if (words / tokens.length >= MIN_WORD_SHARE) return true;
+    if (words / tokens.length >= MIN_WORD_SHARE) {
+      return true;
+    }
   }
   return false;
 }
 
 function strings(value: unknown): string[] {
-  if (typeof value === "string") return [value];
-  if (Array.isArray(value)) return value.flatMap(strings);
-  if (value !== null && typeof value === "object") return Object.values(value).flatMap(strings);
+  if (typeof value === "string") {
+    return [value];
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap(strings);
+  }
+  if (value !== null && typeof value === "object") {
+    return Object.values(value).flatMap(strings);
+  }
   return [];
 }
 
@@ -85,8 +97,11 @@ function flagValues(command: ShellCommand, flags: readonly string[]): ShellArg[]
   for (const [index, arg] of command.args.entries()) {
     const next = command.args[index + 1];
     const flag = flags.find((name) => arg.text.startsWith(`${name}=`));
-    if (flags.includes(arg.text) && next !== undefined) values.push(next);
-    else if (flag !== undefined) values.push({ ...arg, text: arg.text.slice(flag.length + 1) });
+    if (flags.includes(arg.text) && next !== undefined) {
+      values.push(next);
+    } else if (flag !== undefined) {
+      values.push({ ...arg, text: arg.text.slice(flag.length + 1) });
+    }
   }
   return values;
 }
@@ -124,7 +139,9 @@ function gitMessageFlags(command: ShellCommand): string[] {
 }
 
 function messageFlags(command: ShellCommand, review: boolean): readonly string[] {
-  if (isGitMessageCommand(command)) return gitMessageFlags(command);
+  if (isGitMessageCommand(command)) {
+    return gitMessageFlags(command);
+  }
   return review ? [...PROSE_FLAGS, ...REVIEW_SHORT_FLAGS] : PROSE_FLAGS;
 }
 
@@ -158,7 +175,9 @@ function bashSources(source: string): BashSources {
     const paragraphs: string[] = [];
     for (const value of flagValues(command, messageFlags(command, review))) {
       if (value.literal) {
-        if (value.text !== "") paragraphs.push(value.text);
+        if (value.text !== "") {
+          paragraphs.push(value.text);
+        }
       } else {
         const substituted = substitutionSources(value);
         sources.files.push(...substituted.files);
@@ -166,8 +185,11 @@ function bashSources(source: string): BashSources {
       }
     }
     // git joins repeated -m values as paragraphs of one message.
-    if (git && paragraphs.length > 0) sources.inline.push(paragraphs.join("\n\n"));
-    else sources.inline.push(...paragraphs);
+    if (git && paragraphs.length > 0) {
+      sources.inline.push(paragraphs.join("\n\n"));
+    } else {
+      sources.inline.push(...paragraphs);
+    }
   }
   return sources;
 }
@@ -184,7 +206,9 @@ export async function collectText(input: PreToolUseHookInput): Promise<string[]>
   const toolInput = toolInputOf(input);
   const toolName = input.tool_name;
 
-  if (toolName.startsWith("mcp__")) return strings(input.tool_input).filter(isProse);
+  if (toolName.startsWith("mcp__")) {
+    return strings(input.tool_input).filter(isProse);
+  }
 
   if (toolName === "Bash" && toolInput.command !== undefined) {
     const { files, payloads, inline } = bashSources(toolInput.command);
@@ -197,12 +221,15 @@ export async function collectText(input: PreToolUseHookInput): Promise<string[]>
 
 export function messageKind(input: PreToolUseHookInput): "body" | "commit" | "review" {
   const commands = parseShell(toolInputOf(input).command ?? "");
-  if (commands.some(isGitMessageCommand)) return "commit";
+  if (commands.some(isGitMessageCommand)) {
+    return "commit";
+  }
   if (
     commands.some(isReviewCommand) ||
     input.tool_name.split("__").some((part) => REVIEW_WORD.test(part))
-  )
+  ) {
     return "review";
+  }
   return "body";
 }
 
@@ -215,7 +242,9 @@ export function pathCandidates(
   env: Record<string, string | undefined>,
   uid: number,
 ): string[] {
-  if (!/\$\{?\w+\}?/.test(path)) return [path];
+  if (!/\$\{?\w+\}?/.test(path)) {
+    return [path];
+  }
   const sandboxed: Record<string, string | undefined> = { ...env, TMPDIR: `/tmp/claude-${uid}` };
   const expand = (vars: Record<string, string | undefined>): string =>
     path.replaceAll(SHELL_VAR_PATTERN, (_match: string, name: string): string => vars[name] ?? "");
@@ -242,7 +271,9 @@ function payloadProse(body: string): string | null {
   try {
     payload = JSON.parse(body);
   } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
     return null;
   }
   const prose = strings(payload).filter(isProse);
@@ -252,7 +283,9 @@ function payloadProse(body: string): string | null {
 /** Alerts for the message prose a Bash or MCP call sends. An error-level alert denies the call. */
 export async function lintMessages(input: PreToolUseHookInput): Promise<HookAlert[]> {
   const texts = await collectText(input);
-  if (texts.length === 0) return [];
+  if (texts.length === 0) {
+    return [];
+  }
   const alerts = await valeAlerts(texts.join("\n"), { kind: messageKind(input) });
   return alerts.map((alert) => hookAlertOf(alert, decisionOf(alert.Severity, "PreToolUse")));
 }

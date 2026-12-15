@@ -51,9 +51,13 @@ export const program = new Command("format-output")
     const allRows = items.map((item) =>
       keys.map((k) => {
         const v = item[k];
-        if (v == null) return "";
+        if (v == null) {
+          return "";
+        }
         const s = stringify(v);
-        if (isIsoDate(s)) return formatDate(s);
+        if (isIsoDate(s)) {
+          return formatDate(s);
+        }
         return s;
       }),
     );

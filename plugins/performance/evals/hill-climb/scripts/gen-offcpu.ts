@@ -45,7 +45,9 @@ export const program = new Command("gen-offcpu.ts")
     const writes = truths.map(async (file) => {
       const raw: unknown = await Bun.file(join(suite, file)).json();
       const parsed = OffCpuTruth.safeParse(raw);
-      if (!parsed.success) return [];
+      if (!parsed.success) {
+        return [];
+      }
       const files = Object.entries(proxies(parsed.data));
       await Promise.all(
         files.map(([name, text]) => Bun.write(join(suite, dirname(file), "graders", name), text)),
@@ -55,4 +57,6 @@ export const program = new Command("gen-offcpu.ts")
     console.log(`wrote graders for ${(await Promise.all(writes)).flat().join(", ")}`);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

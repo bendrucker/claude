@@ -9,12 +9,13 @@ import {
   chunk,
   limitItems,
   registerTools,
-  type ThingsClient,
   TruncatedPayload,
   validateCaptureTitles,
   validateNonBlank,
   writeParams,
 } from "./tools";
+import type { ThingsClient } from "./tools";
+import type { JsonObject } from "../../json.ts";
 
 describe("chunk", () => {
   test.each<[string, number[], number, number[][]]>([
@@ -265,7 +266,7 @@ async function connect(client: ThingsClient): Promise<Client> {
 
 interface WriteCase {
   tool: string;
-  arguments: Record<string, unknown>;
+  arguments: JsonObject;
   command: string;
   params: Record<string, string>;
   tags: { requested: string[]; createMissing: boolean }[];

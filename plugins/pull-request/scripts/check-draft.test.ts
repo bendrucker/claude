@@ -4,7 +4,8 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { endorse } from "./endorsement";
-import { checkDraft as checkHook, type DraftInput, type DraftWaivers } from "./check-draft";
+import { checkDraft as checkHook } from "./check-draft";
+import type { DraftInput, DraftWaivers } from "./check-draft";
 
 const NO_WAIVERS: DraftWaivers = { endorsements: null, branchBody: () => Promise.resolve(null) };
 
@@ -45,7 +46,7 @@ test("reports each exceeded limit with the cut it needs", async () => {
   await Bun.write(path, OVER);
   const output = await checkDraft({ tool_input: { file_path: path } }, join(dir, "events"));
   expect(output?.reason?.replace(dir, "<dir>")).toMatchInlineSnapshot(
-    `"The PR body draft in \`<dir>/pr-body-topic.md\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. The body is over its structure limits (visible words 160 > 150, cut 10; longest paragraph or bullet words 160 > 40, cut 120). Tables, fenced output, and \`<details>\` don't count. Make every cut in one rewrite."`,
+    `"The PR body draft in \`<dir>/pr-body-topic.md\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. The body is over its structure limits (visible words 160 > 150, cut at least 10, aiming for 142; longest paragraph or bullet words 160 > 40, cut at least 120, aiming for 38). Tables, fenced output, and \`<details>\` don't count. Make every cut in one rewrite."`,
   );
 });
 
@@ -56,7 +57,7 @@ test("denies prose and list words that only exceed the limit together", async ()
   await Bun.write(path, `${prose}\n\n${list}`);
   const output = await checkDraft({ tool_input: { file_path: path } }, join(dir, "events"));
   expect(output?.decision).toBe("block");
-  expect(output?.reason).toContain("visible words 180 > 150, cut 30");
+  expect(output?.reason).toContain("visible words 180 > 150, cut at least 30, aiming for 142");
 });
 
 test("records the draft validation for the session", async () => {

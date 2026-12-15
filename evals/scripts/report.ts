@@ -124,7 +124,9 @@ ORDER BY suite;`;
 export async function loadSuites(root: string, now: Date, run?: RunCommand): Promise<SuiteRow[]> {
   const files = resultFiles(root);
   // DuckDB errors on an empty file list, so an empty corpus never reaches it.
-  if (files.length === 0) return [];
+  if (files.length === 0) {
+    return [];
+  }
   return query(rollupSql(root, files, now), SuiteRow, run);
 }
 
@@ -133,7 +135,9 @@ export function projectMonthly(
   windowStartEpoch: number | null,
   now: Date,
 ): number {
-  if (cost30d === 0 || windowStartEpoch === null) return 0;
+  if (cost30d === 0 || windowStartEpoch === null) {
+    return 0;
+  }
   const elapsed = (now.getTime() / 1000 - windowStartEpoch) / SECONDS_PER_DAY;
   const observed = Math.min(WINDOW_DAYS, Math.max(MIN_OBSERVED_DAYS, elapsed));
   return (cost30d / observed) * WINDOW_DAYS;
@@ -240,7 +244,9 @@ export function render(summary: Summary): string {
 
 function amount(value: string): number {
   const n = Number(value);
-  if (!Number.isFinite(n) || n < 0) throw new InvalidArgumentError("Not a dollar amount.");
+  if (!Number.isFinite(n) || n < 0) {
+    throw new InvalidArgumentError("Not a dollar amount.");
+  }
   return n;
 }
 

@@ -6,14 +6,13 @@ import {
   applyOrder,
   currentSession,
   HostUnreachableError,
-  type LiveSession,
   sortSessions,
   listLiveSessions,
   loadDescriptions,
   parseDescriptions,
   renderSessions,
-  type RexRunner,
 } from "./sessions";
+import type { LiveSession, RexRunner } from "./sessions";
 test("a missing sessions file yields no descriptions and no warning", async () => {
   const dir = await mkdtemp(join(tmpdir(), "sessions-"));
   const result = await loadDescriptions(join(dir, "sessions.toml"));
@@ -95,14 +94,21 @@ function fakeRex(options: { failServer?: string; view?: unknown } = {}): {
   const respond = (argv: readonly string[]): { code: number; stdout: string; stderr: string } => {
     calls.push([...argv]);
     const args = argv.slice(argv[1] === "-S" ? 3 : 1);
-    if (argv[1] === "-S" && argv[2] === options.failServer)
+    if (argv[1] === "-S" && argv[2] === options.failServer) {
       return { code: 1, stdout: "", stderr: "dial failed" };
+    }
     const ok = (value: unknown) => ({ code: 0, stdout: JSON.stringify(value), stderr: "" });
-    if (args[0] === "ls") return ok({ sessions: [{ session_id: "session:1", label: "Area A" }] });
-    if (args[0] === "api") return ok(options.view ?? twoTabView);
+    if (args[0] === "ls") {
+      return ok({ sessions: [{ session_id: "session:1", label: "Area A" }] });
+    }
+    if (args[0] === "api") {
+      return ok(options.view ?? twoTabView);
+    }
     if (args.at(-1) === "process") {
       const id = args[args.indexOf("-b") + 1];
-      if (id === "block:3") return ok({ foreground: null });
+      if (id === "block:3") {
+        return ok({ foreground: null });
+      }
       return ok({ foreground: { cwd: "/work/a" } });
     }
     return ok({ pwd: "/work/home" });
@@ -135,7 +141,9 @@ test("an unreachable host raises HostUnreachableError and routes through -S", as
   const { run, calls } = fakeRex({ failServer: "host-b" });
   const failure = await listLiveSessions(run, "host-b").catch((error: unknown) => error);
   expect(failure).toBeInstanceOf(HostUnreachableError);
-  if (!(failure instanceof HostUnreachableError)) throw failure;
+  if (!(failure instanceof HostUnreachableError)) {
+    throw failure;
+  }
   expect(failure.message).toBe("host-b");
   expect(calls[0]).toEqual(["rex", "-S", "host-b", "ls", "--json"]);
 });

@@ -5,7 +5,9 @@ import { processPostToolUse } from "./check-lint";
 import type { SkillLintResult } from "./skill-lint/types";
 
 function fakeLintSkill(dir: string): SkillLintResult {
-  if (dir.includes("no-skill")) throw new Error("SKILL.md not found");
+  if (dir.includes("no-skill")) {
+    throw new Error("SKILL.md not found");
+  }
   if (dir.includes("passing")) {
     return {
       path: dir,
@@ -89,6 +91,8 @@ describe("processPostToolUse", () => {
 
     const specific = output?.hookSpecificOutput;
     const context = specific?.hookEventName === "PostToolUse" ? specific.additionalContext : "";
-    for (const text of contains) expect(context).toContain(text);
+    for (const text of contains) {
+      expect(context).toContain(text);
+    }
   });
 });

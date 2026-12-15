@@ -13,23 +13,14 @@ import {
   lintFiles,
   markdownUnder,
   PLUGINS,
-  type Plugin,
   ROOT,
   sweep,
 } from "./corpus";
-import {
-  assign,
-  Corpus,
-  DOCS,
-  hitId,
-  type Label,
-  type Pattern,
-  type Queued,
-  readJsonl,
-  store,
-  Verdict,
-} from "./data";
-import { CEILING, measure, type RuleComplexity, styleRules } from "./complexity";
+import type { Plugin } from "./corpus";
+import { assign, Corpus, DOCS, hitId, readJsonl, store, Verdict } from "./data";
+import type { Label, Pattern, Queued } from "./data";
+import { CEILING, measure, styleRules } from "./complexity";
+import type { RuleComplexity } from "./complexity";
 import { PROPOSED } from "./deck";
 import { MODEL, propose, spread } from "./propose";
 import { annotations, toFlags } from "./review";
@@ -50,7 +41,9 @@ const PLUGIN_NAMES = ["prompting", "writing"] as const satisfies readonly Plugin
 
 function int(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n)) throw new InvalidArgumentError("Not an integer.");
+  if (!Number.isInteger(n)) {
+    throw new InvalidArgumentError("Not an integer.");
+  }
   return n;
 }
 
@@ -155,7 +148,9 @@ async function snapshotPath(source: string, date: string): Promise<string> {
   const stem = `${date}-${basename(source, extname(source))}`;
   const taken = new Set(await readdir(DOCS));
   let name = `${stem}.md`;
-  for (let n = 2; taken.has(name); n++) name = `${stem}-${n}.md`;
+  for (let n = 2; taken.has(name); n++) {
+    name = `${stem}-${n}.md`;
+  }
   return join(DOCS, name);
 }
 
@@ -197,9 +192,12 @@ const reviewCommand = new Command("review")
 
     const reviewed = toFlags(await annotations(snapshot, since), doc, original.split("\n"), ts);
     await data.addFlags(reviewed.flags);
-    for (const note of reviewed.globals) console.log(`Global: ${note}`);
-    for (const { type, originalText, text } of reviewed.unlocated)
+    for (const note of reviewed.globals) {
+      console.log(`Global: ${note}`);
+    }
+    for (const { type, originalText, text } of reviewed.unlocated) {
       console.log(`Unlocated ${type}: ${JSON.stringify(originalText ?? "")} ${text}`);
+    }
 
     const last = await data.sweep();
     const plugins = PLUGIN_NAMES.filter((name) => last?.plugins?.includes(name) ?? true);
@@ -223,7 +221,9 @@ const labelCommand = new Command("label")
     const hit = [...(await data.hits()), ...(await data.queue())].find(
       (entry) => hitId(entry) === id,
     );
-    if (hit === undefined) throw new Error(`Unknown hit ${id}.`);
+    if (hit === undefined) {
+      throw new Error(`Unknown hit ${id}.`);
+    }
     await data.addLabels([
       {
         ...hit,
@@ -249,7 +249,9 @@ const importCommand = new Command("import")
   .argument("<file>", "JSONL of {id, verdict, note, ts}")
   .action(async (file) => {
     const swept = await data.sweep();
-    if (swept === undefined) throw new Error("No sweep yet. Run `lab.ts sweep` first.");
+    if (swept === undefined) {
+      throw new Error("No sweep yet. Run `lab.ts sweep` first.");
+    }
     const hits = new Map(swept.hits.map((hit) => [hitId(hit), hit]));
     const records = await readJsonl(PrototypeLabel, resolve(file));
     const labels: Label[] = records.flatMap((record) => {
@@ -270,10 +272,13 @@ const scoreCommand = new Command("score")
   .argument("<candidates...>", "Vale rule files")
   .action(async (slug, candidates) => {
     const pattern = (await data.patterns()).find((entry) => entry.slug === slug);
-    if (pattern === undefined)
+    if (pattern === undefined) {
       throw new Error(`Unknown pattern ${slug}. Add it with \`lab.ts pattern\`.`);
+    }
     const swept = await data.sweep();
-    if (swept === undefined) throw new Error("No sweep yet. Run `lab.ts sweep` first.");
+    if (swept === undefined) {
+      throw new Error("No sweep yet. Run `lab.ts sweep` first.");
+    }
     const plugin = STYLE_PLUGIN[pattern.style];
     const files = await corpusFiles(swept.corpus, { repos: swept.repos });
     const [labels, flags, queued] = await Promise.all([data.labels(), data.flags(), data.queue()]);
@@ -389,8 +394,9 @@ const compareCommand = new Command("compare")
         ["dropped", dropped],
         ["added", added],
       ] as const) {
-        for (const hit of list.slice(0, options.examples))
+        for (const hit of list.slice(0, options.examples)) {
           console.log(`  ${kind} ${hit.file}:${hit.line} ${JSON.stringify(hit.match)}`);
+        }
       }
     }
   });
@@ -403,7 +409,9 @@ const proposeCommand = new Command("propose")
   .option("--model <id>", "model", MODEL)
   .action(async (options) => {
     const swept = await data.sweep();
-    if (swept === undefined) throw new Error("No sweep yet. Run `lab.ts sweep` first.");
+    if (swept === undefined) {
+      throw new Error("No sweep yet. Run `lab.ts sweep` first.");
+    }
     const files = await corpusFiles(swept.corpus, { repos: swept.repos });
     const results = await propose({
       files: spread(files, options.files ?? files.length),

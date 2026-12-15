@@ -51,7 +51,9 @@ for (const [index, result] of results.entries()) {
   }
   fixed += result.fixed;
   left += result.left;
-  if (result.notes !== "") notes.push(`${file}: ${result.notes}`);
+  if (result.notes !== "") {
+    notes.push(`${file}: ${result.notes}`);
+  }
 }
 
 log(`Rewrote ${job.shards.length} file(s): ${fixed} fixed, ${left} left by the agents.`);

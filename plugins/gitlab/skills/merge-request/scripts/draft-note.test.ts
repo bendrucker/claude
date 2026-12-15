@@ -1,10 +1,6 @@
 import { describe, expect, mock, test } from "bun:test";
 import { join } from "node:path";
 import {
-  type Entry,
-  type ReviewOptions,
-  type Run,
-  type RunResult,
   approveArgs,
   createArgs,
   publishArgs,
@@ -12,6 +8,8 @@ import {
   validateEntry,
   validateOptions,
 } from "./draft-note";
+import type { Entry, ReviewOptions, Run, RunResult } from "./draft-note";
+import type { JsonObject } from "../../../json.ts";
 
 const ok: RunResult = { ok: true, stdout: "1", stderr: "" };
 const fail: RunResult = { ok: false, stdout: "", stderr: "boom" };
@@ -99,7 +97,7 @@ describe("publishArgs and approveArgs", () => {
 describe("validateOptions", () => {
   const base = { iid: "7", submit: true, approve: false, requestChanges: false };
 
-  test.each<{ name: string; overrides: Partial<typeof base> & Record<string, unknown> }>([
+  test.each<{ name: string; overrides: Partial<typeof base> & JsonObject }>([
     { name: "a non-numeric iid", overrides: { iid: "x" } },
     { name: "approve with request-changes", overrides: { approve: true, requestChanges: true } },
     { name: "approve without submit", overrides: { submit: false, approve: true } },

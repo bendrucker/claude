@@ -1,5 +1,6 @@
 import { table } from "table";
-import { ARMS, average, type Block, type BlockCase, graderP, p3 } from "../block";
+import { ARMS, average, graderP, p3 } from "../block";
+import type { Block, BlockCase } from "../block";
 import type { Renderer } from ".";
 
 const pct = (passes: number, runs: number) => `${Math.round((passes / runs) * 100)}%`;

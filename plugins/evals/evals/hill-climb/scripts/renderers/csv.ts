@@ -1,4 +1,5 @@
-import { ARMS, average, type Block, graderP, p3 } from "../block";
+import { ARMS, average, graderP, p3 } from "../block";
+import type { Block } from "../block";
 import type { Renderer } from ".";
 
 function counts(b: Block, which: "base" | "cand"): string[] {

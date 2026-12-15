@@ -29,7 +29,11 @@ export function isReviewTarget(
   author: Author | null | undefined,
   extra = new Set<string>(),
 ): boolean {
-  if (!author) return false;
-  if (isBot(author)) return true;
+  if (!author) {
+    return false;
+  }
+  if (isBot(author)) {
+    return true;
+  }
   return extra.has(author.login.toLowerCase());
 }

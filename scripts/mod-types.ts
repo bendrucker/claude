@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 import { decode } from "../packages/decode/index";
-import { loadPlugins, type Plugin } from "../packages/marketplace/index";
+import { loadPlugins } from "../packages/marketplace/index";
+import type { Plugin } from "../packages/marketplace/index";
 
 const Dependencies = z.looseObject({ dependencies: z.array(z.string()).optional() });
 
@@ -29,15 +30,21 @@ export function modPlugins(plugins: Plugin[]): { mods: Plugin[]; load: Plugin[] 
   );
   const load = new Map<string, Plugin>();
   const visit = (plugin: Plugin): void => {
-    if (load.has(plugin.name)) return;
+    if (load.has(plugin.name)) {
+      return;
+    }
     load.set(plugin.name, plugin);
     const { dependencies = [] } = decode(Dependencies, plugin.manifest ?? {}, plugin.name);
     for (const name of dependencies) {
       const dependency = byName.get(name);
-      if (dependency?.dir !== undefined) visit(dependency);
+      if (dependency?.dir !== undefined) {
+        visit(dependency);
+      }
     }
   };
-  for (const plugin of mods) visit(plugin);
+  for (const plugin of mods) {
+    visit(plugin);
+  }
   return { mods, load: [...load.values()] };
 }
 
@@ -79,7 +86,9 @@ if (import.meta.main) {
       load.map((plugin) => rm(join(plugin.dir ?? "", "tsconfig.json"), { force: true })),
     );
   }
-  if (exitCode !== 0) process.exit(1);
+  if (exitCode !== 0) {
+    process.exit(1);
+  }
 
   const present = await Promise.all(
     mods.map((plugin) => Bun.file(typesEntry(plugin.dir ?? "")).exists()),

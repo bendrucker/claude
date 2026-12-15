@@ -1,11 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  type ClaudeActions,
-  SERVER_NAME,
-  parseConfiguredUrl,
-  resolveUrl,
-  setup,
-} from "./mcp-setup";
+import { SERVER_NAME, parseConfiguredUrl, resolveUrl, setup } from "./mcp-setup";
+import type { ClaudeActions } from "./mcp-setup";
 
 const URL_OK = "https://node.example.ts.net/mcp/things";
 

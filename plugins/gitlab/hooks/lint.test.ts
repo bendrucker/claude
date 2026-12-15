@@ -3,7 +3,8 @@ import { mkdtempSync } from "node:fs";
 import { mkdir, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { defaultEnv, type HookInput, type LintEnv, MARKER_DIR, processInput } from "./lint";
+import { defaultEnv, MARKER_DIR, processInput } from "./lint";
+import type { HookInput, LintEnv } from "./lint";
 
 function mockInput(command: string, cwd = "/repo"): HookInput {
   return {
@@ -511,7 +512,9 @@ describe("dependency-free execution", () => {
 
   test("has no node_modules above the copy", async () => {
     const dirs: string[] = [];
-    for (let dir = join(base, "hooks"); dirs.at(-1) !== dir; dir = join(dir, "..")) dirs.push(dir);
+    for (let dir = join(base, "hooks"); dirs.at(-1) !== dir; dir = join(dir, "..")) {
+      dirs.push(dir);
+    }
     expect(await Promise.all(dirs.map(holdsNodeModules))).not.toContain(true);
   });
 

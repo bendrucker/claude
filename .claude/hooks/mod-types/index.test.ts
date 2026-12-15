@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type Deps, processSessionStart } from ".";
+import { processSessionStart } from ".";
+import type { Deps } from ".";
 
 const REMOTE = { CLAUDE_CODE_REMOTE: "true" };
 

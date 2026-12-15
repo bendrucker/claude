@@ -5,7 +5,8 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { endorse } from "./endorsement";
-import { type HookInput, processInput as processHook, type Waivers } from "./validate";
+import { processInput as processHook } from "./validate";
+import type { HookInput, Waivers } from "./validate";
 
 const NO_WAIVERS: Waivers = { endorsements: null, currentBody: () => Promise.resolve(null) };
 
@@ -109,7 +110,9 @@ describe("processInput", () => {
       const verbs = ["edit 1", "create --title 'x: y'", "create --title 'x: y'", "edit 1"];
       const results = await Promise.all(verbs.map(run));
       for (const result of results) {
-        expect(getDenyReason(result)).toContain("visible words 160 > 150, cut 10");
+        expect(getDenyReason(result)).toContain(
+          "visible words 160 > 150, cut at least 10, aiming for 142",
+        );
       }
     });
 
@@ -187,7 +190,7 @@ describe("processInput", () => {
           { currentBody: () => Promise.resolve(bens) },
         );
         expect(getDenyReason(result)).toContain(
-          "visible words 181 > 175, cut 6). A limit the PR's current body already exceeds holds at that body's count.",
+          "visible words 181 > 175, cut at least 6, aiming for 166). A limit the PR's current body already exceeds holds at that body's count.",
         );
       });
 

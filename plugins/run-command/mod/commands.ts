@@ -46,21 +46,33 @@ function unquoted(command: string): string | undefined {
   for (let i = 0; i < command.length; i++) {
     const char = command[i];
     if (quote === "'") {
-      if (char === "'") [quote, bare] = [undefined, `${bare}_`];
+      if (char === "'") {
+        [quote, bare] = [undefined, `${bare}_`];
+      }
     } else if (char === "\\") {
-      if (++i === command.length) return undefined;
-      if (quote === undefined) bare += "_";
-    } else if (quote !== undefined) {
-      if (char === quote.at(-1)) [quote, bare] = [undefined, `${bare}_`];
-      else if (quote === '"' && (char === "`" || (char === "$" && command[i + 1] === "(")))
+      if (++i === command.length) {
         return undefined;
+      }
+      if (quote === undefined) {
+        bare += "_";
+      }
+    } else if (quote !== undefined) {
+      if (char === quote.at(-1)) {
+        [quote, bare] = [undefined, `${bare}_`];
+      } else if (quote === '"' && (char === "`" || (char === "$" && command[i + 1] === "("))) {
+        return undefined;
+      }
     } else if (char === "$" && command[i + 1] === "'") {
       [quote, i] = ["$'", i + 1];
     } else if (char === "'" || char === '"') {
       quote = char;
     } else {
-      if (char === "(") depth++;
-      if (char === ")" && --depth < 0) return undefined;
+      if (char === "(") {
+        depth++;
+      }
+      if (char === ")" && --depth < 0) {
+        return undefined;
+      }
       bare += char;
     }
   }
@@ -83,8 +95,11 @@ export function blocks(text: string): string[][] {
   for (const line of text.split("\n")) {
     const command = COMMAND.exec(line)?.[1];
     if (runnable(command)) {
-      if (open) found.at(-1)?.push(command);
-      else found.push([command]);
+      if (open) {
+        found.at(-1)?.push(command);
+      } else {
+        found.push([command]);
+      }
       open = true;
       continue;
     }
@@ -93,12 +108,18 @@ export function blocks(text: string): string[][] {
       fenced = !fenced;
       continue;
     }
-    if (trimmed === "") continue;
+    if (trimmed === "") {
+      continue;
+    }
     open = false;
-    if (fenced) continue;
+    if (fenced) {
+      continue;
+    }
     for (const [, span = ""] of line.matchAll(SPAN)) {
       const inline = INLINE.exec(span)?.[1];
-      if (runnable(inline)) found.push([inline]);
+      if (runnable(inline)) {
+        found.push([inline]);
+      }
     }
   }
   return found;
@@ -106,7 +127,9 @@ export function blocks(text: string): string[][] {
 
 /** Joins a block with `&&` so it stops at the first failure, if each command chains safely. */
 export function chain(block: readonly string[]): string | undefined {
-  if (block.length < 2 || !block.every(chainable)) return undefined;
+  if (block.length < 2 || !block.every(chainable)) {
+    return undefined;
+  }
   return block.join(" && ");
 }
 
@@ -123,7 +146,9 @@ export function runAlls(found: readonly string[][]): RunAll[] {
   for (const block of found) {
     const listed = block.slice(0, Math.max(0, LIMIT - first + 1));
     const command = chain(listed);
-    if (command !== undefined) runs.push({ first, count: listed.length, command });
+    if (command !== undefined) {
+      runs.push({ first, count: listed.length, command });
+    }
     first += block.length;
   }
   return runs;

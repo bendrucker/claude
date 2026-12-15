@@ -20,7 +20,9 @@ function git(...args: string[]): void {
     ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args],
     { cwd: repo, stdout: "ignore", stderr: "pipe" },
   );
-  if (result.exitCode !== 0) throw new Error(result.stderr.toString());
+  if (result.exitCode !== 0) {
+    throw new Error(result.stderr.toString());
+  }
 }
 
 async function write(name: string, content: string): Promise<void> {
@@ -29,7 +31,9 @@ async function write(name: string, content: string): Promise<void> {
 
 async function changedLines(): Promise<Record<string, number[]>> {
   const detection = await detectChanges(session, repo, lintsMarkdown);
-  if (detection.status !== "changed") throw new Error(detection.status);
+  if (detection.status !== "changed") {
+    throw new Error(detection.status);
+  }
   return Object.fromEntries(
     detection.files.map((file) => [file.path.slice(repo.length + 1), [...file.added]]),
   );
@@ -42,8 +46,11 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
-  if (originalTmpdir === undefined) delete process.env.TMPDIR;
-  else process.env.TMPDIR = originalTmpdir;
+  if (originalTmpdir === undefined) {
+    delete process.env.TMPDIR;
+  } else {
+    process.env.TMPDIR = originalTmpdir;
+  }
   await rm(stateDir, { recursive: true, force: true });
   await rm(parent, { recursive: true, force: true });
 });
@@ -135,9 +142,13 @@ describe("alerts on a file already dirty", () => {
     await snapshot(session, repo, lintsMarkdown);
     await write("doc.md", "# Notes\n\nEvery row that fits no slot.\n\nThe tool names no file.\n");
     const detection = await detectChanges(session, repo, lintsMarkdown);
-    if (detection.status !== "changed") throw new Error(detection.status);
+    if (detection.status !== "changed") {
+      throw new Error(detection.status);
+    }
     const [file] = detection.files;
-    if (file === undefined) throw new Error("no change detected");
+    if (file === undefined) {
+      throw new Error("no change detected");
+    }
     const after = await lintFile(file.path);
     const before = await valeAlerts(file.original, { filePath: file.path });
     const reported = newAlerts(after, before, file.added).filter((alert) =>

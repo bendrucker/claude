@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 
-import { type ExecSyncOptions, execSync } from "node:child_process";
+import { execSync } from "node:child_process";
+import type { ExecSyncOptions } from "node:child_process";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import UrlPattern from "url-pattern";
 import { z } from "zod";
@@ -245,7 +246,9 @@ const stripGit = (s: string): string => (s.endsWith(".git") ? s.slice(0, -4) : s
 
 export function parseRepo(remoteUrl: string): { owner: string; repo: string } | null {
   const trimmed = remoteUrl.trim();
-  if (trimmed === "") return null;
+  if (trimmed === "") {
+    return null;
+  }
 
   const tryPattern = (pattern: string): { owner: string; repo: string } | null => {
     const match = RepoParams.safeParse(
@@ -257,7 +260,9 @@ export function parseRepo(remoteUrl: string): { owner: string; repo: string } | 
   const urlMatch =
     tryPattern(String.raw`https\://github.com/:owner/:repo(/*)`) ??
     tryPattern(String.raw`ssh\://git@github.com/:owner/:repo(/*)`);
-  if (urlMatch) return urlMatch;
+  if (urlMatch) {
+    return urlMatch;
+  }
 
   // scp-like: git@github.com:owner/repo(.git)
   const scpMatch = trimmed.match(/^git@github\.com:([^/]+)\/(.+)$/);
@@ -271,7 +276,7 @@ export function parseRepo(remoteUrl: string): { owner: string; repo: string } | 
 }
 
 const execOptions: ExecSyncOptions = {
-  encoding: "utf-8",
+  encoding: "utf8",
   stdio: ["pipe", "pipe", "pipe"],
 };
 
@@ -293,8 +298,12 @@ export function detectRateLimit(stderr: string): { rateLimited: boolean; retryAf
 }
 
 function streamText(stream: unknown): string {
-  if (typeof stream === "string") return stream;
-  if (stream instanceof Uint8Array) return new TextDecoder().decode(stream);
+  if (typeof stream === "string") {
+    return stream;
+  }
+  if (stream instanceof Uint8Array) {
+    return new TextDecoder().decode(stream);
+  }
   return "";
 }
 
@@ -314,7 +323,9 @@ function exec(command: string): ExecResult {
 
 function detectRepoFromGit(): { owner: string; repo: string } | null {
   const result = exec("git remote get-url origin");
-  if (!result.ok) return null;
+  if (!result.ok) {
+    return null;
+  }
   return parseRepo(result.stdout);
 }
 
@@ -331,7 +342,9 @@ function parseMergeability(stdout: string): Mergeability | null {
   try {
     return MergeabilityView.parse(JSON.parse(stdout));
   } catch (error) {
-    if (!(error instanceof SyntaxError) && !(error instanceof z.ZodError)) throw error;
+    if (!(error instanceof SyntaxError) && !(error instanceof z.ZodError)) {
+      throw error;
+    }
     return null;
   }
 }
@@ -358,7 +371,9 @@ export async function resolveMergeable(
       const parsed = parseMergeability(result.stdout);
       if (parsed) {
         current = parsed;
-        if (!mergeabilityUndetermined(current)) return current;
+        if (!mergeabilityUndetermined(current)) {
+          return current;
+        }
       }
     }
     if (attempt < MERGEABLE_UNKNOWN_RETRIES - 1) {
@@ -401,12 +416,20 @@ export function deriveChecksState(checks: Check[]): InternalState {
     return "failing";
   }
   const states = decisive.map((c) => (c.state ?? "").toUpperCase());
-  if (states.some((s) => s === "IN_PROGRESS")) return "running";
+  if (states.some((s) => s === "IN_PROGRESS")) {
+    return "running";
+  }
   const anyQueued = states.some(isQueuedState);
   const allQueued = states.every(isQueuedState);
-  if (allQueued && anyQueued) return "queued";
-  if (anyQueued) return "running";
-  if (buckets.every((b) => b === "pass")) return "success";
+  if (allQueued && anyQueued) {
+    return "queued";
+  }
+  if (anyQueued) {
+    return "running";
+  }
+  if (buckets.every((b) => b === "pass")) {
+    return "success";
+  }
   return "running";
 }
 
@@ -447,11 +470,15 @@ const AttributionRuns = z.array(AttributionRun);
 export function selectRunId(runs: AttributionRun[], sha: string): string | null {
   const newestPerWorkflow = new Map<string, AttributionRun>();
   for (const entry of runs) {
-    if (entry.headSha !== sha) continue;
+    if (entry.headSha !== sha) {
+      continue;
+    }
     const key =
       entry.workflowDatabaseId !== "" ? entry.workflowDatabaseId : `run:${entry.databaseId}`;
     const seen = newestPerWorkflow.get(key);
-    if (!seen || entry.createdAt > seen.createdAt) newestPerWorkflow.set(key, entry);
+    if (!seen || entry.createdAt > seen.createdAt) {
+      newestPerWorkflow.set(key, entry);
+    }
   }
   const failed = [...newestPerWorkflow.values()].find((r) =>
     FAILED_CONCLUSIONS.has(r.conclusion.toLowerCase()),
@@ -468,8 +495,12 @@ export function deriveRunListState(run: { status?: string; conclusion?: string }
     return "success";
   }
   const status = (run.status ?? "").toLowerCase();
-  if (status === "in_progress") return "running";
-  if (status === "queued" || status === "waiting" || status === "pending") return "queued";
+  if (status === "in_progress") {
+    return "running";
+  }
+  if (status === "queued" || status === "waiting" || status === "pending") {
+    return "queued";
+  }
   return "running";
 }
 
@@ -625,7 +656,9 @@ export function probeBranch(repo: string, branch: string, run: ExecFn = exec): P
 }
 
 export function computeInterval(durationsSeconds: number[]): number {
-  if (durationsSeconds.length === 0) return NO_HISTORY_INTERVAL_SECONDS;
+  if (durationsSeconds.length === 0) {
+    return NO_HISTORY_INTERVAL_SECONDS;
+  }
   const avg = durationsSeconds.reduce((a, b) => a + b, 0) / durationsSeconds.length;
   const buffered = avg + 30;
   return Math.min(600, Math.max(30, Math.round(buffered)));
@@ -755,10 +788,14 @@ async function watch(options: RunOptions): Promise<void> {
       }
       const outcome = registerApiError(state, options.apiErrorThreshold);
       state = outcome.state;
-      for (const event of outcome.events) emit(event);
+      for (const event of outcome.events) {
+        emit(event);
+      }
     } else {
       state = clearApiErrors(state);
-      if (result.branch != null && result.branch !== "") branch = result.branch;
+      if (result.branch != null && result.branch !== "") {
+        branch = result.branch;
+      }
       // Settle mergeability before deriving events so `conflicts` lands in the
       // same cycle as a stale `success`, ahead of the terminal return below.
       let probe = result.probe;
@@ -773,7 +810,9 @@ async function watch(options: RunOptions): Promise<void> {
       }
       const outcome = deriveEvents(probe, state, now, options.queuedTimeoutMinutes);
       state = outcome.state;
-      for (const event of outcome.events) emit(event);
+      for (const event of outcome.events) {
+        emit(event);
+      }
 
       if (intervalSeconds === null && options.mode === "pr" && branch !== null) {
         intervalSeconds = fetchInterval(branch, repo);
@@ -786,7 +825,9 @@ async function watch(options: RunOptions): Promise<void> {
           (e.type === "status" && e.state === "success") ||
           (options.mode === "run-id" && e.type === "status" && e.state === "failing"),
       );
-      if (terminal) return;
+      if (terminal) {
+        return;
+      }
     }
 
     // oxlint-disable-next-line no-await-in-loop -- poll interval between API cycles.
@@ -796,7 +837,9 @@ async function watch(options: RunOptions): Promise<void> {
 
 function parseNumber(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -841,7 +884,9 @@ async function main(flags: {
   }
 
   const resolveRepo = (): string => {
-    if (argv.flags.repo != null && argv.flags.repo !== "") return argv.flags.repo;
+    if (argv.flags.repo != null && argv.flags.repo !== "") {
+      return argv.flags.repo;
+    }
     const detected = detectRepoFromGit();
     if (!detected) {
       console.error("Could not infer repo from git remote. Pass --repo <owner/repo>.");
@@ -855,7 +900,9 @@ async function main(flags: {
     return;
   }
 
-  if (branch == null || branch === "") return;
+  if (branch == null || branch === "") {
+    return;
+  }
   await watch({ mode: "branch", repo: resolveRepo(), branch, ...common });
 }
 
@@ -878,4 +925,6 @@ export const program = new Command("watch")
     });
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

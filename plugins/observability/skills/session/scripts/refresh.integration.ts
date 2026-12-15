@@ -134,12 +134,18 @@ describe("refresh.ts", () => {
     const caller = spawn("bun", [refreshScript], { detached: true, env: env(), stdio: "ignore" });
     // The database file appears once the worker has opened it.
     // oxlint-disable-next-line no-await-in-loop -- waits for the worker to start.
-    while (!(await Bun.file(join(dataDir, "session.duckdb")).exists())) await Bun.sleep(10);
+    while (!(await Bun.file(join(dataDir, "session.duckdb")).exists())) {
+      // oxlint-disable-next-line no-await-in-loop -- waits for the worker to start.
+      await Bun.sleep(10);
+    }
     expect(await Bun.file(stamp).exists()).toBe(false);
     process.kill(-(caller.pid ?? 0), "SIGKILL");
 
     // oxlint-disable-next-line no-await-in-loop -- waits for the orphaned worker to finish.
-    for (let i = 0; i < 80 && !(await Bun.file(stamp).exists()); i++) await Bun.sleep(50);
+    for (let i = 0; i < 80 && !(await Bun.file(stamp).exists()); i++) {
+      // oxlint-disable-next-line no-await-in-loop -- waits for the orphaned worker to finish.
+      await Bun.sleep(50);
+    }
     expect(await Bun.file(stamp).exists()).toBe(true);
     expect(await countRows()).toBeGreaterThan(0);
   });

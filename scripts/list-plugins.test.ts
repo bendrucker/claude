@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { type Plugin, select, toMatrixEntries } from "./list-plugins";
+import { select, toMatrixEntries } from "./list-plugins";
+import type { Plugin } from "./list-plugins";
 
 const plugins: Plugin[] = [
   { name: "writing", paths: [] },

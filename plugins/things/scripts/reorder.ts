@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 import { Command } from "@commander-js/extra-typings";
 import { ensureThingsRunning } from "./ensure-running";
-import { type DispatchResult, dispatch, warnFallback } from "./url";
+import { dispatch, warnFallback } from "./url";
+import type { DispatchResult } from "./url";
 
 const INTERMEDIATE_LIST: Record<string, string | undefined> = {
   today: "anytime",

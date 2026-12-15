@@ -6,7 +6,9 @@ const CWD = "/repo";
 
 function denied(command: string) {
   const verdict = judge(command, GLOBAL, CWD);
-  if (!verdict.escapes) throw new Error(`expected an escape, got ${verdict.reason}`);
+  if (!verdict.escapes) {
+    throw new Error(`expected an escape, got ${verdict.reason}`);
+  }
   return verdict;
 }
 
@@ -47,8 +49,9 @@ describe("parse", () => {
       "(git status)",
       `git commit -m "$MSG"`,
       "git status |",
-    ])
+    ]) {
       expect(parse(command)).toBeNull();
+    }
   });
 });
 
@@ -102,8 +105,9 @@ describe("judge", () => {
       ["git status > out.txt", "unparsed"],
       ["cd /repo", "empty"],
     ];
-    for (const [command, reason] of cases)
+    for (const [command, reason] of cases) {
       expect(judge(command, GLOBAL, CWD)).toMatchObject({ escapes: false, reason });
+    }
   });
 
   test("reads only the patterns it is given", () => {

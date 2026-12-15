@@ -86,7 +86,9 @@ const DELIMITER = /^\s*(?:\/\/|\/\*+|--|#|\*|;|"""|''')?\s*/;
 
 const matchesLine = (text: string, patterns: RegExp[]): boolean =>
   text.split("\n").some((line) => {
-    if (RAW_DIRECTIVES.some((pattern) => pattern.test(line))) return true;
+    if (RAW_DIRECTIVES.some((pattern) => pattern.test(line))) {
+      return true;
+    }
     const stripped = line.replace(DELIMITER, "");
     return patterns.some((pattern) => pattern.test(stripped));
   });

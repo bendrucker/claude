@@ -1,11 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import type { JsonObject } from "../decode/index";
 
 // Runtime builtins only: install.sh bundles the stand-ins from a staged tree with no node_modules.
 
 function run(cmd: string, args: string[], cwd: string): string {
   const out = spawnSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  if (out.status !== 0) throw new Error(`${cmd} ${args.join(" ")} failed: ${out.stderr}`);
+  if (out.status !== 0) {
+    throw new Error(`${cmd} ${args.join(" ")} failed: ${out.stderr}`);
+  }
   return out.stdout;
 }
 
@@ -28,24 +31,28 @@ export function dir(): string {
 /** The case's snapshot, or undefined when the fixture skips it and the stand-ins only echo. */
 export async function readSnapshot(): Promise<Fields | undefined> {
   const file = Bun.file(join(dir(), "meta.json"));
-  if (!(await file.exists())) return undefined;
+  if (!(await file.exists())) {
+    return undefined;
+  }
   return new Fields(await file.json(), "meta");
 }
 
-function isRecord(v: unknown): v is Record<string, unknown> {
+function isRecord(v: unknown): v is JsonObject {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
 /** Typed reads of a `meta.json` object, failing with the field's path when one is missing or mistyped. */
 export class Fields {
   /** The object as the fixture wrote it, for fields served verbatim. */
-  readonly raw: Record<string, unknown>;
+  readonly raw: JsonObject;
 
   constructor(
     value: unknown,
     private readonly path: string,
   ) {
-    if (!isRecord(value)) fail(`snapshot: ${path} must be an object`);
+    if (!isRecord(value)) {
+      fail(`snapshot: ${path} must be an object`);
+    }
     this.raw = value;
   }
 
@@ -55,19 +62,25 @@ export class Fields {
 
   string(key: string, fallback?: string): string {
     const v = this.raw[key];
-    if (typeof v === "string") return v;
+    if (typeof v === "string") {
+      return v;
+    }
     return v === undefined && fallback !== undefined ? fallback : this.mistyped(key, "string");
   }
 
   number(key: string, fallback?: number): number {
     const v = this.raw[key];
-    if (typeof v === "number") return v;
+    if (typeof v === "number") {
+      return v;
+    }
     return v === undefined && fallback !== undefined ? fallback : this.mistyped(key, "number");
   }
 
   boolean(key: string, fallback?: boolean): boolean {
     const v = this.raw[key];
-    if (typeof v === "boolean") return v;
+    if (typeof v === "boolean") {
+      return v;
+    }
     return v === undefined && fallback !== undefined ? fallback : this.mistyped(key, "boolean");
   }
 
@@ -91,8 +104,12 @@ export class Fields {
 
   list(key: string, fallback?: []): Fields[] {
     const v = this.raw[key];
-    if (v === undefined && fallback !== undefined) return [];
-    if (!Array.isArray(v)) return this.mistyped(key, "list");
+    if (v === undefined && fallback !== undefined) {
+      return [];
+    }
+    if (!Array.isArray(v)) {
+      return this.mistyped(key, "list");
+    }
     return v.map((item, i) => new Fields(item, `${this.path}.${key}[${i}]`));
   }
 }
@@ -109,7 +126,9 @@ export function emit(value: unknown, filter?: string): void {
     return;
   }
   const out = spawnSync("jq", ["-r", filter], { input: text, encoding: "utf8" });
-  if (out.status !== 0) fail(out.stderr.trim());
+  if (out.status !== 0) {
+    fail(out.stderr.trim());
+  }
   process.stdout.write(out.stdout);
 }
 
@@ -126,10 +145,15 @@ export function parseArgs(argv: string[], booleans: Set<string>): Args {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] ?? "";
     const eq = arg.indexOf("=");
-    if (!arg.startsWith("-") || arg === "-") positional.push(arg);
-    else if (arg.startsWith("--") && eq > 0) add(arg.slice(0, eq), arg.slice(eq + 1));
-    else if (booleans.has(arg)) add(arg, "true");
-    else add(arg, argv[++i] ?? "");
+    if (!arg.startsWith("-") || arg === "-") {
+      positional.push(arg);
+    } else if (arg.startsWith("--") && eq > 0) {
+      add(arg.slice(0, eq), arg.slice(eq + 1));
+    } else if (booleans.has(arg)) {
+      add(arg, "true");
+    } else {
+      add(arg, argv[++i] ?? "");
+    }
   }
   return { positional, flags };
 }
@@ -137,7 +161,9 @@ export function parseArgs(argv: string[], booleans: Set<string>): Args {
 export function flag(args: Args, ...names: string[]): string | undefined {
   for (const n of names) {
     const v = args.flags.get(n);
-    if (v !== undefined) return v.at(-1);
+    if (v !== undefined) {
+      return v.at(-1);
+    }
   }
   return undefined;
 }
@@ -155,7 +181,9 @@ export function fields(args: Args, files = false): Map<string, string> {
       let value = kv.slice(eq + 1);
       if (files && value.startsWith("@")) {
         const read = spawnSync("cat", [value.slice(1)], { encoding: "utf8" });
-        if (read.status !== 0) fail(`gh: open ${value.slice(1)}: no such file or directory`);
+        if (read.status !== 0) {
+          fail(`gh: open ${value.slice(1)}: no such file or directory`);
+        }
         value = read.stdout;
       }
       out.set(kv.slice(0, eq), value);
@@ -215,11 +243,11 @@ export function commits(root: string, from: string, to: string): Commit[] {
     `${from}..${to}`,
   );
   return raw
-    .split("\x1e")
+    .split("\u001e")
     .map((r) => r.trim())
     .filter((r) => r !== "")
     .map((r) => {
-      const [sha = "", author = "", email = "", date = "", message = ""] = r.split("\x1f");
+      const [sha = "", author = "", email = "", date = "", message = ""] = r.split("\u001f");
       return { sha, author, email, date, message: message.trim() };
     });
 }

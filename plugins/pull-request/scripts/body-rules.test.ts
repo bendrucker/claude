@@ -1,12 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  type BodyContext,
-  decide,
-  headingCaseCorrection,
-  type RuleId,
-  type RuleMatch,
-  scanBody,
-} from "./body-rules";
+import { decide, headingCaseCorrection, scanBody } from "./body-rules";
+import type { BodyContext, RuleId, RuleMatch } from "./body-rules";
 
 // Four short sentences, 29 words. Bulk for a test that needs a large body,
 // without tripping the run-on detector on its own.
@@ -486,8 +480,8 @@ describe("rule messages", () => {
       body: `${VISIBLE_PROSE}\n\n${BLOCK_PARAGRAPH}\n\nRenames \`a\`, \`b\`, \`c\`, \`d\`, \`e\`, \`f\`, and \`g\`.`,
       id: "structure-limits",
       fragments: [
-        "visible words 235 > 150, cut 85",
-        "longest paragraph or bullet words 52 > 40, cut 12",
+        "visible words 235 > 150, cut at least 85, aiming for 142",
+        "longest paragraph or bullet words 52 > 40, cut at least 12, aiming for 38",
         "inline code spans 7 > 6, cut 1",
         "`<details>` don't count",
       ],
@@ -508,7 +502,9 @@ describe("rule messages", () => {
     },
   ])("$name", async ({ body, context, id, fragments }) => {
     const message = (await scanBody(body, context)).find((match) => match.id === id)?.message;
-    for (const fragment of fragments) expect(message).toContain(fragment);
+    for (const fragment of fragments) {
+      expect(message).toContain(fragment);
+    }
   });
 });
 

@@ -12,6 +12,8 @@ export function contextWindow(lines: string[], comment: Comment): string {
   const start = Math.max(1, comment.startLine - CONTEXT_LINES);
   const end = Math.min(lines.length, comment.endLine + CONTEXT_LINES);
   const out: string[] = [];
-  for (let n = start; n <= end; n++) out.push(`${n}: ${lines[n - 1]}`);
+  for (let n = start; n <= end; n++) {
+    out.push(`${n}: ${lines[n - 1]}`);
+  }
   return out.join("\n");
 }

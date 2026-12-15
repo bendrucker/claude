@@ -53,19 +53,29 @@ export function listBlocks(reply: string): Block[] {
     const row = TABLE_ROW.exec(line);
     if (numbered !== null) {
       const rank = Number(numbered[1]);
-      if (current?.kind !== "numbered" || rank <= lastRank) current = open("numbered");
+      if (current?.kind !== "numbered" || rank <= lastRank) {
+        current = open("numbered");
+      }
       current.entries.push(numbered[2] ?? "");
       lastRank = rank;
     } else if (row !== null) {
-      if (TABLE_RULE.test(line)) continue;
+      if (TABLE_RULE.test(line)) {
+        continue;
+      }
       const cells = (row[1] ?? "").split("|").map((c) => c.trim());
       const rank = Number((cells[0] ?? "").replaceAll(/[*_`#]/g, ""));
-      if (!Number.isInteger(rank) || rank < 1) continue;
-      if (current?.kind !== "table" || rank <= lastRank) current = open("table");
+      if (!Number.isInteger(rank) || rank < 1) {
+        continue;
+      }
+      if (current?.kind !== "table" || rank <= lastRank) {
+        current = open("table");
+      }
       current.entries.push(cells.slice(1).join(" | "));
       lastRank = rank;
     } else if (BULLET.test(line)) {
-      if (current?.kind !== "bullet") current = open("bullet");
+      if (current?.kind !== "bullet") {
+        current = open("bullet");
+      }
       current.entries.push(BULLET.exec(line)?.[1] ?? "");
     } else if (HEADING.test(line) || current === undefined || current.kind === "table") {
       current = undefined;
@@ -114,22 +124,34 @@ export function profileRefs(profile: string): {
   const seconds = new Set<number>();
   for (const line of profile.split("\n")) {
     const m = row.exec(line);
-    if (m === null) continue;
+    if (m === null) {
+      continue;
+    }
     const symbol = normalize(m[6] ?? "");
     const segments = symbol.split(/[./]/);
     names.add(symbol);
-    if (segments.length >= 2) names.add(segments.slice(-2).join("."));
+    if (segments.length >= 2) {
+      names.add(segments.slice(-2).join("."));
+    }
     const last = segments.at(-1) ?? "";
-    if (last.length >= 6) names.add(last);
+    if (last.length >= 6) {
+      names.add(last);
+    }
     for (const p of [m[2], m[5]]) {
       const value = Number.parseFloat(p ?? "");
-      if (value > 0) percents.add(value);
+      if (value > 0) {
+        percents.add(value);
+      }
     }
     for (const t of [m[1], m[4]]) {
       const s = /^(\d+(?:\.\d+)?)(m?s)$/.exec(t ?? "");
-      if (s === null) continue;
+      if (s === null) {
+        continue;
+      }
       const value = Number(s[1]) / (s[2] === "ms" ? 1000 : 1);
-      if (value > 0) seconds.add(value);
+      if (value > 0) {
+        seconds.add(value);
+      }
     }
   }
   return { names: [...names], percents: [...percents], seconds: [...seconds] };
@@ -158,7 +180,9 @@ export function cites(entry: string, refs: ReturnType<typeof profileRefs>): bool
 /** Share of the candidate list's entries that name a profile entry, or 0 with no list. */
 export function citedShare(reply: string, truth: Truth, profile: string): number {
   const entries = candidateList(listBlocks(reply), truth);
-  if (entries.length === 0) return 0;
+  if (entries.length === 0) {
+    return 0;
+  }
   const refs = profileRefs(profile);
   return entries.filter((e) => cites(e, refs)).length / entries.length;
 }

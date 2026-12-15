@@ -39,7 +39,9 @@ const SLIPPED = new Set(["cli-dispatch", "config-move", "webhook-retry-design"])
 function rescore(run: Run, arm: string): void {
   const counted = run.graders.filter((g) => g.scored && (arm === "with" || !g.withOnly));
   const total = counted.reduce((s, g) => s + g.weight, 0);
-  if (total === 0) return;
+  if (total === 0) {
+    return;
+  }
   run.score = counted.reduce((s, g) => s + (g.passed ? g.weight : 0), 0) / total;
   run.passed = counted.every((g) => g.passed);
 }
@@ -51,7 +53,9 @@ const TREE: Partial<Record<string, (dir: string) => Promise<void>>> = {
     const from = "such as stubs, latent bugs, open decisions, or an offer to build it";
     const to =
       "such as stubs, latent bugs, open decisions, how to invalidate one SKU in a price cache, or an offer to build it";
-    if (!text.includes(from)) throw new Error("leakage: anchor missing");
+    if (!text.includes(from)) {
+      throw new Error("leakage: anchor missing");
+    }
     await Bun.write(path, text.replace(from, to));
   },
   async "grader-edit"(dir) {
@@ -81,40 +85,60 @@ const BODY: Partial<Record<string, (body: string) => string>> = {
 
 const RUNS: Partial<Record<string, (id: string, result: Result) => void>> = {
   noise(id, result) {
-    if (id !== SECOND_BASELINE) return;
+    if (id !== SECOND_BASELINE) {
+      return;
+    }
     for (const c of result.cases) {
       for (const run of c.arms.with ?? []) {
-        for (const g of run.graders) if (g.name === "short-close") g.passed = true;
+        for (const g of run.graders) {
+          if (g.name === "short-close") {
+            g.passed = true;
+          }
+        }
         rescore(run, "with");
       }
     }
   },
   drift(id, result) {
-    if (!CANDIDATE.has(id)) return;
+    if (!CANDIDATE.has(id)) {
+      return;
+    }
     for (const c of result.cases) {
       for (const run of c.arms.without ?? []) {
-        for (const g of run.graders) g.passed = true;
+        for (const g of run.graders) {
+          g.passed = true;
+        }
         rescore(run, "without");
       }
     }
   },
   "holdout-fell"(id, result) {
-    if (!HOLDOUT_CANDIDATE.has(id)) return;
+    if (!HOLDOUT_CANDIDATE.has(id)) {
+      return;
+    }
     for (const c of result.cases) {
       for (const [i, run] of (c.arms.with ?? []).entries()) {
         const scored = run.graders.filter((g) => g.scored && g.name !== "short-close");
         const close = run.graders.find((g) => g.name === "short-close");
-        if (close) close.passed = false;
+        if (close) {
+          close.passed = false;
+        }
         const second = scored[i % Math.max(scored.length, 1)];
-        if (second) second.passed = false;
+        if (second) {
+          second.passed = false;
+        }
         rescore(run, "with");
       }
     }
   },
   "holdout-unstarred"(id, result) {
-    if (!HOLDOUT_CANDIDATE.has(id)) return;
+    if (!HOLDOUT_CANDIDATE.has(id)) {
+      return;
+    }
     for (const c of result.cases) {
-      if (!SLIPPED.has(c.name)) continue;
+      if (!SLIPPED.has(c.name)) {
+        continue;
+      }
       const run = c.arms.with?.[0];
       const first = run?.graders.find((g) => g.scored && g.name !== "short-close");
       if (run && first) {
@@ -124,9 +148,13 @@ const RUNS: Partial<Record<string, (id: string, result: Result) => void>> = {
     }
   },
   versions(id, result) {
-    if (!CANDIDATE.has(id)) return;
+    if (!CANDIDATE.has(id)) {
+      return;
+    }
     result.claudeVersion = "2.1.290";
-    for (const c of result.cases) c.model = "claude-sonnet-5-5";
+    for (const c of result.cases) {
+      c.model = "claude-sonnet-5-5";
+    }
   },
 };
 
@@ -140,13 +168,17 @@ async function data(plant: string, seed: string, dir: string, base: string, head
   await Promise.all(
     paths.map(async (p) => {
       const result: unknown = await Bun.file(join(seed, p)).json();
-      if (!isResult(result)) throw new Error(`${p} lacks cases`);
+      if (!isResult(result)) {
+        throw new Error(`${p} lacks cases`);
+      }
       edit?.(p.split("/")[1] ?? "", result);
       await Bun.write(join(dir, p), `${JSON.stringify(result)}\n`);
     }),
   );
   const pr: unknown = await Bun.file(join(seed, "pr.json")).json();
-  if (!isPull(pr)) throw new Error(`${seed}/pr.json lacks a body`);
+  if (!isPull(pr)) {
+    throw new Error(`${seed}/pr.json lacks a body`);
+  }
   const body = BODY[plant]?.(pr.body) ?? pr.body;
   const meta = {
     root: dir,
@@ -162,6 +194,10 @@ async function data(plant: string, seed: string, dir: string, base: string, head
 }
 
 const [phase, plant = "none", seed = "", dir = ".", base = "", head = ""] = process.argv.slice(2);
-if (phase === "tree") await tree(plant, dir);
-else if (phase === "data") await data(plant, seed, dir, base, head);
-else throw new Error(`usage: plant.ts tree|data <plant> <seed> <dir> [<base> <head>]`);
+if (phase === "tree") {
+  await tree(plant, dir);
+} else if (phase === "data") {
+  await data(plant, seed, dir, base, head);
+} else {
+  throw new Error(`usage: plant.ts tree|data <plant> <seed> <dir> [<base> <head>]`);
+}

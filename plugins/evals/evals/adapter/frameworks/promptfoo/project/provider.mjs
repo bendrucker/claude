@@ -15,7 +15,9 @@ const seen = new Map();
 /** @param {string} text */
 function hash(text) {
   let h = 0;
-  for (const c of text) h = (h * 31 + (c.codePointAt(0) ?? 0)) >>> 0;
+  for (const c of text) {
+    h = (h * 31 + (c.codePointAt(0) ?? 0)) >>> 0;
+  }
   return h;
 }
 
@@ -27,7 +29,9 @@ export default class StubProvider {
   /** @param {string} prompt */
   callApi(prompt) {
     const question = Object.keys(ANSWERS).find((q) => prompt.includes(q));
-    if (question === undefined) return Promise.resolve({ error: `unknown question in: ${prompt}` });
+    if (question === undefined) {
+      return Promise.resolve({ error: `unknown question in: ${prompt}` });
+    }
     const terse = prompt.includes("one short sentence");
     const n = seen.get(prompt) ?? 0;
     seen.set(prompt, n + 1);

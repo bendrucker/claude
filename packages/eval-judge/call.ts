@@ -1,4 +1,5 @@
-import { type Options, query } from "@anthropic-ai/claude-agent-sdk";
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import type { Options } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { decode, decodeJson } from "../decode/index";
 import { subscriptionEnv } from "./env";
@@ -22,7 +23,7 @@ export interface StructuredOptions {
 }
 
 /** The JSON schema a structured-output call sends for `schema`. */
-export function jsonSchema(schema: z.ZodType): Record<string, unknown> {
+export function jsonSchema(schema: z.ZodType): z.core.JSONSchema.BaseSchema {
   const { $schema: _, ...rest } = z.toJSONSchema(schema);
   return rest;
 }
@@ -51,7 +52,9 @@ export async function structured<S extends z.ZodType>(
       outputFormat: { type: "json_schema", schema: jsonSchema(schema) },
     },
   })) {
-    if (message.type !== "result") continue;
+    if (message.type !== "result") {
+      continue;
+    }
     if (message.subtype !== "success") {
       throw new Error(`${options.label} call failed: ${message.subtype ?? "unknown"}`);
     }

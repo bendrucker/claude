@@ -4,7 +4,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { describe, expect, test } from "bun:test";
 import { z } from "zod";
 import type { Pane } from "./rex";
-import { MAX_READ_BYTES, registerTools, type RexClient, tail } from "./tools";
+import { MAX_READ_BYTES, registerTools, tail } from "./tools";
+import type { RexClient } from "./tools";
+import type { JsonObject } from "../../json.ts";
 
 const BLOCK = "block:01a25bdd-3112-7ad0-aa4d-3d620f65a854";
 
@@ -44,7 +46,7 @@ const TextResult = z.object({
   content: z.array(z.object({ type: z.literal("text"), text: z.string() })),
 });
 
-async function call(mcp: Client, name: string, args: Record<string, unknown> = {}) {
+async function call(mcp: Client, name: string, args: JsonObject = {}) {
   return TextResult.parse(await mcp.callTool({ name, arguments: args }));
 }
 

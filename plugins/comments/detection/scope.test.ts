@@ -44,7 +44,9 @@ const rangeGen: gs.PrintableGenerator<LineRange> = gs
 /** Independent oracle: enumerate the comment's lines and test membership in the range. */
 function sharesLine(target: Comment, bounds: LineRange): boolean {
   for (let line = target.startLine; line <= target.endLine; line++) {
-    if (line >= bounds.start && line <= bounds.end) return true;
+    if (line >= bounds.start && line <= bounds.end) {
+      return true;
+    }
   }
   return false;
 }

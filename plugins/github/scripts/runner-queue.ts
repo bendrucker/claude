@@ -67,7 +67,9 @@ export type Api = (path: string) => Promise<string>;
 
 export function parseRunUrl(output: string): RunRef | null {
   const match = RUN_URL.exec(output);
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const [, host = "", owner = "", name = "", id = ""] = match;
   return { host, repo: `${owner}/${name}`, id: Number(id) };
 }
@@ -77,7 +79,9 @@ export function ghApi(host: string): Api {
   return async (path) => {
     const proc = Bun.spawn(["gh", "api", ...hostArgs, path], { stdout: "pipe", stderr: "pipe" });
     const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-    if (code !== 0) throw new Error(`gh api ${path} exited ${code}`);
+    if (code !== 0) {
+      throw new Error(`gh api ${path} exited ${code}`);
+    }
     return out;
   };
 }
@@ -94,7 +98,9 @@ async function runJobs(api: Api, repo: string, id: number): Promise<Job[]> {
 // A dispatched run creates its jobs a second or two after the run itself.
 async function awaitJobs(api: Api, ref: RunRef, retryMs: number, attempt = 1): Promise<Job[]> {
   const jobs = await runJobs(api, ref.repo, ref.id);
-  if (jobs.length > 0 || attempt >= JOB_ATTEMPTS) return jobs;
+  if (jobs.length > 0 || attempt >= JOB_ATTEMPTS) {
+    return jobs;
+  }
   await Bun.sleep(retryMs);
   return awaitJobs(api, ref, retryMs, attempt + 1);
 }
@@ -112,7 +118,9 @@ async function typicalMinutes(api: Api, repo: string, workflow: number): Promise
     .filter((run) => run.run_started_at !== null)
     .map((run) => (Date.parse(run.updated_at) - Date.parse(run.run_started_at ?? "")) / 60_000)
     .toSorted((a, b) => a - b);
-  if (minutes.length === 0) return null;
+  if (minutes.length === 0) {
+    return null;
+  }
   return Math.round(minutes[Math.floor(minutes.length / 2)] ?? 0);
 }
 
@@ -128,10 +136,16 @@ interface Target {
 async function targetOf(api: Api, ref: RunRef, retryMs: number): Promise<Target | null> {
   const jobs = await awaitJobs(api, ref, retryMs);
   const job = jobs.find((j) => j.status === "queued" && j.labels.includes("self-hosted"));
-  if (job) return { labels: job.labels, created_at: job.created_at, pending: false };
-  if (jobs.length > 0) return null;
+  if (job) {
+    return { labels: job.labels, created_at: job.created_at, pending: false };
+  }
+  if (jobs.length > 0) {
+    return null;
+  }
   const run = await get(api, `repos/${ref.repo}/actions/runs/${ref.id}`, Run);
-  if (run.status !== "pending") return null;
+  if (run.status !== "pending") {
+    return null;
+  }
   return { labels: ["self-hosted"], created_at: run.created_at, pending: true };
 }
 
@@ -148,7 +162,9 @@ export async function queueFor(
   retryMs = JOB_RETRY_MS,
 ): Promise<Queue | null> {
   const target = await targetOf(api, ref, retryMs);
-  if (!target) return null;
+  if (!target) {
+    return null;
+  }
 
   const since = new Date(now - LOOKBACK_MS).toISOString();
   const lists = await Promise.all(
@@ -250,7 +266,9 @@ export async function processInput(
 async function main(): Promise<void> {
   const input = Input.parse(JSON.parse(await Bun.stdin.text()));
   const output = await timeHook(HOOK, input, async (setStage) => processInput(input, setStage));
-  if (output) process.stdout.write(`${JSON.stringify(output)}\n`);
+  if (output) {
+    process.stdout.write(`${JSON.stringify(output)}\n`);
+  }
 }
 
 if (import.meta.main) {

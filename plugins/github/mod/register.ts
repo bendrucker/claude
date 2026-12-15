@@ -1,36 +1,17 @@
 import type { EngineInterface, On, PluginOptions, Timer } from "claude-code";
+import { bashOf, parsePrCommand, parsePrUrl, prUrlsOf } from "./discover.ts";
+import type { Origin, PrRef } from "./discover.ts";
+import { drawFooter } from "./footer.tsx";
+import type { Chip } from "./footer.tsx";
+import { ARM_MS, merge, mergeModeOf, rerunFailed } from "./actions.ts";
+import type { Action } from "./actions.ts";
+import { detailedIndexOf, drawPane, MERGE, MUTED, PANE, REFRESH, RERUN, SELECT } from "./pane.tsx";
+import type { Seen } from "./pane.tsx";
+import { commandOf, isRepoOf, pollOf } from "./poll.ts";
+import type { Target } from "./poll.ts";
 import {
-  type Origin,
-  type PrRef,
-  bashOf,
-  parsePrCommand,
-  parsePrUrl,
-  prUrlsOf,
-} from "./discover.ts";
-import { type Chip, drawFooter } from "./footer.tsx";
-import { type Action, ARM_MS, merge, mergeModeOf, rerunFailed } from "./actions.ts";
-import {
-  detailedIndexOf,
-  drawPane,
-  MERGE,
-  MUTED,
-  PANE,
-  REFRESH,
-  RERUN,
-  type Seen,
-  SELECT,
-} from "./pane.tsx";
-import { type Target, commandOf, isRepoOf, pollOf } from "./poll.ts";
-import {
-  type Noise,
-  type Promoted,
   OCT,
-  type Part,
-  type Snapshot,
-  type Span,
   EXTRAS_QUERY,
-  type Extras,
-  type PrView,
   VIEW_FIELDS,
   awaitedOf,
   baselineOf,
@@ -48,6 +29,7 @@ import {
   statusPartsOf,
   turnOf,
 } from "./pr.ts";
+import type { Noise, Promoted, Part, Snapshot, Span, Extras, PrView } from "./pr.ts";
 
 const MOD = "github";
 
@@ -235,7 +217,9 @@ function seenOf(watch: Watch): Seen {
   const busy = isBusy(watch);
   const rank = (t: Tracked) => {
     const lead = t.snapshot && statusPartsOf(t.snapshot, busy).lead;
-    if (needsAuthorOf(t, lead)) return 0;
+    if (needsAuthorOf(t, lead)) {
+      return 0;
+    }
     return t.isBranch ? 1 : 2;
   };
   const shown = shownOf(watch).toSorted((a, b) => rank(a) - rank(b));
@@ -270,7 +254,9 @@ function render($: EngineInterface, watch: Watch) {
   const shown = shownOf(watch);
   const chips = shown.flatMap((t): Chip[] => {
     const s = t.snapshot;
-    if (s === undefined || t.key === undefined) return [];
+    if (s === undefined || t.key === undefined) {
+      return [];
+    }
     const { lead, parts } = statusPartsOf(s, busy, t.error !== undefined);
     const needsAuthor = needsAuthorOf(t, lead);
     return [
@@ -289,17 +275,23 @@ function render($: EngineInterface, watch: Watch) {
   const lone = shown.length === 1 && shown[0]?.isBranch === true;
   const tail = shown
     .map((t) => {
-      if (t.snapshot === undefined) return "";
+      if (t.snapshot === undefined) {
+        return "";
+      }
       const status = statusOf(t.snapshot, busy, t.error !== undefined);
       return lone ? status : `#${t.snapshot.pr} ${status}`;
     })
     .join(" · ");
   const footer = chips.length === 0 ? undefined : { chips, tail };
-  if (JSON.stringify(footer) === JSON.stringify(watch.footer)) return;
+  if (JSON.stringify(footer) === JSON.stringify(watch.footer)) {
+    return;
+  }
   watch.footer = footer;
   $.ui.invalidate("ui.render");
 }
 
+// Event detail carries domain interfaces, which have no index signature to match `Json`.
+// oxlint-disable-next-line quality/no-unsafe-dictionary-type
 function emit($: EngineInterface, event: string, detail: Record<string, unknown>, ok = true) {
   void $.modEvents.emit({ mod: MOD, event, ok, detail });
 }
@@ -318,7 +310,9 @@ async function isDefaultBranch($: EngineInterface, cwd: string, branch: string):
     ["git", "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"],
     { cwd },
   );
-  if (origin.exitCode !== 0) return DEFAULT_BRANCHES.has(branch);
+  if (origin.exitCode !== 0) {
+    return DEFAULT_BRANCHES.has(branch);
+  }
   return origin.stdout.trim() === `origin/${branch}`;
 }
 
@@ -332,11 +326,15 @@ async function meOf(
 ): Promise<string | undefined> {
   const host = new URL(url).hostname;
   const known = watch.me.get(host);
-  if (known !== undefined) return known;
+  if (known !== undefined) {
+    return known;
+  }
   const argv = ["gh", "api", "user", "--hostname", host, "--jq", ".login"];
   const user = await $.process.run(argv, { cwd, timeoutMs: 20_000 });
   const login = user.stdout.trim();
-  if (user.exitCode !== 0 || login === "") return undefined;
+  if (user.exitCode !== 0 || login === "") {
+    return undefined;
+  }
   watch.me.set(host, login);
   return login;
 }
@@ -375,7 +373,9 @@ async function readExtras($: EngineInterface, cwd: string, url: string): Promise
     throw new Error(line === "" ? `gh api graphql exited ${result.exitCode}` : line);
   }
   const extras = parseExtras(result.stdout);
-  if (extras === undefined) throw new Error("gh api graphql returned an unexpected shape");
+  if (extras === undefined) {
+    throw new Error("gh api graphql returned an unexpected shape");
+  }
   return extras;
 }
 
@@ -391,7 +391,9 @@ async function isKnown($: EngineInterface, cwd: string, sha: string): Promise<bo
 // Whether the checkout's origin is the PR's repository, the only one whose commits it holds.
 async function isLocalRepo($: EngineInterface, cwd: string, url: string): Promise<boolean> {
   const remote = await $.process.run(["git", "remote", "get-url", "origin"], { cwd });
-  if (remote.exitCode !== 0) return false;
+  if (remote.exitCode !== 0) {
+    return false;
+  }
   const repo = nameOf(url).split("#")[0]?.toLowerCase() ?? "";
   const path = remote.stdout
     .trim()
@@ -408,8 +410,12 @@ async function isHeadKnownOf(
   view: PrView,
 ): Promise<boolean> {
   const prev = t.snapshot;
-  if (prev?.head === view.headRefOid && prev.isHeadKnown) return true;
-  if (!t.isBranch && !(await isLocalRepo($, cwd, view.url))) return true;
+  if (prev?.head === view.headRefOid && prev.isHeadKnown) {
+    return true;
+  }
+  if (!t.isBranch && !(await isLocalRepo($, cwd, view.url))) {
+    return true;
+  }
   return isKnown($, cwd, view.headRefOid);
 }
 
@@ -429,7 +435,9 @@ async function probe(
   sent: string | undefined,
 ): Promise<Probe> {
   const argv = ["gh", "api", "-i", "--silent", "--hostname", host, path];
-  if (sent !== undefined) argv.push("-H", `If-None-Match: ${sent}`);
+  if (sent !== undefined) {
+    argv.push("-H", `If-None-Match: ${sent}`);
+  }
   const { stdout } = await $.process.run(argv, { cwd, timeoutMs: 20_000 });
   const isSame = /^HTTP\/\S+ 304\b/.test(stdout);
   // A 304 carries the strong form of a weak ETag, so the one sent is kept.
@@ -486,15 +494,21 @@ async function readPr($: EngineInterface, watch: Watch, t: Tracked, now: number)
   if (t.isBranch) {
     const head = await $.process.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], { cwd });
     branch = head.stdout.trim();
-    if (head.exitCode !== 0) return { kind: "none", reason: "no git", branch };
-    if (branch === "HEAD") return { kind: "none", reason: "detached", branch };
+    if (head.exitCode !== 0) {
+      return { kind: "none", reason: "no git", branch };
+    }
+    if (branch === "HEAD") {
+      return { kind: "none", reason: "detached", branch };
+    }
     if (await isDefaultBranch($, cwd, branch)) {
       return { kind: "none", reason: "default branch", branch };
     }
     argv = ["gh", "pr", "view", "--json", VIEW_FIELDS];
   } else {
     const ref = parsePrUrl(t.snapshot?.url ?? t.url ?? "");
-    if (ref === undefined) throw new Error(`not a pull request: ${t.key}`);
+    if (ref === undefined) {
+      throw new Error(`not a pull request: ${t.key}`);
+    }
     argv = ["gh", "pr", "view", String(ref.pr), "-R", `${ref.host}/${ref.owner}/${ref.repo}`];
     argv.push("--json", VIEW_FIELDS);
   }
@@ -521,7 +535,9 @@ async function readPr($: EngineInterface, watch: Watch, t: Tracked, now: number)
     throw new Error(line === "" ? `gh exited ${view.exitCode}` : line);
   }
   const parsed = parseView(view.stdout);
-  if (parsed === undefined) throw new Error("gh pr view returned an unexpected shape");
+  if (parsed === undefined) {
+    throw new Error("gh pr view returned an unexpected shape");
+  }
   const [me, isHeadKnown, extras] = await Promise.all([
     meOf($, watch, cwd, parsed.url),
     isHeadKnownOf($, t, cwd, parsed),
@@ -577,22 +593,38 @@ function stillDue(
   next: Snapshot,
   decided: Snapshot["block"],
 ): Due {
-  if (undelivered === undefined) return { due: [], held: [] };
+  if (undelivered === undefined) {
+    return { due: [], held: [] };
+  }
   const held: Promoted[] = [];
   const due = undelivered.decisions.flatMap((decision): Promoted[] => {
-    if (decision.kind === "pr.merged") return next.state === "MERGED" ? [decision] : [];
-    if (decision.kind === "pr.closed") return next.state === "CLOSED" ? [decision] : [];
-    if (next.state !== "OPEN") return [];
+    if (decision.kind === "pr.merged") {
+      return next.state === "MERGED" ? [decision] : [];
+    }
+    if (decision.kind === "pr.closed") {
+      return next.state === "CLOSED" ? [decision] : [];
+    }
+    if (next.state !== "OPEN") {
+      return [];
+    }
     if (decision.kind === "conflict" || decision.kind === "behind") {
-      if (decided === undefined) held.push(decision);
+      if (decided === undefined) {
+        held.push(decision);
+      }
       return decided === decision.kind ? [decision] : [];
     }
-    if (decision.kind === "push.foreign") return next.isHeadKnown ? [] : [decision];
+    if (decision.kind === "push.foreign") {
+      return next.isHeadKnown ? [] : [decision];
+    }
     if (decision.kind === "ci.passed") {
       return undelivered.head === next.head && next.phase === "passing" ? [decision] : [];
     }
-    if (decision.kind !== "ci.failed") return [decision];
-    if (undelivered.head !== next.head) return [];
+    if (decision.kind !== "ci.failed") {
+      return [decision];
+    }
+    if (undelivered.head !== next.head) {
+      return [];
+    }
     const failed = decision.failed.filter((label) => next.failed.includes(label));
     return failed.length > 0 ? [{ ...decision, failed }] : [];
   });
@@ -613,7 +645,9 @@ async function send(
   t.sending += 1;
   const isSent = await inject($, next, due, muted, attempt, isNamedOf(watch, t));
   t.sending -= 1;
-  if (!isCurrent() || isSent || attempt >= MAX_ATTEMPTS) return;
+  if (!isCurrent() || isSent || attempt >= MAX_ATTEMPTS) {
+    return;
+  }
   const pending = t.undelivered;
   t.undelivered = {
     head: pending?.head ?? next.head,
@@ -624,11 +658,19 @@ async function send(
 
 function delayOf(snapshot: Snapshot | undefined, streak: number): number {
   const quiet = QUIET_MS[Math.min(streak, QUIET_MS.length) - 1] ?? 0;
-  if (snapshot === undefined) return Math.max(POLL_MS.idle, Math.min(quiet, IDLE_CAP_MS));
-  if (snapshot.state !== "OPEN") return Math.max(POLL_MS.closed, quiet);
+  if (snapshot === undefined) {
+    return Math.max(POLL_MS.idle, Math.min(quiet, IDLE_CAP_MS));
+  }
+  if (snapshot.state !== "OPEN") {
+    return Math.max(POLL_MS.closed, quiet);
+  }
   // A job still running or a merge in flight lands soon, whatever came before it.
-  if (snapshot.phase === "pending" || snapshot.pending > 0) return POLL_MS.pending;
-  if (snapshot.merging.kind !== "none") return POLL_MS.settled;
+  if (snapshot.phase === "pending" || snapshot.pending > 0) {
+    return POLL_MS.pending;
+  }
+  if (snapshot.merging.kind !== "none") {
+    return POLL_MS.settled;
+  }
   return Math.max(POLL_MS.settled, quiet);
 }
 
@@ -643,8 +685,11 @@ function schedule($: EngineInterface, t: Tracked, streak: number, cause: string)
   const delay = delayOf(t.snapshot, streak);
   if (delay !== was) {
     const detail = { pr: t.snapshot?.pr, streak, delayMs: delay };
-    if (streak > 0) emit($, "poll.backoff", detail);
-    else emit($, "poll.reset", { ...detail, cause, fromMs: was });
+    if (streak > 0) {
+      emit($, "poll.backoff", detail);
+    } else {
+      emit($, "poll.reset", { ...detail, cause, fromMs: was });
+    }
   }
   const url = t.snapshot?.url;
   if (url !== undefined && streak !== t.streak) {
@@ -659,8 +704,12 @@ function mute($: EngineInterface, t: Tracked, prev: Snapshot | undefined, next: 
   const seen = new Set(prev?.muted.map((m) => m.id));
   const fresh = next.muted.filter((m) => !seen.has(m.id));
   const baseline = prev === undefined ? { baseline: true } : {};
-  for (const m of fresh) emit($, "muted", { pr: next.pr, head: next.head, ...baseline, ...m });
-  if (prev !== undefined) t.held.push(...fresh.map((m) => m.id));
+  for (const m of fresh) {
+    emit($, "muted", { pr: next.pr, head: next.head, ...baseline, ...m });
+  }
+  if (prev !== undefined) {
+    t.held.push(...fresh.map((m) => m.id));
+  }
 }
 
 interface Applied {
@@ -679,7 +728,9 @@ function apply(
     const prev = t.snapshot;
     const none = `${read.reason} ${read.branch}`;
     const isChanged = prev !== undefined || none !== t.none;
-    if (isChanged) emit($, "pr.none", { reason: read.reason, branch: read.branch, from: prev?.pr });
+    if (isChanged) {
+      emit($, "pr.none", { reason: read.reason, branch: read.branch, from: prev?.pr });
+    }
     t.none = none;
     t.key = undefined;
     t.snapshot = undefined;
@@ -758,7 +809,9 @@ function apply(
 // tracked list, and starts over empty.
 function detach(watch: Watch): Tracked {
   const t = watch.branch;
-  if (t.key !== undefined) watch.others.set(t.key, t);
+  if (t.key !== undefined) {
+    watch.others.set(t.key, t);
+  }
   t.isBranch = false;
   t.last = undefined;
   watch.branch = trackedOf("branch", true);
@@ -769,12 +822,20 @@ function detach(watch: Watch): Tracked {
 function homeOf($: EngineInterface, watch: Watch, read: Read): Tracked {
   const t = watch.branch;
   const isKept = t.snapshot !== undefined && t.origin !== "branch";
-  if (read.kind === "none") return isKept ? detach(watch) : t;
+  if (read.kind === "none") {
+    return isKept ? detach(watch) : t;
+  }
   const key = keyOf(read.snapshot.url);
-  if (key === t.key) return t;
+  if (key === t.key) {
+    return t;
+  }
   const adopted = watch.others.get(key);
-  if (isKept) detach(watch);
-  if (adopted === undefined) return watch.branch;
+  if (isKept) {
+    detach(watch);
+  }
+  if (adopted === undefined) {
+    return watch.branch;
+  }
   if (!isKept && t.snapshot !== undefined) {
     emit($, "pr.untracked", { pr: t.snapshot.pr, reason: "branch" });
   }
@@ -789,9 +850,13 @@ function homeOf($: EngineInterface, watch: Watch, read: Read): Tracked {
 // An ended PR away from the branch leaves the footer a poll after its last send.
 function retire($: EngineInterface, watch: Watch, t: Tracked): void {
   const s = t.snapshot;
-  if (t.isBranch || s === undefined || t.key === undefined || s.state === "OPEN") return;
+  if (t.isBranch || s === undefined || t.key === undefined || s.state === "OPEN") {
+    return;
+  }
   t.endedPolls += 1;
-  if (t.endedPolls < 2 || t.undelivered !== undefined || t.sending > 0) return;
+  if (t.endedPolls < 2 || t.undelivered !== undefined || t.sending > 0) {
+    return;
+  }
   watch.others.delete(t.key);
   watch.ended.push({ key: t.key, url: s.url, pr: s.pr, state: s.state });
   emit($, "pr.untracked", { pr: s.pr, key: t.key, reason: "ended" });
@@ -811,7 +876,9 @@ async function poll($: EngineInterface, watch: Watch, t: Tracked, generation: nu
       void $.modEvents.emit({ mod: MOD, event: "poll", ms, detail });
     }
     // A session.end that landed while gh ran has already cleared the status.
-    if (!isFresh()) return;
+    if (!isFresh()) {
+      return;
+    }
     const home = t.isBranch ? homeOf($, watch, read) : t;
     const isCurrent = () =>
       !watch.isStopped && watch.generation === generation && isLive(watch, home);
@@ -819,7 +886,9 @@ async function poll($: EngineInterface, watch: Watch, t: Tracked, generation: nu
     home.errors = 0;
     if (read.kind === "pr") {
       Object.assign(home, read.cache);
-      if (read.read !== "hit") Object.assign(home, { fullAt: now, isFullDue: false });
+      if (read.read !== "hit") {
+        Object.assign(home, { fullAt: now, isFullDue: false });
+      }
     }
     const { isTracked, isChanged } = apply($, watch, home, read, isCurrent);
     let streak = isChanged ? 0 : home.streak + 1;
@@ -829,14 +898,20 @@ async function poll($: EngineInterface, watch: Watch, t: Tracked, generation: nu
     }
     home.polledAt = now;
     schedule($, home, streak, "change");
-    if (home !== t && !isLive(watch, t)) persist($, watch);
+    if (home !== t && !isLive(watch, t)) {
+      persist($, watch);
+    }
     retire($, watch, home);
     // The pane shows the poll times, which move on every poll.
     $.ui.invalidate("ui.render");
   } catch (error) {
-    if (!isFresh()) return;
+    if (!isFresh()) {
+      return;
+    }
     const message = error instanceof Error ? error.message : String(error);
-    if (message !== t.error) emit($, "poll.error", { pr: t.snapshot?.pr, error: message }, false);
+    if (message !== t.error) {
+      emit($, "poll.error", { pr: t.snapshot?.pr, error: message }, false);
+    }
     t.error = message;
     t.errors += 1;
     t.polledAt = now;
@@ -856,12 +931,16 @@ async function pollNow(
   t.pollingSince = now;
   $.ui.invalidate("ui.render");
   await poll($, watch, t, generation, now);
-  if (t.pollingSince === now) t.pollingSince = undefined;
+  if (t.pollingSince === now) {
+    t.pollingSince = undefined;
+  }
 }
 
 async function tick($: EngineInterface, watch: Watch, generation: number): Promise<void> {
   const now = await $.clock.now();
-  if (watch.isStopped || watch.generation !== generation) return;
+  if (watch.isStopped || watch.generation !== generation) {
+    return;
+  }
   const gapMs = now - (watch.tickedAt ?? now);
   watch.tickedAt = now;
   if (gapMs > LATE_MS) {
@@ -885,12 +964,18 @@ async function tick($: EngineInterface, watch: Watch, generation: number): Promi
 
 // A refresh skips the probe, so it reads everything GitHub has now.
 async function refresh($: EngineInterface, watch: Watch): Promise<void> {
-  if (watch.isStopped) return;
+  if (watch.isStopped) {
+    return;
+  }
   const now = await $.clock.now();
   const idle = entriesOf(watch).filter((t) => t.pollingSince === undefined);
-  if (idle.length === 0) return;
+  if (idle.length === 0) {
+    return;
+  }
   emit($, "pane.refresh", { prs: idle.flatMap((t) => (t.snapshot ? [t.snapshot.pr] : [])) });
-  for (const t of idle) t.isFullDue = true;
+  for (const t of idle) {
+    t.isFullDue = true;
+  }
   await Promise.all(idle.map((t) => pollNow($, watch, t, watch.generation, now)));
   $.ui.invalidate("ui.render");
 }
@@ -909,7 +994,9 @@ function disarm(watch: Watch): void {
 // The first press arms the merge, and a second within ARM_MS runs it.
 function pressMerge($: EngineInterface, watch: Watch): void {
   const s = detailedOf(watch);
-  if (s === undefined || watch.acting !== undefined || mergeModeOf(s) === undefined) return;
+  if (s === undefined || watch.acting !== undefined || mergeModeOf(s) === undefined) {
+    return;
+  }
   if (watch.armed?.url === s.url) {
     disarm(watch);
     void act($, watch, s, "merge");
@@ -917,7 +1004,9 @@ function pressMerge($: EngineInterface, watch: Watch): void {
   }
   disarm(watch);
   const timer = $.clock.after(ARM_MS, () => {
-    if (watch.armed?.timer !== timer) return;
+    if (watch.armed?.timer !== timer) {
+      return;
+    }
     watch.armed = undefined;
     $.ui.invalidate("ui.render");
   });
@@ -964,18 +1053,26 @@ function start($: EngineInterface, watch: Watch): void {
 // A turn ends a backoff, so the next poll comes the unbacked wait after the
 // last one, which sees a push the turn just made.
 function unback($: EngineInterface, t: Tracked): void {
-  if (t.error === undefined && t.streak > 0) schedule($, t, 0, "turn");
+  if (t.error === undefined && t.streak > 0) {
+    schedule($, t, 0, "turn");
+  }
   // A failing watch retries at the first error wait, not its stretched one.
-  else if (t.error !== undefined) t.due = Math.min(t.due, t.polledAt + POLL_MS.error);
+  else if (t.error !== undefined) {
+    t.due = Math.min(t.due, t.polledAt + POLL_MS.error);
+  }
 }
 
 // A turn proves the session is awake, so a ticker silent past a few periods has
 // died and is started again.
 async function wake($: EngineInterface, watch: Watch): Promise<void> {
   const now = await $.clock.now();
-  if (watch.isStopped) return;
+  if (watch.isStopped) {
+    return;
+  }
   const silentMs = now - (watch.tickedAt ?? now);
-  for (const t of entriesOf(watch)) unback($, t);
+  for (const t of entriesOf(watch)) {
+    unback($, t);
+  }
   if (silentMs > LATE_MS) {
     emit($, "watch.revived", { silentMs, pr: watch.branch.snapshot?.pr });
     start($, watch);
@@ -992,7 +1089,9 @@ function track(
   const name = `${ref.owner}/${ref.repo}#${ref.pr}`;
   const existing = entriesOf(watch).find((t) => t.key === ref.key);
   if (existing !== undefined) {
-    if (existing.origin !== "branch") return `Already tracking ${name}`;
+    if (existing.origin !== "branch") {
+      return `Already tracking ${name}`;
+    }
     existing.origin = origin;
     persist($, watch);
     return `Tracking ${name}, which stays after the branch moves`;
@@ -1000,14 +1099,18 @@ function track(
   const t = trackedOf(origin, false, ref);
   watch.others.set(ref.key, t);
   emit($, "pr.tracking", { key: ref.key, origin });
-  if (!watch.isStopped) void pollFirst($, watch, t);
+  if (!watch.isStopped) {
+    void pollFirst($, watch, t);
+  }
   return `Tracking ${name}`;
 }
 
 async function pollFirst($: EngineInterface, watch: Watch, t: Tracked): Promise<void> {
   const generation = watch.generation;
   const now = await $.clock.now();
-  if (watch.isStopped || watch.generation !== generation) return;
+  if (watch.isStopped || watch.generation !== generation) {
+    return;
+  }
   await pollNow($, watch, t, generation, now);
 }
 
@@ -1018,10 +1121,16 @@ function untrack(
   label: string,
 ): string {
   const found = entriesOf(watch).filter((t) => t.key !== undefined && match(t));
-  if (found.length === 0) return `Not tracking ${label}`;
-  if (found.length > 1) return `${label} matches several PRs; pass its URL`;
+  if (found.length === 0) {
+    return `Not tracking ${label}`;
+  }
+  if (found.length > 1) {
+    return `${label} matches several PRs; pass its URL`;
+  }
   const [t] = found;
-  if (t?.key === undefined) return `Not tracking ${label}`;
+  if (t?.key === undefined) {
+    return `Not tracking ${label}`;
+  }
   if (t.isBranch) {
     t.origin = "branch";
     persist($, watch);
@@ -1046,10 +1155,18 @@ async function restore($: EngineInterface, watch: Watch): Promise<void> {
 
 function isTargetOf(watch: Watch, t: Tracked, target: Target): boolean {
   const url = t.snapshot?.url;
-  if (url === undefined) return false;
-  if (target.kind === "branch") return t === watch.branch;
-  if (target.kind === "url") return t.key === target.ref.key;
-  if (target.kind === "other") return false;
+  if (url === undefined) {
+    return false;
+  }
+  if (target.kind === "branch") {
+    return t === watch.branch;
+  }
+  if (target.kind === "url") {
+    return t.key === target.ref.key;
+  }
+  if (target.kind === "other") {
+    return false;
+  }
   return t.snapshot?.pr === target.pr && (target.repo === undefined || isRepoOf(url, target.repo));
 }
 
@@ -1110,7 +1227,9 @@ export function register(on: On, options: PluginOptions): void {
       return started;
     }
     // A session.end while this start was in flight has moved the generation on.
-    if (watch.generation !== generation) return started;
+    if (watch.generation !== generation) {
+      return started;
+    }
     emit($, "session.start", { active: true });
     // The watch runs without the command, so a refusal only logs.
     $.command
@@ -1122,7 +1241,9 @@ export function register(on: On, options: PluginOptions): void {
       .catch((error: unknown) => {
         emit($, "command.register", { error: String(error) }, false);
       });
-    if (noiseError !== undefined) emit($, "ignoreBody.invalid", { error: noiseError }, false);
+    if (noiseError !== undefined) {
+      emit($, "ignoreBody.invalid", { error: noiseError }, false);
+    }
     if (watch.isStopped) {
       watch.isStopped = false;
       watch.me.clear();
@@ -1141,7 +1262,9 @@ export function register(on: On, options: PluginOptions): void {
 
   on("ui.render", { component: "PromptHint" }, async ($, e, next) => {
     const footer = watch.footer;
-    if (footer === undefined) return next(e);
+    if (footer === undefined) {
+      return next(e);
+    }
     if (e.viewport === undefined) {
       const tail = e.props.tail === undefined ? footer.tail : `${e.props.tail} · ${footer.tail}`;
       return next({ ...e, props: { ...e.props, tail } });
@@ -1162,8 +1285,12 @@ export function register(on: On, options: PluginOptions): void {
 
   on("command.run", { command: "pr" }, async ($, e) => {
     const command = parsePrCommand(e.args);
-    if (command.kind === "invalid") return { text: `/pr: ${command.reason}` };
-    if (command.kind === "track") return { text: track($, watch, command.ref, "manual") };
+    if (command.kind === "invalid") {
+      return { text: `/pr: ${command.reason}` };
+    }
+    if (command.kind === "track") {
+      return { text: track($, watch, command.ref, "manual") };
+    }
     if (command.kind === "untrack") {
       if ("ref" in command) {
         const { ref } = command;
@@ -1193,19 +1320,25 @@ export function register(on: On, options: PluginOptions): void {
   );
 
   on("ui.press", { plugin: "github" }, async ($, e, next) => {
-    if (e.element !== MERGE) disarm(watch);
+    if (e.element !== MERGE) {
+      disarm(watch);
+    }
     if (e.element === MERGE) {
       pressMerge($, watch);
       return { element: e.element };
     }
     if (e.element === RERUN) {
       const s = detailedOf(watch);
-      if (s !== undefined && watch.acting === undefined) void act($, watch, s, "rerun");
+      if (s !== undefined && watch.acting === undefined) {
+        void act($, watch, s, "rerun");
+      }
       return { element: e.element };
     }
     if (e.element.startsWith(SELECT)) {
       const pr = seenOf(watch).prs[Number(e.element.slice(SELECT.length))];
-      if (pr !== undefined) watch.selected = pr.snapshot.url;
+      if (pr !== undefined) {
+        watch.selected = pr.snapshot.url;
+      }
       emit($, "pane.select", { pr: pr?.snapshot.pr });
       $.ui.invalidate("ui.render");
       return { element: e.element };
@@ -1214,7 +1347,9 @@ export function register(on: On, options: PluginOptions): void {
       void refresh($, watch);
       return { element: e.element };
     }
-    if (e.element !== MUTED) return next(e);
+    if (e.element !== MUTED) {
+      return next(e);
+    }
     watch.isMutedOpen = !watch.isMutedOpen;
     const count = detailedOf(watch)?.muted.length;
     emit($, "pane.muted", { open: watch.isMutedOpen, count });
@@ -1227,7 +1362,9 @@ export function register(on: On, options: PluginOptions): void {
     const bash = bashOf(e);
     if (bash !== undefined && !watch.isStopped) {
       const found = prUrlsOf(bash.command, bash.output);
-      for (const { ref, origin } of found) track($, watch, ref, origin);
+      for (const { ref, origin } of found) {
+        track($, watch, ref, origin);
+      }
       if (found.length > 0) {
         emit($, "discover", { origin: found[0]?.origin, count: found.length });
         persist($, watch);
@@ -1239,9 +1376,13 @@ export function register(on: On, options: PluginOptions): void {
   // tool.check decides before the call runs, so the hook never holds a running command.
   on("tool.check", { tool: "Bash" }, ($, e, next) => {
     const command = commandOf(e.input);
-    if (watch.isStopped || e.tool_use_id === undefined || command === undefined) return next(e);
+    if (watch.isStopped || e.tool_use_id === undefined || command === undefined) {
+      return next(e);
+    }
     const wait = pollOf(command);
-    if (wait === undefined) return next(e);
+    if (wait === undefined) {
+      return next(e);
+    }
     const t = entriesOf(watch).find(
       (entry) =>
         isLive(watch, entry) &&
@@ -1258,7 +1399,9 @@ export function register(on: On, options: PluginOptions): void {
       !snapshot.isAuthor
     ) {
       let reason = e.agentId === undefined ? "unowned" : "subagent";
-      if (t === undefined) reason = wait.target.kind === "other" ? "selector" : "untracked";
+      if (t === undefined) {
+        reason = wait.target.kind === "other" ? "selector" : "untracked";
+      }
       emit($, "wait", { kind: wait.kind, target: wait.target.kind, verdict: "pass", reason });
       return next(e);
     }
@@ -1285,11 +1428,15 @@ export function register(on: On, options: PluginOptions): void {
 
   on("turn.complete", async ($, e, next) => {
     const span = watch.turns.get(e.turnId);
-    if (span !== undefined) span[1] = await $.clock.now();
+    if (span !== undefined) {
+      span[1] = await $.clock.now();
+    }
     render($, watch);
     if (e.agentId === undefined) {
       // No probed resource moves when a thread is resolved, which a turn often does.
-      for (const t of entriesOf(watch)) t.isFullDue = true;
+      for (const t of entriesOf(watch)) {
+        t.isFullDue = true;
+      }
       void wake($, watch);
     }
     return next(e);

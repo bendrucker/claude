@@ -2,8 +2,10 @@ import { mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { type DocComment, DocCommentSchema } from "../detection/doc";
-import { type Provenance, ProvenanceSchema } from "../detection/provenance";
+import { DocCommentSchema } from "../detection/doc";
+import type { DocComment } from "../detection/doc";
+import { ProvenanceSchema } from "../detection/provenance";
+import type { Provenance } from "../detection/provenance";
 import type { CommentKind, Language } from "../detection/types";
 import { BATCH_SIZE, loadPrompt, sha256 } from "./judge";
 

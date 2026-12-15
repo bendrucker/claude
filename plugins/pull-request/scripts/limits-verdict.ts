@@ -2,7 +2,8 @@
 // body are accounted for. The lookups run only for a body over the defaults,
 // so a body within them doesn't cost a file read or a CLI call.
 
-import { type ExceededLimit, exceededLimits, measureStructure } from "./structure";
+import { exceededLimits, measureStructure } from "./structure";
+import type { ExceededLimit } from "./structure";
 
 /** Why a body over the default limits passed. */
 export type Waiver = "endorsed" | "current-body";
@@ -22,10 +23,16 @@ export interface WaiverSources {
 export async function judgeLimits(body: string, sources: WaiverSources): Promise<LimitsVerdict> {
   const structure = measureStructure(body);
   const exceeded = exceededLimits(structure);
-  if (exceeded.length === 0) return { exceeded, waiver: null };
-  if (await sources.endorsed(body)) return { exceeded: [], waiver: "endorsed" };
+  if (exceeded.length === 0) {
+    return { exceeded, waiver: null };
+  }
+  if (await sources.endorsed(body)) {
+    return { exceeded: [], waiver: "endorsed" };
+  }
   const current = await sources.currentBody();
-  if (current === null) return { exceeded, waiver: null };
+  if (current === null) {
+    return { exceeded, waiver: null };
+  }
   const raised = exceededLimits(structure, measureStructure(current));
   return { exceeded: raised, waiver: raised.length === 0 ? "current-body" : null };
 }

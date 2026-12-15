@@ -35,8 +35,9 @@ int main(void) {
 
 function run(cmd: string[]) {
   const proc = Bun.spawnSync(cmd, { stderr: "pipe", stdout: "pipe" });
-  if (proc.exitCode !== 0)
+  if (proc.exitCode !== 0) {
     throw new Error(`${cmd[0]} exited ${proc.exitCode}: ${proc.stderr.toString()}`);
+  }
   return proc.stdout.toString();
 }
 

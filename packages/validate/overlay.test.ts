@@ -1,6 +1,8 @@
 import { describe, expect, it, test } from "bun:test";
 import type { Operation } from "rfc6902";
-import { applyOverlay, findOverlayConflicts, getPointer, type OverlayConflict } from "./overlay";
+import { applyOverlay, findOverlayConflicts, getPointer } from "./overlay";
+import type { OverlayConflict } from "./overlay";
+import type { JsonObject } from "../decode/index";
 
 describe("applyOverlay", () => {
   it("adds and replaces without mutating the base", () => {
@@ -43,7 +45,7 @@ describe("findOverlayConflicts", () => {
   const changedReplace: Operation = { op: "replace", path: "/$id", value: "mine" };
   const removeOp: Operation = { op: "remove", path: "/properties/gone" };
 
-  test.each<[string, Record<string, unknown>, Operation[], OverlayConflict[]]>([
+  test.each<[string, JsonObject, Operation[], OverlayConflict[]]>([
     [
       "flags an op the base already satisfies as absorbed",
       { properties: { theme: { type: "string" }, name: { type: "string" } } },

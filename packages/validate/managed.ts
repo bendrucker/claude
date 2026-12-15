@@ -1,14 +1,15 @@
 import { z } from "zod";
 import { decodeFile } from "../decode/index";
 import { formatError } from "./validate";
+import type { JsonObject } from "../decode/index";
 
-const Settings = z.object({ enabledPlugins: z.record(z.string(), z.unknown()).optional() }).loose();
+const Settings = z.object({ enabledPlugins: z.record(z.string(), z.json()).optional() }).loose();
 
 /** Errors for each plugin a lower-tier settings file enables that managed settings already enable, since managed settings win. */
 export function shadowedPlugins(
   managedFile: string,
-  managed: Record<string, unknown>,
-  others: Record<string, Record<string, unknown>>,
+  managed: JsonObject,
+  others: Record<string, JsonObject>,
 ): string[] {
   return Object.entries(others).flatMap(([file, enabled]) =>
     Object.keys(enabled)
@@ -26,7 +27,7 @@ export async function checkShadowedPlugins(
   managedFile: string,
   files: string[],
 ): Promise<string[]> {
-  const read = async (file: string): Promise<Record<string, unknown>> =>
+  const read = async (file: string): Promise<JsonObject> =>
     (await Bun.file(file).exists())
       ? ((await decodeFile(Settings, file)).enabledPlugins ?? {})
       : {};

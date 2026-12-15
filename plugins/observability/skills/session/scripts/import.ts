@@ -10,8 +10,8 @@ import {
   isHostLabel,
   LOCAL_HOST,
   listImportedHosts,
-  type Manifest,
 } from "./db";
+import type { Manifest } from "./db";
 import { dirExists } from "./file-catalog";
 import { isLockError, refreshIndex } from "./index-writer";
 
@@ -81,7 +81,9 @@ if (!existing) {
 try {
   await refreshIndex(getDataDir(), { trigger: "import", lockWaitMs: 60_000 });
 } catch (error) {
-  if (!isLockError(error)) throw error;
+  if (!isLockError(error)) {
+    throw error;
+  }
   console.error(
     "A refresh held the index lock for over a minute. Rerun import.ts once it finishes.",
   );

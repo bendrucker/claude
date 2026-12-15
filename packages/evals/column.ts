@@ -2,7 +2,8 @@ import type { z } from "zod";
 import type { Adapter } from "./adapter";
 import { native } from "./adapters/native";
 import { Result, runError } from "./result";
-import { type Measure, type Measured, measures } from "./trace";
+import { measures } from "./trace";
+import type { Measure, Measured } from "./trace";
 
 /** Every run of one case and arm, pooled across the result files of a column. */
 export interface Cell extends Record<Measure, number[]> {
@@ -29,7 +30,9 @@ export interface Loaded {
 function pool(cell: Cell, values: Measured) {
   for (const m of measures) {
     const value = values[m];
-    if (value !== undefined) cell[m].push(value);
+    if (value !== undefined) {
+      cell[m].push(value);
+    }
   }
 }
 
@@ -55,10 +58,17 @@ function merge(column: Column, result: Result, measured: Loaded["measured"]) {
           cell.errored += 1;
           continue;
         }
-        if (run.score !== null) cell.scores.push(run.score);
-        if (run.costUsd == null) cell.missingCost += 1;
-        else cell.runCost.push(run.costUsd);
-        if (run.turns != null) cell.runTurns.push(run.turns);
+        if (run.score !== null) {
+          cell.scores.push(run.score);
+        }
+        if (run.costUsd == null) {
+          cell.missingCost += 1;
+        } else {
+          cell.runCost.push(run.costUsd);
+        }
+        if (run.turns != null) {
+          cell.runTurns.push(run.turns);
+        }
         pool(cell, measured.get(key)?.[i] ?? {});
         // Under ablation the with-only graders are unscored indicators, such as a skill firing.
         for (const grader of run.graders) {
@@ -77,6 +87,8 @@ function merge(column: Column, result: Result, measured: Loaded["measured"]) {
 export async function loadColumn(paths: string[], adapter: Adapter = native): Promise<Column> {
   const column: Column = new Map();
   const loaded = await Promise.all(paths.map((p) => adapter.read(p)));
-  for (const { result, measured } of loaded) merge(column, Result.parse(result), measured);
+  for (const { result, measured } of loaded) {
+    merge(column, Result.parse(result), measured);
+  }
   return column;
 }

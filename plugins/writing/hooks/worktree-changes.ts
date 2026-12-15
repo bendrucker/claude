@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { z } from "zod";
 import { isMemoryPath, isPlanPath, isScratchPath } from "../detection/paths";
 import { isLinted } from "../detection/vale";
-import { addedLines, type EditScope, type Hunk } from "./edit-scope";
+import { addedLines } from "./edit-scope";
+import type { EditScope, Hunk } from "./edit-scope";
 
 /** Files above this size are never snapshotted or linted. */
 const MAX_BYTES = 1024 * 1024;
@@ -42,7 +43,9 @@ async function git(cwd: string, args: string[]): Promise<{ code: number; stdout:
 }
 
 export async function repoRoot(cwd: string): Promise<string | null> {
-  if (cwd === "") return null;
+  if (cwd === "") {
+    return null;
+  }
   const { code, stdout } = await git(cwd, ["rev-parse", "--show-toplevel"]).catch(() => ({
     code: 1,
     stdout: "",
@@ -88,20 +91,26 @@ async function statOf(path: string): Promise<z.infer<typeof Entry> | null> {
   const info = await Bun.file(path)
     .stat()
     .catch(() => null);
-  if (info === null || !info.isFile() || info.size > MAX_BYTES) return null;
+  if (info === null || !info.isFile() || info.size > MAX_BYTES) {
+    return null;
+  }
   return { size: info.size, mtimeMs: info.mtimeMs };
 }
 
 async function readManifest(dir: string): Promise<Manifest | null> {
   const file = Bun.file(join(dir, "manifest.json"));
-  if (!(await file.exists())) return null;
+  if (!(await file.exists())) {
+    return null;
+  }
   return Manifest.safeParse(await file.json().catch(() => null)).data ?? null;
 }
 
 /** Record HEAD and copy each dirty file Vale lints, which gives the next detection its baseline. */
 export async function snapshot(sessionId: string, cwd: string, lints: Lints): Promise<boolean> {
   const root = await repoRoot(cwd);
-  if (root === null) return false;
+  if (root === null) {
+    return false;
+  }
   const dir = stateDir(sessionId, root);
   const previous = (await readManifest(dir))?.files ?? {};
   const files: Manifest["files"] = {};
@@ -109,9 +118,13 @@ export async function snapshot(sessionId: string, cwd: string, lints: Lints): Pr
   await Promise.all(
     (await dirtyFiles(root)).map(async (relative) => {
       const absolute = join(root, relative);
-      if (!(await lints(absolute))) return;
+      if (!(await lints(absolute))) {
+        return;
+      }
       const entry = await statOf(absolute);
-      if (entry === null) return;
+      if (entry === null) {
+        return;
+      }
       const known = previous[relative];
       const unchanged = known?.size === entry.size && known.mtimeMs === entry.mtimeMs;
       if (!unchanged || !(await Bun.file(copyPath(dir, relative)).exists())) {
@@ -128,15 +141,21 @@ export async function snapshot(sessionId: string, cwd: string, lints: Lints): Pr
 // HEAD moved by at most a few new non-merge commits on top of the old one: commits this call made.
 async function followedCommits(root: string, from: string, to: string): Promise<boolean> {
   const ancestor = await git(root, ["merge-base", "--is-ancestor", from, to]);
-  if (ancestor.code !== 0) return false;
+  if (ancestor.code !== 0) {
+    return false;
+  }
   const merges = await git(root, ["rev-list", "--merges", `${from}..${to}`]);
-  if (merges.stdout.trim() !== "") return false;
+  if (merges.stdout.trim() !== "") {
+    return false;
+  }
   const count = await git(root, ["rev-list", "--count", `${from}..${to}`]);
   return Number(count.stdout.trim()) <= MAX_FOLLOWED_COMMITS;
 }
 
 async function committedText(root: string, head: string | null, relative: string): Promise<string> {
-  if (head === null) return "";
+  if (head === null) {
+    return "";
+  }
   const { code, stdout } = await git(root, ["show", `${head}:${relative}`]);
   return code === 0 ? stdout : "";
 }
@@ -148,8 +167,9 @@ export function hunksOf(diff: string): Hunk[] {
   const hunks: Hunk[] = [];
   for (const line of diff.split("\n")) {
     const header = HUNK_HEADER.exec(line);
-    if (header) hunks.push({ newStart: Number(header[1]), lines: [] });
-    else if (/^[ +-]/.test(line) && !line.startsWith("+++") && !line.startsWith("---")) {
+    if (header) {
+      hunks.push({ newStart: Number(header[1]), lines: [] });
+    } else if (/^[ +-]/.test(line) && !line.startsWith("+++") && !line.startsWith("---")) {
       hunks.at(-1)?.lines.push(line);
     }
   }
@@ -158,7 +178,9 @@ export function hunksOf(diff: string): Hunk[] {
 
 async function scopeOf(dir: string, absolute: string, baseline: string): Promise<EditScope | null> {
   const current = await Bun.file(absolute).text();
-  if (current === baseline) return null;
+  if (current === baseline) {
+    return null;
+  }
   const before = join(dir, "baseline", sha16(absolute));
   await Bun.write(before, baseline);
   const { stdout } = await git(dir, ["diff", "--no-index", "--no-color", "-U0", before, absolute]);
@@ -173,18 +195,30 @@ export async function detectChanges(
   lints: Lints,
 ): Promise<Detection> {
   const root = await repoRoot(cwd);
-  if (root === null) return { status: "no-repo" };
+  if (root === null) {
+    return { status: "no-repo" };
+  }
   const dir = stateDir(sessionId, root);
   const manifest = await readManifest(dir);
-  if (manifest === null) return { status: "no-snapshot" };
+  if (manifest === null) {
+    return { status: "no-snapshot" };
+  }
 
   const candidates = new Set<string>();
   const head = await headOf(root);
   if (head !== manifest.head) {
-    if (manifest.head === null || head === null) return { status: "head-reset" };
-    if (!(await followedCommits(root, manifest.head, head))) return { status: "head-reset" };
+    if (manifest.head === null || head === null) {
+      return { status: "head-reset" };
+    }
+    if (!(await followedCommits(root, manifest.head, head))) {
+      return { status: "head-reset" };
+    }
     const { stdout } = await git(root, ["diff", "--name-only", "-z", manifest.head, head]);
-    for (const relative of stdout.split("\0")) if (relative !== "") candidates.add(relative);
+    for (const relative of stdout.split("\0")) {
+      if (relative !== "") {
+        candidates.add(relative);
+      }
+    }
   }
 
   const dirty = await dirtyFiles(root);
@@ -192,13 +226,17 @@ export async function detectChanges(
   for (const [index, relative] of dirty.entries()) {
     const known = manifest.files[relative];
     const entry = entries[index];
-    if (known?.size !== entry?.size || known?.mtimeMs !== entry?.mtimeMs) candidates.add(relative);
+    if (known?.size !== entry?.size || known?.mtimeMs !== entry?.mtimeMs) {
+      candidates.add(relative);
+    }
   }
 
   const scoped = await Promise.all(
     [...candidates].toSorted().map(async (relative): Promise<ChangedFile | null> => {
       const absolute = join(root, relative);
-      if ((await statOf(absolute)) === null || !(await lints(absolute))) return null;
+      if ((await statOf(absolute)) === null || !(await lints(absolute))) {
+        return null;
+      }
       const baseline =
         manifest.files[relative] === undefined
           ? await committedText(root, manifest.head, relative)

@@ -42,7 +42,9 @@ function tryReaddir(dir: string) {
   try {
     return readdirSync(dir, { withFileTypes: true });
   } catch (error) {
-    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") throw error;
+    if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+      throw error;
+    }
     return null;
   }
 }
@@ -58,7 +60,9 @@ async function resolveSkillDirs(patterns: string[]): Promise<string[]> {
       const suffix = pattern.split("*").slice(1).join("*");
 
       const entries = tryReaddir(base);
-      if (!entries) return [];
+      if (!entries) {
+        return [];
+      }
       const candidates = entries
         .filter((d) => d.isDirectory())
         .map((d) => join(base, d.name, suffix.replace(/^\*?\/?/, "")));

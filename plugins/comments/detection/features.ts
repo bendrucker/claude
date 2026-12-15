@@ -79,7 +79,9 @@ function identifierTokens(code: string): Set<string> {
   for (const identifier of code.match(/[A-Za-z][A-Za-z0-9_]*/g) ?? []) {
     for (const part of identifier.split(/_+|(?<=[a-z0-9])(?=[A-Z])/)) {
       const word = part.toLowerCase();
-      if (word.length >= 3) tokens.add(stem(word));
+      if (word.length >= 3) {
+        tokens.add(stem(word));
+      }
     }
   }
   return tokens;
@@ -99,7 +101,9 @@ function surroundingCode(lines: string[], comment: Comment, radius: number): str
   const end = Math.min(lines.length, comment.endLine + radius);
   const out: string[] = [];
   for (let n = start; n <= end; n++) {
-    if (n >= comment.startLine && n <= comment.endLine) continue;
+    if (n >= comment.startLine && n <= comment.endLine) {
+      continue;
+    }
     out.push(lines[n - 1] ?? "");
   }
   return out.join("\n");

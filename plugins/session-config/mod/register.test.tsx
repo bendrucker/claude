@@ -1,5 +1,6 @@
-import type { AgentInfo, On, TurnStepInput } from "claude-code";
-import { describe, expect, test, type Engine } from "claude-code/testing";
+import type { AgentInfo, EngineInterface, On, TurnStepInput } from "claude-code";
+import { describe, expect, test } from "claude-code/testing";
+import type { Engine } from "claude-code/testing";
 import { dialOf, hintOf } from "./register.tsx";
 
 const START = { surface: "terminal", isInteractive: true, cwd: "/work" } as const;
@@ -10,7 +11,10 @@ const SONNET = "claude-sonnet-5-5";
 const IDLE_AUTO = "(shift+tab to cycle) · ← for agents";
 
 function worldOf(on: On, model: string, term?: string) {
-  const events: { event: string; detail?: Readonly<Record<string, unknown>> | undefined }[] = [];
+  const events: {
+    event: string;
+    detail?: Parameters<EngineInterface["modEvents"]["emit"]>[0]["detail"] | undefined;
+  }[] = [];
   const hints: string[] = [];
   const invalidations: unknown[] = [];
   on("engine.create", async ($, e, next) => ({
@@ -121,7 +125,9 @@ async function step($: Engine, model: string, effort?: TurnStepInput["effort"]) 
     messageCount: 1,
     ...(effort !== undefined && { effort }),
   };
-  for await (const _ of $.turn.step(input));
+  for await (const _ of $.turn.step(input)) {
+    // Drain the turn so every handler runs.
+  }
 }
 
 describe("register", () => {
@@ -323,11 +329,12 @@ describe("register", () => {
         want: { glyph: "\u{f0aa1}", percent: 45, color: "error" },
       },
     ];
-    for (const { name, percent, tokens, want } of cases)
+    for (const { name, percent, tokens, want } of cases) {
       expect([name, dialOf({ tokens, ...(percent !== undefined && { percent }) })]).toEqual([
         name,
         want,
       ]);
+    }
   });
 
   test("hintOf drops key help, shortens the tasks key, and fits a lone label to the row", () => {
@@ -370,7 +377,8 @@ describe("register", () => {
         want: "sonnet · low",
       },
     ];
-    for (const { name, hint, label, columns, want } of cases)
+    for (const { name, hint, label, columns, want } of cases) {
       expect([name, hintOf(hint, label, columns).hint]).toEqual([name, want]);
+    }
   });
 });

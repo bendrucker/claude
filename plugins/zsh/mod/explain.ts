@@ -80,10 +80,14 @@ export function explain(text: string, seen: Set<Class>): Note[] {
   const notes = new Map<Class, Note>();
   for (const match of text.matchAll(ERROR_LINE)) {
     const hit = classify(match[1] ?? "");
-    if (!hit || notes.has(hit.class)) continue;
+    if (!hit || notes.has(hit.class)) {
+      continue;
+    }
     const repeat = seen.has(hit.class);
     notes.set(hit.class, { class: hit.class, repeat, note: repeat ? hit.short : hit.full });
   }
-  for (const c of notes.keys()) seen.add(c);
+  for (const c of notes.keys()) {
+    seen.add(c);
+  }
   return [...notes.values()];
 }

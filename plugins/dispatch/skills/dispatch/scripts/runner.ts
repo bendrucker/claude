@@ -31,7 +31,9 @@ export const spawnRunner: Runner = async (argv, options) => {
     ),
     cwd: options?.cwd ?? process.cwd(),
   };
-  if (options?.timeoutMs != null) spawnOptions.timeout = options.timeoutMs;
+  if (options?.timeoutMs != null) {
+    spawnOptions.timeout = options.timeoutMs;
+  }
   let proc: Bun.Subprocess<"ignore", "pipe", "pipe">;
   try {
     proc = Bun.spawn([...argv], spawnOptions);
@@ -46,7 +48,9 @@ export const spawnRunner: Runner = async (argv, options) => {
     new Response(proc.stderr).text(),
     proc.exited,
   ]);
-  if (options?.timeoutMs == null || proc.signalCode == null) return { code, stdout, stderr };
+  if (options?.timeoutMs == null || proc.signalCode == null) {
+    return { code, stdout, stderr };
+  }
   return {
     code: code === 0 ? 124 : code,
     stdout,

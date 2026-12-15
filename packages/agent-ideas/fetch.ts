@@ -4,7 +4,8 @@ import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import { decode } from "../decode/index";
-import { type Source, sources } from "./sources";
+import { sources } from "./sources";
+import type { Source } from "./sources";
 
 export interface Post {
   title: string;
@@ -43,7 +44,9 @@ function list<S extends z.ZodType>(item: S) {
     .optional()
     .catch(undefined)
     .transform((value) => {
-      if (value === undefined) return [];
+      if (value === undefined) {
+        return [];
+      }
       return Array.isArray(value) ? value : [value];
     });
 }
@@ -53,12 +56,22 @@ const Links = list(z.union([z.string(), Element]));
 
 /** Normalize a parser value that may be a string, object, or array into a string. */
 function text(value: unknown): string {
-  if (value == null) return "";
-  if (typeof value === "string") return value;
-  if (typeof value === "number") return String(value);
-  if (Array.isArray(value)) return text(value[0]);
+  if (value == null) {
+    return "";
+  }
+  if (typeof value === "string") {
+    return value;
+  }
+  if (typeof value === "number") {
+    return String(value);
+  }
+  if (Array.isArray(value)) {
+    return text(value[0]);
+  }
   const element = Element.safeParse(value).data;
-  if (element && "#text" in element) return text(element["#text"]);
+  if (element && "#text" in element) {
+    return text(element["#text"]);
+  }
   return "";
 }
 
@@ -66,7 +79,9 @@ function text(value: unknown): string {
 function firstText(...values: unknown[]): string {
   for (const value of values) {
     const normalized = text(value);
-    if (normalized !== "") return normalized;
+    if (normalized !== "") {
+      return normalized;
+    }
   }
   return "";
 }
@@ -104,7 +119,9 @@ function excerpt(html: string, limit = 320): string {
 /** Resolve the alternate link from an Atom entry's `link` field. */
 function atomLink(link: unknown): string {
   const links = Links.parse(link);
-  if (links.length === 0) return "";
+  if (links.length === 0) {
+    return "";
+  }
   const alternate = links.find((l) => {
     const rel = typeof l === "string" ? undefined : l["@_rel"];
     return rel === "alternate" || rel == null;
@@ -132,7 +149,9 @@ function parseRss(channel: Element): Post[] {
 }
 
 function normalizeDate(raw: string): string | null {
-  if (raw === "") return null;
+  if (raw === "") {
+    return null;
+  }
   const parsed = new Date(raw);
   return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
 }
@@ -147,10 +166,16 @@ const Document = z.looseObject({
 
 export function parseFeed(xml: string): Post[] {
   const doc = decode(Document, parser.parse(xml), "feed XML");
-  if (doc.feed) return parseAtom(doc.feed);
-  if (doc.rss?.channel) return parseRss(doc.rss.channel);
+  if (doc.feed) {
+    return parseAtom(doc.feed);
+  }
+  if (doc.rss?.channel) {
+    return parseRss(doc.rss.channel);
+  }
   // Some RSS 1.0 (RDF) feeds put items at the top level.
-  if (doc["rdf:RDF"]) return parseRss(doc["rdf:RDF"]);
+  if (doc["rdf:RDF"]) {
+    return parseRss(doc["rdf:RDF"]);
+  }
   return [];
 }
 
@@ -159,13 +184,17 @@ function matchesTopic(post: Post, topicHint: string): boolean {
     .split(",")
     .map((k) => k.trim().toLowerCase())
     .filter(Boolean);
-  if (keywords.length === 0) return true;
+  if (keywords.length === 0) {
+    return true;
+  }
   const haystack = `${post.title} ${post.excerpt}`.toLowerCase();
   return keywords.some((keyword) => haystack.includes(keyword));
 }
 
 function withinDays(post: Post, days: number, now: number): boolean {
-  if (post.date == null) return false;
+  if (post.date == null) {
+    return false;
+  }
   const age = now - new Date(post.date).getTime();
   return age >= 0 && age <= days * 24 * 60 * 60 * 1000;
 }
@@ -178,7 +207,9 @@ export async function fetchSource(source: Source, days: number, now: number): Pr
     posts: [],
   };
 
-  if (source.feedUrl == null || source.feedUrl === "") return base;
+  if (source.feedUrl == null || source.feedUrl === "") {
+    return base;
+  }
 
   try {
     const response = await fetch(source.feedUrl, {
@@ -211,7 +242,9 @@ export async function fetchAll(
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -235,8 +268,12 @@ export const program = new Command("fetch")
   .action(async (flags) => {
     const filters = flags.source.map((s) => s.toLowerCase());
     const selected = sources.filter((source) => {
-      if (source.sourceType === "x-only" && !flags.includeXOnly) return false;
-      if (filters.length === 0) return true;
+      if (source.sourceType === "x-only" && !flags.includeXOnly) {
+        return false;
+      }
+      if (filters.length === 0) {
+        return true;
+      }
       return filters.some((filter) => source.name.toLowerCase().includes(filter));
     });
 

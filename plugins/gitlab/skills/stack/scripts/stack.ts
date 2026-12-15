@@ -4,12 +4,14 @@ import { $ } from "bun";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { z } from "zod";
 import { MergeRequestDetail, arm, errorText, mergeArgs } from "../../../scripts/merge";
+import type { Json, JsonObject } from "../../../json.ts";
 
 const StackMR = MergeRequestDetail.extend({
   reviewers: z.array(z.looseObject({ username: z.string() })).optional(),
 });
 type MR = z.infer<typeof StackMR>;
-type Log = (event: Record<string, unknown>) => void;
+export type LogEvent = Record<string, Json | undefined>;
+type Log = (event: LogEvent) => void;
 
 export interface Forge {
   get: (iid: number) => Promise<MR>;
@@ -83,7 +85,9 @@ async function git(
 
 async function must(args: string[], dir?: string): Promise<string> {
   const r = await git(args, dir);
-  if (!r.ok) throw new Error(`git ${args.join(" ")}: ${r.err}`);
+  if (!r.ok) {
+    throw new Error(`git ${args.join(" ")}: ${r.err}`);
+  }
   return r.out;
 }
 
@@ -102,9 +106,12 @@ export async function discover(forge: Forge, start: MR): Promise<Stack> {
   for (;;) {
     // oxlint-disable-next-line no-await-in-loop
     const below = await forge.bySource(trunk);
-    if (!below) break;
-    if (layers.some((l) => l.iid === below.iid))
+    if (!below) {
+      break;
+    }
+    if (layers.some((l) => l.iid === below.iid)) {
       throw new Error(`!${below.iid} targets its own stack`);
+    }
     layers.unshift(below);
     trunk = below.target_branch;
   }
@@ -114,7 +121,11 @@ export async function discover(forge: Forge, start: MR): Promise<Stack> {
     const children = await (layer.state === "merged"
       ? carriers(forge, layer)
       : forge.byTarget(layer.source_branch));
-    for (const child of children) if (!layers.some((l) => l.iid === child.iid)) layers.push(child);
+    for (const child of children) {
+      if (!layers.some((l) => l.iid === child.iid)) {
+        layers.push(child);
+      }
+    }
   }
   return { trunk, layers };
 }
@@ -148,8 +159,9 @@ function parentOf(stack: Stack, layer: MR): MR | null {
 /** The layer and the layers below it, bottom first. */
 function ancestry(stack: Stack, layer: MR): MR[] {
   const chain = [layer];
-  for (let p = parentOf(stack, layer); p && !chain.includes(p); p = parentOf(stack, p))
+  for (let p = parentOf(stack, layer); p && !chain.includes(p); p = parentOf(stack, p)) {
     chain.unshift(p);
+  }
   return chain;
 }
 
@@ -160,7 +172,9 @@ async function forkPoint(forge: Forge, parent: MR, branch: string): Promise<stri
   );
   for (const head of heads) {
     // oxlint-disable-next-line no-await-in-loop
-    if (await isAncestor(head, `origin/${branch}`)) return head;
+    if (await isAncestor(head, `origin/${branch}`)) {
+      return head;
+    }
   }
   return null;
 }
@@ -174,7 +188,9 @@ async function mergedParent(
   head = `origin/${layer.source_branch}`,
 ): Promise<MR | null> {
   const [oldest] = (await must(["rev-list", "--reverse", `origin/${trunk}..${head}`])).split("\n");
-  if (oldest == null || oldest === "") return null;
+  if (oldest == null || oldest === "") {
+    return null;
+  }
   const parent = (await forge.byCommit(oldest)).find(
     (m) => m.iid !== layer.iid && m.state === "merged",
   );
@@ -189,7 +205,9 @@ export async function carriedMerge(
   head: string,
 ): Promise<{ iid: number; parent: number } | null> {
   const mr = await forge.bySource(branch);
-  if (mr?.state !== "opened") return null;
+  if (mr?.state !== "opened") {
+    return null;
+  }
   const parent = await mergedParent(forge, trunk, mr, head);
   return parent ? { iid: mr.iid, parent: parent.iid } : null;
 }
@@ -197,8 +215,9 @@ export async function carriedMerge(
 async function worktreeOf(branch: string): Promise<string | null> {
   for (const block of (await must(["worktree", "list", "--porcelain"])).split("\n\n")) {
     const lines = block.split("\n");
-    if (lines.includes(`branch refs/heads/${branch}`))
+    if (lines.includes(`branch refs/heads/${branch}`)) {
       return lines[0]?.replace(/^worktree /, "") ?? null;
+    }
   }
   return null;
 }
@@ -233,10 +252,14 @@ async function replay({
       tip,
       commit,
     ]);
-    if (!merged.ok) return null;
+    if (!merged.ok) {
+      return null;
+    }
     const [tree = ""] = merged.out.split("\n");
     // oxlint-disable-next-line no-await-in-loop
-    if (tree === (await must(["rev-parse", `${tip}^{tree}`]))) continue;
+    if (tree === (await must(["rev-parse", `${tip}^{tree}`]))) {
+      continue;
+    }
     // oxlint-disable-next-line no-await-in-loop
     const meta = await must(["log", "-1", "--format=%an%x00%ae%x00%aI%x00%B", commit]);
     const [name = "", email = "", date = "", message = ""] = meta.split("\0");
@@ -294,11 +317,16 @@ export async function restack(forge: Forge, stack: Stack, log: Log): Promise<boo
     const below = parent == null ? stack.trunk : (bases.get(parent.iid) ?? stack.trunk);
     const base = parent?.state === "opened" ? parent.source_branch : below;
     bases.set(layer.iid, base);
-    if (layer.state === "merged") continue;
-    if (layer.state !== "opened") throw new Error(`!${layer.iid} is ${layer.state}`);
+    if (layer.state === "merged") {
+      continue;
+    }
+    if (layer.state !== "opened") {
+      throw new Error(`!${layer.iid} is ${layer.state}`);
+    }
     // oxlint-disable-next-line no-await-in-loop
-    if (!(await restackLayer(forge, { layer, parent, base, trunk: stack.trunk }, log)))
+    if (!(await restackLayer(forge, { layer, parent, base, trunk: stack.trunk }, log))) {
       return false;
+    }
   }
   const merged = stack.layers.filter((l) => l.state === "merged").map((l) => l.source_branch);
   await Promise.all(merged.map((branch) => deleteMerged(forge, branch, log)));
@@ -307,7 +335,9 @@ export async function restack(forge: Forge, stack: Stack, log: Log): Promise<boo
 
 async function deleteMerged(forge: Forge, branch: string, log: Log): Promise<void> {
   const exists = (await git(["rev-parse", "--verify", "--quiet", `origin/${branch}`])).ok;
-  if (!exists || (await forge.byTarget(branch)).length > 0) return;
+  if (!exists || (await forge.byTarget(branch)).length > 0) {
+    return;
+  }
   await must(["push", "--quiet", "origin", "--delete", branch]);
   log({ event: "deleted", branch });
 }
@@ -330,7 +360,9 @@ async function restackLayer(
     const below = parent ?? (await mergedParent(forge, trunk, layer));
     const upstream = below ? await forkPoint(forge, below, branch) : null;
     if (upstream != null) {
-      if (!(await rebase({ branch, onto: `origin/${base}`, upstream }, log))) return false;
+      if (!(await rebase({ branch, onto: `origin/${base}`, upstream }, log))) {
+        return false;
+      }
       changed = true;
     }
   }
@@ -387,7 +419,9 @@ export async function land(
       return 0;
     }
     // oxlint-disable-next-line no-await-in-loop
-    if (!(await restack(forge, stack, log))) return 1;
+    if (!(await restack(forge, stack, log))) {
+      return 1;
+    }
     // oxlint-disable-next-line no-await-in-loop
     const bottom = await forge.get(next.iid);
     const pipeline =
@@ -413,14 +447,16 @@ export async function land(
       armed: armed || (armError == null && !bottom.draft),
       arm_error: armError,
     };
-    if (JSON.stringify(state) !== last) log(state);
+    if (JSON.stringify(state) !== last) {
+      log(state);
+    }
     last = JSON.stringify(state);
     // oxlint-disable-next-line no-await-in-loop
     await sleep(opts.intervalMs);
   }
 }
 
-export async function layerStatus(forge: Forge, stack: Stack): Promise<Record<string, unknown>[]> {
+export async function layerStatus(forge: Forge, stack: Stack): Promise<JsonObject[]> {
   await git(["fetch", "--quiet", "origin"]);
   return Promise.all(
     stack.layers.map(async (l) => ({
@@ -443,10 +479,14 @@ export async function layerStatus(forge: Forge, stack: Stack): Promise<Record<st
 }
 
 async function resolve(forge: Forge, ref: string | undefined): Promise<MR> {
-  if (ref != null && /^!?\d+$/.test(ref)) return forge.get(Number(ref.replace("!", "")));
+  if (ref != null && /^!?\d+$/.test(ref)) {
+    return forge.get(Number(ref.replace("!", "")));
+  }
   const branch = ref ?? (await must(["branch", "--show-current"]));
   const mr = await forge.bySource(branch);
-  if (!mr) throw new Error(`No MR from ${branch}`);
+  if (!mr) {
+    throw new Error(`No MR from ${branch}`);
+  }
   return mr;
 }
 
@@ -456,8 +496,9 @@ const print: Log = (event) => {
 
 function seconds(value: string): number {
   const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0)
+  if (!Number.isFinite(n) || n <= 0) {
     throw new InvalidArgumentError("Expected a positive number of seconds.");
+  }
   return n;
 }
 
@@ -470,8 +511,9 @@ program
   .argument("[ref]", "Any layer's MR iid or branch (default: current branch)")
   .action(async (ref) => {
     const forge = glabForge();
-    for (const line of await layerStatus(forge, await discover(forge, await resolve(forge, ref))))
+    for (const line of await layerStatus(forge, await discover(forge, await resolve(forge, ref)))) {
       print(line);
+    }
   });
 
 program

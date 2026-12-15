@@ -1,13 +1,9 @@
-import { type DocComment, goDocLead } from "../detection/doc";
+import { goDocLead } from "../detection/doc";
+import type { DocComment } from "../detection/doc";
 import type { CommentKind, Language } from "../detection/types";
 import type { Verdict } from "../judge/schema";
-import {
-  type CommentStyle,
-  conformToStyle,
-  detectStyle,
-  hasDelimiters,
-  spanLines,
-} from "./comment-syntax";
+import { conformToStyle, detectStyle, hasDelimiters, spanLines } from "./comment-syntax";
+import type { CommentStyle } from "./comment-syntax";
 
 /** One comment's range plus the verdict that decides how it is trimmed. */
 export interface EditItem {
@@ -88,7 +84,9 @@ function applyFull(
       });
       return;
     }
-    for (let n = item.startLine; n <= item.endLine; n++) deletions.add(n);
+    for (let n = item.startLine; n <= item.endLine; n++) {
+      deletions.add(n);
+    }
     removed.push(item);
     return;
   }
@@ -128,7 +126,9 @@ function widthRefusal(
   const replaced = lines.slice(item.startLine - 1, item.endLine).map((line) => line.trimEnd());
   const limit = maxWidth ?? Math.max(WRAP_FLOOR, ...replaced.map((line) => line.length));
   const over = produced.find((line) => line.length > limit);
-  if (over == null || over === "") return null;
+  if (over == null || over === "") {
+    return null;
+  }
   const bound = maxWidth === undefined ? "the comment's wrap width" : "--max-width";
   return `replacement would produce a ${over.length}-character line (over ${limit}, ${bound}); re-wrap by hand`;
 }
@@ -224,7 +224,9 @@ function replaceSpan(
       return;
     }
     spanInserts.set(item.startLine, withEndings(produced));
-    for (let n = item.startLine; n <= item.endLine; n++) deletions.add(n);
+    for (let n = item.startLine; n <= item.endLine; n++) {
+      deletions.add(n);
+    }
     return;
   }
 
@@ -278,7 +280,9 @@ function survivingLine(
   spanInserts: Map<number, string[]>,
 ): string | null {
   const insert = spanInserts.get(n);
-  if (insert) return (edge === "first" ? insert[0] : insert.at(-1)) ?? "";
+  if (insert) {
+    return (edge === "first" ? insert[0] : insert.at(-1)) ?? "";
+  }
   return deletions.has(n) ? null : (lines[n - 1] ?? "");
 }
 
@@ -296,12 +300,18 @@ function emptiesBlock(
   let opener: string | null = null;
   for (let n = item.startLine - 1; n >= 1 && opener == null; n--) {
     const line = survivingLine(n, "last", lines, deletions, spanInserts);
-    if (line != null && isCode(line)) opener = line;
+    if (line != null && isCode(line)) {
+      opener = line;
+    }
   }
-  if (opener == null || !BODY_OPENER.test(opener.trimEnd())) return false;
+  if (opener == null || !BODY_OPENER.test(opener.trimEnd())) {
+    return false;
+  }
   for (let n = item.endLine + 1; n <= lines.length; n++) {
     const line = survivingLine(n, "first", lines, deletions, spanInserts);
-    if (line != null && isCode(line)) return indentOf(line) <= indentOf(opener);
+    if (line != null && isCode(line)) {
+      return indentOf(line) <= indentOf(opener);
+    }
   }
   return true;
 }
@@ -314,8 +324,12 @@ function restoreEmptiedBlocks(
   skips: EditSkip[],
 ): void {
   for (const item of removed) {
-    if (!emptiesBlock(item, lines, deletions, spanInserts)) continue;
-    for (let n = item.startLine; n <= item.endLine; n++) deletions.delete(n);
+    if (!emptiesBlock(item, lines, deletions, spanInserts)) {
+      continue;
+    }
+    for (let n = item.startLine; n <= item.endLine; n++) {
+      deletions.delete(n);
+    }
     skips.push({
       startLine: item.startLine,
       reason: "manual",
@@ -388,7 +402,9 @@ export function computeFileEdits(
       }
       continue;
     }
-    if (deletions.has(n)) continue;
+    if (deletions.has(n)) {
+      continue;
+    }
     const line = replacements.get(n) ?? lines[n - 1] ?? "";
     // A trim can leave a surviving blank line next to a blank we already kept,
     // collapsing `blank / deleted comment / blank` into a double blank. Drop it,

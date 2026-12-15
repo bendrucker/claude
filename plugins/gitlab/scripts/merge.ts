@@ -14,7 +14,9 @@ const MAX_ATTEMPTS = 5;
 const RETRY_DELAY_MS = 2000;
 
 function streamText(stream: unknown): string {
-  if (stream instanceof Uint8Array) return new TextDecoder().decode(stream);
+  if (stream instanceof Uint8Array) {
+    return new TextDecoder().decode(stream);
+  }
   return "";
 }
 
@@ -40,7 +42,7 @@ export function errorText(err: unknown): string {
 export async function arm(
   // arm discards what run resolves to, and Promise<void> rejects callers
   // returning a real value.
-  // oxlint-disable-next-line local/no-unknown-returns
+  // oxlint-disable-next-line quality/no-unknown-returns
   run: () => Promise<unknown>,
   sleep: (ms: number) => Promise<void> = Bun.sleep,
   autoMerge = true,
@@ -146,8 +148,12 @@ export interface MergeOptions {
 // On a merge-train project, GitLab routes an auto-merge to the train server-side.
 export function mergeArgs(ref: string, opts: MergeOptions, repo?: string): string[] {
   const args = ["mr", "merge", ref, `--auto-merge=${opts.autoMerge}`, "-y"];
-  if (opts.squash) args.push("--squash");
-  if (opts.sha != null && opts.sha !== "") args.push("--sha", opts.sha);
+  if (opts.squash) {
+    args.push("--squash");
+  }
+  if (opts.sha != null && opts.sha !== "") {
+    args.push("--sha", opts.sha);
+  }
   return [...args, ...repoArgs(repo)];
 }
 
@@ -262,7 +268,9 @@ export const program = new Command("merge")
     const refs = argRefs.length > 0 ? argRefs : [await currentBranch()];
 
     if (flags.status) {
-      for (const result of await status(refs, actions)) console.log(JSON.stringify(result));
+      for (const result of await status(refs, actions)) {
+        console.log(JSON.stringify(result));
+      }
     } else {
       const [ref, ...extra] = refs;
       if (ref == null || extra.length > 0) {

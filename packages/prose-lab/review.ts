@@ -4,7 +4,8 @@ import type { InlineCode, Text } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { visit } from "unist-util-visit";
 import { z } from "zod";
-import { entries, type Flag, readJsonl } from "./data";
+import { entries, readJsonl } from "./data";
+import type { Flag } from "./data";
 
 const FEEDBACK = join(homedir(), ".plannotator", "feedback");
 
@@ -42,11 +43,17 @@ function rendered(raw: string): Rendered[] {
   const out: Rendered[] = [];
   let previousEnd = 0;
   visit(fromMarkdown(raw), (node) => {
-    if (node.type !== "text" && node.type !== "inlineCode") return;
+    if (node.type !== "text" && node.type !== "inlineCode") {
+      return;
+    }
     const { value, position } = node satisfies Text | InlineCode;
-    if (position?.start.offset === undefined || position.end.offset === undefined) return;
+    if (position?.start.offset === undefined || position.end.offset === undefined) {
+      return;
+    }
     const [start, end] = [position.start.offset, position.end.offset];
-    if (raw.slice(previousEnd, start).includes("\n")) out.push({ char: " ", offset: -1 });
+    if (raw.slice(previousEnd, start).includes("\n")) {
+      out.push({ char: " ", offset: -1 });
+    }
     // Escapes, indentation, and code-span backticks sit in the raw text but not the value, so walk past them.
     let at = start;
     const first = out.length;
@@ -87,16 +94,22 @@ export function locate(lines: readonly string[], quote: string): Located[] {
   );
   const found = needle === "" ? -1 : text.indexOf(needle);
   // A quote that appears twice could mark either copy. Leave it unlocated instead of guessing.
-  if (found === -1 || text.includes(needle, found + 1)) return [];
+  if (found === -1 || text.includes(needle, found + 1)) {
+    return [];
+  }
 
   const starts = [0];
-  for (const line of lines) starts.push((starts.at(-1) ?? 0) + line.length + 1);
+  for (const line of lines) {
+    starts.push((starts.at(-1) ?? 0) + line.length + 1);
+  }
   const spans = new Map<number, [number, number]>();
   for (const { char, offset, from = offset, to = offset } of collapsed.slice(
     found,
     found + needle.length,
   )) {
-    if (offset === -1 || /\s/.test(char)) continue;
+    if (offset === -1 || /\s/.test(char)) {
+      continue;
+    }
     const index = starts.findLastIndex((start) => start <= offset);
     const column = (at: number): number => at - (starts[index] ?? 0) + 1;
     const span = spans.get(index + 1);
@@ -155,7 +168,9 @@ export function toFlags(
       continue;
     }
     const spans = MARKS.has(annotation.type) ? locate(lines, annotation.originalText ?? "") : [];
-    if (spans.length === 0) reviewed.unlocated.push(annotation);
+    if (spans.length === 0) {
+      reviewed.unlocated.push(annotation);
+    }
     for (const { line, span } of spans) {
       reviewed.flags.push({
         id: `${file}|${line}|${span[0]}`,

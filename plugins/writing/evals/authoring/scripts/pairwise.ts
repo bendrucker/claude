@@ -21,7 +21,8 @@ import { mapPool } from "../../../../../packages/evals/pool";
 import { signFlipPValue, wilson } from "../../../../../packages/evals/stats";
 import { loadTags } from "../../../../../packages/evals/suite";
 import { traceReply } from "../../../../../packages/evals/trace";
-import { Judgment, Key, Label, Pair, Pick, SURFACES, Surface, Verdict } from "./pairs";
+import type { Key, Pick } from "./pairs";
+import { Judgment, Label, Pair, SURFACES, Surface, Verdict } from "./pairs";
 
 /** The final reply's `<tag>...</tag>` block, trimmed. */
 export function extractOut(reply: string, tag = "out"): string | undefined {
@@ -56,12 +57,18 @@ export function extractWrite(trace: string, filePath: string, seed?: string): st
   let content = seed;
   let touched = false;
   for (const raw of trace.trim().split("\n")) {
-    if (raw.trim() === "") continue;
+    if (raw.trim() === "") {
+      continue;
+    }
     const line = AssistantLine.safeParse(JSON.parse(raw));
-    if (!line.success) continue;
+    if (!line.success) {
+      continue;
+    }
     for (const block of line.data.message.content) {
       const use = ToolUseBlock.safeParse(block);
-      if (!use.success) continue;
+      if (!use.success) {
+        continue;
+      }
       if (use.data.name === "Write") {
         const input = WriteInput.safeParse(use.data.input);
         if (input.success && input.data.file_path === filePath) {
@@ -94,7 +101,9 @@ export function extractDeliverable(
   seed?: string,
   tag?: string,
 ): string | undefined {
-  if (filePath !== undefined) return extractWrite(trace, filePath, seed);
+  if (filePath !== undefined) {
+    return extractWrite(trace, filePath, seed);
+  }
   const reply = traceReply(trace);
   return reply === undefined ? undefined : extractOut(reply, tag);
 }
@@ -116,7 +125,9 @@ async function beforeText(
   beforeDir: string | undefined,
   caseName: string,
 ): Promise<string | undefined> {
-  if (beforeDir === undefined) return undefined;
+  if (beforeDir === undefined) {
+    return undefined;
+  }
   const file = Bun.file(join(beforeDir, `${caseName}.md`));
   return (await file.exists()) ? file.text() : undefined;
 }
@@ -158,7 +169,9 @@ export async function collectDrafts(
   const byCase = new Map<string, string[]>();
   for (const read of perPath) {
     for (const [caseName, text] of read) {
-      if (text === undefined) continue;
+      if (text === undefined) {
+        continue;
+      }
       const list = byCase.get(caseName) ?? [];
       list.push(text);
       byCase.set(caseName, list);
@@ -172,7 +185,9 @@ export function parseMap(entries: string[]): Map<string, string> {
   const map = new Map<string, string>();
   for (const entry of entries) {
     const split = entry.indexOf("=");
-    if (split < 1) throw new Error(`expected case=value, got: ${entry}`);
+    if (split < 1) {
+      throw new Error(`expected case=value, got: ${entry}`);
+    }
     map.set(entry.slice(0, split), entry.slice(split + 1));
   }
   return map;
@@ -185,7 +200,9 @@ export function surfaceFor(
   fallback?: Surface,
 ): Surface {
   const override = overrides.get(caseName) ?? fallback;
-  if (override !== undefined) return Surface.parse(override);
+  if (override !== undefined) {
+    return Surface.parse(override);
+  }
   const found = (tags.get(caseName) ?? []).filter((t) =>
     (SURFACES as readonly string[]).includes(t),
   );
@@ -221,7 +238,9 @@ export function changedRegion(before: string, after: string, context = 3): strin
   }
   const marked = Array.from({ length: b.length }, () => false);
   const markAround = (from: number, to: number) => {
-    for (let k = Math.max(0, from); k <= Math.min(b.length - 1, to); k++) marked[k] = true;
+    for (let k = Math.max(0, from); k <= Math.min(b.length - 1, to); k++) {
+      marked[k] = true;
+    }
   };
   const reach = Math.max(context, 1);
   let i = 0;
@@ -238,21 +257,31 @@ export function changedRegion(before: string, after: string, context = 3): strin
       j++;
     }
   }
-  if (i < a.length) markAround(b.length - reach, b.length - 1);
+  if (i < a.length) {
+    markAround(b.length - reach, b.length - 1);
+  }
   const keep = marked;
   const out: string[] = [];
   for (const [k, line] of b.entries()) {
-    if (keep[k]) out.push(line);
-    else if (out.length > 0 && out.at(-1) !== "…") out.push("…");
-    else if (out.length === 0 && k === 0) out.push("…");
+    if (keep[k]) {
+      out.push(line);
+    } else if (out.length > 0 && out.at(-1) !== "…") {
+      out.push("…");
+    } else if (out.length === 0 && k === 0) {
+      out.push("…");
+    }
   }
-  if (!keep.some(Boolean)) return "";
+  if (!keep.some(Boolean)) {
+    return "";
+  }
   return out.join("\n");
 }
 
 async function trimToChange(beforeDir: string | undefined, caseName: string, texts: string[]) {
   const before = await beforeText(beforeDir, caseName);
-  if (before === undefined) return texts;
+  if (before === undefined) {
+    return texts;
+  }
   return texts.map((t) => changedRegion(before, t));
 }
 
@@ -295,8 +324,12 @@ interface PairsFlags {
 
 export async function buildPairs(flags: PairsFlags): Promise<Pair[]> {
   const suite = flags.suite;
-  if (suite === undefined) throw new Error("--suite is required");
-  if (flags.candidate === undefined) throw new Error("--candidate is required");
+  if (suite === undefined) {
+    throw new Error("--suite is required");
+  }
+  if (flags.candidate === undefined) {
+    throw new Error("--candidate is required");
+  }
   if (flags.original !== undefined && flags.base !== undefined) {
     throw new Error("--original and --base are mutually exclusive");
   }
@@ -354,7 +387,9 @@ export async function buildPairs(flags: PairsFlags): Promise<Pair[]> {
     return perCase.flat();
   }
 
-  if (flags.base === undefined) throw new Error("one of --base or --original is required");
+  if (flags.base === undefined) {
+    throw new Error("one of --base or --original is required");
+  }
   const baseDrafts = await trimAll(
     flags.before,
     await collectDrafts(
@@ -490,7 +525,9 @@ async function judgeMain(flags: JudgeFlags): Promise<void> {
     const existing = (await Bun.file(outPath).exists())
       ? await decodeFile(Judgment, outPath)
       : undefined;
-    if (isFresh(existing, cacheKey(promptHash, flags.model, flags.swap, pair))) return existing;
+    if (isFresh(existing, cacheKey(promptHash, flags.model, flags.swap, pair))) {
+      return existing;
+    }
 
     const judgment = await judgePair(
       pair,
@@ -511,14 +548,18 @@ async function judgeMain(flags: JudgeFlags): Promise<void> {
 
 /** 0 for a, 1 for b, 0.5 for a tie: candidate b's win credit against base a. */
 export function winValue(pick: Pick): number {
-  if (pick === "tie") return 0.5;
+  if (pick === "tie") {
+    return 0.5;
+  }
   return pick === "b" ? 1 : 0;
 }
 
 /** Share of non-tie picks that landed on the left ("1") slot, a position-bias indicator. */
 export function leftPickShare(judgments: readonly Verdict[]): number {
   const decided = judgments.filter((j) => j.pick !== "tie");
-  if (decided.length === 0) return Number.NaN;
+  if (decided.length === 0) {
+    return Number.NaN;
+  }
   return mean(decided.map((j) => (j.pick === j.left ? 1 : 0)));
 }
 
@@ -544,7 +585,9 @@ export function scoreJudgments(
   const byCase = new Map<string, Verdict[]>();
   for (const j of judgments) {
     const caseName = caseOf.get(j.id);
-    if (caseName === undefined) continue;
+    if (caseName === undefined) {
+      continue;
+    }
     const list = byCase.get(caseName) ?? [];
     list.push(j);
     byCase.set(caseName, list);
@@ -630,7 +673,9 @@ export function compareLabels(
   const judgmentById = new Map(judgments.map((j) => [j.id, j]));
   return labels.flatMap((label) => {
     const judgment = judgmentById.get(label.id);
-    if (judgment === undefined) return [];
+    if (judgment === undefined) {
+      return [];
+    }
     const tie = label.pick === "tie" || judgment.pick === "tie";
     return [
       {
@@ -718,16 +763,22 @@ async function calibrateMain(flags: CalibrateFlags): Promise<void> {
   ]);
   const surfaces = new Map<string, string>();
   if (flags.pairs !== undefined) {
-    for (const pair of await readAll(Pair, flags.pairs)) surfaces.set(pair.id, pair.surface);
+    for (const pair of await readAll(Pair, flags.pairs)) {
+      surfaces.set(pair.id, pair.surface);
+    }
   }
   const report = calibrate(compareLabels(labels, judgments, surfaces));
   console.log(formatCalibration(report, flags.threshold));
-  if (Number.isNaN(report.overall.rate) || report.overall.rate < flags.threshold) process.exit(1);
+  if (Number.isNaN(report.overall.rate) || report.overall.rate < flags.threshold) {
+    process.exit(1);
+  }
 }
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -779,7 +830,9 @@ export const pairsCommand = new Command("pairs")
   .option("--candidate-label <label>", "Source.column label for the candidate drafts", "candidate")
   .action(async (options) => {
     const pairs = await buildPairs(options);
-    if (options.out === undefined) throw new Error("--out is required");
+    if (options.out === undefined) {
+      throw new Error("--out is required");
+    }
     await writePairs(pairs, options.out);
     console.log(`wrote ${pairs.length} pairs to ${options.out}`);
   });

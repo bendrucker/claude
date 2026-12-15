@@ -17,7 +17,7 @@ const BOUND = 1;
 const STUCK_SECONDS = 10;
 
 /** Ceiling for a bounded run: the bound, its kill grace, and process startup. */
-const BOUNDED_MS = 5_000;
+const BOUNDED_MS = 5000;
 
 // Subprocess calls here go through Bun.spawnSync. Bun's $ shell keeps its
 // working directory in process-global state that sibling test files set to
@@ -30,7 +30,9 @@ afterAll(() => {
     const holder = Bun.spawnSync(["cat", join(dir, "holder.pid")])
       .stdout.toString()
       .trim();
-    if (holder !== "") Bun.spawnSync(["kill", holder]);
+    if (holder !== "") {
+      Bun.spawnSync(["kill", holder]);
+    }
     Bun.spawnSync(["rm", "-rf", dir]);
   }
 });
@@ -120,8 +122,9 @@ async function runScenario(scenario: Scenario): Promise<Outcome> {
 
   const runner = await writeExecutable(join(dir, "run.sh"), await Bun.file(RUN_SH).text());
   await writeExecutable(join(dir, "build.sh"), stub(scenario.build));
-  if (scenario.binary != null && scenario.binary !== "")
+  if (scenario.binary != null && scenario.binary !== "") {
     await writeExecutable(join(dir, "xcall-stub"), stub(scenario.binary));
+  }
 
   const started = Bun.nanoseconds();
   const proc = Bun.spawn([runner, "things:///version"], {

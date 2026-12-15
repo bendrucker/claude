@@ -31,11 +31,15 @@ function ranks(values: number[]): number[] {
   while (pos < order.length) {
     const value = order[pos]?.v;
     let end = pos;
-    while (end + 1 < order.length && order[end + 1]?.v === value) end++;
+    while (end + 1 < order.length && order[end + 1]?.v === value) {
+      end++;
+    }
     const rank = (pos + end) / 2 + 1;
     for (let k = pos; k <= end; k++) {
       const item = order[k];
-      if (item) out[item.i] = rank;
+      if (item) {
+        out[item.i] = rank;
+      }
     }
     pos = end + 1;
   }
@@ -45,7 +49,9 @@ function ranks(values: number[]): number[] {
 const mean = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
 
 export function spearman(a: number[], b: number[]): number {
-  if (a.length < 2) return NaN;
+  if (a.length < 2) {
+    return Number.NaN;
+  }
   const ra = ranks(a);
   const rb = ranks(b);
   const ma = mean(ra);
@@ -61,7 +67,7 @@ export function spearman(a: number[], b: number[]): number {
     db += y ** 2;
   }
   const denom = Math.sqrt(da * db);
-  return denom === 0 ? NaN : num / denom;
+  return denom === 0 ? Number.NaN : num / denom;
 }
 
 function prf(
@@ -69,11 +75,11 @@ function prf(
   fp: number,
   fn: number,
 ): { precision: number; recall: number; f1: number } {
-  const precision = tp + fp === 0 ? NaN : tp / (tp + fp);
-  const recall = tp + fn === 0 ? NaN : tp / (tp + fn);
+  const precision = tp + fp === 0 ? Number.NaN : tp / (tp + fp);
+  const recall = tp + fn === 0 ? Number.NaN : tp / (tp + fn);
   const f1 =
     Number.isNaN(precision) || Number.isNaN(recall) || precision + recall === 0
-      ? NaN
+      ? Number.NaN
       : (2 * precision * recall) / (precision + recall);
   return { precision, recall, f1 };
 }
@@ -132,9 +138,13 @@ async function main(flags: { scores: string; note?: string }): Promise<void> {
   for (const { label, score } of commitUnits) {
     const positive = label.grade >= 2;
     const predicted = score.tier === "strong";
-    if (predicted && positive) ctp++;
-    else if (predicted && !positive) cfp++;
-    else if (!predicted && positive) cfn++;
+    if (predicted && positive) {
+      ctp++;
+    } else if (predicted && !positive) {
+      cfp++;
+    } else if (!predicted && positive) {
+      cfn++;
+    }
   }
   const commit = prf(ctp, cfp, cfn);
 
@@ -146,12 +156,18 @@ async function main(flags: { scores: string; note?: string }): Promise<void> {
   let sfp = 0;
   let sfn = 0;
   for (const { label, score } of sessionUnits) {
-    if (label.docsIntent) continue;
+    if (label.docsIntent) {
+      continue;
+    }
     const positive = label.grade >= 2;
     const predicted = fires(score.tier);
-    if (predicted && positive) stp++;
-    else if (predicted && !positive) sfp++;
-    else if (!predicted && positive) sfn++;
+    if (predicted && positive) {
+      stp++;
+    } else if (predicted && !positive) {
+      sfp++;
+    } else if (!predicted && positive) {
+      sfn++;
+    }
   }
   const session = prf(stp, sfp, sfn);
 
@@ -161,7 +177,9 @@ async function main(flags: { scores: string; note?: string }): Promise<void> {
     return score != null && fires(score.tier);
   });
   const complaintRecall =
-    measurableComplaints.length === 0 ? NaN : complaintFired.length / measurableComplaints.length;
+    measurableComplaints.length === 0
+      ? Number.NaN
+      : complaintFired.length / measurableComplaints.length;
 
   const gradeZero = [
     ...commitUnits.filter((u) => u.label.grade === 0 && !u.label.docsIntent),
@@ -169,7 +187,7 @@ async function main(flags: { scores: string; note?: string }): Promise<void> {
   ];
   const falseFire0 =
     gradeZero.length === 0
-      ? NaN
+      ? Number.NaN
       : gradeZero.filter((u) => fires(u.score.tier)).length / gradeZero.length;
 
   const docsUnits = [

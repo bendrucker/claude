@@ -58,14 +58,21 @@ function slugOf(match: RegExpExecArray | null): Slug | null {
 // A relative owner/name directory that exists stays a path.
 export async function parseRepoSpec(spec: string, home: string): Promise<RepoSpec> {
   const url = slugOf(GITHUB_URL.exec(spec));
-  if (url != null) return { kind: "slug", slug: url };
-  if (await exists(spec)) return { kind: "path", path: spec };
+  if (url != null) {
+    return { kind: "slug", slug: url };
+  }
+  if (await exists(spec)) {
+    return { kind: "path", path: spec };
+  }
   const slug = slugOf(SLUG.exec(spec));
-  if (slug != null) return { kind: "slug", slug };
+  if (slug != null) {
+    return { kind: "slug", slug };
+  }
   const parts = relative(join(home, "src"), resolve(spec)).split(sep);
   const [owner, name] = parts;
-  if (parts.length === 2 && owner != null && name != null && !owner.startsWith(".."))
+  if (parts.length === 2 && owner != null && name != null && !owner.startsWith("..")) {
     return { kind: "slug", slug: { owner, name } };
+  }
   throw new Error(
     `${spec} does not exist. Pass an owner/name slug, a GitHub URL, or a path under ${join(home, "src")}/<owner>/<name> to clone it.`,
   );
@@ -77,9 +84,13 @@ export function checkoutPath(home: string, slug: Slug): string {
 
 async function gh(run: Runner, argv: readonly string[], cwd?: string): Promise<string> {
   const options: RunOptions = { timeoutMs: CLONE_TIMEOUT_MS, env: HTTPS_GIT_ENV };
-  if (cwd != null) options.cwd = cwd;
+  if (cwd != null) {
+    options.cwd = cwd;
+  }
   const result = await run(["gh", ...argv], options);
-  if (result.code !== 0) throw new Error(failure(result, `gh ${argv.slice(0, 2).join(" ")}`));
+  if (result.code !== 0) {
+    throw new Error(failure(result, `gh ${argv.slice(0, 2).join(" ")}`));
+  }
   return result.stdout;
 }
 
@@ -104,7 +115,9 @@ export async function cloneRepo(run: Runner, slug: Slug, home: string): Promise<
       : await view(run, { owner: named.parent.owner.login, name: named.parent.name });
   const upstreamSlug = `${upstream.owner.login}/${upstream.name}`;
   const path = checkoutPath(home, { owner: upstream.owner.login, name: upstream.name });
-  if (await exists(path)) return path;
+  if (await exists(path)) {
+    return path;
+  }
 
   await mkdir(dirname(path), { recursive: true });
   if (PUSH_PERMISSIONS.has(upstream.viewerPermission ?? "")) {
@@ -115,7 +128,9 @@ export async function cloneRepo(run: Runner, slug: Slug, home: string): Promise<
   const branch = upstream.defaultBranchRef?.name;
   if (branch != null) {
     const head = await run(["git", "-C", path, "remote", "set-head", "upstream", branch]);
-    if (head.code !== 0) throw new Error(failure(head, "git remote set-head"));
+    if (head.code !== 0) {
+      throw new Error(failure(head, "git remote set-head"));
+    }
   }
   return path;
 }
@@ -128,6 +143,8 @@ export const resolveRepo = async (
   home: string = homedir(),
 ): Promise<string> => {
   const parsed = await parseRepoSpec(spec, home);
-  if (parsed.kind === "path") return parsed.path;
+  if (parsed.kind === "path") {
+    return parsed.path;
+  }
   return cloneRepo(run, parsed.slug, home);
 };

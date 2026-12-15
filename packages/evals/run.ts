@@ -14,9 +14,9 @@ import {
   foreignDependencies,
   listedPlugins,
   readSuite,
-  type SuiteFile,
   withDependencies,
 } from "./suite";
+import type { SuiteFile } from "./suite";
 import { contextHooks, wrap } from "./wrap";
 
 export interface Staged {
@@ -53,10 +53,14 @@ async function addCaseDependencies(
         ),
       );
       const missing = [...resolved, ...foreign].filter((p) => !listed.includes(p));
-      if (missing.length === 0) return;
+      if (missing.length === 0) {
+        return;
+      }
       const path = casePath(join(root, suite), name);
       const doc = parseDocument(await Bun.file(path).text());
-      for (const p of missing) doc.addIn(["plugins"], relative(join(suite, name), p));
+      for (const p of missing) {
+        doc.addIn(["plugins"], relative(join(suite, name), p));
+      }
       await Bun.write(path, doc.toString());
     }),
   );
@@ -69,7 +73,9 @@ const shellQuote = (s: string) => `'${s.replaceAll("'", String.raw`'\''`)}'`;
  * working directory into `$CLAUDE_CONFIG_DIR/collected/`, which the runner keeps.
  */
 async function addCollector(evals: string, collect: string[]): Promise<void> {
-  if (collect.length === 0) return;
+  if (collect.length === 0) {
+    return;
+  }
   const copies = collect
     .map(shellQuote)
     .map((q) => `[ ! -e ${q} ] || { mkdir -p "$d"/$(dirname ${q}) && cp -R ${q} "$d"/${q}; }`);
@@ -94,7 +100,9 @@ async function addCollector(evals: string, collect: string[]): Promise<void> {
 
 /** Adds a plugin to each staged case whose SessionStart hook injects the suite's context files. */
 async function addContext(repo: string, evals: string, context: string[]): Promise<void> {
-  if (context.length === 0) return;
+  if (context.length === 0) {
+    return;
+  }
   const names = await listCases(evals);
   await Promise.all(
     names.map(async (name) => {
@@ -133,7 +141,9 @@ export async function fillUserConfig(root: string, plugins: string[]): Promise<v
       const defaults = Object.entries(manifest.userConfig ?? {}).filter(
         ([, option]) => option.default !== undefined,
       );
-      if (defaults.length === 0) return [];
+      if (defaults.length === 0) {
+        return [];
+      }
       const paths = await Array.fromAsync(
         new Bun.Glob("{skills,agents,commands}/**/*.md").scan({ cwd: dir }),
       );
@@ -144,9 +154,12 @@ export async function fillUserConfig(root: string, plugins: string[]): Promise<v
     files.flat().map(async ({ path, defaults }) => {
       const text = await Bun.file(path).text();
       let filled = text;
-      for (const [key, option] of defaults)
+      for (const [key, option] of defaults) {
         filled = filled.replaceAll(`\${user_config.${key}}`, String(option.default));
-      if (filled !== text) await Bun.write(path, filled);
+      }
+      if (filled !== text) {
+        await Bun.write(path, filled);
+      }
     }),
   );
 }
@@ -164,15 +177,17 @@ export async function removeStaged(
   remove: string[],
 ): Promise<void> {
   for (const path of remove) {
-    if (!plugins.some((p) => inside(p, path)) || inside(suite, path))
+    if (!plugins.some((p) => inside(p, path)) || inside(suite, path)) {
       throw new Error(
         `--remove ${path} is outside the staged plugins (${plugins.join(", ")}) or inside the suite`,
       );
+    }
   }
   const present = await Promise.all(remove.map((path) => exists(join(root, path))));
   const missing = remove.filter((_, i) => !present[i]);
-  if (missing.length > 0)
+  if (missing.length > 0) {
     throw new Error(`--remove ${missing.join(", ")} does not exist in the staged tree`);
+  }
   await Promise.all(remove.map(async (path) => $`rm -rf ${join(root, path)}`.quiet()));
 }
 
@@ -185,8 +200,9 @@ async function stagePlugins(
 ): Promise<Staged> {
   const plugins = await casePlugins(repo, suite);
   const owner = plugins.find((p) => !relative(p, suite).startsWith(".."));
-  if (owner === undefined)
+  if (owner === undefined) {
     throw new Error(`${suite} does not sit inside any plugin its cases load`);
+  }
   await stage(repo, ref, plugins, root);
   await fillUserConfig(root, plugins);
   await removeStaged(root, plugins, suite, remove);
@@ -196,7 +212,9 @@ async function stagePlugins(
   await addCaseDependencies(repo, suite, root, dirname(owner));
   await Promise.all(
     plugins.map(async (p) => {
-      if (!(await Bun.file(join(root, p, "package-lock.json")).exists())) return;
+      if (!(await Bun.file(join(root, p, "package-lock.json")).exists())) {
+        return;
+      }
       await $`npm ci --omit=dev --ignore-scripts --no-bin-links --no-audit --no-fund --loglevel=error`.cwd(
         join(root, p),
       );
@@ -227,10 +245,12 @@ export async function prepare(
   remove: string[] = [],
 ): Promise<Staged> {
   const config = await readSuite(join(repo, suite));
-  if (remove.length > 0 && config.wrap !== undefined)
+  if (remove.length > 0 && config.wrap !== undefined) {
     throw new Error("--remove applies to suites that load plugins, not wrapped suites");
-  if (config.context.length > 0 && config.wrap !== undefined)
+  }
+  if (config.context.length > 0 && config.wrap !== undefined) {
     throw new Error("a wrapped suite lists its context under wrap.context");
+  }
   const root = mkdtempSync(join(tmpdir(), "hill-climb-"));
   const staged =
     config.wrap === undefined
@@ -256,7 +276,9 @@ export function sessionEnv(
 ): Record<string, string | undefined> {
   const out = subscriptionEnv(env);
   delete out.CLAUDE_CODE_SHELL_PREFIX;
-  if (out.PATH != null) out.PATH = `${HOOK_BIN}:${out.PATH}`;
+  if (out.PATH != null) {
+    out.PATH = `${HOOK_BIN}:${out.PATH}`;
+  }
   return out;
 }
 
@@ -266,9 +288,13 @@ export function splitCases(args: string[]): [cases: string[], rest: string[]] {
   const rest: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i] ?? "";
-    if (arg.startsWith("--case=")) cases.push(arg.slice("--case=".length));
-    else if (arg === "--case") cases.push(args[++i] ?? "");
-    else rest.push(arg);
+    if (arg.startsWith("--case=")) {
+      cases.push(arg.slice("--case=".length));
+    } else if (arg === "--case") {
+      cases.push(args[++i] ?? "");
+    } else {
+      rest.push(arg);
+    }
   }
   return [cases, rest];
 }
@@ -287,7 +313,9 @@ export async function keepCases(dir: string, globs: string[]): Promise<string[]>
   const patterns = globs.map((g) => new Bun.Glob(g));
   const cases = await listCases(dir);
   const kept = cases.filter((name) => patterns.some((p) => p.match(name)));
-  if (kept.length === 0) throw new Error(`No case matches --case ${globs.join(", ")}`);
+  if (kept.length === 0) {
+    throw new Error(`No case matches --case ${globs.join(", ")}`);
+  }
   await Promise.all(
     cases.filter((name) => !kept.includes(name)).map(async (name) => $`rm -rf ${join(dir, name)}`),
   );
@@ -309,15 +337,23 @@ const InitEvent = z.object({
  */
 export async function pluginErrors(output: string): Promise<string[]> {
   const path = resultPath(output);
-  if (!(await Bun.file(path).exists())) return [];
+  if (!(await Bun.file(path).exists())) {
+    return [];
+  }
   const found = await Promise.all(
     [...eachRun(await readResult(path))].map(async ({ case: name, arm, n }) => {
       const trace = Bun.file(tracePath(output, name, arm, n));
-      if (!(await trace.exists())) return [];
+      if (!(await trace.exists())) {
+        return [];
+      }
       for (const line of (await trace.text()).split("\n")) {
-        if (line.trim() === "") continue;
+        if (line.trim() === "") {
+          continue;
+        }
         const init = InitEvent.safeParse(JSON.parse(line));
-        if (!init.success) continue;
+        if (!init.success) {
+          continue;
+        }
         return (init.data.plugin_errors ?? []).map(
           (e) => `${name}/${arm}/${n}: ${e.plugin} ${e.type}: ${e.message}`,
         );
@@ -341,11 +377,15 @@ export function strayArgs(args: string[]): string[] {
   let suite = false;
   for (let i = 0; i < before.length; i++) {
     const arg = before[i] ?? "";
-    if (["--ref", "--label", "--remove", "--adapter"].includes(arg)) i++;
-    else if (/^--(ref|label|remove|adapter)=/.test(arg) || arg === "-h" || arg === "--help")
+    if (["--ref", "--label", "--remove", "--adapter"].includes(arg)) {
+      i++;
+    } else if (/^--(ref|label|remove|adapter)=/.test(arg) || arg === "-h" || arg === "--help") {
       continue;
-    else if (!suite && !arg.startsWith("-")) suite = true;
-    else stray.push(arg);
+    } else if (!suite && !arg.startsWith("-")) {
+      suite = true;
+    } else {
+      stray.push(arg);
+    }
   }
   return stray;
 }
@@ -368,24 +408,34 @@ export async function collectTraces(
   { keep = false }: { keep?: boolean } = {},
 ): Promise<void> {
   const path = resultPath(output);
-  if (!(await Bun.file(path).exists())) return;
+  if (!(await Bun.file(path).exists())) {
+    return;
+  }
   const copies = [...eachRun(await readResult(path))].map(
     async ({ case: name, arm, n, run: { tracePath: source } }) => {
-      if (source == null || !(await Bun.file(source).exists())) return;
+      if (source == null || !(await Bun.file(source).exists())) {
+        return;
+      }
       await Bun.write(tracePath(output, name, arm, n), Bun.file(source));
       const out = dirname(source);
-      if (basename(out) !== "out") return;
+      if (basename(out) !== "out") {
+        return;
+      }
       const kept = dirname(out);
       // The runner deletes the session's working directory, so the collector hook copied them to config.
       await Promise.all(
         collect.map(async (p) => {
           const from = join(kept, "config/collected", p);
-          if (!(await exists(from))) return;
+          if (!(await exists(from))) {
+            return;
+          }
           const to = join(artifactsPath(output, name, arm, n), p);
           await $`mkdir -p ${dirname(to)} && cp -R ${from} ${to}`.quiet();
         }),
       );
-      if (keep) return;
+      if (keep) {
+        return;
+      }
       // The runner leaves a write-only `sealed` directory that blocks a plain rm.
       await $`chmod -R u+rwx ${kept}/sealed ${kept}; rm -rf ${kept}`.nothrow().quiet();
     },

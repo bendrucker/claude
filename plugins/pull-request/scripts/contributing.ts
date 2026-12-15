@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 
-import { type ExecSyncOptions, execSync } from "node:child_process";
+import { execSync } from "node:child_process";
+import type { ExecSyncOptions } from "node:child_process";
 import { join } from "node:path";
 import { markdown } from "bun";
 
@@ -22,7 +23,7 @@ export async function findContributing(
 }
 
 function getRepoRoot(): string {
-  const options: ExecSyncOptions = { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] };
+  const options: ExecSyncOptions = { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] };
   return execSync("git rev-parse --show-toplevel", options).toString().trim();
 }
 

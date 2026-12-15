@@ -1,5 +1,6 @@
 import { Command } from "@commander-js/extra-typings";
-import { decodeComments, type ReviewComment } from "./comment";
+import { decodeComments } from "./comment";
+import type { ReviewComment } from "./comment";
 import { parseDiff } from "./diff";
 import { toGitHubComment, toGitLabPosition, validateInDiff } from "./platform";
 
@@ -51,7 +52,9 @@ const mapCmd = new Command("map")
       } else if (base !== undefined && start !== undefined && comment.path !== null) {
         const fileDiff = parsedDiff.get(comment.path);
         const opts: { newPath: string; oldPath?: string } = { newPath: comment.path };
-        if (fileDiff?.oldPath !== undefined) opts.oldPath = fileDiff.oldPath;
+        if (fileDiff?.oldPath !== undefined) {
+          opts.oldPath = fileDiff.oldPath;
+        }
         const position = toGitLabPosition(
           comment,
           { base_sha: base, head_sha: commit, start_sha: start },

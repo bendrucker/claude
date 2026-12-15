@@ -2,15 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  enabledPluginNames,
-  hookCommands,
-  HooksFile,
-  loadPlugins,
-  type MatcherEntryContext,
-  matcherEntries,
-  type Plugin,
-} from "./index";
+import { enabledPluginNames, hookCommands, HooksFile, loadPlugins, matcherEntries } from "./index";
+import type { MatcherEntryContext, Plugin } from "./index";
 
 let root: string;
 
@@ -78,7 +71,9 @@ async function catalog(): Promise<Map<string, Plugin>> {
  * and flattens the nested hooks file down to the one matcher tests care about.
  */
 function forSnapshot(plugin?: Plugin) {
-  if (!plugin) return plugin;
+  if (!plugin) {
+    return plugin;
+  }
   const { hooks, ...rest } = plugin;
   return {
     ...rest,

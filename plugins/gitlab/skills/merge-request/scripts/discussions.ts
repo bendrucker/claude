@@ -58,7 +58,9 @@ export const DEFAULT_BODY_TRUNCATE = 80;
 
 function summarize(d: Discussion): DiscussionSummary | null {
   const note = firstNote(d);
-  if (!note) return null;
+  if (!note) {
+    return null;
+  }
   const result: DiscussionSummary = {
     id: d.id,
     author: note.author.username,
@@ -74,20 +76,28 @@ function summarize(d: Discussion): DiscussionSummary | null {
       : null,
   };
   const file = note.position?.new_path ?? note.position?.old_path;
-  if (file != null && file !== "") result.file = file;
+  if (file != null && file !== "") {
+    result.file = file;
+  }
   const line = note.position?.new_line ?? note.position?.old_line;
-  if (line != null && line !== 0) result.line = line;
+  if (line != null && line !== 0) {
+    result.line = line;
+  }
   return result;
 }
 
 export function truncateBody(body: string, max: number): string {
   const collapsed = body.replaceAll(/\s+/g, " ").trim();
-  if (max <= 0 || collapsed.length <= max) return collapsed;
+  if (max <= 0 || collapsed.length <= max) {
+    return collapsed;
+  }
   return `${collapsed.slice(0, max - 1)}…`;
 }
 
 export function formatLocation(s: DiscussionSummary): string {
-  if (s.file == null || s.file === "") return "";
+  if (s.file == null || s.file === "") {
+    return "";
+  }
   const loc = s.lineRange ? `${s.lineRange.start}-${s.lineRange.end}` : String(s.line ?? "");
   return loc !== "" ? `${s.file}:${loc}` : s.file;
 }
@@ -134,12 +144,21 @@ export interface FilterOptions {
 export function filterDiscussions(discussions: Discussion[], opts: FilterOptions): Discussion[] {
   return discussions.filter((d) => {
     const note = firstNote(d);
-    if (!note) return false;
-    if (opts.author != null && opts.author !== "" && note.author.username !== opts.author)
+    if (!note) {
       return false;
-    if (opts.bots && !isReviewTarget(note.author.username, opts.extra)) return false;
-    if (opts.resolvable && !note.resolvable) return false;
-    if (opts.unresolved && note.resolved) return false;
+    }
+    if (opts.author != null && opts.author !== "" && note.author.username !== opts.author) {
+      return false;
+    }
+    if (opts.bots && !isReviewTarget(note.author.username, opts.extra)) {
+      return false;
+    }
+    if (opts.resolvable && !note.resolvable) {
+      return false;
+    }
+    if (opts.unresolved && note.resolved) {
+      return false;
+    }
     return true;
   });
 }
@@ -148,7 +167,9 @@ export function deduplicateDiscussions(discussions: Discussion[]): Discussion[] 
   const seen = new Map<string, Discussion>();
   for (const d of discussions) {
     const note = firstNote(d);
-    if (!note) continue;
+    if (!note) {
+      continue;
+    }
     const path = note.position?.new_path ?? note.position?.old_path ?? "";
     const prefix = note.body.slice(0, 80);
     const key = `${path}:${prefix}`;
@@ -167,13 +188,19 @@ function buildFilterOptions(flags: {
   reviewers?: string;
 }): FilterOptions {
   const opts: FilterOptions = {};
-  if (flags.author != null && flags.author !== "") opts.author = flags.author;
+  if (flags.author != null && flags.author !== "") {
+    opts.author = flags.author;
+  }
   if (flags.bots) {
     opts.bots = true;
     opts.extra = parseReviewers(flags.reviewers);
   }
-  if (flags.resolvable) opts.resolvable = true;
-  if (flags.unresolved) opts.unresolved = true;
+  if (flags.resolvable) {
+    opts.resolvable = true;
+  }
+  if (flags.unresolved) {
+    opts.unresolved = true;
+  }
   return opts;
 }
 
@@ -209,7 +236,9 @@ async function fetchDiscussions(iid: string, repo?: string): Promise<Discussion[
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -276,7 +305,9 @@ const summaryCmd = new Command("summary")
     const byAuthor = new Map<string, { resolved: number; unresolved: number }>();
     for (const d of resolvable) {
       const note = firstNote(d);
-      if (!note) continue;
+      if (!note) {
+        continue;
+      }
       const author = note.author.username;
       const entry = byAuthor.get(author) ?? { resolved: 0, unresolved: 0 };
       if (note.resolved) {

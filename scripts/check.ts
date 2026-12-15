@@ -25,7 +25,9 @@ export async function readTracked(file: string, cwd: string): Promise<string | n
   try {
     return await Bun.file(join(cwd, file)).text();
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return null;
+    }
     throw error;
   }
 }
@@ -68,7 +70,9 @@ export async function runCheck(check: Check, options: CheckOptions = {}): Promis
   const write = stream === "stderr" ? console.error : console.log;
 
   if (violations.length === 0) {
-    if (success !== undefined) write(success);
+    if (success !== undefined) {
+      write(success);
+    }
     return;
   }
 

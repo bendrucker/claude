@@ -37,11 +37,13 @@ function run(cmd: string[]): { exitCode: number; stdout: string; stderr: string 
 }
 
 export function injectionBlocker(binary: string, codesignInfo: string): string | undefined {
-  if (protectedDirs.test(binary))
+  if (protectedDirs.test(binary)) {
     return `${binary} is a SIP-protected system binary, and dyld drops DYLD_INSERT_LIBRARIES for it. Run the program directly, not through a system shell or \`env\`.`;
+  }
   const flags = /flags=0x[0-9a-f]+\(([^)]*)\)/.exec(codesignInfo)?.[1] ?? "";
-  if (flags.split(",").includes("runtime"))
+  if (flags.split(",").includes("runtime")) {
     return `${binary} is signed with the hardened runtime, which blocks both the stack log reader and the preloaded library. Re-sign a copy ad hoc: cp ${binary} tmp/heap/<name> && codesign --force -s - tmp/heap/<name>`;
+  }
   return undefined;
 }
 
@@ -54,21 +56,28 @@ async function compileShim(): Promise<string> {
     .slice(0, 12);
   const dir = join(tmpdir(), "heap-peak");
   const dylib = join(dir, `shim-${hash}.dylib`);
-  if (await Bun.file(dylib).exists()) return dylib;
+  if (await Bun.file(dylib).exists()) {
+    return dylib;
+  }
   await mkdir(dir, { recursive: true });
   const source = join(dir, `shim-${hash}.c`);
   await Bun.write(source, shimSource);
   const cc = run(["cc", ...flags, "-o", dylib, source]);
-  if (cc.exitCode !== 0) throw new Error(`cc failed to build the exit shim: ${cc.stderr}`);
+  if (cc.exitCode !== 0) {
+    throw new Error(`cc failed to build the exit shim: ${cc.stderr}`);
+  }
   return dylib;
 }
 
 async function waitForStop(proc: Bun.Subprocess, ready: string, name: string): Promise<void> {
-  if (await Bun.file(ready).exists()) return;
-  if (proc.exitCode !== null || proc.signalCode !== null)
+  if (await Bun.file(ready).exists()) {
+    return;
+  }
+  if (proc.exitCode !== null || proc.signalCode !== null) {
     throw new Error(
       `${name} ended (${proc.exitCode ?? proc.signalCode}) without reaching the exit shim: it crashed, called _exit, or dropped DYLD_INSERT_LIBRARIES.`,
     );
+  }
   await Bun.sleep(100);
   return waitForStop(proc, ready, name);
 }
@@ -76,9 +85,13 @@ async function waitForStop(proc: Bun.Subprocess, ready: string, name: string): P
 export async function record(out: string, command: string[]): Promise<void> {
   const [program, ...args] = command;
   const binary = program === undefined ? undefined : Bun.which(program);
-  if (binary === undefined || binary === null) throw new Error(`Command not found: ${program}`);
+  if (binary === undefined || binary === null) {
+    throw new Error(`Command not found: ${program}`);
+  }
   const blocker = injectionBlocker(binary, run(["codesign", "-dv", binary]).stderr);
-  if (blocker !== undefined) throw new Error(blocker);
+  if (blocker !== undefined) {
+    throw new Error(blocker);
+  }
 
   const shim = await compileShim();
   const logs = await mkdtemp(join(tmpdir(), "heap-peak-logs-"));
@@ -104,8 +117,9 @@ export async function record(out: string, command: string[]): Promise<void> {
       "-consolidateSystemFramesBySymbol",
     ]);
     await Bun.write(out, history.stdout);
-    if (history.exitCode !== 0 || !history.stdout.includes("High water mark"))
+    if (history.exitCode !== 0 || !history.stdout.includes("High water mark")) {
       throw new Error(`malloc_history failed (${history.exitCode}): ${history.stderr}`);
+    }
   } finally {
     proc.kill("SIGKILL");
     await proc.exited;
@@ -134,4 +148,6 @@ export const program = new Command("heap-peak")
     console.error(`Wrote ${out}. Summarize with heap-top.ts.`);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

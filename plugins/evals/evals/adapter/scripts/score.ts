@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { z } from "zod";
 import { artifactsPath } from "../../../../../packages/evals/layout";
-import { readResult, type Run, score } from "../../../../../packages/evals/result";
+import { readResult, score } from "../../../../../packages/evals/result";
+import type { Run } from "../../../../../packages/evals/result";
 import { GRADERS, stubEnv } from "./check";
 
 const TIMEOUT_MS = 300_000;
@@ -21,7 +22,9 @@ function serial<T>(task: () => Promise<T>): Promise<T> {
 
 /** Runs `check.ts` on one run's artifacts in its own process, failing every grader on a crash. */
 async function grade(dir: string, framework: string): Promise<z.output<typeof Verdicts>> {
-  if (!(await Bun.file(join(dir, "adapter.ts")).exists())) return fail("no adapter.ts written");
+  if (!(await Bun.file(join(dir, "adapter.ts")).exists())) {
+    return fail("no adapter.ts written");
+  }
   const proc = Bun.spawn(["bun", join(import.meta.dirname, "check.ts"), dir, framework], {
     stdout: "pipe",
     stderr: "pipe",
@@ -33,13 +36,17 @@ async function grade(dir: string, framework: string): Promise<z.output<typeof Ve
     new Response(proc.stderr).text(),
     proc.exited,
   ]);
-  if (code !== 0) return fail(`check exited ${code}: ${err.trim().split("\n").at(-1) ?? ""}`);
+  if (code !== 0) {
+    return fail(`check exited ${code}: ${err.trim().split("\n").at(-1) ?? ""}`);
+  }
   // An adapter's commands share stdout, so the verdicts are the last line.
   return Verdicts.parse(JSON.parse(out.trim().split("\n").at(-1) ?? ""));
 }
 
 const [output] = process.argv.slice(2);
-if (output === undefined) throw new Error("usage: score.ts <results dir>");
+if (output === undefined) {
+  throw new Error("usage: score.ts <results dir>");
+}
 const path = join(output, "aggregate-result.json");
 const result = await readResult(path);
 const cases = await Promise.all(

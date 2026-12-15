@@ -22,7 +22,9 @@ export function formatCommand(command: readonly string[]): string {
 // as 127 routes it through expectSuccess, which fails with its message in stderr.
 export const runCommand: RunCommand = async (command, options = {}) => {
   const [bin, ...args] = command;
-  if (bin === undefined) throw new Error("runCommand needs a command to run");
+  if (bin === undefined) {
+    throw new Error("runCommand needs a command to run");
+  }
 
   let proc: Bun.Subprocess<"ignore", "pipe", "pipe">;
   try {
@@ -46,7 +48,9 @@ export const runCommand: RunCommand = async (command, options = {}) => {
 };
 
 export function expectSuccess(command: readonly string[], result: CommandResult): CommandResult {
-  if (result.code === 0) return result;
+  if (result.code === 0) {
+    return result;
+  }
   const detail = result.stderr.trim() === "" ? result.stdout.trim() : result.stderr.trim();
   throw new Error(`${formatCommand(command)} failed (exit ${result.code})\n${detail}`);
 }

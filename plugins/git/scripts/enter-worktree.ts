@@ -35,7 +35,9 @@ function gitCommonDir(dir: string): string | null {
     ["git", "-C", dir, "rev-parse", "--path-format=absolute", "--git-common-dir"],
     { env: process.env, stdout: "pipe", stderr: "ignore" },
   );
-  if (result.exitCode !== 0) return null;
+  if (result.exitCode !== 0) {
+    return null;
+  }
   return realpath(result.stdout.toString().trim());
 }
 
@@ -50,7 +52,9 @@ export async function worktreeSessionActive(transcriptPath: string): Promise<boo
   const entries = await readTranscriptTail(transcriptPath, TRANSCRIPT_TAIL_BYTES);
   for (let i = entries.length - 1; i >= 0; i--) {
     const state = WorktreeState.safeParse(entries[i]);
-    if (state.success) return state.data.worktreeSession !== null;
+    if (state.success) {
+      return state.data.worktreeSession !== null;
+    }
   }
   return undefined;
 }
@@ -87,27 +91,45 @@ export function unmanagedReason(target: string): string {
 export async function processInput(input: Envelope): Promise<SyncHookJSONOutput | null> {
   const rawTarget = input.tool_input.path;
   const cwd = input.cwd;
-  if (rawTarget == null || rawTarget === "" || cwd == null || cwd === "") return null;
+  if (rawTarget == null || rawTarget === "" || cwd == null || cwd === "") {
+    return null;
+  }
 
   const expanded = rawTarget.startsWith("~/") ? join(homedir(), rawTarget.slice(2)) : rawTarget;
   const target = realpath(isAbsolute(expanded) ? expanded : resolve(cwd, expanded));
   const current = realpath(cwd);
-  if (target == null || current == null) return null;
+  if (target == null || current == null) {
+    return null;
+  }
 
-  if (target === current) return deny(sameDirectoryReason(target));
+  if (target === current) {
+    return deny(sameDirectoryReason(target));
+  }
 
   const targetCommon = gitCommonDir(target);
   const currentCommon = gitCommonDir(current);
-  if (targetCommon == null || currentCommon == null) return null;
-  if (targetCommon !== currentCommon) return deny(crossRepoReason(target));
+  if (targetCommon == null || currentCommon == null) {
+    return null;
+  }
+  if (targetCommon !== currentCommon) {
+    return deny(crossRepoReason(target));
+  }
 
   // Subagents keep their own worktree state, which the session transcript does
   // not record.
-  if (input.agent_id != null || input.transcript_path == null) return null;
-  if (basename(currentCommon) !== ".git") return null;
+  if (input.agent_id != null || input.transcript_path == null) {
+    return null;
+  }
+  if (basename(currentCommon) !== ".git") {
+    return null;
+  }
   const managedDir = join(dirname(currentCommon), ".claude", "worktrees");
-  if (isUnder(target, realpath(managedDir) ?? managedDir)) return null;
-  if ((await worktreeSessionActive(input.transcript_path)) !== true) return null;
+  if (isUnder(target, realpath(managedDir) ?? managedDir)) {
+    return null;
+  }
+  if ((await worktreeSessionActive(input.transcript_path)) !== true) {
+    return null;
+  }
 
   return deny(unmanagedReason(target));
 }

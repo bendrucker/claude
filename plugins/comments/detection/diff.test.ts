@@ -3,7 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
-import { type DiffOptions, parseUnifiedDiff, resolveDiff } from "./diff";
+import { parseUnifiedDiff, resolveDiff } from "./diff";
+import type { DiffOptions } from "./diff";
 
 describe("parseUnifiedDiff", () => {
   test.each<[string, string, ReturnType<typeof parseUnifiedDiff>]>([

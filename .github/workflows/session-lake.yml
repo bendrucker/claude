@@ -35,8 +35,8 @@ jobs:
       CLAUDE_SESSION_LAKE_URL: s3://ben-drucker-agents-eval-corpus/sessions/index
       SCRIPTS: plugins/observability/skills/session/scripts
     steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/bun-install
+      - uses: actions/checkout@v7.0.1
+      - uses: $/.github/actions/bun-install
       - name: Install the DuckDB and AWS CLIs
         # DuckDB matches the plugin's @duckdb/node-api, so the catalog stays readable by
         # every reader on that version.
@@ -46,7 +46,7 @@ jobs:
           curl -fsSLo "$RUNNER_TEMP/awscliv2.zip" "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip"
           unzip -q "$RUNNER_TEMP/awscliv2.zip" -d "$RUNNER_TEMP"
           sudo "$RUNNER_TEMP/aws/install"
-      - uses: aws-actions/configure-aws-credentials@v5
+      - uses: aws-actions/configure-aws-credentials@v5.1.1
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: us-east-1
@@ -65,3 +65,14 @@ jobs:
       - name: Checkpoint
         if: github.event.schedule == '30 10 * * 0' || inputs.checkpoint
         run: bun "$SCRIPTS/lake.ts" checkpoint --state-dir "$RUNNER_TEMP/lake"
+      - name: Check the index is current
+        if: ${{ !cancelled() }}
+        # A publish over a stale index succeeds while writing nothing, so fail the
+        # run when the Studio's 4-hourly refresh hasn't stamped the index in 36h.
+        shell: bash
+        run: |
+          stamp="$CLAUDE_SESSION_INDEX_DIR/last-refresh"
+          if [ -z "$(find "$stamp" -mmin -2160 2>/dev/null)" ]; then
+            echo "::error::The session index was last refreshed $(date -u -r "$stamp" +%FT%TZ 2>/dev/null || echo never), over 36h ago"
+            exit 1
+          fi

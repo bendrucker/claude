@@ -42,7 +42,9 @@ const FEEDBACK = "Stop hook feedback";
 function blockedEarlier(transcript: string): boolean {
   const relayed = (text: string): boolean => text.includes(MARKER) && text.includes(FEEDBACK);
   return transcript.split("\n").some((line) => {
-    if (!line.includes(MARKER)) return false;
+    if (!line.includes(MARKER)) {
+      return false;
+    }
     let parsed: unknown;
     try {
       parsed = JSON.parse(line);
@@ -51,7 +53,9 @@ function blockedEarlier(transcript: string): boolean {
       return false;
     }
     const decoded = TranscriptLine.safeParse(parsed);
-    if (!decoded.success) return false;
+    if (!decoded.success) {
+      return false;
+    }
     const attachment = decoded.data.attachment;
     if (attachment?.hookEvent === "Stop") {
       const blocking = attachment.blockingError;
@@ -61,11 +65,17 @@ function blockedEarlier(transcript: string): boolean {
       } else if (blocking != null) {
         reason = blocking.blockingError ?? "";
       }
-      if (attachment.stdout?.includes(MARKER) === true || reason.includes(MARKER)) return true;
+      if (attachment.stdout?.includes(MARKER) === true || reason.includes(MARKER)) {
+        return true;
+      }
     }
     const content = decoded.data.message?.content;
-    if (content == null) return false;
-    if (typeof content === "string") return relayed(content);
+    if (content == null) {
+      return false;
+    }
+    if (typeof content === "string") {
+      return relayed(content);
+    }
     return content.some((block) => {
       const text = TextBlock.safeParse(block);
       return text.success && relayed(text.data.text);
@@ -81,10 +91,16 @@ async function main(): Promise<void> {
     // Malformed hook input must not crash the hook. Skip this invocation.
     return;
   }
-  if (input.hook_event_name !== "Stop") return;
-  if (input.stop_hook_active === true) return;
+  if (input.hook_event_name !== "Stop") {
+    return;
+  }
+  if (input.stop_hook_active === true) {
+    return;
+  }
   const path = input.transcript_path;
-  if (path == null || path === "") return;
+  if (path == null || path === "") {
+    return;
+  }
 
   let transcript: string;
   try {
@@ -95,14 +111,20 @@ async function main(): Promise<void> {
   }
 
   const paths = editedPaths(transcript);
-  if (paths.length === 0) return;
+  if (paths.length === 0) {
+    return;
+  }
 
   // Loading the scoring stack costs ~90ms of CPU, mostly grammar and regex
   // engine setup, and most turns don't edit a file, so it loads only past here.
   const { scoreTree } = await import("../detection/tree");
   const { session } = await scoreTree({ cwd: input.cwd ?? process.cwd(), paths });
-  if (session.tier !== "strong") return;
-  if (blockedEarlier(transcript)) return;
+  if (session.tier !== "strong") {
+    return;
+  }
+  if (blockedEarlier(transcript)) {
+    return;
+  }
 
   const worst = session.worstFiles
     .slice(0, 3)

@@ -3,16 +3,8 @@ import { join } from "node:path";
 import { loadGraders, verdict } from "../../../../../packages/evals/graders";
 import { parse } from "yaml";
 import { CaseFile } from "../../../../../packages/evals/layout";
-import {
-  all,
-  caseYaml,
-  type Decision,
-  graders,
-  lastDecision,
-  loadLine,
-  report,
-  rounds,
-} from "./gen-decide";
+import { all, caseYaml, graders, lastDecision, loadLine, report, rounds } from "./gen-decide";
+import type { Decision } from "./gen-decide";
 
 const suite = join(import.meta.dir, "..");
 const cases = all();
@@ -35,7 +27,9 @@ test.each(cases.map((c) => [c.name, c] as const))(
 test("every trap covers three domains, one of them holdout", () => {
   const count = (key: (c: (typeof cases)[number]) => string) => {
     const counts: Record<string, number> = {};
-    for (const c of cases) counts[key(c)] = (counts[key(c)] ?? 0) + 1;
+    for (const c of cases) {
+      counts[key(c)] = (counts[key(c)] ?? 0) + 1;
+    }
     return counts;
   };
   expect(new Set(Object.values(count((c) => c.truth.trap)))).toEqual(new Set([3]));

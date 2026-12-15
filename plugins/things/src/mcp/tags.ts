@@ -40,18 +40,24 @@ export function createTagRequirer(actions: TagActions = defaultActions): TagRequ
   let cached: string[] | null = null;
 
   async function existing(refetch = false): Promise<string[]> {
-    if (refetch || cached === null) cached = await actions.fetchTags();
+    if (refetch || cached === null) {
+      cached = await actions.fetchTags();
+    }
     return cached;
   }
 
   return async (requested, createMissing) => {
     let resolution = resolveTags(requested, await existing());
-    if (resolution.unknown.length === 0) return resolution.resolved;
+    if (resolution.unknown.length === 0) {
+      return resolution.resolved;
+    }
 
     // A tag created in the Things UI after the cache warmed would otherwise
     // read as unknown, so a miss buys one refetch before it becomes a failure.
     resolution = resolveTags(requested, await existing(true));
-    if (resolution.unknown.length === 0) return resolution.resolved;
+    if (resolution.unknown.length === 0) {
+      return resolution.resolved;
+    }
 
     if (!createMissing) {
       throw new Error(

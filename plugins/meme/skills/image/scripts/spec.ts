@@ -60,7 +60,9 @@ function fail(path: string, message: string): never {
 
 export function validateSpec(value: unknown): Spec {
   const result = Spec.safeParse(value);
-  if (!result.success) throw new SpecError(z.prettifyError(result.error));
+  if (!result.success) {
+    throw new SpecError(z.prettifyError(result.error));
+  }
   return result.data;
 }
 
@@ -75,13 +77,18 @@ export interface TextFlags {
 export function specFromFlags(flags: TextFlags): Spec {
   const spec: Spec = {};
   const boxes: TextBox[] = [];
-  if (flags.top != null && flags.top !== "")
+  if (flags.top != null && flags.top !== "") {
     boxes.push({ text: flags.top, preset: "classic", anchor: "top" });
-  if (flags.bottom != null && flags.bottom !== "")
+  }
+  if (flags.bottom != null && flags.bottom !== "") {
     boxes.push({ text: flags.bottom, preset: "classic", anchor: "bottom" });
-  if (flags.subtitle != null && flags.subtitle !== "")
+  }
+  if (flags.subtitle != null && flags.subtitle !== "") {
     boxes.push({ text: flags.subtitle, preset: "subtitle" });
-  if (boxes.length > 0) spec.boxes = boxes;
+  }
+  if (boxes.length > 0) {
+    spec.boxes = boxes;
+  }
   if (flags.caption != null && flags.caption !== "") {
     const position = flags.captionPosition ?? "top";
     if (position !== "top" && position !== "bottom") {

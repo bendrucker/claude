@@ -34,7 +34,9 @@ export interface Muxer {
 
 export function required(env: Env, name: string): string {
   const value = env[name];
-  if (!present(value)) throw new CloseError(`${name} is not set`, 2);
+  if (!present(value)) {
+    throw new CloseError(`${name} is not set`, 2);
+  }
   return value;
 }
 

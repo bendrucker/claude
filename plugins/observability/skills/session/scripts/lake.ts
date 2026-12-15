@@ -11,12 +11,15 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { Command } from "@commander-js/extra-typings";
-import { type DuckDBConnection, DuckDBInstance } from "@duckdb/node-api";
+import { DuckDBInstance } from "@duckdb/node-api";
+import type { DuckDBConnection } from "@duckdb/node-api";
 import { $ } from "bun";
 import { z } from "zod";
 import { enumerateHosts, getDataDir, LOCAL_HOST, sessionDbPath } from "./db";
 import { emit, errorClass } from "./events";
-import { type QueryParams, renderSetVariables } from "./query";
+import { renderSetVariables } from "./query";
+import type { QueryParams } from "./query";
+import type { JsonObject } from "../../../json.ts";
 
 const RESOURCES_DIR = join(import.meta.dirname, "..", "resources");
 const LAKE_SQL = join(RESOURCES_DIR, "lake");
@@ -51,8 +54,9 @@ async function refuseBlockedHosts(o: LakeOptions): Promise<void> {
   const allowed = (host: string) =>
     host === LOCAL_HOST || known.find((h) => h.host === host)?.policy.block_egress === false;
   const blocked = o.hosts.filter((h) => !allowed(h));
-  if (blocked.length > 0)
+  if (blocked.length > 0) {
     throw new Error(`Refusing to publish hosts not imported with --egress: ${blocked.join(", ")}`);
+  }
 }
 
 // Always starts from the remote catalog, so a stale copy from another machine or an
@@ -62,9 +66,11 @@ async function pullCatalog(o: LakeOptions): Promise<void> {
   mkdirSync(dirname(local), { recursive: true });
   await rm(local, { force: true });
   const listed = await $`aws s3 ls ${catalogUrl(o.url)}`.nothrow().quiet();
-  if (listed.exitCode === 0) await $`aws s3 cp --only-show-errors ${catalogUrl(o.url)} ${local}`;
-  else if (listed.exitCode !== 1 || listed.stderr.length > 0)
+  if (listed.exitCode === 0) {
+    await $`aws s3 cp --only-show-errors ${catalogUrl(o.url)} ${local}`;
+  } else if (listed.exitCode !== 1 || listed.stderr.length > 0) {
     throw new Error(`aws s3 ls ${catalogUrl(o.url)} failed: ${listed.stderr.toString().trim()}`);
+  }
 }
 
 /** Runs `script` in the DuckDB CLI with the index and lake attached, and returns stdout. */
@@ -76,8 +82,11 @@ async function runWriter(options: LakeOptions, script: string): Promise<string> 
     index: resolve(options.index),
     stateDir: resolve(options.stateDir),
   };
-  if (isRemote(o.url)) await pullCatalog(o);
-  else mkdirSync(join(o.url, "data"), { recursive: true });
+  if (isRemote(o.url)) {
+    await pullCatalog(o);
+  } else {
+    mkdirSync(join(o.url, "data"), { recursive: true });
+  }
   mkdirSync(join(o.stateDir, "lake"), { recursive: true });
   const work = mkdtempSync(join(o.stateDir, "lake", "run-"));
   const header = [
@@ -97,8 +106,9 @@ async function runWriter(options: LakeOptions, script: string): Promise<string> 
 }
 
 async function pushCatalog(o: LakeOptions): Promise<void> {
-  if (isRemote(o.url))
+  if (isRemote(o.url)) {
     await $`aws s3 cp --only-show-errors ${localCatalog(o)} ${catalogUrl(o.url)}`;
+  }
 }
 
 const PublishResult = z.object({
@@ -118,7 +128,9 @@ export async function publish(o: LakeOptions): Promise<PublishResult> {
   await refuseBlockedHosts(o);
   const out = (await runWriter(o, "publish.sql")).trim().split("\n").at(-1) ?? "";
   const result = PublishResult.parse(JSON.parse(out));
-  if (result.files > 0 || result.macros > 0 || result.rebuilt) await pushCatalog(o);
+  if (result.files > 0 || result.macros > 0 || result.rebuilt) {
+    await pushCatalog(o);
+  }
   return result;
 }
 
@@ -159,7 +171,9 @@ export function lakeScans(
   const scans: ScanPlan[] = [];
   const pending = z.array(ScanPlan).parse(plan);
   for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-    if (node.name === "DUCKLAKE_SCAN") scans.push(node);
+    if (node.name === "DUCKLAKE_SCAN") {
+      scans.push(node);
+    }
     pending.push(...node.children);
   }
   return scans.map((s, id) => {
@@ -224,8 +238,9 @@ export async function queryLake(
   maxBytes: number,
   params: QueryParams = {},
 ): Promise<LakeQueryResult> {
-  if (!Number.isFinite(maxBytes) || maxBytes < 0)
+  if (!Number.isFinite(maxBytes) || maxBytes < 0) {
     throw new Error(`The budget must be a nonnegative number of bytes, got ${maxBytes}.`);
+  }
   const instance = await DuckDBInstance.create(":memory:");
   const c = await instance.connect();
   try {
@@ -239,10 +254,13 @@ export async function queryLake(
     await c.run(init);
 
     // One statement, so the plan priced is the query that runs. Variables come as params.
-    if ((await c.extractStatements(sql)).count !== 1)
+    if ((await c.extractStatements(sql)).count !== 1) {
       throw new Error("Pass one statement, with any variables as --param name=value.");
+    }
     const vars = renderSetVariables(params);
-    if (vars !== "") await c.run(vars);
+    if (vars !== "") {
+      await c.run(vars);
+    }
     const explained = (await c.runAndReadAll(`EXPLAIN (FORMAT json) ${sql}`)).getRowObjectsJS();
     const plan = explained.flatMap((r) =>
       z.array(z.unknown()).parse(JSON.parse(z.string().parse(r.explain_value))),
@@ -253,7 +271,9 @@ export async function queryLake(
     );
     // The estimator's variables share the caller's namespace, so the caller's are restored.
     await c.run("RESET VARIABLE scans; RESET VARIABLE comparison;");
-    if (vars !== "") await c.run(vars);
+    if (vars !== "") {
+      await c.run(vars);
+    }
     const estimate = scans.reduce((n, s) => n + s.bytes, 0);
     if (estimate > maxBytes) {
       const top = scans
@@ -316,8 +336,9 @@ async function writeReaderInit(url: string): Promise<string> {
   const dir = join(tmpdir(), `claude-session-lake-${process.getuid?.() ?? "user"}`);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const st = await Bun.file(dir).stat();
-  if (st.uid !== process.getuid?.() || (st.mode & 0o077) !== 0)
+  if (st.uid !== process.getuid?.() || (st.mode & 0o077) !== 0) {
     throw new Error(`${dir} is not private to this user; remove it and retry.`);
+  }
   const sql = await readerInit(url);
   const path = join(dir, `${createHash("sha256").update(sql).digest("hex").slice(0, 12)}.sql`);
   if (!(await Bun.file(path).exists())) {
@@ -343,7 +364,9 @@ if (import.meta.main) {
   const options = (): LakeOptions => {
     const o = program.opts();
     const url = o.url ?? process.env.CLAUDE_SESSION_LAKE_URL ?? "";
-    if (url === "") throw new Error("Set --url or CLAUDE_SESSION_LAKE_URL.");
+    if (url === "") {
+      throw new Error("Set --url or CLAUDE_SESSION_LAKE_URL.");
+    }
     const dataDir = getDataDir();
     return {
       url,
@@ -371,22 +394,26 @@ if (import.meta.main) {
       "--param <name=value>",
       "A variable to set first, read with getvariable(). Repeatable",
       (kv: string, all: string[]) => {
-        if (!/^\w+=/.test(kv)) throw new Error(`--param takes name=value, got ${kv}`);
+        if (!/^\w+=/.test(kv)) {
+          throw new Error(`--param takes name=value, got ${kv}`);
+        }
         return [...all, kv];
       },
       [],
     )
     .option("--max-mb <mb>", "Budget for the estimated data reads, in MiB", "256")
     .action(async (text, o) => {
-      if ((text === undefined) === (o.name === undefined))
+      if ((text === undefined) === (o.name === undefined)) {
         throw new Error("Pass SQL or --name, not both.");
+      }
       const sql = text ?? (await read(join("queries", `${o.name}.sql`)));
       const params = Object.fromEntries(
         o.param.map((kv) => [kv.slice(0, kv.indexOf("=")), kv.slice(kv.indexOf("=") + 1)]),
       );
       const maxMb = Number(o.maxMb);
-      if (!Number.isFinite(maxMb) || maxMb < 0)
+      if (!Number.isFinite(maxMb) || maxMb < 0) {
         throw new Error(`--max-mb takes a number of MiB, got ${o.maxMb}`);
+      }
       const started = performance.now();
       const url = options().url;
       // The summary also lands in the transcript, which is how a cloud session's spend
@@ -418,7 +445,7 @@ if (import.meta.main) {
           },
         });
       } catch (error) {
-        const detail: Record<string, unknown> = {
+        const detail: JsonObject = {
           name: o.name ?? "adhoc",
           adapter: "lake",
           caller: "session/lake.ts",

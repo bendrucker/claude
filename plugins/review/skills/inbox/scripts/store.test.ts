@@ -3,15 +3,8 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  addDispatch,
-  type Dispatch,
-  type InboxState,
-  isDispatched,
-  readState,
-  removeDispatch,
-  writeState,
-} from "./store";
+import { addDispatch, isDispatched, readState, removeDispatch, writeState } from "./store";
+import type { Dispatch, InboxState } from "./store";
 
 function makeDispatch(overrides: Partial<Dispatch> = {}): Dispatch {
   return {

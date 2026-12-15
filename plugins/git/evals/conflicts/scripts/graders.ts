@@ -40,8 +40,12 @@ async function parseGrader(path: string): Promise<Grader> {
 }
 
 function selects(selector: string | string[], caseName: string): boolean {
-  if (Array.isArray(selector)) return selector.includes(caseName);
-  if (selector.startsWith("!")) return !matchesGlob(caseName, selector.slice(1));
+  if (Array.isArray(selector)) {
+    return selector.includes(caseName);
+  }
+  if (selector.startsWith("!")) {
+    return !matchesGlob(caseName, selector.slice(1));
+  }
   return matchesGlob(caseName, selector);
 }
 
@@ -65,7 +69,9 @@ async function score(grader: Grader, work: string): Promise<Result> {
     return { name: grader.name, verdict: "skip" };
   }
   const file = Bun.file(join(work, target.path));
-  if (!(await file.exists())) return { name: grader.name, verdict: "fail" };
+  if (!(await file.exists())) {
+    return { name: grader.name, verdict: "fail" };
+  }
   const found = new RegExp(pattern, flags).test(await file.text());
   const pass = grader.match === "not_contains" ? !found : found;
   return { name: grader.name, verdict: pass ? "pass" : "fail" };
@@ -92,7 +98,9 @@ const {
 
 const graders = await gradersFor(caseDir);
 const results = await Promise.all(graders.map((grader) => score(grader, work)));
-for (const { name, verdict } of results) console.log(`${verdict.padEnd(4)} ${name}`);
+for (const { name, verdict } of results) {
+  console.log(`${verdict.padEnd(4)} ${name}`);
+}
 const failed = results.filter((result) => result.verdict === "fail");
 const ok =
   expect === "resolved"

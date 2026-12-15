@@ -4,7 +4,9 @@ import { fit, SUMMARY_LIMIT } from "../../packages/evals/fit";
 
 function count(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n) || n <= 0) throw new InvalidArgumentError("Not a positive integer.");
+  if (!Number.isInteger(n) || n <= 0) {
+    throw new InvalidArgumentError("Not a positive integer.");
+  }
   return n;
 }
 

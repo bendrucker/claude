@@ -4,7 +4,7 @@
 // error or a stack trace into the skill body.
 import { z } from "zod";
 
-const REX_TIMEOUT_MS = 5_000;
+const REX_TIMEOUT_MS = 5000;
 
 const Block = z.object({
   block_id: z.string(),
@@ -51,7 +51,9 @@ function decode<T>(schema: z.ZodType<T>, text: string): T | null {
     const parsed = schema.safeParse(JSON.parse(text));
     return parsed.success ? parsed.data : null;
   } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
     return null;
   }
 }
@@ -68,7 +70,9 @@ async function rex(args: string[]): Promise<string | null> {
       timeout: REX_TIMEOUT_MS,
     });
   } catch (error) {
-    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
+      throw error;
+    }
     return null;
   }
   const [stdout, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
@@ -116,12 +120,16 @@ export function orientation(
 }
 
 export function hostsLine(listing: string | null): string | null {
-  if (listing === null) return null;
+  if (listing === null) {
+    return null;
+  }
   const hosts = decode(Hosts, listing);
   const labels = (hosts?.hosts ?? [])
     .map((host) => host.label)
     .filter((label): label is string => label != null && label !== "");
-  if (labels.length === 0) return null;
+  if (labels.length === 0) {
+    return null;
+  }
   return `hosts saved (reach unverified, pass -S <label>): ${labels.join(", ")}`;
 }
 
@@ -186,12 +194,16 @@ async function orient(): Promise<void> {
   const processes = new Map<string, Process>();
   for (const [index, id] of blockIds.entries()) {
     const result = results[index];
-    if (result != null) processes.set(id, result);
+    if (result != null) {
+      processes.set(id, result);
+    }
   }
 
   console.log(orientation(inspect, processes, thisBlock));
   const hosts = hostsLine(listing);
-  if (hosts !== null) console.log(hosts);
+  if (hosts !== null) {
+    console.log(hosts);
+  }
 }
 
 if (import.meta.main) {

@@ -1,4 +1,5 @@
-import { detectMux, type Mux } from "../../dispatch/scripts/dispatch";
+import { detectMux } from "../../dispatch/scripts/dispatch";
+import type { Mux } from "../../dispatch/scripts/dispatch";
 import { CloseError, errorText } from "./errors";
 import type { Muxer, MuxContext } from "./muxer";
 import { rex } from "./rex";
@@ -10,6 +11,8 @@ export function hostMuxer(context: MuxContext): Muxer {
   } catch (error) {
     throw new CloseError(errorText(error), 2);
   }
-  if (kind === "bg") throw new CloseError("no multiplexer hosts this session", 2);
+  if (kind === "bg") {
+    throw new CloseError("no multiplexer hosts this session", 2);
+  }
   return rex(context);
 }

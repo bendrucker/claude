@@ -1,3 +1,4 @@
+import type { JsonObject } from "../json.ts";
 export const VIEW_FIELDS =
   "number,title,url,author,state,headRefOid,baseRefName,mergeable,mergeStateStatus,reviewDecision,reviewRequests,latestReviews,statusCheckRollup,reviews,comments";
 
@@ -51,7 +52,7 @@ export interface PrView {
   comments?: CommentNode[] | null;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+const isRecord = (value: unknown): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const textOf = (value: unknown): string | null => (typeof value === "string" ? value : null);
@@ -62,7 +63,9 @@ const loginOf = (value: unknown): { login: string } | null => {
 };
 
 function checkOf(value: unknown): CheckNode | undefined {
-  if (!isRecord(value)) return undefined;
+  if (!isRecord(value)) {
+    return undefined;
+  }
   return {
     __typename: textOf(value.__typename) ?? "CheckRun",
     name: textOf(value.name),
@@ -90,7 +93,9 @@ function reviewOf(value: unknown): ReviewNode | undefined {
 }
 
 function commentOf(value: unknown): CommentNode | undefined {
-  if (!isRecord(value) || typeof value.id !== "string") return undefined;
+  if (!isRecord(value) || typeof value.id !== "string") {
+    return undefined;
+  }
   return {
     id: value.id,
     author: loginOf(value.author),
@@ -103,12 +108,16 @@ function commentOf(value: unknown): CommentNode | undefined {
 }
 
 function requestOf(value: unknown): string | undefined {
-  if (!isRecord(value)) return undefined;
+  if (!isRecord(value)) {
+    return undefined;
+  }
   return textOf(value.login) ?? textOf(value.slug) ?? textOf(value.name) ?? undefined;
 }
 
 function listOf<T>(value: unknown, item: (v: unknown) => T | undefined): T[] {
-  if (!Array.isArray(value)) return [];
+  if (!Array.isArray(value)) {
+    return [];
+  }
   return value.map(item).filter((v): v is T => v !== undefined);
 }
 
@@ -158,7 +167,9 @@ export interface Quote {
 
 // The path is the branch author's to name, so a backtick or control character could break its code span.
 export function locationOf(path: string | null, line: number | null): string | undefined {
-  if (path === null) return undefined;
+  if (path === null) {
+    return undefined;
+  }
   const clean = path.replaceAll(/[`\p{Cc}\p{Cf}]/gu, "");
   return line === null ? clean : `${clean}:${line}`;
 }
@@ -196,7 +207,9 @@ export const EXTRAS_QUERY = `query($owner: String!, $name: String!, $pr: Int!) {
 
 // An outdated comment has no `line` on the current diff, so it keeps the line it was left on.
 function inlineOf(value: unknown): Quote | undefined {
-  if (!isRecord(value)) return undefined;
+  if (!isRecord(value)) {
+    return undefined;
+  }
   const line = typeof value.line === "number" ? value.line : value.originalLine;
   const at = locationOf(textOf(value.path), typeof line === "number" ? line : null);
   const body = textOf(value.body) ?? "";
@@ -215,10 +228,14 @@ export function parseExtras(stdout: string): Extras | undefined {
   const data = isRecord(value) && isRecord(value.data) ? value.data : undefined;
   const repo = isRecord(data?.repository) ? data.repository : undefined;
   const pr = isRecord(repo?.pullRequest) ? repo.pullRequest : undefined;
-  if (pr === undefined) return undefined;
+  if (pr === undefined) {
+    return undefined;
+  }
   const nodes = isRecord(pr.reviewThreads) ? pr.reviewThreads.nodes : undefined;
   const threads = listOf(nodes, (thread) => {
-    if (!isRecord(thread) || thread.isResolved === true) return undefined;
+    if (!isRecord(thread) || thread.isResolved === true) {
+      return undefined;
+    }
     const comments = isRecord(thread.comments) ? thread.comments.nodes : undefined;
     return listOf(comments, commentOf).at(-1);
   });
@@ -232,7 +249,9 @@ export function parseExtras(stdout: string): Extras | undefined {
   const inline: Extras["inline"] = {};
   const reviews = isRecord(pr.reviews) ? pr.reviews.nodes : undefined;
   for (const review of Array.isArray(reviews) ? reviews : []) {
-    if (!isRecord(review) || typeof review.id !== "string") continue;
+    if (!isRecord(review) || typeof review.id !== "string") {
+      continue;
+    }
     const comments = isRecord(review.comments) ? review.comments.nodes : undefined;
     inline[review.id] = listOf(comments, inlineOf);
   }
@@ -320,7 +339,9 @@ export function noiseOf(
     authors: new Set(loginsOf(ignore)),
     body: undefined,
   };
-  if (ignoreBody === "") return { noise };
+  if (ignoreBody === "") {
+    return { noise };
+  }
   try {
     return { noise: { ...noise, body: new RegExp(ignoreBody) } };
   } catch (error) {
@@ -353,10 +374,16 @@ const CHATTER: [reason: string, test: (body: string, visible: string) => boolean
 ];
 
 function chatterOf(login: string, body: string, noise: Noise): string | undefined {
-  if (noise.authors.has(login.toLowerCase())) return "author";
-  if (!isBot(login, noise)) return undefined;
+  if (noise.authors.has(login.toLowerCase())) {
+    return "author";
+  }
+  if (!isBot(login, noise)) {
+    return undefined;
+  }
   const text = body.trim();
-  if (noise.body?.test(text) === true) return "body";
+  if (noise.body?.test(text) === true) {
+    return "body";
+  }
   const visible = visibleOf(text);
   return CHATTER.find(([, test]) => test(text, visible))?.[0];
 }
@@ -367,7 +394,9 @@ const stem = (text: string) => /[a-z]+/.exec(text.toLowerCase())?.[0] ?? "";
 // already carries.
 function reviewerOf(label: string, bots: string[]): string | undefined {
   const word = stem(label);
-  if (word.length < 4) return undefined;
+  if (word.length < 4) {
+    return undefined;
+  }
   return bots.find((login) => {
     const name = stem(login);
     return name.length >= 4 && (name.startsWith(word) || word.startsWith(name));
@@ -392,9 +421,13 @@ const FOOTER = /Generated (by|with) \[Claude Code\]/;
 const SLACK_MS = 10_000;
 
 function isOwn(body: string, at: string | null | undefined, turns: Span[]): boolean {
-  if (FOOTER.test(body)) return true;
+  if (FOOTER.test(body)) {
+    return true;
+  }
   const time = Date.parse(at ?? "");
-  if (Number.isNaN(time)) return true;
+  if (Number.isNaN(time)) {
+    return true;
+  }
   return turns.some(
     ([start, end]) => time >= start - SLACK_MS && time <= (end ?? Infinity) + SLACK_MS,
   );
@@ -433,10 +466,14 @@ export type Outcome = "pending" | "passed" | "failed";
 
 function outcomeOf(node: CheckNode): Outcome {
   if (node.__typename === "StatusContext") {
-    if (PENDING_STATES.has(node.state ?? "")) return "pending";
+    if (PENDING_STATES.has(node.state ?? "")) {
+      return "pending";
+    }
     return FAILED.has(node.state ?? "") ? "failed" : "passed";
   }
-  if (node.status !== "COMPLETED") return "pending";
+  if (node.status !== "COMPLETED") {
+    return "pending";
+  }
   return FAILED.has(node.conclusion ?? "") ? "failed" : "passed";
 }
 
@@ -453,7 +490,9 @@ function flatten(text: string): string {
 
 // The full label identifies a check. Only what is shown is shortened.
 function labelOf(node: CheckNode): string {
-  if (node.__typename === "StatusContext") return flatten(node.context ?? "status");
+  if (node.__typename === "StatusContext") {
+    return flatten(node.context ?? "status");
+  }
   const name = node.name ?? "check";
   const workflow = node.workflowName ?? "";
   return flatten(workflow === "" ? name : `${workflow} / ${name}`);
@@ -480,9 +519,15 @@ function latest(nodes: CheckNode[]): CheckNode[] {
 // `mergeable` and `mergeStateStatus` can lag each other, so either one decides.
 // GitHub reports BEHIND only where a ruleset requires an up-to-date branch.
 function blockOf(view: PrView): Block | undefined {
-  if (view.mergeable === "CONFLICTING" || view.mergeStateStatus === "DIRTY") return "conflict";
-  if (view.mergeStateStatus === "BEHIND") return "behind";
-  if (view.mergeable === "UNKNOWN" || view.mergeStateStatus === "UNKNOWN") return undefined;
+  if (view.mergeable === "CONFLICTING" || view.mergeStateStatus === "DIRTY") {
+    return "conflict";
+  }
+  if (view.mergeStateStatus === "BEHIND") {
+    return "behind";
+  }
+  if (view.mergeable === "UNKNOWN" || view.mergeStateStatus === "UNKNOWN") {
+    return undefined;
+  }
   return "none";
 }
 
@@ -493,7 +538,9 @@ const VERDICTS = new Set(["APPROVED", "CHANGES_REQUESTED", "DISMISSED"]);
 function askedOf(view: PrView): string[] {
   const verdicts = new Map<string, string>();
   for (const r of [...(view.latestReviews ?? []), ...(view.reviews ?? [])]) {
-    if (VERDICTS.has(r.state)) verdicts.set(r.author?.login ?? "someone", r.state);
+    if (VERDICTS.has(r.state)) {
+      verdicts.set(r.author?.login ?? "someone", r.state);
+    }
   }
   return [...verdicts]
     .filter(([, state]) => state === "CHANGES_REQUESTED")
@@ -530,11 +577,14 @@ export function snapshotOf(view: PrView, local: Local): Snapshot {
   const reviews: Snapshot["reviews"] = [];
   for (const r of view.reviews ?? []) {
     const author = r.author?.login ?? "someone";
-    if (author === local.me && isOwn(r.body ?? "", r.submittedAt, turns)) continue;
+    if (author === local.me && isOwn(r.body ?? "", r.submittedAt, turns)) {
+      continue;
+    }
     // A bot's bodiless comment review is its reply in a thread, such as an acknowledgement.
     const isReply = r.state === "COMMENTED" && (r.body ?? "").trim() === "" && isBot(author, noise);
-    if (isReply) muted.push({ id: r.id, author, reason: "review.reply" });
-    else {
+    if (isReply) {
+      muted.push({ id: r.id, author, reason: "review.reply" });
+    } else {
       const quotes = [{ body: r.body ?? "" }, ...(extras?.inline[r.id] ?? [])];
       reviews.push({ id: r.id, author, state: r.state, quotes });
     }
@@ -549,26 +599,42 @@ export function snapshotOf(view: PrView, local: Local): Snapshot {
     const outcome = outcomeOf(node);
     const label = labelOf(node);
     listed.push({ label, outcome });
-    if (outcome === "pending") pending += 1;
-    if (outcome !== "failed") continue;
+    if (outcome === "pending") {
+      pending += 1;
+    }
+    if (outcome !== "failed") {
+      continue;
+    }
     // An Actions job is never a review app's verdict.
     const author = node.workflowName ? undefined : reviewerOf(label, bots);
-    if (author === undefined) failed.push(label);
-    else muted.push({ id: `${view.headRefOid}:${label}`, author, reason: "review.check" });
+    if (author === undefined) {
+      failed.push(label);
+    } else {
+      muted.push({ id: `${view.headRefOid}:${label}`, author, reason: "review.check" });
+    }
   }
   failed.sort();
   let phase: Phase = "passing";
-  if (checks.length === 0) phase = "none";
-  else if (failed.length > 0) phase = "failing";
-  else if (pending > 0) phase = "pending";
+  if (checks.length === 0) {
+    phase = "none";
+  } else if (failed.length > 0) {
+    phase = "failing";
+  } else if (pending > 0) {
+    phase = "pending";
+  }
   const comments: Snapshot["comments"] = [];
   for (const c of view.comments ?? []) {
     const isMine = c.viewerDidAuthor === true || c.author?.login === local.me;
-    if (c.isMinimized || (isMine && isOwn(c.body ?? "", c.createdAt, turns))) continue;
+    if (c.isMinimized || (isMine && isOwn(c.body ?? "", c.createdAt, turns))) {
+      continue;
+    }
     const author = c.author?.login ?? "someone";
     const reason = chatterOf(author, c.body ?? "", noise);
-    if (reason === undefined) comments.push({ id: c.id, author, body: c.body ?? "" });
-    else muted.push({ id: c.id, author, reason });
+    if (reason === undefined) {
+      comments.push({ id: c.id, author, body: c.body ?? "" });
+    } else {
+      muted.push({ id: c.id, author, reason });
+    }
   }
   return {
     pr: view.number,
@@ -602,7 +668,9 @@ export function snapshotOf(view: PrView, local: Local): Snapshot {
 }
 
 function mergingOf(extras: Extras | undefined): Merging {
-  if (extras?.queued !== undefined) return { kind: "queued", position: extras.queued };
+  if (extras?.queued !== undefined) {
+    return { kind: "queued", position: extras.queued };
+  }
   return {
     kind: extras?.isAutoMerge === true ? "auto" : "none",
     hasQueue: extras?.hasQueue === true,
@@ -618,9 +686,15 @@ export interface Turn {
 // A request for changes holds the turn until its reviewer is asked again, which a
 // push alone does not do. A pending request otherwise follows handled feedback.
 export function turnOf(snapshot: Snapshot): Turn {
-  if (snapshot.asked.length > 0) return { turn: "author", waiting: snapshot.asked };
-  if (snapshot.requested.length > 0) return { turn: "reviewer", waiting: snapshot.requested };
-  if (snapshot.reviewDecision === "CHANGES_REQUESTED") return { turn: "author", waiting: [] };
+  if (snapshot.asked.length > 0) {
+    return { turn: "author", waiting: snapshot.asked };
+  }
+  if (snapshot.requested.length > 0) {
+    return { turn: "reviewer", waiting: snapshot.requested };
+  }
+  if (snapshot.reviewDecision === "CHANGES_REQUESTED") {
+    return { turn: "author", waiting: [] };
+  }
   return { turn: snapshot.reviewDecision === "APPROVED" ? "ready" : "none", waiting: [] };
 }
 
@@ -636,7 +710,9 @@ export function awaitedOf(decisions: Decision[]): Decision[] {
 }
 
 export function baselineOf(snapshot: Snapshot): Promoted[] {
-  if (snapshot.state !== "OPEN" || !isBlocked(snapshot.block)) return [];
+  if (snapshot.state !== "OPEN" || !isBlocked(snapshot.block)) {
+    return [];
+  }
   return [{ action: "promote", kind: snapshot.block }];
 }
 
@@ -649,13 +725,17 @@ function feedbackOf(prev: Snapshot, next: Snapshot): Decision[] {
     return held;
   };
   for (const review of next.reviews) {
-    if (seen.has(review.id)) continue;
+    if (seen.has(review.id)) {
+      continue;
+    }
     const held = entry(review.author);
     held.states.push(review.state);
     held.quotes.push(...review.quotes);
   }
   for (const comment of next.comments) {
-    if (seen.has(comment.id)) continue;
+    if (seen.has(comment.id)) {
+      continue;
+    }
     const held = entry(comment.author);
     held.comments += 1;
     held.quotes.push({ body: comment.body });
@@ -678,7 +758,9 @@ function feedbackOf(prev: Snapshot, next: Snapshot): Decision[] {
  */
 export function decide(prev: Snapshot, next: Snapshot): Decision[] {
   if (next.state !== "OPEN") {
-    if (prev.state !== "OPEN") return [];
+    if (prev.state !== "OPEN") {
+      return [];
+    }
     return [{ action: "promote", kind: next.state === "MERGED" ? "pr.merged" : "pr.closed" }];
   }
   const decisions: Decision[] = [];
@@ -701,11 +783,16 @@ export function decide(prev: Snapshot, next: Snapshot): Decision[] {
 
   const known = new Set(isSameHead ? prev.failed : []);
   const failed = next.failed.filter((label) => !known.has(label));
-  if (failed.length > 0) decisions.push({ action: "promote", kind: "ci.failed", failed });
-  else if (next.phase !== prev.phase || !isSameHead) {
-    if (next.phase === "passing") decisions.push({ action: "drop", kind: "ci.passing" });
-    else if (next.phase === "pending") decisions.push({ action: "drop", kind: "ci.pending" });
-    else if (next.phase === "none") decisions.push({ action: "drop", kind: "ci.none" });
+  if (failed.length > 0) {
+    decisions.push({ action: "promote", kind: "ci.failed", failed });
+  } else if (next.phase !== prev.phase || !isSameHead) {
+    if (next.phase === "passing") {
+      decisions.push({ action: "drop", kind: "ci.passing" });
+    } else if (next.phase === "pending") {
+      decisions.push({ action: "drop", kind: "ci.pending" });
+    } else if (next.phase === "none") {
+      decisions.push({ action: "drop", kind: "ci.none" });
+    }
   }
 
   const from = prev.merging.kind;
@@ -734,7 +821,9 @@ export function ownedOf(
   snapshot: Snapshot,
   promoted: Promoted[],
 ): { sent: Promoted[]; withheld: Promoted[] } {
-  if (snapshot.isAuthor) return { sent: promoted, withheld: [] };
+  if (snapshot.isAuthor) {
+    return { sent: promoted, withheld: [] };
+  }
   return {
     sent: promoted.filter((d) => UNOWNED.has(d.kind)),
     withheld: promoted.filter((d) => !UNOWNED.has(d.kind)),
@@ -748,14 +837,22 @@ export function ownedOf(
 export function combine(carried: Promoted[], fresh: Promoted[]): Promoted[] {
   const all = [...carried, ...fresh];
   const ended = all.findLast((d) => d.kind === "pr.merged" || d.kind === "pr.closed");
-  if (ended !== undefined) return [ended];
+  if (ended !== undefined) {
+    return [ended];
+  }
   const out: Promoted[] = [];
   const block = all.findLast((d) => d.kind === "conflict" || d.kind === "behind");
-  if (block !== undefined) out.push(block);
+  if (block !== undefined) {
+    out.push(block);
+  }
   const push = all.find((d) => d.kind === "push.foreign");
-  if (push !== undefined) out.push(push);
+  if (push !== undefined) {
+    out.push(push);
+  }
   const dropped = all.findLast((d) => d.kind === "merge.dropped");
-  if (dropped !== undefined) out.push(dropped);
+  if (dropped !== undefined) {
+    out.push(dropped);
+  }
   const failed = all.flatMap((d) => (d.kind === "ci.failed" ? d.failed : []));
   if (failed.length > 0) {
     out.push({ action: "promote", kind: "ci.failed", failed: [...new Set(failed)].toSorted() });
@@ -764,7 +861,9 @@ export function combine(carried: Promoted[], fresh: Promoted[]): Promoted[] {
   }
   const byAuthor = new Map<string, { states: string[]; comments: number; quotes: Quote[] }>();
   for (const d of all) {
-    if (d.kind !== "feedback") continue;
+    if (d.kind !== "feedback") {
+      continue;
+    }
     const held = byAuthor.get(d.author) ?? { states: [], comments: 0, quotes: [] };
     byAuthor.set(d.author, {
       states: [...held.states, ...d.states],
@@ -782,14 +881,18 @@ const short = (sha: string) => sha.slice(0, 7);
 
 function counted(states: string[]): string[] {
   const counts = new Map<string, number>();
-  for (const state of states) counts.set(state, (counts.get(state) ?? 0) + 1);
+  for (const state of states) {
+    counts.set(state, (counts.get(state) ?? 0) + 1);
+  }
   return [...counts].map(([state, n]) => (n === 1 ? state : `${state} ×${n}`));
 }
 
 function feedbackLineOf(pr: string, decision: Extract<Promoted, { kind: "feedback" }>): string {
   const { author, states, comments } = decision;
   const details = counted(states);
-  if (comments > 0) details.push(comments === 1 ? "1 new comment" : `${comments} new comments`);
+  if (comments > 0) {
+    details.push(comments === 1 ? "1 new comment" : `${comments} new comments`);
+  }
   const verb = states.length > 0 ? "reviewed" : "commented on";
   return `@${author} ${verb} ${pr} (${details.join(", ")})`;
 }
@@ -824,7 +927,9 @@ function quoterOf(trusted: ReadonlySet<string>): (author: string, quotes: Quote[
     const texts = quotes
       .map(({ body, at }) => ({ text: quotableOf(body), at }))
       .filter(({ text }) => text !== "");
-    if (texts.length === 0) return [];
+    if (texts.length === 0) {
+      return [];
+    }
     if (!trusted.has(author.toLowerCase())) {
       return [`(${texts.length} not quoted, from an account without write access)`];
     }
@@ -838,10 +943,14 @@ function quoterOf(trusted: ReadonlySet<string>): (author: string, quotes: Quote[
       }
       const cut = text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
       room -= Math.min(text.length, max);
-      if (at !== undefined) lines.push(`On \`${at}\`:`);
+      if (at !== undefined) {
+        lines.push(`On \`${at}\`:`);
+      }
       lines.push(...cut.split("\n").map((line) => `> ${line}`.trimEnd()));
     }
-    if (unquoted > 0) lines.push(`(${unquoted} more not quoted)`);
+    if (unquoted > 0) {
+      lines.push(`(${unquoted} more not quoted)`);
+    }
     return lines;
   };
 }
@@ -913,7 +1022,9 @@ export function messageOf(snapshot: Snapshot, promoted: Promoted[], isNamed = fa
         feedbackLineOf(isNamed ? nameOf(snapshot.url) : `PR #${snapshot.pr}`, decision),
         ...quote(decision.author, decision.quotes),
       );
-    } else paragraphs.push(paragraphOf(snapshot, decision, isNamed));
+    } else {
+      paragraphs.push(paragraphOf(snapshot, decision, isNamed));
+    }
   }
   if (feedback.length > 0) {
     paragraphs.push(
@@ -925,7 +1036,9 @@ export function messageOf(snapshot: Snapshot, promoted: Promoted[], isNamed = fa
       ].join("\n"),
     );
   }
-  if (isNamed && !paragraphs.some((p) => p.includes(snapshot.url))) paragraphs.push(snapshot.url);
+  if (isNamed && !paragraphs.some((p) => p.includes(snapshot.url))) {
+    paragraphs.push(snapshot.url);
+  }
   if (snapshot.state === "OPEN") {
     paragraphs.push(
       "The github plugin watches this PR's checks, reviews, comments, and mergeability, so polling them is unnecessary.",
@@ -938,7 +1051,9 @@ function checksOf(snapshot: Snapshot): string {
   if (snapshot.phase === "pending") {
     return `running, ${snapshot.pending} of ${snapshot.total} pending`;
   }
-  if (snapshot.phase === "failing") return `failing: ${snapshot.failed.map(shown).join(", ")}`;
+  if (snapshot.phase === "failing") {
+    return `failing: ${snapshot.failed.map(shown).join(", ")}`;
+  }
   return snapshot.phase === "passing" ? "passing" : "not reported yet";
 }
 
@@ -959,13 +1074,21 @@ type Ball = "author" | "reviewer" | "merging" | "ci" | "none";
 // would wait on them anyway. A required review nobody was asked for, or a green
 // PR nothing will merge, is the author's.
 function ballOf(snapshot: Snapshot): Ball {
-  if (snapshot.state !== "OPEN") return "none";
+  if (snapshot.state !== "OPEN") {
+    return "none";
+  }
   const { turn } = turnOf(snapshot);
   const isFixable = isBlocked(snapshot.block) || snapshot.phase === "failing";
   const isUnasked = turn === "none" && snapshot.reviewDecision === "REVIEW_REQUIRED";
-  if (isFixable || isUnasked || turn === "author" || snapshot.threads > 0) return "author";
-  if (turn === "reviewer") return "reviewer";
-  if (snapshot.merging.kind !== "none") return "merging";
+  if (isFixable || isUnasked || turn === "author" || snapshot.threads > 0) {
+    return "author";
+  }
+  if (turn === "reviewer") {
+    return "reviewer";
+  }
+  if (snapshot.merging.kind !== "none") {
+    return "merging";
+  }
   return snapshot.phase === "pending" ? "ci" : "author";
 }
 
@@ -1049,14 +1172,17 @@ const TURNS: Record<Turn["turn"], (snapshot: Snapshot, waiting: string[]) => Par
 };
 
 function mergingPart(merging: Merging): Part | undefined {
-  if (merging.kind === "queued")
+  if (merging.kind === "queued") {
     return { text: `${OCT.gitMergeQueue} ${merging.position}`, tone: "merged" };
+  }
   return merging.kind === "auto" ? { text: OCT.gitMerge, tone: "merged" } : undefined;
 }
 
 export function statusPartsOf(snapshot: Snapshot, isBusy = false, isStale = false): Status {
   const ended = ENDED[snapshot.state];
-  if (ended !== undefined) return { lead: undefined, parts: [ended] };
+  if (ended !== undefined) {
+    return { lead: undefined, parts: [ended] };
+  }
   const turn = turnOf(snapshot);
   const parts = [
     BLOCKS[snapshot.block ?? "none"],
@@ -1075,6 +1201,8 @@ export function statusPartsOf(snapshot: Snapshot, isBusy = false, isStale = fals
 export function statusOf(snapshot: Snapshot, isBusy = false, isStale = false): string {
   const { lead, parts } = statusPartsOf(snapshot, isBusy, isStale);
   const details = parts.map((part) => part.text).join(SEP);
-  if (lead === undefined) return details;
+  if (lead === undefined) {
+    return details;
+  }
   return details === "" ? lead.text : `${lead.text.padEnd(LEAD_WIDTH)} │ ${details}`;
 }

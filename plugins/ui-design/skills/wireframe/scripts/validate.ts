@@ -1,4 +1,5 @@
-import { DOMParser, type Element as XmlElement } from "@xmldom/xmldom";
+import { DOMParser } from "@xmldom/xmldom";
+import type { Element as XmlElement } from "@xmldom/xmldom";
 
 export interface Bounds {
   x: number;
@@ -84,10 +85,13 @@ function getBounds(el: XmlElement, t: Transform = IDENTITY_TRANSFORM): Bounds | 
 }
 
 function parseTransform(transform: string | null): Transform {
-  if (transform == null || transform === "") return { x: 0, y: 0 };
-  const match = transform.match(/translate\(\s*([\d.-]+)\s*,\s*([\d.-]+)\s*\)/);
-  if (match?.[1] == null || match[1] === "" || match[2] == null || match[2] === "")
+  if (transform == null || transform === "") {
     return { x: 0, y: 0 };
+  }
+  const match = transform.match(/translate\(\s*([\d.-]+)\s*,\s*([\d.-]+)\s*\)/);
+  if (match?.[1] == null || match[1] === "" || match[2] == null || match[2] === "") {
+    return { x: 0, y: 0 };
+  }
   return { x: Number.parseFloat(match[1]), y: Number.parseFloat(match[2]) };
 }
 
@@ -101,7 +105,9 @@ function getElementChildren(el: XmlElement): XmlElement[] {
 
 function getElementId(el: XmlElement, index: number): string {
   const id = el.getAttribute("id");
-  if (id != null && id !== "") return `#${id}`;
+  if (id != null && id !== "") {
+    return `#${id}`;
+  }
   const tag = el.tagName;
   if (tag === "text" && el.textContent != null && el.textContent !== "") {
     return `<text>"${el.textContent.slice(0, 20)}"`;
@@ -132,7 +138,9 @@ function boundsEqual(a: Bounds, b: Bounds): boolean {
 }
 
 function isContainer(el: XmlElement): boolean {
-  if (el.tagName !== "rect") return false;
+  if (el.tagName !== "rect") {
+    return false;
+  }
   const fill = el.getAttribute("fill");
   return fill == null || fill === "" || fill === "none";
 }
@@ -163,7 +171,9 @@ function validateGroup(
         ? getGroupBounds(child, currentTransform)
         : getBounds(child, currentTransform);
 
-    if (!bounds) continue;
+    if (!bounds) {
+      continue;
+    }
 
     if (parentBounds && !boundsContain(parentBounds, bounds)) {
       const details =
@@ -187,9 +197,15 @@ function validateGroup(
 function checkOverlaps(childBounds: ChildInfo[], violations: Violation[]): void {
   for (const [i, a] of childBounds.entries()) {
     for (const b of childBounds.slice(i + 1)) {
-      if (a.isBackground || b.isBackground) continue;
-      if (!boundsOverlap(a.bounds, b.bounds)) continue;
-      if (isContainer(a.el) || isContainer(b.el)) continue;
+      if (a.isBackground || b.isBackground) {
+        continue;
+      }
+      if (!boundsOverlap(a.bounds, b.bounds)) {
+        continue;
+      }
+      if (isContainer(a.el) || isContainer(b.el)) {
+        continue;
+      }
 
       violations.push({
         element: getElementId(a.el, a.index),
@@ -226,7 +242,9 @@ function getGroupBounds(group: XmlElement, parentTransform: Transform): Bounds |
     }
   }
 
-  if (minX === Number.POSITIVE_INFINITY) return null;
+  if (minX === Number.POSITIVE_INFINITY) {
+    return null;
+  }
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 }
 

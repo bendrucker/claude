@@ -8,7 +8,9 @@ export function decode<S extends z.ZodType>(
   source: string,
 ): z.output<S> {
   const result = schema.safeParse(value);
-  if (!result.success) throw DecodeError.invalid(source, result.error);
+  if (!result.success) {
+    throw DecodeError.invalid(source, result.error);
+  }
   return result.data;
 }
 
@@ -36,7 +38,9 @@ export function decodeJsonLines<S extends z.ZodType>(
   const records: z.output<S>[] = [];
 
   for (const [index, line] of text.split("\n").entries()) {
-    if (line.trim() === "") continue;
+    if (line.trim() === "") {
+      continue;
+    }
     records.push(decodeJson(schema, line, `${source} line ${index + 1}`));
   }
 

@@ -7,7 +7,6 @@ import { $ } from "bun";
 import { z } from "zod";
 import {
   compactDatabase,
-  type Database,
   deleteHostRows,
   ensureIndex,
   ensureSchema,
@@ -19,11 +18,13 @@ import {
   sessionDbPath,
   STORAGE_VERSION,
 } from "./db";
+import type { Database } from "./db";
 import { dirExists } from "./file-catalog";
 import { emit } from "./events";
 import { FALLBACK_PATH, renderMap, schemaMap, SurfaceColumns, SURFACES } from "./schema";
 import { loadQueryHeaders } from "./query-header";
 import { ensureTelemetry } from "./telemetry";
+import type { JsonObject } from "../../../json.ts";
 
 async function backdate(target: string) {
   // Bun's shell builtin touch lacks -t, so use the system binary.
@@ -697,7 +698,9 @@ describe("text-export query", () => {
       exportParams({ role: "user" }),
     );
     expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) expect(row.role).toBe("user");
+    for (const row of rows) {
+      expect(row.role).toBe("user");
+    }
   });
 
   it("filters by model glob", async () => {
@@ -708,7 +711,9 @@ describe("text-export query", () => {
       exportParams({ model: "claude-opus-*" }),
     );
     expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) expect(row.model).toContain("opus");
+    for (const row of rows) {
+      expect(row.model).toContain("opus");
+    }
   });
 
   it("filters by min_chars on cleaned text", async () => {
@@ -718,7 +723,9 @@ describe("text-export query", () => {
       z.object({ text: z.string() }),
       exportParams({ min_chars: "200" }),
     );
-    for (const row of rows) expect(row.text.length).toBeGreaterThanOrEqual(200);
+    for (const row of rows) {
+      expect(row.text.length).toBeGreaterThanOrEqual(200);
+    }
   });
 });
 
@@ -967,7 +974,9 @@ describe("hook_events", () => {
       z.object({ decision: z.string() }),
     );
     expect(rows.length).toBeGreaterThan(0);
-    for (const r of rows) expect(r.decision).toBe("ask");
+    for (const r of rows) {
+      expect(r.decision).toBe("ask");
+    }
   });
 });
 
@@ -1036,7 +1045,7 @@ describe("idle-compactions query", () => {
     expect(rows).toEqual([
       {
         session_id: "idle-resumed-session",
-        compact_pre_tokens: 241000n,
+        compact_pre_tokens: 241_000n,
         in_window_band: true,
         minutes_to_next_prompt: 90,
         next_prompt_source: "typed",
@@ -1045,7 +1054,7 @@ describe("idle-compactions query", () => {
       },
       {
         session_id: "idle-abandoned-session",
-        compact_pre_tokens: 305000n,
+        compact_pre_tokens: 305_000n,
         in_window_band: false,
         minutes_to_next_prompt: null,
         next_prompt_source: null,
@@ -1729,7 +1738,7 @@ describe("incremental content_items", () => {
     return Number(row?.n);
   }
 
-  const line = (uuid: string, source: Record<string, unknown>) =>
+  const line = (uuid: string, source: JsonObject) =>
     `${JSON.stringify({
       type: "assistant",
       sessionId: "order-session",
@@ -1738,7 +1747,7 @@ describe("incremental content_items", () => {
       uuid,
       ...source,
     })}\n`;
-  const spawn = (uuid: string, extra: Record<string, unknown> = {}) =>
+  const spawn = (uuid: string, extra: JsonObject = {}) =>
     line(uuid, {
       message: {
         role: "assistant",
@@ -2586,7 +2595,9 @@ describe("plan-sections query", () => {
     const rows = await runQuery(db, "plan-sections", Section, { plans_glob: plansGlob });
     const byFile = new Map<string, Set<string>>();
     for (const r of rows) {
-      if (!byFile.has(r.file_path)) byFile.set(r.file_path, new Set());
+      if (!byFile.has(r.file_path)) {
+        byFile.set(r.file_path, new Set());
+      }
       byFile.get(r.file_path)!.add(r.title);
     }
     const missing = [...byFile.entries()]
@@ -2610,7 +2621,9 @@ describe("plan-sections query", () => {
     // quick-plan.md has no matching plan_calls row, so the LEFT JOIN leaves it null.
     const quick = rows.filter((r) => r.file_path === join(plansFixtureDir, "quick-plan.md"));
     expect(quick.length).toBeGreaterThan(0);
-    for (const r of quick) expect(r.session_id).toBeNull();
+    for (const r of quick) {
+      expect(r.session_id).toBeNull();
+    }
   });
 
   it("omits a plan whose planFilePath does not exist on disk (cross-host/deleted)", async () => {
@@ -3143,7 +3156,7 @@ describe("message_usage cost columns and usage queries", () => {
         sidechain: false,
         input: 1000,
         output: 2000,
-        cacheRead: 10000,
+        cacheRead: 10_000,
         cacheWrite: 5000,
         c1h: 3000,
         c5m: 2000,
@@ -3221,7 +3234,7 @@ describe("message_usage cost columns and usage queries", () => {
     expect(Number(b?.msgs)).toBe(2);
     expect(b?.cost_usd_est).toBe(0.1);
     expect(b?.cache_miss_ratio).toBe(0.33);
-    expect(Number(b?.max_context_tokens)).toBe(16000);
+    expect(Number(b?.max_context_tokens)).toBe(16_000);
     expect(b?.sidechain_share).toBe(0.5);
     expect(b?.top_model).toBe(OPUS);
   });
@@ -3450,7 +3463,7 @@ describe("memory-loads query", () => {
 describe("field registry", () => {
   let projects: string;
   const at = (day: number) => new Date(Date.UTC(2026, 0, day, 12)).toISOString();
-  const line = (day: number, extra: Record<string, unknown> = {}) =>
+  const line = (day: number, extra: JsonObject = {}) =>
     `${JSON.stringify({
       type: "user",
       sessionId: "field-session",
@@ -3627,7 +3640,9 @@ describe("schema map", () => {
     const live = renderMap(rows);
 
     // Regenerate with UPDATE_SCHEMA_MAP=1 after changing a projected column.
-    if (process.env.UPDATE_SCHEMA_MAP !== undefined) await Bun.write(FALLBACK_PATH, `${live}\n`);
+    if (process.env.UPDATE_SCHEMA_MAP !== undefined) {
+      await Bun.write(FALLBACK_PATH, `${live}\n`);
+    }
 
     expect(live).toBe((await Bun.file(FALLBACK_PATH).text()).trim());
 
@@ -3645,8 +3660,11 @@ describe("schema map", () => {
       const lines = (await schemaMap()).split("\n");
       expect(lines.map((line) => line.split(":")[0])).toEqual([...SURFACES]);
     } finally {
-      if (dataDir === undefined) delete process.env.CLAUDE_SESSION_INDEX_DIR;
-      else process.env.CLAUDE_SESSION_INDEX_DIR = dataDir;
+      if (dataDir === undefined) {
+        delete process.env.CLAUDE_SESSION_INDEX_DIR;
+      } else {
+        process.env.CLAUDE_SESSION_INDEX_DIR = dataDir;
+      }
     }
   });
 });
@@ -3656,7 +3674,7 @@ describe("native harness fields", () => {
   let second = 0;
   const ts = () => new Date(Date.UTC(2026, 9, 10, 12, 0, second++)).toISOString();
 
-  function use(id: string, name: string, input: Record<string, unknown>) {
+  function use(id: string, name: string, input: JsonObject) {
     return {
       ...base,
       type: "assistant",
@@ -3666,7 +3684,7 @@ describe("native harness fields", () => {
     };
   }
 
-  function result(id: string, content: string, extra: Record<string, unknown> = {}) {
+  function result(id: string, content: string, extra: JsonObject = {}) {
     return {
       ...base,
       type: "user",
@@ -3692,7 +3710,7 @@ describe("native harness fields", () => {
     };
   }
 
-  function hook(id: string, attachment: Record<string, unknown>) {
+  function hook(id: string, attachment: JsonObject) {
     return { ...base, type: "attachment", uuid: id, timestamp: ts(), attachment };
   }
 
@@ -3855,14 +3873,20 @@ describe.each(
   (await loadQueryHeaders()).filter((header) => header.name !== "hook-config-vs-observed"),
 )("named query $name", (header) => {
   it("runs with its default params", async () => {
-    if (header.extensions.length > 0) await loadExtensions(db);
+    if (header.extensions.length > 0) {
+      await loadExtensions(db);
+    }
     const [session] = await db.query(
       "SELECT session_id FROM sessions LIMIT 1",
       z.object({ session_id: z.string() }),
     );
     const value = (param: (typeof header.params)[number]) => {
-      if (param.name in fixtureGlobs) return fixtureGlobs[param.name] ?? null;
-      if (param.default !== undefined) return String(param.default);
+      if (param.name in fixtureGlobs) {
+        return fixtureGlobs[param.name] ?? null;
+      }
+      if (param.default !== undefined) {
+        return String(param.default);
+      }
       return param.required === true ? (session?.session_id ?? null) : null;
     };
     const params = Object.fromEntries(header.params.map((param) => [param.name, value(param)]));

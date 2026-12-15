@@ -2,7 +2,8 @@
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { type HookInput, readHookInput } from "../../scripts/hook-input";
+import { readHookInput } from "../../scripts/hook-input";
+import type { HookInput } from "../../scripts/hook-input";
 import { timeHook } from "../../scripts/hook-metrics";
 import { QUOTED_SPAN, TOKEN, stripHeredocs, unquote } from "../../scripts/shell-tokens";
 
@@ -20,7 +21,9 @@ function stripQuoted(command: string): string {
 
 function tokensAfter(command: string, invocation: RegExp): string[] {
   const after = stripHeredocs(command).split(invocation)[1];
-  if (after === undefined) return [];
+  if (after === undefined) {
+    return [];
+  }
   return (after.match(TOKEN) ?? []).map(unquote);
 }
 

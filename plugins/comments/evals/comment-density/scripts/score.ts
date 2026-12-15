@@ -14,9 +14,8 @@ import {
   sessionScore,
   emptyStats,
   MIN_ADDED_LINES,
-  type ScoredFile,
-  type SessionScore,
 } from "../../../detection/density";
+import type { ScoredFile, SessionScore } from "../../../detection/density";
 import type { LineRange } from "../../../detection/types";
 
 const root = join(import.meta.dirname, "..");
@@ -48,7 +47,9 @@ const MAX_FILE_CHARS = 2_000_000;
 function addedSet(ranges: LineRange[]): Set<number> {
   const added = new Set<number>();
   for (const range of ranges) {
-    for (let ln = range.start; ln <= range.end; ln++) added.add(ln);
+    for (let ln = range.start; ln <= range.end; ln++) {
+      added.add(ln);
+    }
   }
   return added;
 }
@@ -68,16 +69,26 @@ export async function scoreCommit(repo: string, sha: string): Promise<SessionSco
     return null;
   }
   const diffText = diff.text();
-  if (diffText.trim() === "") return null;
+  if (diffText.trim() === "") {
+    return null;
+  }
   const files: ScoredFile[] = [];
   for (const file of parseUnifiedDiff(diffText)) {
     const language = languageForPath(file.path);
-    if (language == null) continue;
-    if (VENDOR.test(file.path)) continue;
-    if (SKIP_PATHS.some((part) => file.path.includes(part))) continue;
+    if (language == null) {
+      continue;
+    }
+    if (VENDOR.test(file.path)) {
+      continue;
+    }
+    if (SKIP_PATHS.some((part) => file.path.includes(part))) {
+      continue;
+    }
     // oxlint-disable-next-line no-await-in-loop -- serialized git subprocesses against one repo. Fanning out thrashes the object store for no wall-clock win.
     const content = await gitShow(repo, sha, file.path);
-    if (content == null || content.length > MAX_FILE_CHARS) continue;
+    if (content == null || content.length > MAX_FILE_CHARS) {
+      continue;
+    }
     const added = addedSet(file.added);
     // Drop lines the diff calls added whose content the parent already carried,
     // so a reindent or realignment introduces no comments.
@@ -85,9 +96,15 @@ export async function scoreCommit(repo: string, sha: string): Promise<SessionSco
     const parent = await gitShow(repo, `${sha}^`, file.path);
     if (parent != null) {
       const reshaped = addedLines(parent, content).added;
-      for (const line of added) if (!reshaped.has(line)) added.delete(line);
+      for (const line of added) {
+        if (!reshaped.has(line)) {
+          added.delete(line);
+        }
+      }
     }
-    if (added.size === 0) continue;
+    if (added.size === 0) {
+      continue;
+    }
     // oxlint-disable-next-line no-await-in-loop -- Shiki extraction is CPU-bound, so parallelizing buys nothing.
     const stats = await measureAddedLines(content, added, language);
     files.push({ path: file.path, language, stats });
@@ -126,7 +143,9 @@ export async function loadStoredRows(dataPath: string): Promise<Map<string, Stor
   const content = await Bun.file(dataPath).text();
   let malformed = 0;
   for (const line of content.split("\n")) {
-    if (line.trim() === "") continue;
+    if (line.trim() === "") {
+      continue;
+    }
     let parsed: unknown;
     try {
       parsed = JSON.parse(line);
@@ -141,7 +160,9 @@ export async function loadStoredRows(dataPath: string): Promise<Map<string, Stor
     }
     const row = decoded.data;
     const id = row.session.match(SESSION_ID)?.[1];
-    if (id == null) continue;
+    if (id == null) {
+      continue;
+    }
     const rows = bySession.get(id) ?? [];
     rows.push(row);
     bySession.set(id, rows);
@@ -157,7 +178,9 @@ export function scoreStoredSession(rows: StoredSessionRow[]): SessionScore {
   const perFile = new Map<string, ScoredFile>();
   for (const row of rows) {
     for (const file of row.files) {
-      if (SKIP_PATHS.some((part) => file.path.includes(part))) continue;
+      if (SKIP_PATHS.some((part) => file.path.includes(part))) {
+        continue;
+      }
       const language = languageForPath(file.path) ?? "unknown";
       const entry = perFile.get(file.path) ?? { path: file.path, language, stats: emptyStats() };
       perFile.set(file.path, entry);

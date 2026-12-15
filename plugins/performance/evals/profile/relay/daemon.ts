@@ -23,21 +23,25 @@ function parseEnv(raw: string): Record<string, string> {
   const env: Record<string, string> = {};
   for (const entry of raw.split("\0")) {
     const eq = entry.indexOf("=");
-    if (eq > 0) env[entry.slice(0, eq)] = entry.slice(eq + 1);
+    if (eq > 0) {
+      env[entry.slice(0, eq)] = entry.slice(eq + 1);
+    }
   }
   return env;
 }
 
 async function record(cwd: string, argv: string[], env: Record<string, string>) {
   const resolved = await realpath(cwd).catch(() => "");
-  if (argv[0] !== "record")
+  if (argv[0] !== "record") {
     return {
       code: 2,
       out: "",
       err: "samply: only `samply record` and `samply --version` are available here\n",
     };
-  if (!resolved.startsWith(`${rootPath}/`))
+  }
+  if (!resolved.startsWith(`${rootPath}/`)) {
     return { code: 2, out: "", err: `samply: working directory ${cwd} is outside this session\n` };
+  }
   const proc = Bun.spawn([samply, ...argv], { cwd: resolved, env, stdout: "pipe", stderr: "pipe" });
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -61,7 +65,9 @@ async function serve(id: string): Promise<void> {
 // One profile at a time, so concurrent runs don't skew each other's samples.
 async function serveAll(ids: string[]): Promise<void> {
   const [id, ...rest] = ids;
-  if (id === undefined) return;
+  if (id === undefined) {
+    return;
+  }
   await serve(id).catch(() => undefined);
   return serveAll(rest);
 }
@@ -70,7 +76,9 @@ async function poll(): Promise<void> {
   const entries = await readdir(rootPath)
     .then(() => readdir(queue))
     .catch(() => undefined);
-  if (entries === undefined || Date.now() > deadline) return;
+  if (entries === undefined || Date.now() > deadline) {
+    return;
+  }
   await serveAll(entries.filter((n) => n.endsWith(".req")).map((n) => n.slice(0, -".req".length)));
   await Bun.sleep(100);
   return poll();

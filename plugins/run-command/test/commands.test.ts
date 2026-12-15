@@ -51,8 +51,11 @@ function model(segments: readonly Segment[]): string[][] {
   let open = false;
   for (const part of segments) {
     if (part.kind === "command") {
-      if (open) found.at(-1)?.push(part.command);
-      else found.push([part.command]);
+      if (open) {
+        found.at(-1)?.push(part.command);
+      } else {
+        found.push([part.command]);
+      }
       open = true;
     } else if (part.kind === "prose") {
       open = false;
@@ -303,12 +306,16 @@ describe("chain", () => {
         );
         const block = steps.map((s, i) => [`step ${i} ${s.fails ? 1 : 0}`, ...s.args].join(" "));
         const joined = chain(block);
-        if (joined === undefined) return;
+        if (joined === undefined) {
+          return;
+        }
         let expected = "";
         for (const command of block) {
           const alone = bash(command);
           expected += alone.stdout.toString();
-          if (alone.exitCode !== 0) break;
+          if (alone.exitCode !== 0) {
+            break;
+          }
         }
         // A command that fails to parse alone fails the whole chain's parse, so nothing runs.
         const parses = block.every(

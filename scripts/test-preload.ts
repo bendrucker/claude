@@ -10,7 +10,9 @@ const commonDir = git("rev-parse", "--path-format=absolute", "--git-common-dir")
 
 // A git hook exports GIT_DIR, which overrides a spawned git's cwd, and GIT_AUTHOR_*, which override fixture identities.
 for (const name of Object.keys(process.env)) {
-  if (name.startsWith("GIT_")) delete process.env[name];
+  if (name.startsWith("GIT_")) {
+    delete process.env[name];
+  }
 }
 
 // Other worktrees write branch and tool sections mid-run, so only watch what test fixtures set.

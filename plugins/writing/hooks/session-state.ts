@@ -19,7 +19,9 @@ function statePath(sessionId: string): string {
 async function readState(sessionId: string): Promise<SessionState> {
   try {
     const file = Bun.file(statePath(sessionId));
-    if (!(await file.exists())) return {};
+    if (!(await file.exists())) {
+      return {};
+    }
     const parsed = SessionState.safeParse(await file.json());
     return parsed.success ? parsed.data : {};
   } catch {

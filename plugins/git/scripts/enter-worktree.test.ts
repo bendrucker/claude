@@ -17,7 +17,9 @@ function git(cwd: string, ...args: string[]): void {
     stdout: "ignore",
     stderr: "pipe",
   });
-  if (result.exitCode !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr.toString()}`);
+  if (result.exitCode !== 0) {
+    throw new Error(`git ${args.join(" ")}: ${result.stderr.toString()}`);
+  }
 }
 
 function initRepo(dir: string): void {
@@ -83,7 +85,9 @@ beforeAll(async () => {
     join(root, "linked-claude"),
     join(linkedRepo, ".claude"),
   ]);
-  if (link.exitCode !== 0) throw new Error(link.stderr.toString());
+  if (link.exitCode !== 0) {
+    throw new Error(link.stderr.toString());
+  }
   linkedSibling = join(linkedRepo, ".worktrees", "sibling");
   addWorktree(linkedRepo, linkedSibling, "sibling");
   linkedManaged = join(root, "linked-claude", "worktrees", "managed");

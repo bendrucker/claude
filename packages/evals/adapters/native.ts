@@ -15,7 +15,8 @@ import {
 } from "../run";
 import { scoreSuite } from "../score";
 import { loadTags, readSuite } from "../suite";
-import { calls, type Measured, traceMeasures, traceReply } from "../trace";
+import { calls, traceMeasures, traceReply } from "../trace";
+import type { Measured } from "../trace";
 
 async function measure(path: string): Promise<Measured> {
   const file = Bun.file(path);
@@ -36,7 +37,9 @@ export const native: Adapter = {
     const [globs, rest] = splitCases(passed);
     const [keep, args] = splitKeepTemp(rest);
     const { target, evalDir } = await prepare(repo, suite, ref, remove);
-    if (globs.length > 0) await keepCases(join(target, evalDir), globs);
+    if (globs.length > 0) {
+      await keepCases(join(target, evalDir), globs);
+    }
     const stamp = new Date()
       .toISOString()
       .replaceAll(":", "-")
@@ -74,29 +77,35 @@ export const native: Adapter = {
     const code = await proc.exited;
     await collectTraces(output, config.collect, { keep });
     await $`rm -rf ${dirname(target)}`.quiet();
-    if (await Bun.file(resultPath(output)).exists()) await scoreSuite(join(repo, suite), output);
+    if (await Bun.file(resultPath(output)).exists()) {
+      await scoreSuite(join(repo, suite), output);
+    }
     const loadErrors = await pluginErrors(output);
-    if (loadErrors.length > 0)
+    if (loadErrors.length > 0) {
       throw new Error(
         [
           `${loadErrors.length} plugin errors at session start, so those arms ran without the plugin:`,
           ...loadErrors.map((e) => `  ${e}`),
         ].join("\n"),
       );
+    }
     // The runner fails on a run that ended on an API error, which it leaves ungraded. A run it
     // graded despite an error, such as a timeout or a judge call that threw, exits clean.
     const result = resultPath(output);
     const errors = (await Bun.file(result).exists())
       ? erroredRuns(await readResult(result)).filter((e) => e.graded)
       : [];
-    if (errors.length > 0)
+    if (errors.length > 0) {
       throw new Error(
         [
           `${errors.length} runs errored, and compare.ts leaves them out:`,
           ...errors.map((e) => `  ${e.label}`),
         ].join("\n"),
       );
-    if (code !== 0) throw new Error(`claude plugin eval exited ${code}, results in ${output}`);
+    }
+    if (code !== 0) {
+      throw new Error(`claude plugin eval exited ${code}, results in ${output}`);
+    }
     return result;
   },
 
@@ -125,13 +134,17 @@ export const native: Adapter = {
   async traces(path) {
     const dir = resultsDir(path);
     const found = listTraces(dir);
-    if (found.length === 0) throw new Error(`No traces/*.jsonl in ${dir}`);
+    if (found.length === 0) {
+      throw new Error(`No traces/*.jsonl in ${dir}`);
+    }
     const read = await Promise.all(
       found.map(async (ref) => [ref, await Bun.file(ref.path).text()] as const),
     );
     const cells = new Map<string, Transcript[]>();
     for (const [ref, text] of read) {
-      if (ref.arm !== "with" && ref.arm !== "without") continue;
+      if (ref.arm !== "with" && ref.arm !== "without") {
+        continue;
+      }
       const key = `${ref.case}/${ref.arm}`;
       const runs = cells.get(key) ?? [];
       runs[ref.n] = { reply: traceReply(text), calls: calls(text) };

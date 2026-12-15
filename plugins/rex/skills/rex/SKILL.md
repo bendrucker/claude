@@ -5,6 +5,7 @@ description: >-
 argument-hint: "[orient | view <file> | read <block>]"
 allowed-tools:
   - 'Bash(bun "${CLAUDE_SKILL_DIR}/scripts/orient.ts")'
+  - 'Bash(bun "${CLAUDE_SKILL_DIR}/scripts/nvim.ts":*)'
   - Bash(rex session inspect:*)
   - Bash(rex window ls:*)
   - Bash(rex block ls:*)
@@ -59,6 +60,32 @@ rex capture -b <block> --trim --unwrap
 ```
 
 `mdd` draws the body as images, which a capture cannot show. A running viewer shows only its status line, such as `file.md ? help / find t toc e edit 0%`.
+
+### Editing Alongside the User
+
+When the user writes a document in nvim while you help, open nvim listening on a socket:
+
+```bash
+rex split --split=right --ratio 55 --focus=false -c <cwd> --json -- nvim --listen /tmp/claude/nvim-<slug>.sock <file>
+```
+
+`<slug>` names the document. Sandboxed Bash reaches Unix sockets only under `/tmp/claude`.
+
+Reach the live buffer through `bun "${CLAUDE_SKILL_DIR}/scripts/nvim.ts" <command> -s /tmp/claude/nvim-<slug>.sock -f <file>`. `-f` fails when nvim's current buffer is another file.
+
+| Command | Effect |
+| --- | --- |
+| `read [--first <n>] [--last <n>]` | Header (file, lines, tick, modified, cursor, mode), then numbered lines |
+| `cursor` | Header only |
+| `selection` | The visual selection in progress, or else the last one, as numbered lines |
+| `jump --line <n>` or `jump --heading <title>` | Moves the user's cursor there and scrolls it to the top of the window |
+| `replace --first <a> --last <b> --tick <t> --from <path>` | Replaces lines `a`-`b` with the file's text as one undo step |
+
+Run `read` before answering about the document or changing it, since the buffer holds typing the file on disk lacks. "This", "here", or "the selected part" means `selection` or the cursor line.
+
+Write the new text to a file under `tmp/`, then `replace` with the `tick` from your last read. A stale tick fails, because the user typed since: read again. `--last <a-1>` inserts before line `a`, and an empty file deletes the range. Line numbers after the range shift, so read again before the next `replace`.
+
+While nvim has the file open, change it only through `replace`. Write, Edit, or a shell write to the file on disk while the buffer has unsaved changes stops the user at nvim's W12 prompt. The user saves with `:w`.
 
 ## Web Pages
 

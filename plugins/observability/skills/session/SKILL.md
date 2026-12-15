@@ -92,14 +92,14 @@ duckdb -readonly -json -init ${CLAUDE_SKILL_DIR}/resources/limits.sql -cmd "SET 
 The rest:
 
 <!-- generated:queries -->
-`already-allowed-still-prompting`, `bare-refs`, `catalog-reinjection-thrash-sessions`, `classifier-denial-origin`, `classifier`, `cli-health`, `field-drift`, `hook-block-then-retry-success`, `hook-config-vs-observed`, `hook-self-timing`, `idle-compactions`, `memory-loads`, `model-summary`, `mods`, `permissions`, `plan-iterations`, `plan-sections`, `plan-sizes`, `prune-acceptance`, `query-profiles`, `sandbox-bypass-scaffold`, `sandbox-path-deny-recurrence`, `sandbox-repl-escapes`, `search`, `skill-activity`, `stats`, `stop-hook-noop-detector`, `subagent-effort`, `text-export`, `tool-failure-rates`, `top-sessions`, `usage-spikes`, `writing-bash-coverage`
+`already-allowed-still-prompting`, `bare-refs`, `busy-minutes`, `catalog-reinjection-thrash-sessions`, `classifier-denial-origin`, `classifier`, `cli-health`, `field-drift`, `hook-block-then-retry-success`, `hook-config-vs-observed`, `hook-self-timing`, `idle-compactions`, `memory-loads`, `model-summary`, `mods`, `permissions`, `plan-iterations`, `plan-sections`, `plan-sizes`, `prune-acceptance`, `query-profiles`, `sandbox-bypass-scaffold`, `sandbox-path-deny-recurrence`, `sandbox-repl-escapes`, `search`, `skill-activity`, `stats`, `stop-hook-noop-detector`, `subagent-effort`, `text-export`, `tool-failure-rates`, `top-sessions`, `usage-spikes`, `writing-bash-coverage`
 <!-- /generated:queries -->
 
 [`references/catalog.md`](references/catalog.md) gives each query's purpose and params. Before running a query you have not used, read the YAML header of its `resources/queries/<name>.sql` for its output, caveats, and param defaults.
 
 ### Queries That Read Disk
 
-`plan-sections` and `skill-config-vs-observed` parse files through the `markdown`/`yaml` extensions, so add `-cmd ".read resources/extensions.sql"` after `-init`. `hook-self-timing` and `hook-config-vs-observed` read JSON and need no extension. Each header names its glob param and default.
+`plan-sections` and `skill-config-vs-observed` parse files through the `markdown`/`yaml` extensions, so add `-cmd ".read resources/extensions.sql"` after `-init`. `hook-self-timing`, `hook-config-vs-observed`, and `busy-minutes` read JSON and need no extension. Each header names its glob param and default.
 
 ```bash
 duckdb -readonly -json -init ${CLAUDE_SKILL_DIR}/resources/limits.sql \

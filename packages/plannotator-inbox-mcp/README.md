@@ -17,12 +17,9 @@ Everything else is the shim's: it fills `project_path` from `PLANNOTATOR_CWD`, s
 
 ## Retiring this package
 
-This package stays until Plannotator has an identity design for a client the Inbox can't wake that reaches it through a gateway. Two shapes would replace it:
+This package stays until Plannotator accepts per-call identity: the client passes its own `agent_session` and `agent_name` on each call to a posting tool, and the Inbox files the call under them. Agent identity in the Inbox is self-attested, so this asks the Inbox to trust a remote client's word the same way it trusts a local agent's.
 
-- Per-call identity: the client passes its own `agent_session` and `agent_name` on each call, and the Inbox accepts them as that client's identity.
-- Gateway identity: the agent's session and name come from the tailgate token the request arrived with, so the client never names them.
-
-When one of those ships, point the tailgate entry at `plannotator inbox mcp` the way that design calls for, then remove this package:
+When that ships, point the tailgate entry at `plannotator inbox mcp` directly, have the client send its session and name on each call, then remove this package:
 
 1. Delete `packages/plannotator-inbox-mcp/`.
 2. Delete the `!packages/plannotator-inbox-mcp/fixtures/` line and its comment from the root `.gitignore`.

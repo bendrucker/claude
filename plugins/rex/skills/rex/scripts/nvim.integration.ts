@@ -107,6 +107,13 @@ describe("live buffer", () => {
     expect(failure).toMatchObject({ name: "NvimError" });
   });
 
+  test("jump leaves the cursor alone while the user is in insert mode", async () => {
+    await keys("ggi");
+    const state = await call(socket, { op: "jump", line: 5 });
+    await keys("<Esc>");
+    expect(state).toMatchObject({ skipped: true, line: 1 });
+  });
+
   test("a stale tick refuses the edit", async () => {
     const failure = await call(socket, {
       op: "replace",

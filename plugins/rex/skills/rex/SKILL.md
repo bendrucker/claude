@@ -78,7 +78,7 @@ Reach the live buffer through `bun "${CLAUDE_SKILL_DIR}/scripts/nvim.ts" <comman
 | `read [--first <n>] [--last <n>]` | Header (file, lines, tick, modified, cursor, mode), then numbered lines |
 | `cursor` | Header only |
 | `selection` | The visual selection in progress, or else the last one, as numbered lines |
-| `jump --line <n>` or `jump --heading <title>` | Moves the user's cursor there and scrolls it to the top of the window |
+| `jump --line <n>` or `jump --heading <title>` | Moves the user's cursor there and scrolls it to the top of the window. In insert mode it prints `skipped`: tell the user the line instead |
 | `replace --first <a> --last <b> --tick <t> --from <path>` | Replaces lines `a`-`b` with the file's text as one undo step |
 
 Run `read` before answering about the document or changing it, since the buffer holds typing the file on disk lacks. "This", "here", or "the selected part" means `selection` or the cursor line.

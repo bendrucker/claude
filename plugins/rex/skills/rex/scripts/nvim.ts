@@ -54,6 +54,11 @@ const LUA = `
       s.text = vim.api.nvim_buf_get_lines(buf, first - 1, last, false)
     end
   elseif a.op == "jump" then
+    local m = s.mode:sub(1, 1)
+    if m == "i" or m == "R" then
+      s.skipped = true
+      return vim.json.encode(s)
+    end
     if a.line < 1 or a.line > s.lines then
       return vim.json.encode({ error = "line " .. a.line .. " is outside 1-" .. s.lines })
     end
@@ -91,6 +96,7 @@ const Reply = z.union([
     first: z.number().optional(),
     text: Lines.optional(),
     selection: z.object({ first: z.number(), last: z.number(), kind: z.string() }).optional(),
+    skipped: z.boolean().optional(),
   }),
 ]);
 type Reply = z.infer<typeof Reply>;
@@ -287,7 +293,10 @@ export const program = new Command("nvim")
           if (line === undefined) {
             throw new NvimError("pass --line or --heading");
           }
-          return header(await call(options.socket, { op: "jump", line }, options.file));
+          const state = await call(options.socket, { op: "jump", line }, options.file);
+          return state.skipped === true
+            ? `${header(state)}\nskipped: the user is typing in insert mode, so the cursor stays put. Tell them line ${line}.`
+            : header(state);
         }),
       ),
   )

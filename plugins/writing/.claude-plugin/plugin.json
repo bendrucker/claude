@@ -1,6 +1,7 @@
 {
   "name": "writing",
   "description": "Style enforcement and AI trope detection for human-consumable prose",
+  "dependencies": ["rex"],
   "author": {
     "name": "Ben Drucker",
     "email": "bvdrucker@gmail.com"

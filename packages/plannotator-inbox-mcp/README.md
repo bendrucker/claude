@@ -15,6 +15,24 @@ A call that arrives before the client listed tools, as after a reconnect with a 
 
 Everything else is the shim's: it fills `project_path` from `PLANNOTATOR_CWD`, starts a stopped Inbox, and reaches `/mcp` on loopback, so the Inbox's own boundary for `/mcp` still holds. All 13 Inbox tools are served, writes included.
 
+## Retiring this package
+
+This package exists only until `plannotator inbox mcp` can pin its own identity. The replacement is a `--session <id> [--name <name>]` flag on the shim, drafted on the [`inbox-mcp-session`](https://github.com/bendrucker/plannotator/tree/inbox-mcp-session) branch of bendrucker/plannotator and not yet upstream. Once a Plannotator release has it, point the tailgate entry at the CLI directly:
+
+```jsonc
+"command": "<path to plannotator>",
+"args": ["inbox", "mcp", "--session", "claude-ai", "--name", "Claude"],
+"env": ["PLANNOTATOR_CWD=<folder>"],
+```
+
+Then remove this package:
+
+1. Delete `packages/plannotator-inbox-mcp/`.
+2. Delete the `!packages/plannotator-inbox-mcp/fixtures/` line and its comment from the root `.gitignore`.
+3. Run `bun install` to drop the workspace from `bun.lock`.
+
+Nothing else in this repo imports or references it. The flag differs in one way: it doesn't hide `agent_session` and `agent_name` from the client, so a client that names its own session still wins.
+
 ## Environment
 
 | Variable | Default | |

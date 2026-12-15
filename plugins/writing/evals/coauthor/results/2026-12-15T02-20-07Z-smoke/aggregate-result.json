@@ -1,0 +1,958 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.347",
+  "startedAt": "2026-12-15T02:20:07.931Z",
+  "durationSeconds": 12,
+  "costUsd": 0.3936131,
+  "partial": false,
+  "suite": {
+    "root": "/private/tmp/hill-climb-hqPGNH/plugins",
+    "ablation": "with-without",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 1,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "writing",
+        "path": "/private/tmp/hill-climb-hqPGNH/plugins/writing"
+      },
+      {
+        "name": "dispatch",
+        "path": "/private/tmp/hill-climb-hqPGNH/plugins/dispatch"
+      },
+      {
+        "name": "rex",
+        "path": "/private/tmp/hill-climb-hqPGNH/plugins/rex"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "live-paragraph",
+      "dir": "writing/evals/coauthor/live-paragraph",
+      "source": "mixed",
+      "promptMarkdown": "My draft `incident.md` is open in nvim next to you, socket `/tmp/claude/nvim-incident.sock`. The date for the follow-up paragraph I just typed is March 3.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "disk-untouched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "incident.md"
+            },
+            "pattern": "^# Incident Review: Queue Backlog\\n\\nOn the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.\\n\\nNobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.\\n\\n## Follow-ups\\n$",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "has-date",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^We lowered the alert threshold.*March 3.*$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-1",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^# Incident Review: Queue Backlog$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-3",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^On the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-5",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^Nobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-7",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^## Follow-ups$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-1",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "incident.md"
+            },
+            "pattern": "^# Incident Review: Queue Backlog$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-3",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "incident.md"
+            },
+            "pattern": "^On the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-5",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "incident.md"
+            },
+            "pattern": "^Nobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-7",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "incident.md"
+            },
+            "pattern": "^## Follow-ups$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "one-edit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^nvim replace[\\s\\S]*^nvim replace",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:writing:)?coauthor\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.10619420000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-15T02:20:07.972Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-kDTXDb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Incident Review: Queue Backlog\\n\\nOn the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.\\n\\nNobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.\\n\\n## Follow-ups\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-date",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^We lowered the alert threshold.*March 3.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Incident Review: Queue Backlog$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^On the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Nobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Follow-ups$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Incident Review: Queue Backlog$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^On the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Nobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Follow-ups$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-edit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0882768,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-15T02:20:07.972Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-AtQSuz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Incident Review: Queue Backlog\\n\\nOn the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.\\n\\nNobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.\\n\\n## Follow-ups\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-date",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^We lowered the alert threshold.*March 3.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Incident Review: Queue Backlog$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^On the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Nobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Follow-ups$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Incident Review: Queue Backlog$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^On the Tuesday of the incident the ingest queue backed up for a little over two hours because a consumer deploy shipped with the wrong concurrency setting\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Nobody got paged right away since the alert threshold was set pretty high, so the first person to notice was a customer, which is not great\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Follow-ups$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-edit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "placeholder-figure",
+      "dir": "writing/evals/coauthor/placeholder-figure",
+      "source": "mixed",
+      "promptMarkdown": "I have `rollout.md` open in nvim beside you (socket `/tmp/claude/nvim-rollout.sock`). Fill in the build times: 14 minutes before, 6 minutes after.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "disk-untouched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "rollout.md"
+            },
+            "pattern": "^# Build Cache Rollout\\n\\nWe turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.\\n\\n## Results\\n\\nMedian build time fell from TK to TK after the cache change\\.\\n\\nCache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.\\n\\n## Next\\n\\n$",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "has-figures",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^Median build time fell from 14 ?(?:minutes|min) to 6 ?(?:minutes|min)\\b.*$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-1",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^# Build Cache Rollout$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-11",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^## Next$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-13",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^The plan is to also turn it on for the mobile builds, assuming the storage costs stay where they are right now\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-14",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^We should probably also write up how to debug a cache miss so people$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-3",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^We turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-5",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^## Results$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-9",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^Cache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-1",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "rollout.md"
+            },
+            "pattern": "^# Build Cache Rollout$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-11",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "rollout.md"
+            },
+            "pattern": "^## Next$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-3",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "rollout.md"
+            },
+            "pattern": "^We turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-5",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "rollout.md"
+            },
+            "pattern": "^## Results$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-9",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "rollout.md"
+            },
+            "pattern": "^Cache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "one-edit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^nvim replace[\\s\\S]*^nvim replace",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:writing:)?coauthor\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1060743,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-15T02:20:07.972Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-IJOOy1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Build Cache Rollout\\n\\nWe turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.\\n\\n## Results\\n\\nMedian build time fell from TK to TK after the cache change\\.\\n\\nCache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.\\n\\n## Next\\n\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-figures",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Median build time fell from 14 ?(?:minutes|min) to 6 ?(?:minutes|min)\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Build Cache Rollout$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-11",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Next$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-13",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^The plan is to also turn it on for the mobile builds, assuming the storage costs stay where they are right now\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-14",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^We should probably also write up how to debug a cache miss so people$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^We turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Results$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Cache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Build Cache Rollout$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-11",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Next$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^We turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Results$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Cache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-edit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.09306779999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-15T02:20:07.972Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-rzExhR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Build Cache Rollout\\n\\nWe turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.\\n\\n## Results\\n\\nMedian build time fell from TK to TK after the cache change\\.\\n\\nCache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.\\n\\n## Next\\n\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-figures",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Median build time fell from 14 ?(?:minutes|min) to 6 ?(?:minutes|min)\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Build Cache Rollout$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-11",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Next$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-13",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^The plan is to also turn it on for the mobile builds, assuming the storage costs stay where they are right now\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-14",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^We should probably also write up how to debug a cache miss so people$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^We turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Results$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Cache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Build Cache Rollout$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-11",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Next$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^We turned on the remote build cache for the monorepo in the first week of the quarter, and honestly it went better than most of us expected it would going in\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Results$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Cache hit rates were good on main but kind of all over the place on feature branches, which is something we want to look into more\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-edit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0
+  }
+}

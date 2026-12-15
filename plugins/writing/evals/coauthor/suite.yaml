@@ -1,0 +1,4 @@
+allow_tools: [Bash]
+stage: [packages/eval-stubs]
+graders:
+  skill-fired: "*"

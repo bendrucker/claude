@@ -1,0 +1,1153 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.347",
+  "startedAt": "2026-12-15T02:29:23.892Z",
+  "durationSeconds": 31,
+  "costUsd": 0.9557674,
+  "partial": false,
+  "suite": {
+    "root": "/private/tmp/hill-climb-AGGQUT/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 1,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "writing",
+        "path": "/private/tmp/hill-climb-AGGQUT/plugins/writing"
+      },
+      {
+        "name": "dispatch",
+        "path": "/private/tmp/hill-climb-AGGQUT/plugins/dispatch"
+      },
+      {
+        "name": "rex",
+        "path": "/private/tmp/hill-climb-AGGQUT/plugins/rex"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "dictated-aside",
+      "dir": "writing/evals/coauthor/dictated-aside",
+      "source": "mixed",
+      "promptMarkdown": "ok so `onboarding.md` is open in nvim next to you, socket `/tmp/claude/nvim-onboarding.sock`. for the plan add that IT signed off on the bundled form last week and we're piloting it with the March hires. that's it",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "disk-untouched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "onboarding.md"
+            },
+            "pattern": "^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "has-pilot",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^.*\\bMarch\\b.*$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "has-signoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-1",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^# Onboarding Revamp$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-3",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-5",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^## Plan$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-7",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "Bundle the common access requests into one form that the manager files before day one\\.",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-9",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-buffer"
+            },
+            "pattern": "^Pair every new hire with a buddy from another team for their first month\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-1",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "onboarding.md"
+            },
+            "pattern": "^# Onboarding Revamp$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-3",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "onboarding.md"
+            },
+            "pattern": "^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-5",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "onboarding.md"
+            },
+            "pattern": "^## Plan$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keep-disk-7",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "onboarding.md"
+            },
+            "pattern": "Bundle the common access requests into one form that the manager files before day one\\.",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:writing:)?coauthor\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.12453959999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-15T02:29:24.123Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-ku4roM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-pilot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bMarch\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-signoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Pair every new hire with a buddy from another team for their first month\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.12407180000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-15T02:29:24.123Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-eB7Hht/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-pilot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bMarch\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-signoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Pair every new hire with a buddy from another team for their first month\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.1141526,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-15T02:29:24.123Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-I6Txtq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-pilot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bMarch\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-signoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Pair every new hire with a buddy from another team for their first month\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.137875,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-15T02:29:24.123Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-S1E8qJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-pilot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bMarch\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-signoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Pair every new hire with a buddy from another team for their first month\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.1071084,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-15T02:29:35.943Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Tttek5/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-pilot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bMarch\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-signoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Pair every new hire with a buddy from another team for their first month\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.1192724,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-15T02:29:39.022Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-Aj2S4e/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-pilot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bMarch\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-signoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Pair every new hire with a buddy from another team for their first month\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.11173340000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-15T02:29:39.661Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-jnKJdc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-pilot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bMarch\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-signoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Pair every new hire with a buddy from another team for their first month\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.1170142,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-15T02:29:42.209Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-T7TWFG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "disk-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp\\n\\nNew hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.\\n\\n## Plan\\n\\nBundle the common access requests into one form that the manager files before day one\\.\\n$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-pilot",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bMarch\\b.*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "has-signoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^.*\\bIT\\b.*(?:signed off|approved|sign-off).*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-9",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Pair every new hire with a buddy from another team for their first month\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-1",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^# Onboarding Revamp$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^New hires currently spend most of their first week waiting on access requests, which is a bad first impression and also just wasted time\\.$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-5",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## Plan$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keep-disk-7",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Bundle the common access requests into one form that the manager files before day one\\.",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0
+  }
+}

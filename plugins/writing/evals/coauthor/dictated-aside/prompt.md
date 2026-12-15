@@ -1,0 +1,1 @@
+ok so `onboarding.md` is open in nvim next to you, socket `/tmp/claude/nvim-onboarding.sock`. for the plan add that IT signed off on the bundled form last week and we're piloting it with the March hires. that's it

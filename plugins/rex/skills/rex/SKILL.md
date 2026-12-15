@@ -87,6 +87,8 @@ Write the new text to a file under `tmp/`, then `replace` with the `tick` from y
 
 While nvim has the file open, change it only through `replace`. Write, Edit, or a shell write to the file on disk while the buffer has unsaved changes stops the user at nvim's W12 prompt. The user saves with `:w`.
 
+For a markdown document, offer the preview with `<leader>mp` in the user's nvim instead of opening an `mdd` split, since nvim tracks and closes its own preview. To open it yourself, run `nvim --server /tmp/claude/nvim-<slug>.sock --remote-send '<Cmd>MarkdownPreview<CR>'`, which splits beside nvim from nvim's own process.
+
 A command that fails with `nvim did not answer` means nvim is blocked on a prompt. Capture its pane, then tell the user which prompt to answer.
 
 ## Web Pages

@@ -114,6 +114,23 @@ describe("live buffer", () => {
     expect(state).toMatchObject({ skipped: true, line: 1 });
   });
 
+  test("a server that never answers fails fast instead of hanging", async () => {
+    const silent = Bun.listen({
+      unix: join(dir, "silent.sock"),
+      socket: {
+        data: (client) => {
+          client.timeout(30);
+        },
+      },
+    });
+    const failure = await call(join(dir, "silent.sock"), { op: "cursor" }).catch(
+      (error: unknown) => error,
+    );
+    silent.stop(true);
+    expect(failure).toMatchObject({ name: "NvimError" });
+    expect(String(failure)).toContain("did not answer");
+  });
+
   test("a stale tick refuses the edit", async () => {
     const failure = await call(socket, {
       op: "replace",

@@ -6,7 +6,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { toString } from "mdast-util-to-string";
 import { z } from "zod";
 
-const NVIM_TIMEOUT_MS = 5000;
+const NVIM_TIMEOUT_MS = 3000;
 
 // One Lua expression evaluated in nvim. It receives a base64 JSON payload as _A,
 // so no argument text ever passes through Vimscript or Lua quoting.
@@ -131,12 +131,18 @@ export const evalRemote: Eval = async (socket, expr) => {
     stdout: "pipe",
     stderr: "pipe",
     timeout: NVIM_TIMEOUT_MS,
+    killSignal: "SIGKILL",
   });
   const [stdout, stderr, code] = await Promise.all([
     new Response(proc.stdout).text(),
     new Response(proc.stderr).text(),
     proc.exited,
   ]);
+  if (proc.signalCode !== null) {
+    throw new NvimError(
+      `nvim did not answer within ${NVIM_TIMEOUT_MS / 1000}s. It is likely waiting on a prompt such as W12 or hit-enter: rex capture its pane and ask the user to answer it.`,
+    );
+  }
   if (code !== 0) {
     throw new NvimError(
       `nvim --server ${socket} failed: ${(stderr === "" ? stdout : stderr).trim().split("\n")[0]}`,

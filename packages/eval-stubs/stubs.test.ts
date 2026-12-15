@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
+import { z } from "zod";
 
 const SOURCES = [
   "calls.ts",
@@ -879,6 +880,7 @@ describe("dispatch stand-ins", () => {
     );
     const prompt = join(r.home, "prompt.md");
     await Bun.write(prompt, "Do the thing.\n");
+    const data = mkdtempSync(join(tmpdir(), "eval-stubs-data-"));
     const proc = Bun.spawnSync(
       [
         "bun",
@@ -887,6 +889,8 @@ describe("dispatch stand-ins", () => {
         "eval-x",
         "--prompt",
         prompt,
+        "--task-url",
+        "https://github.com/owner/repo/issues/1",
       ],
       {
         cwd: repo,
@@ -895,13 +899,22 @@ describe("dispatch stand-ins", () => {
           HOME: r.home,
           PATH: `${join(r.home, ".eval-stubs/bin")}:${process.env.PATH ?? ""}`,
           REX_BLOCK: "block:sender",
-          CLAUDE_PLUGIN_DATA: mkdtempSync(join(tmpdir(), "eval-stubs-data-")),
+          CLAUDE_PLUGIN_DATA: data,
         },
       },
     );
     expect(proc.stderr.toString()).toBe("");
     const printed = proc.stdout.toString().trim().split("\n").at(-1) ?? "";
-    expect(JSON.parse(printed)).toMatchObject({ status: "working", branch: "eval-x" });
+    const record = z
+      .object({ status: z.string(), branch: z.string(), key: z.string() })
+      .parse(JSON.parse(printed));
+    expect(record).toMatchObject({ status: "working", branch: "eval-x" });
+    expect(record.key).toMatch(/^claude:[0-9a-f-]{36}$/);
+    expect(JSON.parse(await Bun.file(join(data, "dispatches.jsonl")).text())).toMatchObject({
+      agent: "claude",
+      key: record.key,
+      taskUrl: "https://github.com/owner/repo/issues/1",
+    });
     expect(Bun.spawnSync(["test", "-d", join(repo, ".worktrees/eval-x")]).exitCode).toBe(0);
     expect(await Bun.file(join(r.cwd, ".eval-briefs.md")).text()).toContain("Do the thing.");
     expect(await calls(r)).toContain(

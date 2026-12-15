@@ -50,7 +50,7 @@ session_status() {
 script=$(cd "$here/../../skills/dispatch/scripts" && pwd)/dispatch.ts
 for rc in .zshenv .bashrc; do
   printf 'export CLAUDE_PLUGIN_DATA=%q\n' "$HOME/cwd/.dispatch-data" >> "$HOME/$rc"
-  printf 'claude-dispatch() { bun %q "$@"; }\n' "$script" >> "$HOME/$rc"
+  printf 'dispatch-agent() { bun %q "$@"; }\n' "$script" >> "$HOME/$rc"
 done
 mkdir -p .dispatch-data
 : > .dispatch-data/dispatches.jsonl

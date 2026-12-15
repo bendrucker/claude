@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";
-import { afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { afterEach, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { z } from "zod";
 import {
   backgroundId,
@@ -173,8 +173,14 @@ async function failureOf(attempt: Promise<unknown>): Promise<DispatchError> {
   throw new Error("expected the dispatch to fail");
 }
 
+const SESSION = "00000000-0000-4000-8000-000000000001";
+beforeAll(() => {
+  spyOn(crypto, "randomUUID").mockReturnValue(SESSION);
+});
+
 function makeOptions(overrides: Partial<DispatchOptions> = {}): DispatchOptions {
   return {
+    agent: "claude",
     repo: "/repo",
     branch: "fix-thing",
     prompt: "do the thing",
@@ -727,6 +733,8 @@ describe("dispatch under rex", () => {
         "claude",
         "--name",
         "fix-thing",
+        "--session-id",
+        SESSION,
         "--",
         "do the thing",
       ],
@@ -740,7 +748,7 @@ describe("dispatch under rex", () => {
 
     expect(root).toBe("/repo");
     expect(formatRecord(record)).toMatchInlineSnapshot(
-      `"{"mux":"rex","target":"block:new","host":null,"name":"fix-thing","title":"Fix Thing","place":"tab","path":"/tmp/worktrees/demo/fix-thing","branch":"fix-thing","session":null,"status":"working","settings":[],"checkout":"new-branch"}"`,
+      `"{"agent":"claude","mux":"rex","target":"block:new","host":null,"name":"fix-thing","title":"Fix Thing","place":"tab","path":"/tmp/worktrees/demo/fix-thing","branch":"fix-thing","session":"00000000-0000-4000-8000-000000000001","status":"working","settings":[],"checkout":"new-branch","key":"claude:00000000-0000-4000-8000-000000000001"}"`,
     );
   });
 
@@ -777,6 +785,8 @@ describe("dispatch under rex", () => {
       "claude",
       "--name",
       "custom",
+      "--session-id",
+      SESSION,
       "--",
       "do the thing",
     ]);
@@ -855,6 +865,48 @@ describe("dispatch under rex", () => {
   });
 });
 
+describe("dispatch with --agent codex", () => {
+  const codexWorking = ok(
+    JSON.stringify({ records: [{ state: "working", effective_app: "codex", owner: { pid: 1 } }] }),
+  );
+
+  test("opens a tab running codex, read through its own program status", async () => {
+    const { run, calls } = fakeRunner([...rexPath(), REX_CREATED, codexWorking]);
+    const { record } = await dispatch(makeOptions({ agent: "codex" }), run, instant);
+    expect(calls.find((argv) => argv[0] === "rex")?.slice(-4)).toEqual([
+      "--",
+      "codex",
+      "--",
+      "do the thing",
+    ]);
+    expect(record).toMatchObject({ agent: "codex", session: null, status: "working" });
+    expect(JSON.parse(formatRecord(record))).toMatchObject({ key: "codex:fix-thing" });
+  });
+
+  test("ignores a Claude Code report in the same block", async () => {
+    const { run } = fakeRunner([...rexPath(), REX_CREATED, REPORTED_WORKING, FRESH_SCREEN]);
+    const { record } = await dispatch(makeOptions({ agent: "codex", timeout: 1000 }), run, instant);
+    expect(record.status).toBe("unknown");
+  });
+
+  test.each<{ name: string; options: Partial<DispatchOptions>; message: RegExp }>([
+    { name: "a background session", options: { mux: "bg" }, message: /not --mux bg/ },
+    { name: "another host", options: { host: "studio" }, message: /--host needs --agent claude/ },
+    {
+      name: "Claude Code settings",
+      options: { settings: { permissions: { allow: ["Bash(ls:*)"] } } },
+      message: /does not read/,
+    },
+  ])("refuses $name", async ({ options, message }) => {
+    const { run, calls } = fakeRunner([]);
+    const failure = await failureOf(
+      dispatch(makeOptions({ agent: "codex", ...options }), run, instant),
+    );
+    expect(failure.message).toMatch(message);
+    expect(calls).toEqual([]);
+  });
+});
+
 describe("dispatch under bg", () => {
   const bgOptions = (overrides: Partial<DispatchOptions> = {}) =>
     makeOptions({ mux: "bg", rexSession: undefined, rexBlock: undefined, ...overrides });
@@ -878,7 +930,7 @@ describe("dispatch under bg", () => {
     ]);
     expect(options.at(-3)).toEqual({ cwd: PATH, env: detachedEnv(process.env) });
     expect(formatRecord(record)).toMatchInlineSnapshot(
-      `"{"mux":"bg","target":"a1b2c3","host":null,"name":"fix-thing","title":"Fix Thing","place":"bg","path":"/tmp/worktrees/demo/fix-thing","branch":"fix-thing","session":null,"status":"working","settings":[],"checkout":"new-branch"}"`,
+      `"{"agent":"claude","mux":"bg","target":"a1b2c3","host":null,"name":"fix-thing","title":"Fix Thing","place":"bg","path":"/tmp/worktrees/demo/fix-thing","branch":"fix-thing","session":null,"status":"working","settings":[],"checkout":"new-branch","key":"claude:a1b2c3"}"`,
     );
   });
 
@@ -934,7 +986,7 @@ describe("dispatch under bg", () => {
     const { run } = fakeRunner([...rexPath(), fail(denied)]);
     const failure = await failureOf(dispatch(bgOptions(), run, instant));
     expect(failure.message).toMatch(
-      /^claude --bg cannot write ~\/\.claude\/jobs under the sandbox\. Run claude-dispatch as the whole Bash command/,
+      /^claude --bg cannot write ~\/\.claude\/jobs under the sandbox\. Run dispatch-agent as the whole Bash command/,
     );
     expect(failure.message).toEndWith(`\n${denied}`);
   });
@@ -1414,7 +1466,7 @@ describe("dispatch to another host", () => {
     expect(calls.slice(1)).toEqual([status, capture]);
     expect(root).toBe("/home/ben/src/demo");
     expect(formatRecord(record)).toMatchInlineSnapshot(
-      `"{"mux":"rex","target":"block:new","host":"studio","name":"fix-thing","title":"Fix Thing","place":"tab","path":"/home/ben/src/demo/.worktrees/fix-thing","branch":"fix-thing","session":null,"status":"working","settings":["permissions.allow"]}"`,
+      `"{"agent":"claude","mux":"rex","target":"block:new","host":"studio","name":"fix-thing","title":"Fix Thing","place":"tab","path":"/home/ben/src/demo/.worktrees/fix-thing","branch":"fix-thing","session":null,"status":"working","settings":["permissions.allow"],"key":"claude:fix-thing"}"`,
     );
   });
 
@@ -1796,7 +1848,7 @@ describe("probeWorktreeAdmin", () => {
     expect((await spawnRunner(["chmod", "555", locked])).code).toBe(0);
     const message = await probeWorktreeAdmin(repo);
     expect(message?.replace(repo, "<repo>")).toMatchInlineSnapshot(
-      `"<repo>/.git/worktrees is not writable, so this ran inside the Claude Code sandbox. Run claude-dispatch as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack claude-dispatch:* in excludedCommands."`,
+      `"<repo>/.git/worktrees is not writable, so this ran inside the Claude Code sandbox. Run dispatch-agent as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack dispatch-agent:* in excludedCommands."`,
     );
   });
 });

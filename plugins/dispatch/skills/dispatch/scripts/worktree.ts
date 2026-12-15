@@ -267,7 +267,7 @@ export const probeWorktreeAdmin: Probe = async (root) => {
   }
 };
 
-type Launch = Pick<DispatchRecord, "name" | "mux" | "title" | "place">;
+type Launch = Pick<DispatchRecord, "agent" | "name" | "mux" | "title" | "place">;
 
 export async function prepareWorktree(
   options: WorktreeOptions,
@@ -321,6 +321,7 @@ export async function prepareWorktree(
     // Everything past here has a worktree behind it, so a failure carries the
     // record forward rather than leaving the checkout orphaned without a trace.
     const partial: DispatchRecord = {
+      agent: launch.agent,
       mux: launch.mux,
       target: null,
       host: null,

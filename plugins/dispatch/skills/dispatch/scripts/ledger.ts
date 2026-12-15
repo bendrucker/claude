@@ -4,6 +4,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
+import { AGENTS } from "./agents";
 
 // One line per dispatch, written as soon as the worktree exists, so a later
 // session can see what was handed out and to which session. A dispatch that
@@ -11,7 +12,12 @@ import { z } from "zod";
 // cleanup most needs, so `orphaned` rows carry the path with a null target.
 const DispatchRowSchema = z.object({
   ts: z.string(),
+  // Absent from rows written before dispatch took other agents, which were all claude.
+  agent: z.enum(AGENTS).optional(),
+  key: z.string().optional(),
   task: z.string(),
+  // The tracker item the work board links this session to.
+  taskUrl: z.string().optional(),
   repo: z.string(),
   branch: z.string(),
   path: z.string().nullable(),

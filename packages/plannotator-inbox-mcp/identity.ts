@@ -18,12 +18,20 @@ export interface Identity {
 
 export type JsonRpcId = string | number;
 
+/** A value `JSON.parse` can return; every message the rewriter sees was parsed from a line. */
+export type Json = string | number | boolean | null | Json[] | JsonObject;
+
+/** A parsed JSON object, keyed by property name. */
+export interface JsonObject {
+  [key: string]: Json;
+}
+
 export interface JsonRpcMessage {
   jsonrpc?: string;
   id?: JsonRpcId | null;
   method?: string;
-  params?: Record<string, unknown>;
-  result?: Record<string, unknown>;
+  params?: JsonObject;
+  result?: JsonObject;
   error?: unknown;
 }
 
@@ -32,13 +40,15 @@ export const SESSION_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$/;
 
 const IDENTITY_FIELDS: readonly string[] = ["agent_session", "agent_name", "agent_host"];
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** Whether `value` has the shape of a JSON-RPC message, by the fields the rewriter reads. */
 export function isJsonRpcMessage(value: unknown): value is JsonRpcMessage {
-  if (!isRecord(value)) return false;
+  if (!isRecord(value)) {
+    return false;
+  }
   const { id, method, params, result } = value;
   return (
     (id === undefined || id === null || typeof id === "string" || typeof id === "number") &&
@@ -62,7 +72,9 @@ export class IdentityRewriter {
         `agent session ${JSON.stringify(identity.session)} is not an Inbox session id`,
       );
     }
-    if (identity.name.trim() === "") throw new Error("agent name is empty");
+    if (identity.name.trim() === "") {
+      throw new Error("agent name is empty");
+    }
     this.#identity = identity;
   }
 
@@ -77,22 +89,34 @@ export class IdentityRewriter {
       this.#lists.add(message.id);
       return message;
     }
-    if (message.method !== "tools/call" || !isRecord(message.params)) return message;
+    if (message.method !== "tools/call" || !isRecord(message.params)) {
+      return message;
+    }
     const name = message.params.name;
-    if (typeof name !== "string") return message;
+    if (typeof name !== "string") {
+      return message;
+    }
     const args = isRecord(message.params.arguments) ? { ...message.params.arguments } : {};
-    for (const field of IDENTITY_FIELDS) delete args[field];
+    for (const field of IDENTITY_FIELDS) {
+      delete args[field];
+    }
     const declared = this.#fields.get(name) ?? new Set<string>();
     // resolve_message takes a session only for moved_to, as the shim fills it.
     const takesSession = name === "resolve_message" ? args.moved_to !== undefined : true;
-    if (declared.has("agent_session") && takesSession) args.agent_session = this.#identity.session;
-    if (declared.has("agent_name")) args.agent_name = this.#identity.name;
+    if (declared.has("agent_session") && takesSession) {
+      args.agent_session = this.#identity.session;
+    }
+    if (declared.has("agent_name")) {
+      args.agent_name = this.#identity.name;
+    }
     return { ...message, params: { ...message.params, arguments: args } };
   }
 
   /** An Inbox message on its way to the client. */
   toClient(message: JsonRpcMessage): JsonRpcMessage {
-    if (message.id == null || !this.#lists.delete(message.id)) return message;
+    if (message.id == null || !this.#lists.delete(message.id)) {
+      return message;
+    }
     return this.readToolList(message);
   }
 
@@ -102,22 +126,28 @@ export class IdentityRewriter {
    */
   readToolList(message: JsonRpcMessage): JsonRpcMessage {
     const tools = message.result?.tools;
-    if (!Array.isArray(tools)) return message;
+    if (!Array.isArray(tools)) {
+      return message;
+    }
     this.#listed = true;
-    const shown = tools.map((tool: unknown) => {
-      if (!isRecord(tool) || typeof tool.name !== "string") return tool;
+    const shown = tools.map((tool) => {
+      if (!isRecord(tool) || typeof tool.name !== "string") {
+        return tool;
+      }
       const schema = isRecord(tool.inputSchema) ? tool.inputSchema : null;
       const properties = schema && isRecord(schema.properties) ? schema.properties : null;
       const declared = new Set(
         IDENTITY_FIELDS.filter((field) => properties !== null && field in properties),
       );
       this.#fields.set(tool.name, declared);
-      if (!schema || !properties || declared.size === 0) return tool;
+      if (!schema || !properties || declared.size === 0) {
+        return tool;
+      }
       const kept = Object.fromEntries(
         Object.entries(properties).filter(([key]) => !declared.has(key)),
       );
       const required = Array.isArray(schema.required)
-        ? schema.required.filter((key: unknown) => typeof key !== "string" || !declared.has(key))
+        ? schema.required.filter((key) => typeof key !== "string" || !declared.has(key))
         : undefined;
       return {
         ...tool,

@@ -16,7 +16,9 @@ import { join } from "node:path";
 
 const SERVER = join(import.meta.dirname, "stdio.ts");
 const bin = process.env.PLANNOTATOR_BIN ?? Bun.which("plannotator");
-if (bin === null || bin === "") throw new Error("plannotator is not on PATH; set PLANNOTATOR_BIN");
+if (bin === null || bin === "") {
+  throw new Error("plannotator is not on PATH; set PLANNOTATOR_BIN");
+}
 
 const root = mkdtempSync(join(tmpdir(), "plannotator-inbox-mcp-it-"));
 const project = join(root, "project");
@@ -54,8 +56,12 @@ const INIT = [
 /** The result of the call with id 1, which each session makes after initializing. */
 function callResult(responses: unknown[]) {
   for (const response of responses) {
-    if (typeof response !== "object" || response === null) continue;
-    if ("id" in response && response.id === 1 && "result" in response) return response.result;
+    if (typeof response !== "object" || response === null) {
+      continue;
+    }
+    if ("id" in response && response.id === 1 && "result" in response) {
+      return response.result;
+    }
   }
   return undefined;
 }

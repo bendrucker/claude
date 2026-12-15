@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { IdentityRewriter, type JsonRpcMessage } from "./identity";
+import { IdentityRewriter } from "./identity";
+import type { JsonObject, JsonRpcMessage } from "./identity";
 
 const IDENTITY = { session: "claude-ai", name: "Claude" };
 
@@ -38,12 +39,12 @@ function listed(): IdentityRewriter {
   return rewriter;
 }
 
-function call(rewriter: IdentityRewriter, name: string, args?: Record<string, unknown>) {
+function call(rewriter: IdentityRewriter, name: string, args?: JsonObject) {
   const message = {
     jsonrpc: "2.0",
     id: 2,
     method: "tools/call",
-    params: { name, arguments: args },
+    params: args === undefined ? { name } : { name, arguments: args },
   };
   return rewriter.toInbox(message).params?.arguments;
 }

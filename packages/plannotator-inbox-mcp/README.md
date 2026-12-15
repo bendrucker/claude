@@ -17,21 +17,18 @@ Everything else is the shim's: it fills `project_path` from `PLANNOTATOR_CWD`, s
 
 ## Retiring this package
 
-This package exists only until `plannotator inbox mcp` can pin its own identity. The replacement is a `--session <id> [--name <name>]` flag on the shim, drafted on the [`inbox-mcp-session`](https://github.com/bendrucker/plannotator/tree/inbox-mcp-session) branch of bendrucker/plannotator and not yet upstream. Once a Plannotator release has it, point the tailgate entry at the CLI directly:
+This package stays until Plannotator has an identity design for a client the Inbox can't wake that reaches it through a gateway. Two shapes would replace it:
 
-```jsonc
-"command": "<path to plannotator>",
-"args": ["inbox", "mcp", "--session", "claude-ai", "--name", "Claude"],
-"env": ["PLANNOTATOR_CWD=<folder>"],
-```
+- Per-call identity: the client passes its own `agent_session` and `agent_name` on each call, and the Inbox accepts them as that client's identity.
+- Gateway identity: the agent's session and name come from the tailgate token the request arrived with, so the client never names them.
 
-Then remove this package:
+When one of those ships, point the tailgate entry at `plannotator inbox mcp` the way that design calls for, then remove this package:
 
 1. Delete `packages/plannotator-inbox-mcp/`.
 2. Delete the `!packages/plannotator-inbox-mcp/fixtures/` line and its comment from the root `.gitignore`.
 3. Run `bun install` to drop the workspace from `bun.lock`.
 
-Nothing else in this repo imports or references it. The flag differs in one way: it doesn't hide `agent_session` and `agent_name` from the client, so a client that names its own session still wins.
+Nothing else in this repo imports or references it.
 
 ## Environment
 

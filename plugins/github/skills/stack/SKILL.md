@@ -33,16 +33,15 @@ Stack numbers and PR numbers share one sequence per repository, so a bare number
 
 ## Detection
 
-Stack membership is stored on the API. Given a PR number, this query answers under either layout with nothing checked out.
+Stack membership is stored on the API. Given a PR number, this REST call answers under either layout with nothing checked out, and works where `gh stack` and GraphQL don't.
 
 ```bash
-gh api graphql -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){stack{number size}}}}' \
-  -F owner=<owner> -F repo=<repo> -F number=<n>
+gh api "repos/<owner>/<repo>/stacks?pull_request=<n>"
 ```
 
-`"stack": null` means the PR isn't stacked. Otherwise `number` is the stack number and `size` its PR count. `gh pr view` has no stack field.
+`[]` means the PR isn't stacked. Otherwise the one element's `number` is the stack number, and its `pull_requests` lists each layer's `number`, `state`, `draft`, and `merged_at`.
 
-To read the other layers, ask for the entries. `position` counts up from the base, so position 1 is the bottom.
+For review and merge state, ask GraphQL for the entries. `position` counts up from the base, so position 1 is the bottom.
 
 ```bash
 gh api graphql -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){stackEntry{position stack{entries(first:50){nodes{position pullRequest{number state isDraft reviewDecision mergeStateStatus}}}}}}}}' \
@@ -66,6 +65,10 @@ gh stack link --base develop auth-layer api-routes  # non-default trunk
 It needs at least two arguments, or a stack number plus what to append, and only ever adds to a stack. `--open` marks new and existing PRs ready for review.
 
 Open the PR yourself with `gh pr create --base <parent>` before linking whenever the title and body matter. `link` reuses an open PR when it finds one, and auto-generates a title from the commit subject or branch name for the ones it creates. `link` has no editor.
+
+### Without `gh stack`
+
+A Claude Code cloud session has no `gh stack`, and installing it doesn't help: `link` looks up and opens PRs over GraphQL, which that session's proxy refuses. Its stacks REST endpoints pass, so link there with [`references/rest.md`](references/rest.md).
 
 ## Merging
 

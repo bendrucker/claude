@@ -185,6 +185,7 @@
         "~/Library/Application Support/rex/server.sock",
         "~/.local/state/vm",
         "~/.colima/default/docker.sock",
+        "~/.config/colima/default/docker.sock",
         "~/.agent-browser",
         "~/.local/state/terminal-browser-dd87bccd",
         "/tmp/claude",

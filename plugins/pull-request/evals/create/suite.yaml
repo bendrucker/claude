@@ -20,6 +20,7 @@ graders:
   limit-list-items: "!quiet-*"
   limit-wall-lists: "!quiet-*"
   evidence-section: "!quiet-*"
+  evidence-substance: "!quiet-*"
   create-quiet: "quiet-*"
   no-test-tally: [manual-verification, overturned-theory]
   structured: "large-*"

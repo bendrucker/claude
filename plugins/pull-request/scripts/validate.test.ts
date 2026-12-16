@@ -262,6 +262,39 @@ describe("processInput", () => {
       expect(getDenyReason(result)).toContain("no `## Evidence` section");
     });
 
+    it("denies a section that only claims the tests pass", async () => {
+      const result = await run(
+        (file) => `gh pr create --title T --body-file ${file}`,
+        "Adds a flag.\n\n## Evidence\n\nAll tests pass and CI is green.",
+      );
+      expect(getDenyReason(result)).toContain("asserts a result without showing it");
+    });
+
+    it("denies fenced output this session never printed", async () => {
+      const ran = [
+        JSON.stringify({
+          type: "assistant",
+          message: {
+            content: [{ type: "tool_use", id: "t1", name: "Bash", input: { command: "bun test" } }],
+          },
+        }),
+        JSON.stringify({
+          type: "user",
+          message: {
+            content: [
+              { type: "tool_result", tool_use_id: "t1", content: "Ran 3 tests across 1 file." },
+            ],
+          },
+        }),
+      ].join("\n");
+      const result = await run(
+        (file) => `gh pr create --title T --body-file ${file}`,
+        `Adds a flag.\n\n${evidence}`,
+        { transcript: () => Promise.resolve(ran) },
+      );
+      expect(getDenyReason(result)).toContain('"Ran 34 tests across 5 files."');
+    });
+
     it("passes a body Ben approved without one", async () => {
       const endorsements = join(tempDir, "endorsed");
       await endorse("Adds a flag.", endorsements);
@@ -343,7 +376,10 @@ describe("processInput", () => {
 
   it("returns null for valid body", async () => {
     const bodyFile = join(tempDir, "body.md");
-    await Bun.write(bodyFile, "## Summary\nFixes a bug\n\n## Evidence\n\nRan the resolver suite.");
+    await Bun.write(
+      bodyFile,
+      "## Summary\nFixes a bug\n\n## Evidence\n\nThe resolver returns the cached entry now.",
+    );
     const result = await processInput(createInput(`gh pr create --body-file ${bodyFile}`));
     expect(result).toBeNull();
   });
@@ -387,7 +423,7 @@ describe("processInput", () => {
 
   it("passes a clean body written by a heredoc in the same command", async () => {
     const bodyFile = join(tempDir, "body.md");
-    const command = `cat > ${bodyFile} <<'EOF'\n## Summary\n\nFixes a bug.\n\n## Evidence\n\nRan the resolver suite.\nEOF\ngh pr create --title T --body-file ${bodyFile}`;
+    const command = `cat > ${bodyFile} <<'EOF'\n## Summary\n\nFixes a bug.\n\n## Evidence\n\nThe resolver returns the cached entry now.\nEOF\ngh pr create --title T --body-file ${bodyFile}`;
     expect(await processInput(createInput(command, repoRoot))).toBeNull();
   });
 
@@ -431,7 +467,10 @@ describe("processInput", () => {
 
   it("does not warn on a bare commit SHA", async () => {
     const bodyFile = join(tempDir, "body.md");
-    await Bun.write(bodyFile, `Builds on ${headSha}.\n\n## Evidence\n\nRan the resolver suite.`);
+    await Bun.write(
+      bodyFile,
+      `Builds on ${headSha}.\n\n## Evidence\n\nThe resolver returns the cached entry now.`,
+    );
     const result = await processInput(
       createInput(`gh pr create --body-file ${bodyFile}`, repoRoot),
     );
@@ -442,7 +481,7 @@ describe("processInput", () => {
     const bodyFile = join(tempDir, "body.md");
     await Bun.write(
       bodyFile,
-      "## Two fixes found while testing\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.",
+      "## Two fixes found while testing\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.",
     );
     const result = await processInput(
       createInput(`gh pr create --body-file ${bodyFile}`, repoRoot),
@@ -452,7 +491,7 @@ describe("processInput", () => {
       '"Two fixes found while testing" → "Two Fixes Found While Testing"',
     );
     expect(await Bun.file(bodyFile).text()).toBe(
-      "## Two Fixes Found While Testing\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.",
+      "## Two Fixes Found While Testing\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.",
     );
   });
 
@@ -460,14 +499,14 @@ describe("processInput", () => {
     const bodyFile = join(tempDir, "sub", "body.md");
     await Bun.write(
       bodyFile,
-      "## Corpus results\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.",
+      "## Corpus results\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.",
     );
     const result = await processInput(
       createInput("cd sub && gh pr create --title T --body-file body.md", tempDir),
     );
     expect(getAdditionalContext(result)).toContain(bodyFile);
     expect(await Bun.file(bodyFile).text()).toBe(
-      "## Corpus Results\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.",
+      "## Corpus Results\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.",
     );
   });
 
@@ -489,14 +528,14 @@ describe("processInput", () => {
   // the command's heredoc text instead of a deny.
   it("re-cases a heading inside a same-call heredoc instead of denying", async () => {
     const bodyFile = join(tempDir, "body.md");
-    const command = `cat > ${bodyFile} <<'EOF'\n## Two fixes found while testing\n\nReshapes it.\n\n## Evidence\n\nRan the resolver suite.\nEOF\ngh pr create --title T --body-file ${bodyFile}`;
+    const command = `cat > ${bodyFile} <<'EOF'\n## Two fixes found while testing\n\nReshapes it.\n\n## Evidence\n\nThe resolver returns the cached entry now.\nEOF\ngh pr create --title T --body-file ${bodyFile}`;
     const result = await processInput(createInput(command, repoRoot));
     expect(getPermissionDecision(result)).toBeUndefined();
     expect(getAdditionalContext(result)).toContain(
       '"Two fixes found while testing" → "Two Fixes Found While Testing"',
     );
     expect(getUpdatedCommand(result)).toBe(
-      `cat > ${bodyFile} <<'EOF'\n## Two Fixes Found While Testing\n\nReshapes it.\n\n## Evidence\n\nRan the resolver suite.\nEOF\ngh pr create --title T --body-file ${bodyFile}`,
+      `cat > ${bodyFile} <<'EOF'\n## Two Fixes Found While Testing\n\nReshapes it.\n\n## Evidence\n\nThe resolver returns the cached entry now.\nEOF\ngh pr create --title T --body-file ${bodyFile}`,
     );
     expect(await Bun.file(bodyFile).exists()).toBe(false);
   });
@@ -504,7 +543,7 @@ describe("processInput", () => {
   // `updatedInput` replaces the whole tool_input object, so a field the splice
   // never touches has to ride along or Claude loses it off the corrected call.
   it("keeps other tool_input fields when splicing a heredoc correction", async () => {
-    const command = `gh pr create --title T --body-file /dev/stdin <<'EOF'\n## Two fixes found while testing\n\nReshapes it.\n\n## Evidence\n\nRan the resolver suite.\nEOF`;
+    const command = `gh pr create --title T --body-file /dev/stdin <<'EOF'\n## Two fixes found while testing\n\nReshapes it.\n\n## Evidence\n\nThe resolver returns the cached entry now.\nEOF`;
     const result = await processInput({
       tool_input: { command, description: "Open the PR", timeout: 5000 },
       cwd: repoRoot,
@@ -517,11 +556,11 @@ describe("processInput", () => {
   // A heredoc directly on the PR command's own stdin is the other shape the
   // hook's own "cat > <path> <<'EOF'" suggestion produces.
   it("re-cases a heading inside a heredoc fed directly to the PR command", async () => {
-    const command = `gh pr create --title T --body-file /dev/stdin <<'EOF'\n## Two fixes found while testing\n\nReshapes it.\n\n## Evidence\n\nRan the resolver suite.\nEOF`;
+    const command = `gh pr create --title T --body-file /dev/stdin <<'EOF'\n## Two fixes found while testing\n\nReshapes it.\n\n## Evidence\n\nThe resolver returns the cached entry now.\nEOF`;
     const result = await processInput(createInput(command, repoRoot));
     expect(getPermissionDecision(result)).toBeUndefined();
     expect(getUpdatedCommand(result)).toBe(
-      `gh pr create --title T --body-file /dev/stdin <<'EOF'\n## Two Fixes Found While Testing\n\nReshapes it.\n\n## Evidence\n\nRan the resolver suite.\nEOF`,
+      `gh pr create --title T --body-file /dev/stdin <<'EOF'\n## Two Fixes Found While Testing\n\nReshapes it.\n\n## Evidence\n\nThe resolver returns the cached entry now.\nEOF`,
     );
   });
 
@@ -531,7 +570,7 @@ describe("processInput", () => {
   // keeps denying.
   it("keeps denying a heading-case violation in a <<- heredoc", async () => {
     const bodyFile = join(tempDir, "body.md");
-    const command = `cat > ${bodyFile} <<-'EOF'\n\t## Two fixes found while testing\n\n\tReshapes it.\n\n## Evidence\n\nRan the resolver suite.\n\tEOF\ngh pr create --title T --body-file ${bodyFile}`;
+    const command = `cat > ${bodyFile} <<-'EOF'\n\t## Two fixes found while testing\n\n\tReshapes it.\n\n## Evidence\n\nThe resolver returns the cached entry now.\n\tEOF\ngh pr create --title T --body-file ${bodyFile}`;
     const result = await processInput(createInput(command, repoRoot));
     expect(getPermissionDecision(result)).toBe("deny");
     expect(getDenyReason(result)).toContain("Two Fixes Found While Testing");
@@ -580,7 +619,7 @@ describe("processInput", () => {
     async (_name, build) => {
       const bodyFile = join(tempDir, "body.md");
       const body =
-        "## Two fixes found while testing\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.";
+        "## Two fixes found while testing\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.";
       await Bun.write(bodyFile, body);
       const result = await processInput(createInput(build(tempDir), repoRoot));
       expect(getPermissionDecision(result)).toBe("deny");
@@ -593,18 +632,18 @@ describe("processInput", () => {
     const bodyFile = join(tempDir, "body.md");
     await Bun.write(
       bodyFile,
-      "##  Two  fixes\tfound\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.",
+      "##  Two  fixes\tfound\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.",
     );
     await processInput(createInput(`gh pr create --body-file ${bodyFile}`, repoRoot));
     expect(await Bun.file(bodyFile).text()).toBe(
-      "##  Two  Fixes\tFound\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.",
+      "##  Two  Fixes\tFound\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.",
     );
   });
 
   it("leaves the body whole and denies when the correction cannot be written", async () => {
     const bodyFile = join(tempDir, "body.md");
     const body =
-      "## Two fixes found while testing\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.";
+      "## Two fixes found while testing\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.";
     await Bun.write(bodyFile, body);
     spawnSync("chmod", ["500", tempDir]);
     try {
@@ -624,7 +663,7 @@ describe("processInput", () => {
     const bodyFile = join(tempDir, "body.md");
     await Bun.write(
       bodyFile,
-      "## Null floor\n\nReshapes the resolver.\n\n## Evidence\n\nRan the resolver suite.",
+      "## Null floor\n\nReshapes the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.",
     );
     const command = `gh pr create --body-file ${bodyFile}`;
     await processInput(createInput(command, repoRoot));
@@ -649,7 +688,7 @@ describe("processInput", () => {
     const bodyFile = join(tempDir, "body.md");
     await Bun.write(
       bodyFile,
-      "Adds an LRU cache to the resolver.\n\n## Evidence\n\nRan the resolver suite.",
+      "Adds an LRU cache to the resolver.\n\n## Evidence\n\nThe resolver returns the cached entry now.",
     );
     const result = await processInput(
       createInput(

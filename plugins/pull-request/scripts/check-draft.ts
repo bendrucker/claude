@@ -9,13 +9,15 @@ import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { branchBody } from "./current-body";
 import { DRAFT_NAME, endorsementsDir, isEndorsed } from "./endorsement";
-import { EVIDENCE_REASON, judgeEvidence } from "./evidence";
+import { evidenceReason, judgeEvidence } from "./evidence";
 import { judgeLimits } from "./limits-verdict";
 import { limitsReason, measureStructure } from "./structure";
+import { readTranscript } from "./transcript";
 import { eventsRoot, recordValidation } from "./validation-events";
 
 export const DraftInput = z.looseObject({
   session_id: z.string().optional(),
+  transcript_path: z.string().optional(),
   tool_input: z.looseObject({ file_path: z.string() }),
 });
 export type DraftInput = z.infer<typeof DraftInput>;
@@ -25,9 +27,15 @@ export interface DraftWaivers {
   endorsements: string | null;
   /** The body of the PR for the branch checked out in a directory. */
   branchBody: (cwd: string) => Promise<string | null>;
+  /** The session's transcript, for holding fenced evidence to what it ran. */
+  transcript?: (path: string | undefined) => Promise<string | null>;
 }
 
-const WAIVERS: DraftWaivers = { endorsements: endorsementsDir(), branchBody };
+const WAIVERS: DraftWaivers = {
+  endorsements: endorsementsDir(),
+  branchBody,
+  transcript: readTranscript,
+};
 
 export async function checkDraft(
   input: DraftInput,
@@ -49,11 +57,16 @@ export async function checkDraft(
     currentBody: () => (current ??= waivers.branchBody(dirname(file))),
   };
   const { exceeded, waiver } = await judgeLimits(body, sources);
-  const evidence = await judgeEvidence(body, { ...sources, creates: null });
+  const evidence = await judgeEvidence(body, {
+    ...sources,
+    creates: null,
+    transcript: async () => (await waivers.transcript?.(input.transcript_path)) ?? null,
+  });
+  const evidenceProblem = evidenceReason(evidence);
   if (input.session_id !== undefined) {
     const rules = [
       ...(exceeded.length > 0 ? ["structure-limits"] : []),
-      ...(evidence.missing ? ["evidence"] : []),
+      ...(evidenceProblem === null ? [] : ["evidence"]),
     ];
     const structure = measureStructure(body);
     await recordValidation(
@@ -64,6 +77,7 @@ export async function checkDraft(
         structure,
         waiver,
         evidenceWaiver: evidence.waiver,
+        evidenceProvenance: evidence.provenance,
       },
       events,
     );
@@ -74,7 +88,7 @@ export async function checkDraft(
           `Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. ${limitsReason(exceeded, body)}`,
         ]
       : []),
-    ...(evidence.missing ? [EVIDENCE_REASON] : []),
+    ...(evidenceProblem === null ? [] : [evidenceProblem]),
   ];
   if (reasons.length === 0) {
     return null;

@@ -4,10 +4,6 @@ Command scoping moves into a per-command permission rule, so the tool-name match
 
 ## Evidence
 
-```
-$ bun test plugins/pull-request
- 34 pass
- 0 fail
-```
+A `gh pr view` call no longer fired the hook, and `gh pr create` still did.
 
-Not verified: a live PR.
+Not verified: a live PR, since the stand-ins answer every call.

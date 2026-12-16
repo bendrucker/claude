@@ -38,12 +38,14 @@ Aim for about 60 words. The hook limits listed in the context are hard caps, so 
 
 End the body with an `## Evidence` section, after any `## Deferred` list and before the closing reference. It lets the reviewer judge the change without re-running it. The hook denies a new PR without one, and an edit that drops it.
 
-- Each command you ran to check the change, in a fenced block with its real output, trimmed to the lines that prove the point. Copy the output from this session's runs. Never retype it or write output for a command you didn't run.
+- Each command you ran to check the change, in a fenced block with its real output, trimmed to the lines that prove the point. Copy commands and output from this session's tool results, marking cuts with `...`. The hook matches every fenced line against the session transcript and denies one it can't find.
 - Lead with the check closest to real use: a repro of the bug before and after, an end-to-end run, an eval. The test run that covers the change comes after.
 - A manual check gets one line saying what you did and what you observed.
 - A `Not verified:` line naming what you didn't check and why. Leave it off only when nothing was left unchecked.
 
-When you checked nothing, say so under the heading. Fenced output doesn't count toward the limits, and the lines outside it do.
+The section shows results. It never asserts them: "tests pass", "CI is green", "verified locally", and "works as expected" are denied there, and so are a ticked checklist and a command with no output. Pick the check that exercises the changed behavior, and show the output line that proves it. Unrelated output proves nothing, even when it is real.
+
+When you checked nothing, say so in a `Not verified:` line with the reason. Fenced output doesn't count toward the limits, and the lines outside it do.
 
 ## Selection
 

@@ -3,7 +3,6 @@
 // author gets the note and keeps the decision.
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
-import { EVIDENCE_REASON } from "./evidence";
 import { correctHeadingCase, headingCaseViolations } from "./heading-case";
 import type { HeadingCaseViolation } from "./heading-case";
 import { LINKING_VERBS } from "./linguistics/heading";
@@ -39,8 +38,8 @@ export interface BodyContext extends RepoContext {
   unreadable: string | null;
   /** Limits a caller already judged against Ben's review and the PR's current body. */
   limits: ExceededLimit[] | null;
-  /** Whether a caller judged the body to owe an evidence section it lacks. */
-  missingEvidence: boolean;
+  /** Why a caller judged the body's evidence missing or not checkable, or null. */
+  evidence: string | null;
 }
 
 type Tier = "deny" | "warn";
@@ -332,8 +331,8 @@ const RULES = [
   rule({
     id: "evidence",
     tier: "deny",
-    detect: (_body, context) => context.missingEvidence || null,
-    message: () => EVIDENCE_REASON,
+    detect: (_body, context) => context.evidence,
+    message: (reason) => reason,
   }),
   rule({
     id: "title-length",
@@ -369,7 +368,7 @@ export async function scanBody(
     title: context.title ?? null,
     unreadable: context.unreadable ?? null,
     limits: context.limits ?? null,
-    missingEvidence: context.missingEvidence ?? false,
+    evidence: context.evidence ?? null,
     hasCommit: context.hasCommit ?? (() => Promise.resolve(false)),
   };
   const matches = await Promise.all(

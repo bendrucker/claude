@@ -1,6 +1,8 @@
 import type { EngineInterface, RenderElement, RenderInput } from "claude-code";
-import { OCT, SEP, isOpen, statusPartsOf, turnOf } from "./mr.ts";
-import type { Part, Snapshot } from "./mr.ts";
+import { isOpen, turnOf } from "./snapshot.ts";
+import type { Snapshot } from "./snapshot.ts";
+import { OCT, SEP, statusPartsOf } from "./status.ts";
+import type { Part } from "./status.ts";
 
 export const PANE = "mr";
 export const MUTED = "muted";

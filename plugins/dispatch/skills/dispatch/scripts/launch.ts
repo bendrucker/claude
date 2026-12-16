@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ADAPTERS, claudeArgs } from "./agents";
 import { backgroundId, detachedEnv } from "./mux";
 import { DispatchError } from "./record";
 import type { DispatchOptions, DispatchRecord } from "./record";
@@ -13,12 +14,6 @@ const WORKTREE_LINE = /^dispatch worktree: (\S+)$/m;
 const BRANCH_LINE = /^dispatch branch: (\S+)$/m;
 
 export const RexCreated = z.object({ block_ids: z.array(z.string()).min(1) });
-
-// The `--` keeps a prompt that opens with a dash or a frontmatter rule from
-// parsing as a flag.
-export function claudeArgs(name: string, prompt: string, extra: readonly string[] = []): string[] {
-  return ["--name", name, ...extra, "--", prompt];
-}
 
 export interface Context {
   run: Runner;
@@ -52,7 +47,15 @@ async function splitDirection(run: Runner, block: string): Promise<"right" | "be
 
 export async function launchRex(ctx: Context): Promise<void> {
   const { options, partial } = ctx;
-  const command = ["--json", "--", "claude", ...claudeArgs(partial.name, options.prompt)];
+  const command = [
+    "--json",
+    "--",
+    ...ADAPTERS[partial.agent].argv({
+      name: partial.name,
+      prompt: options.prompt,
+      session: partial.session,
+    }),
+  ];
   const argv =
     options.split && options.rexBlock != null
       ? [
@@ -85,7 +88,7 @@ export async function launchRex(ctx: Context): Promise<void> {
 }
 
 export const BARE_COMMAND =
-  "Run claude-dispatch as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack claude-dispatch:* in excludedCommands.";
+  "Run dispatch-agent as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack dispatch-agent:* in excludedCommands.";
 
 // The sandbox denies the jobs directory every background session writes.
 const JOBS_DENIED = /EPERM[\s\S]*\.claude\/jobs|\.claude\/jobs[\s\S]*EPERM/;
@@ -169,7 +172,8 @@ export async function pollRex(
     "program_status",
     "{}",
   ]);
-  const reported = called.code === 0 ? readProgramStatus(called.stdout) : null;
+  const reported =
+    called.code === 0 ? readProgramStatus(called.stdout, ADAPTERS[partial.agent].app) : null;
   if (reported != null) {
     if (reported.kind != null) {
       partial.blockedKind = reported.kind;

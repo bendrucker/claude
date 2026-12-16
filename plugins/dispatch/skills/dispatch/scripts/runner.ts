@@ -17,7 +17,7 @@ export type Runner = (argv: readonly string[], options?: RunOptions) => Promise<
 
 export type Pause = (ms: number) => Promise<void>;
 
-// The claude-dispatch sandbox.excludedCommands entry covers the whole invocation,
+// The dispatch-agent sandbox.excludedCommands entry covers the whole invocation,
 // so every subprocess takes an argv array.
 export const spawnRunner: Runner = async (argv, options) => {
   const spawnOptions: Bun.Spawn.SpawnOptions<"ignore", "pipe", "pipe"> = {

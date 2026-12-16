@@ -1,5 +1,8 @@
 {
   "name": "@bendrucker/claude-eval-stubs",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "zod": "^4.4.3"
+  }
 }

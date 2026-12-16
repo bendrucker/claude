@@ -18,7 +18,7 @@ export interface ResumeDeps {
   run: Runner;
   env: Readonly<Record<string, string | undefined>>;
   cwd: string;
-  dataDir: string;
+  stateDir: string;
   now: () => Date;
   wait: (ms: number) => Promise<void>;
   out: (line: string) => void;
@@ -105,8 +105,8 @@ export function watcherName(pr: string): string {
   return match == null ? "watch-pr" : `watch-${match[1]}-${match[2]}`;
 }
 
-export function resumerLog(dataDir: string, session: string): string {
-  return join(dataDir, `close-resume-${session}.log`);
+export function resumerLog(stateDir: string, session: string): string {
+  return join(stateDir, `close-resume-${session}.log`);
 }
 
 // The watcher starts once the foreground process exits, so two sessions never work the branch at once.
@@ -125,7 +125,7 @@ export function startResumer(
     );
   }
   // sh opens the log after it reports the helper's pid, so a missing directory would fail unseen.
-  mkdirSync(deps.dataDir, { recursive: true });
+  mkdirSync(deps.stateDir, { recursive: true });
   return deps.spawnDetached(
     [
       process.execPath,
@@ -139,7 +139,7 @@ export function startResumer(
       `${pid}`,
     ],
     cwd,
-    resumerLog(deps.dataDir, session),
+    resumerLog(deps.stateDir, session),
     env,
   );
 }
@@ -162,7 +162,7 @@ export async function recordEnded(
     { ts: deps.now().toISOString(), session, fork: session, pr, summary },
     outcome,
   );
-  appendDispatch(row, deps.dataDir);
+  appendDispatch(row, deps.stateDir);
   return row;
 }
 

@@ -73,7 +73,7 @@ function makeDeps(
   deps: Deps;
   calls: Call[];
   out: string[];
-  dataDir: string;
+  stateDir: string;
   spawned: Spawned[];
   killed: number[];
 } {
@@ -81,12 +81,12 @@ function makeDeps(
   const out: string[] = [];
   const spawned: Spawned[] = [];
   const killed: number[] = [];
-  const dataDir = mkdtempSync(join(tmpdir(), "close-test-"));
+  const stateDir = mkdtempSync(join(tmpdir(), "close-test-"));
   const deps: Deps = {
     run,
     env: { CLAUDE_CONFIG_DIR: mkdtempSync(join(tmpdir(), "close-config-")), ...env },
     cwd: "/work/tree",
-    dataDir,
+    stateDir,
     now: () => new Date("2026-11-03T12:00:00.000Z"),
     wait: () => Promise.resolve(),
     out: (line) => {
@@ -102,7 +102,7 @@ function makeDeps(
       killed.push(pid);
     },
   };
-  return { deps, calls, out, dataDir, spawned, killed };
+  return { deps, calls, out, stateDir, spawned, killed };
 }
 
 const argvs = (calls: Call[]): string[] => calls.map((call) => call.argv.join(" "));
@@ -173,7 +173,7 @@ describe("hostMuxer", () => {
 
 describe("closeSession", () => {
   test("rex closes its own block after writing the row and the report", async () => {
-    const { deps, calls, out, dataDir } = makeDeps({}, REX_ENV);
+    const { deps, calls, out, stateDir } = makeDeps({}, REX_ENV);
     const report = await closeSession({ summary: "done" }, deps);
     expect(argvs(calls).at(-1)).toBe("rex block close -s main block:7");
     expect(report.row).toMatchObject({
@@ -188,17 +188,17 @@ describe("closeSession", () => {
       summary: "done",
       fork: null,
     });
-    expect(readLedger(dataDir)).toEqual([report.row]);
+    expect(readLedger(stateDir)).toEqual([report.row]);
     expect(JSON.parse(out[0] ?? "")).toMatchObject({ pane: { target: "block:7" } });
   });
 
   test("the row and report exist before the close call runs", async () => {
-    const { deps, dataDir, out } = makeDeps({}, REX_ENV);
+    const { deps, stateDir, out } = makeDeps({}, REX_ENV);
     const seen: { rows: number; out: number }[] = [];
     const inner = deps.run;
     deps.run = (argv, options) => {
       if (argv.slice(0, 3).join(" ") === "rex block close") {
-        seen.push({ rows: readLedger(dataDir).length, out: out.length });
+        seen.push({ rows: readLedger(stateDir).length, out: out.length });
       }
       return inner(argv, options);
     };
@@ -250,7 +250,7 @@ describe("closeSession --handoff", () => {
   const env = { ...REX_ENV, CLAUDE_PID: "9" };
 
   test("starts a resumer that waits on this session's process, then records and closes", async () => {
-    const { deps, calls, dataDir, spawned } = makeDeps({}, env);
+    const { deps, calls, stateDir, spawned } = makeDeps({}, env);
     const report = await closeSession(options, deps);
     expect(spawned).toHaveLength(1);
     expect(spawned[0]?.argv.slice(2)).toEqual([
@@ -263,22 +263,22 @@ describe("closeSession --handoff", () => {
       "9",
     ]);
     expect(spawned[0]?.cwd).toBe("/work/tree");
-    expect(spawned[0]?.logPath).toBe(resumerLog(dataDir, "sess-1"));
+    expect(spawned[0]?.logPath).toBe(resumerLog(stateDir, "sess-1"));
     expect(spawned[0]?.env).toEqual({ REX_SESSION: "main" });
     expect(argvs(calls).some((line) => line.startsWith("claude"))).toBe(false);
     expect(argvs(calls).at(-1)).toBe("rex block close -s main block:7");
     expect(report).toMatchObject({ fork: "sess-1", resumer: RESUMER });
-    expect(readLedger(dataDir)).toMatchObject([{ fork: "sess-1", pr: options.pr }]);
+    expect(readLedger(stateDir)).toMatchObject([{ fork: "sess-1", pr: options.pr }]);
   });
 
   test("resumes the live session from the pid file, not a stale --session", async () => {
     const config = mkdtempSync(join(tmpdir(), "close-config-"));
     await Bun.write(join(config, "sessions", "9.json"), JSON.stringify({ sessionId: "live-1" }));
-    const { deps, dataDir, spawned } = makeDeps({}, { ...env, CLAUDE_CONFIG_DIR: config });
+    const { deps, stateDir, spawned } = makeDeps({}, { ...env, CLAUDE_CONFIG_DIR: config });
     const report = await closeSession({ ...options, session: "planning-1" }, deps);
     expect(spawned[0]?.argv.slice(2, 5)).toEqual(["resume", "--session", "live-1"]);
     expect(report).toMatchObject({ fork: "live-1", row: { session: "live-1" } });
-    expect(readLedger(dataDir)).toMatchObject([{ session: "live-1", fork: "live-1" }]);
+    expect(readLedger(stateDir)).toMatchObject([{ session: "live-1", fork: "live-1" }]);
   });
 
   test.each<{ name: string; entry: string | null }>([
@@ -298,22 +298,22 @@ describe("closeSession --handoff", () => {
   test.each([undefined, "", "abc", "0", "1.5"])(
     "refuses CLAUDE_PID %p and starts nothing",
     async (pid) => {
-      const { deps, calls, dataDir, spawned } = makeDeps({}, { ...REX_ENV, CLAUDE_PID: pid });
+      const { deps, calls, stateDir, spawned } = makeDeps({}, { ...REX_ENV, CLAUDE_PID: pid });
       expect((await failureOf(closeSession(options, deps))).exitCode).toBe(2);
       expect(spawned).toEqual([]);
-      expect(readLedger(dataDir)).toEqual([]);
+      expect(readLedger(stateDir)).toEqual([]);
       expect(argvs(calls).some((line) => line.startsWith("rex block close"))).toBe(false);
     },
   );
 
   test("a refused close kills the resumer and records it ended", async () => {
-    const { deps, dataDir, killed } = makeDeps(
+    const { deps, stateDir, killed } = makeDeps(
       { "rex block close": fail("block is gone") },
       { ...REX_ENV, CLAUDE_PID: "9" },
     );
     await failureOf(closeSession(options, deps));
     expect(killed).toEqual([RESUMER]);
-    expect(readLedger(dataDir)).toMatchObject([
+    expect(readLedger(stateDir)).toMatchObject([
       { event: "closed", fork: "sess-1" },
       { event: "ended", fork: "sess-1", outcome: "stopped" },
     ]);
@@ -367,7 +367,7 @@ describe("resumeSession", () => {
     ok(JSON.stringify([{ id: "bg-1", kind: "background", state }]));
 
   test("waits for the process to exit, then starts a new watcher with a detached env", async () => {
-    const { deps, calls, dataDir } = makeDeps(
+    const { deps, calls, stateDir } = makeDeps(
       { "claude --bg": STARTED, "claude agents": agents("working") },
       { CLAUDE_PID: "9", CLAUDE_CODE_SSE_PORT: "1" },
     );
@@ -387,27 +387,27 @@ describe("resumeSession", () => {
       CLAUDE_PID: undefined,
       CLAUDE_CODE_SSE_PORT: undefined,
     });
-    expect(readLedger(dataDir)).toEqual([]);
+    expect(readLedger(stateDir)).toEqual([]);
   });
 
   test("gives up on a process that never exits and records it", async () => {
-    const { deps, calls, dataDir } = makeDeps({}, {});
+    const { deps, calls, stateDir } = makeDeps({}, {});
     deps.alive = () => true;
     expect((await failureOf(resumeSession(options, deps))).message).toContain("still running");
     expect(argvs(calls).some((line) => line.startsWith("claude"))).toBe(false);
-    expect(readLedger(dataDir)).toMatchObject([
+    expect(readLedger(stateDir)).toMatchObject([
       { event: "ended", fork: "sess-1", outcome: "stopped", branch: "feature" },
     ]);
   });
 
   test("records a failed claude --bg", async () => {
-    const { deps, dataDir } = makeDeps({ "claude --bg": fail("daemon down") }, {});
+    const { deps, stateDir } = makeDeps({ "claude --bg": fail("daemon down") }, {});
     await failureOf(resumeSession(options, deps));
-    expect(JSON.stringify(readLedger(dataDir).at(-1))).toContain("daemon down");
+    expect(JSON.stringify(readLedger(stateDir).at(-1))).toContain("daemon down");
   });
 
   test("records a watcher that fails to start, with the job's detail", async () => {
-    const { deps, dataDir } = makeDeps(
+    const { deps, stateDir } = makeDeps(
       { "claude --bg": STARTED, "claude agents": agents("failed") },
       {},
     );
@@ -417,7 +417,7 @@ describe("resumeSession", () => {
     expect((await failureOf(resumeSession(options, deps))).message).toContain(
       "bg-1 failed: exit 1 ×3 — Code Mode",
     );
-    expect(readLedger(dataDir).at(-1)).toMatchObject({ event: "ended", outcome: "stopped" });
+    expect(readLedger(stateDir).at(-1)).toMatchObject({ event: "ended", outcome: "stopped" });
   });
 
   test("keeps polling while the watcher's state is unknown", async () => {
@@ -432,16 +432,16 @@ describe("resumeSession", () => {
   });
 
   test("records output with no background id", async () => {
-    const { deps, dataDir } = makeDeps({ "claude --bg": ok("started\nbut no id\n") }, {});
+    const { deps, stateDir } = makeDeps({ "claude --bg": ok("started\nbut no id\n") }, {});
     await failureOf(resumeSession(options, deps));
-    expect(JSON.stringify(readLedger(dataDir).at(-1))).toContain("no background session id");
+    expect(JSON.stringify(readLedger(stateDir).at(-1))).toContain("no background session id");
   });
 });
 
 describe("closeSession --target", () => {
   test("refuses a pane the caller did not dispatch", async () => {
-    const { deps, dataDir, calls } = makeDeps({}, REX_ENV, "someone-else");
-    appendDispatch(dispatchRow(), dataDir);
+    const { deps, stateDir, calls } = makeDeps({}, REX_ENV, "someone-else");
+    appendDispatch(dispatchRow(), stateDir);
     const error = await failureOf(closeSession({ target: "child" }, deps));
     expect(error.exitCode).toBe(2);
     expect(calls).toEqual([]);
@@ -453,21 +453,21 @@ describe("closeSession --target", () => {
   });
 
   test("refuses when the session has no registered name", async () => {
-    const { deps, dataDir } = makeDeps({}, REX_ENV, null);
-    appendDispatch(dispatchRow({ sender: null }), dataDir);
+    const { deps, stateDir } = makeDeps({}, REX_ENV, null);
+    appendDispatch(dispatchRow({ sender: null }), stateDir);
     await failureOf(closeSession({ target: "child" }, deps));
   });
 
   test("refuses a dispatch that failed", async () => {
-    const { deps, dataDir } = makeDeps({}, REX_ENV, "parent");
-    appendDispatch(dispatchRow({ outcome: "failed" }), dataDir);
+    const { deps, stateDir } = makeDeps({}, REX_ENV, "parent");
+    appendDispatch(dispatchRow({ outcome: "failed" }), stateDir);
     await failureOf(closeSession({ target: "child" }, deps));
   });
 
   test("closes the latest matching rex child with facts from its worktree", async () => {
-    const { deps, dataDir, calls } = makeDeps({}, REX_ENV, "parent");
-    appendDispatch(dispatchRow({ target: "block:old" }), dataDir);
-    appendDispatch(dispatchRow({ target: "block:new" }), dataDir);
+    const { deps, stateDir, calls } = makeDeps({}, REX_ENV, "parent");
+    appendDispatch(dispatchRow({ target: "block:old" }), stateDir);
+    appendDispatch(dispatchRow({ target: "block:new" }), stateDir);
     const { row } = await closeSession({ target: "child" }, deps);
     expect(argvs(calls).at(-1)).toBe("rex block close -s main block:new");
     expect(calls[0]?.options?.cwd).toBe("/work/child");
@@ -475,9 +475,9 @@ describe("closeSession --target", () => {
   });
 
   test("refuses a child whose pane was already closed", async () => {
-    const { deps, dataDir, calls } = makeDeps({}, REX_ENV, "parent");
-    appendDispatch(dispatchRow(), dataDir);
-    appendDispatch(closedRow({ mux: "rex", target: "block:child" }), dataDir);
+    const { deps, stateDir, calls } = makeDeps({}, REX_ENV, "parent");
+    appendDispatch(dispatchRow(), stateDir);
+    appendDispatch(closedRow({ mux: "rex", target: "block:child" }), stateDir);
     expect((await failureOf(closeSession({ target: "child" }, deps))).exitCode).toBe(2);
     expect(calls).toEqual([]);
   });
@@ -518,7 +518,7 @@ describe("parkSession", () => {
   });
 
   test("rex floats a tiled block, minimizes its layer, and records a parked row", async () => {
-    const { deps, calls, dataDir } = makeDeps(
+    const { deps, calls, stateDir } = makeDeps(
       REX_LAYERS(windowWith({ id: "layer:tiled", kind: "tiled", blocks: ["block:7", "block:8"] })),
       REX_ENV,
     );
@@ -538,7 +538,7 @@ describe("parkSession", () => {
       target: "block:7",
       fork: null,
     });
-    expect(readLedger(dataDir)).toEqual([report.row]);
+    expect(readLedger(stateDir)).toEqual([report.row]);
   });
 
   test("a block already floating minimizes its own layer without floating again", async () => {
@@ -559,7 +559,7 @@ describe("parkSession", () => {
   });
 
   test("the only visible pane in its tab is refused before anything moves", async () => {
-    const { deps, calls, dataDir } = makeDeps(
+    const { deps, calls, stateDir } = makeDeps(
       REX_LAYERS(
         windowWith(
           { id: "layer:tiled", kind: "tiled", blocks: ["block:7"] },
@@ -572,11 +572,11 @@ describe("parkSession", () => {
     expect(error.exitCode).toBe(2);
     expect(error.message).toContain("close --handoff");
     expect(argvs(calls).some((line) => line.startsWith("rex api call"))).toBe(false);
-    expect(readLedger(dataDir)).toEqual([]);
+    expect(readLedger(stateDir)).toEqual([]);
   });
 
   test("a failed minimize surfaces Rex's error and records nothing", async () => {
-    const { deps, dataDir } = makeDeps(
+    const { deps, stateDir } = makeDeps(
       {
         ...REX_LAYERS(
           windowWith({ id: "layer:tiled", kind: "tiled", blocks: ["block:7", "block:8"] }),
@@ -586,7 +586,7 @@ describe("parkSession", () => {
       REX_ENV,
     );
     expect((await failureOf(parkSession(PARK, deps))).message).toContain("last visible pane");
-    expect(readLedger(dataDir)).toEqual([]);
+    expect(readLedger(stateDir)).toEqual([]);
   });
 
   test("the command prints the report and the session keeps running", async () => {
@@ -671,10 +671,10 @@ describe("attachSession", () => {
 
 describe("recordEnded", () => {
   test("appends an ended row with git facts", async () => {
-    const { deps, dataDir } = makeDeps({}, REX_ENV);
+    const { deps, stateDir } = makeDeps({}, REX_ENV);
     const row = await recordEnded({ session: FORK, pr: "u", outcome: "merged" }, deps);
     expect(row).toMatchObject({ event: "ended", fork: FORK, outcome: "merged", dirty: 2 });
-    expect(readLedger(dataDir)).toEqual([row]);
+    expect(readLedger(stateDir)).toEqual([row]);
   });
 });
 
@@ -693,13 +693,13 @@ describe("report", () => {
   });
 
   test("closedRows without the filter returns every close row, skipping dispatch rows", () => {
-    const { dataDir } = makeDeps({}, REX_ENV);
-    appendDispatch(dispatchRow(), dataDir);
+    const { stateDir } = makeDeps({}, REX_ENV);
+    appendDispatch(dispatchRow(), stateDir);
     for (const row of rows) {
-      appendDispatch(row, dataDir);
+      appendDispatch(row, stateDir);
     }
-    expect(closedRows(dataDir, false)).toHaveLength(rows.length);
-    expect(closedRows(dataDir, true).map((row) => row.ts)).toEqual(["4"]);
+    expect(closedRows(stateDir, false)).toHaveLength(rows.length);
+    expect(closedRows(stateDir, true).map((row) => row.ts)).toEqual(["4"]);
   });
 
   test("--left-behind skips a parked row, whose session is still running", () => {
@@ -708,21 +708,21 @@ describe("report", () => {
   });
 
   test("--count counts parked beside closed and ended", async () => {
-    const { deps, out, dataDir } = makeDeps({}, REX_ENV);
-    appendDispatch(dispatchRow(), dataDir);
+    const { deps, out, stateDir } = makeDeps({}, REX_ENV);
+    appendDispatch(dispatchRow(), stateDir);
     for (const row of rows) {
-      appendDispatch(row, dataDir);
+      appendDispatch(row, stateDir);
     }
-    appendDispatch(closedRow({ event: "parked" }), dataDir);
-    appendDispatch(closedRow({ event: "ended", outcome: "merged" }), dataDir);
+    appendDispatch(closedRow({ event: "parked" }), stateDir);
+    appendDispatch(closedRow({ event: "ended", outcome: "merged" }), stateDir);
     await createProgram(deps).parseAsync(["report", "--count"], { from: "user" });
     expect(out).toEqual([JSON.stringify({ closed: rows.length, parked: 1, ended: 1 })]);
   });
 
   test("the command prints JSON rows", async () => {
-    const { deps, out, dataDir } = makeDeps({}, REX_ENV);
+    const { deps, out, stateDir } = makeDeps({}, REX_ENV);
     for (const row of rows) {
-      appendDispatch(row, dataDir);
+      appendDispatch(row, stateDir);
     }
     await createProgram(deps).parseAsync(["report", "--left-behind"], { from: "user" });
     expect(out).toEqual([JSON.stringify(rows.find((row) => row.ts === "4"))]);
@@ -731,14 +731,14 @@ describe("report", () => {
 
 describe("readLedger", () => {
   test("skips malformed lines and reads old dispatch rows beside new ones", async () => {
-    const { dataDir } = makeDeps({}, REX_ENV);
+    const { stateDir } = makeDeps({}, REX_ENV);
     const old = dispatchRow();
     const closed = closedRow();
-    appendDispatch(old, dataDir);
-    const file = Bun.file(ledgerPath(dataDir));
+    appendDispatch(old, stateDir);
+    const file = Bun.file(ledgerPath(stateDir));
     await Bun.write(file, `${await file.text()}not json\n{"event":"closed"}\n{"ts":1}\n\n`);
-    appendDispatch(closed, dataDir);
-    expect(readLedger(dataDir)).toEqual([old, closed]);
+    appendDispatch(closed, stateDir);
+    expect(readLedger(stateDir)).toEqual([old, closed]);
   });
 
   test("a missing ledger is empty", () => {

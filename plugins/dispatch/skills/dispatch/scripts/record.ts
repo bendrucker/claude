@@ -1,3 +1,5 @@
+import { agentKey } from "./agents";
+import type { AgentName } from "./agents";
 import type { Mux } from "./mux";
 import type { Settings } from "./settings";
 import type { Status } from "./status";
@@ -6,6 +8,7 @@ export type Checkout = "new-branch" | "existing-branch" | "existing-worktree";
 export type Place = "pane" | "tab" | "bg";
 
 export interface DispatchRecord {
+  agent: AgentName;
   mux: Mux;
   // The Rex block or background session id running the session.
   target: string | null;
@@ -16,6 +19,7 @@ export interface DispatchRecord {
   // A remote worktree's path is known only once its screen shows it.
   path: string | null;
   branch: string;
+  // The agent's own session id, when it takes one at launch.
   session: string | null;
   status: Status;
   settings: string[];
@@ -45,10 +49,11 @@ export class DispatchError extends Error {
 }
 
 export function formatRecord(record: DispatchRecord): string {
-  return JSON.stringify(record);
+  return JSON.stringify({ ...record, key: agentKey(record) });
 }
 
 export interface DispatchOptions {
+  agent: AgentName;
   repo: string;
   branch: string;
   prompt: string;

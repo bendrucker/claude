@@ -1,9 +1,10 @@
 // concurrent dispatches append to one ledger, so writes need O_APPEND atomicity. Bun.write read-modify-write would drop lines.
 // oxlint-disable-next-line no-restricted-imports
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
+import { AGENTS } from "./agents";
 
 // One line per dispatch, written as soon as the worktree exists, so a later
 // session can see what was handed out and to which session. A dispatch that
@@ -11,7 +12,12 @@ import { z } from "zod";
 // cleanup most needs, so `orphaned` rows carry the path with a null target.
 const DispatchRowSchema = z.object({
   ts: z.string(),
+  // Absent from rows written before dispatch took other agents, which were all claude.
+  agent: z.enum(AGENTS).optional(),
+  key: z.string().optional(),
   task: z.string(),
+  // The tracker item the work board links this session to.
+  taskUrl: z.string().optional(),
   repo: z.string(),
   branch: z.string(),
   path: z.string().nullable(),
@@ -54,25 +60,52 @@ export type ClosedRow = z.infer<typeof ClosedRowSchema>;
 
 export type LedgerRow = DispatchLedgerRow | ClosedRow;
 
-// A cached plugin resolves no import across a plugin boundary, so each plugin
-// resolves its own data dir.
-export function resolveDataDir(override?: string): string {
-  if (override != null && override !== "") {
-    return override;
-  }
-  if (process.env.CLAUDE_PLUGIN_DATA != null && process.env.CLAUDE_PLUGIN_DATA !== "") {
-    return process.env.CLAUDE_PLUGIN_DATA;
-  }
-  return join(homedir(), ".claude", "plugins", "data", "dispatch-bendrucker");
+type Env = Readonly<Record<string, string | undefined>>;
+
+function nonEmpty(value: string | undefined): string | undefined {
+  return value == null || value === "" ? undefined : value;
 }
 
-export function ledgerPath(dataDir: string): string {
-  return join(dataDir, "dispatches.jsonl");
+export function resolveStateDir(override?: string, env: Env = process.env): string {
+  const dir = nonEmpty(override);
+  if (dir != null) {
+    return dir;
+  }
+  const home = nonEmpty(env.HOME) ?? homedir();
+  const state = join(
+    nonEmpty(env.XDG_STATE_HOME) ?? join(home, ".local", "state"),
+    "dispatch-agent",
+  );
+  adoptPluginLedger(home, state);
+  return state;
 }
 
-export function appendDispatch(row: LedgerRow, dataDir: string): void {
-  mkdirSync(dataDir, { recursive: true });
-  appendFileSync(ledgerPath(dataDir), `${JSON.stringify(row)}\n`);
+// Remove once no machine still holds the ledger under the plugin data dir,
+// where it lived before it moved to the XDG state dir.
+function adoptPluginLedger(home: string, state: string): void {
+  const legacy = join(
+    home,
+    ".claude",
+    "plugins",
+    "data",
+    "dispatch-bendrucker",
+    "dispatches.jsonl",
+  );
+  const target = ledgerPath(state);
+  if (!existsSync(legacy) || existsSync(target)) {
+    return;
+  }
+  mkdirSync(state, { recursive: true });
+  renameSync(legacy, target);
+}
+
+export function ledgerPath(stateDir: string): string {
+  return join(stateDir, "dispatches.jsonl");
+}
+
+export function appendDispatch(row: LedgerRow, stateDir: string): void {
+  mkdirSync(stateDir, { recursive: true });
+  appendFileSync(ledgerPath(stateDir), `${JSON.stringify(row)}\n`);
 }
 
 export function parseLedgerLine(line: string): LedgerRow | null {
@@ -91,8 +124,8 @@ export function parseLedgerLine(line: string): LedgerRow | null {
   return parsed.success ? parsed.data : null;
 }
 
-export function readLedger(dataDir: string): LedgerRow[] {
-  const file = ledgerPath(dataDir);
+export function readLedger(stateDir: string): LedgerRow[] {
+  const file = ledgerPath(stateDir);
   if (!existsSync(file)) {
     return [];
   }

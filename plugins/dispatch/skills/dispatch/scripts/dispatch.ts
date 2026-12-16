@@ -12,6 +12,7 @@ import {
   pollRex,
   pollScreen,
   RexCreated,
+  sandboxRefusal,
 } from "./launch";
 import type { Context } from "./launch";
 import { appendDispatch, resolveStateDir } from "./ledger";
@@ -43,6 +44,7 @@ export * from "./settings";
 export * from "./status";
 // worktree.ts also exports internals, so only its public names pass through.
 export { fetchArgs, type Probe, probeWorktreeAdmin } from "./worktree";
+export { sandboxRefusal } from "./launch";
 
 const BRANCH_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 const AGENT_NAME_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
@@ -492,6 +494,12 @@ export const program = new Command("dispatch-agent")
         }
         process.exit(1);
       }
+    }
+
+    const refusal = sandboxRefusal(process.env);
+    if (refusal != null) {
+      process.stderr.write(`${refusal}\n`);
+      process.exit(1);
     }
 
     if (flags.branch == null || flags.branch === "") {

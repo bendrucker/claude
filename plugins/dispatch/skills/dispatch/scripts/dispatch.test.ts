@@ -27,6 +27,7 @@ import {
   readProgramStatus,
   readSender,
   remoteCommand,
+  sandboxRefusal,
   settingsKeys,
   settingsPatch,
   spawnRunner,
@@ -1759,8 +1760,21 @@ describe("cli", () => {
       status: 1,
       expected: /--host needs --mux rex/,
     },
+    {
+      name: "a run inside the sandbox",
+      args: ["--branch", "ok", "--prompt", filled],
+      env: { SANDBOX_RUNTIME: "1" },
+      status: 1,
+      expected:
+        /^SANDBOX_RUNTIME is set, so this ran inside the Claude Code sandbox\. Run dispatch-agent as the whole Bash command/,
+    },
   ])("rejects $name", async ({ args, env, status, expected }) => {
-    const { REX_BLOCK: _block, REX_SESSION: _session, ...inherited } = process.env;
+    const {
+      REX_BLOCK: _block,
+      REX_SESSION: _session,
+      SANDBOX_RUNTIME: _sandbox,
+      ...inherited
+    } = process.env;
     const proc = Bun.spawn(["bun", script, ...args], {
       stdin: "ignore",
       stdout: "pipe",
@@ -1849,6 +1863,22 @@ describe("probeWorktreeAdmin", () => {
     const message = await probeWorktreeAdmin(repo);
     expect(message?.replace(repo, "<repo>")).toMatchInlineSnapshot(
       `"<repo>/.git/worktrees is not writable, so this ran inside the Claude Code sandbox. Run dispatch-agent as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack dispatch-agent:* in excludedCommands."`,
+    );
+  });
+});
+
+describe("sandboxRefusal", () => {
+  test.each<{ name: string; value: string | undefined; refused: boolean }>([
+    { name: "sandboxed", value: "1", refused: true },
+    { name: "unset", value: undefined, refused: false },
+    { name: "empty", value: "", refused: false },
+  ])("$name", ({ value, refused }) => {
+    expect(sandboxRefusal({ SANDBOX_RUNTIME: value }) != null).toBe(refused);
+  });
+
+  test("names the bare-command fix", () => {
+    expect(sandboxRefusal({ SANDBOX_RUNTIME: "1" })).toMatchInlineSnapshot(
+      `"SANDBOX_RUNTIME is set, so this ran inside the Claude Code sandbox. Run dispatch-agent as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack dispatch-agent:* in excludedCommands."`,
     );
   });
 });

@@ -90,6 +90,15 @@ export async function launchRex(ctx: Context): Promise<void> {
 export const BARE_COMMAND =
   "Run dispatch-agent as the whole Bash command, with no cd, env prefix, pipe, chain, or loop, so its sandbox.excludedCommands entry applies. Issue one Bash call per dispatch. If it already was the whole command, the deployed settings lack dispatch-agent:* in excludedCommands.";
 
+// Claude Code sets SANDBOX_RUNTIME in sandboxed commands only. The .git/worktrees
+// probe misses a sandbox that grants the repository's .git, where the fetch
+// then fails on SSH signing with no mention of the sandbox.
+export function sandboxRefusal(env: Record<string, string | undefined>): string | null {
+  return env.SANDBOX_RUNTIME === "1"
+    ? `SANDBOX_RUNTIME is set, so this ran inside the Claude Code sandbox. ${BARE_COMMAND}`
+    : null;
+}
+
 // The sandbox denies the jobs directory every background session writes.
 const JOBS_DENIED = /EPERM[\s\S]*\.claude\/jobs|\.claude\/jobs[\s\S]*EPERM/;
 

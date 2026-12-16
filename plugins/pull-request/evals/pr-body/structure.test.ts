@@ -124,6 +124,12 @@ describe("figures and tables", () => {
     expect(measureStructure(body)).toMatchObject({ hiddenWords: 0, mermaidFigures: 1 });
   });
 
+  test("output under the Evidence heading is evidence, not hidden prose", () => {
+    const output = "```\n$ bun test\nRan 34 tests across 5 files.\n```";
+    const body = `Lead.\n\n\`\`\`ts\nconst x = 1;\n\`\`\`\n\n## Evidence\n\n${output}\n\n<details>\n<summary>Log</summary>\n\n${output}\n\n</details>\n\n## Deferred\n\n\`\`\`\nmore prose\n\`\`\`\n`;
+    expect(measureStructure(body)).toMatchObject({ hiddenWords: 5, evidenceWords: 16 });
+  });
+
   test("mermaid inside details is not a visible figure or hidden word", () => {
     const body = `Lead.\n\n<details>\n<summary>Flow</summary>\n\n\`\`\`mermaid\n${flowchart}\n\`\`\`\n\n</details>\n`;
     expect(measureStructure(body)).toMatchObject({ hiddenWords: 0, mermaidFigures: 0 });

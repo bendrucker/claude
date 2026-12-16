@@ -7,5 +7,9 @@ test("lists every limit the hook enforces", () => {
   for (const limit of Object.values(LIMITS)) {
     expect(output).toContain(`: ${limit}`);
   }
-  expect(output.split("\n")).toHaveLength(Object.keys(LIMITS).length + 1);
+  expect(output.split("\n")).toHaveLength(Object.keys(LIMITS).length + 2);
+});
+
+test("names the evidence requirement", () => {
+  expect(bodyLimits()).toContain("`## Evidence`");
 });

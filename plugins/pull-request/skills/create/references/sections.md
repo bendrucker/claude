@@ -34,6 +34,19 @@ Add a `## Deferred` list only when the change leaves its own goal unfinished, su
 
 Aim for about 60 words. The hook limits listed in the context are hard caps, so draft a few words under each.
 
+## Evidence
+
+End the body with an `## Evidence` section, after any `## Deferred` list and before the closing reference. It lets the reviewer judge the change without re-running it. The hook denies a new PR without one, and an edit that drops it.
+
+- Each command you ran to check the change, in a fenced block with its real output, trimmed to the lines that prove the point. Copy commands and output from this session's tool results, marking cuts with `...`. The hook matches every fenced line against the session transcript and denies one it can't find.
+- Lead with the check closest to real use: a repro of the bug before and after, an end-to-end run, an eval. The test run that covers the change comes after.
+- A manual check gets one line saying what you did and what you observed.
+- A `Not verified:` line naming what you didn't check and why. Leave it off only when nothing was left unchecked.
+
+The section shows results. It never asserts them: "tests pass", "CI is green", "verified locally", and "works as expected" are denied there, and so are a ticked checklist and a command with no output. Pick the check that exercises the changed behavior, and show the output line that proves it. Unrelated output proves nothing, even when it is real.
+
+When you checked nothing, say so in a `Not verified:` line with the reason. Fenced output doesn't count toward the limits, and the lines outside it do.
+
 ## Selection
 
 The session produces many true facts, and the body states the problem, the change, and the one fact a reviewer needs. A fact gets a sentence only when a reviewer would review the diff differently without it. When a secondary mechanism answers part of the stated problem, give it one sentence saying what it does.
@@ -42,7 +55,7 @@ These stay in the session, even when they were hard-won:
 
 - Alternatives you rejected.
 - The mechanism: file paths, type names, the type it introduces, what a helper takes, what the query counts, the README it updates.
-- Verification: test runs, previews, benchmark output, and claims about what fails without the change or what stays byte-identical.
+- Verification outside the Evidence section, and claims about what stays byte-identical.
 - Cleanup and side fixes in the same diff, including removed tests and sandbox or config fixes the change needed to run.
 - Figures for spend, counts, and history, other than the one measurement in the paragraph.
 - Follow-ups, bugs, and ideas outside this change's goal. They belong in an issue.
@@ -58,6 +71,7 @@ After drafting, run a cut pass before writing the file. Tag each sentence with t
 - `figure`: the one measurement at the failure's scale.
 - `fact`: a sentence from the list after the paragraph, at most two.
 - `deferred`: an item in the `## Deferred` list.
+- `evidence`: a line or block in the `## Evidence` section.
 - `ref`: the closing issue reference.
 
 Delete every sentence without a tag, and every sentence past a tag's limit. When a tagged sentence also states a second fact, cut the second fact. The body is done when every sentence carries a tag. Write the body without the tags.

@@ -8,11 +8,13 @@ import { decide, headingCaseCorrection, scanBody } from "./body-rules";
 import type { BodyContext } from "./body-rules";
 import { currentBody } from "./current-body";
 import { endorsementsDir, isEndorsed } from "./endorsement";
+import { evidenceReason, judgeEvidence } from "./evidence";
 import type { HeadingCaseViolation } from "./heading-case";
 import { judgeLimits } from "./limits-verdict";
 import { gitRepo } from "./repo";
 import { effectiveCwd, extractTitle, prVerb, resolveBody } from "./resolve-body";
 import { splice } from "./shell";
+import { readTranscript } from "./transcript";
 import { measureStructure } from "./structure";
 import { eventsRoot, recordValidation } from "./validation-events";
 
@@ -21,6 +23,7 @@ const BashInput = z.looseObject({ command: z.string() });
 export const HookInput = z.looseObject({
   cwd: z.string().optional(),
   session_id: z.string().optional(),
+  transcript_path: z.string().optional(),
   tool_input: z.unknown(),
 });
 export type HookInput = z.infer<typeof HookInput>;
@@ -62,9 +65,14 @@ export interface Waivers {
   /** Where Ben's endorsed bodies are recorded, or null when no record can exist. */
   endorsements: string | null;
   currentBody: (command: string, cwd: string) => Promise<string | null>;
+  transcript?: (path: string | undefined) => Promise<string | null>;
 }
 
-const WAIVERS: Waivers = { endorsements: endorsementsDir(), currentBody };
+const WAIVERS: Waivers = {
+  endorsements: endorsementsDir(),
+  currentBody,
+  transcript: readTranscript,
+};
 
 export async function processInput(
   input: HookInput,
@@ -80,12 +88,25 @@ export async function processInput(
   const cwd = input.cwd ?? process.cwd();
   const resolved = await resolveBody(command, cwd);
   const body = resolved.kind === "text" ? resolved.text : "";
-  const verdict = await judgeLimits(body, {
-    endorsed: (text) => isEndorsed(text, waivers.endorsements),
-    currentBody: () => waivers.currentBody(command, effectiveCwd(command, cwd)),
-  });
+  let current: Promise<string | null> | undefined;
+  const sources = {
+    endorsed: (text: string) => isEndorsed(text, waivers.endorsements),
+    currentBody: () => (current ??= waivers.currentBody(command, effectiveCwd(command, cwd))),
+  };
+  const verdict = await judgeLimits(body, sources);
+  // Only a body the command sets owes evidence. An unreadable one is denied on
+  // its own, and a command that sets none leaves the body to the CLI.
+  const evidence =
+    resolved.kind === "text"
+      ? await judgeEvidence(body, {
+          ...sources,
+          creates: verb.endsWith(" create"),
+          transcript: async () => (await waivers.transcript?.(input.transcript_path)) ?? null,
+        })
+      : null;
   const context: Partial<BodyContext> = {
     limits: verdict.exceeded,
+    evidence: evidence === null ? null : evidenceReason(evidence),
     title: extractTitle(command),
     unreadable: resolved.kind === "unreadable" ? resolved.detail : null,
     ...gitRepo(effectiveCwd(command, cwd)),
@@ -99,6 +120,8 @@ export async function processInput(
       rules,
       structure: measureStructure(body),
       waiver: verdict.waiver,
+      evidenceWaiver: evidence?.waiver ?? null,
+      evidenceProvenance: evidence?.provenance ?? null,
     };
     await recordValidation(event, events);
   }

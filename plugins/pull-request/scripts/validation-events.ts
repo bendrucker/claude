@@ -5,6 +5,7 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import type { EvidenceWaiver, Provenance } from "./evidence";
 import type { Waiver } from "./limits-verdict";
 import type { Structure } from "./structure";
 import type { JsonObject } from "../json.ts";
@@ -17,6 +18,10 @@ export interface Validation {
   structure: Structure;
   /** Why a body over the default structure limits passed them. */
   waiver: Waiver | null;
+  /** Why a body with no evidence section passed, when one was checked. */
+  evidenceWaiver?: EvidenceWaiver | null;
+  /** Whether fenced evidence was held to the transcript, or skipped for want of one. */
+  evidenceProvenance?: Provenance | null;
 }
 
 export function eventsRoot(env: Record<string, string | undefined> = process.env): string {
@@ -37,6 +42,8 @@ export function validationRecord(event: Validation, at: Date): JsonObject {
       rules: event.rules,
       ...event.structure,
       structure_waiver: event.waiver,
+      evidence_waiver: event.evidenceWaiver ?? null,
+      evidence_provenance: event.evidenceProvenance ?? null,
       "session.id": event.sessionId,
     },
     resource: { "service.name": "claude-code" },

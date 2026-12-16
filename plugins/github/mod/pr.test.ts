@@ -1,19 +1,12 @@
 import { describe, expect, test } from "claude-code/testing";
-import {
-  parseExtras,
-  awaitedOf,
-  baselineOf,
-  combine,
-  decide,
-  messageOf,
-  QUOTE_MAX,
-  quotableOf,
-  noiseOf,
-  parseView,
-  snapshotOf,
-  statusOf,
-} from "./pr.ts";
-import type { Extras, CheckNode, Decision, PrView, Promoted, Quote, Snapshot, Span } from "./pr.ts";
+import { awaitedOf, baselineOf, combine, decide } from "./decide.ts";
+import type { Decision, Promoted } from "./decide.ts";
+import { messageOf, QUOTE_MAX, quotableOf } from "./message.ts";
+import { noiseOf, snapshotOf } from "./snapshot.ts";
+import type { Snapshot, Span } from "./snapshot.ts";
+import { statusOf } from "./status.ts";
+import { parseExtras, parseView } from "./view.ts";
+import type { Extras, CheckNode, PrView, Quote } from "./view.ts";
 
 const run = (name: string, status: string, conclusion = "", startedAt = "2026-10-06T10:00:00Z") =>
   ({

@@ -2,7 +2,8 @@ import type { EngineInterface, On } from "claude-code";
 import { describe, expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 import { ARM_MS } from "./actions.ts";
-import { IDLE_CAP_MS, MAX_ATTEMPTS, POLL_MS, QUIET_MS, TICK_MS } from "./register.ts";
+import { IDLE_CAP_MS, POLL_MS, QUIET_MS, TICK_MS } from "./cadence.ts";
+import { MAX_ATTEMPTS } from "./delivery.ts";
 import type { Json, JsonObject } from "../json.ts";
 
 interface Recorded {

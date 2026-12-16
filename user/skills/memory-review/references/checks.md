@@ -12,7 +12,7 @@ Read the file in full. Take the written-on date from `metadata.modified`, else `
 
 ### Repo
 
-Find the repo the memory is about: a path it cites, a repo it names, or the project the memory directory encodes (`-Users-<user>-src-<org>-<repo>` is `~/src/<org>/<repo>`). Check against the repo's default branch, not a worktree. Run `git -C <repo> fetch -q origin`, then read through `origin/HEAD`. When the fetch fails, keep reading through `origin/HEAD` as last fetched and give its commit date in the evidence (`git -C <repo> log -1 --format=%cs origin/HEAD`).
+Find the repo the memory is about: a path it cites, a repo it names, or the project the memory directory encodes (`-Users-<user>-src-<org>-<repo>` is `~/src/<org>/<repo>`). Check against the repo's default branch, not a worktree. When `<repo>` is the session's directory, run `git fetch -q origin` alone as its own call, the only form that escapes the sandbox to reach an SSH remote, then read through `origin/HEAD`. A `git -C <repo> fetch` runs sandboxed and fails, so skip the fetch for any other repo. When the fetch is skipped or fails, keep reading through `origin/HEAD` as last fetched and give its commit date in the evidence (`git -C <repo> log -1 --format=%cs origin/HEAD`).
 
 ### Paths
 

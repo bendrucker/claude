@@ -47,7 +47,7 @@ Evidence is whatever shows the change's claim is right, so the reviewer can judg
 | A config, limit, or route is set right | An observation of the real system: a query, a log count, an incident |
 | Data was moved or rewritten | Counts or a sample query, before and after |
 
-Show the strongest one you have from this session or from what the user reported. When none of these applies, such as a docs edit or a refactor with no change in behavior, the motivation is enough: write no evidence.
+Show the strongest one you have from this session or from what the user reported, whatever the kind of change. A live check that something works, or that a step was unnecessary, counts as an observation. Write no evidence only when nothing was observed beyond reading the change, as with most docs edits and renames.
 
 Proof that the edit was made, or that a routine check ran, is never evidence. Leave out the diff, which the reviewer already has, and lint, format, and type-check output unless the change is about them. Add a `Not verified:` line only for a check this change needs that nothing else runs, with the reason. Leave off checks CI runs anyway.
 

@@ -261,6 +261,7 @@
       "git config:*",
       "git remote:*",
       "git clone:*",
+      "gh repo clone:*",
       "git init:*",
       "git submodule:*",
       "git branch:*",

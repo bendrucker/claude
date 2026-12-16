@@ -31,7 +31,7 @@ Use one worktree per task. Work in a worktree by entering it. Commit only the cu
 
 When already on a topic branch in a worktree, stay there.
 
-Run `git merge`, `rebase`, `switch`, `checkout`, `restore`, `reset`, `stash`, `cherry-pick`, `revert`, and `am` each as its own Bash call: the bare command alone, from the repo's directory, with output unpiped. Only that form matches `excludedCommands` and runs outside the sandbox. Sandboxed, it fails partway in a repo that tracks `.claude/skills` or `.claude/hooks`, whose writes the harness denies.
+Run `git merge`, `rebase`, `switch`, `checkout`, `restore`, `reset`, `stash`, `cherry-pick`, `revert`, and `am` each as its own Bash call: the bare command alone, from the repo's directory, with output unpiped. Only that form matches `excludedCommands` and runs outside the sandbox. Sandboxed, it fails partway in a repo that tracks `.claude/skills` or `.claude/hooks`, whose writes the harness denies. Clone the same way: `git clone <url> <path>` or `gh repo clone <owner>/<repo> <path>` with an absolute path, never after `cd <dir> &&`.
 
 ## Multiplexers
 

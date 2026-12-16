@@ -78,6 +78,7 @@ describe.each(skillDirs.map(({ plugin, dir }) => [`${plugin}:${basename(dir)}`, 
 
 const SYSTEM_COMMANDS = new Set([
   "git",
+  "gh",
   "wt",
   "claude",
   "claude-sync",

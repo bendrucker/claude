@@ -40,6 +40,7 @@ When a permission, sandbox, network host, credential, tool, or machine stands be
 - When a step needs my own hands (approving a login, a physical device, a secret only I hold), ask with `AskUserQuestion` and send a push. Wait for the answer, then check the result yourself and carry on.
 - A step of the task left for me once your part is done, with none of your work waiting on it, goes to Things as a to-do tagged `claude-code`, not into the reply. Search for an open one first and update it rather than filing a second. The notes carry what to do, how you'll know it's done, the permanent fix that would remove the step, and a link to the session. When a later session can confirm it's done, complete it. When Things can't be reached, say so in the reply and name the step.
 - Run deploys, syncs, and cleanup yourself. One that can't run here is a blocker like any other.
+- In a repo I don't own, every verification the project documents for the change passes before anything goes out under my name: a push, a PR body, a comment or reply. A sandbox, classifier, or tooling block on one of those checks is a blocker to clear as above, never a "Not verified" line. Confirm what CI or a check covers before a body or comment claims it.
 
 ## Planning
 

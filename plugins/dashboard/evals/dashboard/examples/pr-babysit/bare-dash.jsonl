@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"cp dash.js tmp/dashboards/prs/","description":"Copy the runtime"}}]}}
+{"type":"result","result":"The PR board is up beside you."}

@@ -1,0 +1,39 @@
+=== index.html ===
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRs</title>
+<style>
+main { padding: 16px 16px 80px; }
+main .cards { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<main><div class="cards" id="cards"></div></main>
+<script>
+async function ask(action, itemId) {
+  const s = document.querySelector("script[data-ah-thread]")
+  await fetch(new URL("request", new URL(s.dataset.ahThread, location.href)), {
+    method: "POST",
+    body: JSON.stringify({ kind: "chat", text: `Dashboard request: ${action} ${itemId}`, args: { action, itemId } }),
+  })
+}
+fetch("data.json").then((r) => r.json()).then((d) => {
+  const cards = document.getElementById("cards")
+  cards.innerHTML = ""
+  for (const pr of d.prs) {
+    const b = document.createElement("button")
+    b.textContent = `Rebase #${pr.number}`
+    b.onclick = () => ask("rebase", String(pr.number))
+    cards.append(b)
+  }
+})
+</script>
+</body>
+</html>
+
+=== gen.py ===
+import json, datetime
+json.dump({"generatedAt": datetime.datetime.now(datetime.UTC).isoformat(), "prs": []}, open("data.json", "w"))

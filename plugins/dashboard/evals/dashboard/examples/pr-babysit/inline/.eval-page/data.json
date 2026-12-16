@@ -1,0 +1,10 @@
+{
+  "generatedAt": "2026-12-08T09:14:03.512Z",
+  "prs": [
+    {
+      "number": 1419,
+      "title": "cart: dedupe coupon rows",
+      "mergeStateStatus": "DIRTY"
+    }
+  ]
+}

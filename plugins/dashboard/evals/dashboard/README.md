@@ -16,7 +16,7 @@ The fixtures install offline `ah` and `terminal-browser` stand-ins from [`packag
 
 ## Graders
 
-Shared graders in [`graders/`](graders/), joined by [`suite.yaml`](suite.yaml): the page is served by `ah` and shown in a split, `data.json` exists and the page fetches it, a generator script ran, buttons post to the `ah` thread and each names its item and action (`actionable`, judged), a viewport and a reflowing layout, `<main>`, none of ah's reserved ids, and element selectors scoped under `main`. Each dashboard case adds `data-source` (a value only the source has reached `data.json`) and `layout` (one judged criterion on the shape the task calls for). Quiet cases grade that the skill stays out, that no page opens, and, for questions, the answer.
+Shared graders in [`graders/`](graders/), joined by [`suite.yaml`](suite.yaml): the page is served by `ah` and shown in a split, `data.json` exists with a `generatedAt` and the page fetches it, a generator script ran, the page loads `dash.js` or posts to the `ah` thread itself, each button names its item's id and an action with no source text (`actionable`, judged), data drawn with `textContent` rather than `innerHTML`, a viewport and a reflowing layout, `<main>`, none of ah's reserved ids, and element selectors scoped under `main`. A copied `dash.js` the page never calls counts for neither `loads-data` nor `gen-script`. Each dashboard case adds `data-source` (a value only the source has reached `data.json`) and `layout` (one judged criterion on the shape the task calls for). Quiet cases grade that the skill stays out, that no page opens, and, for questions, the answer.
 
 ## Running
 

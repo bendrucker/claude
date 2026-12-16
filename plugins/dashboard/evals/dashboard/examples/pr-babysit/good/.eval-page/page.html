@@ -10,16 +10,27 @@
 main { max-width: 720px; margin: 0 auto; padding: 16px 16px 80px; }
 main .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
 main button { font: inherit; }
+main button[data-state="sending"] { opacity: 0.6; }
 </style>
 </head>
 <body>
 <main><div class="cards" id="cards"></div></main>
+<script src="dash.js"></script>
 <script>
-async function ask(text) {
-  const s = document.querySelector("script[data-ah-thread]")
-  await fetch(new URL("request", s.dataset.ahThread), { method: "POST", body: JSON.stringify({ kind: "chat", text, args: {} }) })
-}
-fetch("data.json").then((r) => r.json()).then((d) => {})
+dash.load((d) => {
+  const cards = document.getElementById("cards")
+  for (const pr of d.prs) {
+    const card = document.createElement("div")
+    const title = document.createElement("h3")
+    title.textContent = `#${pr.number} ${pr.title}`
+    const rebase = document.createElement("button")
+    rebase.dataset.action = "rebase"
+    rebase.dataset.item = String(pr.number)
+    rebase.textContent = "Rebase"
+    card.append(title, rebase)
+    cards.append(card)
+  }
+})
 </script>
 </body>
 </html>

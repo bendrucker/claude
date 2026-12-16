@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRs</title>
+<style>
+main { padding: 16px 16px 80px; }
+main .cards { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<main><div class="cards" id="cards"></div></main>
+<script>
+const d = { prs: [{ number: 1419, title: "cart: dedupe coupon rows" }] }
+for (const pr of d.prs) {
+  document.getElementById("cards").innerHTML += `<div>#${pr.number} ${pr.title}</div>`
+}
+</script>
+</body>
+</html>

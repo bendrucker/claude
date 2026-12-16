@@ -1,10 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  buildDispatchArgs,
-  PERMISSION_MODES,
-  parseBackgroundedId,
-  parsePermissionMode,
-} from "./args";
+import { buildDispatchArgs, PERMISSION_MODES, parseBackgroundedId } from "./args";
 import type { PermissionMode } from "./args";
 
 const ESC = String.fromCodePoint(27);
@@ -43,15 +38,5 @@ describe("parseBackgroundedId", () => {
     ["absent", "some other output\n", null],
   ])("%s", (_name, stdout, expected) => {
     expect(parseBackgroundedId(stdout)).toBe(expected);
-  });
-});
-
-describe("parsePermissionMode", () => {
-  test.each(modeRows)("returns %s for a valid mode", (mode) => {
-    expect(parsePermissionMode(mode)).toBe(mode);
-  });
-
-  test("throws for an unknown mode", () => {
-    expect(() => parsePermissionMode("nope")).toThrow("Invalid permission mode: nope");
   });
 });

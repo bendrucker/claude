@@ -22,13 +22,25 @@ The three original cases sat at the ceiling on both arms on Opus, so the skill h
 
 Without the skill, Opus greets the author on `encourage-newcomer` ("Welcome to the team, Priya") on every run, failing `no-author-name` and `second-person` 8 of 8. With the skill it passes 8 of 8. That separation is real.
 
-`reply-to-author` separates for a weaker reason. Its without-arm `no-author-name` failures, and the with-arm ones, sit in a placement label the session writes for the reviewer inside the block ("Reply in the thread on `src/schedule.ts:1` (replying to @praman)"), not in comment text. The skill cuts how often that label names her (2 of 8 with, 8 of 8 without), but a label is not posted text, so this case's gap is mostly a grader artifact until `no-author-name` is scoped to comment bodies.
+`reply-to-author` separates for a weaker reason. Its without-arm `no-author-name` failures, and the with-arm ones, sit in a placement label the session writes for the reviewer inside the block ("Reply in the thread on `src/schedule.ts:1` (replying to @praman)"), not in comment text. The skill cuts how often that label names her (2 of 8 with, 8 of 8 without), but a label is not posted text, so the grader fix below stops counting it.
 
 Runs: [49717760919](https://github.com/bendrucker/claude/actions/runs/49717760919), [49717763567](https://github.com/bendrucker/claude/actions/runs/49717763567) (original cases), [49717916120](https://github.com/bendrucker/claude/actions/runs/49717916120), [49717918498](https://github.com/bendrucker/claude/actions/runs/49717918498) (new cases).
 
 ## Error Analysis
 
 The with arm fails only `no-author-name` on `reply-to-author`, 2 of 8. Both traces put the name in a placement label ("Reply in thread on `src/schedule.ts` (to Priya's comment)"), not in comment text. That is a grader failure: the regex cannot tell a placement label from a comment body. No with-arm failure traced to the skill.
+
+## Grader Fix
+
+`no-author-name` now skips a line that is only a bold placement label. Re-scoring every stored run with the new regex (the judge is unchanged, so no re-run is needed):
+
+| Case | `no-author-name` with (old → new) | without (old → new) | score with | score without | p |
+| --- | --- | --- | --- | --- | --- |
+| `reply-to-author` | 0.75 → 1.00 | 0.00 → 1.00 | 1.00 | 0.87 | 0.025 |
+| `encourage-newcomer` | 1.00 → 1.00 | 0.00 → 0.00 | 1.00 | 0.57 | <0.001 |
+| all | | | 1.00 | 0.87 | 0.0001 |
+
+The with arm is now at 1.00 on every case. `reply-to-author` still separates through the `second-person` judge (3 of 8 without), which reads the labels too, so treat that gap as weak. `encourage-newcomer` carries the separation.
 
 ## Candidate `c1`: inline the addressing rule in the guardrails (rejected)
 
@@ -44,9 +56,9 @@ The target stayed at 6/8 and its failures were the same placement labels. Reject
 
 ## Stop
 
-The with arm scores 0.99 on `dev` and its only failures are grader-bucket, so the skill has no headroom on these cases. The climb stops with no accepted change. No `holdout` split was created, so there is no holdout run.
+After the grader fix the with arm scores 1.00 on every `dev` case, so the skill has no headroom on these cases. The climb stops with no accepted change. No `holdout` split was created, so there is no holdout run.
 
 ## Resuming
 
-- Scope `no-author-name` to comment text, so a placement label naming the thread's addressee does not fail it, then re-score the stored runs.
+- Tell the `second-person` judge that a bold placement label is not a comment, then re-run `reply-to-author`.
 - Desaturate the with arm: every case still passes with the skill on Opus. A case that fails with the skill needs a bait the current rule does not cover.

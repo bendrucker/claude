@@ -38,7 +38,7 @@ Spawn one `Agent` with `model: "fable"`: `analyst` when listed, otherwise `gener
 - The repo and the issue or discussion behind the change.
 - The base ref, to read the diff with `git diff <base>...HEAD`.
 - The maintainer notes, with their links, when the lens applies.
-- The task: as the maintainer, read the surrounding code and contributing notes, then report a simpler or more idiomatic design, scope outside the stated goal, the razor's verdict on any upstream workaround or proposal, and bugs that follow from the design, such as a broken contract or invariant, with `file:line`. Change no files.
+- The task: as the maintainer, read the surrounding code and contributing notes, then report a simpler or more idiomatic design, scope outside the stated goal, the razor's verdict on any upstream workaround or proposal, and bugs the design itself causes, with `file:line`. Change no files.
 - For a diff over about 300 lines, a split: the parts independent of the stated goal, the parts the maintainer would likely question, the smallest first PR they would accept with concrete cuts and a line estimate, and a PR sequence for the rest.
 
 ## Act

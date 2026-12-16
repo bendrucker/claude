@@ -15,7 +15,11 @@ The body is one paragraph of two to four sentences, in this order:
 1. When the change introduces a named piece, how that piece behaves, in one sentence. Describe it by its defining property ("rejects any key not on the list"), not its configuration.
 1. When the session measured the failure at the scale where it happens, that one figure, in one sentence.
 
-A change to existing behavior can open instead with two bullets, `Before:` and `After:`, one sentence each, stating the behavior and the assumption behind it.
+A change to existing behavior can open instead with two lines, `Before:` and `After:`. They state two conditions the way expected and actual do in a bug report: one short sentence each, with no heading over them and nothing nested under them. The cause, the mechanism, and the evidence go in neither line. When either side needs a second sentence, write the paragraph instead. dotfiles#1220 opened with a 50-word `Before:` paragraph and a 70-word `After:` paragraph, where two lines would have done:
+
+> Before: an alert to-do stayed open after its job passed again.
+>
+> After: the next passing run completes it.
 
 After the paragraph, add at most two short sentences, each holding a fact a reviewer would get wrong without being told. Take them from this list, in order:
 

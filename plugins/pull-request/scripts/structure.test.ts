@@ -38,6 +38,7 @@ describe("measureStructure", () => {
       hiddenWords: evalMeasure.hiddenWords,
       pathSpans: evalMeasure.pathSpans,
       contrastPhrases: evalMeasure.contrastPhrases,
+      maxConditionWords: 0,
     });
   });
 
@@ -54,6 +55,7 @@ describe("measureStructure", () => {
         hiddenWords: 8,
         pathSpans: 0,
         contrastPhrases: 0,
+        maxConditionWords: 0,
       },
     ],
     [
@@ -68,6 +70,7 @@ describe("measureStructure", () => {
         hiddenWords: 4,
         pathSpans: 0,
         contrastPhrases: 0,
+        maxConditionWords: 0,
       },
     ],
     [
@@ -82,6 +85,7 @@ describe("measureStructure", () => {
         hiddenWords: 7,
         pathSpans: 0,
         contrastPhrases: 0,
+        maxConditionWords: 0,
       },
     ],
     [
@@ -96,6 +100,7 @@ describe("measureStructure", () => {
         hiddenWords: 0,
         pathSpans: 0,
         contrastPhrases: 0,
+        maxConditionWords: 0,
       },
     ],
     [
@@ -110,10 +115,40 @@ describe("measureStructure", () => {
         hiddenWords: 0,
         pathSpans: 4,
         contrastPhrases: 4,
+        maxConditionWords: 0,
       },
     ],
   ])("measures %s", (_name, body, expected) => {
     expect(measureStructure(body)).toEqual(expected);
+  });
+});
+
+describe("maxConditionWords", () => {
+  // dotfiles#1220 opened with Before and After paragraphs of 50 and 70 words.
+  const wall = `Before: ${"word ".repeat(49).trim()}\n\nAfter: ${"word ".repeat(69).trim()}`;
+
+  test.each<[string, string, number]>([
+    [
+      "labeled lines, label excluded",
+      "Before: alert to-dos stay open.\n\nAfter: the next pass closes them.",
+      5,
+    ],
+    ["labeled bullets", "- **Before:** one two three\n- **After:** one two", 3],
+    ["a wall of text under labels", wall, 69],
+    [
+      "every block under a Before or After heading",
+      "## Before\n\n- one two three four\n- five six\n\n## After\n\nOne.\n\n## Notes\n\nNot a condition at all.",
+      6,
+    ],
+    ["a label mid-sentence", "Works as it did before: no change.", 0],
+  ])("measures %s", (_name, body, expected) => {
+    expect(measureStructure(body).maxConditionWords).toBe(expected);
+  });
+
+  test("points an overlong condition at the expected-and-actual form", () => {
+    expect(limitsReason(exceededLimits(measureStructure(wall)), wall)).toContain(
+      "words in a Before or After condition 69 > 20, cut 49. State each side in one line",
+    );
   });
 });
 
@@ -127,6 +162,7 @@ describe("exceededLimits", () => {
         proseCodeSpans: 6,
         pathSpans: 1,
         contrastPhrases: 1,
+        maxConditionWords: 20,
       },
       [],
     ],
@@ -138,6 +174,7 @@ describe("exceededLimits", () => {
         proseCodeSpans: 6,
         pathSpans: 1,
         contrastPhrases: 1,
+        maxConditionWords: 20,
       },
       ["visible words"],
     ],
@@ -149,6 +186,7 @@ describe("exceededLimits", () => {
         proseCodeSpans: 9,
         pathSpans: 2,
         contrastPhrases: 3,
+        maxConditionWords: 25,
       },
       [
         "visible words",
@@ -156,6 +194,7 @@ describe("exceededLimits", () => {
         "inline code spans",
         "file paths in inline code",
         "contrast phrases (instead of, rather than, so that, without)",
+        "words in a Before or After condition",
       ],
     ],
   ])("%s", (_name, structure, labels) => {
@@ -195,6 +234,7 @@ describe("limitsReason", () => {
         proseCodeSpans: 7,
         pathSpans: 1,
         contrastPhrases: 1,
+        maxConditionWords: 0,
       }),
     );
     expect(reason).toContain("visible words 156 > 150, cut at least 6, aiming for 142");

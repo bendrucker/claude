@@ -56,7 +56,7 @@ Take the first rule that fits:
 
 `--help` above names the tab multiplexer `--mux` defaults to. When the task calls for a pane or tab and `--help` says no multiplexer hosts this session, use `--mux bg` and say so in the hand-off.
 
-The user finds a background session in `claude agents` and picks it up with `claude attach <target>`. This session follows it with `SendMessage` to `name`, and reads its output with `claude logs <target>`. The ledger, `dispatches.jsonl` in the plugin data dir, records every dispatch.
+The user finds a background session in `claude agents` and picks it up with `claude attach <target>`. This session follows it with `SendMessage` to `name`, and reads its output with `claude logs <target>`. The ledger, `$XDG_STATE_HOME/dispatch-agent/dispatches.jsonl` (`~/.local/state/dispatch-agent` by default), records every dispatch.
 
 ## Run It
 

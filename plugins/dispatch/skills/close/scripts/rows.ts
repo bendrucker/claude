@@ -50,8 +50,8 @@ export function leftBehind(rows: readonly ClosedRow[]): ClosedRow[] {
   return [...latest.values()].filter((row) => (row.dirty ?? 0) > 0 || (row.ahead ?? 0) > 0);
 }
 
-export function closedRows(dataDir: string, onlyLeftBehind: boolean): ClosedRow[] {
-  const rows = readLedger(dataDir).filter(isClosedRow);
+export function closedRows(stateDir: string, onlyLeftBehind: boolean): ClosedRow[] {
+  const rows = readLedger(stateDir).filter(isClosedRow);
   return onlyLeftBehind ? leftBehind(rows) : rows;
 }
 

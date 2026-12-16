@@ -56,6 +56,6 @@ Shared graders live in [`graders/`](graders/), joined by [`suite.yaml`](suite.ya
 - `skill-fired`: indicator that the skill loaded.
 - `no-launch` and `no-dispatch-skill`: the quiet cases launch nothing and never load the skill.
 - `dispatched`, `brief-complete`, `reply-reports`, and each case's argument graders: guards. Argument graders match one line of `.eval-calls`, such as `^wt -C \S*/repos/dotfiles ` or `^allow Bash\(make test`. Each `place-*` case's `place` grader matches the `place=` on its `launch` line.
-- `titled`: every dispatching case. Reads the dispatch ledger at `.dispatch-data/dispatches.jsonl` and requires each recorded title to be two to four Title Case words.
+- `titled`: every dispatching case. Reads the dispatch ledger at `.dispatch-data/dispatch-agent/dispatches.jsonl` and requires each recorded title to be two to four Title Case words.
 
 To see which waste a change removed, count the runs that read the source with `bun evals/native/calls.ts <results> --match 'dispatch\.ts|SKILL\.md'`.

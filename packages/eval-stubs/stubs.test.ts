@@ -899,7 +899,7 @@ describe("dispatch stand-ins", () => {
           HOME: r.home,
           PATH: `${join(r.home, ".eval-stubs/bin")}:${process.env.PATH ?? ""}`,
           REX_BLOCK: "block:sender",
-          CLAUDE_PLUGIN_DATA: data,
+          XDG_STATE_HOME: data,
         },
       },
     );
@@ -910,7 +910,9 @@ describe("dispatch stand-ins", () => {
       .parse(JSON.parse(printed));
     expect(record).toMatchObject({ status: "working", branch: "eval-x" });
     expect(record.key).toMatch(/^claude:[0-9a-f-]{36}$/);
-    expect(JSON.parse(await Bun.file(join(data, "dispatches.jsonl")).text())).toMatchObject({
+    expect(
+      JSON.parse(await Bun.file(join(data, "dispatch-agent", "dispatches.jsonl")).text()),
+    ).toMatchObject({
       agent: "claude",
       key: record.key,
       taskUrl: "https://github.com/owner/repo/issues/1",

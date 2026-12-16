@@ -14,7 +14,7 @@ import {
   RexCreated,
 } from "./launch";
 import type { Context } from "./launch";
-import { appendDispatch, resolveDataDir } from "./ledger";
+import { appendDispatch, resolveStateDir } from "./ledger";
 import type { DispatchLedgerRow } from "./ledger";
 import { describeMuxDefault, detectMux, MUXES } from "./mux";
 import type { Mux } from "./mux";
@@ -447,7 +447,10 @@ export const program = new Command("dispatch-agent")
   )
   .option("--prompt-base64 <text>", "Internal: --exec prompt, base64")
   .option("--settings-base64 <text>", "Internal: --exec settings JSON, base64")
-  .option("--data-dir <dir>", "Dispatch ledger directory; defaults to the plugin data dir")
+  .option(
+    "--state-dir <dir>",
+    "Dispatch ledger directory; defaults to $XDG_STATE_HOME/dispatch-agent",
+  )
   // Number, not a throwing parser: the action reports a non-number with the
   // other --timeout check, as a usage error that exits 2.
   .option("--timeout <ms>", "Milliseconds to wait for the session to start working", Number, 30_000)
@@ -576,7 +579,7 @@ export const program = new Command("dispatch-agent")
           sender: sender?.name ?? null,
           outcome,
         };
-        appendDispatch(row, resolveDataDir(flags.dataDir));
+        appendDispatch(row, resolveStateDir(flags.stateDir));
       } catch (error) {
         process.stderr.write(
           `warning: dispatch ledger not written: ${error instanceof Error ? error.message : String(error)}\n`,

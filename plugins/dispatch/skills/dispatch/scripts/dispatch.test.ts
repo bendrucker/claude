@@ -47,7 +47,7 @@ import type {
   Start,
   Status,
 } from "./dispatch";
-import { appendDispatch, ledgerPath, resolveDataDir } from "./ledger";
+import { appendDispatch, ledgerPath, resolveStateDir } from "./ledger";
 
 const ok = (stdout: string): CommandResult => ({ code: 0, stdout, stderr: "" });
 const fail = (stderr: string, code = 1): CommandResult => ({ code, stdout: "", stderr });
@@ -1855,7 +1855,7 @@ describe("probeWorktreeAdmin", () => {
 
 describe("ledger", () => {
   test("appends a row under the data-dir override", async () => {
-    const dataDir = resolveDataDir(mkdtempSync(join(tmpdir(), "dispatch-ledger-")));
+    const stateDir = resolveStateDir(mkdtempSync(join(tmpdir(), "dispatch-ledger-")));
     const row = {
       ts: "2026-09-17T00:00:00.000Z",
       task: "do the thing",
@@ -1871,25 +1871,36 @@ describe("ledger", () => {
       outcome: "dispatched" as const,
     };
 
-    appendDispatch(row, dataDir);
-    appendDispatch({ ...row, branch: "other" }, dataDir);
+    appendDispatch(row, stateDir);
+    appendDispatch({ ...row, branch: "other" }, stateDir);
 
-    const rows = (await Bun.file(ledgerPath(dataDir)).text())
+    const rows = (await Bun.file(ledgerPath(stateDir)).text())
       .trimEnd()
       .split("\n")
       .map((line) => LedgerRow.parse(JSON.parse(line)));
     expect(rows).toEqual([row, { ...row, branch: "other" }]);
   });
 
-  test("defaults to the dispatch plugin's data dir", () => {
-    const saved = process.env.CLAUDE_PLUGIN_DATA;
-    delete process.env.CLAUDE_PLUGIN_DATA;
-    try {
-      expect(resolveDataDir()).toEndWith(join("plugins", "data", "dispatch-bendrucker"));
-    } finally {
-      if (saved != null) {
-        process.env.CLAUDE_PLUGIN_DATA = saved;
-      }
-    }
+  test("defaults to the XDG state dir, then to ~/.local/state", () => {
+    expect(resolveStateDir(undefined, { HOME: "/h", XDG_STATE_HOME: "/s" })).toBe(
+      "/s/dispatch-agent",
+    );
+    expect(resolveStateDir(undefined, { HOME: "/h", XDG_STATE_HOME: "" })).toBe(
+      "/h/.local/state/dispatch-agent",
+    );
+    expect(resolveStateDir("/override", { HOME: "/h" })).toBe("/override");
+  });
+
+  test("moves a ledger left in the plugin data dir, once", async () => {
+    const home = mkdtempSync(join(tmpdir(), "dispatch-home-"));
+    const legacy = join(home, ".claude/plugins/data/dispatch-bendrucker/dispatches.jsonl");
+    await Bun.write(legacy, "old\n");
+    const state = resolveStateDir(undefined, { HOME: home });
+    expect(await Bun.file(ledgerPath(state)).text()).toBe("old\n");
+    expect(await Bun.file(legacy).exists()).toBe(false);
+
+    await Bun.write(legacy, "stale\n");
+    resolveStateDir(undefined, { HOME: home });
+    expect(await Bun.file(ledgerPath(state)).text()).toBe("old\n");
   });
 });

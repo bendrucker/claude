@@ -53,4 +53,4 @@ Run `claude-dispatch-close close --target <name>`. It refuses a pane this sessio
 
 ## Ledger
 
-Every close and park appends a row to the dispatch ledger. `claude-dispatch-close report --count` counts them per event. `claude-dispatch-close report --left-behind` lists closed sessions that left uncommitted or unpushed work. A failed handoff logs to `close-resume-<session>.log` in the dispatch data directory and appends an `ended` row whose summary starts with `resume failed:`.
+Every close and park appends a row to the dispatch ledger. `claude-dispatch-close report --count` counts them per event. `claude-dispatch-close report --left-behind` lists closed sessions that left uncommitted or unpushed work. A failed handoff logs to `close-resume-<session>.log` in the dispatch state directory and appends an `ended` row whose summary starts with `resume failed:`.

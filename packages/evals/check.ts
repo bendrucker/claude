@@ -19,7 +19,7 @@ export interface Mismatch {
 /** Reads every file under a directory by relative path, or undefined when there is none. */
 async function readFiles(dir: string): Promise<Map<string, string> | undefined> {
   // `**/*` skips dotfiles and dot directories, which a file-target grader may read, such as
-  // `.eval-verdicts` or `.dispatch-data/dispatches.jsonl`.
+  // `.eval-verdicts` or `.dispatch-data/dispatch-agent/dispatches.jsonl`.
   const entries = globSync(["**/*", "**/.*", "**/.*/**/*", "**/.*/**/.*"], {
     cwd: dir,
     withFileTypes: true,

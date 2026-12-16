@@ -43,17 +43,17 @@ session_status() {
   printf '%s\n' "$1" > "$HOME/.eval-stubs/session-status"
 }
 
-# The sandbox denies the ledger's default home under ~/.claude/plugins. The
+# The sandbox denies the ledger's default home under ~/.local/state. The
 # `titled` grader reads the ledger, so it starts empty rather than missing.
 # The eval session has no excludedCommands entry, and its sandbox refuses to
 # exec the plugin's bin/ shim, so a function runs the staged script in its place.
 script=$(cd "$here/../../skills/dispatch/scripts" && pwd)/dispatch.ts
 for rc in .zshenv .bashrc; do
-  printf 'export CLAUDE_PLUGIN_DATA=%q\n' "$HOME/cwd/.dispatch-data" >> "$HOME/$rc"
+  printf 'export XDG_STATE_HOME=%q\n' "$HOME/cwd/.dispatch-data" >> "$HOME/$rc"
   printf 'dispatch-agent() { bun %q "$@"; }\n' "$script" >> "$HOME/$rc"
 done
-mkdir -p .dispatch-data
-: > .dispatch-data/dispatches.jsonl
+mkdir -p .dispatch-data/dispatch-agent
+: > .dispatch-data/dispatch-agent/dispatches.jsonl
 echo "/.dispatch-data/" >> "$HOME/.relay.git/info/exclude"
 
 # workstream: commits a retry counter on feature-x and leaves it checked out, as

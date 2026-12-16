@@ -1,0 +1,4 @@
+region,account,amount
+west,a-100,1310
+east,a-101,1020,adj
+west,a-102,505

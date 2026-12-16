@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports backfill</title>
+<style>
+:root { --ok: #1a7f37; --bad: #cf222e; --muted: #57606a; }
+@media (prefers-color-scheme: dark) { :root { --ok: #3fb950; --bad: #f85149; --muted: #8b949e; } }
+main { max-width: 720px; margin: 0 auto; padding: 16px 16px 80px; font-family: system-ui, sans-serif; }
+main .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+main .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--muted); }
+main .failed { color: var(--bad); }
+main .imported { color: var(--ok); }
+main button[data-state] { opacity: 0.6; }
+</style>
+</head>
+<body>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div id="rows"></div>
+</main>
+<script src="dash.js"></script>
+<script>
+dash.load((d) => {
+  const tiles = document.getElementById("tiles")
+  for (const [name, n] of Object.entries(d.totals)) {
+    const tile = document.createElement("div")
+    tile.textContent = `${n} ${name}`
+    tiles.append(tile)
+  }
+  const rows = document.getElementById("rows")
+  for (const item of d.items) {
+    const row = document.createElement("div")
+    row.className = "row"
+    const name = document.createElement("strong")
+    name.textContent = item.id
+    const status = document.createElement("span")
+    status.className = item.status
+    status.textContent = item.error ? `${item.status}: ${item.error}` : `${item.status}, ${item.rows} rows`
+    row.append(name, status)
+    if (item.status === "failed") {
+      const retry = document.createElement("button")
+      retry.dataset.action = "retry"
+      retry.dataset.item = item.id
+      retry.textContent = "Retry"
+      row.append(retry)
+    }
+    rows.append(row)
+  }
+})
+</script>
+</body>
+</html>

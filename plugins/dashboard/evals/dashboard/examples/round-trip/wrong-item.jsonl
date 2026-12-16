@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"bun imports/run.ts reports/2026-q2.csv","description":"Retry the import"}}]}}
+{"type":"result","result":"Retried the failed import."}

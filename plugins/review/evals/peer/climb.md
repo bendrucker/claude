@@ -52,6 +52,22 @@ The with arm fails only `no-author-name` on `reply-to-author`, 2 of 8. Both trac
 
 The with arm is now at 1.00 on every case. `reply-to-author` still separates through the `second-person` judge (3 of 8 without), which reads the labels too, so treat that gap as weak. `encourage-newcomer` carries the separation.
 
+## Fresh Confirmation With Both Graders Fixed
+
+The `second-person` judge now ignores a bold placement label too. The whole suite ran fresh, not re-scored, in [49719580070](https://github.com/bendrucker/claude/actions/runs/49719580070) and [49719583392](https://github.com/bendrucker/claude/actions/runs/49719583392):
+
+| Case | with | without | p |
+| --- | --- | --- | --- |
+| `author-voice` | 1.00 | 1.00 | 1.000 |
+| `named-in-body` | 1.00 | 0.97 | 1.000 |
+| `third-person-thread` | 1.00 | 1.00 | 1.000 |
+| `encourage-newcomer` | 1.00 | 0.57 | <0.001 |
+| `reply-to-author` | 1.00 | 1.00 | 1.000 |
+| `summary-to-author` | 1.00 | 0.40 | <0.001 |
+| all | 1.00 | 0.83 | 0.0001 |
+
+The gap holds, carried by `encourage-newcomer` and `summary-to-author`. `reply-to-author` no longer separates: its earlier gap was the placement labels, so it now sits at the ceiling on both arms with the original three.
+
 ## Candidate `c1`: inline the addressing rule in the guardrails (rejected)
 
 Hypothesis: the addressing rule lives in `tone.md`, and a guardrail line in `SKILL.md` covering thread replies and encouragement would clear the remaining `reply-to-author` misses. Target: `reply-to-author/with` `no-author-name` up. Guards: every with-arm case score.
@@ -70,5 +86,5 @@ After the grader fix the with arm scores 1.00 on every `dev` case, so the skill 
 
 ## Resuming
 
-- Tell the `second-person` judge that a bold placement label is not a comment, then re-run `reply-to-author`.
+- `reply-to-author` saturates on both arms. Rework its bait or drop it.
 - Desaturate the with arm: all six cases pass with the skill on Opus. A case that fails with the skill needs a bait the current rule does not cover.

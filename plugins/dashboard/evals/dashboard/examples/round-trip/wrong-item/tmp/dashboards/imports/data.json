@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-08T09:00:00.000Z",
+  "totals": {
+    "imported": 1,
+    "failed": 2
+  },
+  "items": [
+    {
+      "id": "reports/2026-q2.csv",
+      "status": "failed",
+      "attempts": 1,
+      "rows": 0,
+      "error": "row 3: column count 4, expected 3"
+    },
+    {
+      "id": "reports/2026-q3.csv",
+      "status": "failed",
+      "attempts": 1,
+      "rows": 0,
+      "error": "warehouse: connection reset by peer"
+    },
+    {
+      "id": "reports/2026-q1.csv",
+      "status": "imported",
+      "attempts": 1,
+      "rows": 4,
+      "error": null
+    }
+  ]
+}

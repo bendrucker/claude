@@ -1,13 +1,15 @@
 #!/usr/bin/env bun
 
-// Holds a drafted PR body file to the structure limits as soon as it is
-// written. An over-limit draft gets cut before anyone reviews it.
+// Holds a drafted PR body file to the structure limits and the evidence
+// requirement as soon as it is written, so a draft is fixed before anyone
+// reviews it. A body sent through `gh api` meets no other check.
 
 import { basename, dirname } from "node:path";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { branchBody } from "./current-body";
 import { DRAFT_NAME, endorsementsDir, isEndorsed } from "./endorsement";
+import { EVIDENCE_REASON, judgeEvidence } from "./evidence";
 import { judgeLimits } from "./limits-verdict";
 import { limitsReason, measureStructure } from "./structure";
 import { eventsRoot, recordValidation } from "./validation-events";
@@ -41,24 +43,45 @@ export async function checkDraft(
     return null;
   }
   const body = await draft.text();
-  const { exceeded, waiver } = await judgeLimits(body, {
-    endorsed: (text) => isEndorsed(text, waivers.endorsements),
-    currentBody: () => waivers.branchBody(dirname(file)),
-  });
+  let current: Promise<string | null> | undefined;
+  const sources = {
+    endorsed: (text: string) => isEndorsed(text, waivers.endorsements),
+    currentBody: () => (current ??= waivers.branchBody(dirname(file))),
+  };
+  const { exceeded, waiver } = await judgeLimits(body, sources);
+  const evidence = await judgeEvidence(body, { ...sources, creates: null });
   if (input.session_id !== undefined) {
-    const rules = exceeded.length > 0 ? ["structure-limits"] : [];
+    const rules = [
+      ...(exceeded.length > 0 ? ["structure-limits"] : []),
+      ...(evidence.missing ? ["evidence"] : []),
+    ];
     const structure = measureStructure(body);
     await recordValidation(
-      { sessionId: input.session_id, verb: "draft", rules, structure, waiver },
+      {
+        sessionId: input.session_id,
+        verb: "draft",
+        rules,
+        structure,
+        waiver,
+        evidenceWaiver: evidence.waiver,
+      },
       events,
     );
   }
-  if (exceeded.length === 0) {
+  const reasons = [
+    ...(exceeded.length > 0
+      ? [
+          `Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. ${limitsReason(exceeded, body)}`,
+        ]
+      : []),
+    ...(evidence.missing ? [EVIDENCE_REASON] : []),
+  ];
+  if (reasons.length === 0) {
     return null;
   }
   return {
     decision: "block",
-    reason: `The PR body draft in \`${file}\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. ${limitsReason(exceeded, body)}`,
+    reason: `The PR body draft in \`${file}\` would be denied at create or edit. ${reasons.join(" ")}`,
   };
 }
 

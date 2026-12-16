@@ -8,6 +8,7 @@ import { decide, headingCaseCorrection, scanBody } from "./body-rules";
 import type { BodyContext } from "./body-rules";
 import { currentBody } from "./current-body";
 import { endorsementsDir, isEndorsed } from "./endorsement";
+import { judgeEvidence } from "./evidence";
 import type { HeadingCaseViolation } from "./heading-case";
 import { judgeLimits } from "./limits-verdict";
 import { gitRepo } from "./repo";
@@ -80,12 +81,21 @@ export async function processInput(
   const cwd = input.cwd ?? process.cwd();
   const resolved = await resolveBody(command, cwd);
   const body = resolved.kind === "text" ? resolved.text : "";
-  const verdict = await judgeLimits(body, {
-    endorsed: (text) => isEndorsed(text, waivers.endorsements),
-    currentBody: () => waivers.currentBody(command, effectiveCwd(command, cwd)),
-  });
+  let current: Promise<string | null> | undefined;
+  const sources = {
+    endorsed: (text: string) => isEndorsed(text, waivers.endorsements),
+    currentBody: () => (current ??= waivers.currentBody(command, effectiveCwd(command, cwd))),
+  };
+  const verdict = await judgeLimits(body, sources);
+  // Only a body the command sets owes evidence. An unreadable one is denied on
+  // its own, and a command that sets none leaves the body to the CLI.
+  const evidence =
+    resolved.kind === "text"
+      ? await judgeEvidence(body, { ...sources, creates: verb.endsWith(" create") })
+      : { missing: false, waiver: null };
   const context: Partial<BodyContext> = {
     limits: verdict.exceeded,
+    missingEvidence: evidence.missing,
     title: extractTitle(command),
     unreadable: resolved.kind === "unreadable" ? resolved.detail : null,
     ...gitRepo(effectiveCwd(command, cwd)),
@@ -99,6 +109,7 @@ export async function processInput(
       rules,
       structure: measureStructure(body),
       waiver: verdict.waiver,
+      evidenceWaiver: evidence.waiver,
     };
     await recordValidation(event, events);
   }

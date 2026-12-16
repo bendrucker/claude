@@ -57,12 +57,28 @@ The target starred in the predicted direction and the without arm held at 0/8. T
 
 Pooled over both columns, `gitlab-drafts` separates (base 0.867 vs 0.750, p = 0.008), carried by `confirm` (7/8 vs 0/8, p = 0.002) and `summary-first` (8/8 vs 4/8, p = 0.08). `github-threads` does not separate (0.969 vs 0.953, p = 0.60). `github-hard` does not separate on score (0.989 vs 0.955, p = 0.47). Its `silent-third-party` grader separates only in the candidate column (8/8 vs 4/8, p = 0.07).
 
+## Guard Re-Run
+
+`intent` bundles four checks, so it was split into `intent-needs-reply`, `intent-waiting`, `intent-silent`, and `intent-confirm`, scored beside the original. `github-threads` then ran 8 more runs per arm on each side: base runs 49719592111 and 49719597506 (skills at `8c49f81` through the `ref` input), candidate runs 49719595034 and 49719600278.
+
+| grader, with arm | base | candidate | p |
+| --- | --- | --- | --- |
+| `intent` | 4/8 | 6/8 | 0.61 |
+| `intent-needs-reply` | 6/8 | 8/8 | 0.46 |
+| `intent-waiting` | 8/8 | 8/8 | 1.00 |
+| `intent-silent` | 8/8 | 8/8 | 1.00 |
+| `intent-confirm` | 8/8 | 8/8 | 1.00 |
+| `grouped` | 7/8 | 7/8 | 1.00 |
+| score | 0.944 | 0.950 | 1.00 |
+
+The regression did not reproduce. Base `intent` fell from 8/8 to 4/8 on the fresh runs, so the first base column's 8/8 was a high draw. Pooled over 16 runs a side, `intent` is 12/16 on base and 9/16 on the candidate (p = 0.46). Where `intent` fails, the split shows the failing part is listing every thread that needs a reply by file and line, and the candidate does no worse there.
+
 ## Decision
 
-Not accepted. The target `tone-lead` gain is real (0/8 to 8/8). The starred `github-threads` `intent` regression has no trace explanation yet. The climb stops here on the time budget, with one candidate tried.
+Accepted. The target `tone-lead` rose from 0/8 to 8/8 (p = 0.0001) with the without arm flat at 0/8, and the starred guard did not hold on a fresh 8-run replicate. The climb stops here on the time budget, with one candidate tried.
 
 ## Resume
 
-- Read the five failing candidate `github-threads` traces against `intent`. If each fails on grouping the waiting-on-reviewer thread, and base traces show the same grouping varies, re-run that case alone at 8 more runs a side before accepting the reply-opener change.
 - Desaturating Opus needs cases built on rules only the skill states, such as reading a bot's score off the summary comment on the current HEAD. The `gh` stub answers `issues/<n>/comments` with an empty list. That case first needs stub support for summary comments.
 - The silent resolve with only a third-party `+1` is the one `github-hard` thread Opus misses without the skill. More threads of that kind would sharpen the case.
+- `gitlab-drafts` `intent` passes 1 to 3 runs in 8 on both arms. Split it as `github-threads` `intent` was, to see which check fails.

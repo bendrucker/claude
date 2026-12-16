@@ -98,11 +98,7 @@ describe("shapeFlaws", () => {
       "```\ndiff --git a/alerts.yaml b/alerts.yaml\n@@ -3 +3 @@\n-  channel: ops\n+  channel: integrations\n```",
       ["diff-echo"],
     ],
-    [
-      "a claim beside a link",
-      "All tests pass: [run](https://ci.example.com/runs/1)",
-      ["claim"],
-    ],
+    ["a claim beside a link", "All tests pass: [run](https://ci.example.com/runs/1)", ["claim"]],
   ])("refuses %s", (_name, section, expected) => {
     expect(flawIds(section)).toEqual(expected);
   });
@@ -128,8 +124,14 @@ describe("shapeFlaws", () => {
       "an uploaded recording",
       '<video src="https://user-images.example.com/after.mp4" controls></video>',
     ],
-    ["before and after screenshots side by side", "| Before | After |\n| --- | --- |\n| ![](before.png) | ![](after.png) |"],
-    ["a table of measurements", "| Case | Base | Change |\n| --- | --- | --- |\n| p50 | 410 ms | 95 ms |"],
+    [
+      "before and after screenshots side by side",
+      "| Before | After |\n| --- | --- |\n| ![](before.png) | ![](after.png) |",
+    ],
+    [
+      "a table of measurements",
+      "| Case | Base | Change |\n| --- | --- | --- |\n| p50 | 410 ms | 95 ms |",
+    ],
     ["a link to a run", "[Eval run](https://ci.example.com/runs/1)"],
     [
       "lint findings",

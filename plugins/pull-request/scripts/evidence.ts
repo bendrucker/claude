@@ -149,12 +149,7 @@ const COMMAND = /^\$ +(.+)$/;
 // A unified diff's file and hunk headers, which appear only in a pasted diff.
 const DIFF_HEADER = /^(?:diff --git |@@ -\d)/;
 
-export type EvidenceFlawId =
-  | "claim"
-  | "bare-command"
-  | "no-substance"
-  | "unproven"
-  | "diff-echo";
+export type EvidenceFlawId = "claim" | "bare-command" | "no-substance" | "unproven" | "diff-echo";
 
 export interface EvidenceFlaw {
   id: EvidenceFlawId;

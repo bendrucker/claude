@@ -214,6 +214,7 @@
         "~/.cache",
         "~/.local/state/friction",
         "~/.local/state/rex-try",
+        "~/Library/Application Support/rex/servers",
         "~/.local/state/ah",
         "~/.local/share/terminal-browser-*/**/*",
         "~/.local/state/terminal-browser-*/**/*",

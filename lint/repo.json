@@ -28,6 +28,18 @@
       }
     },
     {
+      // Browser scripts a skill copies into a page. The tsconfig carries no DOM lib, so the
+      // type-aware rules see document and every DOM value as unresolved.
+      "files": ["plugins/*/skills/*/assets/**/*.js"],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    },
+    {
       "files": ["plugins/*/mod/**"],
       "rules": {
         "typescript/strict-boolean-expressions": "off",

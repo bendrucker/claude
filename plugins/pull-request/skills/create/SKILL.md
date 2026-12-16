@@ -33,7 +33,6 @@ The commit log, PR template, CONTRIBUTING notes, and review-bot config in the co
 
 ## Context
 
-- Remote URL: !`git remote get-url origin`
 - Review bot: !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/detect-bot.ts"`
 - PR Template: !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/pr-template.ts"`
 

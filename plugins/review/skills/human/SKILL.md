@@ -49,7 +49,7 @@ Ben reads the change in the order you give him, so he should meet what can break
 
 Risk is what a wrong edit costs and how far it reaches: persisted data and migrations, auth and permissions, public interfaces and their callers, concurrency, error paths, and removed behavior rank high. Follow each entry with a reason of a few words naming what breaks if it is wrong. Collapse renames, formatting, lockfiles, and generated files into one last line.
 
-When `sem` is installed, run `sem impact --diff <base>..HEAD --json` before ranking a diff, with `<base>` the caller's base or the default branch. Each changed entity's report lists its transitive dependents and the tests that reach it: rank many dependents with no reaching test highest. Without `sem`, or for a document, rank from the diff alone.
+When `sem` is installed, run `sem impact --json` on the same diff Ben will see before ranking it: `--diff HEAD` for the working diff, or `--diff <ref>..HEAD` when the caller resolved a base. It prints one JSON line per changed entity. Rank highest where `impact.total` is large and `noTestReaches` is true, and treat `callersComplete: false` as wider reach than counted. Without `sem`, or for a document, rank from the diff alone.
 
 Rank on a re-request too, covering only what changed since the last round.
 

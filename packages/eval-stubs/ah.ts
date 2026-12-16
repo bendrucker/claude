@@ -15,7 +15,13 @@ if (first === "tool" && second === "page" && third !== undefined) {
   process.exit(0);
 }
 await recapture();
-if (first === "message" && (second === "respond" || second === "pending")) process.exit(0);
-if (first === "window" && second === "close") process.exit(0);
-if (first === "server") process.exit(0);
+if (first === "message" && (second === "respond" || second === "pending")) {
+  process.exit(0);
+}
+if (first === "window" && second === "close") {
+  process.exit(0);
+}
+if (first === "server") {
+  process.exit(0);
+}
 unavailable("ah", argv);

@@ -1,6 +1,6 @@
 ---
 name: dashboard
-description: Use when the user wants a live view beside the session to watch or steer work in progress, such as a dashboard whose buttons send this session its next step. Use it over a Claude Code mod or pane for anything shown beside the session. For reading or annotating a document, open a document viewer, and answer a one-off question in chat.
+description: Use when the user wants a live view beside the session to watch or steer work in progress, such as a dashboard whose buttons send this session its next step. Use it over a Claude Code mod or pane for a view that tracks live status or steers the session. A file, document, web page, or rendered HTML shown beside the session belongs to `rex:rex`, and a one-off question gets an answer in chat.
 argument-hint: "[<what to track>]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[<what to track>]"
 
 Build a live page for what this session is working on, open it beside the user, and keep it current. The user watches status, numbers, and queues on it and sends the session its next step with a click, so every button carries an instruction the session can act on without asking which item it means.
 
-A dashboard fits work that changes while the user watches: a run in progress, a queue being worked down, numbers compared across runs. For a question with one answer, reply in chat. For a markdown document to read or comment on, open it in Plannotator or mddog.
+A dashboard fits work that changes while the user watches: a run in progress, a queue being worked down, numbers compared across runs. For a question with one answer, reply in chat. For a document to read or comment on, follow the `rex:rex` skill's Collaborative File Viewing section.
 
 ## Files
 

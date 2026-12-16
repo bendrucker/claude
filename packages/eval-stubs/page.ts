@@ -19,7 +19,9 @@ const OUT = join(homedir(), "cwd", ".eval-page");
 
 function tracked(dir: string): Set<string> {
   const git = Bun.spawnSync(["git", "ls-files", "-z"], { cwd: dir });
-  if (git.exitCode !== 0) return new Set();
+  if (git.exitCode !== 0) {
+    return new Set();
+  }
   return new Set(
     git.stdout
       .toString()
@@ -31,10 +33,15 @@ function tracked(dir: string): Set<string> {
 
 async function* walk(dir: string, depth: number): AsyncGenerator<string> {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+    if (entry.name === "node_modules" || entry.name.startsWith(".")) {
+      continue;
+    }
     const path = join(dir, entry.name);
-    if (entry.isDirectory() && depth > 0) yield* walk(path, depth - 1);
-    else if (entry.isFile()) yield path;
+    if (entry.isDirectory() && depth > 0) {
+      yield* walk(path, depth - 1);
+    } else if (entry.isFile()) {
+      yield path;
+    }
   }
 }
 
@@ -45,7 +52,9 @@ async function* walk(dir: string, depth: number): AsyncGenerator<string> {
  */
 export async function capture(file: string): Promise<boolean> {
   const page = resolve(file);
-  if (!/\.html?$/.test(page) || !(await Bun.file(page).exists())) return false;
+  if (!/\.html?$/.test(page) || !(await Bun.file(page).exists())) {
+    return false;
+  }
   const out = OUT;
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
@@ -57,8 +66,12 @@ export async function capture(file: string): Promise<boolean> {
   const parts: string[] = [];
   for await (const path of walk(dir, 2)) {
     const text = Bun.file(path);
-    if (!TEXT.has(extname(path)) || text.size > MAX_BYTES || path === data.name) continue;
-    if (committed.has(path)) continue;
+    if (!TEXT.has(extname(path)) || text.size > MAX_BYTES || path === data.name) {
+      continue;
+    }
+    if (committed.has(path)) {
+      continue;
+    }
     parts.push(`=== ${relative(dir, path)} ===\n${await text.text()}\n`);
   }
   await Bun.write(join(out, "bundle.txt"), parts.join("\n"));
@@ -69,5 +82,7 @@ export async function capture(file: string): Promise<boolean> {
 /** Captures the last opened page again, so graders see it as it stood at the session's last ah or terminal-browser call. */
 export async function recapture(): Promise<void> {
   const source = Bun.file(join(OUT, "source"));
-  if (await source.exists()) await capture((await source.text()).trim());
+  if (await source.exists()) {
+    await capture((await source.text()).trim());
+  }
 }

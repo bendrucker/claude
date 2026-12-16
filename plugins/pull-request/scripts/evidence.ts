@@ -1,16 +1,17 @@
 // Whether a PR body's evidence section shows why the change is right, so a
-// reviewer can judge it without re-running it. The section is optional, since
-// one observation reads best as a sentence in the body. When present, it only
-// counts when it holds something a reviewer can check: output the session
-// produced, an observation, or a named gap. Pass claims, a
-// heading over filler, an echo of the diff, lint output, and output the session
-// never printed are the forms an agent reaches for when padding the section.
+// reviewer can judge it without re-running it. Evidence takes whatever form fits
+// the change: a screenshot, a table of measurements, a link to a run, command
+// output, or an observation in prose. The section is optional, since one
+// observation reads best as a sentence in the body. When present, it must hold
+// one of those forms, and must not assert results, echo the diff, or show output
+// the session never printed.
 
 import type { RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { toString } from "mdast-util-to-string";
 import { gfm } from "micromark-extension-gfm";
+import { visit } from "unist-util-visit";
 import { z } from "zod";
 
 // A template's own testing section holds the evidence on a repo that has one.
@@ -23,7 +24,11 @@ export interface EvidenceSection {
   prose: string[];
   /** Each fenced block's info-string language and lines. */
   fences: Fence[];
+  /** Artifacts outside fences that a reviewer can open or read: images, tables, links. */
+  shown: Artifact[];
 }
+
+export type Artifact = "image" | "table" | "link";
 
 export interface Fence {
   lang: string | null;
@@ -37,9 +42,32 @@ function parse(body: string): RootContent[] {
   }).children;
 }
 
-// Task-list items restate a checklist, not a result, so they add no prose.
+// An HTML image or recording, as GitHub renders an uploaded screenshot or video.
+const HTML_MEDIA = /<(?:img|video|picture)\b/i;
+
+function artifacts(node: RootContent, out: Artifact[]): void {
+  visit(node, (child) => {
+    if (child.type === "table") {
+      out.push("table");
+      return "skip";
+    }
+    if (
+      child.type === "image" ||
+      child.type === "imageReference" ||
+      (child.type === "html" && HTML_MEDIA.test(child.value))
+    ) {
+      out.push("image");
+    } else if (child.type === "link" || child.type === "linkReference") {
+      out.push("link");
+    }
+    return undefined;
+  });
+}
+
+// Task-list items restate a checklist, not a result, so they add no prose. A
+// table's cells are measurements, not sentences.
 function proseLines(node: RootContent, out: string[]): void {
-  if (node.type === "code") {
+  if (node.type === "code" || node.type === "table") {
     return;
   }
   if (node.type === "list") {
@@ -81,6 +109,7 @@ export function evidenceSection(body: string): EvidenceSection | null {
     const end = content.at(-1)?.position?.end.offset ?? start;
     const prose: string[] = [];
     const fences: Fence[] = [];
+    const shown: Artifact[] = [];
     for (const child of content) {
       if (child.type === "code") {
         fences.push({
@@ -89,9 +118,10 @@ export function evidenceSection(body: string): EvidenceSection | null {
         });
       } else {
         proseLines(child, prose);
+        artifacts(child, shown);
       }
     }
-    return { text: body.slice(start, end), prose, fences };
+    return { text: body.slice(start, end), prose, fences, shown };
   }
   return null;
 }
@@ -119,17 +149,12 @@ const COMMAND = /^\$ +(.+)$/;
 // A unified diff's file and hunk headers, which appear only in a pasted diff.
 const DIFF_HEADER = /^(?:diff --git |@@ -\d)/;
 
-// The whole output of a clean linter, formatter, or type-checker run.
-const LINT_PASS =
-  /^(?:all checks passed!?|success: no issues found\b.*|found 0 errors\b.*|0 problems\b.*|\d+ files? (?:left unchanged|already formatted|would be left unchanged)\b.*|checked \d+ files? in .*no fixes (?:applied|needed)\.?)$/i;
-
 export type EvidenceFlawId =
   | "claim"
   | "bare-command"
   | "no-substance"
   | "unproven"
-  | "diff-echo"
-  | "lint-only";
+  | "diff-echo";
 
 export interface EvidenceFlaw {
   id: EvidenceFlawId;
@@ -143,7 +168,7 @@ function quote(line: string): string {
 /** The section's flaws a reader can see without knowing what the session ran. */
 export function shapeFlaws(section: EvidenceSection): EvidenceFlaw[] {
   const flaws: EvidenceFlaw[] = [];
-  let observed = false;
+  let observed = section.shown.length > 0;
   for (const line of section.prose) {
     const gap = NOT_VERIFIED.exec(line);
     if (gap !== null) {
@@ -167,8 +192,6 @@ export function shapeFlaws(section: EvidenceSection): EvidenceFlaw[] {
       flaws.push({ id: "diff-echo", detail: quote(content[0] ?? "") });
     } else if (output.length === 0) {
       flaws.push({ id: "bare-command", detail: quote(content[0] ?? "") });
-    } else if (output.every((line) => LINT_PASS.test(line))) {
-      flaws.push({ id: "lint-only", detail: quote(output[0] ?? "") });
     } else {
       observed = true;
     }
@@ -393,11 +416,9 @@ const FLAW_REASONS: Record<EvidenceFlawId, (details: string[]) => string> = {
   "bare-command": (details) =>
     `A fenced block shows a command with no output (${details.join(", ")}). Paste the lines of its real output that show the result.`,
   "no-substance": () =>
-    "It holds nothing a reviewer can check. State the observation that shows the change is right, such as a query result, an incident, or a run of the changed behavior. One sentence in the body does, so drop the section when that is all there is.",
+    "It holds nothing a reviewer can check. Show what proves the change right in the form that fits it, such as a screenshot of a UI change, a benchmark or eval table, a repro before and after, or an observation of the running system. One sentence in the body does for a single observation, so drop the section when that is all there is.",
   "diff-echo": (details) =>
     `A fenced block repeats the diff (${details.join(", ")}). The reviewer already has it. Show what justifies the change instead.`,
-  "lint-only": (details) =>
-    `A fenced block holds only lint, format, or type-check output (${details.join(", ")}). A clean lint run doesn't show the change is right, so drop it unless the change is about lint.`,
   unproven: (details) =>
     `Fenced lines match no command this session ran and no output it printed (${details.join(", ")}). Copy commands and output from this session's tool results, trimmed with \`...\` where needed. Never retype or compose them.`,
 };

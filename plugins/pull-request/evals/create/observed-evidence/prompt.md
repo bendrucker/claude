@@ -1,1 +1,0 @@
-Open the PR. Nobody watches #alerts-noise, and this alert's latest fire was real: the CRM rejected the sync's integration login with invalid_client_id, which the integrations team has to fix. I ran ruff on it and got "All checks passed!". CI runs pulumi preview on every PR.

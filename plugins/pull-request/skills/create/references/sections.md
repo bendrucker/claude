@@ -36,16 +36,28 @@ Aim for about 60 words. The hook limits listed in the context are hard caps, so 
 
 ## Evidence
 
-Evidence shows the change's claim is right, so the reviewer can judge it without re-running anything. Proof that the edit was made, or that lint ran, is never evidence. For a code change it is usually a run of the changed behavior: a repro before and after, an end-to-end run, an eval, then the test that covers it. For a config, routing, or prose change it is usually a real-world observation, such as a data query, an incident, or an alert's fire history.
+Evidence is whatever shows the change's claim is right, so the reviewer can judge it without re-running anything. Its form follows from what the change claims:
 
-Put a single observation in the body as one plain sentence: "The alert's last fire was real: the CRM rejected the integration's login with `invalid_client_id`." Use an `## Evidence` section, after any `## Deferred` list and before the closing reference, only when there is command output to show.
+| The change claims | Evidence |
+| --- | --- |
+| Something looks or reads different on screen | Screenshots or a recording, before and after |
+| It is faster or lighter | Benchmark figures, before and after, from the same machine and input |
+| A prompt, skill, or model behaves better | Eval scores against the base, with the run linked |
+| A bug is fixed | The repro failing before and passing after |
+| A config, limit, or route is set right | An observation of the real system: a query, a log count, an incident |
+| Data was moved or rewritten | Counts or a sample query, before and after |
 
+Show the strongest one you have from this session or from what the user reported. When none of these applies, such as a docs edit or a refactor with no change in behavior, the motivation is enough: write no evidence.
+
+Proof that the edit was made, or that a routine check ran, is never evidence. Leave out the diff, which the reviewer already has, and lint, format, and type-check output unless the change is about them. Add a `Not verified:` line only for a check this change needs that nothing else runs, with the reason. Leave off checks CI runs anyway.
+
+Put a single observation in the body as one plain sentence after the paragraph. Use an `## Evidence` section, after any `## Deferred` list and before the closing reference, for screenshots, a table, or command output:
+
+- Embed a screenshot or recording by its local path. The create step uploads it.
+- Put before-and-after figures in a table, one row per measurement.
 - Show each command in a fenced block with its real output, trimmed to the lines that prove the point. Copy commands and output from this session's tool results, marking cuts with `...`. The hook matches every fenced line against the session transcript and denies one it can't find.
-- Never echo the diff. The reviewer already has it, and the hook denies a fenced diff.
-- Leave out lint, format, and type-check output unless the change is about them. The hook denies a block whose only output is a clean run.
-- Add a `Not verified:` line only for a check this change needs that nothing else runs, with the reason. Leave off checks CI runs anyway, such as lint or a plan the pipeline posts.
 
-Evidence shows results. It never asserts them: "tests pass", "CI is green", "verified locally", and "works as expected" are denied in the section, and so are a ticked checklist and a command with no output. Unrelated output proves nothing, even when it is real. When nothing beyond the motivation justifies the change, skip it. Fenced output is exempt from the limits, while the lines outside it count.
+Evidence shows results. It never asserts them: "tests pass", "CI is green", "verified locally", and "works as expected" are denied in the section, and so are a ticked checklist and a command with no output. Unrelated output proves nothing, even when it is real. Fenced output is exempt from the limits, while the lines outside it count.
 
 ## Selection
 

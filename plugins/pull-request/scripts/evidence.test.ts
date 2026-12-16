@@ -98,16 +98,10 @@ describe("shapeFlaws", () => {
       "```\ndiff --git a/alerts.yaml b/alerts.yaml\n@@ -3 +3 @@\n-  channel: ops\n+  channel: integrations\n```",
       ["diff-echo"],
     ],
-    ["ruff output", "```\n$ ruff check .\nAll checks passed!\n```", ["lint-only"]],
     [
-      "mypy output",
-      "```\n$ mypy src\nSuccess: no issues found in 12 source files\n```",
-      ["lint-only"],
-    ],
-    [
-      "formatter output",
-      "```\n$ ruff format --check .\n14 files already formatted\n```",
-      ["lint-only"],
+      "a claim beside a link",
+      "All tests pass: [run](https://ci.example.com/runs/1)",
+      ["claim"],
     ],
   ])("refuses %s", (_name, section, expected) => {
     expect(flawIds(section)).toEqual(expected);
@@ -129,6 +123,14 @@ describe("shapeFlaws", () => {
       "one sentence of real-world evidence",
       "The alert's last fire was real: the CRM rejected the integration's login with invalid_client_id.",
     ],
+    ["a screenshot", "![after](https://user-images.example.com/after.png)"],
+    [
+      "an uploaded recording",
+      '<video src="https://user-images.example.com/after.mp4" controls></video>',
+    ],
+    ["before and after screenshots side by side", "| Before | After |\n| --- | --- |\n| ![](before.png) | ![](after.png) |"],
+    ["a table of measurements", "| Case | Base | Change |\n| --- | --- | --- |\n| p50 | 410 ms | 95 ms |"],
+    ["a link to a run", "[Eval run](https://ci.example.com/runs/1)"],
     [
       "lint findings",
       "```\n$ ruff check .\nsrc/a.py:3:1: F401 'os' imported but unused\nFound 1 error.\n```",

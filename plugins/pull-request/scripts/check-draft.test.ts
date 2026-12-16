@@ -122,8 +122,13 @@ test.each<{ name: string; body: string; blocked: boolean }>([
     blocked: false,
   },
   {
-    name: "a section holding only lint output",
-    body: "Adds a flag.\n\n## Evidence\n\n```\n$ ruff check .\nAll checks passed!\n```",
+    name: "a screenshot",
+    body: "Fixes the clipped menu.\n\n## Evidence\n\n![after](tmp/after.png)",
+    blocked: false,
+  },
+  {
+    name: "a section asserting results",
+    body: "Adds a flag.\n\n## Evidence\n\nTests pass and CI is green.",
     blocked: true,
   },
 ])("evidence: $name", async ({ body, blocked }) => {

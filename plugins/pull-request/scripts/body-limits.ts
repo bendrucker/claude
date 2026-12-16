@@ -10,7 +10,7 @@ export function bodyLimits(): string {
   return [
     "The PR body hook rejects a body that exceeds any of these limits:",
     ...lines,
-    "It also rejects an `## Evidence` section that asserts results without showing them, echoes the diff, or holds only lint output.",
+    "It also rejects an `## Evidence` section that asserts results without showing them or echoes the diff.",
   ].join("\n");
 }
 

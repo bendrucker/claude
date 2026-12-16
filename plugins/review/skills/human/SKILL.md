@@ -8,6 +8,7 @@ allowed-tools:
   - Bash(rex do review_reply:*)
   - "Bash([:*)"
   - Bash(printf:*)
+  - Bash(sem impact:*)
   - Bash(plannotator review:*)
   - Bash(plannotator annotate:*)
 ---
@@ -47,6 +48,8 @@ Ben reads the change in the order you give him, so he should meet what can break
 - A document ranks its sections, by how much each commits Ben to: decisions, claims he could reject, scope.
 
 Risk is what a wrong edit costs and how far it reaches: persisted data and migrations, auth and permissions, public interfaces and their callers, concurrency, error paths, and removed behavior rank high. Follow each entry with a reason of a few words naming what breaks if it is wrong. Collapse renames, formatting, lockfiles, and generated files into one last line.
+
+When `sem` is installed, run `sem impact --json` on the same diff Ben will see before ranking it: `--diff HEAD` for the working diff, or `--diff <ref>..HEAD` when the caller resolved a base. It prints one JSON line per changed entity. Rank highest where `impact.total` is large and `noTestReaches` is true, and treat `callersComplete: false` as wider reach than counted. Without `sem`, or for a document, rank from the diff alone.
 
 Rank on a re-request too, covering only what changed since the last round.
 

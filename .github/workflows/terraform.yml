@@ -1,0 +1,59 @@
+name: terraform
+
+# Runs terraform/ through bendrucker/infrastructure's reusable workflow, which
+# also owns the roles, state bucket, and environments these runs use.
+
+on:
+  pull_request:
+    paths:
+      - terraform/**
+      - .github/workflows/terraform.yml
+  push:
+    branches:
+      - main
+    paths:
+      - terraform/**
+      - .github/workflows/terraform.yml
+  schedule:
+    - cron: "41 15 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    uses: bendrucker/infrastructure/.github/workflows/terraform-run.yml@main
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      mode: plan
+      working-directory: terraform
+      plan-environment: terraform-plan
+      apply-environment: terraform
+
+  apply:
+    if: github.event_name == 'push'
+    uses: bendrucker/infrastructure/.github/workflows/terraform-run.yml@main
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      mode: apply
+      working-directory: terraform
+      plan-environment: terraform-plan
+      apply-environment: terraform
+
+  drift:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: bendrucker/infrastructure/.github/workflows/terraform-run.yml@main
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    with:
+      mode: drift
+      working-directory: terraform
+      plan-environment: terraform-plan
+      apply-environment: terraform

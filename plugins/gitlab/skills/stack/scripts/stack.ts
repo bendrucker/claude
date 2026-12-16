@@ -8,6 +8,8 @@ import type { Json, JsonObject } from "../../../json.ts";
 
 const StackMR = MergeRequestDetail.extend({
   reviewers: z.array(z.looseObject({ username: z.string() })).optional(),
+  merge_commit_sha: z.string().nullish(),
+  squash_commit_sha: z.string().nullish(),
 });
 type MR = z.infer<typeof StackMR>;
 export type LogEvent = Record<string, Json | undefined>;
@@ -179,6 +181,12 @@ async function forkPoint(forge: Forge, parent: MR, branch: string): Promise<stri
   return null;
 }
 
+/** The commits among `shas` that `head` contains. */
+async function heldBy(head: string, shas: string[]): Promise<string[]> {
+  const held = await Promise.all(shas.map((s) => isAncestor(s, head)));
+  return shas.filter((_, i) => held[i]);
+}
+
 // GitLab retargets a child to the trunk when its parent's branch is deleted on merge, which
 // hides the parent. The oldest commit the child has past the trunk belongs to it.
 async function mergedParent(
@@ -187,14 +195,34 @@ async function mergedParent(
   layer: MR,
   head = `origin/${layer.source_branch}`,
 ): Promise<MR | null> {
-  const [oldest] = (await must(["rev-list", "--reverse", `origin/${trunk}..${head}`])).split("\n");
-  if (oldest == null || oldest === "") {
-    return null;
+  const landed = [`origin/${trunk}`];
+  for (;;) {
+    // oxlint-disable-next-line no-await-in-loop
+    const [oldest] = (await must(["rev-list", "--reverse", head, "--not", ...landed])).split("\n");
+    if (oldest == null || oldest === "") {
+      return null;
+    }
+    // oxlint-disable-next-line no-await-in-loop
+    const found = (await forge.byCommit(oldest)).find(
+      (m) => m.iid !== layer.iid && m.state === "merged",
+    );
+    if (!found) {
+      return null;
+    }
+    // oxlint-disable-next-line no-await-in-loop
+    const parent = await forge.get(found.iid);
+    // A head rebased onto a trunk newer than origin/<trunk> holds the parent's merge or squash
+    // commit. Its commits past that one are its own.
+    const results = [parent.merge_commit_sha, parent.squash_commit_sha].filter(
+      (s): s is string => s != null && s !== "" && !landed.includes(s),
+    );
+    // oxlint-disable-next-line no-await-in-loop
+    const held = await heldBy(head, results);
+    if (held.length === 0) {
+      return parent;
+    }
+    landed.push(...held);
   }
-  const parent = (await forge.byCommit(oldest)).find(
-    (m) => m.iid !== layer.iid && m.state === "merged",
-  );
-  return parent ? forge.get(parent.iid) : null;
 }
 
 /** The open MR from `branch` and the merged MR whose commits `head` still carries, if any. */

@@ -32,9 +32,6 @@ import { OCT, statusOf, statusPartsOf } from "./status.ts";
 import { entriesOf, isBusy, isLive, isNamedOf, keyOf, trackedOf } from "./tracking.ts";
 import type { Read, Tracked, Watch } from "./tracking.ts";
 
-export { IDLE_CAP_MS, PARALLEL, POLL_MS, QUIET_MS, TICK_MS } from "./cadence.ts";
-export { MAX_ATTEMPTS } from "./delivery.ts";
-
 // /clear and /resume keep the process running, so the watch continues.
 const CONTINUING = new Set(["clear", "resume"]);
 

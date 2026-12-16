@@ -25,6 +25,8 @@ export interface Structure {
   pathSpans: number;
   /** "instead of", "rather than", "so that", and "without" in visible prose. */
   contrastPhrases: number;
+  /** Words in the longest Before or After condition, its label excluded. */
+  maxConditionWords: number;
 }
 
 export type LimitKey =
@@ -32,7 +34,8 @@ export type LimitKey =
   | "maxBlockWords"
   | "proseCodeSpans"
   | "pathSpans"
-  | "contrastPhrases";
+  | "contrastPhrases"
+  | "maxConditionWords";
 
 // One-sided limits fitted against hand-written PRs: a body fails only by
 // exceeding them, so terseness is never penalized.
@@ -42,22 +45,25 @@ export const LIMITS = {
   proseCodeSpans: 6,
   pathSpans: 1,
   contrastPhrases: 1,
+  maxConditionWords: 20,
 } as const satisfies Pick<Structure, LimitKey>;
 
-const LIMIT_LABELS = {
+export const LIMIT_LABELS = {
   visibleWords: "visible words",
   maxBlockWords: "longest paragraph or bullet words",
   proseCodeSpans: "inline code spans",
   pathSpans: "file paths in inline code",
   contrastPhrases: "contrast phrases (instead of, rather than, so that, without)",
+  maxConditionWords: "words in a Before or After condition",
 } as const satisfies Record<LimitKey, string>;
 
-const LIMIT_KEYS = [
+export const LIMIT_KEYS = [
   "visibleWords",
   "maxBlockWords",
   "proseCodeSpans",
   "pathSpans",
   "contrastPhrases",
+  "maxConditionWords",
 ] as const satisfies LimitKey[];
 // A span reads as a file path when it has a directory separator or a source
 // file extension. A dotted identifier like `opts.cases` is not one.
@@ -67,6 +73,12 @@ const PATH_SPAN =
 // Contrast connectives Claude stacks to justify a decision. Ben's own PRs
 // rarely use two.
 const CONTRAST = /\b(?:instead of|rather than|so that|without)\b/gi;
+
+// Before and After state two conditions, the way expected and actual do in a
+// bug report. A condition is a block opening on its label, or everything
+// under a heading that is only the label.
+const CONDITION_LABEL = /^\s*(?:before|after)\s*:/i;
+const CONDITION_HEADING = /^\s*(?:before|after)\s*$/i;
 
 const wordSegmenter = new Intl.Segmenter("en", { granularity: "word" });
 
@@ -113,6 +125,7 @@ interface Tally {
   hiddenWords: number;
   pathSpans: number;
   contrastPhrases: number;
+  conditions: number[];
 }
 
 const OPENING_WORDS = 6;
@@ -120,6 +133,13 @@ const OPENING_WORDS = 6;
 function block(text: string, words: number): Block {
   const opening = text.trim().split(/\s+/).slice(0, OPENING_WORDS).join(" ");
   return { words, opening: words > OPENING_WORDS ? `${opening}…` : opening };
+}
+
+// Words in a block that opens on a condition label, the label excluded.
+function labeledCondition(text: string, words: number, tally: Tally): void {
+  if (CONDITION_LABEL.test(text)) {
+    tally.conditions.push(words - 1);
+  }
 }
 
 function ownChildren(item: ListItem): RootContent[] {
@@ -136,6 +156,7 @@ function tallyList(list: List, tally: Tally): void {
     tally.proseCodeSpans += children.reduce((n, child) => n + countInlineCode(child), 0);
     tally.pathSpans += children.reduce((n, child) => n + countInlineCode(child, true), 0);
     tally.contrastPhrases += countContrast(text);
+    labeledCondition(text, words, tally);
     for (const child of item.children) {
       if (child.type === "list") {
         tallyList(child, tally);
@@ -146,6 +167,9 @@ function tallyList(list: List, tally: Tally): void {
 
 function tallyBlocks(nodes: RootContent[], tally: Tally): void {
   let detailsDepth = 0;
+  // Index into tally.conditions of the section under a Before or After heading.
+  let section: number | null = null;
+  const visibleBefore = (): number => tally.proseWords + tally.listWords;
   for (const node of nodes) {
     if (node.type === "html") {
       const delta = detailsDelta(node.value);
@@ -159,11 +183,15 @@ function tallyBlocks(nodes: RootContent[], tally: Tally): void {
       tally.hiddenWords += countWords(node.type === "code" ? node.value : toString(node));
       continue;
     }
+    const start = visibleBefore();
     if (node.type === "heading") {
-      tally.proseWords += countWords(toString(node));
+      const text = toString(node);
+      tally.proseWords += countWords(text);
+      section = CONDITION_HEADING.test(text) ? tally.conditions.push(0) - 1 : null;
     } else if (node.type === "paragraph") {
       const text = toString(node);
       const words = countWords(text);
+      labeledCondition(text, words, tally);
       tally.proseWords += words;
       tally.blocks.push(block(text, words));
       tally.proseCodeSpans += countInlineCode(node);
@@ -179,6 +207,9 @@ function tallyBlocks(nodes: RootContent[], tally: Tally): void {
     } else if (node.type === "blockquote") {
       tallyBlocks(node.children, tally);
     }
+    if (section !== null && node.type !== "heading") {
+      tally.conditions[section] = (tally.conditions[section] ?? 0) + visibleBefore() - start;
+    }
   }
 }
 
@@ -192,6 +223,7 @@ function tallyBody(body: string): Tally {
     hiddenWords: 0,
     pathSpans: 0,
     contrastPhrases: 0,
+    conditions: [],
   };
   tallyBlocks(root.children, result);
   return result;
@@ -208,6 +240,7 @@ export function measureStructure(body: string): Structure {
     hiddenWords: tally.hiddenWords,
     pathSpans: tally.pathSpans,
     contrastPhrases: tally.contrastPhrases,
+    maxConditionWords: Math.max(0, ...tally.conditions),
   };
 }
 
@@ -264,6 +297,9 @@ function cutDetail(limit: ExceededLimit): string {
 }
 
 function blockList(limit: ExceededLimit, body: string): string {
+  if (limit.key === "maxConditionWords") {
+    return ". State each side in one line, like expected and actual in a bug report, or write the one-paragraph layout";
+  }
   if (limit.key !== "maxBlockWords" || body === "") {
     return "";
   }

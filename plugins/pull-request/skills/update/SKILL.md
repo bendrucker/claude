@@ -25,6 +25,8 @@ Rewrite the PR/MR body so it describes what merging the current diff does. Descr
 - Remote URL: !`git remote get-url origin`
 - PR Template: !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/pr-template.ts"`
 
+!`bun "${CLAUDE_PLUGIN_ROOT}/scripts/body-limits.ts"`
+
 !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/git-context.ts"`
 
 !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/sem-context.ts" --stack-file "${user_config.stack_file}"`

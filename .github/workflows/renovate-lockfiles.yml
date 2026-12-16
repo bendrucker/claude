@@ -20,10 +20,7 @@ concurrency:
 
 jobs:
   regenerate:
-    if: >-
-      github.event.pull_request.user.login == 'renovate[bot]'
-      && startsWith(github.head_ref, 'renovate/')
-      && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.head_ref == 'lockfile-fixup-test'
     runs-on: ubuntu-latest
     permissions:
       contents: write

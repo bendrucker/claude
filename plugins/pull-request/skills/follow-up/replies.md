@@ -1,6 +1,6 @@
 # Reply Tone
 
-Write one to three sentences, proportional to the comment. Lead with what changed ("Fixed", "Good catch") and cite the specific fix (a function, a line, a commit) so the reviewer can verify it without re-reading the diff. When pushing back, give the code context or concrete reason: "I kept this because X handles the edge case where Y."
+Write one to three sentences, proportional to the comment. Open on what changed or the concrete reason ("Fixed", "Renamed", "Kept because"), never on thanks or praise ("Thanks", "Good catch", "Agreed"), and cite the specific fix (a function, a line, a commit) so the reviewer can verify it without re-reading the diff. When pushing back, give the code context or concrete reason: "I kept this because X handles the edge case where Y."
 
 ## Replying to AI Reviewers
 

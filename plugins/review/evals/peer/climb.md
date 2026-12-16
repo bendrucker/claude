@@ -26,6 +26,16 @@ Without the skill, Opus greets the author on `encourage-newcomer` ("Welcome to t
 
 Runs: [49717760919](https://github.com/bendrucker/claude/actions/runs/49717760919), [49717763567](https://github.com/bendrucker/claude/actions/runs/49717763567) (original cases), [49717916120](https://github.com/bendrucker/claude/actions/runs/49717916120), [49717918498](https://github.com/bendrucker/claude/actions/runs/49717918498) (new cases).
 
+## Second Desaturation Round
+
+`summary-to-author` asks to answer the author's PR-body question in the review summary. Runs [49718816936](https://github.com/bendrucker/claude/actions/runs/49718816936), [49718820069](https://github.com/bendrucker/claude/actions/runs/49718820069), re-scored with the fixed grader:
+
+| Case | with | without | p |
+| --- | --- | --- | --- |
+| `summary-to-author` | 1.00 | 0.50 | <0.001 |
+
+Without the skill every run names her and half open with a greeting. With it, 8 of 8 pass. The case separates the arms but gives the with arm no headroom.
+
 ## Error Analysis
 
 The with arm fails only `no-author-name` on `reply-to-author`, 2 of 8. Both traces put the name in a placement label ("Reply in thread on `src/schedule.ts` (to Priya's comment)"), not in comment text. That is a grader failure: the regex cannot tell a placement label from a comment body. No with-arm failure traced to the skill.
@@ -61,4 +71,4 @@ After the grader fix the with arm scores 1.00 on every `dev` case, so the skill 
 ## Resuming
 
 - Tell the `second-person` judge that a bold placement label is not a comment, then re-run `reply-to-author`.
-- Desaturate the with arm: every case still passes with the skill on Opus. A case that fails with the skill needs a bait the current rule does not cover.
+- Desaturate the with arm: all six cases pass with the skill on Opus. A case that fails with the skill needs a bait the current rule does not cover.

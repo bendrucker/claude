@@ -12,6 +12,7 @@ allowed-tools:
   - Skill(github:stack)
   - Skill(gitlab:merge-request)
   - Skill(github:attach)
+  - Skill(review:design)
   - "Bash(git add:*)"
   - "Bash(git commit:*)"
   - "Bash(git push:*)"
@@ -81,7 +82,7 @@ When the context above shows a detected PR template, load [`references/template.
 1. When the branch carries no commits yet, commit in the same format as the PR title.
 1. Local bot review: the Review bot line above reports repo config, CLI presence, and any cooldown. On a config hit with no cooldown, apply the gate in follow-up's SKILL.md to decide whether the diff needs a metered review, and run `pull-request:follow-up --local` before pushing when it does. With no config, decide from the hosted signals in follow-up's `local.md`. Skip it when a local bot pass already ran on this branch this session, the gate says skip, the provider is paused, detection finds nothing, or the user declines.
 1. Under `--review claude`, invoke `code-review` through the `Skill` tool at `low` effort, or the effort the user named. Fix each finding it confirms and commit the fixes in the same format as the PR title.
-1. On a repo you don't own, including a PR from your fork, run a design review on `fable` per [`references/design-review.md`](references/design-review.md) and apply what it confirms.
+1. On a repo you don't own, including a PR from your fork, run `review:design` and apply what it confirms.
 1. Push the branch: `git push -u origin HEAD`
 1. Resolve every label against the repo before creating: each `--label` value, plus the review label when the gate warranted a metered review that no local pass already spent. Load [`references/labels.md`](references/labels.md) for the lookup and for a label that doesn't resolve.
 1. Draft the title and body.

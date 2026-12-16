@@ -50,6 +50,7 @@ With `--triage`, stay read-only and judge scope from the PR body, diff stat, and
 - Show me the file comments and review comment, and post only on my go.
 - When everything looks good, propose approving with no comment.
 - Write in my voice. You're commenting as me.
+- Speak to the PR author as "you" or impersonally in every comment, including a reply to their question and a comment meant to encourage them. Never open with their name, a greeting, or thanks, and never write about them in the third person. Warmth comes from what the comment says about the code.
 - Ask me about ambiguous code.
 - For library introspection, read the source or fetch the docs.
 

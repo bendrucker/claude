@@ -3,6 +3,7 @@ name: pull-request:create
 description: |
   Create a pull request, merge request, or change request (PR, MR, CR).
   Use when the user asks to open one, including right after committing changes, and when the user asks to review the work before the PR opens.
+  Also load it before writing any PR body, and tell a subagent that will open a PR to load it instead of briefing it on body format.
 
 argument-hint: "[--draft] [--[no-]auto] [--base <ref>] [--label <name>] [--no-bot-review] [--review claude|human]..."
 allowed-tools:
@@ -89,6 +90,7 @@ When the context above shows a detected PR template, load [`references/template.
 1. Write the body to `tmp/pr-body-<branch>.md`. Under `--review human`, run Human Review below to its end before creating.
 1. Create the PR/MR, appending `--draft` when set, `--base <parent>` when the branch is a stack layer, and `--label <name>` for each label that resolved:
    - **GitHub**: `gh pr create --title "..." --body-file tmp/pr-body-<branch>.md`
+   - **GitHub, where `gh pr` is refused** (cloud sessions allow only `gh api`): `gh api repos/<owner>/<repo>/pulls -f title="..." -f head=<branch> -f base=<base> -F body=@tmp/pr-body-<branch>.md`, plus `-F draft=true` under `--draft`. Add labels after with `gh api repos/<owner>/<repo>/issues/<number>/labels -f "labels[]=<name>"`. The create hook doesn't see this call, so write the body file with the Write tool, which runs the draft check.
    - **GitLab**: `glab mr create --title "..." --description-file tmp/pr-body-<branch>.md`
    - Upload a screenshot or recording the body references by local path. GitHub: load `github:attach`, then pass `--attach ./shot.png` per file on `gh pr create`, which rewrites the reference to the uploaded asset. GitLab: pass `--attach ./shot.png` per file on `glab mr create`.
    - Keep the branch name in the body filename so concurrent agents use separate files. Writing the file with a quoted heredoc (`cat > tmp/pr-body-<branch>.md <<'EOF'`) in the same call as the create command works, because the validation hook reads the heredoc directly.

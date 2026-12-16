@@ -2,6 +2,8 @@
 
 Use these where `gh stack` is missing or GraphQL is refused, as in a Claude Code cloud session. They create the same stack object `gh stack link` does. The [REST reference](https://docs.github.com/en/rest/pulls/stacks) documents every endpoint.
 
+Installing `gh stack` in the cloud doesn't replace this. `gh stack link` lists stacks over REST, then looks up each PR or branch over GraphQL, and the cloud proxy answers `POST /graphql` with 403, so `link` exits 4 before it writes anything. Delete this file once `gh stack link` resolves PRs over REST or the cloud proxy serves GraphQL.
+
 Push every branch and open every PR first, each one based on the head branch of the PR below it. Retarget a PR whose base breaks the chain:
 
 ```bash

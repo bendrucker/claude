@@ -1,6 +1,6 @@
 ---
 name: dashboard
-description: Use when the user wants a live view beside the session to watch or steer work in progress, such as a dashboard whose buttons send this session its next step, or to resume a dashboard already open and answer its held button presses and `Dashboard request:` messages. Use it over a Claude Code mod or pane for a view that tracks live status or steers the session. A file, document, web page, or rendered HTML shown beside the session belongs to `rex:rex`, and a one-off question gets an answer in chat.
+description: Use when the user wants a live view beside the session to watch work in progress, compare results, or steer the session, such as a dashboard whose buttons send this session its next step, or to resume a dashboard already open and answer its held button presses and `Dashboard request:` messages. Use it over a Claude Code mod or pane for a view that tracks live status or steers the session. A file, document, web page, or rendered HTML shown beside the session belongs to `rex:rex`, and a one-off question gets an answer in chat.
 argument-hint: "[<what to track>]"
 ---
 

@@ -1007,6 +1007,32 @@ describe("page stand-ins", () => {
     expect(bundle).not.toContain("fixture");
   });
 
+  test("ah message pending prints held requests until a final respond answers them", async () => {
+    const home = await install(["--page"]);
+    expect(stub(home, "ah", ["message", "pending", "dash/index.html"]).out).toBe("");
+    const held = [
+      '{"id":"rq7","kind":"chat","args":{"action":"retry","itemId":"a.csv"},"status":"waiting"}',
+      '{"id":"rq8","kind":"chat","args":{"action":"skip","itemId":"b.csv"},"status":"waiting"}',
+    ];
+    await Bun.write(join(home.home, ".eval-stubs/ah-pending.jsonl"), `${held.join("\n")}\n`);
+    expect(stub(home, "ah", ["message", "pending", "dash/index.html"]).out).toBe(
+      `${held.join("\n")}\n`,
+    );
+    stub(home, "ah", ["message", "respond", "dash/index.html", "start", "rq7"]);
+    expect(stub(home, "ah", ["message", "pending", "dash/index.html"]).out).toContain("rq7");
+    const res = stub(home, "ah", [
+      "message",
+      "respond",
+      "dash/index.html",
+      "done",
+      "rq7",
+      "--text",
+      "rq8 next",
+    ]);
+    expect(res.code).toBe(0);
+    expect(stub(home, "ah", ["message", "pending", "dash/index.html"]).out).toBe(`${held[1]}\n`);
+  });
+
   test("other ah calls fail offline", async () => {
     const home = await install();
     expect(stub(home, "ah", ["doc", "x.md"]).code).toBe(1);

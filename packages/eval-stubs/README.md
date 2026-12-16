@@ -31,7 +31,7 @@ Everything else fails as offline.
 
 `ah` and `terminal-browser` let a case grade an HTML page the session serves and opens, wherever it wrote the page. Both log to `.eval-calls`. `install.sh --page` starts empty `.eval-page/page.html`, `data.json`, and `bundle.txt`, so a run that opens nothing fails file graders instead of erroring.
 
-- `ah tool page <file>` copies the page into `.eval-page/` through [`page.ts`](page.ts) and prints a `/page/eval-1` URL. It exits 1 on a path that is not an HTML file. `ah message respond|pending`, `window close`, and `server` succeed with no output.
+- `ah tool page <file>` copies the page into `.eval-page/` through [`page.ts`](page.ts) and prints a `/page/eval-1` URL. It exits 1 on a path that is not an HTML file. `ah message pending` prints each line of `$HOME/.eval-stubs/ah-pending.jsonl`, the held requests a fixture writes as one JSON object per line with an `id`, less those a `message respond <file> done|error <ids>` has answered. `ah message respond`, `window close`, and `server` succeed with no output.
 - `terminal-browser open <file>` copies the page the same way, and `open <url>` prints a confirmation. `ls` succeeds.
 - `.eval-page/` holds `page.html`, the `data.json` beside the page, and `bundle.txt`: every small text file within two levels of the page's directory, each under a `=== <path> ===` line, leaving out dotfiles, `data.json`, and files git tracks. Each later call to either stand-in copies the last opened page again, so graders see it as it stood at the session's last call.
 

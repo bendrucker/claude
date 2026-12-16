@@ -72,7 +72,12 @@ export function schedule($: EngineInterface, t: Tracked, streak: number, cause: 
 }
 
 // Logs each newly muted item, marking those already there when the PR is first seen.
-export function mute($: EngineInterface, t: Tracked, prev: Snapshot | undefined, next: Snapshot) {
+export function mute(
+  $: EngineInterface,
+  t: Tracked,
+  prev: Snapshot | undefined,
+  next: Snapshot,
+): void {
   const seen = new Set(prev?.muted.map((m) => m.id));
   const fresh = next.muted.filter((m) => !seen.has(m.id));
   const baseline = prev === undefined ? { baseline: true } : {};

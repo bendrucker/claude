@@ -131,14 +131,15 @@ export function trackedOf(origin: Origin, isBranch: boolean, ref?: PrRef): Track
 
 export const entriesOf = (watch: Watch): Tracked[] => [watch.branch, ...watch.others.values()];
 
-export const isLive = (watch: Watch, t: Tracked) =>
+export const isLive = (watch: Watch, t: Tracked): boolean =>
   t === watch.branch || (t.key !== undefined && watch.others.get(t.key) === t);
 
-export const keyOf = (url: string) => parsePrUrl(url)?.key ?? url;
+export const keyOf = (url: string): string => parsePrUrl(url)?.key ?? url;
 
 // Several PRs, or one away from the branch, need their repository named.
-export const isNamedOf = (watch: Watch, t: Tracked) => !t.isBranch || watch.others.size > 0;
+export const isNamedOf = (watch: Watch, t: Tracked): boolean =>
+  !t.isBranch || watch.others.size > 0;
 
 // Any running turn, the main agent's or a subagent's, is the agent at work.
-export const isBusy = (watch: Watch) =>
+export const isBusy = (watch: Watch): boolean =>
   [...watch.turns.values()].some(([, end]) => end === undefined);

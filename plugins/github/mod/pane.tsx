@@ -1,8 +1,11 @@
 import type { EngineInterface, RenderElement, RenderInput } from "claude-code";
 import { canRerun, mergeLabel, mergeModeOf } from "./actions.ts";
 import type { Action } from "./actions.ts";
-import { nameOf, OCT, SEP, statusPartsOf, turnOf } from "./pr.ts";
-import type { Part, Snapshot } from "./pr.ts";
+import { turnOf } from "./decide.ts";
+import { nameOf } from "./message.ts";
+import type { Snapshot } from "./snapshot.ts";
+import { OCT, SEP, statusPartsOf } from "./status.ts";
+import type { Part } from "./status.ts";
 
 export const PANE = "pr";
 export const MUTED = "muted";

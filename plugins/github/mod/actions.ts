@@ -1,8 +1,9 @@
 import type { EngineInterface } from "claude-code";
 import { parsePrUrl } from "./discover.ts";
 import type { PrRef } from "./discover.ts";
-import { OCT } from "./pr.ts";
-import type { Part, Snapshot } from "./pr.ts";
+import type { Snapshot } from "./snapshot.ts";
+import { OCT } from "./status.ts";
+import type { Part } from "./status.ts";
 
 export type Action = "merge" | "rerun";
 

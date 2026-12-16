@@ -1,5 +1,5 @@
 import type { EngineInterface, RenderElement, RenderInput } from "claude-code";
-import type { Part, Tone } from "./pr.ts";
+import type { Part, Tone } from "./status.ts";
 
 export interface Chip {
   key: string;

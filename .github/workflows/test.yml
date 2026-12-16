@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+  # renovate-lockfiles pushes with GITHUB_TOKEN, which starts no pull_request
+  # run, so it dispatches this one against its commit.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

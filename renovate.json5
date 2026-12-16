@@ -7,6 +7,10 @@
   ],
   minimumReleaseAge: "7 days",
   internalChecksFilter: "strict",
+  // The renovate-lockfiles workflow commits regenerated lockfiles as
+  // github-actions[bot]. Ignoring that author keeps Renovate rebasing and
+  // automerging the branch instead of treating it as modified.
+  gitIgnoredAuthors: ["41898282+github-actions[bot]@users.noreply.github.com"],
   customManagers: [
     {
       customType: "regex",

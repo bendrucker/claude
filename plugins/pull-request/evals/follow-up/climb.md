@@ -51,7 +51,7 @@ Candidate column: runs 49718186311, 49718188842, 49718395907, and 49718401749 at
 | `github-threads` | score | 0.969 | 0.914 | 0.13 | 0.953 | 0.930 |
 | `github-hard` | score | 0.989 | 1.000 | 1.00 | 0.955 | 0.909 |
 
-The target starred in the predicted direction and the without arm held at 0/8. The `github-threads` `intent` drop is a starred guard regression. The change edits only `replies.md`. The one failing trace read so far fails on grouping: the replied-unresolved thread shares a group with a resolved one, which hides that it waits on the reviewer. `grouped` moved the opposite way on the without arm, which the candidate cannot touch, so grouping on that case is noisy. A starred guard still blocks acceptance until traces explain it.
+The target starred in the predicted direction and the without arm held at 0/8. The `github-threads` `intent` drop is a starred guard regression. The change edits only `replies.md`. Four of the five failing candidate replies still say the per-tenant thread waits on the reviewer, the clause the guard was suspected to hit. The judge's reasons aren't stored, so which other clause of the four-part `intent` criterion failed is unknown. That points at a grader-bucket question (a compound judge criterion) rather than the reply-opener edit, but it is not shown. `grouped` moved the opposite way on the without arm, which the candidate cannot touch, so grouping on that case is noisy. A starred guard still blocks acceptance until traces explain it.
 
 ## Arm Separation
 

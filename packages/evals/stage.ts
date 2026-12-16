@@ -13,7 +13,9 @@ export async function stage(
   into: string,
 ): Promise<void> {
   mkdirSync(into, { recursive: true });
-  if (paths.length === 0) return;
+  if (paths.length === 0) {
+    return;
+  }
   await (
     ref === undefined
       ? $`cd ${repo} && rsync -aR --exclude node_modules --exclude results ${paths} ${into}/`

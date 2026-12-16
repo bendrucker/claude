@@ -1,11 +1,6 @@
 import { expect, test } from "bun:test";
-import {
-  type PluginId,
-  parseId,
-  sources,
-  unusedMarketplaces,
-  violations,
-} from "./check-plugin-ids";
+import { parseId, sources, unusedMarketplaces, violations } from "./check-plugin-ids";
+import type { PluginId } from "./check-plugin-ids";
 
 test.each<{ name: string; id: string; expected: PluginId | null }>([
   {

@@ -1,0 +1,1 @@
+The promotional test calls `setRate("member", 0.25)` and never puts it back, so whenever `--randomize` runs it before the member test, that test sees 25%. `bun test --randomize --seed=$i` over 30 seeds failed 11 times. The test now restores the rate in `afterEach`, and 50 seeds pass.

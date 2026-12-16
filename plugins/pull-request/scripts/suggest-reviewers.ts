@@ -8,7 +8,7 @@ import { execSync } from "node:child_process";
 function git(args: string, cwd?: string): string {
   try {
     return execSync(`git ${args}`, {
-      encoding: "utf-8",
+      encoding: "utf8",
       cwd,
       // Porcelain blame of a large file runs past the 1 MiB default.
       maxBuffer: 256 * 1024 * 1024,
@@ -57,9 +57,13 @@ export function selfIdentities(cwd?: string): Set<string> {
 
 /** The base ref to diff against (the default branch). */
 function baseRef(cwd?: string, override?: string): string | null {
-  if (override != null && override !== "") return override;
+  if (override != null && override !== "") {
+    return override;
+  }
   const head = git("symbolic-ref --quiet refs/remotes/origin/HEAD", cwd);
-  if (head !== "") return head.replace(/^refs\/remotes\//, "");
+  if (head !== "") {
+    return head.replace(/^refs\/remotes\//, "");
+  }
   return (
     ["origin/main", "origin/master", "main", "master"].find(
       (ref) => git(`rev-parse --verify --quiet ${ref}`, cwd) !== "",
@@ -104,7 +108,9 @@ export function blameOwners(
         email = line.slice("author-mail ".length).trim().replaceAll(/^<|>$/g, "");
       } else if (line.startsWith("author-time ")) {
         const key = email.toLowerCase();
-        if (self.has(key) || self.has(name.toLowerCase())) continue;
+        if (self.has(key) || self.has(name.toLowerCase())) {
+          continue;
+        }
         const owner = byEmail.get(key) ?? { name, email, lines: 0, score: 0 };
         owner.lines += 1;
         owner.score += lineWeight(Number(line.slice("author-time ".length)), now);
@@ -126,7 +132,9 @@ export function activeAuthors(cwd?: string, base?: string): Set<string> {
 
 /** PR/MR refs parsed from recent commits touching the changed files on the base branch. */
 export function areaRefs(files: string[], cwd?: string, base?: string): string[] {
-  if (files.length === 0) return [];
+  if (files.length === 0) {
+    return [];
+  }
   const quoted = files.map((f) => `"${f}"`).join(" ");
   const log = git(`log ${baseRef(cwd, base) ?? "HEAD"} -n 40 --format=%s%n%b -- ${quoted}`, cwd);
   const refs = [...log.matchAll(/[#!]\d+/g)].map((m) => m[0]);

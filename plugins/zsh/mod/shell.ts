@@ -29,6 +29,8 @@ export function resolve(candidates: (string | undefined)[]): string {
 }
 
 export function probed(path: string, result: ProcessRunResult): Shell {
-  if (result.exitCode !== 0) return fallback(path, `probe exited ${result.exitCode}`);
+  if (result.exitCode !== 0) {
+    return fallback(path, `probe exited ${result.exitCode}`);
+  }
   return parse(path, result.stdout);
 }

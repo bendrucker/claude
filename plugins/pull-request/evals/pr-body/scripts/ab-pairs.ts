@@ -41,18 +41,30 @@ function lastWrittenBody(trace: string): string | undefined {
   const files = new Map<string, string>();
   let last: string | undefined;
   for (const line of trace.split("\n")) {
-    if (line.trim() === "") continue;
+    if (line.trim() === "") {
+      continue;
+    }
     const parsed = TraceLine.safeParse(JSON.parse(line));
     const content = parsed.success ? parsed.data.message?.content : undefined;
-    if (!Array.isArray(content)) continue;
+    if (!Array.isArray(content)) {
+      continue;
+    }
     for (const block of content) {
       const use = ToolUse.safeParse(block);
       const command = use.success ? use.data.input.command : undefined;
-      if (command === undefined) continue;
-      for (const [, file, , text] of command.matchAll(HEREDOC))
-        if (file !== undefined && text !== undefined) files.set(file, text);
-      for (const [, file] of command.matchAll(BODY_FILE))
-        if (file !== undefined) last = files.get(file) ?? last;
+      if (command === undefined) {
+        continue;
+      }
+      for (const [, file, , text] of command.matchAll(HEREDOC)) {
+        if (file !== undefined && text !== undefined) {
+          files.set(file, text);
+        }
+      }
+      for (const [, file] of command.matchAll(BODY_FILE)) {
+        if (file !== undefined) {
+          last = files.get(file) ?? last;
+        }
+      }
     }
   }
   return last;
@@ -62,12 +74,16 @@ async function bodies(dirs: string): Promise<Map<string, string[]>> {
   const casePattern = new RegExp(opts.cases);
   const refs = dirs.split(",").flatMap((dir) => {
     const found = listTraces(dir);
-    if (found.length === 0) throw new Error(`No traces/*.jsonl in ${dir}`);
+    if (found.length === 0) {
+      throw new Error(`No traces/*.jsonl in ${dir}`);
+    }
     return found.filter((ref) => ref.arm === "with");
   });
   const read = await Promise.all(
     refs.flatMap((ref) => {
-      if (!casePattern.test(ref.case)) return [];
+      if (!casePattern.test(ref.case)) {
+        return [];
+      }
       return [
         Bun.file(ref.path)
           .text()
@@ -79,8 +95,11 @@ async function bodies(dirs: string): Promise<Map<string, string[]>> {
     }),
   );
   const byCase = new Map<string, string[]>();
-  for (const { name, body } of read)
-    if (body !== undefined) byCase.set(name, [...(byCase.get(name) ?? []), body]);
+  for (const { name, body } of read) {
+    if (body !== undefined) {
+      byCase.set(name, [...(byCase.get(name) ?? []), body]);
+    }
+  }
   return byCase;
 }
 
@@ -100,7 +119,9 @@ for (const [name, aBodies] of a) {
   const bBodies = b.get(name) ?? [];
   for (const [i, aBody] of aBodies.entries()) {
     const bBody = bBodies[i];
-    if (bBody === undefined) break;
+    if (bBody === undefined) {
+      break;
+    }
     const sideA = { arm: opts.aName, body: aBody };
     const sideB = { arm: opts.bName, body: bBody };
     const [left, right] = Math.random() < 0.5 ? [sideB, sideA] : [sideA, sideB];

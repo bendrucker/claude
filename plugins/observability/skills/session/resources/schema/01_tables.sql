@@ -62,6 +62,25 @@ CREATE TABLE IF NOT EXISTS mod_events (
   source_file     VARCHAR
 );
 
+-- One engine profile per reader process that loaded limits.sql, out of
+-- `profiles/<session>.<uuid>.json` beside the index: its last statement's SQL and
+-- metrics. `ts` is the file's mtime, when the statement finished. Rows stay after
+-- retention prunes their files by size.
+CREATE TABLE IF NOT EXISTS query_profiles (
+  host                VARCHAR,
+  session_id          VARCHAR,
+  ts                  TIMESTAMP,
+  sql                 VARCHAR,
+  total_time          DOUBLE,
+  cpu_time            DOUBLE,
+  bytes_read          BIGINT,
+  bytes_written       BIGINT,
+  rows_scanned        BIGINT,
+  peak_buffer_memory  BIGINT,
+  peak_temp_dir_size  BIGINT,
+  source_file         VARCHAR
+);
+
 -- Change catalog for debug logs, mod-events chunks, and classifier records: one row
 -- per file, or per session directory for the classifier mod.
 CREATE TABLE IF NOT EXISTS telemetry_files (

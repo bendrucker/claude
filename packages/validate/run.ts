@@ -1,13 +1,7 @@
 import { join, resolve } from "node:path";
 import type Ajv from "ajv";
-import {
-  createValidator,
-  loadSchema,
-  reportAndExit,
-  type SchemaRef,
-  type ValidationResult,
-  validateFile,
-} from "./validate";
+import { createValidator, loadSchema, reportAndExit, validateFile } from "./validate";
+import type { SchemaRef, ValidationResult } from "./validate";
 
 export interface ValidationTarget {
   files: string[];
@@ -35,8 +29,12 @@ export async function runValidation(target: ValidationTarget): Promise<void> {
   }
 
   const options: { ajv?: Ajv; warnAdditional?: boolean } = {};
-  if (ajv) options.ajv = ajv;
-  if (target.warnAdditional) options.warnAdditional = true;
+  if (ajv) {
+    options.ajv = ajv;
+  }
+  if (target.warnAdditional) {
+    options.warnAdditional = true;
+  }
 
   const result: ValidationResult = { errors: [], warnings: [] };
   for (const file of target.files) {
@@ -52,7 +50,9 @@ export async function runValidation(target: ValidationTarget): Promise<void> {
     result.warnings.push(...r.warnings);
   }
 
-  if (target.check) result.errors.push(...(await target.check(target.files)));
+  if (target.check) {
+    result.errors.push(...(await target.check(target.files)));
+  }
 
   console.log("");
   reportAndExit(result);

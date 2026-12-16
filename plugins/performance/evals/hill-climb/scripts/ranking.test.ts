@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { type Block, citedShare, cites, listBlocks, profileRefs, Truth } from "./ranking";
+import { citedShare, cites, listBlocks, profileRefs, Truth } from "./ranking";
+import type { Block } from "./ranking";
 
 const suite = join(import.meta.dir, "..");
 

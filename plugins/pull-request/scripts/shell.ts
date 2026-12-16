@@ -1,20 +1,21 @@
 // A shell command as the list of simple commands it runs, with each word
 // evaluated as far as the hook can take it.
 
-import sh, {
-  type BinaryCmd,
-  type CallExpr,
-  type CmdSubst,
-  type DblQuoted,
-  type Lit,
-  type Node,
-  type ParamExp,
-  type Redirect,
-  type SglQuoted,
-  type Stmt,
-  type Subshell,
-  type Word as SyntaxWord,
-  type WordPart,
+import sh from "mvdan-sh";
+import type {
+  BinaryCmd,
+  CallExpr,
+  CmdSubst,
+  DblQuoted,
+  Lit,
+  Node,
+  ParamExp,
+  Redirect,
+  SglQuoted,
+  Stmt,
+  Subshell,
+  Word as SyntaxWord,
+  WordPart,
 } from "mvdan-sh";
 
 const { syntax } = sh;
@@ -61,10 +62,14 @@ export interface ShellCommand {
 
 /** Text of a word the shell resolves to a plain string, or null when it does not. */
 export function literal(word: Word | undefined): string | null {
-  if (word === undefined) return null;
+  if (word === undefined) {
+    return null;
+  }
   let text = "";
   for (const segment of word.segments) {
-    if (segment.kind !== "literal") return null;
+    if (segment.kind !== "literal") {
+      return null;
+    }
     text += segment.text;
   }
   return text;
@@ -106,7 +111,9 @@ const PIPE_OPERATORS = new Set([binaryOperatorOf("x | y"), binaryOperatorOf("x |
 // before the offset is multi-byte. Every offset that indexes into `command`
 // with `.slice()` goes through this first.
 function byteOffsetToIndex(command: string, byteOffset: number): number {
-  if (Buffer.byteLength(command) === command.length) return byteOffset;
+  if (Buffer.byteLength(command) === command.length) {
+    return byteOffset;
+  }
   return Buffer.from(command, "utf8").subarray(0, byteOffset).toString("utf8").length;
 }
 
@@ -142,7 +149,9 @@ interface Context {
 function substitutedFile(substitution: CmdSubst, context: Context): string | null {
   const statements = substitution.Stmts.filter((statement) => statement !== null);
   const statement = statements.length === 1 ? statements[0] : undefined;
-  if (statement === undefined) return null;
+  if (statement === undefined) {
+    return null;
+  }
   const call = isCall(statement.Cmd) ? statement.Cmd : null;
   const args = (call?.Args ?? []).filter((arg) => arg !== null);
   if (args.length === 0) {
@@ -154,8 +163,12 @@ function substitutedFile(substitution: CmdSubst, context: Context): string | nul
   }
 
   const [verb, operand] = args;
-  if (args.length !== 2 || verb == null || operand == null) return null;
-  if (literal(evaluateWord(verb, context)) !== "cat") return null;
+  if (args.length !== 2 || verb == null || operand == null) {
+    return null;
+  }
+  if (literal(evaluateWord(verb, context)) !== "cat") {
+    return null;
+  }
   return literal(evaluateWord(operand, context));
 }
 
@@ -165,13 +178,19 @@ function substitutedFile(substitution: CmdSubst, context: Context): string | nul
 function substitutedHeredoc(substitution: CmdSubst, context: Context): string | null {
   const statements = substitution.Stmts.filter((statement) => statement !== null);
   const statement = statements.length === 1 ? statements[0] : undefined;
-  if (statement === undefined || !isCall(statement.Cmd)) return null;
+  if (statement === undefined || !isCall(statement.Cmd)) {
+    return null;
+  }
   const args = statement.Cmd.Args.filter((arg) => arg !== null);
   const verb = args.length === 1 ? args[0] : undefined;
-  if (verb === undefined || literal(evaluateWord(verb, context)) !== "cat") return null;
+  if (verb === undefined || literal(evaluateWord(verb, context)) !== "cat") {
+    return null;
+  }
   const redirects = statement.Redirs.filter((redirect) => redirect !== null);
   const heredoc = redirects.length === 1 && redirects[0] ? heredocOf(redirects[0], context) : null;
-  if (heredoc === null || heredoc.expansions.length > 0) return null;
+  if (heredoc === null || heredoc.expansions.length > 0) {
+    return null;
+  }
   return heredoc.content.replace(/\n+$/, "");
 }
 
@@ -183,7 +202,9 @@ function parameterSegment(expansion: ParamExp, context: Context): WordSegment {
   const value = name == null ? undefined : context.env[name];
   const plain =
     !expansion.Excl && !expansion.Length && expansion.Slice == null && expansion.Repl == null;
-  if (!plain || value == null) return { kind: "unresolved", source };
+  if (!plain || value == null) {
+    return { kind: "unresolved", source };
+  }
   return { kind: "literal", text: value };
 }
 
@@ -196,17 +217,27 @@ function unescapeQuoted(text: string): string {
 }
 
 function partSegments(part: WordPart, context: Context, quoted = false): WordSegment[] {
-  if (isLit(part))
+  if (isLit(part)) {
     return [{ kind: "literal", text: quoted ? unescapeQuoted(part.Value) : part.Value }];
-  if (isSingleQuoted(part)) return [{ kind: "literal", text: part.Value }];
-  if (isDoubleQuoted(part))
+  }
+  if (isSingleQuoted(part)) {
+    return [{ kind: "literal", text: part.Value }];
+  }
+  if (isDoubleQuoted(part)) {
     return part.Parts.flatMap((inner) => partSegments(inner, context, true));
-  if (isParameter(part)) return [parameterSegment(part, context)];
+  }
+  if (isParameter(part)) {
+    return [parameterSegment(part, context)];
+  }
   if (isSubstitution(part)) {
     const path = substitutedFile(part, context);
-    if (path !== null) return [{ kind: "file", path }];
+    if (path !== null) {
+      return [{ kind: "file", path }];
+    }
     const text = substitutedHeredoc(part, context);
-    if (text !== null) return [{ kind: "literal", text }];
+    if (text !== null) {
+      return [{ kind: "literal", text }];
+    }
   }
   return [{ kind: "unresolved", source: sourceOf(part, context.command) }];
 }
@@ -216,8 +247,11 @@ function evaluateWord(word: SyntaxWord, context: Context): Word {
   for (const part of word.Parts) {
     for (const segment of partSegments(part, context)) {
       const last = segments.at(-1);
-      if (segment.kind === "literal" && last?.kind === "literal") last.text += segment.text;
-      else segments.push({ ...segment });
+      if (segment.kind === "literal" && last?.kind === "literal") {
+        last.text += segment.text;
+      } else {
+        segments.push({ ...segment });
+      }
     }
   }
   return { source: sourceOf(word, context.command), segments };
@@ -230,7 +264,9 @@ function evaluateWord(word: SyntaxWord, context: Context): Word {
 // the body to cover the closing delimiter, so the span is built from `.Pos()`
 // plus the raw content's length instead.
 function heredocOf(redirect: Redirect, context: Context): Heredoc | null {
-  if (redirect.Op !== OPERATORS.heredoc && redirect.Op !== OPERATORS.dashHeredoc) return null;
+  if (redirect.Op !== OPERATORS.heredoc && redirect.Op !== OPERATORS.dashHeredoc) {
+    return null;
+  }
   const parts = redirect.Hdoc?.Parts ?? [];
   const raw = parts
     .map((part) => (isLit(part) ? part.Value : sourceOf(part, context.command)))
@@ -271,13 +307,21 @@ function outputOf(redirects: Redirect[], context: Context): Word | null {
 // Only a literal value is threaded forward; one the hook cannot evaluate
 // leaves the name as the caller already had it, rather than clearing it.
 function applyBareAssignments(call: CallExpr, context: Context): void {
-  if (call.Args.some((arg) => arg !== null)) return;
+  if (call.Args.some((arg) => arg !== null)) {
+    return;
+  }
   for (const assign of call.Assigns) {
-    if (assign === null) continue;
+    if (assign === null) {
+      continue;
+    }
     const name = assign.Name?.Value;
-    if (name === undefined || name === "") continue;
+    if (name === undefined || name === "") {
+      continue;
+    }
     const value = assign.Value === null ? "" : literal(evaluateWord(assign.Value, context));
-    if (value !== null) context.env[name] = value;
+    if (value !== null) {
+      context.env[name] = value;
+    }
   }
 }
 
@@ -289,7 +333,9 @@ function statementCommand(
   context: Context,
   placement: Placement,
 ): ShellCommand | null {
-  if (!isCall(statement.Cmd)) return null;
+  if (!isCall(statement.Cmd)) {
+    return null;
+  }
   const redirects = statement.Redirs.filter((redirect) => redirect !== null);
   return {
     ...placement,
@@ -326,11 +372,18 @@ export function parseShell(command: string, env: NodeJS.ProcessEnv = process.env
     const file = syntax.NewParser().Parse(command, "command.sh");
     syntax.Walk(file, (node) => {
       // The word holding it evaluates it, so it is no step in this sequence.
-      if (isSubstitution(node)) return false;
-      if (isSubshell(node)) subshells.push(spanOf(node));
+      if (isSubstitution(node)) {
+        return false;
+      }
+      if (isSubshell(node)) {
+        subshells.push(spanOf(node));
+      }
       if (isBinary(node)) {
-        if (PIPE_OPERATORS.has(node.Op)) pipelines.push(spanOf(node));
-        else if (node.Op === OR_OPERATOR && node.Y != null) fallbacks.push(spanOf(node.Y));
+        if (PIPE_OPERATORS.has(node.Op)) {
+          pipelines.push(spanOf(node));
+        } else if (node.Op === OR_OPERATOR && node.Y != null) {
+          fallbacks.push(spanOf(node.Y));
+        }
       }
       if (isStatement(node)) {
         const at = node.Pos().Offset();
@@ -338,7 +391,9 @@ export function parseShell(command: string, env: NodeJS.ProcessEnv = process.env
           fallback: fallbacks.some((span) => holds(span, at)),
           pipeline: pipelines.find((span) => holds(span, at))?.[0] ?? at,
         });
-        if (found !== null) commands.push(found);
+        if (found !== null) {
+          commands.push(found);
+        }
         if (isCall(node.Cmd) && !subshells.some((span) => holds(span, at))) {
           applyBareAssignments(node.Cmd, context);
         }

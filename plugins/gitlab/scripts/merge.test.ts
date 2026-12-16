@@ -1,7 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
 import {
-  type MergeActions,
-  type MergeRequestDetail,
   arm,
   errorText,
   merge,
@@ -11,6 +9,7 @@ import {
   projectPath,
   status,
 } from "./merge";
+import type { MergeActions, MergeRequestDetail } from "./merge";
 
 function shellError(streams: { stdout?: string; stderr?: string }): Error {
   return Object.assign(new Error("glab exited non-zero"), {

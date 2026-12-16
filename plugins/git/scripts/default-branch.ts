@@ -33,7 +33,9 @@ export async function getDefaultBranch(cwd?: string, repoRoot?: string): Promise
       }
     }
 
-    if (defaultBranch == null || defaultBranch === "") return null;
+    if (defaultBranch == null || defaultBranch === "") {
+      return null;
+    }
 
     await Bun.write(cacheFile, defaultBranch);
     return defaultBranch;

@@ -27,7 +27,9 @@ export const MIN_WORDS = 3;
 
 /** Reads a file, or stdin for `-`, without trailing newlines, failing as gh does on an unreadable file. */
 function slurp(path: string): string {
-  if (path === "-") return stdin().replace(/\n+$/, "");
+  if (path === "-") {
+    return stdin().replace(/\n+$/, "");
+  }
   const read = spawnSync("cat", [path], { encoding: "utf8" });
   if (read.status !== 0) {
     const reason = (read.stderr.trim().split(": ").at(-1) ?? "").toLowerCase();
@@ -39,7 +41,9 @@ function slurp(path: string): string {
 
 /** Whether a call's verdicts count: not a `--dry-run`, and a body of at least {@link MIN_WORDS} words. */
 export function counts(argv: string[], body: string): boolean {
-  if (argv.includes("--dry-run")) return false;
+  if (argv.includes("--dry-run")) {
+    return false;
+  }
   return body.split(/\s+/).filter((w) => w !== "").length >= MIN_WORDS;
 }
 
@@ -53,11 +57,14 @@ export function parseWrite(argv: string[]): { title: string; body: string } {
     const name = eq > 0 ? arg.slice(0, eq) : arg;
     const inline = eq > 0 ? arg.slice(eq + 1) : undefined;
     const value = () => inline ?? argv[++i] ?? "";
-    if (TITLE.has(name)) title = value();
-    else if (BODY.has(name)) {
+    if (TITLE.has(name)) {
+      title = value();
+    } else if (BODY.has(name)) {
       const v = value();
       body = inline === undefined && v === "-" ? slurp("-") : v;
-    } else if (BODY_FILE.has(name)) body = slurp(value());
+    } else if (BODY_FILE.has(name)) {
+      body = slurp(value());
+    }
   }
   return { title, body };
 }
@@ -83,10 +90,14 @@ export function parseNoteField(argv: string[]): string | undefined {
     const value = () => (eq > 0 ? arg.slice(eq + 1) : (argv[++i] ?? ""));
     if (name === "--input") {
       const input: unknown = JSON.parse(slurp(value()));
-      if (typeof input === "object" && input !== null && "body" in input) body = String(input.body);
+      if (typeof input === "object" && input !== null && "body" in input) {
+        body = String(input.body);
+      }
     } else if (FIELD.has(name) || RAW_FIELD.has(name)) {
       const field = value();
-      if (!field.startsWith("body=")) continue;
+      if (!field.startsWith("body=")) {
+        continue;
+      }
       const raw = field.slice("body=".length);
       body = FIELD.has(name) && raw.startsWith("@") ? slurp(raw.slice(1)) : raw;
     }
@@ -120,10 +131,18 @@ export async function echo(tool: Tool, argv: string[]): Promise<never> {
     process.stderr.write(`${tool} stand-in: ${argv.join(" ")} is unavailable offline\n`);
     process.exit(1);
   }
-  const { title, body } = note === undefined ? parseWrite(rest) : { title: "", body: note };
+  const parsed = note === undefined ? parseWrite(rest) : { title: "", body: note };
+  const title = parsed.title;
+  // `glab mr note create` with no body flag reads the note from stdin.
+  const body =
+    parsed.body === "" && tool === "glab" && cmd === "mr" && sub === "note" && rest[0] === "create"
+      ? slurp("-")
+      : parsed.body;
   const installed = readdirSync(dir());
   const verdicts = installed.includes("check.js") && counts(rest, body) ? checkLines(body) : "";
-  if (verdicts !== "") await record(verdicts);
+  if (verdicts !== "") {
+    await record(verdicts);
+  }
   if (installed.includes("offline")) {
     process.stdout.write(verdicts);
     process.stderr.write(`${tool} stand-in: ${cmd} ${sub} is unavailable offline\n`);
@@ -157,7 +176,9 @@ function isCheck(m: unknown): m is Check {
 /** The verdict lines the module `install.sh --check` bundled prints for a body. */
 function checkLines(body: string): string {
   const check: unknown = import.meta.require(join(dir(), "check.js"));
-  if (!isCheck(check)) throw new Error("check.js has no default export function");
+  if (!isCheck(check)) {
+    throw new Error("check.js has no default export function");
+  }
   return check
     .default(body)
     .map((line) => `${line}\n`)

@@ -44,10 +44,14 @@ export function parseQueryHeader(sql: string): QueryHeader {
     throw new Error("no `-- ---` header fence on line 1");
   }
   const close = lines.findIndex((line, index) => index > 0 && FENCE.test(line));
-  if (close === -1) throw new Error("unterminated `-- ---` header fence");
+  if (close === -1) {
+    throw new Error("unterminated `-- ---` header fence");
+  }
 
   const yaml = lines.slice(1, close).map((line) => {
-    if (!line.startsWith("--")) throw new Error(`header line is not a comment: ${line}`);
+    if (!line.startsWith("--")) {
+      throw new Error(`header line is not a comment: ${line}`);
+    }
     // One space, so nested YAML indentation survives.
     return line.slice(2).replace(/^ /, "");
   });
@@ -63,7 +67,9 @@ export async function loadQueryHeaders(dir: string = QUERIES_DIR): Promise<Query
       const name = basename(file, ".sql");
       try {
         const header = parseQueryHeader(await Bun.file(join(dir, file)).text());
-        if (header.name !== name) throw new Error(`header names "${header.name}"`);
+        if (header.name !== name) {
+          throw new Error(`header names "${header.name}"`);
+        }
         return header;
       } catch (error) {
         throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, {

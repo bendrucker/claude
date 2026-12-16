@@ -10,7 +10,7 @@ osqueryd's snapshot log is the main source for contention. The loader expects th
 | `procs` | 60 s | Processes above 64 MB footprint, 60 s CPU, or 256 MB written |
 | `host_cpu` | 10 s | Cumulative `user`, `nice`, `system`, and `idle` ticks summed over cores |
 | `proc_groups` | 10 s | Per-name process count, thread total, cumulative CPU |
-| `proc_tags` | 30 s | Optional. Session and pane tags per pid, in `osqueryd.results.log*` |
+| `proc_tags` | 30 s | Optional. Session tag and parent pid per process, in `osqueryd.results.log*` |
 
 ## Reading the Queries
 
@@ -24,6 +24,7 @@ osqueryd's snapshot log is the main source for contention. The loader expects th
 - Read `load-thresholds` beside the session index's `mods` rows for `load.cap.deny`. Agent priority is deferred until refusals hold real work, so a week with 60 or more denies is a `contention` finding on `load holds`.
 - `background-cpu` needs 20 hours of one process, so it fires only on the weekly window. Record it at `low`.
 - Only about a third of `bun`/`duckdb` pids carry a `proc_tags` session tag, so treat an untagged process as unknown, not as unrelated to Claude.
+- To name the sessions behind a `saturation` or `thread-hogs` minute, run `observability:session`'s `busy-minutes`, which joins the busiest minutes to the sessions working in them.
 
 ## Targets
 

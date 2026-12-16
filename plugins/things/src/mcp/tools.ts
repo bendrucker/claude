@@ -7,12 +7,14 @@ import {
   buildJsonPayload,
   coerceAttributes,
   DEFAULT_LINK_BASE,
-  type DispatchResult,
   dispatch,
   warnFallback,
 } from "../../scripts/url";
+import type { DispatchResult } from "../../scripts/url";
 import { runScript } from "./jxa";
-import { requireTags, type TagRequirer } from "./tags";
+import { markRepeating } from "./repeating";
+import { requireTags } from "./tags";
+import type { TagRequirer } from "./tags";
 
 const LIST_IDS = {
   inbox: "TMInboxListSource",
@@ -70,7 +72,9 @@ const Siblings = z.record(z.string(), z.unknown());
 
 function readItems(payload: unknown): unknown[] | null {
   const bare = ItemList.safeParse(payload);
-  if (bare.success) return bare.data;
+  if (bare.success) {
+    return bare.data;
+  }
   return ItemsField.safeParse(payload).data?.items ?? null;
 }
 
@@ -81,8 +85,11 @@ function fittingCount(items: unknown[]): number {
   let high = items.length;
   while (low < high) {
     const mid = Math.ceil((low + high) / 2);
-    if (payloadBytes(items.slice(0, mid)) <= budget) low = mid;
-    else high = mid - 1;
+    if (payloadBytes(items.slice(0, mid)) <= budget) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
   }
   return low;
 }
@@ -107,10 +114,12 @@ export type TruncatedPayload = z.infer<typeof TruncatedPayload>;
  */
 // The within-budget branch returns the payload as it arrived, so only the
 // capped branch has a shape.
-// oxlint-disable-next-line local/no-unknown-returns
+// oxlint-disable-next-line quality/no-unknown-returns
 export function limitItems(payload: unknown, guidance: string): unknown {
   const items = readItems(payload);
-  if (items === null || payloadBytes(payload) <= MAX_PAYLOAD_BYTES) return payload;
+  if (items === null || payloadBytes(payload) <= MAX_PAYLOAD_BYTES) {
+    return payload;
+  }
 
   const returned = fittingCount(items);
   const omitted = items.length - returned;
@@ -219,7 +228,9 @@ export function writeParams(args: WriteArgs): Map<string, string> {
   const params = new Map<string, string>();
   for (const [name, value] of Object.entries<WriteArgs[keyof WriteArgs]>(args)) {
     const attribute = ATTRIBUTES[name];
-    if (attribute === undefined || value === undefined) continue;
+    if (attribute === undefined || value === undefined) {
+      continue;
+    }
     params.set(
       attribute.param,
       Array.isArray(value) ? value.join(attribute.separator ?? "\n") : String(value),
@@ -268,7 +279,9 @@ export function validateCaptureTitles(title?: string, titles?: string[]): void {
   if ((title?.trim() ?? "") === "" && (titles?.length ?? 0) === 0) {
     throw new Error("title or titles is required");
   }
-  if (titles) validateNonBlank(titles, "titles");
+  if (titles) {
+    validateNonBlank(titles, "titles");
+  }
 }
 
 /**
@@ -372,7 +385,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "List todos in a built-in list",
       description:
-        "Read the todos in a built-in Things list. Returns a notes preview per todo, with get_todo serving one todo's full notes. The logbook is absent here because it can hold tens of thousands of items with nothing to narrow by. Use query_logbook, which bounds by date.",
+        "Read the todos in a built-in Things list. Marks each instance of a repeating todo with repeating: true. Returns a notes preview per todo, with get_todo serving one todo's full notes. The logbook is absent here because it can hold tens of thousands of items with nothing to narrow by. Use query_logbook, which bounds by date.",
       inputSchema: {
         list: z.enum(["inbox", "today", "anytime", "upcoming", "someday"]),
         limit: limitParameter,
@@ -382,7 +395,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     async ({ list, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("query-list.js", [LIST_IDS[list], ...limitArgs(limit)]),
+          markRepeating(await runScript("query-list.js", [LIST_IDS[list], ...limitArgs(limit)])),
           "Pass a limit, or use find_todos to narrow by tag or project.",
         ),
       ),
@@ -399,7 +412,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ id }) => jsonResult(await runScript("get-todo.js", [id])),
+    async ({ id }) => jsonResult(markRepeating(await runScript("get-todo.js", [id]))),
   );
 
   server.registerTool(
@@ -422,12 +435,14 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     async ({ by, value, include_logbook, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("find-todos.js", [
-            by,
-            value,
-            ...(include_logbook ? ["--logbook"] : []),
-            ...limitArgs(limit),
-          ]),
+          markRepeating(
+            await runScript("find-todos.js", [
+              by,
+              value,
+              ...(include_logbook ? ["--logbook"] : []),
+              ...limitArgs(limit),
+            ]),
+          ),
           "Search a narrower tag or project, or leave include_logbook unset to skip completed todos.",
         ),
       ),
@@ -452,11 +467,13 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     async ({ text, field, limit }) =>
       jsonResult(
         limitItems(
-          await runScript("search-todos.js", [
-            text,
-            ...(field === undefined ? [] : ["--field", field]),
-            ...limitArgs(limit),
-          ]),
+          markRepeating(
+            await runScript("search-todos.js", [
+              text,
+              ...(field === undefined ? [] : ["--field", field]),
+              ...limitArgs(limit),
+            ]),
+          ),
           "Search a longer or more distinctive substring, or set field to name only.",
         ),
       ),
@@ -569,9 +586,13 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       },
     },
     async ({ headings, ...args }) => {
-      if (args.todos) validateNonBlank(args.todos, "todos");
+      if (args.todos) {
+        validateNonBlank(args.todos, "todos");
+      }
       for (const [index, heading] of (headings ?? []).entries()) {
-        if (heading.todos) validateNonBlank(heading.todos, `headings[${index}].todos`);
+        if (heading.todos) {
+          validateNonBlank(heading.todos, `headings[${index}].todos`);
+        }
       }
       await client.ensureRunning();
       const params = writeParams({
@@ -643,7 +664,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Update todos",
       description:
-        "Update one or more todos: retitle, edit notes, reschedule (when), set deadline, retag, move to another project, area, or heading, complete, or cancel. A heading applies only within the todo's project, so pair it with list or list_id to move a todo under a heading in another project. Multiple IDs batch through the JSON command, rate-limited to 250 operations per 10 seconds. Repeating todos cannot have when/deadline updated.",
+        "Update one or more todos: retitle, edit notes, reschedule (when), set deadline, retag, move to another project, area, or heading, complete, or cancel. A heading applies only within the todo's project, so pair it with list or list_id to move a todo under a heading in another project. Multiple IDs batch through the JSON command, rate-limited to 250 operations per 10 seconds. A todo read with repeating: true is one instance of a repeating todo: open todos sharing its title are other instances rather than duplicates, completing or canceling it leaves the repeat in place, and Things refuses when/deadline changes on it.",
       inputSchema: {
         ids: todoIds,
         title: z.string().optional(),
@@ -693,8 +714,10 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
       const payloadAttributes = Object.fromEntries(attributes);
       const applied: string[] = [];
       for (const [index, batch] of chunk(ids, BATCH_SIZE).entries()) {
-        // oxlint-disable-next-line no-await-in-loop -- deliberate pacing: the Things URL scheme drops batches sent back to back.
-        if (index > 0) await client.pace(BATCH_DELAY_MS);
+        if (index > 0) {
+          // oxlint-disable-next-line no-await-in-loop -- deliberate pacing: the Things URL scheme drops batches sent back to back.
+          await client.pace(BATCH_DELAY_MS);
+        }
         const params = new Map<string, string>();
         params.set("data", buildJsonPayload(batch, payloadAttributes));
         try {
@@ -800,7 +823,7 @@ export function registerTools(server: McpServer, client: ThingsClient = defaultC
     {
       title: "Delete todos",
       description:
-        "Move todos to the Trash, where they stay recoverable until it is emptied. An unknown id fails the call with nothing deleted. Prefer update_todos with canceled to keep a todo in the logbook; delete only what should leave no record.",
+        "Move todos to the Trash, where they stay recoverable until it is emptied. An unknown id fails the call with nothing deleted. Prefer update_todos with canceled to keep a todo in the logbook; delete only what should leave no record. No tool reads or restores the Trash: only the Things app can.",
       inputSchema: { ids: todoIds },
       annotations: { destructiveHint: true },
     },

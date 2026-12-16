@@ -1,7 +1,7 @@
 ---
 name: close
 description: >-
-  Use when the user says to close yourself, close your pane or tab, or that you're done, and when your dispatch prompt says to close once the PR is open. Closes this session's Rex or herdr pane and starts a background session to watch an open pull request, or minimizes the pane while CI is still running. Also closes a child pane this session dispatched.
+  Use when the user says to close yourself, close your pane or tab, or that you're done, and when your dispatch prompt says to close once the PR is open. Closes this session's Rex pane and starts a background session to watch an open pull request, or minimizes the pane while CI is still running. Also closes a child pane this session dispatched.
 argument-hint: "[--target <name>]"
 allowed-tools:
   - Bash(claude-dispatch-close:*)
@@ -49,9 +49,7 @@ Run `claude-dispatch-close close --target <name>`. It refuses a pane this sessio
 
 ## Gotchas
 
-- herdr refuses to close a pane whose workspace leads a group of linked worktree workspaces. `close.ts` reports it and leaves the pane for the user.
-- herdr App terminals (`HC_TERMINAL_ID`) are not supported yet. `close.ts` says so, and the user closes the pane.
-- `park` works in Rex only, and in a Rex tab with another visible pane.
+- `park` works only in a Rex tab with another visible pane.
 
 ## Ledger
 

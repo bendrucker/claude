@@ -1,5 +1,5 @@
 {
-  "description": "Validates PR body content on drafts, creates, and edits",
+  "description": "Validates PR body content on drafts, creates, and edits, and records the drafts Ben approves in review",
   "hooks": {
     "PreToolUse": [
       {
@@ -41,6 +41,16 @@
             "type": "command",
             "command": "bun \"${CLAUDE_PLUGIN_ROOT}/scripts/check-draft.ts\"",
             "if": "Edit(**/pr-body*.md)"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/scripts/endorse.ts\""
           }
         ]
       }

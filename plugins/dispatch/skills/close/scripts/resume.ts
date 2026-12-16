@@ -2,12 +2,16 @@ import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { z } from "zod";
-import { backgroundId, detachedEnv, type Runner } from "../../dispatch/scripts/dispatch";
-import { appendDispatch, type ClosedRow } from "../../dispatch/scripts/ledger";
-import { readBackgroundStatus, type Status } from "../../dispatch/scripts/status";
+import { backgroundId, detachedEnv } from "../../dispatch/scripts/dispatch";
+import type { Runner } from "../../dispatch/scripts/dispatch";
+import { appendDispatch } from "../../dispatch/scripts/ledger";
+import type { ClosedRow } from "../../dispatch/scripts/ledger";
+import { readBackgroundStatus } from "../../dispatch/scripts/status";
+import type { Status } from "../../dispatch/scripts/status";
 import { CloseError } from "./errors";
 import { gitFacts } from "./git";
-import { endedRow, type Outcome } from "./rows";
+import { endedRow } from "./rows";
+import type { Outcome } from "./rows";
 import { trimmed } from "./text";
 
 export interface ResumeDeps {
@@ -58,8 +62,9 @@ export async function spawnDetached(
     launcher.exited,
   ]);
   const pid = processId(stdout.trim());
-  if (code !== 0 || pid == null)
+  if (code !== 0 || pid == null) {
     throw new CloseError(`could not start the resume helper: ${trimmed(stderr) ?? stdout.trim()}`);
+  }
   return pid;
 }
 
@@ -80,7 +85,9 @@ export function kill(pid: number): void {
   try {
     process.kill(pid);
   } catch (error) {
-    if (!hasCode(error, "ESRCH")) throw error;
+    if (!hasCode(error, "ESRCH")) {
+      throw error;
+    }
   }
 }
 
@@ -111,11 +118,12 @@ export function startResumer(
   env: Readonly<Record<string, string>> = {},
 ): Promise<number> {
   const pid = processId(deps.env.CLAUDE_PID ?? "");
-  if (pid == null)
+  if (pid == null) {
     throw new CloseError(
       "CLAUDE_PID is not a process id, so the handoff cannot wait for this session to exit",
       2,
     );
+  }
   // sh opens the log after it reports the helper's pid, so a missing directory would fail unseen.
   mkdirSync(deps.dataDir, { recursive: true });
   return deps.spawnDetached(
@@ -163,8 +171,12 @@ async function awaitExit(
   pid: number,
   attempts = EXIT_ATTEMPTS,
 ): Promise<boolean> {
-  if (!deps.alive(pid)) return true;
-  if (attempts <= 1) return false;
+  if (!deps.alive(pid)) {
+    return true;
+  }
+  if (attempts <= 1) {
+    return false;
+  }
   await deps.wait(EXIT_INTERVAL_MS);
   return awaitExit(deps, pid, attempts - 1);
 }
@@ -179,7 +191,9 @@ async function awaitStart(
     listed.code === 0
       ? (readBackgroundStatus(listed.stdout, id, "")?.status ?? "unknown")
       : "unknown";
-  if (status !== "unknown" || attempts <= 1) return status;
+  if (status !== "unknown" || attempts <= 1) {
+    return status;
+  }
   await deps.wait(START_INTERVAL_MS);
   return awaitStart(deps, id, attempts - 1);
 }
@@ -210,22 +224,26 @@ export async function resumeSession(options: ResumeOptions, deps: ResumeDeps): P
     throw new CloseError(problem);
   };
 
-  if (!(await awaitExit(deps, pid)))
+  if (!(await awaitExit(deps, pid))) {
     return failed(`session process ${pid} was still running, so it was not resumed`);
+  }
   // A session started in Code Mode cannot resume as a background job, so the watcher is a new session.
   const started = await deps.run(
     ["claude", "--bg", "--name", watcherName(pr), "--", handoffPrompt(session, pr)],
     { cwd: deps.cwd, env: detachedEnv(deps.env) },
   );
-  if (started.code !== 0)
+  if (started.code !== 0) {
     return failed(`claude --bg failed: ${trimmed(started.stderr) ?? started.stdout.trim()}`);
+  }
   const fork = backgroundId(started.stdout);
-  if (fork == null)
+  if (fork == null) {
     return failed(`claude --bg printed no background session id: ${started.stdout.trim()}`);
+  }
   deps.out(started.stdout.trim());
-  if ((await awaitStart(deps, fork)) === "failed")
+  if ((await awaitStart(deps, fork)) === "failed") {
     return failed(
       `background session ${fork} failed: ${(await jobDetail(deps.env, fork)) ?? "no detail recorded"}`,
     );
+  }
   return fork;
 }

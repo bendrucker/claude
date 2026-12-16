@@ -5,63 +5,6 @@
     "defaultMode": "auto",
     "deny": []
   },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
-            "timeout": 10,
-            "async": true
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "f=\"${ZSH:-$HOME/.dotfiles}/claude/shims-path.sh\"; [ -z \"$CLAUDE_ENV_FILE\" ] || [ ! -f \"$f\" ] || [ \"$CLAUDE_ENV_FILE\" -ef \"$f\" ] || grep -qsF \"$f\" \"$CLAUDE_ENV_FILE\" || echo \". '$f'\" >> \"$CLAUDE_ENV_FILE\"",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "^Bash$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/opt/homebrew/bin/atuin hook claude-code"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "^Bash$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/opt/homebrew/bin/atuin hook claude-code"
-          }
-        ]
-      }
-    ],
-    "PostToolUseFailure": [
-      {
-        "matcher": "^Bash$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/opt/homebrew/bin/atuin hook claude-code"
-          }
-        ]
-      }
-    ]
-  },
   "pluginConfigs": {
     "load@bendrucker": {
       "options": {
@@ -102,11 +45,6 @@
         "overage": true
       }
     },
-    "mod-events@bendrucker": {
-      "options": {
-        "multiplexer": "herdr"
-      }
-    },
     "friction@bendrucker": {
       "options": {
         "config_repos": ["~/.dotfiles", "~/.claude-repo"]
@@ -123,6 +61,7 @@
     "review@bendrucker": true,
     "hunk@bendrucker": true,
     "plannotator@plannotator": true,
+    "plannotator-run@plannotator": true,
     "newline@bendrucker": true,
     "observability@bendrucker": true,
     "plugin@bendrucker": true,
@@ -192,7 +131,7 @@
       "source": {
         "source": "github",
         "repo": "backnotprop/plannotator",
-        "ref": "v0.29.8"
+        "ref": "v0.29.34"
       }
     }
   },
@@ -209,6 +148,9 @@
         "sum.golang.org",
         "community-extensions.duckdb.org",
         "bun.sh",
+        "crates.io",
+        "index.crates.io",
+        "static.crates.io",
         "github.com",
         "raw.githubusercontent.com",
         "*.github.com",
@@ -241,20 +183,19 @@
       ],
       "allowUnixSockets": [
         "~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh",
-        "~/.config/herdr/herdr.sock",
-        "~/.local/state/herdr-core",
         "~/Library/Application Support/rex/server.sock",
         "~/.local/state/vm",
-        "~/.docker/run/docker.sock",
+        "~/.colima/default/docker.sock",
         "~/.agent-browser",
         "~/.local/state/terminal-browser-dd87bccd",
-        "/tmp/claude"
+        "/tmp/claude",
+        "~/.local/state/agent-signing.sock"
       ]
     },
     "filesystem": {
+      "denyRead": ["~/.ssh/agent_signing_ed25519"],
       "allowWrite": [
         "/private/tmp",
-        "~/.herdr/worktrees",
         "~/src/.worktrees",
         "~/src/*/*/.worktrees/**/*",
         "~/src/*/*/.git/worktrees/*/FETCH_HEAD",
@@ -310,13 +251,13 @@
         "~/.claude/mod-events",
         "~/.claude/session-imports",
         "~/.local/share/claude-sessions",
-        "/dev/fd",
         "/var/folders/*/*/T/**/*"
       ]
     },
     "excludedCommands": [
       "git push:*",
       "git pull:*",
+      "git fetch:*",
       "git worktree:*",
       "git config:*",
       "git remote:*",
@@ -374,6 +315,7 @@
     "AGENT_BROWSER_IDLE_TIMEOUT_MS": "600000",
     "CLAUDE_CODE_DISABLE_ARTIFACT": "1",
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1",
-    "PLANNOTATOR_INBOX_NOTES": "0"
+    "PLANNOTATOR_INBOX_NOTES": "0",
+    "CLAUDE_CODE_AUTO_CONNECT_IDE": "true"
   }
 }

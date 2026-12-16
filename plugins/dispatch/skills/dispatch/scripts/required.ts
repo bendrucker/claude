@@ -1,5 +1,6 @@
 import type { z } from "zod";
-import { DispatchError, type DispatchRecord } from "./record";
+import { DispatchError } from "./record";
+import type { DispatchRecord } from "./record";
 import type { CommandResult, Runner, RunOptions } from "./runner";
 
 export function decode<T>(
@@ -18,11 +19,12 @@ export function decode<T>(
     );
   }
   const parsed = schema.safeParse(json);
-  if (!parsed.success)
+  if (!parsed.success) {
     throw new DispatchError(
       `${label} returned an unexpected shape: ${parsed.error.message}`,
       partial,
     );
+  }
   return parsed.data;
 }
 
@@ -33,11 +35,12 @@ export async function required(
   options?: RunOptions,
 ): Promise<CommandResult> {
   const result = await run(argv, options);
-  if (result.code !== 0)
+  if (result.code !== 0) {
     throw new DispatchError(
       result.stderr.trim() === "" ? `${argv.join(" ")} exited ${result.code}` : result.stderr,
       partial,
     );
+  }
   return result;
 }
 

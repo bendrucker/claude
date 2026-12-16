@@ -3,13 +3,14 @@ import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { table } from "table";
 import { z } from "zod";
 import { getDataDir, sessionDbPath } from "./db";
-import { cliAdapter, type QueryParams, runQuery } from "./query";
+import { cliAdapter, runQuery } from "./query";
+import type { QueryParams } from "./query";
 
 const ansi = (code: number, s: string): string => {
   const fg = code < 8 ? 30 + code : 82 + code;
-  return `\x1b[${fg}m${s}\x1b[0m`;
+  return `\u001b[${fg}m${s}\u001b[0m`;
 };
-const dim = (s: string): string => `\x1b[2m${s}\x1b[0m`;
+const dim = (s: string): string => `\u001b[2m${s}\u001b[0m`;
 
 // Date and time format separately because the connector between them is an ICU
 // pattern that varies by version ("Aug 30 at 11:00" against "Aug 30, 11:00").
@@ -74,7 +75,9 @@ export function timelineParams(
 }
 
 export function formatTopSessions(rows: SessionCost[], days: number): string {
-  if (rows.length === 0) return `No sessions with usage in the last ${days} days.`;
+  if (rows.length === 0) {
+    return `No sessions with usage in the last ${days} days.`;
+  }
 
   const grid = [["SESSION", "HOST", "REPO", "MSGS", "COST $"]];
   for (const r of rows) {
@@ -95,11 +98,15 @@ export function formatTopSessions(rows: SessionCost[], days: number): string {
 }
 
 export function formatTimeline(rows: Bucket[], session: string, bucket: number): string {
-  if (rows.length === 0) return `No assistant usage found for session ${session}.`;
+  if (rows.length === 0) {
+    return `No assistant usage found for session ${session}.`;
+  }
 
   const maxCost = Math.max(...rows.map((r) => r.cost_usd_est), 0);
   const barWidth = (cost: number): string => {
-    if (maxCost <= 0) return "";
+    if (maxCost <= 0) {
+      return "";
+    }
     const width = Math.round((cost / maxCost) * 24);
     return "█".repeat(cost > 0 ? Math.max(width, 1) : 0);
   };
@@ -134,7 +141,9 @@ export function formatTimeline(rows: Bucket[], session: string, bucket: number):
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 

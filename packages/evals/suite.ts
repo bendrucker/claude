@@ -59,7 +59,9 @@ export async function withDependencies(repo: string, plugins: string[]): Promise
   let next = plugins;
   while (next.length > 0) {
     const fresh = [...new Set(next)].filter((p) => !seen.has(p));
-    for (const p of fresh) seen.add(p);
+    for (const p of fresh) {
+      seen.add(p);
+    }
     // oxlint-disable-next-line no-await-in-loop -- each level's plugins come from the last
     const deps = await Promise.all(fresh.map((p) => dependencies(repo, p)));
     next = deps.flat();
@@ -81,7 +83,9 @@ async function declared(
   plugin: string,
 ): Promise<{ own: string[]; foreign: string[] }> {
   const manifest = Bun.file(join(repo, plugin, ".claude-plugin/plugin.json"));
-  if (!(await manifest.exists())) return { own: [], foreign: [] };
+  if (!(await manifest.exists())) {
+    return { own: [], foreign: [] };
+  }
   const { dependencies: deps } = PluginManifest.parse(await manifest.json());
   const marketplace = await ownMarketplace(repo);
   const own: string[] = [];
@@ -99,8 +103,9 @@ async function dependencies(repo: string, plugin: string): Promise<string[]> {
   return Promise.all(
     own.map(async (name) => {
       const dep = join(dirname(plugin), name);
-      if (!(await Bun.file(join(repo, dep, ".claude-plugin/plugin.json")).exists()))
+      if (!(await Bun.file(join(repo, dep, ".claude-plugin/plugin.json")).exists())) {
         throw new Error(`${plugin} depends on ${name}, but ${dep} is not a plugin`);
+      }
       return dep;
     }),
   );

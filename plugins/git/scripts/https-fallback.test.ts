@@ -9,20 +9,21 @@ import {
   gitNetworkSubcommand,
   hasSshAuthFailure,
   processInput,
-  type GitReader,
   parseRepoState,
-  type RepoState,
   readCredentialHelper,
   readRepoState,
   rewriteCommand,
   sshProviderOf,
 } from "./https-fallback";
+import type { GitReader, RepoState } from "./https-fallback";
 
 process.env.CLAUDE_PLUGIN_OPTION_HTTPS_HOSTS = "github.com=gh, gitlab.com=glab,malformed";
 
 const github = sshProviderOf("git@github.com:owner/repo.git");
 const gitlab = sshProviderOf("git@gitlab.com:owner/repo.git");
-if (!github || !gitlab) throw new Error("provider table missing github.com or gitlab.com");
+if (!github || !gitlab) {
+  throw new Error("provider table missing github.com or gitlab.com");
+}
 
 const SECRETIVE_FAILURE = [
   'sign_and_send_pubkey: signing failed for RSA "SHA256:abc" from agent: agent refused operation',
@@ -232,7 +233,9 @@ describe("formatContext", () => {
     },
   ])("$name", ({ command, repo }) => {
     const retry = rewriteCommand(command, github, repo ?? githubRepo);
-    if (!retry) throw new Error("expected a retry");
+    if (!retry) {
+      throw new Error("expected a retry");
+    }
     expect(formatContext(retry, github)).toMatchSnapshot();
   });
 });

@@ -1,15 +1,21 @@
 import { $ } from "bun";
 import { z } from "zod";
 import { contextWindow } from "./context";
-import { measureAddedLines, type ScoredFile } from "./density";
-import { type DiffOptions, resolveDiff } from "./diff";
-import { type DocComment, docCommentOf } from "./doc";
+import { measureAddedLines } from "./density";
+import type { ScoredFile } from "./density";
+import { resolveDiff } from "./diff";
+import type { DiffOptions } from "./diff";
+import { docCommentOf } from "./doc";
+import type { DocComment } from "./doc";
 import { isExemptComment } from "./exempt";
 import { extractComments, languageForPath } from "./extract";
-import { type CommentFeatures, commentFeatures } from "./features";
+import { commentFeatures } from "./features";
+import type { CommentFeatures } from "./features";
 import { commentId } from "./identity";
-import { type Provenance, ProvenanceIndex } from "./provenance";
-import { type CommentScore, scoreComment } from "./rank";
+import { ProvenanceIndex } from "./provenance";
+import type { Provenance } from "./provenance";
+import { scoreComment } from "./rank";
+import type { CommentScore } from "./rank";
 import { scopeIntroduced } from "./scope";
 import type { Comment, FileDiff, IntroducedComment, Language } from "./types";
 import { isVendoredPath, listTrackedCodeFiles, listVendoredRoots, matchesPathGlobs } from "./walk";
@@ -40,7 +46,9 @@ const GENERATED_MARKER = /@generated|do not edit/i;
  * not edit this line" does not exempt a hand-written file.
  */
 export function isGeneratedFile(path: string, source: string): boolean {
-  if (path.endsWith(".d.ts")) return true;
+  if (path.endsWith(".d.ts")) {
+    return true;
+  }
   return GENERATED_MARKER.test(source.slice(0, 2000));
 }
 
@@ -57,12 +65,18 @@ const MrView = z.looseObject({
 
 export async function resolveMrSource(iid: string): Promise<MrSource | null> {
   const result = await $`glab mr view ${iid} -F json`.quiet().nothrow();
-  if (result.exitCode !== 0) return null;
+  if (result.exitCode !== 0) {
+    return null;
+  }
   const view = MrView.safeParse(JSON.parse(result.text()));
-  if (!view.success) return null;
+  if (!view.success) {
+    return null;
+  }
   const projectId = view.data.source_project_id;
   const ref = view.data.diff_refs?.head_sha ?? view.data.sha;
-  if (projectId == null || ref == null) return null;
+  if (projectId == null || ref == null) {
+    return null;
+  }
   return { projectId: String(projectId), ref };
 }
 
@@ -130,19 +144,25 @@ async function collectDiffFile(
   onDensity?: (file: ScoredFile) => void,
 ): Promise<CollectedComment[]> {
   const language = languageForPath(file.path);
-  if (language == null || language === "" || file.added.length === 0) return [];
-  const source = await newFileContent(file.path, options, mrSource);
-  if (source == null) {
-    console.error(`skipped ${file.path}: could not read new file content`);
+  if (language == null || language === "" || file.added.length === 0) {
     return [];
   }
-  if (isGeneratedFile(file.path, source)) return [];
+  const source = await newFileContent(file.path, options, mrSource);
+  if (source == null) {
+    process.stderr.write(`skipped ${file.path}: could not read new file content\n`);
+    return [];
+  }
+  if (isGeneratedFile(file.path, source)) {
+    return [];
+  }
   const lines = source.split("\n");
   const comments = await extractComments(source, language);
   if (onDensity) {
     const added = new Set<number>();
     for (const range of file.added) {
-      for (let n = range.start; n <= range.end; n++) added.add(n);
+      for (let n = range.start; n <= range.end; n++) {
+        added.add(n);
+      }
     }
     onDensity({
       path: file.path,
@@ -190,11 +210,17 @@ async function collectRepoFile(
   onDensity?: (file: ScoredFile) => void,
 ): Promise<CollectedComment[]> {
   const language = languageForPath(path);
-  if (language == null || language === "") return [];
+  if (language == null || language === "") {
+    return [];
+  }
   const file = Bun.file(path);
-  if (!(await file.exists())) return [];
+  if (!(await file.exists())) {
+    return [];
+  }
   const source = await file.text();
-  if (isGeneratedFile(path, source)) return [];
+  if (isGeneratedFile(path, source)) {
+    return [];
+  }
   const lines = source.split("\n");
   const comments = await extractComments(source, language);
   if (onDensity) {

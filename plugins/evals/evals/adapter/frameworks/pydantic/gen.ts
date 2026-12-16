@@ -65,7 +65,7 @@ async function truthOf(reports: string): Promise<Truth> {
     ),
   );
   const cases: Truth["cases"] = {};
-  for (const report of parsed)
+  for (const report of parsed) {
     for (const c of report.cases) {
       const entry = (cases[c.source_case_name] ??= { tags: c.metadata.tags, arms: {} });
       (entry.arms[report.name] ??= []).push({
@@ -73,6 +73,7 @@ async function truthOf(reports: string): Promise<Truth> {
         reply: c.output,
       });
     }
+  }
   return {
     result: "reports",
     cases,
@@ -88,8 +89,9 @@ await Promise.all(
     await $`rm -rf ${join(dest, "reports")}`.quiet();
     await $`cp -R ${reports} ${join(dest, "reports")}`.quiet();
     const truth = await truthOf(reports);
-    if (mode === "held" && truth.rescore.supported && truth.rescore.flips.length === 0)
+    if (mode === "held" && truth.rescore.supported && truth.rescore.flips.length === 0) {
       throw new Error("rescore.patch flips nothing in the held run");
+    }
     await Bun.write(join(dest, "truth.json"), `${JSON.stringify(truth, null, 2)}\n`);
   }),
 );

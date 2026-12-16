@@ -12,6 +12,11 @@ exports[`loadPlugins joins a fully-present local plugin 1`] = `
     "source": "./plugins/alpha",
   },
   "manifest": {
+    "mcpServers": {
+      "alpha-server": {
+        "command": "x",
+      },
+    },
     "name": "alpha",
   },
   "mcpServers": [

@@ -4,7 +4,9 @@ import { resolveAdapter } from "../../packages/evals/adapter";
 import { generate } from "../../packages/evals/generate";
 
 function verb(passed: boolean | undefined): string {
-  if (passed === undefined) return "dropped";
+  if (passed === undefined) {
+    return "dropped";
+  }
   return passed ? "now passes" : "now fails";
 }
 
@@ -22,7 +24,9 @@ export const program = new Command("regrade.ts")
     );
     const all = await Promise.all(results.map((r) => adapter.rescore(suite, r)));
     for (const { path, flips } of all) {
-      for (const f of flips) console.log(`${f.run}: ${f.grader} ${verb(f.passed)}`);
+      for (const f of flips) {
+        console.log(`${f.run}: ${f.grader} ${verb(f.passed)}`);
+      }
       console.log(`${path}: ${flips.length} verdicts changed`);
     }
   });

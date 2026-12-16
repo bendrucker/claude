@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import type { CommandResult, Runner } from "./dispatch";
-import { parseRepoSpec, type RepoSpec, resolveRepo } from "./repo";
+import { parseRepoSpec, resolveRepo } from "./repo";
+import type { RepoSpec } from "./repo";
 
 const ok = (stdout: string): CommandResult => ({ code: 0, stdout, stderr: "" });
 const fail = (stderr: string): CommandResult => ({ code: 1, stdout: "", stderr });
@@ -13,7 +14,9 @@ function fakeRunner(responses: readonly CommandResult[]): { run: Runner; calls: 
   const run: Runner = (argv) => {
     calls.push([...argv]);
     const response = responses[calls.length - 1];
-    if (response == null) throw new Error(`unscripted call: ${argv.join(" ")}`);
+    if (response == null) {
+      throw new Error(`unscripted call: ${argv.join(" ")}`);
+    }
     return Promise.resolve(response);
   };
   return { run, calls };

@@ -3,11 +3,11 @@ import {
   captionBarHeight,
   defaultValign,
   fitText,
-  type Measure,
   padRegion,
   resolveRegion,
   wrapText,
 } from "./layout";
+import type { Measure } from "./layout";
 
 const measure: Measure = (text, fontPx) => text.length * fontPx * 0.6;
 

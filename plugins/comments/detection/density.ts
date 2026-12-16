@@ -124,10 +124,14 @@ export async function measureAddedLines(
   }
   const touched = new Set<Comment>();
   for (let ln = 1; ln <= lines.length; ln++) {
-    if (!added.has(ln)) continue;
+    if (!added.has(ln)) {
+      continue;
+    }
     const text = lines[ln - 1] ?? "";
     const total = nonWsLen(text);
-    if (total === 0) continue;
+    if (total === 0) {
+      continue;
+    }
     stats.addedLines++;
     let comment = 0;
     for (const [start, end] of intervals.get(ln) ?? []) {
@@ -136,11 +140,17 @@ export async function measureAddedLines(
     const code = Math.max(0, total - comment);
     stats.commentChars += comment;
     stats.codeChars += code;
-    if (comment > 0 && code > 0) stats.mixedLines++;
-    else if (comment > 0) stats.commentLines++;
-    else stats.codeLines++;
+    if (comment > 0 && code > 0) {
+      stats.mixedLines++;
+    } else if (comment > 0) {
+      stats.commentLines++;
+    } else {
+      stats.codeLines++;
+    }
     for (const c of comments) {
-      if (ln >= c.startLine && ln <= c.endLine) touched.add(c);
+      if (ln >= c.startLine && ln <= c.endLine) {
+        touched.add(c);
+      }
     }
   }
   for (const c of touched) {
@@ -196,7 +206,9 @@ export const TERSE_MAX_FACTOR = 2.25;
 /** Floor on one file's comment weight, charged per comment. */
 export function commentWeightFloor(stats: AddedLineStats): number {
   const flat = MIN_COMMENT_CHARS * stats.commentCount;
-  if (stats.commentCount < TERSE_MIN_COMMENTS) return flat;
+  if (stats.commentCount < TERSE_MIN_COMMENTS) {
+    return flat;
+  }
   const average = stats.commentChars / stats.commentCount;
   return flat * Math.min(TERSE_MAX_FACTOR, Math.max(1, TERSE_AVG_CHARS / Math.max(1, average)));
 }

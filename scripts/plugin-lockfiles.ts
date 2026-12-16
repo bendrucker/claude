@@ -49,9 +49,13 @@ async function pluginPackages(): Promise<PluginPackage[]> {
   const plugins = await loadPlugins();
   const packages = await Promise.all(
     plugins.map(async ({ name, dir }) => {
-      if (dir === undefined) return null;
+      if (dir === undefined) {
+        return null;
+      }
       const path = join(dir, "package.json");
-      if (!(await Bun.file(path).exists())) return null;
+      if (!(await Bun.file(path).exists())) {
+        return null;
+      }
       return { name, dir, manifest: await decodeFile(Manifest, path) };
     }),
   );
@@ -79,9 +83,15 @@ export function nestedManifests(manifests: string[]): string[] {
       const segments = file.split("/");
       // The pathspec that collects these matches any path ending in the name, so
       // a `dev-package.json` beside a skill would otherwise read as a manifest.
-      if (segments.at(-1) !== "package.json") return [];
-      if (segments[0] !== "plugins" || segments.length <= 3) return [];
-      if (segments.includes("evals")) return [];
+      if (segments.at(-1) !== "package.json") {
+        return [];
+      }
+      if (segments[0] !== "plugins" || segments.length <= 3) {
+        return [];
+      }
+      if (segments.includes("evals")) {
+        return [];
+      }
       return [
         `${segments[1]}: ${file} sits below the plugin root, where Claude Code never installs it`,
       ];
@@ -92,7 +102,9 @@ export function nestedManifests(manifests: string[]): string[] {
 async function existingLockfile(dir: string): Promise<string | null> {
   for (const name of LOCKFILES) {
     // oxlint-disable-next-line no-await-in-loop -- the first match wins, mirroring the order Claude Code resolves them in.
-    if (await Bun.file(join(dir, name)).exists()) return name;
+    if (await Bun.file(join(dir, name)).exists()) {
+      return name;
+    }
   }
   return null;
 }
@@ -110,7 +122,9 @@ async function generate(plugin: PluginPackage): Promise<void> {
     await Bun.write(join(scratch, "package.json"), Bun.file(join(plugin.dir, "package.json")));
     // Seeding the current lockfile keeps every unchanged dependency at its pinned version.
     const current = await readTracked(GENERATED, plugin.dir);
-    if (current !== null) await Bun.write(join(scratch, GENERATED), current);
+    if (current !== null) {
+      await Bun.write(join(scratch, GENERATED), current);
+    }
     await $`npm install --package-lock-only --ignore-scripts`.cwd(scratch).quiet();
     await Bun.write(join(plugin.dir, GENERATED), Bun.file(join(scratch, GENERATED)));
   } finally {
@@ -127,7 +141,9 @@ type LockPackages = Record<string, Manifest>;
  * presence without a staleness verdict.
  */
 async function lockPackages(dir: string, lockfile: string): Promise<LockPackages | null> {
-  if (lockfile !== "package-lock.json" && lockfile !== "npm-shrinkwrap.json") return null;
+  if (lockfile !== "package-lock.json" && lockfile !== "npm-shrinkwrap.json") {
+    return null;
+  }
   const lock = await decodeFile(Lockfile, join(dir, lockfile));
   return lock.packages ?? {};
 }
@@ -184,7 +200,9 @@ export function unresolved(
   packages: LockPackages | null,
   manifest: Manifest,
 ): string | null {
-  if (packages === null) return null;
+  if (packages === null) {
+    return null;
+  }
   const missing = [
     ...Object.keys(manifest.dependencies ?? {}),
     ...Object.keys(manifest.devDependencies ?? {}),
@@ -204,7 +222,9 @@ export function devInstalled(
   manifest: Manifest,
   npmrc: string | null,
 ): string | null {
-  if (Object.keys(manifest.devDependencies ?? {}).length === 0) return null;
+  if (Object.keys(manifest.devDependencies ?? {}).length === 0) {
+    return null;
+  }
   const omitted = (npmrc ?? "")
     .split("\n")
     .some((line) => /^\s*omit(\[\])?\s*=\s*dev\s*$/.test(line));

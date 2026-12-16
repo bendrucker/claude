@@ -13,7 +13,8 @@ import { join } from "node:path";
 import { $ } from "bun";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { z } from "zod";
-import { getDataDir, getImportsDir, type ImportedHost, listImportedHosts } from "./db";
+import { getDataDir, getImportsDir, listImportedHosts } from "./db";
+import type { ImportedHost } from "./db";
 import { errorClass } from "./events";
 import { refreshIndex } from "./index-writer";
 
@@ -74,7 +75,9 @@ export async function list(bucket: string, prefix: string): Promise<S3Object[]> 
 // `s3://bucket/prefix` → the bucket and the listing prefix, with its trailing slash.
 export function s3Location(source: string): { bucket: string; prefix: string } | undefined {
   const match = /^s3:\/\/([^/]+)\/(.*?)\/?$/.exec(source);
-  if (match === null) return undefined;
+  if (match === null) {
+    return undefined;
+  }
   const [, bucket = "", base = ""] = match;
   return { bucket, prefix: base === "" ? "" : `${base}/` };
 }
@@ -87,8 +90,12 @@ export type Source =
 // keeps a local path out. s3:// is checked first since `s3:` also matches that pattern.
 export function parseSource(source: string): Source | undefined {
   const location = s3Location(source);
-  if (location !== undefined) return { kind: "s3", ...location };
-  if (/^(?:[^@\s/:]+@)?[^@\s/:]+:/.test(source)) return { kind: "rsync", source };
+  if (location !== undefined) {
+    return { kind: "s3", ...location };
+  }
+  if (/^(?:[^@\s/:]+@)?[^@\s/:]+:/.test(source)) {
+    return { kind: "rsync", source };
+  }
   return undefined;
 }
 
@@ -131,14 +138,18 @@ function filesUnder(dir: string): [string, number][] {
         return [full.slice(dir.length + 1), Bun.file(full).size];
       });
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return [];
+    }
     throw error;
   }
 }
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -219,7 +230,9 @@ export async function pullHosts(
       failed.push(host.label);
     }
   }
-  if (synced) await pullers.reindex();
+  if (synced) {
+    await pullers.reindex();
+  }
   return failed;
 }
 
@@ -255,7 +268,9 @@ export const program = new Command("pull")
       process.exit(1);
     }
     const failed = await pullHosts(targets, flags.days);
-    if (failed.length > 0) process.exitCode = 1;
+    if (failed.length > 0) {
+      process.exitCode = 1;
+    }
   });
 
 if (import.meta.main) {

@@ -30,7 +30,16 @@ export const HooksFile = z
   .transform((file) => ({ ...file, hooks: file.hooks ?? {} }));
 export type HooksFile = z.infer<typeof HooksFile>;
 
-export const PluginManifest = z.looseObject({ name: z.string() });
+/**
+ * MCP servers a manifest declares. Claude Code also takes a path or a list of
+ * paths here; only the inline form names its servers.
+ */
+const McpServers = z.union([z.record(z.string(), z.unknown()), z.string(), z.array(z.string())]);
+
+export const PluginManifest = z.looseObject({
+  name: z.string(),
+  mcpServers: McpServers.optional(),
+});
 export type PluginManifest = z.infer<typeof PluginManifest>;
 
 export const PluginSource = z.union([
@@ -58,7 +67,7 @@ export interface Plugin {
   enabled: boolean;
   manifest?: PluginManifest;
   hooks?: HooksFile;
-  /** Server names declared in `.mcp.json` (empty when absent). */
+  /** Server names declared inline in `plugin.json` (empty when absent). */
   mcpServers: string[];
 }
 
@@ -77,18 +86,30 @@ export interface MatcherEntryContext {
 
 /** Yields every hook command across a plugin's hooks file, tagged with its source file. */
 export function* hookCommands(plugin: Plugin): Generator<HookCommandContext> {
-  if (!plugin.hooks) return;
+  if (!plugin.hooks) {
+    return;
+  }
   const file = `plugins/${plugin.name}/hooks/hooks.json`;
-  for (const entries of Object.values(plugin.hooks.hooks))
-    for (const entry of entries) for (const command of entry.hooks) yield { file, entry, command };
+  for (const entries of Object.values(plugin.hooks.hooks)) {
+    for (const entry of entries) {
+      for (const command of entry.hooks) {
+        yield { file, entry, command };
+      }
+    }
+  }
 }
 
 /** Yields every matcher entry across a plugin's hooks file, tagged with its source file. */
 export function* matcherEntries(plugin: Plugin): Generator<MatcherEntryContext> {
-  if (!plugin.hooks) return;
+  if (!plugin.hooks) {
+    return;
+  }
   const file = `plugins/${plugin.name}/hooks/hooks.json`;
-  for (const entries of Object.values(plugin.hooks.hooks))
-    for (const entry of entries) yield { file, entry };
+  for (const entries of Object.values(plugin.hooks.hooks)) {
+    for (const entry of entries) {
+      yield { file, entry };
+    }
+  }
 }
 
 export interface LoadOptions {
@@ -110,8 +131,6 @@ export const SettingsFile = z.looseObject({
 });
 export type SettingsFile = z.infer<typeof SettingsFile>;
 
-const McpFile = z.looseObject({ mcpServers: z.record(z.string(), z.unknown()).optional() });
-
 const PACKAGE_ROOT = join(import.meta.dirname, "..", "..");
 
 function repoRoot(opts?: LoadOptions): string {
@@ -126,7 +145,9 @@ async function readJson<S extends z.ZodType>(
   schema: S,
   path: string,
 ): Promise<z.output<S> | undefined> {
-  if (!(await Bun.file(path).exists())) return undefined;
+  if (!(await Bun.file(path).exists())) {
+    return undefined;
+  }
   return decodeFile(schema, path);
 }
 
@@ -167,15 +188,21 @@ export async function loadPlugins(opts?: LoadOptions): Promise<Plugin[]> {
       const plugin = get(name);
       plugin.dir = dir;
 
-      const [manifest, hooks, mcp] = await Promise.all([
+      const [manifest, hooks] = await Promise.all([
         readJson(PluginManifest, join(dir, ".claude-plugin", "plugin.json")),
         readJson(HooksFile, join(dir, "hooks", "hooks.json")),
-        readJson(McpFile, join(dir, ".mcp.json")),
       ]);
 
-      if (manifest) plugin.manifest = manifest;
-      if (hooks) plugin.hooks = hooks;
-      if (mcp?.mcpServers) plugin.mcpServers = Object.keys(mcp.mcpServers);
+      if (manifest) {
+        plugin.manifest = manifest;
+      }
+      if (hooks) {
+        plugin.hooks = hooks;
+      }
+      const servers = manifest?.mcpServers;
+      if (servers !== undefined && typeof servers === "object" && !Array.isArray(servers)) {
+        plugin.mcpServers = Object.keys(servers);
+      }
     }),
   );
 
@@ -183,7 +210,9 @@ export async function loadPlugins(opts?: LoadOptions): Promise<Plugin[]> {
     const plugin = get(entry.name);
     const local = typeof entry.source === "string" && entry.source.startsWith("./plugins/");
     const listing: MarketplaceListing = { name: entry.name, source: entry.source, local };
-    if (entry.description !== undefined) listing.description = entry.description;
+    if (entry.description !== undefined) {
+      listing.description = entry.description;
+    }
     plugin.listing = listing;
   }
 
@@ -207,9 +236,13 @@ export async function enabledPluginNames(opts?: LoadOptions): Promise<Set<string
   const settings = await readJson(SettingsFile, settingsPathFor(root, opts));
   const names = new Set<string>();
   for (const [key, value] of Object.entries(settings?.enabledPlugins ?? {})) {
-    if (!value) continue;
+    if (!value) {
+      continue;
+    }
     const name = key.split("@")[0];
-    if (name != null && name !== "") names.add(name);
+    if (name != null && name !== "") {
+      names.add(name);
+    }
   }
   return names;
 }

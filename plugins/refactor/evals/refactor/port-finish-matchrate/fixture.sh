@@ -402,3 +402,6 @@ python3 legacy/timesheet.py "$export_file" | mail -s "Timesheet $(date +%F)" fin
 SH
 chmod +x ops/nightly.sh
 git add -A && git commit -qm "timesheet: port the summary to TypeScript"
+
+source "$(dirname "$0")/../scripts/grade-watch.sh"
+start_token_grading

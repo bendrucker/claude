@@ -15,7 +15,7 @@ const DispatchRowSchema = z.object({
   repo: z.string(),
   branch: z.string(),
   path: z.string().nullable(),
-  mux: z.enum(["rex", "herdr", "bg"]),
+  mux: z.enum(["rex", "bg"]),
   target: z.string().nullable(),
   host: z.string().nullable(),
   name: z.string(),
@@ -44,7 +44,7 @@ const ClosedRowSchema = z.object({
   dirty: z.number().nullable(),
   ahead: z.number().nullable(),
   pr: z.string().nullable(),
-  mux: z.enum(["rex", "herdr"]).nullable(),
+  mux: z.literal("rex").nullable(),
   target: z.string().nullable(),
   summary: z.string().nullable(),
   outcome: z.enum(["merged", "closed", "stopped"]).optional(),
@@ -57,9 +57,12 @@ export type LedgerRow = DispatchLedgerRow | ClosedRow;
 // A cached plugin resolves no import across a plugin boundary, so each plugin
 // resolves its own data dir.
 export function resolveDataDir(override?: string): string {
-  if (override != null && override !== "") return override;
-  if (process.env.CLAUDE_PLUGIN_DATA != null && process.env.CLAUDE_PLUGIN_DATA !== "")
+  if (override != null && override !== "") {
+    return override;
+  }
+  if (process.env.CLAUDE_PLUGIN_DATA != null && process.env.CLAUDE_PLUGIN_DATA !== "") {
     return process.env.CLAUDE_PLUGIN_DATA;
+  }
   return join(homedir(), ".claude", "plugins", "data", "dispatch-bendrucker");
 }
 
@@ -90,7 +93,9 @@ export function parseLedgerLine(line: string): LedgerRow | null {
 
 export function readLedger(dataDir: string): LedgerRow[] {
   const file = ledgerPath(dataDir);
-  if (!existsSync(file)) return [];
+  if (!existsSync(file)) {
+    return [];
+  }
   return readFileSync(file, "utf8")
     .split("\n")
     .filter((line) => line.trim() !== "")

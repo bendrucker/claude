@@ -78,16 +78,24 @@ export async function parseTranscript(
 
   for (let i = sinceLine; i < lines.length; i++) {
     const line = lines[i];
-    if (line === undefined || line.trim() === "") continue;
+    if (line === undefined || line.trim() === "") {
+      continue;
+    }
 
     try {
       const entry = decodeJson(TranscriptEntry, line, transcriptPath);
       const blocks = entry.message?.content;
-      if (entry.type !== "assistant" || !Array.isArray(blocks)) continue;
+      if (entry.type !== "assistant" || !Array.isArray(blocks)) {
+        continue;
+      }
 
       for (const block of blocks) {
-        if (block.type !== "tool_use") continue;
-        if (block.name !== "Edit" && block.name !== "Write" && block.name !== "MultiEdit") continue;
+        if (block.type !== "tool_use") {
+          continue;
+        }
+        if (block.name !== "Edit" && block.name !== "Write" && block.name !== "MultiEdit") {
+          continue;
+        }
 
         const filePath = block.input?.file_path;
         if (filePath != null && filePath !== "") {

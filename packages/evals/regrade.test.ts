@@ -3,7 +3,8 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { regrade } from "./regrade";
-import { type Result as Parsed, Result, readResult, score } from "./result";
+import { Result, readResult, score } from "./result";
+import type { Result as Parsed } from "./result";
 
 const grader = (name: string, passed: boolean, withOnly = false) => ({
   name,
@@ -142,7 +143,9 @@ test("score reproduces every run score", async () => {
     Object.entries(c.arms).flatMap(([arm, rs]) => rs.map((run) => ({ arm, run }))),
   );
   expect(runs.length).toBeGreaterThan(0);
-  for (const { arm, run } of runs) expect(score(run, arm)).toBeCloseTo(run.score ?? NaN, 9);
+  for (const { arm, run } of runs) {
+    expect(score(run, arm)).toBeCloseTo(run.score ?? Number.NaN, 9);
+  }
 });
 
 test("regrade reproduces the runner's verdicts from the stored traces", async () => {

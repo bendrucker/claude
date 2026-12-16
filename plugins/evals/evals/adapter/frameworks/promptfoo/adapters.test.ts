@@ -7,7 +7,11 @@ const dir = join(import.meta.dirname, "test-adapters");
 const TIMEOUT_MS = 180_000;
 
 // A pre-commit run exports repository variables that would point check.ts's git calls at the outer repo.
-for (const name of Object.keys(process.env)) if (name.startsWith("GIT_")) delete process.env[name];
+for (const name of Object.keys(process.env)) {
+  if (name.startsWith("GIT_")) {
+    delete process.env[name];
+  }
+}
 
 async function failing(file: string): Promise<string[]> {
   const verdicts = await check(join(dir, file), "promptfoo");

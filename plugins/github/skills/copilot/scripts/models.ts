@@ -28,14 +28,18 @@ export function isFamily(model: string): boolean {
 export function parseModel(id: string): { family: string; version: number[] } | null {
   const match = id.match(/^gpt-(\d+(?:\.\d+)*)-([a-z]+)$/);
   const [, version, family] = match ?? [];
-  if (version === undefined || family === undefined) return null;
+  if (version === undefined || family === undefined) {
+    return null;
+  }
   return { family, version: version.split(".").map(Number) };
 }
 
 function compareVersions(a: number[], b: number[]): number {
   for (let index = 0; index < Math.max(a.length, b.length); index++) {
     const diff = (a[index] ?? 0) - (b[index] ?? 0);
-    if (diff !== 0) return diff;
+    if (diff !== 0) {
+      return diff;
+    }
   }
   return 0;
 }
@@ -58,7 +62,9 @@ export function familyModels(list: ModelList, family: string): string[] {
  * cannot use any model of the family.
  */
 export function modelCandidates(requested: string, list: ModelList): string[] {
-  if (isFamily(requested)) return familyModels(list, requested).slice(0, 2);
+  if (isFamily(requested)) {
+    return familyModels(list, requested).slice(0, 2);
+  }
   const family = parseModel(requested)?.family;
   const fallback =
     family === undefined ? undefined : familyModels(list, family).find((id) => id !== requested);
@@ -75,6 +81,8 @@ export async function fetchModels(apiBase: string, token: string): Promise<Model
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(15_000),
   });
-  if (!response.ok) throw new Error(`GET ${apiBase}/models returned ${response.status}.`);
+  if (!response.ok) {
+    throw new Error(`GET ${apiBase}/models returned ${response.status}.`);
+  }
   return ModelList.parse(await response.json());
 }

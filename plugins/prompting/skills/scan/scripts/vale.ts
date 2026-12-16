@@ -29,13 +29,18 @@ export async function lint(
   paths: readonly string[],
   { config = VALE_CONFIG, glob }: LintOptions = {},
 ): Promise<Map<string, Alert[]>> {
-  if (paths.length === 0) return new Map();
+  if (paths.length === 0) {
+    return new Map();
+  }
   const binary = Bun.which("vale");
-  if (binary === null)
+  if (binary === null) {
     throw new Error("vale is not on PATH. Install it: https://vale.sh/docs/install");
+  }
   // The global config would merge its styles into the plugin's.
   const args = ["--no-global", `--config=${config}`, "--output=JSON"];
-  if (glob !== undefined) args.push(`--glob=${glob}`);
+  if (glob !== undefined) {
+    args.push(`--glob=${glob}`);
+  }
   const proc = Bun.spawn([binary, ...args, ...paths], { stdout: "pipe", stderr: "pipe" });
   const [stdout, stderr, exitCode] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -43,7 +48,11 @@ export async function lint(
     proc.exited,
   ]);
   // vale exits 1 when it reports an error-level alert, 2 on a runtime failure.
-  if (exitCode > 1) throw new Error(`vale exited ${exitCode}: ${stdout.trim()}${stderr.trim()}`);
-  if (stdout.trim() === "") return new Map();
+  if (exitCode > 1) {
+    throw new Error(`vale exited ${exitCode}: ${stdout.trim()}${stderr.trim()}`);
+  }
+  if (stdout.trim() === "") {
+    return new Map();
+  }
   return new Map(Object.entries(Output.parse(JSON.parse(stdout))));
 }

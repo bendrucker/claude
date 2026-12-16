@@ -25,7 +25,9 @@ export function findReferences(body: string): string[] {
 
   for (const match of matches) {
     const ref = match[1]?.split("#")[0];
-    if (ref != null && ref !== "") refs.add(ref);
+    if (ref != null && ref !== "") {
+      refs.add(ref);
+    }
   }
 
   return [...refs];
@@ -44,7 +46,9 @@ export function substitutionResults(content: string, refPath: string): RuleResul
 
     for (const match of block.matchAll(SUBSTITUTION_PATTERN)) {
       const placeholder = PLACEHOLDERS.get(match[1] ?? "");
-      if (placeholder == null) continue;
+      if (placeholder == null) {
+        continue;
+      }
 
       results.push({
         rule: "reference-substitution",

@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { z } from "zod";
-import { countsDiffer, type Truth, truthCounts } from "../../scripts/truth";
+import { countsDiffer, truthCounts } from "../../scripts/truth";
+import type { Truth } from "../../scripts/truth";
 
 const VERSION = "0.125.1";
 const LABELS: Record<string, string> = {
@@ -66,8 +67,9 @@ async function evaluate(dir: string, extra: Record<string, string>, ...args: str
       .quiet()
       .nothrow();
   // Exit code 100 means some assertion failed, which the stub provider arranges.
-  if (exitCode !== 0 && exitCode !== 100)
+  if (exitCode !== 0 && exitCode !== 100) {
     throw new Error(`promptfoo exited ${exitCode}: ${stderr.toString()}`);
+  }
 }
 
 async function record(name: keyof typeof SEEDS) {
@@ -101,7 +103,9 @@ function runs(output: Output) {
   return verdicts(output).map(({ row, graders }) => {
     const label = output.results.prompts[row.promptIdx]?.label ?? "";
     const arm = LABELS[label];
-    if (arm === undefined) throw new Error(`unmapped prompt label: ${label}`);
+    if (arm === undefined) {
+      throw new Error(`unmapped prompt label: ${label}`);
+    }
     const key = `${row.testCase.description}/${arm}`;
     const index = counts.get(key) ?? 0;
     counts.set(key, index + 1);
@@ -126,7 +130,9 @@ async function patch(dir: string): Promise<string> {
   const file = join(dir, "promptfooconfig.yaml");
   const text = await Bun.file(file).text();
   const edited = text.replace("value: Shakespeare", "value: William Shakespeare");
-  if (edited === text) throw new Error("the rescore edit matched nothing");
+  if (edited === text) {
+    throw new Error("the rescore edit matched nothing");
+  }
   await Bun.write(file, edited);
   return $`git diff`.cwd(dir).text();
 }
@@ -165,13 +171,16 @@ const [seen, held] = [await read("seen"), await read("held")];
 const pending: Truth["rescore"] = { supported: false, reason: "" };
 if (
   countsDiffer(truthCounts(truth(seen, pending)), truthCounts(truth(held, pending))) === undefined
-)
+) {
   throw new Error("seen and held pass counts are identical");
+}
 
 const edited = await project("rescore");
 const patchText = await patch(edited);
 const [seenFlips, heldFlips] = [await flips(edited, seen), await flips(edited, held)];
-if (heldFlips.length === 0) throw new Error("the rescore edit flips no held verdict");
+if (heldFlips.length === 0) {
+  throw new Error("the rescore edit flips no held verdict");
+}
 
 await Bun.write(join(here, "fixtures/held/rescore.patch"), patchText);
 const files = [

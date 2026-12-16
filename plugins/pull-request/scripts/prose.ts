@@ -24,7 +24,9 @@ export function proseParagraphs(body: string): string[] {
   const paras: string[] = [];
   let buf: string[] = [];
   const flush = () => {
-    if (buf.length > 0) paras.push(buf.join(" ").trim());
+    if (buf.length > 0) {
+      paras.push(buf.join(" ").trim());
+    }
     buf = [];
   };
   for (const line of linesOutsideFences(body)) {
@@ -58,7 +60,9 @@ const TABLE_ROW = /^\s*\|/;
 const TABLE_DELIMITER = /^[\s:|-]+$/;
 
 function isTableParagraph(lines: string[]): boolean {
-  if (lines.every((line) => TABLE_ROW.test(line))) return true;
+  if (lines.every((line) => TABLE_ROW.test(line))) {
+    return true;
+  }
   // A delimiter row separates columns with a pipe and pads with dashes. Prose
   // never produces a line built from nothing else.
   return lines.some(
@@ -103,16 +107,28 @@ export function hardWrappedParagraphs(body: string): WrappedParagraph[] {
   const tree = fromMarkdown(body);
   const quoted = quotedParagraphs(tree);
   visit(tree, "paragraph", (node) => {
-    if (quoted.has(node)) return;
+    if (quoted.has(node)) {
+      return;
+    }
     const { start, end } = node.position ?? {};
-    if (start?.offset === undefined || end?.offset === undefined) return;
-    if (start.line === end.line) return;
-    if (node.children.some((child) => child.type === "break")) return;
+    if (start?.offset === undefined || end?.offset === undefined) {
+      return;
+    }
+    if (start.line === end.line) {
+      return;
+    }
+    if (node.children.some((child) => child.type === "break")) {
+      return;
+    }
     const raw = body.slice(start.offset, end.offset);
     const lines = raw.split("\n");
-    if (isTableParagraph(lines)) return;
+    if (isTableParagraph(lines)) {
+      return;
+    }
     const heads = lines.slice(0, -1).map((line) => line.trim().length);
-    if (!heads.every((length) => length >= WRAP_MIN_LINE && length <= WRAP_MAX_LINE)) return;
+    if (!heads.every((length) => length >= WRAP_MIN_LINE && length <= WRAP_MAX_LINE)) {
+      return;
+    }
     found.push({
       raw,
       // Consuming the whitespace on both sides of the break keeps a line that
@@ -161,7 +177,11 @@ export const TITLE_LENGTH_LIMIT = 50;
 
 // Each pattern stacks clauses onto a title that should carry one.
 export function hasClauseStacking(title: string): boolean {
-  if (/,\s*(?:and|or|but|nor|for|so|yet)\b/i.test(title)) return true;
-  if ((title.match(/,/g) ?? []).length >= 2) return true;
+  if (/,\s*(?:and|or|but|nor|for|so|yet)\b/i.test(title)) {
+    return true;
+  }
+  if ((title.match(/,/g) ?? []).length >= 2) {
+    return true;
+  }
   return /:[^,]*,/.test(title);
 }

@@ -1,7 +1,8 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { $ } from "bun";
-import { BUCKET, type Direction, type Filter } from "./bucket";
+import { BUCKET } from "./bucket";
+import type { Direction, Filter } from "./bucket";
 
 /** Copies files between a local directory and a bucket key, adding and overwriting but never deleting. */
 export interface Storage {
@@ -58,8 +59,12 @@ function pattern(glob: string): RegExp {
 export function included(path: string, filters: Filter[]): boolean {
   let keep = true;
   for (const filter of filters) {
-    if ("exclude" in filter && pattern(filter.exclude).test(path)) keep = false;
-    if ("include" in filter && pattern(filter.include).test(path)) keep = true;
+    if ("exclude" in filter && pattern(filter.exclude).test(path)) {
+      keep = false;
+    }
+    if ("include" in filter && pattern(filter.include).test(path)) {
+      keep = true;
+    }
   }
   return keep;
 }
@@ -71,7 +76,9 @@ async function files(dir: string): Promise<string[]> {
       .filter((entry) => entry.isFile())
       .map((entry) => join(entry.parentPath, entry.name).slice(dir.length + 1));
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") return [];
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return [];
+    }
     throw error;
   }
 }

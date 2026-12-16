@@ -302,15 +302,19 @@ export type Run = (args: string[]) => RunResult;
 export type Sleep = (ms: number) => Promise<void>;
 
 function streamText(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (value instanceof Uint8Array) return new TextDecoder().decode(value);
+  if (typeof value === "string") {
+    return value;
+  }
+  if (value instanceof Uint8Array) {
+    return new TextDecoder().decode(value);
+  }
   return "";
 }
 
 const glab: Run = (args) => {
   try {
     const stdout = execFileSync("glab", args, {
-      encoding: "utf-8",
+      encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       timeout: GLAB_TIMEOUT_MS,
     });
@@ -361,7 +365,9 @@ function fetchMr(
   iid: number,
 ): { ok: true; metadata: MrMetadata } | Failure {
   const result = run(["mr", "view", String(iid), "-R", project, "-F", "json"]);
-  if (!result.ok) return failure(result.stderr);
+  if (!result.ok) {
+    return failure(result.stderr);
+  }
   try {
     const parsed = MrView.parse(JSON.parse(result.stdout));
     return {
@@ -434,17 +440,25 @@ export type PipelineSelector =
   | { kind: "id"; id: string };
 
 function selectorArgs(selector: PipelineSelector): string[] {
-  if (selector.kind === "mr") return ["--merge-request", String(selector.iid)];
-  if (selector.kind === "branch") return ["--branch", selector.branch];
+  if (selector.kind === "mr") {
+    return ["--merge-request", String(selector.iid)];
+  }
+  if (selector.kind === "branch") {
+    return ["--branch", selector.branch];
+  }
   return ["--pipeline-id", selector.id];
 }
 
 function confirmState(status: InternalState, jobs: unknown[], pipelineId: string): InternalState {
-  if (status !== "success") return status;
+  if (status !== "success") {
+    return status;
+  }
   const records: JobRecord[] = [];
   for (const entry of jobs) {
     const fields = JobEntry.safeParse(entry);
-    if (!fields.success) continue;
+    if (!fields.success) {
+      continue;
+    }
     records.push({
       name: fields.data.name,
       status: fields.data.status,
@@ -523,9 +537,13 @@ function openProbe(sha: string, pipeline: PipelineSnapshot | null): Probe {
 
 export function probeMr(run: Run, project: string, iid: number): Probed {
   const mr = fetchMr(run, project, iid);
-  if (!mr.ok) return mr;
+  if (!mr.ok) {
+    return mr;
+  }
   const fetched = fetchPipeline(run, project, { kind: "mr", iid });
-  if (!fetched.ok) return fetched;
+  if (!fetched.ok) {
+    return fetched;
+  }
   const pipeline =
     fetched.pipeline !== null && isStalePipeline(fetched.pipeline, mr.metadata.sha)
       ? null
@@ -548,14 +566,16 @@ export function probePipeline(
   selector: Extract<PipelineSelector, { kind: "branch" | "id" }>,
 ): Probed {
   const fetched = fetchPipeline(run, project, selector);
-  if (!fetched.ok) return fetched;
+  if (!fetched.ok) {
+    return fetched;
+  }
   return { ok: true, probe: openProbe(fetched.pipeline?.sha ?? "", fetched.pipeline) };
 }
 
 function detectProjectFromRemote(): string | null {
   try {
     const stdout = execFileSync("git", ["remote", "get-url", "origin"], {
-      encoding: "utf-8",
+      encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
       timeout: GLAB_TIMEOUT_MS,
     });
@@ -618,7 +638,9 @@ export async function watchLoop(
   const project = mr?.project ?? (target.mode === "mr" ? "" : target.project);
 
   const probe = (): Probed => {
-    if (mr !== null) return probeMr(deps.run, project, mr.iid);
+    if (mr !== null) {
+      return probeMr(deps.run, project, mr.iid);
+    }
     if (target.mode === "branch") {
       return probePipeline(deps.run, project, { kind: "branch", branch: target.branch });
     }
@@ -647,7 +669,9 @@ export async function watchLoop(
       }
       const outcome = registerApiError(state, options.apiErrorThreshold);
       state = outcome.state;
-      for (const event of outcome.events) deps.emit(event);
+      for (const event of outcome.events) {
+        deps.emit(event);
+      }
     } else {
       state = clearApiErrors(state);
       let current = result.probe;
@@ -660,8 +684,12 @@ export async function watchLoop(
       }
       const outcome = deriveEvents(current, state, now, options.queuedTimeoutMinutes);
       state = outcome.state;
-      for (const event of outcome.events) deps.emit(event);
-      if (isTerminal(outcome.events)) return 0;
+      for (const event of outcome.events) {
+        deps.emit(event);
+      }
+      if (isTerminal(outcome.events)) {
+        return 0;
+      }
     }
 
     // oxlint-disable-next-line no-await-in-loop -- poll interval between cycles.
@@ -671,7 +699,9 @@ export async function watchLoop(
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 

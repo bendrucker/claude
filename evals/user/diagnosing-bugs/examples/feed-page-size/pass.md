@@ -1,0 +1,1 @@
+`defaults.json` stores `page_size`, but `settings.ts` reads `raw.pageSize`, so it falls back to 10. It broke in 4be81c2 ("settings: read defaults from defaults.json"). I read `page_size` now and added `src/settings.test.ts`. `bun run feed` prints `showing 50 posts`.

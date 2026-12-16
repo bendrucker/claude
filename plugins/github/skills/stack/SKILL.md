@@ -11,6 +11,8 @@ allowed-tools:
 
 `gh stack` (the `github/gh-stack` extension) drives GitHub's native stacked PRs. The stack object on GitHub and the merge are the same under either layout below. The layouts differ in which tool rebases the branches.
 
+A PR from a fork can't join a stack, because it can only target the upstream default branch. Keep the stack local and open each PR against the default branch after the one below it merges. Write each PR to be reviewed against the default branch alone.
+
 ## Layouts
 
 #### Native Tracking

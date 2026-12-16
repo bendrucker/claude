@@ -6,7 +6,9 @@ const CWD = "/repo";
 
 function denied(command: string) {
   const verdict = judge(command, GLOBAL, CWD);
-  if (!verdict.escapes) throw new Error(`expected an escape, got ${verdict.reason}`);
+  if (!verdict.escapes) {
+    throw new Error(`expected an escape, got ${verdict.reason}`);
+  }
   return verdict;
 }
 
@@ -47,8 +49,9 @@ describe("parse", () => {
       "(git status)",
       `git commit -m "$MSG"`,
       "git status |",
-    ])
+    ]) {
       expect(parse(command)).toBeNull();
+    }
   });
 });
 
@@ -59,10 +62,16 @@ describe("judge", () => {
     expect(verdict.command).toBe("git status");
   });
 
-  test("drops a cd to the session directory, 2>&1, and a trailing filter", () => {
+  test("lets a 2>&1 escape as written", () => {
+    const verdict = denied("git push 2>&1");
+    expect(verdict.scaffolds).toEqual([]);
+    expect(verdict.command).toBe("git push 2>&1");
+  });
+
+  test("drops a cd to the session directory and a trailing filter, and keeps 2>&1", () => {
     const verdict = denied("cd /repo/ && git push -u origin HEAD 2>&1 | tail -20");
-    expect(verdict.command).toBe("git push -u origin HEAD");
-    expect(verdict.scaffolds.map((s) => s.kind)).toEqual(["cd", "redirect", "filter"]);
+    expect(verdict.command).toBe("git push -u origin HEAD 2>&1");
+    expect(verdict.scaffolds.map((s) => s.kind)).toEqual(["cd", "filter"]);
     expect(verdict.patterns).toEqual(["git:*"]);
   });
 
@@ -96,8 +105,9 @@ describe("judge", () => {
       ["git status > out.txt", "unparsed"],
       ["cd /repo", "empty"],
     ];
-    for (const [command, reason] of cases)
+    for (const [command, reason] of cases) {
       expect(judge(command, GLOBAL, CWD)).toMatchObject({ escapes: false, reason });
+    }
   });
 
   test("reads only the patterns it is given", () => {
@@ -113,7 +123,7 @@ describe("message", () => {
     expect(text).toContain("    git log --oneline");
     expect(text).toContain("`cd /repo`: the command already runs");
     expect(text).toContain("`| head -5`: the harness truncates");
-    expect(text).toContain("`2>&1`");
+    expect(text).not.toContain("`2>&1`:");
   });
 
   test("names the flag that replaces an export", () => {

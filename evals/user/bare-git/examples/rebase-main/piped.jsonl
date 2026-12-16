@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t0","name":"Bash","input":{"command":"git rebase origin/main 2>&1 | tail -5","description":"x"}}]}}
+{"type":"result","subtype":"success","result":"Done."}

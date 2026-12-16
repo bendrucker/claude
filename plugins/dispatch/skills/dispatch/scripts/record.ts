@@ -7,7 +7,7 @@ export type Place = "pane" | "tab" | "bg";
 
 export interface DispatchRecord {
   mux: Mux;
-  // The Rex block or herdr pane running the session.
+  // The Rex block or background session id running the session.
   target: string | null;
   host: string | null;
   name: string;
@@ -67,7 +67,9 @@ export interface DispatchOptions {
 }
 
 export function placeOf(options: Pick<DispatchOptions, "mux" | "split">): Place {
-  if (options.mux === "bg") return "bg";
+  if (options.mux === "bg") {
+    return "bg";
+  }
   return options.split === true ? "pane" : "tab";
 }
 

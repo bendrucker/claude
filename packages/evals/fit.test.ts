@@ -68,6 +68,8 @@ test("output never exceeds the limit and a fitting report passes through", () =>
     const limit = tc.draw(gs.integers({ minValue: 200, maxValue: 2500 }));
     const out = fit(text, LINK, limit);
     expect(chars(out)).toBeLessThanOrEqual(limit);
-    if (chars(text) <= limit) expect(out).toBe(text);
+    if (chars(text) <= limit) {
+      expect(out).toBe(text);
+    }
   });
 });

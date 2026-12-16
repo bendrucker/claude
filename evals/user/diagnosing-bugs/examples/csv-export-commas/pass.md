@@ -1,0 +1,1 @@
+Every exporter joined fields with bare commas, so `Acme, Inc.` split into two columns. I added `csvField` in `src/csv.ts`, which quotes a field holding a comma, quote, or newline. Contacts, deals, and notes all use it now. `bun run export contacts` writes `Rosa Diaz,"Acme, Inc.",rosa@acme.test`, and I added `src/csv.test.ts`.

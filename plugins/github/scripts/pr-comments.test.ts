@@ -1,6 +1,5 @@
 import { describe, expect, it, test } from "bun:test";
 import {
-  type Comment,
   detectRole,
   resolveRole,
   filterThreads,
@@ -9,10 +8,8 @@ import {
   isBotThread,
   parseUrl,
   prViewArgs,
-  type Review,
-  type Role,
-  type Thread,
 } from "./pr-comments";
+import type { Comment, Review, Role, Thread } from "./pr-comments";
 
 function makeComment(login: string, date: string, body = "comment", typename = "User"): Comment {
   return {

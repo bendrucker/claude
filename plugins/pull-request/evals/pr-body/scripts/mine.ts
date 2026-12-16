@@ -87,10 +87,14 @@ export function weave<T>(items: T[], length: (item: T) => number): T[] {
   let hi = sorted.length - 1;
   while (lo <= hi) {
     const first = sorted[lo++];
-    if (first !== undefined) woven.push(first);
+    if (first !== undefined) {
+      woven.push(first);
+    }
     if (lo <= hi) {
       const last = sorted[hi--];
-      if (last !== undefined) woven.push(last);
+      if (last !== undefined) {
+        woven.push(last);
+      }
     }
   }
   return woven;
@@ -162,14 +166,18 @@ async function fetchRepoPrs(repo: string): Promise<Map<number, FetchedPr>> {
     new Response(proc.stderr).text(),
     proc.exited,
   ]);
-  if (code !== 0) throw new Error(`gh pr list --repo ${repo} failed (${code}): ${err.trim()}`);
+  if (code !== 0) {
+    throw new Error(`gh pr list --repo ${repo} failed (${code}): ${err.trim()}`);
+  }
   const prs = decodeJson(z.array(FetchedPr), out, `gh pr list --repo ${repo}`);
   return new Map(prs.map((pr) => [pr.number, pr]));
 }
 
 function parseNumber(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -220,13 +228,17 @@ async function main(flags: {
   await Bun.write(argv.flags.out, `${JSON.stringify(selected, null, 2)}\n`);
 
   const byRepo: Record<string, number> = {};
-  for (const s of selected) byRepo[s.repo] = (byRepo[s.repo] ?? 0) + 1;
+  for (const s of selected) {
+    byRepo[s.repo] = (byRepo[s.repo] ?? 0) + 1;
+  }
 
   console.log(
     `Candidates: ${candidates.length} (${missing} not found on GitHub, ${short} below --min-chars)`,
   );
   console.log(`Wrote ${selected.length} samples to ${argv.flags.out}`);
-  for (const [repo, n] of Object.entries(byRepo)) console.log(`  ${repo}: ${n}`);
+  for (const [repo, n] of Object.entries(byRepo)) {
+    console.log(`  ${repo}: ${n}`);
+  }
 }
 
 export const program = new Command("mine")
@@ -243,4 +255,6 @@ export const program = new Command("mine")
     await main(flags);
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

@@ -31,7 +31,9 @@ export function linesOutsideFences(body: string): string[] {
       }
       continue;
     }
-    if (fence === null) lines.push(line);
+    if (fence === null) {
+      lines.push(line);
+    }
   }
   return lines;
 }

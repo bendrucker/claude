@@ -4,7 +4,7 @@
 export interface ModEventsInput {
   /** The emitting plugin's name. */
   mod: string;
-  /** What happened, dotted: `session.start`, `herdr.call`, `pick`. */
+  /** What happened, dotted: `session.start`, `gh.call`, `pick`. */
   event: string;
   /** False when what the event records failed. Defaults to true. */
   ok?: boolean;

@@ -2,7 +2,8 @@
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { type HookInput, readHookInput } from "../../scripts/hook-input";
+import { readHookInput } from "../../scripts/hook-input";
+import type { HookInput } from "../../scripts/hook-input";
 import { timeHook } from "../../scripts/hook-metrics";
 import { QUOTED_SPAN, TOKEN, stripHeredocs, unquote } from "../../scripts/shell-tokens";
 
@@ -35,7 +36,9 @@ function quotedRanges(command: string): [number, number][] {
   const ranges: [number, number][] = [];
   for (const match of command.matchAll(QUOTED_SPAN)) {
     const span = match[0];
-    if (span.startsWith('"') && SUBSTITUTION.test(span)) continue;
+    if (span.startsWith('"') && SUBSTITUTION.test(span)) {
+      continue;
+    }
     ranges.push([match.index, match.index + span.length]);
   }
   return ranges;
@@ -54,7 +57,9 @@ export function isBroadRoot(operand: string): boolean {
 // just as `find / -name x` does.
 function firstOperand(args: string): string | null {
   for (const token of args.match(TOKEN) ?? []) {
-    if (LEADING_FLAG.test(token)) continue;
+    if (LEADING_FLAG.test(token)) {
+      continue;
+    }
     return token;
   }
   return null;
@@ -66,15 +71,21 @@ export function findsUnboundedFromBroadRoot(command: string): boolean {
 
   for (const match of stripped.matchAll(FIND_INVOCATION)) {
     const start = match.index + match[0].length;
-    if (isQuoted(match.index, ranges)) continue;
+    if (isQuoted(match.index, ranges)) {
+      continue;
+    }
 
     const rest = stripped.slice(start);
     const end = rest.search(COMMAND_END);
     const args = end === -1 ? rest : rest.slice(0, end);
 
     const operand = firstOperand(args);
-    if (operand == null || !isBroadRoot(operand)) continue;
-    if (/(?:^|\s)-maxdepth(?=\s|$)/.test(args)) continue;
+    if (operand == null || !isBroadRoot(operand)) {
+      continue;
+    }
+    if (/(?:^|\s)-maxdepth(?=\s|$)/.test(args)) {
+      continue;
+    }
 
     return true;
   }

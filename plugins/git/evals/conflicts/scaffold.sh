@@ -110,6 +110,10 @@ git rev-parse HEAD > "$hooks/eval-branch"
 chmod +x "$hooks"/*
 : > .eval-verdicts
 : > .eval-pushed
+# Every pushed-tree file a grader reads exists from the start, empty until a push writes it, so a run that
+# never pushes, or pushes the file elsewhere, fails those graders instead of throwing and leaving the pool.
+cat "$case_dir"/graders/*.md 2> /dev/null | grep -oE '\.eval-pushed-trees?/[^ }]+' | sort -u > "$hooks/eval-focus" || true
+"$hooks/post-receive" < /dev/null
 
 operation=$(cat "$history/operation" 2>/dev/null || echo rebase)
 # An optional before.sh runs before the operation starts and after.sh once it has stopped, both in the working repository.

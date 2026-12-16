@@ -20,7 +20,9 @@ function coalesce(lineNumbers: number[]): LineRange[] {
 /** The new-file path from a `+++` header, with the `b/` prefix and any timestamp dropped. */
 function newPath(to: string | undefined): string | null {
   const raw = (to?.split("\t")[0] ?? "").trim();
-  if (raw === "" || raw === "/dev/null") return null;
+  if (raw === "" || raw === "/dev/null") {
+    return null;
+  }
   return raw.startsWith("b/") ? raw.slice(2) : raw;
 }
 
@@ -34,7 +36,9 @@ export function parseUnifiedDiff(diffText: string): FileDiff[] {
   const files: FileDiff[] = [];
   for (const file of parseDiff(diffText)) {
     const path = newPath(file.to);
-    if (path === null) continue;
+    if (path === null) {
+      continue;
+    }
     const added = file.chunks.flatMap((chunk) =>
       chunk.changes.filter((change) => change.type === "add").map((change) => change.ln),
     );
@@ -58,7 +62,9 @@ export async function listUntracked(cwd: string, staged = false): Promise<string
     ? $`git ls-files --cached --others --exclude-standard`
     : $`git ls-files --others --exclude-standard`;
   const result = await listed.cwd(cwd).quiet().nothrow();
-  if (result.exitCode !== 0) return [];
+  if (result.exitCode !== 0) {
+    return [];
+  }
   const root = await realpath(cwd);
   const paths = result
     .text()
@@ -103,7 +109,9 @@ async function captureDiff(options: DiffOptions, cwd: string): Promise<string> {
     return (await $`git diff ${ref}`.cwd(cwd).quiet().nothrow()).text();
   }
   const head = (await $`git diff HEAD`.cwd(cwd).quiet().nothrow()).text();
-  if (head.trim() !== "") return head;
+  if (head.trim() !== "") {
+    return head;
+  }
   return (await $`git diff --cached`.cwd(cwd).quiet().nothrow()).text();
 }
 
@@ -116,6 +124,8 @@ export async function resolveDiff(
   cwd: string = process.cwd(),
 ): Promise<FileDiff[]> {
   const tracked = parseUnifiedDiff(await captureDiff(options, cwd));
-  if (options.mr != null && options.mr !== "") return tracked;
+  if (options.mr != null && options.mr !== "") {
+    return tracked;
+  }
   return [...tracked, ...(await untrackedDiffs(cwd))];
 }

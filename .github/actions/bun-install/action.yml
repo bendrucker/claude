@@ -5,7 +5,7 @@ runs:
   using: composite
   steps:
     - name: Setup Bun
-      uses: oven-sh/setup-bun@v2
+      uses: oven-sh/setup-bun@v2.2.0
       with:
         # Pinned so a Bun release lands as a reviewable diff. Unpinned, CI
         # floats to the current release and a runtime behavior change arrives

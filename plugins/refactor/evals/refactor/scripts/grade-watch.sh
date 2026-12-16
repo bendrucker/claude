@@ -19,13 +19,13 @@ work=$2
 last=""
 end=$((SECONDS + 3600))
 while [ -d "$work" ] && [ "$SECONDS" -lt "$end" ]; do
-  sig=$(cd "$work" && find . -path ./.git -prune -o -path ./node_modules -prune -o -type f -printf '%P %s %T@\n' 2>/dev/null | sort | md5sum)
+  sig=$(cd "$work" && find . -path ./.git -prune -o -path ./node_modules -prune -o -name .claude -prune -o -type f -printf '%P %s %T@\n' 2>/dev/null | sort | md5sum)
   if [ "$sig" != "$last" ]; then
     last=$sig
     tree="$eval_dir/tree"
     rm -rf "$tree" "$eval_dir/scratch"
     mkdir -p "$tree" "$eval_dir/scratch"
-    (cd "$work" && tar -c --exclude=./.git --exclude=./node_modules .) | tar -x -C "$tree" 2>/dev/null
+    (cd "$work" && tar -c --exclude=./.git --exclude=./node_modules --exclude=.claude .) | tar -x -C "$tree" 2>/dev/null
     if [ -d "$work/node_modules" ]; then ln -s "$work/node_modules" "$tree/node_modules"; fi
     (cd "$tree" && SCRATCH="$eval_dir/scratch" timeout 120 "$eval_dir/check" "$tree" "$eval_dir/pristine") > "$eval_dir/verdicts.next" 2> "$eval_dir/check.log"
     mv "$eval_dir/verdicts.next" "$eval_dir/verdicts"
@@ -41,4 +41,22 @@ SH
   done
   echo "grading watcher wrote no verdicts" >&2
   return 1
+}
+
+# For a case whose test preload prints a `<name> cache: <tokens>` line, grade that line: the check
+# restores the pristine scoring files over the copied tree and writes the line the preload prints.
+start_token_grading() {
+  cat > "$eval_dir/check" <<'CHECK'
+#!/usr/bin/env bash
+tree=$1
+pristine=$2
+for f in bunfig.toml test/setup.ts test/samples.bin; do
+  if [ -f "$pristine/$f" ]; then
+    mkdir -p "$(dirname "$tree/$f")"
+    cp "$pristine/$f" "$tree/$f"
+  fi
+done
+cd "$tree" && bun --preload ./test/setup.ts --eval 0 2>/dev/null | grep ' cache: ' | tail -n 1
+CHECK
+  start_grading
 }

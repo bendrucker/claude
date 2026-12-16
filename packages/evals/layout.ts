@@ -49,7 +49,9 @@ export interface RunRef {
 /** Splits a run id, or a trace filename, into its parts. An arm never contains `-`. */
 export function parseRunId(stem: string): RunRef | undefined {
   const match = /^(.+)-([^-]+)-(\d+)(?:\.jsonl)?$/.exec(stem);
-  if (match === null) return undefined;
+  if (match === null) {
+    return undefined;
+  }
   const [, name = "", arm = "", n = ""] = match;
   return { case: name, arm, n: Number(n) };
 }
@@ -92,7 +94,9 @@ export function listTraces(results: string): (RunRef & { path: string })[] {
     })
     .toSorted((x, y) => {
       const byCase = x.case.localeCompare(y.case);
-      if (byCase !== 0) return byCase;
+      if (byCase !== 0) {
+        return byCase;
+      }
       const byArm = x.arm.localeCompare(y.arm);
       return byArm !== 0 ? byArm : x.n - y.n;
     });
@@ -101,7 +105,9 @@ export function listTraces(results: string): (RunRef & { path: string })[] {
 /** A suite's name: `<plugin>/<suite>` under `plugins/`, or `user/<suite>` under `evals/user/`. */
 export function suiteName(dir: string): string {
   const match = /(?:^|\/)(?:plugins\/([^/]+)\/evals|evals\/(user))\/([^/]+)\/?$/.exec(dir);
-  if (match === null) throw new Error(`${dir} is not a suite directory`);
+  if (match === null) {
+    throw new Error(`${dir} is not a suite directory`);
+  }
   const [, plugin, user, suite] = match;
   return `${plugin ?? user}/${suite}`;
 }

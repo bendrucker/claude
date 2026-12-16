@@ -1,10 +1,5 @@
-import {
-  defineRule,
-  type ESTree,
-  type Scope,
-  type SourceCode,
-  type Variable,
-} from "@oxlint/plugins";
+import { defineRule } from "@oxlint/plugins";
+import type { ESTree, Scope, SourceCode, Variable } from "@oxlint/plugins";
 
 const FORBIDDEN_PROPERTIES = new Set(["columns", "isTTY"]);
 
@@ -15,15 +10,21 @@ function resolveVariable(
   let scope: Scope | null = sourceCode.getScope(identifier);
   while (scope !== null) {
     const variable = scope.set.get(identifier.name);
-    if (variable !== undefined) return variable;
+    if (variable !== undefined) {
+      return variable;
+    }
     scope = scope.upper;
   }
   return null;
 }
 
 function isGlobalProcess(sourceCode: SourceCode, expression: ESTree.Expression): boolean {
-  if (expression.type !== "Identifier" || expression.name !== "process") return false;
-  if (sourceCode.isGlobalReference(expression)) return true;
+  if (expression.type !== "Identifier" || expression.name !== "process") {
+    return false;
+  }
+  if (sourceCode.isGlobalReference(expression)) {
+    return true;
+  }
   const variable = resolveVariable(sourceCode, expression);
   return variable === null || variable.defs.length === 0;
 }
@@ -63,8 +64,12 @@ export const noTerminalWidthRule = defineRule({
     return {
       MemberExpression(node) {
         const name = propertyName(node);
-        if (name === null || !FORBIDDEN_PROPERTIES.has(name)) return;
-        if (!isProcessStdout(context.sourceCode, node.object)) return;
+        if (name === null || !FORBIDDEN_PROPERTIES.has(name)) {
+          return;
+        }
+        if (!isProcessStdout(context.sourceCode, node.object)) {
+          return;
+        }
         context.report({ node, messageId: "terminalWidth" });
       },
     };

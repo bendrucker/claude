@@ -3,7 +3,8 @@ import { dirname, join } from "node:path";
 import { $ } from "bun";
 import { z } from "zod";
 import type { Manifest } from "../../skills/session/scripts/db";
-import { type Arm, duckdbJson, rotate, type Sample, timed } from "./replay";
+import { duckdbJson, rotate, timed } from "./replay";
+import type { Arm, Sample } from "./replay";
 
 const ONCE = join(import.meta.dirname, "refresh-once.ts");
 
@@ -46,8 +47,9 @@ async function stage(db: string, rows: number, files: number, dir: string) {
      ORDER BY hash(source_file) LIMIT ${files}`,
     z.object({ source_file: z.string() }),
   );
-  if (rows > 0 && picked.length < files)
+  if (rows > 0 && picked.length < files) {
     throw new Error(`only ${picked.length} transcripts near ${rows} rows`);
+  }
   const projects = join(dir, "bench", "projects", "bench");
   mkdirSync(projects, { recursive: true });
   const manifest: Manifest = {
@@ -95,7 +97,9 @@ export async function refresh(o: {
   for (const { a, setup } of arms) {
     // oxlint-disable-next-line no-await-in-loop -- setups run one at a time: each refresh is a writer that takes the machine's memory budget.
     const first = await refreshOnce(a, setup, imports);
-    if (first.exit !== 0) throw new Error(`${a.name}: setup refresh exited ${first.exit}`);
+    if (first.exit !== 0) {
+      throw new Error(`${a.name}: setup refresh exited ${first.exit}`);
+    }
   }
   const samples: Sample[] = [];
   for (let run = 0; run < o.runs; run++) {

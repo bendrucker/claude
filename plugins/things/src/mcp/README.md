@@ -61,6 +61,14 @@ A write that returns a todo id links to it under `THINGS_LINK_BASE`, defaulting 
 
 `capture_inbox` accepts an optional `session_id` and `directory`. Given a `session_id` it appends a resume command to the todo's notes. `directory` is a parameter because this process runs as tailgate's child, whose working directory has nothing to do with the session being attributed.
 
+## Instructions
+
+`instructions.ts` holds the server instructions a client receives on `initialize`. They state how Things behaves where a model's default picture of a task list is wrong: repeating instances, Today, the Logbook, the Trash, and the URL scheme's silent partial writes. They hold facts about Things and no workflow or triage preference, which belongs in a skill. Tool descriptions repeat any fact a tool call depends on, since a client may drop instructions.
+
+## Repeating Instances
+
+Things generates a separate todo for each occurrence of a repeating todo, and Apple Events expose no repeat rule. Things stamps a generated instance with a creation time of local midnight, so `repeating.ts` marks each such todo in `list_todos`, `get_todo`, `find_todos`, and `search_todos` with `repeating: true`. Other todos omit the field. The check reads the time in the process's zone, which is the Mac's, because the scripts serialize dates as UTC.
+
 ## Headings
 
 Things exposes headings through the URL scheme alone. Its scripting dictionary has no heading class, so no JXA read can list a project's headings or report which heading a todo sits under.
@@ -113,6 +121,8 @@ Note that Things keeps working on a predicate whose Apple Event already timed ou
 - `stdio.ts`: the entry point. Constructs the server, registers the tools, connects the stdio transport.
 - `tools.ts`: the tool registrations, wrapping the plugin's read scripts and write modules.
 - `tags.ts`: resolves a write's tags against Things and creates missing ones on request.
+- `instructions.ts`: the server instructions sent on `initialize`.
+- `repeating.ts`: marks repeating instances in read results.
 - `jxa.ts`: locates the `mac` plugin's JXA runner by filesystem layout and spawns it.
 
 ## Local Development

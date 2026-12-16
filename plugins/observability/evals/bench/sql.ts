@@ -60,7 +60,9 @@ function readQuoted(text: string, start: number, quote: string): [string, number
   let out = "";
   let i = start;
   while (i < text.length && text[i] !== quote) {
-    if (quote === '"' && text[i] === "\\" && '"\\$`\n'.includes(text[i + 1] ?? "")) i++;
+    if (quote === '"' && text[i] === "\\" && '"\\$`\n'.includes(text[i + 1] ?? "")) {
+      i++;
+    }
     out += text[i];
     i++;
   }
@@ -69,18 +71,24 @@ function readQuoted(text: string, start: number, quote: string): [string, number
 
 function readPart(text: string, i: number): [string, number] {
   const c = text[i] ?? "";
-  if (c === "'" || c === '"') return readQuoted(text, i + 1, c);
+  if (c === "'" || c === '"') {
+    return readQuoted(text, i + 1, c);
+  }
   if (c === "$" && text[i + 1] === "'") {
     const [inner, next] = readQuoted(text, i + 2, "'");
     return [inner.replaceAll(String.raw`\n`, "\n").replaceAll(String.raw`\t`, "\t"), next];
   }
-  if (c === "\\") return [text[i + 1] === "\n" ? "" : (text[i + 1] ?? ""), i + 2];
+  if (c === "\\") {
+    return [text[i + 1] === "\n" ? "" : (text[i + 1] ?? ""), i + 2];
+  }
   return [c, i + 1];
 }
 
 function readDelimiter(text: string, start: number): [string, number] {
   let i = start;
-  while (text[i] === " ") i++;
+  while (text[i] === " ") {
+    i++;
+  }
   let delim = "";
   while (i < text.length && !" \t\n;|&<>".includes(text[i] ?? "")) {
     const [part, next] = readPart(text, i);
@@ -97,7 +105,9 @@ function readBody(text: string, start: number, delim: string, strip: boolean): [
     const end = text.indexOf("\n", i);
     const line = text.slice(i, end === -1 ? text.length : end);
     i = end === -1 ? text.length : end + 1;
-    if ((strip ? line.trim() : line) === delim) break;
+    if ((strip ? line.trim() : line) === delim) {
+      break;
+    }
     lines.push(line);
   }
   return [lines.join("\n"), i];
@@ -109,7 +119,9 @@ function tokenize(text: string): Token[] {
   const pending: { delim: string; strip: boolean; index: number }[] = [];
   let word: string | undefined;
   const flush = () => {
-    if (word !== undefined) tokens.push({ word });
+    if (word !== undefined) {
+      tokens.push({ word });
+    }
     word = undefined;
   };
   let i = 0;
@@ -128,7 +140,9 @@ function tokenize(text: string): Token[] {
       i = next;
     } else {
       // A file descriptor before a redirect, as in `2>/dev/null`, is not an argument.
-      if (/^[<>]/.test(op) && word !== undefined && /^\d+$/.test(word)) word = undefined;
+      if (/^[<>]/.test(op) && word !== undefined && /^\d+$/.test(word)) {
+        word = undefined;
+      }
       flush();
       tokens.push({ op });
       i += op.length;
@@ -152,9 +166,15 @@ function tokenize(text: string): Token[] {
 /** The program a simple command runs, past env assignments and wrappers, and its arguments. */
 function program(argv: string[]): [string, string[]] {
   let rest = argv.filter((w) => w !== "{" && w !== "}");
-  while (rest[0] !== undefined && /^[A-Za-z_]\w*=/.test(rest[0])) rest = rest.slice(1);
-  if (rest[0] === "timeout") rest = rest.slice(2);
-  if (rest[0] === "command" || rest[0] === "exec") rest = rest.slice(1);
+  while (rest[0] !== undefined && /^[A-Za-z_]\w*=/.test(rest[0])) {
+    rest = rest.slice(1);
+  }
+  if (rest[0] === "timeout") {
+    rest = rest.slice(2);
+  }
+  if (rest[0] === "command" || rest[0] === "exec") {
+    rest = rest.slice(1);
+  }
   const [head = "", ...args] = rest;
   return [head.split("/").at(-1) ?? "", args];
 }
@@ -163,10 +183,17 @@ function split(tokens: Token[], at: (t: Token) => boolean): Token[][] {
   const parts: Token[][] = [[]];
   let depth = 0;
   for (const t of tokens) {
-    if (isOp(t, "(") || (isWord(t) && t.word === "{")) depth++;
-    if (isOp(t, ")") || (isWord(t) && t.word === "}")) depth--;
-    if (depth === 0 && at(t)) parts.push([]);
-    else parts.at(-1)?.push(t);
+    if (isOp(t, "(") || (isWord(t) && t.word === "{")) {
+      depth++;
+    }
+    if (isOp(t, ")") || (isWord(t) && t.word === "}")) {
+      depth--;
+    }
+    if (depth === 0 && at(t)) {
+      parts.push([]);
+    } else {
+      parts.at(-1)?.push(t);
+    }
   }
   return parts;
 }
@@ -182,14 +209,21 @@ function upstream(tokens: Token[]): { text: string[]; name?: string } {
   const flat = tokens.filter((t) => !isOp(t, "(", ")") && !(isWord(t) && /^[{}]$/.test(t.word)));
   for (const command of split(flat, (t) => !isWord(t))) {
     const [prog, args] = program(words(command));
-    if (prog === "echo") text.push(args.filter((a) => !/^-[neE]+$/.test(a)).join(" "));
-    if (prog === "printf") text.push((args[0] ?? "").replaceAll(String.raw`\n`, "\n"));
+    if (prog === "echo") {
+      text.push(args.filter((a) => !/^-[neE]+$/.test(a)).join(" "));
+    }
+    if (prog === "printf") {
+      text.push((args[0] ?? "").replaceAll(String.raw`\n`, "\n"));
+    }
     if (prog === "cat") {
       for (const a of args) {
         const named = NAMED.exec(a)?.[1];
         // An unresolved file stays in the text, where UNREPLAYABLE rejects it.
-        if (named === undefined) text.push(a);
-        else name = named;
+        if (named === undefined) {
+          text.push(a);
+        } else {
+          name = named;
+        }
       }
     }
   }
@@ -209,25 +243,41 @@ function own(
     if (VALUE_FLAGS.has(arg)) {
       const value = args[++a] ?? "";
       // Each -cmd runs on its own, so it needs no terminator of its own.
-      if (arg === "-cmd") prelude.push(value.trim().endsWith(";") ? value : `${value};`);
+      if (arg === "-cmd") {
+        prelude.push(value.trim().endsWith(";") ? value : `${value};`);
+      }
       if (arg === "-f") {
         const named = NAMED.exec(value)?.[1];
-        if (named === undefined) body.push(value);
-        else name = named;
+        if (named === undefined) {
+          body.push(value);
+        } else {
+          name = named;
+        }
       }
-      if (arg === "-c" || arg === "-s") body.push(value);
-    } else if (!arg.startsWith("-")) positional.push(arg);
+      if (arg === "-c" || arg === "-s") {
+        body.push(value);
+      }
+    } else if (!arg.startsWith("-")) {
+      positional.push(arg);
+    }
   }
   body.push(...positional.slice(1));
   for (const [r, op] of redirects.entries()) {
     const target = redirects[r + 1];
-    if (!isWord(target)) continue;
+    if (!isWord(target)) {
+      continue;
+    }
     if (isOp(op, "<")) {
       const named = NAMED.exec(target.word)?.[1];
-      if (named === undefined) body.push(target.word);
-      else name = named;
+      if (named === undefined) {
+        body.push(target.word);
+      } else {
+        name = named;
+      }
     }
-    if (isOp(op, "<<", "<<-", "<<<")) body.push(target.word);
+    if (isOp(op, "<<", "<<-", "<<<")) {
+      body.push(target.word);
+    }
   }
   return name === undefined ? { prelude, body } : { prelude, body, name };
 }
@@ -241,7 +291,9 @@ export function statements(command: string): Statement[] {
       const lead = stage.findIndex((t) => !isWord(t) && !isOp(t, "(", ")"));
       const head = lead === -1 ? stage : stage.slice(0, lead);
       const [prog, args] = program(words(head));
-      if (prog !== "duckdb") continue;
+      if (prog !== "duckdb") {
+        continue;
+      }
       const call = own(args, lead === -1 ? [] : stage.slice(lead));
       const fed = upstream(stages.slice(0, n).flat());
       const text = [...fed.text, ...call.prelude, ...call.body]
@@ -251,9 +303,14 @@ export function statements(command: string): Statement[] {
       const spliced = SPLICED.exec(text);
       const name = call.name ?? fed.name ?? spliced?.[1];
       const sql = (spliced === null ? text : text.replace(spliced[0], "")).trim();
-      if (UNREPLAYABLE.test(sql)) continue;
-      if (name !== undefined) found.push({ name, sql });
-      else if (sql !== "") found.push({ sql });
+      if (UNREPLAYABLE.test(sql)) {
+        continue;
+      }
+      if (name !== undefined) {
+        found.push({ name, sql });
+      } else if (sql !== "") {
+        found.push({ sql });
+      }
     }
   }
   return found;

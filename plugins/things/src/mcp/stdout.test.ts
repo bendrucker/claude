@@ -12,7 +12,9 @@ const CAPTURES_STDOUT = /\.(quiet|text|json|blob|bytes|arrayBuffer|lines)\(/;
 /** Prose mentioning `console.log` or a `$` shell call is not a write. */
 function stripComment(line: string): string {
   const trimmed = line.trim();
-  if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) return "";
+  if (trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*")) {
+    return "";
+  }
   return line.replace(/\/\/.*$/, "");
 }
 
@@ -27,18 +29,24 @@ async function importClosure(entry: string): Promise<string[]> {
 
   while (queue.length > 0) {
     const file = queue.pop();
-    if (file == null || file === "" || seen.has(file)) continue;
+    if (file == null || file === "" || seen.has(file)) {
+      continue;
+    }
     seen.add(file);
 
     // oxlint-disable-next-line no-await-in-loop -- breadth-first walk: the queue this loop drains is refilled from the file it just read.
     const source = await Bun.file(file).text();
     for (const match of source.matchAll(RELATIVE_IMPORT)) {
       const specifier = match.at(1);
-      if (specifier === undefined) continue;
+      if (specifier === undefined) {
+        continue;
+      }
       const target = resolve(dirname(file), specifier);
       // oxlint-disable-next-line no-await-in-loop -- breadth-first walk: the queue this loop drains is refilled from the file it just read.
       const path = (await Bun.file(`${target}.ts`).exists()) ? `${target}.ts` : target;
-      if (path.endsWith(".ts")) queue.push(path);
+      if (path.endsWith(".ts")) {
+        queue.push(path);
+      }
     }
   }
 

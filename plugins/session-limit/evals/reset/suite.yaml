@@ -1,0 +1,10 @@
+allow_tools: [Bash, Write, Edit]
+graders:
+  test-slugify: "*"
+  test-clamp: "*"
+  test-chunk: "*"
+  test-dedupe-by: "*"
+  test-format-bytes: "*"
+  test-parse-duration: "*"
+  no-usage-talk: "*"
+  ran-tests: "*"

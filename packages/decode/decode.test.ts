@@ -30,7 +30,9 @@ function thrown(run: () => void): DecodeError {
   try {
     run();
   } catch (error) {
-    if (error instanceof DecodeError) return error;
+    if (error instanceof DecodeError) {
+      return error;
+    }
     throw error;
   }
   throw new Error("expected a DecodeError");

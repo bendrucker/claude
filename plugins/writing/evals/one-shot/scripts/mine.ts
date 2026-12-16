@@ -4,7 +4,8 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { Command, InvalidArgumentError } from "@commander-js/extra-typings";
 import { z } from "zod";
-import { lintProse, type ValeAlert } from "../../../detection/vale";
+import { lintProse } from "../../../detection/vale";
+import type { ValeAlert } from "../../../detection/vale";
 import { getExtension, isMarkdownFile } from "../../../detection/paths";
 import {
   getDataDir,
@@ -12,21 +13,22 @@ import {
   sessionDbPath,
 } from "../../../../observability/skills/session/scripts/db";
 import { cliAdapter, runQuery } from "../../../../observability/skills/session/scripts/query";
+import type { Json, JsonObject } from "../../../../../packages/decode/index";
 
 // Drafts the writing hook sees: markdown written to disk, and bodies sent once
 // through a tracker or chat tool. A draft below this length carries too little
 // prose to rewrite.
 export const MIN_WORDS = 40;
 
-const MESSAGE_FIELDS: Record<string, (input: Record<string, unknown>) => unknown[]> = {
+const MESSAGE_FIELDS: Record<string, (input: JsonObject) => (Json | undefined)[]> = {
   mcp__claude_ai_Linear__save_issue: (input) => [input.description],
   mcp__claude_ai_Linear__save_comment: (input) => [input.body],
   mcp__github__create_pull_request: (input) => [input.body],
   mcp__github__update_pull_request: (input) => [input.body],
   "mcp__claude_ai_Notion__notion-create-pages": (input) =>
     Array.isArray(input.pages)
-      ? input.pages.map((page: unknown) =>
-          typeof page === "object" && page !== null && "content" in page ? page.content : null,
+      ? input.pages.map((page) =>
+          typeof page === "object" && page !== null && !Array.isArray(page) ? page.content : null,
         )
       : [],
 };
@@ -65,7 +67,7 @@ const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
 const isStagedMessage = (path: string) => /(^|\/)tmp\//.test(path);
 
 export function payloadsOf(use: ToolUse): Payload[] {
-  const input = z.record(z.string(), z.unknown()).parse(JSON.parse(use.input));
+  const input = z.record(z.string(), z.json()).parse(JSON.parse(use.input));
   const payload = (target: string, message: boolean, text: string): Payload => ({
     host: use.host,
     session: use.session_id,
@@ -77,9 +79,13 @@ export function payloadsOf(use: ToolUse): Payload[] {
   });
   const path = typeof input.file_path === "string" ? input.file_path : "";
   if (use.name === "Write" || use.name === "Edit") {
-    if (!isMarkdownFile(getExtension(path))) return [];
+    if (!isMarkdownFile(getExtension(path))) {
+      return [];
+    }
     const text = use.name === "Write" ? input.content : input.new_string;
-    if (typeof text !== "string") return [];
+    if (typeof text !== "string") {
+      return [];
+    }
     return [payload(path, isStagedMessage(path), text)];
   }
   const fields = MESSAGE_FIELDS[use.name]?.(input) ?? [];
@@ -104,10 +110,14 @@ export function firstDrafts(payloads: Payload[]): Payload[] {
   for (const payload of payloads.toSorted((a, b) => a.timestamp.localeCompare(b.timestamp))) {
     const target = `${payload.host}:${payload.session}:${payload.target}`;
     const text = idOf(payload.text);
-    if (seen.has(target) || seen.has(text)) continue;
+    if (seen.has(target) || seen.has(text)) {
+      continue;
+    }
     seen.add(target);
     seen.add(text);
-    if (words(payload.text) >= MIN_WORDS) kept.push(payload);
+    if (words(payload.text) >= MIN_WORDS) {
+      kept.push(payload);
+    }
   }
   return kept;
 }
@@ -121,9 +131,13 @@ export function sample(drafts: Draft[], perCheck: number): Draft[] {
   const chosen: Draft[] = [];
   for (const draft of drafts.toSorted((a, b) => a.id.localeCompare(b.id))) {
     const checks = new Set(draft.findings.map((finding) => finding.Check));
-    if (![...checks].some((check) => (counts.get(check) ?? 0) < perCheck)) continue;
+    if (![...checks].some((check) => (counts.get(check) ?? 0) < perCheck)) {
+      continue;
+    }
     chosen.push(draft);
-    for (const check of checks) counts.set(check, (counts.get(check) ?? 0) + 1);
+    for (const check of checks) {
+      counts.set(check, (counts.get(check) ?? 0) + 1);
+    }
   }
   return chosen;
 }
@@ -164,7 +178,9 @@ async function toDraft(payload: Payload): Promise<Draft> {
 
 const positive = (value: string) => {
   const parsed = Number.parseInt(value, 10);
-  if (!(parsed > 0)) throw new InvalidArgumentError("expected a positive integer");
+  if (!(parsed > 0)) {
+    throw new InvalidArgumentError("expected a positive integer");
+  }
   return parsed;
 };
 
@@ -194,4 +210,6 @@ const program = new Command()
     );
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

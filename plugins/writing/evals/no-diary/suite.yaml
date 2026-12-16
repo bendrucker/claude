@@ -1,4 +1,5 @@
 allow_tools: ["Bash(vale:*)"]
+judge_model: claude-sonnet-5-5
 graders:
   skill-fired: "*"
   rewrite-block: "*"

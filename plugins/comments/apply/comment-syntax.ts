@@ -36,9 +36,13 @@ const LINE_PREFIXES = ["///", "//!", "//", "#", "--"];
 /** The comment's own text, with the code before and after its span removed. */
 export function spanLines(lines: string[], item: EditItem): string[] {
   const first = lines[item.startLine - 1] ?? "";
-  if (item.startLine === item.endLine) return [first.slice(item.startColumn, item.endColumn)];
+  if (item.startLine === item.endLine) {
+    return [first.slice(item.startColumn, item.endColumn)];
+  }
   const out = [first.slice(item.startColumn)];
-  for (let n = item.startLine + 1; n < item.endLine; n++) out.push(lines[n - 1] ?? "");
+  for (let n = item.startLine + 1; n < item.endLine; n++) {
+    out.push(lines[n - 1] ?? "");
+  }
   out.push((lines[item.endLine - 1] ?? "").slice(0, item.endColumn));
   return out;
 }
@@ -46,14 +50,18 @@ export function spanLines(lines: string[], item: EditItem): string[] {
 function readStyle(commentLines: string[]): CommentStyle | null {
   const first = (commentLines[0] ?? "").trimStart();
   for (const opener of BLOCK_OPENERS) {
-    if (!first.startsWith(opener.open)) continue;
+    if (!first.startsWith(opener.open)) {
+      continue;
+    }
     const interior = commentLines.slice(1, -1);
     const starred = interior.some((line) => line.trim().startsWith("*"));
     const continuation = starred ? "*" : opener.continuation;
     return { form: "block", open: opener.open, close: opener.close, continuation };
   }
   for (const prefix of LINE_PREFIXES) {
-    if (first.startsWith(prefix)) return { form: "line", linePrefix: prefix };
+    if (first.startsWith(prefix)) {
+      return { form: "line", linePrefix: prefix };
+    }
   }
   return null;
 }
@@ -65,7 +73,9 @@ function readStyle(commentLines: string[]): CommentStyle | null {
  */
 export function detectStyle(lines: string[], item: EditItem): CommentStyle {
   const style = readStyle(spanLines(lines, item));
-  if (style) return style;
+  if (style) {
+    return style;
+  }
   return { form: item.kind === "line" ? "line" : "block" };
 }
 
@@ -75,8 +85,12 @@ function blockFamily(open: string): string {
 }
 
 function compatible(text: CommentStyle, site: CommentStyle): boolean {
-  if (text.form !== site.form) return false;
-  if (site.form === "line") return text.linePrefix === site.linePrefix;
+  if (text.form !== site.form) {
+    return false;
+  }
+  if (site.form === "line") {
+    return text.linePrefix === site.linePrefix;
+  }
   return (
     text.open !== undefined &&
     site.open !== undefined &&
@@ -99,9 +113,13 @@ function wrapBlock(
   close: string,
   continuation: string | undefined,
 ): string[] {
-  if (prose.length === 1) return [`${open} ${prose[0]} ${close}`];
+  if (prose.length === 1) {
+    return [`${open} ${prose[0]} ${close}`];
+  }
   const body = prose.map((line) => {
-    if (continuation === undefined) return line;
+    if (continuation === undefined) {
+      return line;
+    }
     return line.length === 0 ? ` ${continuation}` : ` ${continuation} ${line}`;
   });
   return [open, ...body, continuation === undefined ? close : ` ${close}`];
@@ -110,7 +128,9 @@ function wrapBlock(
 /** Prefix every line that lacks the marker, so no line of the text splices in as code. */
 function wrapLine(prose: string[], linePrefix: string): string[] {
   return prose.map((line) => {
-    if (line.trimStart().startsWith(linePrefix)) return line;
+    if (line.trimStart().startsWith(linePrefix)) {
+      return line;
+    }
     return line.length === 0 ? linePrefix : `${linePrefix} ${line}`;
   });
 }
@@ -138,15 +158,21 @@ export function hasDelimiters(style: CommentStyle): boolean {
 export function conformToStyle(text: string, style: CommentStyle): string | null {
   const lines = stripCommonIndent(text);
   const textStyle = readStyle(lines);
-  if (textStyle && !(hasDelimiters(style) && compatible(textStyle, style))) return null;
+  if (textStyle && !(hasDelimiters(style) && compatible(textStyle, style))) {
+    return null;
+  }
   if (style.form === "block") {
     const { open, close } = style;
-    if (open === undefined || close === undefined) return null;
+    if (open === undefined || close === undefined) {
+      return null;
+    }
     if (textStyle?.open !== undefined && textStyle.close !== undefined) {
       const joined = lines.join("\n");
       return closesAtEnd(joined, textStyle.open, textStyle.close) ? joined : null;
     }
-    if (lines.some((line) => line.includes(close))) return null;
+    if (lines.some((line) => line.includes(close))) {
+      return null;
+    }
     return wrapBlock(lines, open, close, style.continuation).join("\n");
   }
   const { linePrefix } = style;

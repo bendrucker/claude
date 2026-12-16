@@ -24,11 +24,19 @@ export function isPlanPath(filePath: string): boolean {
 export function isScratchPath(filePath: string, cwd: string = process.cwd()): boolean {
   const resolved = resolve(cwd, filePath);
   const tmpDir = process.env.TMPDIR;
-  if (tmpDir != null && tmpDir !== "" && resolved.startsWith(`${resolve(tmpDir)}/`)) return true;
-  if (resolved.includes("/.claude/jobs/")) return true;
-  if (resolved.startsWith("/tmp/") || resolved.startsWith("/private/tmp/")) return true;
+  if (tmpDir != null && tmpDir !== "" && resolved.startsWith(`${resolve(tmpDir)}/`)) {
+    return true;
+  }
+  if (resolved.includes("/.claude/jobs/")) {
+    return true;
+  }
+  if (resolved.startsWith("/tmp/") || resolved.startsWith("/private/tmp/")) {
+    return true;
+  }
   const root = resolve(cwd);
-  if (!resolved.startsWith(`${root}/`)) return false;
+  if (!resolved.startsWith(`${root}/`)) {
+    return false;
+  }
   return resolved
     .slice(root.length + 1)
     .split("/")

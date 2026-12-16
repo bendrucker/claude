@@ -12,6 +12,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { INSTRUCTIONS } from "./instructions";
 import { registerTools } from "./tools";
 
 if (import.meta.main) {
@@ -23,7 +24,10 @@ if (import.meta.main) {
   // timeout still covers. An operator's own value wins.
   process.env.XCALL_TIMEOUT_SECONDS ??= "10";
 
-  const server = new McpServer({ name: "things", version: "0.1.0" });
+  const server = new McpServer(
+    { name: "things", version: "0.1.0" },
+    { instructions: INSTRUCTIONS },
+  );
   registerTools(server);
   await server.connect(new StdioServerTransport());
 }

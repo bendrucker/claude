@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { decodeComments, deriveAnchor, type ReviewComment } from "./comment";
+import { decodeComments, deriveAnchor } from "./comment";
+import type { ReviewComment } from "./comment";
 
 function comment(overrides: Partial<ReviewComment>): ReviewComment {
   return {

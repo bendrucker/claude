@@ -15,7 +15,6 @@ export type Scaffold =
   | { kind: "cd"; raw: string }
   | { kind: "export"; raw: string; name: string; value: string }
   | { kind: "env"; raw: string; name: string; value: string }
-  | { kind: "redirect"; raw: string }
   | { kind: "filter"; raw: string };
 
 /** Why a bypass is let through: no form without the flag is known to escape. */
@@ -57,21 +56,29 @@ export function parse(command: string): Item[] | null {
   let op: Item["op"] = null;
 
   const endWord = (end: number) => {
-    if (start === -1) return;
+    if (start === -1) {
+      return;
+    }
     words.push({ text, raw: command.slice(start, end) });
     text = "";
     start = -1;
   };
   const endElement = (end: number): boolean => {
     endWord(end);
-    if (words.length === 0) return false;
+    if (words.length === 0) {
+      return false;
+    }
     elements.push(words);
     words = [];
     return true;
   };
   const endItem = (end: number, next: Item["op"]): boolean => {
-    if (!endElement(end) && elements.length > 0) return false;
-    if (elements.length > 0) items.push({ op, elements });
+    if (!endElement(end) && elements.length > 0) {
+      return false;
+    }
+    if (elements.length > 0) {
+      items.push({ op, elements });
+    }
     elements = [];
     op = next;
     return true;
@@ -80,37 +87,55 @@ export function parse(command: string): Item[] | null {
   for (let i = 0; i < command.length; i++) {
     const char = command.charAt(i);
     if (char === "'" || char === '"') {
-      if (start === -1) start = i;
+      if (start === -1) {
+        start = i;
+      }
       const close = command.indexOf(char, i + 1);
-      if (close === -1) return null;
+      if (close === -1) {
+        return null;
+      }
       const body = command.slice(i + 1, close);
-      if (char === '"' && /[$`\\]/.test(body)) return null;
+      if (char === '"' && /[$`\\]/.test(body)) {
+        return null;
+      }
       text += body;
       i = close;
     } else if (char === "\\") {
-      if (start === -1) start = i;
+      if (start === -1) {
+        start = i;
+      }
       text += command.charAt(i + 1);
       i++;
     } else if (start === -1 && command.startsWith(REDIRECT, i)) {
       words.push({ text: REDIRECT, raw: REDIRECT });
       i += REDIRECT.length - 1;
     } else if (char === "&" && command[i + 1] === "&") {
-      if (!endItem(i, "&&")) return null;
+      if (!endItem(i, "&&")) {
+        return null;
+      }
       i++;
     } else if (char === ";" || char === "\n") {
-      if (!endItem(i, ";")) return null;
+      if (!endItem(i, ";")) {
+        return null;
+      }
     } else if (char === "|") {
-      if (command[i + 1] === "|" || command[i + 1] === "&" || !endElement(i)) return null;
+      if (command[i + 1] === "|" || command[i + 1] === "&" || !endElement(i)) {
+        return null;
+      }
     } else if ("&<>()`{}#".includes(char) || command.startsWith("$(", i)) {
       return null;
     } else if (/\s/.test(char)) {
       endWord(i);
     } else {
-      if (start === -1) start = i;
+      if (start === -1) {
+        start = i;
+      }
       text += char;
     }
   }
-  if (words.length === 0 && start === -1 && elements.length > 0) return null;
+  if (words.length === 0 && start === -1 && elements.length > 0) {
+    return null;
+  }
   endItem(command.length, null);
   return items;
 }
@@ -119,9 +144,12 @@ export function parse(command: string): Item[] | null {
 export function matches(pattern: string, text: string): boolean {
   const entry = pattern.trim();
   const prefix = entry.endsWith(":*") || entry.endsWith(" *") ? entry.slice(0, -2) : null;
-  if (prefix !== null && !prefix.includes("*"))
+  if (prefix !== null && !prefix.includes("*")) {
     return text === prefix || text.startsWith(`${prefix} `);
-  if (!entry.includes("*")) return text === entry;
+  }
+  if (!entry.includes("*")) {
+    return text === entry;
+  }
   const source = entry
     .split("*")
     .map((part) => part.replaceAll(/[.+?^${}()|[\]\\]/g, String.raw`\$&`))
@@ -130,7 +158,9 @@ export function matches(pattern: string, text: string): boolean {
 }
 
 function escapes(words: Word[], patterns: string[]): string | undefined {
-  if (words[0]?.text === "git" && GIT_GLOBALS.test(words[1]?.text ?? "")) return undefined;
+  if (words[0]?.text === "git" && GIT_GLOBALS.test(words[1]?.text ?? "")) {
+    return undefined;
+  }
   const text = words.map((word) => word.text).join(" ");
   return patterns.find((pattern) => matches(pattern, text));
 }
@@ -152,41 +182,45 @@ function prelude(words: Word[], cwd: string | null, walk: Walk): Pass | null | u
   const [head, ...rest] = words;
   if (head?.text === "cd" && rest.length === 1) {
     const target = rest[0]?.text ?? "";
-    if (cwd === null || (target !== "." && trimSlash(target) !== trimSlash(cwd)))
+    if (cwd === null || (target !== "." && trimSlash(target) !== trimSlash(cwd))) {
       return "cd-elsewhere";
+    }
     walk.scaffolds.push({ kind: "cd", raw: words.map((word) => word.raw).join(" ") });
     return null;
   }
   const assigns = head?.text === "export" ? rest : words;
-  if (assigns.length === 0 || !assigns.every((word) => ASSIGNMENT.test(word.text)))
+  if (assigns.length === 0 || !assigns.every((word) => ASSIGNMENT.test(word.text))) {
     return undefined;
+  }
   for (const word of assigns) {
     const [, name = "", value = ""] = ASSIGNMENT.exec(word.text) ?? [];
-    if (!(name in FLAGS)) return "env";
+    if (!(name in FLAGS)) {
+      return "env";
+    }
     walk.flags.set(name, value);
     walk.scaffolds.push({ kind: "export", raw: words.map((w) => w.raw).join(" "), name, value });
   }
   return null;
 }
 
-/** The command of one pipeline element, its inline assignments and `2>&1` lifted off. */
+/** The command of one pipeline element, its inline assignments lifted off. */
 function lift(words: Word[], walk: Walk): Word[] | Pass {
   let index = 0;
   for (; index < words.length; index++) {
     const word = words[index];
     const match = ASSIGNMENT.exec(word?.text ?? "");
-    if (word === undefined || match === null) break;
+    if (word === undefined || match === null) {
+      break;
+    }
     const [, name = "", value = ""] = match;
-    if (!(name in FLAGS)) return "env";
+    if (!(name in FLAGS)) {
+      return "env";
+    }
     walk.flags.set(name, value);
     walk.scaffolds.push({ kind: "env", raw: word.raw, name, value });
   }
-  const command = words.slice(index).filter((word) => {
-    if (word.text !== REDIRECT) return true;
-    walk.scaffolds.push({ kind: "redirect", raw: REDIRECT });
-    return false;
-  });
-  return command.length === 0 ? "empty" : command;
+  const command = words.slice(index);
+  return command.every((word) => word.text === REDIRECT) ? "empty" : command;
 }
 
 /** A pipeline's commands, trailing filters dropped, or why it does not escape. */
@@ -194,9 +228,14 @@ function pipeline(elements: Word[][], patterns: string[], walk: Walk): Word[][] 
   const commands: Word[][] = [];
   for (const [index, element] of elements.entries()) {
     const command = lift(element, walk);
-    if (typeof command === "string") return command;
-    const verb = command[0]?.text ?? "";
-    const pattern = escapes(command, patterns);
+    if (typeof command === "string") {
+      return command;
+    }
+    // A `2>&1` stays in the command: the sandbox lets a file-descriptor
+    // duplication escape, so only the words before it need to match.
+    const bare = command.filter((word) => word.text !== REDIRECT);
+    const verb = bare[0]?.text ?? "";
+    const pattern = escapes(bare, patterns);
     if (pattern !== undefined && commands.length === index) {
       commands.push(command);
       walk.patterns.add(pattern);
@@ -219,7 +258,9 @@ function withFlags(words: Word[], flags: Map<string, string>): string {
   const raw = words.map((word) => word.raw);
   for (const [name, value] of flags) {
     const { command, flag } = FLAGS[name] ?? { command: "", flag: "" };
-    if (words[0]?.text !== command || words.some((word) => word.text === flag)) continue;
+    if (words[0]?.text !== command || words.some((word) => word.text === flag)) {
+      continue;
+    }
     const quoted = /^[\w@%+=:,./-]+$/.test(value) ? value : `'${value.replaceAll("'", `'\\''`)}'`;
     raw.splice(1, 0, flag, quoted);
   }
@@ -235,19 +276,28 @@ function withFlags(words: Word[], flags: Map<string, string>): string {
  */
 export function judge(command: string, patterns: string[], cwd: string | null): Verdict {
   const items = parse(command);
-  if (items === null) return { escapes: false, reason: "unparsed", verbs: [] };
+  if (items === null) {
+    return { escapes: false, reason: "unparsed", verbs: [] };
+  }
   const walk: Walk = { scaffolds: [], flags: new Map(), patterns: new Set(), verbs: [], kept: [] };
   for (const { op, elements } of items) {
     const only = elements.length === 1 ? elements[0] : undefined;
     const set = only === undefined ? undefined : prelude(only, cwd, walk);
-    if (typeof set === "string") return { escapes: false, reason: set, verbs: walk.verbs };
-    if (set === null) continue;
+    if (typeof set === "string") {
+      return { escapes: false, reason: set, verbs: walk.verbs };
+    }
+    if (set === null) {
+      continue;
+    }
     const commands = pipeline(elements, patterns, walk);
-    if (typeof commands === "string")
+    if (typeof commands === "string") {
       return { escapes: false, reason: commands, verbs: walk.verbs };
+    }
     walk.kept.push({ op, elements: commands });
   }
-  if (walk.kept.length === 0) return { escapes: false, reason: "empty", verbs: walk.verbs };
+  if (walk.kept.length === 0) {
+    return { escapes: false, reason: "empty", verbs: walk.verbs };
+  }
   const rewritten = walk.kept
     .map(({ op, elements }, index) => {
       const line = elements.map((words) => withFlags(words, walk.flags)).join(" | ");
@@ -268,9 +318,9 @@ function note(scaffold: Scaffold): string {
     const { command, flag } = FLAGS[scaffold.name] ?? { command: "", flag: "" };
     return `\`${scaffold.raw}\`: pass \`${flag} ${scaffold.value}\` to \`${command}\` instead.`;
   }
-  if (scaffold.kind === "cd")
+  if (scaffold.kind === "cd") {
     return `\`${scaffold.raw}\`: the command already runs in the session's directory.`;
-  if (scaffold.kind === "redirect") return "`2>&1`: the harness already captures stderr.";
+  }
   return `\`${scaffold.raw}\`: the harness truncates long output itself.`;
 }
 
@@ -285,7 +335,8 @@ export function message(verdict: Extract<Verdict, { escapes: true }>): string {
       ? "It escapes as written. Next time, leave the flag off."
       : "Next time, leave the flag off, along with the pieces that keep the chain from matching:",
   ];
-  if (notes.length > 0)
+  if (notes.length > 0) {
     lines.push("", `    ${verdict.command}`, "", ...notes.map((text) => `- ${text}`));
+  }
   return lines.join("\n");
 }

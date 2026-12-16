@@ -21,8 +21,8 @@ test.each<{ name: string; command: string; expected: string[] }>([
     expected: ["user/hooks/report.sh"],
   },
   {
-    name: "herdr installs its own script",
-    command: 'bash "$HOME/.claude/hooks/herdr-agent-state.sh" session',
+    name: "the plugin cache is Claude Code's",
+    command: 'bun "$HOME/.claude/plugins/cache/x/hook.ts"',
     expected: [],
   },
   {

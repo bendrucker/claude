@@ -1,13 +1,9 @@
 import { dirname } from "node:path";
 import { z } from "zod";
-import {
-  cacheKey,
-  promptHash,
-  type QueryFn,
-  type StructuredOptions,
-  structured,
-} from "../eval-judge/index";
-import { filePath, type Repos } from "./corpus";
+import { cacheKey, promptHash, structured } from "../eval-judge/index";
+import type { QueryFn, StructuredOptions } from "../eval-judge/index";
+import { filePath } from "./corpus";
+import type { Repos } from "./corpus";
 import type { Hit, Proposed } from "./data";
 import { PROPOSED } from "./deck";
 
@@ -39,13 +35,17 @@ Document \`{file}\`:
 /** Each quote as a hit on the line nearest the named one that contains it verbatim. */
 export function resolve(file: string, lines: readonly string[], reply: Reply): Hit[] {
   return reply.spans.flatMap(({ line, quote, reason }): Hit[] => {
-    if (quote.trim() === "") return [];
+    if (quote.trim() === "") {
+      return [];
+    }
     const near = lines
       .map((_, i) => i + 1)
       .filter((n) => Math.abs(n - line) <= DRIFT)
       .toSorted((a, b) => Math.abs(a - line) - Math.abs(b - line));
     const found = near.find((n) => lines[n - 1]?.includes(quote) === true);
-    if (found === undefined) return [];
+    if (found === undefined) {
+      return [];
+    }
     const at = (lines[found - 1] ?? "").indexOf(quote);
     return [
       {
@@ -122,7 +122,9 @@ export async function propose({
     const prompt = PROMPT.replace("{file}", job.file).replace("{text}", numbered);
     try {
       const options: StructuredOptions = { model, label: `proposer reply for ${job.file}` };
-      if (query !== undefined) options.query = query;
+      if (query !== undefined) {
+        options.query = query;
+      }
       const reply = await structured(Reply, prompt, options);
       const result = {
         file: job.file,
@@ -141,7 +143,9 @@ export async function propose({
   };
   const worker = async (): Promise<void> => {
     const job = queue.shift();
-    if (job === undefined) return;
+    if (job === undefined) {
+      return;
+    }
     await ask(job);
     return worker();
   };

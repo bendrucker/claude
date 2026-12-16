@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Verdict } from "../judge/schema";
-import { type ReportItem, renderReport, summarize } from "./report";
+import { renderReport, summarize } from "./report";
+import type { ReportItem } from "./report";
 
 const ANSI = new RegExp(`${String.fromCodePoint(27)}\\[[0-9;]*m`, "g");
 const strip = (s: string) => s.replace(ANSI, "");

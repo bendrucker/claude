@@ -1,5 +1,7 @@
 export function parseTags(value: string | undefined): string[] {
-  if (value == null || value === "") return [];
+  if (value == null || value === "") {
+    return [];
+  }
   return value
     .split(",")
     .map((t) => t.trim())
@@ -31,7 +33,9 @@ export function resolveTags(requested: string[], existing: string[]): TagResolut
   const byFolded = new Map<string, string>();
   for (const tag of existing) {
     const folded = tag.toLowerCase();
-    if (!byFolded.has(folded)) byFolded.set(folded, tag);
+    if (!byFolded.has(folded)) {
+      byFolded.set(folded, tag);
+    }
   }
 
   const resolved: string[] = [];
@@ -40,12 +44,17 @@ export function resolveTags(requested: string[], existing: string[]): TagResolut
 
   for (const tag of requested) {
     const folded = tag.toLowerCase();
-    if (seen.has(folded)) continue;
+    if (seen.has(folded)) {
+      continue;
+    }
     seen.add(folded);
 
     const match = byFolded.get(folded);
-    if (match === undefined) unknown.push(tag);
-    else resolved.push(match);
+    if (match === undefined) {
+      unknown.push(tag);
+    } else {
+      resolved.push(match);
+    }
   }
 
   return { resolved, unknown };

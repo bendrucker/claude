@@ -10,24 +10,24 @@ import { z } from "zod";
 import { refresh } from "./refresh";
 import { snapshot } from "./snapshot";
 import {
-  type Arm,
   checkViews,
   Query,
   render,
   replay,
   replaySet,
   rotate,
-  type Sample,
   SKILL,
   summarize,
   timed,
   writeExport,
 } from "./replay";
+import type { Arm, Sample } from "./replay";
 
 function arm(value: string, previous: Arm[] = []): Arm[] {
   const m = /^([\w.-]+)=([^,]+)(?:,(.+))?$/.exec(value);
-  if (m?.[1] === undefined || m[2] === undefined)
+  if (m?.[1] === undefined || m[2] === undefined) {
     throw new InvalidArgumentError("Expected name=<db>[,<skill dir>].");
+  }
   const lake = m[2].startsWith("ducklake:") ? m[2].slice("ducklake:".length) : undefined;
   // Absolute, since replays run duckdb from a scratch dir or the home dir.
   return [
@@ -43,7 +43,9 @@ function arm(value: string, previous: Arm[] = []): Arm[] {
 
 function count(value: string): number {
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 0) throw new InvalidArgumentError("Not a count.");
+  if (!Number.isInteger(n) || n < 0) {
+    throw new InvalidArgumentError("Not a count.");
+  }
   return n;
 }
 
@@ -78,11 +80,15 @@ async function replayable(queries: Query[], arms: Arm[]): Promise<Query[]> {
         ? []
         : arms.map(async (a) => {
             const path = join(a.skill, "resources", "queries", `${q.name}.sql`);
-            if (!(await Bun.file(path).exists())) missing.add(q.id);
+            if (!(await Bun.file(path).exists())) {
+              missing.add(q.id);
+            }
           }),
     ),
   );
-  for (const id of missing) console.error(`skipping ${id}: an arm no longer ships its named query`);
+  for (const id of missing) {
+    console.error(`skipping ${id}: an arm no longer ships its named query`);
+  }
   return queries.filter((q) => !missing.has(q.id));
 }
 
@@ -126,8 +132,9 @@ program
   .requiredOption("--out <dir>", "index directory to create")
   .option("--skill <dir>", "the arm's session skill checkout", SKILL)
   .action(async (o) => {
-    if (await Bun.file(join(o.out, "session.duckdb")).exists())
+    if (await Bun.file(join(o.out, "session.duckdb")).exists()) {
       throw new Error(`${o.out} already holds an index`);
+    }
     const home = mkdtempSync(join(tmpdir(), "session-bench-home-"));
     // A throwaway HOME keeps the refresh off this machine's debug logs and imported hosts.
     const { wall, exit, rss } = await timed(
@@ -151,7 +158,9 @@ program
     await $`rm -rf ${home}`;
     await Bun.write(join(o.out, "build.json"), JSON.stringify(build, null, 2));
     console.log(JSON.stringify(build));
-    if (exit !== 0) process.exit(exit);
+    if (exit !== 0) {
+      process.exit(exit);
+    }
   });
 
 program
@@ -185,18 +194,25 @@ program
     const perRun = schedule.length / (o.warmup + o.runs);
     const samples: Sample[] = [];
     for (const [i, { run, q, lim, a }] of schedule.entries()) {
-      // oxlint-disable-next-line no-await-in-loop -- runs are timed one at a time.
-      if (o.prepare !== undefined) await $`sh -c ${o.prepare}`.quiet();
+      if (o.prepare !== undefined) {
+        // oxlint-disable-next-line no-await-in-loop -- runs are timed one at a time.
+        await $`sh -c ${o.prepare}`.quiet();
+      }
       // oxlint-disable-next-line no-await-in-loop -- runs are timed one at a time.
       const r = await replay(q, a, lim, tmp, o.timeout * 1000);
-      if (run >= 0)
+      if (run >= 0) {
         samples.push({ query: q.id, limits: lim, arm: a.name, base: a === o.arm[0], run, ...r });
-      if ((i + 1) % perRun === 0) console.error(`run ${run + 1}/${o.runs}`);
+      }
+      if ((i + 1) % perRun === 0) {
+        console.error(`run ${run + 1}/${o.runs}`);
+      }
     }
     await $`rm -rf ${tmp}`;
     mkdirSync(o.out, { recursive: true });
     await finish(o.out, "queries", samples);
-    if (samples.every((s) => s.exit !== 0)) throw new Error("every replay failed");
+    if (samples.every((s) => s.exit !== 0)) {
+      throw new Error("every replay failed");
+    }
   });
 
 program
@@ -235,7 +251,9 @@ program
     for (const name of ["queries", "refresh"] as const) {
       const file = Bun.file(join(dir, `${name}.jsonl`));
       // oxlint-disable-next-line no-await-in-loop -- two files, printed in order.
-      if (!(await file.exists())) continue;
+      if (!(await file.exists())) {
+        continue;
+      }
       // oxlint-disable-next-line no-await-in-loop -- two files, printed in order.
       const lines = (await file.text()).trim().split("\n");
       const samples = lines.map((l) => SampleLine.parse(JSON.parse(l)));

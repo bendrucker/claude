@@ -59,7 +59,9 @@ flowchart LR
     for (const [index, substring] of contains?.entries() ?? []) {
       expect(blocks[index]?.content).toContain(substring);
     }
-    if (line !== undefined) expect(blocks[0]?.line).toBe(line);
+    if (line !== undefined) {
+      expect(blocks[0]?.line).toBe(line);
+    }
   });
 });
 

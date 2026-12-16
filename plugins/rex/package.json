@@ -3,6 +3,11 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@commander-js/extra-typings": "~15.0.0",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "commander": "~15.0.0",
+    "mdast-util-from-markdown": "^2.0.2",
+    "mdast-util-to-string": "^4.0.0",
     "zod": "^4.4.3"
   }
 }

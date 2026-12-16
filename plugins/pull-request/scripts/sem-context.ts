@@ -42,7 +42,9 @@ const STATUS: Record<string, string> = {
 function entityRow(change: Change): string {
   const letter = STATUS[change.changeType] ?? "M";
   const prefix = `${letter} ${change.entityType} `;
-  if (letter !== "R") return prefix + change.entityName;
+  if (letter !== "R") {
+    return prefix + change.entityName;
+  }
 
   const movedFrom =
     change.oldFilePath != null && change.oldFilePath !== change.filePath
@@ -60,7 +62,9 @@ function plural(count: number, singular: string, many: string): string {
 
 export function render(changes: Change[], options: { base: string }): string {
   const header = `Entities (${options.base}...HEAD`;
-  if (changes.length === 0) return `${header}): none`;
+  if (changes.length === 0) {
+    return `${header}): none`;
+  }
 
   const unparsed = new Set<string>();
   let cosmetic = 0;
@@ -86,9 +90,15 @@ export function render(changes: Change[], options: { base: string }): string {
   }
 
   const counts: string[] = [];
-  if (cosmetic > 0) counts.push(`cosmetic-only: ${plural(cosmetic, "entity", "entities")}`);
-  if (moduleLevel > 0) counts.push(`module-level: ${moduleLevel}`);
-  if (unparsed.size > 0) counts.push(`unparsed: ${plural(unparsed.size, "file", "files")}`);
+  if (cosmetic > 0) {
+    counts.push(`cosmetic-only: ${plural(cosmetic, "entity", "entities")}`);
+  }
+  if (moduleLevel > 0) {
+    counts.push(`module-level: ${moduleLevel}`);
+  }
+  if (unparsed.size > 0) {
+    counts.push(`unparsed: ${plural(unparsed.size, "file", "files")}`);
+  }
 
   const lines = [`${header}, structural only):`];
   if (byFile.size === 0 && cosmetic > 0) {
@@ -96,9 +106,13 @@ export function render(changes: Change[], options: { base: string }): string {
   }
   for (const [filePath, rows] of byFile) {
     lines.push(`  ${filePath}`);
-    for (const row of rows) lines.push(`    ${row}`);
+    for (const row of rows) {
+      lines.push(`    ${row}`);
+    }
   }
-  if (counts.length > 0) lines.push(`  ${counts.join(" · ")}`);
+  if (counts.length > 0) {
+    lines.push(`  ${counts.join(" · ")}`);
+  }
 
   return lines.join("\n");
 }
@@ -118,15 +132,23 @@ export function stackParent(stack: string, branch: string): string | null {
   const lines = stack.split("\n");
   const index = lines.findIndex((line) => line.trim() === branch);
   const own = lines[index];
-  if (own === undefined) return null;
+  if (own === undefined) {
+    return null;
+  }
 
   const parentDepth = depth(own) - 1;
-  if (parentDepth < 0) return null;
+  if (parentDepth < 0) {
+    return null;
+  }
 
   for (let i = index - 1; i >= 0; i -= 1) {
     const line = lines[i];
-    if (line === undefined || line.trim() === "") continue;
-    if (depth(line) === parentDepth) return line.trim();
+    if (line === undefined || line.trim() === "") {
+      continue;
+    }
+    if (depth(line) === parentDepth) {
+      return line.trim();
+    }
   }
   return null;
 }
@@ -139,11 +161,15 @@ export async function resolveBase(lookups: BaseLookups): Promise<string> {
     lookups.originHead(),
   ]);
 
-  if (prBase != null && prBase !== "") return `origin/${prBase}`;
+  if (prBase != null && prBase !== "") {
+    return `origin/${prBase}`;
+  }
 
   if (branch != null && branch !== "" && stack != null) {
     const parent = stackParent(stack, branch);
-    if (parent != null) return `origin/${parent}`;
+    if (parent != null) {
+      return `origin/${parent}`;
+    }
   }
 
   if (originHead != null && originHead !== "") {
@@ -161,7 +187,9 @@ async function capture(command: string[]): Promise<string | null> {
     const stdout = await new Response(proc.stdout).text();
     return (await proc.exited) === 0 ? stdout.trim() : null;
   } catch (error) {
-    if (!isMissingBinary(error)) throw error;
+    if (!isMissingBinary(error)) {
+      throw error;
+    }
     return null;
   }
 }
@@ -171,9 +199,13 @@ export function gitLookups(stackFile: string): BaseLookups {
     prBase: () => capture(["gh", "pr", "view", "--json", "baseRefName", "--jq", ".baseRefName"]),
     currentBranch: () => capture(["git", "branch", "--show-current"]),
     stackFile: async () => {
-      if (stackFile === "") return null;
+      if (stackFile === "") {
+        return null;
+      }
       const commonDir = await capture(["git", "rev-parse", "--git-common-dir"]);
-      if (commonDir === null) return null;
+      if (commonDir === null) {
+        return null;
+      }
       try {
         return await Bun.file(join(commonDir, stackFile)).text();
       } catch (error) {
@@ -210,7 +242,9 @@ export async function runSem(ref: string): Promise<SemResult> {
     return isMissingBinary(error) ? { kind: "missing" } : { kind: "failed" };
   }
 
-  if (exitCode !== 0) return { kind: "failed" };
+  if (exitCode !== 0) {
+    return { kind: "failed" };
+  }
 
   try {
     return { kind: "ok", changes: SemDiff.parse(JSON.parse(stdout)).changes };
@@ -225,7 +259,9 @@ async function mergeBase(ref: string): Promise<string | null> {
 
 async function diffRef(base: string): Promise<string> {
   const remote = await mergeBase(base);
-  if (remote !== null) return remote;
+  if (remote !== null) {
+    return remote;
+  }
   const local = base.replace(/^origin\//, "");
   return (local === base ? null : await mergeBase(local)) ?? base;
 }
@@ -252,4 +288,6 @@ export const program = new Command("sem-context")
     }
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

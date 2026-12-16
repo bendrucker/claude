@@ -12,9 +12,11 @@ import {
   SKILL_GLOBS,
   scopeOf,
 } from "../assets";
-import { collect, filter, hookEntries, type Inventory } from "./collect";
+import { collect, filter, hookEntries } from "./collect";
+import type { Inventory } from "./collect";
 import { scanMod } from "./mods";
-import { isKind, KINDS, type Kind, render, section } from "./report";
+import { isKind, KINDS, render, section } from "./report";
+import type { Kind } from "./report";
 
 const fixture: Inventory = {
   plugins: [
@@ -100,7 +102,13 @@ const fixture: Inventory = {
     { name: "go", scope: "user", path: "user/rules/go.md", paths: ["**/*.go"] },
     { name: "always", scope: "project", path: ".claude/rules/always.md", paths: [] },
   ],
-  mcpServers: [{ name: "terraform", plugin: "terraform", path: "plugins/terraform/.mcp.json" }],
+  mcpServers: [
+    {
+      name: "terraform",
+      plugin: "terraform",
+      path: "plugins/terraform/.claude-plugin/plugin.json",
+    },
+  ],
 };
 
 test.each<Kind>([...KINDS])("renders the %s table", (kind) => {
@@ -310,9 +318,7 @@ test("collect finds this repo's assets", async () => {
 
   expect(inventory.plugins.length).toBeGreaterThan(20);
   expect(inventory.skills.filter((s) => !s.modelInvocable)).not.toBeEmpty();
-  expect(new Set(inventory.hooks.map((h) => h.scope))).toEqual(
-    new Set(["plugin", "user", "project"]),
-  );
+  expect(new Set(inventory.hooks.map((h) => h.scope))).toEqual(new Set(["plugin", "project"]));
 });
 
 await mkdir(join(root, "tmp"), { recursive: true });
@@ -373,8 +379,8 @@ test("scanMod rejects a module path that names no file", async () => {
 
 test("collect lists the mods this repo's plugins name", async () => {
   const { mods } = await collect();
-  const herdr = mods.find((mod) => mod.plugin === "herdr");
+  const events = mods.find((mod) => mod.plugin === "mod-events");
 
-  expect(herdr?.path).toBe("plugins/herdr/mod/register.ts");
-  expect(herdr?.events).toContain("session.start");
+  expect(events?.path).toBe("plugins/mod-events/mod/register.ts");
+  expect(events?.events).toContain("session.start");
 });

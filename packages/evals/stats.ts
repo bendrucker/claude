@@ -8,8 +8,12 @@ const corrected = (extreme: number) => (extreme + 1) / (TRIALS + 1);
 
 /** Two-sided permutation p-value between two samples, seeded so a report reprints the same. */
 export function pValue(base: number[], other: number[]): number {
-  if (base.length === 0 || other.length === 0) return NaN;
-  if (new Set([...base, ...other]).size === 1) return 1;
+  if (base.length === 0 || other.length === 0) {
+    return Number.NaN;
+  }
+  if (new Set([...base, ...other]).size === 1) {
+    return 1;
+  }
   const share = permutationTest(base, other, "two_side", TRIALS, seedrandom("compare"));
   return corrected(share * TRIALS);
 }
@@ -20,7 +24,9 @@ export function pValue(base: number[], other: number[]): number {
  */
 export function pFloor(n1: number, n2: number): number {
   let splits = 1;
-  for (let i = 1; i <= Math.min(n1, n2); i++) splits = (splits * (n1 + n2 - i + 1)) / i;
+  for (let i = 1; i <= Math.min(n1, n2); i++) {
+    splits = (splits * (n1 + n2 - i + 1)) / i;
+  }
   return (n1 === n2 ? 2 : 1) / splits;
 }
 
@@ -33,13 +39,19 @@ export function signFlipPValue(
   rng: () => number = seedrandom("compare"),
 ): number {
   const live = diffs.filter((d) => d !== 0);
-  if (live.length === 0) return Number.NaN;
+  if (live.length === 0) {
+    return Number.NaN;
+  }
   const observed = Math.abs(mean(live));
   let extreme = 0;
   for (let t = 0; t < TRIALS; t++) {
     let sum = 0;
-    for (const d of live) sum += rng() < 0.5 ? d : -d;
-    if (Math.abs(sum / live.length) >= observed - 1e-9) extreme++;
+    for (const d of live) {
+      sum += rng() < 0.5 ? d : -d;
+    }
+    if (Math.abs(sum / live.length) >= observed - 1e-9) {
+      extreme++;
+    }
   }
   return corrected(extreme);
 }
@@ -49,7 +61,9 @@ export function signFlipPValue(
  * of hits gets a visibly wide interval instead of a number that reads as settled.
  */
 export function wilson(hits: number, total: number, z = 1.96): [number, number] {
-  if (total === 0) return [0, 1];
+  if (total === 0) {
+    return [0, 1];
+  }
   const p = hits / total;
   const denominator = 1 + (z * z) / total;
   const center = (p + (z * z) / (2 * total)) / denominator;

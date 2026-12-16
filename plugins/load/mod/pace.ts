@@ -1,4 +1,5 @@
-import { type Machine, PRESSURE_CRITICAL, PRESSURE_WARN } from "./caps";
+import { PRESSURE_CRITICAL, PRESSURE_WARN } from "./caps";
+import type { Machine } from "./caps";
 
 /** 0 calm, 1 busy, 2 strained. */
 export type Level = 0 | 1 | 2;
@@ -11,11 +12,17 @@ export interface Thresholds {
 }
 
 export function level(machine: Machine, { remind, warn }: Thresholds): Level {
-  if (remind <= 0) return 0;
+  if (remind <= 0) {
+    return 0;
+  }
   const load = machine.loadPerCore ?? 0;
   const pressure = machine.pressure ?? 0;
-  if (pressure >= PRESSURE_CRITICAL || (warn > 0 && load >= warn)) return 2;
-  if (pressure >= PRESSURE_WARN || load >= remind) return 1;
+  if (pressure >= PRESSURE_CRITICAL || (warn > 0 && load >= warn)) {
+    return 2;
+  }
+  if (pressure >= PRESSURE_WARN || load >= remind) {
+    return 1;
+  }
   return 0;
 }
 
@@ -30,15 +37,23 @@ function describe(machine: Machine): string {
     facts.push(`load ${machine.loadPerCore.toFixed(1)}x its cores`);
   }
   const pressure = PRESSURE.get(machine.pressure ?? 0);
-  if (pressure !== undefined) facts.push(`${pressure} memory pressure`);
-  if (machine.sessions > 1) facts.push(`${machine.sessions} Claude sessions`);
-  if (machine.running.length > 0) facts.push(`running ${machine.running.join(", ")}`);
+  if (pressure !== undefined) {
+    facts.push(`${pressure} memory pressure`);
+  }
+  if (machine.sessions > 1) {
+    facts.push(`${machine.sessions} Claude sessions`);
+  }
+  if (machine.running.length > 0) {
+    facts.push(`running ${machine.running.join(", ")}`);
+  }
   return facts.join("; ");
 }
 
 /** Guidance for the model, or undefined when the machine is calm. */
 export function reminder(machine: Machine, grade: Level): string | undefined {
-  if (grade === 0) return undefined;
+  if (grade === 0) {
+    return undefined;
+  }
   const facts = describe(machine);
   if (grade === 1) {
     return `This machine is busy (${facts}), so the user is likely doing other work on it. Before starting heavy work (builds, test suites, browsers, data jobs), weigh how much it matters to the task now: defer what can wait, prefer targeted tests over full suites, lower worker and thread counts, and run one job at a time.`;

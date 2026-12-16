@@ -9,10 +9,6 @@ macOS-specific automation and system integration.
 - The **jxa** skill is a JXA language guide for writing JavaScript for Automation code.
 - The **jxa-run** skill is an app-scoped JXA runner with AST-based Application() validation.
 
-### Hooks
-
-- The `sandbox-ssh-proxy` hook runs at `SessionStart` and lets sandboxed git reach SSH remotes on macOS ([details](hooks/sandbox-ssh-proxy.md)).
-
 ### Scripts
 
 - `scripts/jxa.ts` is an app-scoped JXA runner with AST-based `Application()` validation.

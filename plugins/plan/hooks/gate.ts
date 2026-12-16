@@ -98,7 +98,9 @@ export function normalizeLines(plan: string): Set<string> {
   const lines = new Set<string>();
   for (const rawLine of plan.split("\n")) {
     const line = rawLine.trim();
-    if (line !== "") lines.add(line);
+    if (line !== "") {
+      lines.add(line);
+    }
   }
   return lines;
 }
@@ -106,7 +108,9 @@ export function normalizeLines(plan: string): Set<string> {
 function parseLineSet(raw: string): Set<string> | null {
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === "string")) return null;
+    if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === "string")) {
+      return null;
+    }
     return new Set(parsed);
   } catch {
     // Corrupt or malformed state must not fail the hook. Treat it as no prior state.
@@ -115,11 +119,15 @@ function parseLineSet(raw: string): Set<string> | null {
 }
 
 function isAppendOnlyRevision(previous: Set<string>, current: Set<string>): boolean {
-  if (previous.size === 0) return false;
+  if (previous.size === 0) {
+    return false;
+  }
 
   let carriedOver = 0;
   for (const line of previous) {
-    if (current.has(line)) carriedOver++;
+    if (current.has(line)) {
+      carriedOver++;
+    }
   }
   const carryOverRatio = carriedOver / previous.size;
   const removed = previous.size - carriedOver;
@@ -142,10 +150,14 @@ export async function processInput(
   stateRoot = defaultStateRoot(),
 ): Promise<SyncHookJSONOutput | null> {
   const plan = ToolInput.safeParse(input.tool_input).data?.plan;
-  if (plan === undefined) return null;
+  if (plan === undefined) {
+    return null;
+  }
 
   const sessionId = input.session_id;
-  if (sessionId === "") return null;
+  if (sessionId === "") {
+    return null;
+  }
 
   const dir = join(stateRoot, sessionId);
   try {
@@ -193,15 +205,23 @@ async function decide(
   plan: string,
   { unchanged, appendOnly }: { unchanged: boolean; appendOnly: boolean },
 ): Promise<GateDecision | null> {
-  if (unchanged) return { rule: "unchanged", reason: DENY_REASON };
-  if (appendOnly) return { rule: "append-only", reason: APPEND_ONLY_REASON };
-  if (plan.length <= SIZE_THRESHOLD) return null;
+  if (unchanged) {
+    return { rule: "unchanged", reason: DENY_REASON };
+  }
+  if (appendOnly) {
+    return { rule: "append-only", reason: APPEND_ONLY_REASON };
+  }
+  if (plan.length <= SIZE_THRESHOLD) {
+    return null;
+  }
 
   // A pre-count marker file holds "asked", which parses to NaN and fails the
   // integer check: a session that already spent its one legacy fire stays spent.
   const askedPath = join(dir, "exit-plan-size-asked");
   const priorFires = Number((await readState(askedPath)) ?? 0);
-  if (!Number.isInteger(priorFires) || priorFires >= SIZE_MAX_FIRES) return null;
+  if (!Number.isInteger(priorFires) || priorFires >= SIZE_MAX_FIRES) {
+    return null;
+  }
   await writeState(askedPath, String(priorFires + 1));
   return { rule: "size", reason: sizeReason(priorFires) };
 }

@@ -51,8 +51,6 @@ Set the time limit at launch:
 
 When two climbs share one VM, pin each to its own cores with `taskset -c <range>`, and have each ask the other before extending or destroying it.
 
-When the launcher registers the VM as a herdr machine, run measurements in a herdr workspace on it, per the hill-climb skill's Workspace section.
-
 ## Getting the Code In
 
 Copy the working tree into the VM's own disk and build there. A shared host mount runs through virtiofs, which adds its own filesystem cost to every measurement.

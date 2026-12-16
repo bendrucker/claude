@@ -148,8 +148,11 @@ describe("a global config beside the plugin's", () => {
 
   afterAll(async () => {
     for (const [key, value] of saved) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
     }
     await rm(home, { recursive: true, force: true });
   });

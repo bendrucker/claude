@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type Author, isBot, isReviewTarget, parseReviewers } from "./reviewers";
+import { isBot, isReviewTarget, parseReviewers } from "./reviewers";
+import type { Author } from "./reviewers";
 
 describe("isBot", () => {
   test.each<[Author | null, boolean]>([

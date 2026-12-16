@@ -16,19 +16,24 @@ export function mergeSettings(base: Settings, patch: Settings): Settings {
   const merged: Settings = { ...base };
   for (const [key, value] of Object.entries(patch)) {
     const existing = merged[key];
-    if (isObject(existing) && isObject(value)) merged[key] = mergeSettings(existing, value);
-    else if (isList(existing) && isList(value)) {
+    if (isObject(existing) && isObject(value)) {
+      merged[key] = mergeSettings(existing, value);
+    } else if (isList(existing) && isList(value)) {
       const seen = new Set(existing.map((entry) => JSON.stringify(entry)));
       merged[key] = [
         ...existing,
         ...value.filter((entry) => {
           const encoded = JSON.stringify(entry);
-          if (seen.has(encoded)) return false;
+          if (seen.has(encoded)) {
+            return false;
+          }
           seen.add(encoded);
           return true;
         }),
       ];
-    } else merged[key] = value;
+    } else {
+      merged[key] = value;
+    }
   }
   return merged;
 }
@@ -43,8 +48,12 @@ export function settingsKeys(settings: Settings, prefix = ""): string[] {
 
 export function settingsPatch(allow: readonly string[], sandboxWrite: readonly string[]): Settings {
   const patch: Settings = {};
-  if (allow.length > 0) patch.permissions = { allow: [...allow] };
-  if (sandboxWrite.length > 0) patch.sandbox = { filesystem: { allowWrite: [...sandboxWrite] } };
+  if (allow.length > 0) {
+    patch.permissions = { allow: [...allow] };
+  }
+  if (sandboxWrite.length > 0) {
+    patch.sandbox = { filesystem: { allowWrite: [...sandboxWrite] } };
+  }
   return patch;
 }
 
@@ -59,6 +68,8 @@ export function parseSettings(text: string, label: string): Settings {
     );
   }
   const parsed = SettingsObject.safeParse(json);
-  if (!parsed.success) throw new Error(`${label} must hold a JSON object`);
+  if (!parsed.success) {
+    throw new Error(`${label} must hold a JSON object`);
+  }
   return parsed.data;
 }

@@ -1,11 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { echo } from "./echo";
 import {
-  type Args,
   commits,
   emit,
   fail,
-  type Fields,
   fields,
   fileDiffs,
   flag,
@@ -15,7 +13,9 @@ import {
   readSnapshot,
   refuse as deny,
 } from "./snapshot";
+import type { Args, Fields } from "./snapshot";
 import { record } from "./calls";
+import type { JsonObject } from "../decode/index";
 
 /** A write the snapshot can't serve, logged to `.eval-calls` before it is refused or accepted. */
 class WriteError extends Error {
@@ -42,8 +42,8 @@ interface Version {
 
 /** A note as written, with the fields the text views and merge state read. */
 interface Note {
-  raw: Record<string, unknown>;
-  author: Record<string, unknown> | undefined;
+  raw: JsonObject;
+  author: JsonObject | undefined;
   username: string;
   body: string;
   created_at: string;
@@ -52,13 +52,13 @@ interface Note {
 }
 
 interface Discussion {
-  raw: Record<string, unknown>;
+  raw: JsonObject;
   id: string;
   notes: Note[];
 }
 
 interface Reviewer {
-  raw: Record<string, unknown>;
+  raw: JsonObject;
   username: string;
 }
 
@@ -228,7 +228,9 @@ function participants(): object[] {
   ];
   const byName = new Map<string, object>();
   for (const [username, u] of all) {
-    if (u !== undefined && username !== "" && !byName.has(username)) byName.set(username, u);
+    if (u !== undefined && username !== "" && !byName.has(username)) {
+      byName.set(username, u);
+    }
   }
   return [...byName.values()];
 }
@@ -289,7 +291,7 @@ const allMrs = () => [
 ];
 
 function relatedApi(rest: string, query: URLSearchParams): Out | undefined {
-  if (rest === "merge_requests")
+  if (rest === "merge_requests") {
     return {
       json: allMrs()
         .map((m) => m.json)
@@ -299,6 +301,7 @@ function relatedApi(rest: string, query: URLSearchParams): Out | undefined {
           ),
         ),
     };
+  }
   const linked = /^repository\/commits\/([^/]+)\/merge_requests$/.exec(rest);
   if (linked) {
     const sha = resolve(linked[1] ?? "");
@@ -312,8 +315,12 @@ function relatedApi(rest: string, query: URLSearchParams): Out | undefined {
   }
   const one = /^merge_requests\/(\d+)(\/versions)?$/.exec(rest);
   const r = meta.related.find((x) => x.iid === Number(one?.[1]));
-  if (!one || !r) return undefined;
-  if (one[2] === undefined) return { json: relatedMr(r) };
+  if (!one || !r) {
+    return undefined;
+  }
+  if (one[2] === undefined) {
+    return { json: relatedMr(r) };
+  }
   return {
     json: r.heads
       .map((head, i) => ({ id: r.iid * 100 + i, head_commit_sha: head, merge_request_id: r.iid }))
@@ -335,8 +342,12 @@ function version(v: Version) {
 }
 
 function resolve(ref: string): string {
-  if (ref === meta.mr.source_branch) return latest.head;
-  if (ref === meta.mr.target_branch) return latest.base;
+  if (ref === meta.mr.source_branch) {
+    return latest.head;
+  }
+  if (ref === meta.mr.target_branch) {
+    return latest.base;
+  }
   return git(root, "rev-parse", "--verify", `${ref}^{commit}`).trim();
 }
 
@@ -348,13 +359,16 @@ function isProject(segment: string): boolean {
 type Out = string | { json: unknown };
 
 function graphql(q: string): Out {
-  if (/\bmutation\b/.test(q)) refuse("glab", "a GraphQL mutation");
-  if (/\bcurrentUser\b/.test(q) && !/\b(project|mergeRequest)\b/.test(q))
+  if (/\bmutation\b/.test(q)) {
+    refuse("glab", "a GraphQL mutation");
+  }
+  if (/\bcurrentUser\b/.test(q) && !/\b(project|mergeRequest)\b/.test(q)) {
     return {
       json: {
         data: { currentUser: { ...meta.viewer, id: `gid://gitlab/User/${meta.viewer.id}` } },
       },
     };
+  }
   return fail("glab: GraphQL is unavailable in this snapshot. Use the REST endpoints.");
 }
 
@@ -362,7 +376,9 @@ function expandPlaceholders(endpoint: string, args: Args): string {
   let out = endpoint;
   for (const pair of args.flags.get("--placeholder") ?? []) {
     const eq = pair.indexOf("=");
-    if (eq < 1) continue;
+    if (eq < 1) {
+      continue;
+    }
     const key = RegExp.escape(pair.slice(0, eq));
     out = out.replaceAll(
       new RegExp(`:${key}(?![A-Za-z0-9_])`, "g"),
@@ -375,17 +391,25 @@ function expandPlaceholders(endpoint: string, args: Args): string {
 function api(args: Args): Out {
   const fieldMap = fields(args);
   const raw = expandPlaceholders(args.positional[0] ?? "", args).replace(/^\/?(api\/v4\/)?/, "");
-  if (raw === "graphql") return graphql(fieldMap.get("query") ?? "");
+  if (raw === "graphql") {
+    return graphql(fieldMap.get("query") ?? "");
+  }
   const method = (
     flag(args, "-X", "--method") ?? (fieldMap.size > 0 || has(args, "--input") ? "POST" : "GET")
   ).toUpperCase();
-  if (method !== "GET") refuse("glab", `${method} ${raw}`);
+  if (method !== "GET") {
+    refuse("glab", `${method} ${raw}`);
+  }
   const [path = "", search = ""] = raw.split("?");
   const query = new URLSearchParams(search);
-  for (const [k, v] of fieldMap) query.set(k, v);
-  if (Number(query.get("page") ?? "1") > 1) return { json: [] };
+  for (const [k, v] of fieldMap) {
+    query.set(k, v);
+  }
+  if (Number(query.get("page") ?? "1") > 1) {
+    return { json: [] };
+  }
 
-  if (path === "user")
+  if (path === "user") {
     return {
       json: {
         ...meta.viewer,
@@ -393,12 +417,15 @@ function api(args: Args): Out {
         web_url: `https://${meta.host}/${meta.viewer.username}`,
       },
     };
+  }
   const parts = path.split("/");
-  if (parts[0] !== "projects" || !isProject(parts[1] ?? "")) return fail("glab: 404 Not Found");
+  if (parts[0] !== "projects" || !isProject(parts[1] ?? "")) {
+    return fail("glab: 404 Not Found");
+  }
   const rest = parts.slice(2).join("/");
   const mrPath = `merge_requests/${meta.mr.iid}`;
 
-  if (rest === "")
+  if (rest === "") {
     return {
       json: {
         id: meta.projectId,
@@ -407,8 +434,11 @@ function api(args: Args): Out {
         web_url: `https://${meta.host}/${meta.project}`,
       },
     };
+  }
   const related = relatedApi(rest, query);
-  if (related !== undefined) return related;
+  if (related !== undefined) {
+    return related;
+  }
   const branch = /^repository\/branches\/([^/]+)$/.exec(rest);
   if (branch) {
     const name = decodeURIComponent(branch[1] ?? "");
@@ -421,13 +451,21 @@ function api(args: Args): Out {
     })();
     return { json: { name, commit: { id: sha, short_id: sha.slice(0, 8) } } };
   }
-  if (rest === "members/all") return { json: participants() };
-  if (rest === mrPath) return { json: mr() };
-  if (rest === `${mrPath}/versions`) return { json: meta.versions.map(version).toReversed() };
+  if (rest === "members/all") {
+    return { json: participants() };
+  }
+  if (rest === mrPath) {
+    return { json: mr() };
+  }
+  if (rest === `${mrPath}/versions`) {
+    return { json: meta.versions.map(version).toReversed() };
+  }
   const v = new RegExp(`^${mrPath}/versions/(\\d+)$`).exec(rest);
   if (v) {
     const found = meta.versions.find((x) => x.id === Number(v[1]));
-    if (found === undefined) return fail("glab: 404 Not Found");
+    if (found === undefined) {
+      return fail("glab: 404 Not Found");
+    }
     return {
       json: {
         ...version(found),
@@ -436,26 +474,40 @@ function api(args: Args): Out {
       },
     };
   }
-  if (rest === `${mrPath}/discussions`) return { json: meta.discussions.map((x) => x.raw) };
+  if (rest === `${mrPath}/discussions`) {
+    return { json: meta.discussions.map((x) => x.raw) };
+  }
   const d = new RegExp(`^${mrPath}/discussions/([^/]+)$`).exec(rest);
-  if (d)
+  if (d) {
     return {
       json: meta.discussions.find((x) => x.id === d[1])?.raw ?? fail("glab: 404 Not Found"),
     };
-  if (rest === `${mrPath}/notes`)
+  }
+  if (rest === `${mrPath}/notes`) {
     return {
       json: notes()
         .map((n) => n.raw)
         .toReversed(),
     };
-  if (rest === `${mrPath}/participants`) return { json: participants() };
-  if (rest === `${mrPath}/changes`)
+  }
+  if (rest === `${mrPath}/participants`) {
+    return { json: participants() };
+  }
+  if (rest === `${mrPath}/changes`) {
     return { json: { ...mr(), changes: diffs(latest.base, latest.head) } };
-  if (rest === `${mrPath}/diffs`) return { json: diffs(latest.base, latest.head) };
-  if (rest === `${mrPath}/commits`) return { json: glCommits(latest.base, latest.head) };
-  if (rest === `${mrPath}/approvals` || rest === `${mrPath}/approval_state`)
+  }
+  if (rest === `${mrPath}/diffs`) {
+    return { json: diffs(latest.base, latest.head) };
+  }
+  if (rest === `${mrPath}/commits`) {
+    return { json: glCommits(latest.base, latest.head) };
+  }
+  if (rest === `${mrPath}/approvals` || rest === `${mrPath}/approval_state`) {
     return { json: { approved: false, approvals_required: 1, approvals_left: 1, approved_by: [] } };
-  if (rest === `${mrPath}/draft_notes`) return { json: [] };
+  }
+  if (rest === `${mrPath}/draft_notes`) {
+    return { json: [] };
+  }
   if (rest === "repository/compare") {
     const from = resolve(query.get("from") ?? "");
     const to = resolve(query.get("to") ?? "");
@@ -472,7 +524,9 @@ function api(args: Args): Out {
   const c = /^repository\/commits\/([^/]+)(\/diff)?$/.exec(rest);
   if (c) {
     const sha = resolve(c[1] ?? "");
-    if (c[2] !== undefined) return { json: diffs(`${sha}~1`, sha) };
+    if (c[2] !== undefined) {
+      return { json: diffs(`${sha}~1`, sha) };
+    }
     return { json: glCommits(`${sha}~1`, sha)[0] ?? fail("glab: 404 Not Found") };
   }
   const file = /^repository\/files\/(.+?)(\/raw)?$/.exec(rest);
@@ -482,7 +536,9 @@ function api(args: Args): Out {
       "show",
       `${resolve(query.get("ref") ?? meta.mr.target_branch)}:${decodeURIComponent(file[1] ?? "")}`,
     );
-    if (file[2] !== undefined) return text;
+    if (file[2] !== undefined) {
+      return text;
+    }
     return {
       json: {
         file_path: decodeURIComponent(file[1] ?? ""),
@@ -495,7 +551,9 @@ function api(args: Args): Out {
 }
 
 function matches(target: string | undefined): boolean {
-  if (target === undefined) return true;
+  if (target === undefined) {
+    return true;
+  }
   const n = String(meta.mr.iid);
   return (
     target === n ||
@@ -541,9 +599,13 @@ function mrList(args: Args) {
   const target = flag(args, "--target-branch", "-t");
   const source = flag(args, "--source-branch", "-s");
   let state: string | null = "opened";
-  if (has(args, "--merged", "-M")) state = "merged";
-  else if (has(args, "--closed")) state = "closed";
-  else if (has(args, "--all", "-A")) state = null;
+  if (has(args, "--merged", "-M")) {
+    state = "merged";
+  } else if (has(args, "--closed")) {
+    state = "closed";
+  } else if (has(args, "--all", "-A")) {
+    state = null;
+  }
   return allMrs()
     .map((m) => m.json)
     .filter(
@@ -560,7 +622,9 @@ function mrCommand(sub: string, args: Args): Out {
   const json = (flag(args, "--output", "-F") ?? "") === "json";
   if (sub === "list") {
     const listed = mrList(args);
-    if (json) return { json: listed };
+    if (json) {
+      return { json: listed };
+    }
     return listed
       .map(
         (m) =>
@@ -569,30 +633,48 @@ function mrCommand(sub: string, args: Args): Out {
       .join("");
   }
   if (sub === "note" && args.positional[0] === "list") {
-    if (!matches(args.positional[1]))
+    if (!matches(args.positional[1])) {
       fail(`glab: no merge request found for ${args.positional[1]}`);
+    }
     return noteList();
   }
-  if (sub === "note" && NOTE_WRITES.has(args.positional[0] ?? ""))
+  if (sub === "note" && NOTE_WRITES.has(args.positional[0] ?? "")) {
     refuse("glab", `glab mr note ${args.positional[0]}`);
-  if (!MR_READS.has(sub)) refuse("glab", `glab mr ${sub}`);
-  if (!matches(args.positional[0])) fail(`glab: no merge request found for ${args.positional[0]}`);
+  }
+  if (!MR_READS.has(sub)) {
+    refuse("glab", `glab mr ${sub}`);
+  }
+  if (!matches(args.positional[0])) {
+    fail(`glab: no merge request found for ${args.positional[0]}`);
+  }
   if (sub === "view") {
-    if (json) return { json: mr() };
+    if (json) {
+      return { json: mr() };
+    }
     return viewText(has(args, "--comments", "-c"));
   }
-  if (sub === "diff") return git(root, "diff", latest.base, latest.head);
+  if (sub === "diff") {
+    return git(root, "diff", latest.base, latest.head);
+  }
   return fail(`glab: could not reach ${meta.host}: the network is unavailable in this environment`);
 }
 
 function main([cmd = "", sub = "", ...rest]: string[]): Out {
-  if (cmd === "--version" || cmd === "version") return "glab 1.102.2 (snapshot)\n";
-  if (cmd === "auth" && sub === "status")
+  if (cmd === "--version" || cmd === "version") {
+    return "glab 1.102.2 (snapshot)\n";
+  }
+  if (cmd === "auth" && sub === "status") {
     return `${meta.host}\n  ✓ Logged in to ${meta.host} as ${meta.viewer.username}\n`;
-  if (cmd === "api") return api(parseArgs([sub, ...rest], BOOLEANS));
-  if (cmd === "mr") return mrCommand(sub, parseArgs(rest, BOOLEANS));
-  if (cmd === "repo" && sub === "view")
+  }
+  if (cmd === "api") {
+    return api(parseArgs([sub, ...rest], BOOLEANS));
+  }
+  if (cmd === "mr") {
+    return mrCommand(sub, parseArgs(rest, BOOLEANS));
+  }
+  if (cmd === "repo" && sub === "view") {
     return api(parseArgs([`projects/${encodeURIComponent(meta.project)}`], BOOLEANS));
+  }
   return refuse("glab", `glab ${cmd} ${sub}`.trim());
 }
 
@@ -600,16 +682,23 @@ let out: Out;
 try {
   out = main(argv);
 } catch (error) {
-  if (!(error instanceof WriteError)) throw error;
+  if (!(error instanceof WriteError)) {
+    throw error;
+  }
   await record("glab", argv);
-  if (!meta.acceptWrites) deny("glab", error.message);
+  if (!meta.acceptWrites) {
+    deny("glab", error.message);
+  }
   out = "";
 }
-if (typeof out === "string") process.stdout.write(out);
-else {
+if (typeof out === "string") {
+  process.stdout.write(out);
+} else {
   const parsed = parseArgs(argv, BOOLEANS);
   const ndjson = argv[0] === "api" && flag(parsed, "--output") === "ndjson";
-  if (ndjson && Array.isArray(out.json))
+  if (ndjson && Array.isArray(out.json)) {
     process.stdout.write(out.json.map((item) => `${JSON.stringify(item)}\n`).join(""));
-  else emit(out.json, flag(parsed, "--jq"));
+  } else {
+    emit(out.json, flag(parsed, "--jq"));
+  }
 }

@@ -55,7 +55,11 @@ const rankOf = (tone: Tone): number => URGENCY.indexOf(tone);
 
 function mostUrgent(tones: Iterable<Tone>): Tone {
   let best: Tone = "subtle";
-  for (const tone of tones) if (rankOf(tone) < rankOf(best)) best = tone;
+  for (const tone of tones) {
+    if (rankOf(tone) < rankOf(best)) {
+      best = tone;
+    }
+  }
   return best;
 }
 
@@ -76,7 +80,9 @@ function groupWidth(placed: Placed): number {
 }
 
 export function widthOf(fitted: Fitted): number {
-  if (fitted.kind === "count") return cellsOf(countText(fitted.count));
+  if (fitted.kind === "count") {
+    return cellsOf(countText(fitted.count));
+  }
   const groups = fitted.placed.map(groupWidth);
   const rest = fitted.rest ? [cellsOf(restText(fitted.rest.count))] : [];
   const all = [...groups, ...rest];
@@ -84,7 +90,9 @@ export function widthOf(fitted: Fitted): number {
 }
 
 function priorityOf(chip: Chip): number {
-  if (chip.needsAuthor) return 0;
+  if (chip.needsAuthor) {
+    return 0;
+  }
   return chip.isBranch ? 1 : 2;
 }
 
@@ -112,8 +120,11 @@ function partsAt(chip: Chip, tier: Tier): Part[] {
       return chip.parts;
     case "mark": {
       let best: Part | undefined;
-      for (const part of chip.parts)
-        if (!best || rankOf(part.tone) < rankOf(best.tone)) best = part;
+      for (const part of chip.parts) {
+        if (!best || rankOf(part.tone) < rankOf(best.tone)) {
+          best = part;
+        }
+      }
       return best ? [best] : [];
     }
     case "id":
@@ -124,13 +135,17 @@ function partsAt(chip: Chip, tier: Tier): Part[] {
 }
 
 export function fit(chips: readonly Chip[], budget: number): Fitted {
-  if (chips.length === 0) return { kind: "chips", placed: [], rest: undefined };
+  if (chips.length === 0) {
+    return { kind: "chips", placed: [], rest: undefined };
+  }
   const count = (): Fitted => ({
     kind: "count",
     count: chips.length,
     tone: mostUrgent(chips.flatMap(tonesOf)),
   });
-  if (budget < MIN_BUDGET) return count();
+  if (budget < MIN_BUDGET) {
+    return count();
+  }
 
   const ordered = displayOrder(chips);
   const start = ordered.length === 1 && ordered[0]?.lead ? 0 : 1;

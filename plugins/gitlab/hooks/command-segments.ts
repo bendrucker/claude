@@ -70,16 +70,25 @@ class Scanner {
       return draft;
     };
     const endWord = () => {
-      if (!inWord) return;
+      if (!inWord) {
+        return;
+      }
       let quote: Word["quote"] = "bare";
-      if (kinds.has("single") && kinds.has("double")) quote = "mixed";
-      else if (kinds.has("single")) quote = "single";
-      else if (kinds.has("double")) quote = "double";
+      if (kinds.has("single") && kinds.has("double")) {
+        quote = "mixed";
+      } else if (kinds.has("single")) {
+        quote = "single";
+      } else if (kinds.has("double")) {
+        quote = "double";
+      }
       const word: Word = { text, quote };
       const current = ensureDraft();
       current.words.push(word);
-      if (current.finished) current.finished.args.push(word);
-      else this.register(current);
+      if (current.finished) {
+        current.finished.args.push(word);
+      } else {
+        this.register(current);
+      }
       text = "";
       kinds = new Set();
       inWord = false;
@@ -128,7 +137,9 @@ class Scanner {
           this.index += 2;
           continue;
         }
-        if (next !== undefined) append(next, "bare");
+        if (next !== undefined) {
+          append(next, "bare");
+        }
         this.index += 2;
         continue;
       }
@@ -226,8 +237,12 @@ class Scanner {
     const src = this.source;
     this.index += 2;
     const strip = src[this.index] === "-";
-    if (strip) this.index += 1;
-    while (src[this.index] === " " || src[this.index] === "\t") this.index += 1;
+    if (strip) {
+      this.index += 1;
+    }
+    while (src[this.index] === " " || src[this.index] === "\t") {
+      this.index += 1;
+    }
 
     let delimiter = "";
     let quoted = false;
@@ -260,8 +275,12 @@ class Scanner {
         const end = eol === -1 ? src.length : eol;
         let line = src.slice(this.index, end);
         this.index = eol === -1 ? src.length : eol + 1;
-        if (heredoc.strip) line = line.replace(/^\t+/, "");
-        if (line === heredoc.delimiter) break;
+        if (heredoc.strip) {
+          line = line.replace(/^\t+/, "");
+        }
+        if (line === heredoc.delimiter) {
+          break;
+        }
         lines.push(line);
       }
       heredoc.owner.heredocs.push({ body: lines.join("\n"), quoted: heredoc.quoted });
@@ -269,21 +288,29 @@ class Scanner {
   }
 
   private register(draft: DraftCommand | null): void {
-    if (draft == null || draft.finished != null) return;
+    if (draft == null || draft.finished != null) {
+      return;
+    }
     const assignments: string[] = [];
     const keywords: string[] = [];
     let position = 0;
     const words = draft.words;
     for (const word of words) {
-      if (word.quote === "bare" && KEYWORDS.has(word.text)) keywords.push(word.text);
-      else if (word.quote === "bare" && WRAPPERS.has(word.text)) {
+      if (word.quote === "bare" && KEYWORDS.has(word.text)) {
+        keywords.push(word.text);
+      } else if (word.quote === "bare" && WRAPPERS.has(word.text)) {
         // wrappers add nothing to the command they precede
-      } else if (ASSIGNMENT.test(word.text)) assignments.push(word.text);
-      else break;
+      } else if (ASSIGNMENT.test(word.text)) {
+        assignments.push(word.text);
+      } else {
+        break;
+      }
       position += 1;
     }
     const programWord = words[position];
-    if (programWord == null) return;
+    if (programWord == null) {
+      return;
+    }
 
     const command: Command = {
       program: programWord.text,
@@ -334,7 +361,9 @@ export function hasFlag(command: Command, ...flags: string[]): boolean {
 
 export function isDescendant(command: Command, ancestor: Command): boolean {
   for (let parent = command.parent; parent != null; parent = parent.parent) {
-    if (parent === ancestor) return true;
+    if (parent === ancestor) {
+      return true;
+    }
   }
   return false;
 }

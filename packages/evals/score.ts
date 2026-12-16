@@ -10,7 +10,13 @@ const Manifest = z.object({ scripts: z.object({ score: z.string().optional() }).
  */
 export async function scoreSuite(suite: string, output: string): Promise<void> {
   const file = Bun.file(join(suite, "package.json"));
-  if (!(await file.exists())) return;
-  if (Manifest.parse(await file.json()).scripts?.score === undefined) return;
-  await $`bun run --silent score ${resolve(output)}`.cwd(suite);
+  if (!(await file.exists())) {
+    return;
+  }
+  if (Manifest.parse(await file.json()).scripts?.score === undefined) {
+    return;
+  }
+  // A relative TMPDIR, which eval CI sets, would resolve against the suite directory.
+  const env = process.env.TMPDIR === undefined ? {} : { TMPDIR: resolve(process.env.TMPDIR) };
+  await $`bun run --silent score ${resolve(output)}`.cwd(suite).env({ ...process.env, ...env });
 }

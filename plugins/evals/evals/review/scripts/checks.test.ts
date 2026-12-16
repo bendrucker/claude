@@ -29,7 +29,9 @@ export function sentences(text: string): string[] {
 export function sections(tree: Root): Map<string, string> {
   const out = new Map<string, string>();
   for (const [i, node] of tree.children.entries()) {
-    if (!isHeading(node)) continue;
+    if (!isHeading(node)) {
+      continue;
+    }
     const rest = tree.children.slice(i + 1);
     const end = rest.findIndex((n) => isHeading(n) && n.depth <= node.depth);
     const body = end === -1 ? rest : rest.slice(0, end);
@@ -40,10 +42,14 @@ export function sections(tree: Root): Map<string, string> {
 
 function parseItem(item: ListItem): Check {
   const lead = item.children.find(isParagraph);
-  if (lead === undefined) throw new Error("a check has no leading paragraph");
+  if (lead === undefined) {
+    throw new Error("a check has no leading paragraph");
+  }
   const text = squash(toString(lead));
   const match = /^(.+?) \(([^)]+)\)\. (.*)$/.exec(text);
-  if (match === null) throw new Error(`a check lacks "Name (Section). ..." in: ${text}`);
+  if (match === null) {
+    throw new Error(`a check lacks "Name (Section). ..." in: ${text}`);
+  }
   const [, name = "", named = "", rest = ""] = match;
   return {
     name,
@@ -57,25 +63,39 @@ export function checks(tree: Root): Check[] {
   const at = tree.children.findIndex(
     (n) => isHeading(n) && n.depth === 2 && toString(n) === "Checks",
   );
-  if (at === -1) throw new Error("no ## Checks heading");
+  if (at === -1) {
+    throw new Error("no ## Checks heading");
+  }
   const rest = tree.children.slice(at + 1);
   const end = rest.findIndex((n) => isHeading(n) && n.depth <= 2);
   const list = (end === -1 ? rest : rest.slice(0, end)).find(isList);
-  if (list === undefined) throw new Error("## Checks holds no list");
+  if (list === undefined) {
+    throw new Error("## Checks holds no list");
+  }
   return list.children.map(parseItem);
 }
 
 /** Why a check's quotes drift from the skill, or an empty list when every sentence is verbatim. */
 export function drift(check: Check, skill: Map<string, string>): string[] {
   const problems: string[] = [];
-  if (check.sentences.length === 0) problems.push("no sentences");
+  if (check.sentences.length === 0) {
+    problems.push("no sentences");
+  }
   const known = check.sections.filter((s) => skill.has(s));
-  for (const s of check.sections) if (!skill.has(s)) problems.push(`no SKILL.md section "${s}"`);
-  if (known.length === 0) problems.push("no named section exists");
+  for (const s of check.sections) {
+    if (!skill.has(s)) {
+      problems.push(`no SKILL.md section "${s}"`);
+    }
+  }
+  if (known.length === 0) {
+    problems.push("no named section exists");
+  }
   const bodies = known.map((s) => squash(skill.get(s) ?? ""));
-  for (const sentence of check.sentences)
-    if (!bodies.some((b) => b.includes(sentence)))
+  for (const sentence of check.sentences) {
+    if (!bodies.some((b) => b.includes(sentence))) {
       problems.push(`not verbatim under ${check.sections.join(", ")}: ${sentence}`);
+    }
+  }
   return problems;
 }
 

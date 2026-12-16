@@ -3,7 +3,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { run } from "./diff-run";
-import { type Capture, firstDivergence } from "./fingerprint";
+import { firstDivergence } from "./fingerprint";
+import type { Capture } from "./fingerprint";
 import { Ledger } from "./ledger";
 
 const ok = (stdout: string) => ({ exit: 0, stdout, stderr: "" });

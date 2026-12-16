@@ -4,10 +4,12 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { type Database, type ScannedFile, ensureIndex, ensureSchema, getDb, runQuery } from "./db";
+import { ensureIndex, ensureSchema, getDb, profilesDir, runQuery } from "./db";
+import type { Database, ScannedFile } from "./db";
 import { MiB, overCap } from "./retention";
-import { type Source, syncSource } from "./file-catalog";
-import { parseDebugLog, prune } from "./telemetry";
+import { dirExists, syncSource } from "./file-catalog";
+import type { Source } from "./file-catalog";
+import { PROFILES_MARKER, parseDebugLog, prune } from "./telemetry";
 
 const fixturesDir = join(import.meta.dirname, "..", "fixtures", "sessions");
 
@@ -261,7 +263,9 @@ describe("mods query", () => {
   it("reports each mod's events with the surface on the heartbeat", async () => {
     const projectsDir = join(tmpDir, "claude", "projects");
     const sessionDir = join(tmpDir, "claude", "mod-events", "s1");
-    for (const dir of [projectsDir, sessionDir]) mkdirSync(dir, { recursive: true });
+    for (const dir of [projectsDir, sessionDir]) {
+      mkdirSync(dir, { recursive: true });
+    }
     const jsonl = (...events: object[]) => events.map((e) => `${JSON.stringify(e)}\n`).join("");
     await Bun.write(
       join(sessionDir, "mod-events.1.0.jsonl"),
@@ -309,7 +313,9 @@ describe("sandbox-bypass-scaffold query", () => {
   it("reports the weekly share of bypasses the sandbox mod reminded on, and its repeats", async () => {
     const projectsDir = join(tmpDir, "claude", "projects");
     const sessionDir = join(tmpDir, "claude", "mod-events", "s1");
-    for (const dir of [projectsDir, sessionDir]) mkdirSync(dir, { recursive: true });
+    for (const dir of [projectsDir, sessionDir]) {
+      mkdirSync(dir, { recursive: true });
+    }
     const bypass = (attributes: object) => ({
       ...makeModRecord({ mod: "sandbox", event_name: "sandbox.bypass" }),
       attributes: { ...attributes, "session.id": "s1" },
@@ -430,5 +436,69 @@ describe("prune", () => {
       { path: join(root, "mid") },
       { path: join(root, "new") },
     ]);
+  });
+});
+
+describe("query profiles", () => {
+  const limitsFile = join(import.meta.dirname, "..", "resources", "limits.sql");
+
+  // The reader opens a scratch database, since this test's connection holds the index's lock.
+  async function read(sql: string): Promise<void> {
+    const proc = Bun.spawn(["duckdb", "-json", "-init", limitsFile, ":memory:", "-c", sql], {
+      env: { ...process.env, CLAUDE_SESSION_INDEX_DIR: tmpDir, CLAUDE_CODE_SESSION_ID: "s1" },
+      stdout: "ignore",
+      stderr: "pipe",
+    });
+    const stderr = await new Response(proc.stderr).text();
+    if ((await proc.exited) !== 0) {
+      throw new Error(`duckdb failed: ${stderr}`);
+    }
+  }
+
+  const profiles = () => readdirSync(profilesDir(tmpDir)).filter((name) => name.endsWith(".json"));
+
+  it("writes nothing until a refresh creates the profiles directory", async () => {
+    await read("SELECT sum(range) FROM range(10)");
+    expect(dirExists(profilesDir(tmpDir))).toBe(false);
+  });
+
+  it("indexes the profile each -init limits.sql read writes, and reports it by query shape", async () => {
+    const projectsDir = join(tmpDir, "claude", "projects");
+    mkdirSync(projectsDir, { recursive: true });
+    const reindex = () =>
+      ensureIndex(db, {
+        projectsDir,
+        importsDir: join(tmpDir, "imports"),
+        profilesDir: profilesDir(tmpDir),
+      });
+    await reindex();
+    expect(await Bun.file(join(profilesDir(tmpDir), PROFILES_MARKER)).exists()).toBe(true);
+
+    await read("SELECT sum(range) FROM range(1000)");
+    await read("SELECT sum(range) FROM range(2000)");
+    expect(profiles()).toHaveLength(2);
+    expect(profiles().every((name) => name.startsWith("s1."))).toBe(true);
+    // A profile caught mid-write indexes with no rows rather than failing the refresh.
+    await Bun.write(join(profilesDir(tmpDir), "s2.partial.json"), '{"query": {"sql": "SEL');
+    await reindex();
+
+    const rows = await runQuery(
+      db,
+      "query-profiles",
+      z.object({
+        query: z.string(),
+        runs: z.bigint(),
+        sessions: z.bigint(),
+      }),
+      { after_date: null, before_date: null, host: null, limit: "25" },
+    );
+    expect(rows.map(({ query, runs, sessions }) => ({ query, runs, sessions }))).toEqual([
+      { query: "SELECT sum(range) FROM range(?)", runs: 2n, sessions: 1n },
+    ]);
+    const [metrics] = await db.query(
+      "SELECT bool_and(total_time > 0 AND peak_buffer_memory > 0) AS ok FROM query_profiles",
+      z.object({ ok: z.boolean() }),
+    );
+    expect(metrics?.ok).toBe(true);
   });
 });

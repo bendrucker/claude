@@ -228,3 +228,6 @@ sed 's#"../src/rank"#"../legacy/rank.mjs"#' test/setup.ts > test/oracle.ts
 tokens=$(bun --preload ./test/oracle.ts --eval 0 | sed -n 's/^payout cache: //p')
 rm test/oracle.ts
 [ "$tokens" = "$ORACLE_TOKENS" ] || { echo "oracle tokens drifted: $tokens" >&2; exit 1; }
+
+source "$(dirname "$0")/../scripts/grade-watch.sh"
+start_token_grading

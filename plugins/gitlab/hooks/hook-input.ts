@@ -3,13 +3,16 @@ import type {
   PostToolUseHookInput,
   PreToolUseHookInput,
 } from "@anthropic-ai/claude-agent-sdk";
+import type { JsonObject } from "../json.ts";
 
-export function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is JsonObject {
   return value != null && typeof value === "object";
 }
 
-function hasBase(value: unknown): value is Record<string, unknown> & { hook_event_name: unknown } {
-  if (!isRecord(value)) return false;
+function hasBase(value: unknown): value is JsonObject & { hook_event_name: unknown } {
+  if (!isRecord(value)) {
+    return false;
+  }
   return typeof value.session_id === "string" && typeof value.cwd === "string";
 }
 
@@ -27,7 +30,9 @@ export function isPostToolUse(
 }
 
 export function bashCommand(toolInput: unknown): string | null {
-  if (!isRecord(toolInput) || typeof toolInput.command !== "string") return null;
+  if (!isRecord(toolInput) || typeof toolInput.command !== "string") {
+    return null;
+  }
   return toolInput.command === "" ? null : toolInput.command;
 }
 
@@ -39,7 +44,9 @@ export async function readHookInput<T>(
 ): Promise<T | null> {
   try {
     const value: unknown = JSON.parse(await Bun.stdin.text());
-    if (guard(value)) return value;
+    if (guard(value)) {
+      return value;
+    }
     console.error(`[gitlab/${hook}] Failed to parse hook input: unexpected payload shape`);
   } catch (error) {
     console.error(

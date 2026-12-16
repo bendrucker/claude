@@ -5,11 +5,15 @@ import { allMatcherEntries, violations } from "./check-hook-matchers";
 function entry(matcher: string | undefined, ...ifs: (string | undefined)[]): MatcherEntryContext {
   const hooks: HookCommand[] = ifs.map((rule) => {
     const hook: HookCommand = { type: "command", command: "bun hook.ts" };
-    if (rule !== undefined) hook.if = rule;
+    if (rule !== undefined) {
+      hook.if = rule;
+    }
     return hook;
   });
   const hookEntry: MatcherEntryContext["entry"] = { hooks };
-  if (matcher !== undefined) hookEntry.matcher = matcher;
+  if (matcher !== undefined) {
+    hookEntry.matcher = matcher;
+  }
   return { file: "plugins/example/hooks/hooks.json", entry: hookEntry };
 }
 
@@ -67,6 +71,6 @@ test("the pull-request matcher that never fired", () => {
 // settings and never fired, because this check only ever read plugin hooks.
 test("scans both settings files alongside the plugins", async () => {
   const files = new Set((await allMatcherEntries()).map((context) => context.file));
-  expect(files).toContain("user/settings.json");
+  expect(files).toContain("managed/settings.json");
   expect(files).toContain(".claude/settings.json");
 });

@@ -22,7 +22,7 @@ describe("suggest-reviewers", () => {
   let dir: string;
 
   function git(args: string): string {
-    return execSync(`git ${args}`, { cwd: dir, encoding: "utf-8", stdio: "pipe" }).trim();
+    return execSync(`git ${args}`, { cwd: dir, encoding: "utf8", stdio: "pipe" }).trim();
   }
 
   async function commit(
@@ -66,7 +66,7 @@ describe("suggest-reviewers", () => {
   });
 
   it("decays line weight after the grace period", () => {
-    const now = 1_000 * DAY;
+    const now = 1000 * DAY;
     expect(lineWeight(now - 10 * DAY, now)).toBe(1);
     expect(lineWeight(now - 120 * DAY, now)).toBeCloseTo(0.5);
     expect(lineWeight(now - 390 * DAY, now)).toBeCloseTo(1 / 16);

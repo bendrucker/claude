@@ -1,14 +1,14 @@
-import { homedir, hostname } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { type Runner, spawnRunner } from "./runner";
+import { spawnRunner } from "./runner";
+import type { Runner } from "./runner";
 
 export interface SenderMux {
-  kind: "rex" | "herdr";
-  // The Rex block or herdr pane running the dispatching session.
+  kind: "rex";
+  // The Rex block running the dispatching session.
   id: string;
-  // How another machine names this one: a Rex server address `rex -S` takes,
-  // or the hostname a herdr machine label stands for.
+  // The Rex server address `rex -S` takes from another machine.
   machine: string | null;
 }
 
@@ -33,11 +33,12 @@ function claudeConfigDir(env: Readonly<Record<string, string | undefined>>): str
 export async function readSender(
   env: Readonly<Record<string, string | undefined>>,
   run: Runner = spawnRunner,
-  host: string = hostname(),
 ): Promise<Sender | null> {
   const entry = await readSessionEntry(env, SessionEntry);
-  if (entry == null) return null;
-  return { name: entry.name, mux: await senderMux(env, run, host) };
+  if (entry == null) {
+    return null;
+  }
+  return { name: entry.name, mux: await senderMux(env, run) };
 }
 
 const LiveSession = z.object({ sessionId: z.string().min(1) });
@@ -55,7 +56,9 @@ async function readSessionEntry<T>(
   schema: z.ZodType<T>,
 ): Promise<T | null> {
   const pid = env.CLAUDE_PID;
-  if (pid == null || !/^\d+$/.test(pid)) return null;
+  if (pid == null || !/^\d+$/.test(pid)) {
+    return null;
+  }
   const file = Bun.file(join(claudeConfigDir(env), "sessions", `${pid}.json`));
   let json: unknown;
   try {
@@ -71,21 +74,21 @@ async function readSessionEntry<T>(
 async function senderMux(
   env: Readonly<Record<string, string | undefined>>,
   run: Runner,
-  host: string,
 ): Promise<SenderMux | null> {
   const rex = env.REX_BLOCK;
-  if (rex != null && rex !== "") return { kind: "rex", id: rex, machine: await rexAddress(run) };
-  const herdr = env.HERDR_PANE_ID;
-  if (herdr != null && herdr !== "")
-    return { kind: "herdr", id: herdr, machine: host === "" ? null : host };
-  return null;
+  if (rex == null || rex === "") {
+    return null;
+  }
+  return { kind: "rex", id: rex, machine: await rexAddress(run) };
 }
 
 // The local endpoint is a unix socket, so only the server's tailnet name
 // reaches it from another machine.
 async function rexAddress(run: Runner): Promise<string | null> {
   const result = await run(["rex", "whoami", "--json"]);
-  if (result.code !== 0) return null;
+  if (result.code !== 0) {
+    return null;
+  }
   let json: unknown;
   try {
     json = JSON.parse(result.stdout);
@@ -95,15 +98,17 @@ async function rexAddress(run: Runner): Promise<string | null> {
   }
   const parsed = RexWhoami.safeParse(json);
   const tailscale = parsed.success ? parsed.data.tailscale : null;
-  if (tailscale?.state !== "running") return null;
+  if (tailscale?.state !== "running") {
+    return null;
+  }
   return tailscale.dns_name ?? null;
 }
 
 function remoteHint(mux: SenderMux): string {
-  if (mux.machine == null) return "";
-  if (mux.kind === "rex")
-    return ` From another machine, pass \`-S ${mux.machine}\` to \`rex\` to address that block.`;
-  return ` From another machine, pass \`--machine\` with the \`herdr machine list\` label for \`${mux.machine}\` to address that pane.`;
+  if (mux.machine == null) {
+    return "";
+  }
+  return ` From another machine, pass \`-S ${mux.machine}\` to \`rex\` to address that block.`;
 }
 
 const CLOSE_WHEN_OPEN = "Once the PR is open, run `dispatch:close`.";
@@ -115,13 +120,17 @@ export function withSender(prompt: string, sender: Sender | null, close: boolean
     const where =
       mux == null
         ? ""
-        : ` in ${mux.kind === "rex" ? "Rex block" : "herdr pane"} \`${mux.id}\`${mux.machine == null ? "" : ` on \`${mux.machine}\``}`;
+        : ` in Rex block \`${mux.id}\`${mux.machine == null ? "" : ` on \`${mux.machine}\``}`;
     const hint = mux == null ? "" : remoteHint(mux);
     lines.push(
       `The Claude session \`${sender.name}\`${where} dispatched this task. Reach it with \`SendMessage\` to \`${sender.name}\`.${hint}`,
     );
   }
-  if (close) lines.push(CLOSE_WHEN_OPEN);
-  if (lines.length === 0) return prompt;
+  if (close) {
+    lines.push(CLOSE_WHEN_OPEN);
+  }
+  if (lines.length === 0) {
+    return prompt;
+  }
   return `${prompt.trimEnd()}\n\n---\n\n${lines.join("\n\n")}\n`;
 }

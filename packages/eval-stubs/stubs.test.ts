@@ -167,6 +167,11 @@ describe("echo mode", () => {
     expect(r.out).toBe(block("T", "Piped\n- a\n- b", gitlab));
   });
 
+  test("glab mr note create reads the body from stdin when no flag carries one", () => {
+    const r = stub(run, "glab", ["mr", "note", "create", "1"], "Piped reply\n");
+    expect(r.out).toBe(block("", "Piped reply", gitlab));
+  });
+
   test("keeps a multi-line body verbatim", () => {
     const body = "Why.\n\n- one\n- two\n\n## Heading";
     expect(stub(run, "glab", ["mr", "create", "-t", "T", "-d", body]).out).toBe(
@@ -877,9 +882,6 @@ describe("dispatch stand-ins", () => {
     );
     const prompt = join(r.home, "prompt.md");
     await Bun.write(prompt, "Do the thing.\n");
-    const env = Object.fromEntries(
-      Object.entries(process.env).filter(([k]) => !k.startsWith("HERDR_")),
-    );
     const proc = Bun.spawnSync(
       [
         "bun",
@@ -892,7 +894,7 @@ describe("dispatch stand-ins", () => {
       {
         cwd: repo,
         env: {
-          ...env,
+          ...process.env,
           HOME: r.home,
           PATH: `${join(r.home, ".eval-stubs/bin")}:${process.env.PATH ?? ""}`,
           REX_BLOCK: "block:sender",

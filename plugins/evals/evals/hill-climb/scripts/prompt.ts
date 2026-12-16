@@ -1,4 +1,5 @@
-import { DECISIONS, type Evidence, holdoutReplicates } from "./evidence";
+import { DECISIONS, holdoutReplicates } from "./evidence";
+import type { Evidence } from "./evidence";
 import { RENDERERS, renderBlock } from "./renderers";
 
 const files = (prefix: string, replicates: number) =>

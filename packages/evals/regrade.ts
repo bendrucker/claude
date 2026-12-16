@@ -1,7 +1,9 @@
 import { $ } from "bun";
-import { caseGraders, type Graders, RegexGrader, verdict } from "./graders";
+import { caseGraders, RegexGrader, verdict } from "./graders";
+import type { Graders } from "./graders";
 import { artifactsDir, resultPath, runId, tracePath, tracesDir } from "./layout";
-import { type Result, readResult, type Run, score } from "./result";
+import { readResult, score } from "./result";
+import type { Result, Run } from "./result";
 import { scoreSuite } from "./score";
 import { traceReply } from "./trace";
 
@@ -24,16 +26,24 @@ export function regradeRun(run: Run, arm: string, graders: Graders, trace: strin
   const regraded = (name: string, explanation: string) => {
     const grader = graders.get(name);
     const parsed = RegexGrader.safeParse(grader);
-    if (grader === undefined || !parsed.success) return undefined;
+    if (grader === undefined || !parsed.success) {
+      return undefined;
+    }
     const withOnly = parsed.data.arm === "with-only";
     const passed = verdict(grader, recorded);
-    if (passed === undefined) return undefined;
-    if (withOnly && arm !== "with") return [];
+    if (passed === undefined) {
+      return undefined;
+    }
+    if (withOnly && arm !== "with") {
+      return [];
+    }
     const { weight } = parsed.data;
     return [{ name, passed, weight, scored: !withOnly, withOnly, explanation }];
   };
   const kept = run.graders.flatMap((g) => {
-    if (!graders.has(g.name)) return [];
+    if (!graders.has(g.name)) {
+      return [];
+    }
     const fresh = regraded(g.name, "regraded from the trace");
     return fresh === undefined ? [g] : fresh.flatMap((r) => [{ ...g, ...r }]);
   });
@@ -63,13 +73,17 @@ export async function regrade(suite: string, results: string, out: string): Prom
     result.cases.map(async (c) => {
       const graders = await caseGraders(suite, c.name);
       // A case missing from the suite would otherwise drop every grader.
-      if (graders.size === 0) return c;
+      if (graders.size === 0) {
+        return c;
+      }
       const arms = await Promise.all(
         Object.entries(c.arms).map(async ([arm, runs]) => {
           const next = await Promise.all(
             runs.map(async (run, i) => {
               const file = Bun.file(tracePath(results, c.name, arm, i));
-              if (!(await file.exists())) return run;
+              if (!(await file.exists())) {
+                return run;
+              }
               return regradeRun(run, arm, graders, await file.text());
             }),
           );
@@ -93,7 +107,9 @@ function flips(before: Result, after: Result): Flip[] {
     Object.entries(c.arms).flatMap(([arm, runs]) =>
       runs.flatMap((run, i) => {
         const old = was.get(c.name)?.[arm]?.[i];
-        if (old === undefined) return [];
+        if (old === undefined) {
+          return [];
+        }
         return diff(old, run).map(([name, passed]) => ({
           grader: `${c.name}/${name}`,
           run: runId(c.name, arm, i),

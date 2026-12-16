@@ -38,7 +38,9 @@ export const THOUSANDS = `${DIGITS}(?:\\.\\d{1,2})?${WHOLE}`;
 
 /** Converts digits captured by {@link AMOUNT}. */
 export function amount(digits: string | null | undefined): number | null {
-  if (!present(digits)) return null;
+  if (!present(digits)) {
+    return null;
+  }
   const value = Number(digits.replaceAll(",", ""));
   return Number.isFinite(value) ? value : null;
 }

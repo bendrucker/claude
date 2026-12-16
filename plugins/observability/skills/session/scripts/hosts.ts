@@ -6,11 +6,14 @@ import { z } from "zod";
 import { getDataDir, LOCAL_HOST, listImportedHosts } from "./db";
 import { errorClass } from "./events";
 import { withReader } from "./index-writer";
-import { list, parseSource, s3Location, type Staleness, uploadStaleness } from "./pull";
+import { list, parseSource, s3Location, uploadStaleness } from "./pull";
+import type { Staleness } from "./pull";
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -35,7 +38,9 @@ async function lastImports(): Promise<Record<string, string>> {
       return Object.fromEntries(rows.map((r) => [r.host, r.last_import ?? "-"]));
     } catch (error) {
       // An index from another version may lack the `meta` table or a column of it.
-      if (!/^(Catalog|Binder) Error$/.test(errorClass(error))) throw error;
+      if (!/^(Catalog|Binder) Error$/.test(errorClass(error))) {
+        throw error;
+      }
       return {};
     }
   });
@@ -48,7 +53,9 @@ const minute = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace("
 // knows what was last pulled. A listing that fails is an Error, not fresh.
 async function uploads(source: string): Promise<Staleness | Error | undefined> {
   const location = s3Location(source);
-  if (location === undefined) return undefined;
+  if (location === undefined) {
+    return undefined;
+  }
   try {
     const objects = await list(location.bucket, location.prefix);
     return uploadStaleness(objects, Date.now(), flags.staleDays);
@@ -58,8 +65,12 @@ async function uploads(source: string): Promise<Staleness | Error | undefined> {
 }
 
 function newestColumn(upload: Staleness | Error | undefined): string {
-  if (upload === undefined) return "-";
-  if (upload instanceof Error) return "error";
+  if (upload === undefined) {
+    return "-";
+  }
+  if (upload instanceof Error) {
+    return "error";
+  }
   const newest = upload.newest === undefined ? "none" : minute(upload.newest);
   return upload.stale ? `${newest} (stale)` : newest;
 }
@@ -89,14 +100,22 @@ console.log(table(rows));
 // exit status. Printed after the table so a caller tailing stderr sees them last.
 const warnings = imported.flatMap(({ label }, i) => {
   const upload = newest[i];
-  if (upload instanceof Error) return [`stale: ${label} not checked: ${upload.message}`];
-  if (upload?.stale !== true) return [];
+  if (upload instanceof Error) {
+    return [`stale: ${label} not checked: ${upload.message}`];
+  }
+  if (upload?.stale !== true) {
+    return [];
+  }
   const last =
     upload.newest === undefined ? "no uploads" : `newest upload ${minute(upload.newest)} UTC`;
   return [`stale: ${label} ${last}, threshold ${flags.staleDays} day(s)`];
 });
-for (const warning of warnings) console.error(warning);
-if (warnings.length > 0) process.exitCode = 1;
+for (const warning of warnings) {
+  console.error(warning);
+}
+if (warnings.length > 0) {
+  process.exitCode = 1;
+}
 
 if (imported.length > 0) {
   console.log("Re-sync (copy, paste, run):\n");

@@ -1,20 +1,13 @@
 import { join } from "node:path";
 import { z } from "zod";
 import { corpusFiles, filePath, ROOT } from "./corpus";
-import {
-  type Corpus,
-  DOCS,
-  type Flag,
-  type Hit,
-  hitId,
-  type Label,
-  type Store,
-  Verdict,
-} from "./data";
+import { DOCS, hitId, Verdict } from "./data";
+import type { Corpus, Flag, Hit, Label, Store } from "./data";
 import { next, rate } from "./deck";
 import { sample } from "./sample";
 import { FLOOR, MIN_LABELED, overlaps } from "./score";
-import { type Board, board, type CheckRow, checkRows } from "./status";
+import { board, checkRows } from "./status";
+import type { Board, CheckRow } from "./status";
 
 export interface Progress {
   board: Board;
@@ -121,7 +114,9 @@ export async function serve(
   { port, perCheck, root = ROOT, docs = DOCS, corpus: only }: ServeOptions,
 ): Promise<{ server: Bun.Server<undefined>; sampled: number }> {
   const swept = await data.sweep();
-  if (swept === undefined) throw new Error("No sweep yet. Run `lab.ts sweep` first.");
+  if (swept === undefined) {
+    throw new Error("No sweep yet. Run `lab.ts sweep` first.");
+  }
   const { repos } = swept;
   const corpus = new Set(await corpusFiles(only ?? swept.corpus, { root, docs, repos }));
   // Also drops saved proposals and queued hits on files outside the sweep's checkouts.
@@ -170,7 +165,9 @@ export async function serve(
           const { hits, labels, flags } = await deck();
           const hit = next(hits, labels, flags, seen);
           const shown = progress(hits, labels, flags);
-          if (hit === undefined) return Response.json({ card: null, ...shown });
+          if (hit === undefined) {
+            return Response.json({ card: null, ...shown });
+          }
           const id = hitId(hit);
           seen.add(id);
           const card = {
@@ -184,10 +181,14 @@ export async function serve(
         case "/api/board":
           return Response.json(await current());
         case "/api/vote": {
-          if (request.method !== "POST") break;
+          if (request.method !== "POST") {
+            break;
+          }
           const input = LabelInput.parse(await request.json());
           const hit = (await deck()).hits.find((entry) => hitId(entry) === input.id);
-          if (hit === undefined) return new Response("unknown hit", { status: 404 });
+          if (hit === undefined) {
+            return new Response("unknown hit", { status: 404 });
+          }
           await data.addLabels([{ ...hit, ...input, by: "user", ts }]);
           const { hits, labels, flags } = await deck();
           const byCheck = Map.groupBy(hits, (entry) => entry.check);
@@ -206,7 +207,9 @@ export async function serve(
         }
         case "/api/doc": {
           const file = url.searchParams.get("file") ?? "";
-          if (!corpus.has(file)) return new Response("unknown file", { status: 404 });
+          if (!corpus.has(file)) {
+            return new Response("unknown file", { status: 404 });
+          }
           return Response.json({
             lines: await linesOf(file),
             hits: sweptHits.filter((hit) => hit.file === file),
@@ -214,17 +217,25 @@ export async function serve(
           });
         }
         case "/api/labels": {
-          if (request.method !== "POST") break;
+          if (request.method !== "POST") {
+            break;
+          }
           const input = LabelInput.parse(await request.json());
           const hit = byId.get(input.id);
-          if (hit === undefined) return new Response("unknown hit", { status: 404 });
+          if (hit === undefined) {
+            return new Response("unknown hit", { status: 404 });
+          }
           await data.addLabels([{ ...hit, ...input, by: "user", ts }]);
           return new Response("ok");
         }
         case "/api/flags": {
-          if (request.method !== "POST") break;
+          if (request.method !== "POST") {
+            break;
+          }
           const input = FlagInput.parse(await request.json());
-          if (!corpus.has(input.file)) return new Response("unknown file", { status: 404 });
+          if (!corpus.has(input.file)) {
+            return new Response("unknown file", { status: 404 });
+          }
           const match =
             (await linesOf(input.file))[input.line - 1]?.slice(input.span[0] - 1, input.span[1]) ??
             "";

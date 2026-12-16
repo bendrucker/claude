@@ -1,22 +1,21 @@
 import { basename, join } from "node:path";
 import { z } from "zod";
 import { decodeFile } from "../../packages/decode/index";
-import { loadPlugins, type Plugin } from "../../packages/marketplace/index";
+import { loadPlugins } from "../../packages/marketplace/index";
+import type { Plugin } from "../../packages/marketplace/index";
 import {
   AGENT_GLOBS,
   COMMAND_GLOBS,
   frontmatter,
-  type Frontmatter,
   namespaced,
-  type Origin,
   origin,
   RULE_GLOBS,
   readAll,
   root,
-  type Scope,
   SKILL_GLOBS,
   skillName,
 } from "../assets";
+import type { Frontmatter, Origin, Scope } from "../assets";
 import { scanMod } from "./mods";
 
 export interface Skill extends Origin {
@@ -230,7 +229,9 @@ const SettingsHooks = z.looseObject({ hooks: z.unknown().optional() });
 
 async function settingsHooks(path: string): Promise<Hook[]> {
   const file = Bun.file(join(root, path));
-  if (!(await file.exists())) return [];
+  if (!(await file.exists())) {
+    return [];
+  }
 
   const settings = await decodeFile(SettingsHooks, join(root, path));
   return [...hookEntries(path, settings.hooks)];
@@ -329,7 +330,7 @@ export async function collect(): Promise<Inventory> {
       plugin.mcpServers.map((name) => ({
         name,
         plugin: plugin.name,
-        path: `plugins/${plugin.name}/.mcp.json`,
+        path: `plugins/${plugin.name}/.claude-plugin/plugin.json`,
       })),
     ),
   };

@@ -1,4 +1,5 @@
-import { CommanderError, type CommandUnknownOpts } from "@commander-js/extra-typings";
+import { CommanderError } from "@commander-js/extra-typings";
+import type { CommandUnknownOpts } from "@commander-js/extra-typings";
 import { expect, test } from "bun:test";
 import type { Corpus } from "./bucket";
 import { s3 } from "./storage";
@@ -31,7 +32,9 @@ function harness(corpus: Omit<Corpus, "description">) {
   };
   const configure = (cmd: CommandUnknownOpts): void => {
     cmd.exitOverride().configureOutput({ writeOut: capture, writeErr: capture });
-    for (const sub of cmd.commands) configure(sub);
+    for (const sub of cmd.commands) {
+      configure(sub);
+    }
   };
   configure(command);
   return {
@@ -65,7 +68,9 @@ test.each<{ argv: string[]; profile: string | undefined }>([
   const { calls, run } = harness(corpus);
   await run(argv);
   expect(calls).toHaveLength(2);
-  for (const args of calls) expect(profileOf(args)).toBe(profile);
+  for (const args of calls) {
+    expect(profileOf(args)).toBe(profile);
+  }
 });
 
 test("each mirror syncs with exactly its own filters", async () => {

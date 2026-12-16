@@ -1,14 +1,8 @@
 import { $ } from "bun";
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
-import {
-  addedLines,
-  isGeneratedPath,
-  measureAddedLines,
-  type ScoredFile,
-  sessionScore,
-  type SessionScore,
-} from "./density";
+import { addedLines, isGeneratedPath, measureAddedLines, sessionScore } from "./density";
+import type { ScoredFile, SessionScore } from "./density";
 import { isGeneratedFile } from "./collect";
 import { listUntracked } from "./diff";
 import { languageForPath } from "./extract";
@@ -41,13 +35,17 @@ const lines = (text: string) =>
 async function defaultRef(root: string): Promise<string | null> {
   const head = await $`git rev-parse --abbrev-ref origin/HEAD`.cwd(root).quiet().nothrow();
   const ref = head.text().trim();
-  if (head.exitCode === 0 && ref !== "" && !ref.endsWith("HEAD")) return ref;
+  if (head.exitCode === 0 && ref !== "" && !ref.endsWith("HEAD")) {
+    return ref;
+  }
   const format = "%(refname)";
   const refs = await $`git for-each-ref --format=${format} ${DEFAULT_REFS}`
     .cwd(root)
     .quiet()
     .nothrow();
-  if (refs.exitCode !== 0) return null;
+  if (refs.exitCode !== 0) {
+    return null;
+  }
   const present = new Set(lines(refs.text()));
   return DEFAULT_REFS.find((candidate) => present.has(candidate)) ?? null;
 }
@@ -61,9 +59,13 @@ async function defaultRef(root: string): Promise<string | null> {
  */
 async function diffBase(root: string): Promise<string | null> {
   const head = await $`git rev-parse --verify HEAD`.cwd(root).quiet().nothrow();
-  if (head.exitCode !== 0) return null;
+  if (head.exitCode !== 0) {
+    return null;
+  }
   const ref = await defaultRef(root);
-  if (ref == null) return "HEAD";
+  if (ref == null) {
+    return "HEAD";
+  }
   const base = await $`git merge-base HEAD ${ref}`.cwd(root).quiet().nothrow();
   const sha = base.text().trim();
   return base.exitCode === 0 && sha !== "" ? sha : "HEAD";
@@ -89,10 +91,14 @@ async function changedFiles(root: string, base: string | null): Promise<ChangedF
     if (diff.exitCode === 0) {
       for (const line of lines(diff.text())) {
         const [status = "", first, second] = line.split("\t");
-        if (first == null) continue;
+        if (first == null) {
+          continue;
+        }
         const moved = status.startsWith("R");
         const path = moved ? second : first;
-        if (path == null) continue;
+        if (path == null) {
+          continue;
+        }
         files.set(path, { path, source: first });
       }
     }
@@ -129,16 +135,28 @@ async function scoreFile(
   { path, source }: ChangedFile,
 ): Promise<ScoredFile | null> {
   const language = languageForPath(path);
-  if (language == null || language === "") return null;
-  if (SCRATCH.test(path) || isGeneratedPath(path)) return null;
+  if (language == null || language === "") {
+    return null;
+  }
+  if (SCRATCH.test(path) || isGeneratedPath(path)) {
+    return null;
+  }
   const blob = Bun.file(join(root, path));
-  if (!(await blob.exists())) return null;
-  if (blob.size === 0 || blob.size > MAX_FILE_CHARS) return null;
+  if (!(await blob.exists())) {
+    return null;
+  }
+  if (blob.size === 0 || blob.size > MAX_FILE_CHARS) {
+    return null;
+  }
   const current = await blob.text();
-  if (isGeneratedFile(path, current)) return null;
+  if (isGeneratedFile(path, current)) {
+    return null;
+  }
   const previous = base == null ? "" : await contentAt(root, base, source);
   const { fragment, added } = addedLines(previous, current);
-  if (added.size === 0) return null;
+  if (added.size === 0) {
+    return null;
+  }
   return { path, language, stats: await measureAddedLines(fragment, added, language) };
 }
 
@@ -158,7 +176,9 @@ export async function scoreTree(
   options: TreeOptions,
 ): Promise<{ files: ScoredFile[]; session: SessionScore }> {
   const root = await repoRoot(options.cwd);
-  if (root == null) return { files: [], session: sessionScore([]) };
+  if (root == null) {
+    return { files: [], session: sessionScore([]) };
+  }
   const wanted = options.paths == null ? null : new Set(options.paths.map(realPath));
   const base = await diffBase(root);
   const files = (await changedFiles(root, base)).filter(

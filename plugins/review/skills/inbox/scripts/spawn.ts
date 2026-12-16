@@ -1,16 +1,14 @@
 #!/usr/bin/env bun
 
 import { Command } from "@commander-js/extra-typings";
-import {
-  buildDispatchArgs,
-  PERMISSION_MODES,
-  type PermissionMode,
-  parseBackgroundedId,
-} from "./args";
+import { buildDispatchArgs, PERMISSION_MODES, parseBackgroundedId } from "./args";
+import type { PermissionMode } from "./args";
 import { addDispatch, isDispatched, readState, writeState } from "./store";
 
 function resolvePermissionMode(value: string | undefined): PermissionMode | undefined {
-  if (value === undefined) return undefined;
+  if (value === undefined) {
+    return undefined;
+  }
   const mode = PERMISSION_MODES.find((m) => m === value);
   if (mode === undefined) {
     console.error(`--permission-mode must be one of: ${PERMISSION_MODES.join(", ")}`);

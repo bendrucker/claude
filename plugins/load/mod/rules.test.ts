@@ -1,7 +1,7 @@
 import { describe, expect, test } from "claude-code/testing";
-import { type Census, browserCalls, judge } from "./browser";
+import { browserCalls, judge } from "./browser";
+import type { Census } from "./browser";
 import {
-  type Machine,
   judge as judgeCaps,
   loadPerCore,
   parseCaps,
@@ -9,6 +9,7 @@ import {
   pressureLevel,
   processes,
 } from "./caps";
+import type { Machine } from "./caps";
 import { segments } from "./command";
 import { level, reminder } from "./pace";
 
@@ -216,6 +217,15 @@ describe("caps", () => {
       "  400     1 /bin/zsh",
     ].join("\n");
     expect(processes(caps, ps)).toEqual({ running: ["build", "build", "duckdb"], sessions: 2 });
+  });
+
+  test("never counts a Claude session whose prompt names a capped tool as a job", () => {
+    const ps = [
+      "  100     1 claude --name x -- run uv run pytest -n auto and fix vite build",
+      "  101   100 /usr/local/bin/node /repo/node_modules/vite/bin/vite.js build",
+      "  200     1 /Users/b/.local/bin/claude --name y -- pytest -n 4 is flaky",
+    ].join("\n");
+    expect(processes(caps, ps)).toEqual({ running: ["build"], sessions: 2 });
   });
 
   test("reads load per core and memory pressure from sysctl", () => {

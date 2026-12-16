@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Alert, apply, introduced, type Lint, preflight } from "./job";
+import { apply, introduced, preflight } from "./job";
+import type { Alert, Lint } from "./job";
 
 function alert(fields: Partial<Alert> & Pick<Alert, "Check" | "Match">): Alert {
   return { Message: "m", Line: 1, Span: [1, 2], Severity: "warning", ...fields };

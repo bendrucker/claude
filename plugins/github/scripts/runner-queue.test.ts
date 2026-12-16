@@ -1,14 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  type Api,
-  formatQueue,
-  type Job,
-  parseRunUrl,
-  processInput,
-  queueFor,
-  type Run,
-  type Stage,
-} from "./runner-queue";
+import { formatQueue, parseRunUrl, processInput, queueFor } from "./runner-queue";
+import type { Api, Job, Run, Stage } from "./runner-queue";
 
 const NOW = Date.parse("2026-10-22T17:00:00Z");
 const REPO = "bendrucker/claude";
@@ -48,13 +40,21 @@ function fakeApi(fixture: {
   const calls: string[] = [];
   const body = (path: string): object | undefined => {
     const jobs = /actions\/runs\/(\d+)\/jobs/.exec(path);
-    if (jobs) return { jobs: fixture.jobs[Number(jobs[1])] ?? [] };
+    if (jobs) {
+      return { jobs: fixture.jobs[Number(jobs[1])] ?? [] };
+    }
     const history = /actions\/workflows\/(\d+)\/runs/.exec(path);
-    if (history) return { workflow_runs: fixture.history?.[Number(history[1])] ?? [] };
+    if (history) {
+      return { workflow_runs: fixture.history?.[Number(history[1])] ?? [] };
+    }
     const status = /actions\/runs\?status=(\w+)/.exec(path);
-    if (status) return { workflow_runs: fixture.active?.[status[1] ?? ""] ?? [] };
+    if (status) {
+      return { workflow_runs: fixture.active?.[status[1] ?? ""] ?? [] };
+    }
     const single = /actions\/runs\/(\d+)$/.exec(path);
-    if (single) return fixture.runs?.[Number(single[1])];
+    if (single) {
+      return fixture.runs?.[Number(single[1])];
+    }
     throw new Error(`unexpected path ${path}`);
   };
   const api = (path: string) => {
@@ -68,7 +68,7 @@ describe("parseRunUrl", () => {
   test("reads the run URL gh prints after a dispatch", () => {
     const out =
       "✓ Created workflow_dispatch event for cloud-sessions.yml at main\nhttps://github.com/bendrucker/claude/actions/runs/39817210542\n";
-    expect(parseRunUrl(out)).toEqual({ host: "github.com", repo: REPO, id: 39817210542 });
+    expect(parseRunUrl(out)).toEqual({ host: "github.com", repo: REPO, id: 39_817_210_542 });
   });
 
   test("returns null without a URL", () => {

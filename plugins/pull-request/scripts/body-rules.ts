@@ -3,11 +3,8 @@
 // author gets the note and keeps the decision.
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
-import {
-  correctHeadingCase,
-  type HeadingCaseViolation,
-  headingCaseViolations,
-} from "./heading-case";
+import { correctHeadingCase, headingCaseViolations } from "./heading-case";
+import type { HeadingCaseViolation } from "./heading-case";
 import { LINKING_VERBS } from "./linguistics/heading";
 import { countProseWords, headingTexts, linesOutsideFences, stripEmphasis } from "./markdown";
 import {
@@ -17,16 +14,17 @@ import {
   hasClauseStacking,
   MAX_SENTENCES_PER_PARAGRAPH,
   NARRATION_TELLS,
-  type NarrationTell,
   narrationTellSource,
   proseParagraphs,
   RUN_ON_CHARS,
   splitSentences,
   TITLE_LENGTH_LIMIT,
-  type WrappedParagraph,
 } from "./prose";
+import type { NarrationTell, WrappedParagraph } from "./prose";
 import { classifyPrHeading } from "./sentence-heading";
 import { exceededLimits, limitsReason, measureStructure } from "./structure";
+import type { ExceededLimit } from "./structure";
+import type { JsonObject } from "../json.ts";
 
 /** Facts about the repository the rules consult only when a body warrants it. */
 export interface RepoContext {
@@ -38,6 +36,8 @@ export interface BodyContext extends RepoContext {
   title: string | null;
   /** Why the hook could not read the body, in which case the body rules see an empty one. */
   unreadable: string | null;
+  /** Limits a caller already judged against Ben's review and the PR's current body. */
+  limits: ExceededLimit[] | null;
 }
 
 type Tier = "deny" | "warn";
@@ -114,7 +114,9 @@ const CHANGES_HEADING_PATTERN = /^##\s+Changes\b/m;
 const TESTING_HEADING_PATTERN = /^##\s+Testing\b/m;
 
 function hasReflexiveScaffold(body: string): boolean {
-  if (countProseWords(body) >= SMALL_BODY_WORD_LIMIT) return false;
+  if (countProseWords(body) >= SMALL_BODY_WORD_LIMIT) {
+    return false;
+  }
   return CHANGES_HEADING_PATTERN.test(body) && TESTING_HEADING_PATTERN.test(body);
 }
 
@@ -128,15 +130,21 @@ function looksLikeFilePath(label: string): boolean {
     .trim()
     .replaceAll(/^`+|`+$/g, "")
     .trim();
-  if (trimmed.length === 0) return false;
-  if (trimmed.includes("/")) return true;
+  if (trimmed.length === 0) {
+    return false;
+  }
+  if (trimmed.includes("/")) {
+    return true;
+  }
   return FILE_EXTENSION_PATTERN.test(trimmed);
 }
 
 function hasFileTourBullets(body: string): boolean {
   for (const match of body.matchAll(BOLD_LABEL_BULLET_PATTERN)) {
     const label = match[1];
-    if (label != null && label !== "" && looksLikeFilePath(label)) return true;
+    if (label != null && label !== "" && looksLikeFilePath(label)) {
+      return true;
+    }
   }
   return false;
 }
@@ -159,12 +167,17 @@ const CI_STATUS_PATTERNS: RegExp[] = [
 function hasRunOnProse(body: string): boolean {
   for (const para of proseParagraphs(body)) {
     const sentences = splitSentences(para);
-    if (sentences.length > MAX_SENTENCES_PER_PARAGRAPH) return true;
+    if (sentences.length > MAX_SENTENCES_PER_PARAGRAPH) {
+      return true;
+    }
     for (const sentence of sentences) {
-      if (sentence.length > RUN_ON_CHARS) return true;
-      const commas = (sentence.match(/,/g) ?? []).length;
-      if (commas >= COMMA_SPLICE_MIN_COMMAS && sentence.length > COMMA_SPLICE_MIN_CHARS)
+      if (sentence.length > RUN_ON_CHARS) {
         return true;
+      }
+      const commas = (sentence.match(/,/g) ?? []).length;
+      if (commas >= COMMA_SPLICE_MIN_COMMAS && sentence.length > COMMA_SPLICE_MIN_CHARS) {
+        return true;
+      }
     }
   }
   return false;
@@ -300,8 +313,11 @@ const RULES = [
   rule({
     id: "structure-limits",
     tier: "deny",
-    detect: (body) => nonEmpty(exceededLimits(measureStructure(body))),
-    message: limitsReason,
+    detect: (body, context) => {
+      const exceeded = nonEmpty(context.limits ?? exceededLimits(measureStructure(body)));
+      return exceeded === null ? null : { exceeded, body };
+    },
+    message: ({ exceeded, body }) => limitsReason(exceeded, body),
   }),
   rule({
     id: "title-length",
@@ -336,6 +352,7 @@ export async function scanBody(
   const full: BodyContext = {
     title: context.title ?? null,
     unreadable: context.unreadable ?? null,
+    limits: context.limits ?? null,
     hasCommit: context.hasCommit ?? (() => Promise.resolve(false)),
   };
   const matches = await Promise.all(
@@ -372,9 +389,13 @@ export function headingCaseCorrection(
   matches: RuleMatch[],
 ): HeadingCaseCorrection | null {
   const denies = matches.filter((match) => match.tier === "deny");
-  if (denies.length !== 1 || denies[0]?.id !== "heading-case") return null;
+  if (denies.length !== 1 || denies[0]?.id !== "heading-case") {
+    return null;
+  }
   const fix = correctHeadingCase(body);
-  if (fix.applied.length === 0 || fix.skipped.length > 0) return null;
+  if (fix.applied.length === 0 || fix.skipped.length > 0) {
+    return null;
+  }
   return { body: fix.body, headings: fix.applied };
 }
 
@@ -388,7 +409,7 @@ export function headingCaseCorrection(
 export function decide(
   matches: RuleMatch[],
   note: string | null = null,
-  updatedInput: Record<string, unknown> | null = null,
+  updatedInput: JsonObject | null = null,
 ): SyncHookJSONOutput | null {
   const denies = matches.filter((match) => match.tier === "deny");
   const warns = matches.filter((match) => match.tier === "warn");
@@ -404,7 +425,9 @@ export function decide(
     };
   }
   const sections: string[] = [];
-  if (note !== null) sections.push(note);
+  if (note !== null) {
+    sections.push(note);
+  }
   if (warns.length > 0) {
     const intro =
       warns.length === 1

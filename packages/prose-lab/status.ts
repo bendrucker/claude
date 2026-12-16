@@ -1,8 +1,11 @@
 import { table } from "table";
-import { CEILING, type RuleComplexity } from "./complexity";
+import { CEILING } from "./complexity";
+import type { RuleComplexity } from "./complexity";
 import type { Flag, Hit, Label, Pattern, Score } from "./data";
-import { type Call, type Rating, rateAll } from "./deck";
-import { best, evidence, FLOOR, type Stage, stage } from "./score";
+import { rateAll } from "./deck";
+import type { Call, Rating } from "./deck";
+import { best, evidence, FLOOR, stage } from "./score";
+import type { Stage } from "./score";
 
 export interface PatternRow {
   slug: string;

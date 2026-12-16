@@ -21,9 +21,13 @@ export interface Unscanned {
 function blankCode(text: string): string {
   let blanked = text;
   visit(fromMarkdown(text), (node) => {
-    if (node.type !== "code" && node.type !== "inlineCode") return;
+    if (node.type !== "code" && node.type !== "inlineCode") {
+      return;
+    }
     const { start, end } = node.position ?? {};
-    if (start?.offset === undefined || end?.offset === undefined) return;
+    if (start?.offset === undefined || end?.offset === undefined) {
+      return;
+    }
     blanked =
       blanked.slice(0, start.offset) +
       " ".repeat(end.offset - start.offset) +
@@ -42,7 +46,9 @@ export function importPaths(text: string): string[] {
 }
 
 export function resolveImport(path: string, from: string): string {
-  if (path === "~" || path.startsWith("~/")) return join(homedir(), path.slice(1));
+  if (path === "~" || path.startsWith("~/")) {
+    return join(homedir(), path.slice(1));
+  }
   return isAbsolute(path) ? path : resolve(dirname(from), path);
 }
 
@@ -89,10 +95,12 @@ async function importsOf(
   return Promise.all(
     paths.map(async (path) => {
       const target = resolveImport(path, from);
-      if (!roots.some((root) => inside(target, root)))
+      if (!roots.some((root) => inside(target, root))) {
         return { from, path, target, reason: "outside the scanned paths" as const };
-      if (!(await Bun.file(target).exists()))
+      }
+      if (!(await Bun.file(target).exists())) {
         return { from, path, target, reason: "missing" as const };
+      }
       return { from, path, target };
     }),
   );
@@ -117,7 +125,9 @@ export async function followImports(
     const found = await Promise.all(frontier.map((from) => importsOf(from, roots)));
     frontier = [];
     for (const { from, path, target, reason } of found.flat()) {
-      if (seen.has(target)) continue;
+      if (seen.has(target)) {
+        continue;
+      }
       if (reason !== undefined) {
         unscanned.push({ from, path, reason });
         continue;

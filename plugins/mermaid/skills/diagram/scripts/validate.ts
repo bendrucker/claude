@@ -22,7 +22,9 @@ export interface ValidationResult {
 let mermaidInitialized = false;
 
 async function initMermaid() {
-  if (mermaidInitialized) return;
+  if (mermaidInitialized) {
+    return;
+  }
 
   const dom = new JSDOM("<!DOCTYPE html><html><body></body></html>", {
     pretendToBeVisual: true,

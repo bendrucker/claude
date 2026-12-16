@@ -2,7 +2,8 @@
 import { Command } from "@commander-js/extra-typings";
 import { table } from "table";
 import { z } from "zod";
-import { measureStructure, type Structure } from "../structure";
+import { measureStructure } from "../structure";
+import type { Structure } from "../structure";
 
 // Which structural metrics move consistently when Ben revises a Claude body.
 // A metric earns a place in the score when revisions push it one way far more
@@ -39,8 +40,9 @@ export interface Pair {
 
 export function pairsOf(r: Revision): Pair[] {
   const viaSkill = r.via_skill ?? null;
-  if (r.edited)
+  if (r.edited) {
     return [{ set: "hand-edit", url: r.url, viaSkill, before: r.draft, after: r.final }];
+  }
   const claude = r.versions.filter((v) => v.by === "claude");
   const pairs: Pair[] = [];
   for (let i = 1; i < claude.length; i++) {
@@ -74,7 +76,9 @@ export function fit(pairs: Pair[]): MetricFit[] {
     (p) => [measureStructure(p.before), measureStructure(p.after)] as const,
   );
   const first = measured[0];
-  if (!first) return [];
+  if (!first) {
+    return [];
+  }
   const sample = first[0];
   const isMetric = (k: string): k is keyof Structure => k in sample;
   return Object.keys(sample)
@@ -85,9 +89,13 @@ export function fit(pairs: Pair[]): MetricFit[] {
       let same = 0;
       for (const [b, a] of measured) {
         const d = a[metric] - b[metric];
-        if (Math.abs(d) < 1e-9) same++;
-        else if (d < 0) down++;
-        else up++;
+        if (Math.abs(d) < 1e-9) {
+          same++;
+        } else if (d < 0) {
+          down++;
+        } else {
+          up++;
+        }
       }
       return {
         metric,
@@ -107,8 +115,11 @@ export function auc(claude: number[], human: number[]): number {
   let wins = 0;
   for (const c of claude) {
     for (const h of human) {
-      if (c > h) wins += 1;
-      else if (c === h) wins += 0.5;
+      if (c > h) {
+        wins += 1;
+      } else if (c === h) {
+        wins += 0.5;
+      }
     }
   }
   return claude.length * human.length > 0 ? wins / (claude.length * human.length) : 0.5;
@@ -118,7 +129,9 @@ function separate(claude: string[], human: string[]): string {
   const c = claude.map(measureStructure);
   const h = human.map(measureStructure);
   const sample = c[0];
-  if (!sample) return "";
+  if (!sample) {
+    return "";
+  }
   const isMetric = (k: string): k is keyof Structure => k in sample;
   const rows = Object.keys(sample)
     .filter(isMetric)
@@ -163,7 +176,9 @@ const program = new Command()
       .filter((p) => opts.viaSkill !== true || p.viaSkill === true);
     for (const set of ["hand-edit", "directed"] as const) {
       const subset = pairs.filter((p) => p.set === set);
-      if (subset.length > 0) console.log(render(set, fit(subset)));
+      if (subset.length > 0) {
+        console.log(render(set, fit(subset)));
+      }
     }
     if (opts.human !== undefined) {
       const human = lines(await Bun.file(opts.human).text()).map(
@@ -177,4 +192,6 @@ const program = new Command()
     }
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

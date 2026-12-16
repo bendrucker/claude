@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 
-import { type ExecSyncOptions, execSync } from "node:child_process";
+import { execSync } from "node:child_process";
+import type { ExecSyncOptions } from "node:child_process";
 
-const execOptions: ExecSyncOptions = { encoding: "utf-8", stdio: ["pipe", "pipe", "pipe"] };
+const execOptions: ExecSyncOptions = { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] };
 
 function exec(command: string): string {
   return execSync(command, execOptions).toString().trim();

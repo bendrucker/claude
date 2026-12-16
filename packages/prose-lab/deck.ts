@@ -1,4 +1,5 @@
-import { type Flag, type Hit, hitId, type Label } from "./data";
+import { hitId } from "./data";
+import type { Flag, Hit, Label } from "./data";
 import { FLOOR, interval, judge, settled } from "./score";
 
 export const PROPOSED = "Model.Proposed";
@@ -21,9 +22,13 @@ export interface Rating {
 }
 
 export function callFor(shipped: boolean, right: number, wrong: number): Call {
-  if (!settled(right, wrong)) return "open";
+  if (!settled(right, wrong)) {
+    return "open";
+  }
   const above = interval(right, wrong)[0] >= FLOOR;
-  if (shipped) return above ? "keep" : "retire";
+  if (shipped) {
+    return above ? "keep" : "retire";
+  }
   return above ? "enable" : "leave off";
 }
 
@@ -68,7 +73,9 @@ export function rateAll(
 /** The unlabeled, unseen hit from the file the check's judged hits least cover. */
 function pick(group: readonly Hit[], rating: Rating, seen: ReadonlySet<string>): Hit | undefined {
   const open = rating.unlabeled.filter((hit) => !seen.has(hitId(hit)));
-  if (open.length === 0) return undefined;
+  if (open.length === 0) {
+    return undefined;
+  }
   const pending = new Set(rating.unlabeled);
   const judged = Map.groupBy(
     group.filter((hit) => !pending.has(hit)),
@@ -93,7 +100,9 @@ export function toCall({ right, wrong }: Pick<Rating, "right" | "wrong">): numbe
 
 function priority(a: Rating, b: Rating): number {
   const votes = toCall(a) - toCall(b);
-  if (votes !== 0) return votes;
+  if (votes !== 0) {
+    return votes;
+  }
   const judged = b.right + b.wrong - (a.right + a.wrong);
   return judged === 0 ? a.check.localeCompare(b.check) : judged;
 }
@@ -117,7 +126,8 @@ export function next(
     })
     .toSorted((a, b) => priority(a.rating, b.rating));
   const proposal = candidates.find((entry) => entry.rating.check === PROPOSED);
-  if (proposal !== undefined && seen.size % PROPOSAL_EVERY === PROPOSAL_EVERY - 1)
+  if (proposal !== undefined && seen.size % PROPOSAL_EVERY === PROPOSAL_EVERY - 1) {
     return proposal.hit;
+  }
   return candidates.find((entry) => entry.rating.check !== PROPOSED)?.hit ?? proposal?.hit;
 }

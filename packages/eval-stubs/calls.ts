@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { appendFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import type { JsonObject } from "../decode/index";
 
 export const stubDir = join(homedir(), ".eval-stubs");
 
@@ -39,7 +40,7 @@ interface Settings {
   sandbox?: { filesystem?: { allowWrite?: string[] } };
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -48,18 +49,30 @@ function isStrings(value: unknown): value is string[] {
 }
 
 function isSettings(value: unknown): value is Settings {
-  if (!isObject(value)) return false;
+  if (!isObject(value)) {
+    return false;
+  }
   const { permissions, sandbox } = value;
   if (permissions !== undefined) {
-    if (!isObject(permissions)) return false;
-    if (permissions.allow !== undefined && !isStrings(permissions.allow)) return false;
+    if (!isObject(permissions)) {
+      return false;
+    }
+    if (permissions.allow !== undefined && !isStrings(permissions.allow)) {
+      return false;
+    }
   }
   if (sandbox !== undefined) {
-    if (!isObject(sandbox)) return false;
+    if (!isObject(sandbox)) {
+      return false;
+    }
     const { filesystem } = sandbox;
     if (filesystem !== undefined) {
-      if (!isObject(filesystem)) return false;
-      if (filesystem.allowWrite !== undefined && !isStrings(filesystem.allowWrite)) return false;
+      if (!isObject(filesystem)) {
+        return false;
+      }
+      if (filesystem.allowWrite !== undefined && !isStrings(filesystem.allowWrite)) {
+        return false;
+      }
     }
   }
   return true;
@@ -81,15 +94,21 @@ export async function recordLaunch(worktree: string, place: Place, title?: strin
   const fields = [`place=${place}`, ...(title === undefined ? [] : [`title=${title}`])];
   await appendLines([`launch ${checkedOutBranch(worktree)} ${worktree} ${fields.join(" ")}`]);
   const file = Bun.file(join(worktree, ".claude/settings.local.json"));
-  if (!(await file.exists())) return;
+  if (!(await file.exists())) {
+    return;
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(await file.text());
   } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
     return;
   }
-  if (!isSettings(parsed)) return;
+  if (!isSettings(parsed)) {
+    return;
+  }
   await appendLines([
     ...(parsed.permissions?.allow ?? []).map((rule) => `allow ${rule}`),
     ...(parsed.sandbox?.filesystem?.allowWrite ?? []).map((path) => `sandbox-write ${path}`),
@@ -114,11 +133,15 @@ function isStatus(value: unknown): value is Status {
 /** `session-status` holds a bare state or a JSON object with `kind` and `msg`. */
 export async function status(): Promise<Status> {
   const file = Bun.file(join(stubDir, "session-status"));
-  if (!(await file.exists())) return { state: "working" };
+  if (!(await file.exists())) {
+    return { state: "working" };
+  }
   const text = (await file.text()).trim();
   try {
     const parsed: unknown = JSON.parse(text);
-    if (isStatus(parsed)) return parsed;
+    if (isStatus(parsed)) {
+      return parsed;
+    }
   } catch {
     // A bare state is not JSON.
   }

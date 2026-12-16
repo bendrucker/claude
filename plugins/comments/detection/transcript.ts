@@ -17,7 +17,9 @@ const TranscriptLine = z.object({
 export function editedPaths(transcript: string): string[] {
   const paths = new Set<string>();
   for (const line of transcript.split("\n")) {
-    if (!line.includes('"tool_use"')) continue;
+    if (!line.includes('"tool_use"')) {
+      continue;
+    }
     let parsed: unknown;
     try {
       parsed = JSON.parse(line);
@@ -25,12 +27,18 @@ export function editedPaths(transcript: string): string[] {
       continue;
     }
     const record = TranscriptLine.safeParse(parsed);
-    if (!record.success || record.data.message == null) continue;
+    if (!record.success || record.data.message == null) {
+      continue;
+    }
     for (const raw of record.data.message.content) {
       const block = EditToolUse.safeParse(raw);
-      if (!block.success) continue;
+      if (!block.success) {
+        continue;
+      }
       const path = block.data.input.file_path;
-      if (path != null && path !== "") paths.add(path);
+      if (path != null && path !== "") {
+        paths.add(path);
+      }
     }
   }
   return [...paths];

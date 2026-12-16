@@ -13,7 +13,9 @@ const SORT_KEYS = ["lines", "chars", "score"] as const satisfies readonly SortKe
 
 function parseSort(value: string): SortKey {
   const parsed = z.enum(SORT_KEYS).safeParse(value);
-  if (parsed.success) return parsed.data;
+  if (parsed.success) {
+    return parsed.data;
+  }
   console.error(
     `Invalid --sort ${JSON.stringify(value)}; expected one of ${SORT_KEYS.join(", ")}.`,
   );
@@ -40,7 +42,9 @@ async function run(task: () => Promise<void>): Promise<void> {
   try {
     await task();
   } catch (error) {
-    if (!(error instanceof AuditError)) throw error;
+    if (!(error instanceof AuditError)) {
+      throw error;
+    }
     console.error(error.message);
     process.exit(1);
   }
@@ -48,7 +52,9 @@ async function run(task: () => Promise<void>): Promise<void> {
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -100,7 +106,9 @@ const applyCmd = new Command("apply")
   .action((flags) =>
     run(async () => {
       const { job, report, fix, format, maxWidth } = flags;
-      if (job == null || job === "") throw new AuditError("--job <dir> is required.");
+      if (job == null || job === "") {
+        throw new AuditError("--job <dir> is required.");
+      }
       await apply({ job, report, fix, format, maxWidth }, consoleIo);
     }),
   );

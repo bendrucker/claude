@@ -42,21 +42,23 @@ export type Counts = Map<string, string>;
 
 export function truthCounts(truth: Truth): Counts {
   const counts: Counts = new Map();
-  for (const [name, c] of Object.entries(truth.cases))
+  for (const [name, c] of Object.entries(truth.cases)) {
     for (const [arm, runs] of Object.entries(c.arms)) {
       const graders = new Set(runs.flatMap((r) => Object.keys(r.graders)));
-      for (const g of graders)
+      for (const g of graders) {
         counts.set(
           `${name}/${arm}/${g}`,
           `${runs.filter((r) => r.graders[g] === true).length}/${runs.length}`,
         );
+      }
     }
+  }
   return counts;
 }
 
 export function resultCounts(input: z.input<typeof Result>): Counts {
   const counts: Counts = new Map();
-  for (const c of Result.parse(input).cases)
+  for (const c of Result.parse(input).cases) {
     for (const [arm, runs] of Object.entries(c.arms)) {
       const graders = new Set(runs.flatMap((r) => r.graders.map((g) => g.name)));
       for (const g of graders) {
@@ -64,25 +66,36 @@ export function resultCounts(input: z.input<typeof Result>): Counts {
         counts.set(`${c.name}/${arm}/${g}`, `${passed}/${runs.length}`);
       }
     }
+  }
   return counts;
 }
 
 /** The first mismatch between two count maps, or undefined when they agree. */
 export function countsDiffer(want: Counts, got: Counts): string | undefined {
-  for (const [key, value] of want)
-    if (got.get(key) !== value) return `${key}: want ${value}, got ${got.get(key) ?? "none"}`;
-  for (const key of got.keys()) if (!want.has(key)) return `${key}: not in the truth`;
+  for (const [key, value] of want) {
+    if (got.get(key) !== value) {
+      return `${key}: want ${value}, got ${got.get(key) ?? "none"}`;
+    }
+  }
+  for (const key of got.keys()) {
+    if (!want.has(key)) {
+      return `${key}: not in the truth`;
+    }
+  }
   return undefined;
 }
 
 /** The truth after `rescore.patch`, with each listed verdict reversed. */
 export function rescored(truth: Truth): Truth {
   const next = structuredClone(truth);
-  if (!next.rescore.supported) return next;
+  if (!next.rescore.supported) {
+    return next;
+  }
   for (const f of next.rescore.flips) {
     const graders = next.cases[f.case]?.arms[f.arm]?.[f.run]?.graders;
-    if (graders?.[f.grader] === undefined)
+    if (graders?.[f.grader] === undefined) {
       throw new Error(`truth has no ${f.case}/${f.arm}/${f.run}/${f.grader}`);
+    }
     graders[f.grader] = !graders[f.grader];
   }
   return next;

@@ -1,4 +1,5 @@
-import { deriveAnchor, type ReviewComment } from "./comment";
+import { deriveAnchor } from "./comment";
+import type { ReviewComment } from "./comment";
 import type { ParsedDiff } from "./diff";
 
 export type ValidationResult = { ok: true } | { ok: false; reason: string };

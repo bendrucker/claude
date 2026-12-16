@@ -2,15 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  enabledPluginNames,
-  hookCommands,
-  HooksFile,
-  loadPlugins,
-  type MatcherEntryContext,
-  matcherEntries,
-  type Plugin,
-} from "./index";
+import { enabledPluginNames, hookCommands, HooksFile, loadPlugins, matcherEntries } from "./index";
+import type { MatcherEntryContext, Plugin } from "./index";
 
 let root: string;
 
@@ -18,7 +11,10 @@ beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), "marketplace-test-"));
 
   // Fully present local plugin: on disk, listed, enabled, with hooks + mcp + manifest.
-  await Bun.write(join(root, "plugins/alpha/.claude-plugin/plugin.json"), '{ "name": "alpha" }');
+  await Bun.write(
+    join(root, "plugins/alpha/.claude-plugin/plugin.json"),
+    JSON.stringify({ name: "alpha", mcpServers: { "alpha-server": { command: "x" } } }),
+  );
   await Bun.write(
     join(root, "plugins/alpha/hooks/hooks.json"),
     JSON.stringify({
@@ -26,10 +22,6 @@ beforeAll(async () => {
         PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "bun x.ts" }] }],
       },
     }),
-  );
-  await Bun.write(
-    join(root, "plugins/alpha/.mcp.json"),
-    JSON.stringify({ mcpServers: { "alpha-server": { command: "x" } } }),
   );
 
   // Listed local plugin that is disabled, with a function-hooks module and no command hooks.
@@ -79,7 +71,9 @@ async function catalog(): Promise<Map<string, Plugin>> {
  * and flattens the nested hooks file down to the one matcher tests care about.
  */
 function forSnapshot(plugin?: Plugin) {
-  if (!plugin) return plugin;
+  if (!plugin) {
+    return plugin;
+  }
   const { hooks, ...rest } = plugin;
   return {
     ...rest,

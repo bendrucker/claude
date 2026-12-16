@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseShell, type ShellCommand } from "./shell";
+import { parseShell } from "./shell";
+import type { ShellCommand } from "./shell";
 
 interface Summary {
   name: string;

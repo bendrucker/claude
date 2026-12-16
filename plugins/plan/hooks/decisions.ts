@@ -32,17 +32,25 @@ const REJECTION = /doesn't want to proceed|was rejected|^YOUR PLAN WAS NOT APPRO
 
 export function gateRule(reason: string): GateRule | null {
   for (const [rule, pattern] of RULE_PATTERNS) {
-    if (pattern.test(reason)) return rule;
+    if (pattern.test(reason)) {
+      return rule;
+    }
   }
   return null;
 }
 
 /** Classifies the tool_result an ExitPlanMode call received. */
 export function classifyResponse(response: string | null | undefined): Decision {
-  if (response == null || response === "") return "none";
+  if (response == null || response === "") {
+    return "none";
+  }
   const rule = gateRule(response);
-  if (rule !== null) return `gate:${rule}`;
-  if (/approved your plan|approved exiting plan mode/.test(response)) return "approved";
+  if (rule !== null) {
+    return `gate:${rule}`;
+  }
+  if (/approved your plan|approved exiting plan mode/.test(response)) {
+    return "approved";
+  }
   if (REJECTION.test(response)) {
     return response.includes("STOP what you are doing and wait for the user")
       ? "user:rejected-silent"
@@ -97,6 +105,8 @@ export function bySession(presents: readonly Present[]): Map<string, Present[]> 
     list.push(present);
     sessions.set(key, list);
   }
-  for (const list of sessions.values()) list.sort((a, b) => a.seq - b.seq);
+  for (const list of sessions.values()) {
+    list.sort((a, b) => a.seq - b.seq);
+  }
   return sessions;
 }

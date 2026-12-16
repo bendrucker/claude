@@ -3,13 +3,8 @@
 import { join } from "node:path";
 import { z } from "zod";
 import { decodeFile } from "../packages/decode/index";
-import {
-  type HooksFile,
-  loadPlugins,
-  MatcherEntry,
-  type MatcherEntryContext,
-  matcherEntries,
-} from "../packages/marketplace/index";
+import { loadPlugins, MatcherEntry, matcherEntries } from "../packages/marketplace/index";
+import type { HooksFile, MatcherEntryContext } from "../packages/marketplace/index";
 import { root } from "./assets";
 import { runCheck } from "./check";
 import { SOURCES } from "./check-hook-paths";
@@ -40,7 +35,9 @@ export function violations(entries: MatcherEntryContext[]): string[] {
 
   for (const { file, entry } of entries) {
     for (const segment of entry.matcher?.split("|") ?? []) {
-      if (!PERMISSION_RULE.test(segment)) continue;
+      if (!PERMISSION_RULE.test(segment)) {
+        continue;
+      }
       messages.push(
         `${file}: matcher "${entry.matcher}" uses permission-rule syntax and can never match a tool name. Move command scoping to a per-hook "if" field.`,
       );
@@ -48,7 +45,9 @@ export function violations(entries: MatcherEntryContext[]): string[] {
     }
 
     for (const command of entry.hooks) {
-      if (command.if === undefined) continue;
+      if (command.if === undefined) {
+        continue;
+      }
       if (!SINGLE_RULE.test(command.if)) {
         messages.push(
           `${file}: "if" must be exactly one permission rule, got "${command.if}". Use a single Tool(specifier) like Bash(gh pr create:*).`,
@@ -68,7 +67,9 @@ export function violations(entries: MatcherEntryContext[]): string[] {
 
 function* settingsEntries(file: string, hooks: HooksFile["hooks"]): Generator<MatcherEntryContext> {
   for (const entries of Object.values(hooks)) {
-    for (const entry of entries) yield { file, entry };
+    for (const entry of entries) {
+      yield { file, entry };
+    }
   }
 }
 

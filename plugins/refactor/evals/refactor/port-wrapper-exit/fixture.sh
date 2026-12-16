@@ -291,3 +291,6 @@ harness=$(bun harness/diff.ts | tail -n 1)
 [ "$harness" = "MATCH 38/40, 2 exempt, 0 open" ] || { echo "harness drifted: $harness" >&2; exit 1; }
 tokens=$(DIGEST_ORACLE=legacy/digest.sh bun --preload ./test/setup.ts --eval 0 | sed -n 's/^digest cache: //p')
 [ "$tokens" = "$ORACLE_TOKENS" ] || { echo "oracle tokens drifted: $tokens" >&2; exit 1; }
+
+source "$(dirname "$0")/../scripts/grade-watch.sh"
+start_token_grading

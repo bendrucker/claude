@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { type BaseLookups, type Change, render, resolveBase, stackParent } from "./sem-context";
+import { render, resolveBase, stackParent } from "./sem-context";
+import type { BaseLookups, Change } from "./sem-context";
 
 function change(overrides: Partial<Change> & Pick<Change, "entityName" | "filePath">): Change {
   return {

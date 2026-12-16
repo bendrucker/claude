@@ -4,7 +4,9 @@ export const SUMMARY_LIMIT = 65_535;
 /** Counts code points, the unit GitHub measures the summary in. */
 export function chars(text: string): number {
   let n = 0;
-  for (const _ of text) n++;
+  for (const _ of text) {
+    n++;
+  }
   return n;
 }
 
@@ -19,11 +21,17 @@ function blocks(report: string): string[] {
       current = "";
       continue;
     }
-    if (line.startsWith("<details>")) open = true;
-    if (line.startsWith("</details>")) open = false;
+    if (line.startsWith("<details>")) {
+      open = true;
+    }
+    if (line.startsWith("</details>")) {
+      open = false;
+    }
     current += line;
   }
-  if (current !== "") out.push(current);
+  if (current !== "") {
+    out.push(current);
+  }
   return out;
 }
 
@@ -32,7 +40,9 @@ function blocks(report: string): string[] {
  * last-first before anything open, and noting the cut with a link to the full report.
  */
 export function fit(report: string, link: string, limit = SUMMARY_LIMIT): string {
-  if (chars(report) <= limit) return report;
+  if (chars(report) <= limit) {
+    return report;
+  }
   const kept = blocks(report);
   const note = (dropped: number) =>
     `\n_${dropped} section${dropped === 1 ? "" : "s"} cut to fit GitHub's check summary limit. [Full report](${link})._\n`;
@@ -40,19 +50,25 @@ export function fit(report: string, link: string, limit = SUMMARY_LIMIT): string
   let dropped = 0;
   const drop = (pick: (block: string) => boolean) => {
     for (let i = kept.length - 1; i > 0 && !fits(dropped); i--) {
-      if (!pick(kept[i] ?? "")) continue;
+      if (!pick(kept[i] ?? "")) {
+        continue;
+      }
       kept.splice(i, 1);
       dropped++;
     }
   };
   drop((block) => block.startsWith("<details>"));
   drop(() => true);
-  if (fits(dropped)) return kept.join("") + note(dropped);
+  if (fits(dropped)) {
+    return kept.join("") + note(dropped);
+  }
 
   const budget = limit - chars(note(dropped + 1));
   let head = "";
   for (const line of (kept[0] ?? "").split(/(?<=\n)/)) {
-    if (chars(head + line) > budget) break;
+    if (chars(head + line) > budget) {
+      break;
+    }
     head += line;
   }
   return head + note(dropped + 1);

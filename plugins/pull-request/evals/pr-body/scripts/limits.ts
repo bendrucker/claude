@@ -5,7 +5,8 @@ import { $ } from "bun";
 import { table } from "table";
 import { z } from "zod";
 import { tracePath } from "../../../../../packages/evals/layout";
-import { type Run, Result, score } from "../../../../../packages/evals/result";
+import { Result, score } from "../../../../../packages/evals/result";
+import type { Run } from "../../../../../packages/evals/result";
 import { traceReply } from "../../../../../packages/evals/trace";
 import { CHECKS, ROWS, checkKeys } from "../limits";
 import { measureStructure } from "../structure";
@@ -38,10 +39,14 @@ function toolResultTexts(trace: string): string[] {
     .flatMap((l) => {
       const line = TraceLine.safeParse(JSON.parse(l));
       const content = line.success ? line.data.message?.content : undefined;
-      if (!Array.isArray(content)) return [];
+      if (!Array.isArray(content)) {
+        return [];
+      }
       return content.flatMap((block: unknown) => {
         const result = ToolResult.safeParse(block);
-        if (!result.success) return [];
+        if (!result.success) {
+          return [];
+        }
         const { content: c } = result.data;
         return typeof c === "string" ? [c] : [c.map((p) => p.text ?? "").join("")];
       });
@@ -52,10 +57,14 @@ function toolResultTexts(trace: string): string[] {
 export function bodyOf(trace: string): Body | undefined {
   const blocks = toolResultTexts(trace).flatMap((t) => t.matchAll(STUB_BLOCK).toArray());
   const stub = blocks.at(-1)?.[1];
-  if (stub !== undefined) return { text: stub, source: "stub" };
+  if (stub !== undefined) {
+    return { text: stub, source: "stub" };
+  }
   const reply = traceReply(trace);
   const title = reply === undefined ? null : /^Title:.*$/m.exec(reply);
-  if (reply === undefined || title === null) return undefined;
+  if (reply === undefined || title === null) {
+    return undefined;
+  }
   return { text: reply.slice(title.index + title[0].length).trim(), source: "reply" };
 }
 
@@ -73,7 +82,9 @@ export function limitRows(body: Body): Run["graders"] {
 
 export function limitRun(run: Run, arm: string, trace: string): Run {
   const body = bodyOf(trace);
-  if (body === undefined) return run;
+  if (body === undefined) {
+    return run;
+  }
   const names = new Set<string>(Object.values(ROWS));
   const next = {
     ...run,
@@ -98,7 +109,9 @@ export async function applyLimits(results: string, out: string): Promise<Counts>
           const next = await Promise.all(
             runs.map(async (run, i) => {
               const file = Bun.file(tracePath(results, c.name, arm, i));
-              if (!(await file.exists())) return run;
+              if (!(await file.exists())) {
+                return run;
+              }
               const limited = limitRun(run, arm, await file.text());
               for (const g of limited.graders.filter((x) => names.has(x.name))) {
                 const key = `${arm}/${g.name}`;
@@ -130,15 +143,27 @@ function cell(m: Map<string, [number, number]>, arm: string, row: string): strin
 
 export function render(counts: Counts): string {
   const seen = new Set<string>();
-  for (const m of counts.values()) for (const key of m.keys()) seen.add(armOf(key));
+  for (const m of counts.values()) {
+    for (const key of m.keys()) {
+      seen.add(armOf(key));
+    }
+  }
   const arms = [...seen].toSorted();
   const names = Object.values(ROWS);
   const header = ["case"];
-  for (const a of arms) for (const r of names) header.push(`${a} ${r}`);
+  for (const a of arms) {
+    for (const r of names) {
+      header.push(`${a} ${r}`);
+    }
+  }
   const rows: string[][] = [];
   for (const [name, m] of counts) {
     const row = [name];
-    for (const a of arms) for (const r of names) row.push(cell(m, a, r));
+    for (const a of arms) {
+      for (const r of names) {
+        row.push(cell(m, a, r));
+      }
+    }
     rows.push(row);
   }
   return table([header, ...rows]);
@@ -152,7 +177,11 @@ const program = new Command()
   .action(async (dirs) => {
     const outs = dirs.map((dir) => join(dir, "..", `${basename(dir)}-limits`));
     const all = await Promise.all(dirs.map((dir, i) => applyLimits(dir, outs[i] ?? "")));
-    for (const [i, counts] of all.entries()) console.log(`${outs[i]}\n${render(counts)}`);
+    for (const [i, counts] of all.entries()) {
+      console.log(`${outs[i]}\n${render(counts)}`);
+    }
   });
 
-if (import.meta.main) await program.parseAsync();
+if (import.meta.main) {
+  await program.parseAsync();
+}

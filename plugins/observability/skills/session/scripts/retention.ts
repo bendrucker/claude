@@ -14,8 +14,12 @@ export function overCap(
   let total = files.reduce((sum, file) => sum + file.size, 0);
   const doomed: ScannedFile[] = [];
   for (const file of files.toSorted((a, b) => a.mtime - b.mtime)) {
-    if (total <= cap) break;
-    if (!isDeletable(file)) continue;
+    if (total <= cap) {
+      break;
+    }
+    if (!isDeletable(file)) {
+      continue;
+    }
     doomed.push(file);
     total -= file.size;
   }

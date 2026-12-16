@@ -2,7 +2,8 @@ import { readdir } from "node:fs/promises";
 import { basename, join, relative } from "node:path";
 import { $ } from "bun";
 import { lint } from "../vale-runner/index";
-import { type Corpus, DOCS, entries, type Hit, hitId, type Sweep } from "./data";
+import { DOCS, entries, hitId } from "./data";
+import type { Corpus, Hit, Sweep } from "./data";
 import { wideConfig } from "./score";
 
 export const ROOT = join(import.meta.dirname, "..", "..");
@@ -55,8 +56,12 @@ export async function checkouts(paths: readonly string[], root = ROOT): Promise<
   const repos: Record<string, string> = {};
   for (const [index, repo] of tops.entries()) {
     const name = basename(repo);
-    if (repo === self) throw new Error(`${paths[index]} is this repo, which every sweep covers.`);
-    if (name in repos) throw new Error(`Two checkouts are named ${name}.`);
+    if (repo === self) {
+      throw new Error(`${paths[index]} is this repo, which every sweep covers.`);
+    }
+    if (name in repos) {
+      throw new Error(`Two checkouts are named ${name}.`);
+    }
     repos[name] = repo;
   }
   return repos;
@@ -165,7 +170,9 @@ export async function sweep(
   const files = await corpusFiles(corpus, { root, docs, repos });
   const lintPlugin = async (plugin: Plugin): Promise<Hit[]> => {
     const own = lintFiles(plugin, PLUGINS[plugin], files, root, repos);
-    if (!wide) return own;
+    if (!wide) {
+      return own;
+    }
     const config = await wideConfig(PLUGINS[plugin]);
     return markShipped(await own, await lintFiles(plugin, config, files, root, repos));
   };

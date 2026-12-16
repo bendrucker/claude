@@ -11,16 +11,23 @@ function hiddenMask(source: string): Uint8Array {
   visit(fromMarkdown(source), (node) => {
     const start = node.position?.start.offset;
     const end = node.position?.end.offset;
-    if (start === undefined || end === undefined) return;
-    if (node.type === "definition") hide(start, end);
-    else if (node.type === "link" || node.type === "image") {
+    if (start === undefined || end === undefined) {
+      return;
+    }
+    if (node.type === "definition") {
+      hide(start, end);
+    } else if (node.type === "link" || node.type === "image") {
       const from =
         node.type === "link" ? (node.children.at(-1)?.position?.end.offset ?? start) : start;
       const bracket = source.indexOf("](", from);
-      if (bracket !== -1 && bracket < end) hide(bracket + 1, end);
+      if (bracket !== -1 && bracket < end) {
+        hide(bracket + 1, end);
+      }
     } else if (node.type === "code") {
       const prefix = FENCE_PREFIX.exec(source.slice(start, end))?.[0];
-      if (prefix === undefined) return;
+      if (prefix === undefined) {
+        return;
+      }
       const lineEnd = source.indexOf("\n", start);
       hide(start + prefix.length, lineEnd === -1 || lineEnd > end ? end : lineEnd);
     }
@@ -40,9 +47,13 @@ export function sourceOffsets(rendered: string, source: string): Int32Array {
   for (let i = 0; i < rendered.length; i++) {
     const c = rendered[i] ?? "";
     map[i] = j;
-    if (/\s/.test(c)) continue;
+    if (/\s/.test(c)) {
+      continue;
+    }
     for (let k = j, seen = 0; k < source.length && seen < WINDOW; k++) {
-      if (hidden[k] === 1) continue;
+      if (hidden[k] === 1) {
+        continue;
+      }
       seen++;
       if (source[k] === c) {
         map[i] = k;
@@ -77,8 +88,11 @@ function lowerBound(map: Int32Array, value: number, length: number): number {
   let hi = length;
   while (lo < hi) {
     const mid = (lo + hi) >>> 1;
-    if ((map[mid] ?? 0) < value) lo = mid + 1;
-    else hi = mid;
+    if ((map[mid] ?? 0) < value) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
   }
   return lo;
 }
@@ -116,7 +130,9 @@ export function sharedRuns(
   const tb = tokenize(b);
   const n = ta.length;
   const m = tb.length;
-  if (n * m > MAX_CELLS) return { a: [], b: [] };
+  if (n * m > MAX_CELLS) {
+    return { a: [], b: [] };
+  }
   const width = m + 1;
   const table = new Int32Array((n + 1) * width);
   const at = (i: number, j: number) => table[i * width + j] ?? 0;
@@ -133,8 +149,11 @@ export function sharedRuns(
       matches.push([i, j]);
       i++;
       j++;
-    } else if (at(i + 1, j) >= at(i, j + 1)) i++;
-    else j++;
+    } else if (at(i + 1, j) >= at(i, j + 1)) {
+      i++;
+    } else {
+      j++;
+    }
   }
 
   const runsA: [number, number][] = [];
@@ -142,7 +161,9 @@ export function sharedRuns(
   const flush = (run: [number, number][]) => {
     const first = run[0];
     const last = run.at(-1);
-    if (run.length < minRun || first === undefined || last === undefined) return;
+    if (run.length < minRun || first === undefined || last === undefined) {
+      return;
+    }
     runsA.push([ta[first[0]]?.start ?? 0, ta[last[0]]?.end ?? 0]);
     runsB.push([tb[first[1]]?.start ?? 0, tb[last[1]]?.end ?? 0]);
   };

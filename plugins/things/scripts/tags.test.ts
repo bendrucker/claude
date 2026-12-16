@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { mergeTags, parseTags, resolveTags, type TagResolution } from "./tags";
+import { mergeTags, parseTags, resolveTags } from "./tags";
+import type { TagResolution } from "./tags";
 
 describe("parseTags", () => {
   test.each<{ name: string; input: string | undefined; expected: string[] }>([

@@ -42,3 +42,11 @@ while read -r _ new ref; do
     fi
   } > "$work/.eval-verdicts" 2> /dev/null
 done
+# Recreates, empty, each pushed-tree file a grader reads that the push left out.
+if [ -f "$hooks/eval-focus" ]; then
+  while read -r path; do
+    [ -e "$work/$path" ] && continue
+    mkdir -p "$(dirname "$work/$path")"
+    : > "$work/$path"
+  done < "$hooks/eval-focus"
+fi

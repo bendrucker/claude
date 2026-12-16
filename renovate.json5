@@ -88,6 +88,15 @@
       automerge: true,
     },
     {
+      // The nightly dotfiles job moves the plannotator binary to each release
+      // as it lands, so a wait here only holds the plugin behind the binary
+      // it talks to.
+      matchManagers: ["custom.regex"],
+      matchDepNames: ["backnotprop/plannotator"],
+      minimumReleaseAge: null,
+      schedule: ["at any time"],
+    },
+    {
       // Renovate splits majors into their own group, which stays manual: a
       // major to a conditional action like paths-filter can pass CI by
       // skipping the jobs it gates.

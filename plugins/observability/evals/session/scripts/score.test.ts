@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { overlap, processOf } from "./score";
+import type { JsonObject } from "../../../../../packages/decode/index";
 
 const keyed = {
   rows: [
@@ -56,7 +57,7 @@ describe("overlap", () => {
 });
 
 const line = (value: unknown) => JSON.stringify(value);
-const use = (id: string, input: Record<string, unknown>, name = "Bash") =>
+const use = (id: string, input: JsonObject, name = "Bash") =>
   line({ type: "assistant", message: { content: [{ type: "tool_use", id, name, input }] } });
 const result = (id: string, content: string) =>
   line({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content }] } });

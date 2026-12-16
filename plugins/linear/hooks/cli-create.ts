@@ -25,19 +25,29 @@ const HAS_START = /(^|\s)--start(\s|$)/;
 const ASSIGNEE = /(?:^|\s)(?:-a|--assignee)[=\s]+(\S+)/;
 
 export function isSingleInvocation(command: string): boolean {
-  if (SUBSTITUTION.test(command)) return false;
+  if (SUBSTITUTION.test(command)) {
+    return false;
+  }
   const segments = command.split(SHELL_OPERATORS);
-  if (segments.length !== 1) return false;
+  if (segments.length !== 1) {
+    return false;
+  }
   return LEADING_CREATE.test(command.trim().replace(ENV_PREFIX, ""));
 }
 
 export function processInput(input: HookInput): SyncHookJSONOutput | null {
   const command = BashInput.safeParse(input.tool_input).data?.command;
-  if (command == null || command === "" || !CREATE.test(command)) return null;
-  if (HAS_STATE.test(command) || HAS_START.test(command)) return null;
+  if (command == null || command === "" || !CREATE.test(command)) {
+    return null;
+  }
+  if (HAS_STATE.test(command) || HAS_START.test(command)) {
+    return null;
+  }
 
   const state = getDefaultState(command.match(ASSIGNEE)?.[1]);
-  if (state == null) return null;
+  if (state == null) {
+    return null;
+  }
 
   // In a compound command, an appended flag lands on the last segment, so hand
   // the fix back for the author to place.

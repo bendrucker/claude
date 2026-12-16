@@ -3,7 +3,6 @@
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import type { PreToolUseHookInput, SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import {
-  type Command,
   commandsOf,
   hasFlag,
   isDescendant,
@@ -11,6 +10,7 @@ import {
   parseCommands,
   positionals,
 } from "./command-segments";
+import type { Command } from "./command-segments";
 import { bashCommand, isPreToolUse, readHookInput } from "./hook-input";
 
 export type HookInput = PreToolUseHookInput;
@@ -82,7 +82,9 @@ function usesEscapedDollar(command: Command, commands: Command[]): boolean {
       text.includes(String.raw`\$`) &&
       (quote === "single" || quote === "mixed"),
   );
-  if (inlineQuery) return true;
+  if (inlineQuery) {
+    return true;
+  }
   const holders = [command, ...commands.filter((other) => isDescendant(other, command))];
   return holders.some((holder) =>
     holder.heredocs.some((heredoc) => heredoc.quoted && heredoc.body.includes(String.raw`\$`)),
@@ -99,7 +101,9 @@ export function lintGlab(commands: Command[]): string | null {
       return "glab has no --json flag (that's gh). Use --output json.";
     }
 
-    if (area !== "api" || sub !== "graphql") continue;
+    if (area !== "api" || sub !== "graphql") {
+      continue;
+    }
     if (usesEscapedDollar(command, commands)) {
       return [
         String.raw`Escaped dollars (\$) corrupt GraphQL variable declarations. Pass the query via a quoted heredoc so $ needs no escaping:`,
@@ -176,7 +180,9 @@ export function lintFileReference(commands: Command[]): string | null {
         continue;
       }
       const path = value.match(FILE_VALUE)?.at(1);
-      if (path != null) return fileReferenceReason(command, path);
+      if (path != null) {
+        return fileReferenceReason(command, path);
+      }
     }
   }
   return null;
@@ -184,9 +190,13 @@ export function lintFileReference(commands: Command[]): string | null {
 
 function remoteHost(url: string): string | null {
   const scheme = url.match(/^[a-z+]+:\/\/(?:[^@/]+@)?([^/:]+)/i);
-  if (scheme) return scheme[1] ?? null;
+  if (scheme) {
+    return scheme[1] ?? null;
+  }
   const ssh = url.match(/^(?:[^@\s]+@)([^:/\s]+):/);
-  if (ssh) return ssh[1] ?? null;
+  if (ssh) {
+    return ssh[1] ?? null;
+  }
   return null;
 }
 
@@ -200,7 +210,9 @@ async function pointerConfigPath(
   env: LintEnv,
 ): Promise<string | null> {
   const gitdir = pointer.match(/^gitdir:\s*(.+)\s*$/m)?.at(1);
-  if (gitdir == null || gitdir === "") return null;
+  if (gitdir == null || gitdir === "") {
+    return null;
+  }
 
   const gitDir = isAbsolute(gitdir) ? gitdir : resolve(dir, gitdir);
   for (const candidate of [
@@ -210,7 +222,9 @@ async function pointerConfigPath(
     resolve(gitDir, "..", "..", "config"),
   ]) {
     // oxlint-disable-next-line no-await-in-loop -- first match wins: the shared config is only probed when the direct one misses.
-    if (await env.fileExists(candidate)) return candidate;
+    if (await env.fileExists(candidate)) {
+      return candidate;
+    }
   }
   return null;
 }
@@ -221,28 +235,42 @@ async function gitConfigPath(cwd: string, env: LintEnv): Promise<string | null> 
     const dotGit = join(dir, ".git");
     const direct = join(dotGit, "config");
     // oxlint-disable-next-line no-await-in-loop -- walks up to the parent directory only after the current one misses.
-    if (await env.fileExists(direct)) return direct;
+    if (await env.fileExists(direct)) {
+      return direct;
+    }
 
     // Worktrees and submodules use a `.git` file: `gitdir: <path>`.
     // oxlint-disable-next-line no-await-in-loop -- walks up to the parent directory only after the current one misses.
     const pointer = await env.readFile(dotGit);
-    if (pointer != null && pointer !== "") return pointerConfigPath(dir, pointer, env);
+    if (pointer != null && pointer !== "") {
+      return pointerConfigPath(dir, pointer, env);
+    }
 
     const parent = dirname(dir);
-    if (parent === dir) return null;
+    if (parent === dir) {
+      return null;
+    }
     dir = parent;
   }
 }
 
 export async function originHost(cwd: string, env: LintEnv): Promise<string | null> {
   const configPath = await gitConfigPath(cwd, env);
-  if (configPath == null || configPath === "") return null;
+  if (configPath == null || configPath === "") {
+    return null;
+  }
   const config = await env.readFile(configPath);
-  if (config == null || config === "") return null;
+  if (config == null || config === "") {
+    return null;
+  }
   const section = config.match(/\[remote "origin"\]([^[]*)/)?.at(1);
-  if (section == null || section === "") return null;
+  if (section == null || section === "") {
+    return null;
+  }
   const url = section.match(/^\s*url\s*=\s*(.+)\s*$/m)?.at(1);
-  if (url == null || url === "") return null;
+  if (url == null || url === "") {
+    return null;
+  }
   return remoteHost(url.trim());
 }
 
@@ -261,15 +289,27 @@ export async function lintGh(
           (isProgram(earlier, "git") && hasFlag(earlier, "-C")),
       );
   const targetsOrigin = commands.some((command, index) => {
-    if (!isProgram(command, "gh")) return false;
+    if (!isProgram(command, "gh")) {
+      return false;
+    }
     const [area] = positionals(command);
-    if (area !== "pr" && area !== "issue") return false;
-    if (hasFlag(command, "-R", "--repo")) return false;
-    if (command.assignments.some((assignment) => assignment.startsWith("GH_REPO="))) return false;
-    if (command.args.some(({ text }) => text.includes("github.com"))) return false;
+    if (area !== "pr" && area !== "issue") {
+      return false;
+    }
+    if (hasFlag(command, "-R", "--repo")) {
+      return false;
+    }
+    if (command.assignments.some((assignment) => assignment.startsWith("GH_REPO="))) {
+      return false;
+    }
+    if (command.args.some(({ text }) => text.includes("github.com"))) {
+      return false;
+    }
     return !redirected(index);
   });
-  if (!targetsOrigin) return null;
+  if (!targetsOrigin) {
+    return null;
+  }
 
   const host = await originHost(cwd, env);
   if (host != null && host !== "" && isGitLabHost(host)) {
@@ -281,12 +321,20 @@ export async function lintGh(
 const READ_ONLY_NOTE = new Set(["list"]);
 
 function isTransactional(command: Command): boolean {
-  if (!isProgram(command, "glab")) return false;
-  if (hasFlag(command, "--help", "-h")) return false;
+  if (!isProgram(command, "glab")) {
+    return false;
+  }
+  if (hasFlag(command, "--help", "-h")) {
+    return false;
+  }
   const [area, sub, third] = positionals(command);
   if (area === "mr") {
-    if (sub === "create" || sub === "merge" || sub === "update") return true;
-    if (sub === "note") return !READ_ONLY_NOTE.has(third ?? "");
+    if (sub === "create" || sub === "merge" || sub === "update") {
+      return true;
+    }
+    if (sub === "note") {
+      return !READ_ONLY_NOTE.has(third ?? "");
+    }
     return false;
   }
   if (area === "api") {
@@ -306,8 +354,12 @@ async function nudgeOnce(
 ): Promise<SyncHookJSONOutput | null> {
   const loaded = join(MARKER_DIR, sessionId);
   const nudged = join(MARKER_DIR, `${sessionId}.${marker}`);
-  if (skipWhenLoaded && (await env.fileExists(loaded))) return null;
-  if (await env.fileExists(nudged)) return null;
+  if (skipWhenLoaded && (await env.fileExists(loaded))) {
+    return null;
+  }
+  if (await env.fileExists(nudged)) {
+    return null;
+  }
   await env.touch(nudged);
   return context(text);
 }
@@ -317,7 +369,9 @@ export async function nudgeSkill(
   sessionId: string,
   env: LintEnv,
 ): Promise<SyncHookJSONOutput | null> {
-  if (!commands.some(isTransactional)) return null;
+  if (!commands.some(isTransactional)) {
+    return null;
+  }
   return nudgeOnce(
     "nudged",
     sessionId,
@@ -328,10 +382,16 @@ export async function nudgeSkill(
 }
 
 function queriesPipelineState(command: Command): boolean {
-  if (!isProgram(command, "glab")) return false;
+  if (!isProgram(command, "glab")) {
+    return false;
+  }
   const [area, sub] = positionals(command);
-  if (area === "ci") return sub === "status" || sub === "get" || sub === "list";
-  if (area === "mr") return sub === "view";
+  if (area === "ci") {
+    return sub === "status" || sub === "get" || sub === "list";
+  }
+  if (area === "mr") {
+    return sub === "view";
+  }
   if (area === "api") {
     return command.args.some(
       ({ text }) =>
@@ -342,7 +402,9 @@ function queriesPipelineState(command: Command): boolean {
 }
 
 function pollsInLoop(commands: Command[]): boolean {
-  if (commands.some((command) => command.program === "sleep")) return true;
+  if (commands.some((command) => command.program === "sleep")) {
+    return true;
+  }
   if (commands.some((command) => command.keywords.some((k) => k === "until" || k === "while"))) {
     return true;
   }
@@ -359,7 +421,9 @@ export async function nudgePolling(
   sessionId: string,
   env: LintEnv,
 ): Promise<SyncHookJSONOutput | null> {
-  if (!commands.some(queriesPipelineState) || !pollsInLoop(commands)) return null;
+  if (!commands.some(queriesPipelineState) || !pollsInLoop(commands)) {
+    return null;
+  }
   return nudgeOnce(
     "polling",
     sessionId,
@@ -374,19 +438,27 @@ export async function processInput(
   env: LintEnv = defaultEnv,
 ): Promise<SyncHookJSONOutput | null> {
   const command = bashCommand(input.tool_input);
-  if (command == null) return null;
-  if (!command.includes("glab") && !/(^|\s)gh\s/.test(command)) return null;
+  if (command == null) {
+    return null;
+  }
+  if (!command.includes("glab") && !/(^|\s)gh\s/.test(command)) {
+    return null;
+  }
 
   const commands = parseCommands(command);
 
   if (command.includes("glab")) {
     const violation = lintGlab(commands) ?? lintFileReference(commands);
-    if (violation != null && violation !== "") return deny(violation);
+    if (violation != null && violation !== "") {
+      return deny(violation);
+    }
   }
 
   if (commands.some((parsed) => isProgram(parsed, "gh"))) {
     const violation = await lintGh(commands, input.cwd, env);
-    if (violation != null && violation !== "") return deny(violation);
+    if (violation != null && violation !== "") {
+      return deny(violation);
+    }
   }
 
   if (command.includes("glab")) {
@@ -401,7 +473,9 @@ export async function processInput(
 
 async function main(): Promise<void> {
   const input = await readHookInput(isPreToolUse, "lint");
-  if (input == null) return;
+  if (input == null) {
+    return;
+  }
 
   const output = await processInput(input);
   if (output) {

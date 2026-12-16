@@ -1,0 +1,1 @@
+"release: track the previous version too" renamed `current` to `latest` in `release.json`, and `scripts/changelog.ts` still reads `release.current`. I read `latest` now and throw a clear error when the key is missing. `bun run changelog` prints `## 2.4.0`.

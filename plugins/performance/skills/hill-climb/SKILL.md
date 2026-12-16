@@ -46,8 +46,8 @@ Interview the user until each item below is settled and none rests on your assum
 
 ## Workspace
 
-- **herdr.** Under `HERDR_ENV=1`, run the whole climb in one herdr workspace so the user can watch every run. On a cloud VM, create it on the VM's herdr machine and add `--machine <label>` to the same commands. Load `herdr:herdr` for them.
-- **Runs.** Build arms per `performance:benchmark`. Launch a run longer than a few minutes detached, in the herdr pane or under `nohup`, so a session reload leaves it running. Run timed commands in the herdr pane when there is one, since the sandbox breaks ptys and skews timing.
+- **Rex.** Under `REX_BLOCK`, run the whole climb in one Rex tab so the user can watch every run. Load `rex:rex` for it.
+- **Runs.** Build arms per `performance:benchmark`. Launch a run longer than a few minutes detached, in the Rex pane or under `nohup`, so a session reload leaves it running. Run timed commands in the Rex pane when there is one, since the sandbox breaks ptys and skews timing.
 - **Progress.** `tee` every long run into a log beside the notes file. `compare.ts run` prints each round's per-arm medians. Report each decision with its numbers as it lands, and stay quiet between decisions unless an estimate slips.
 
 ## Harness

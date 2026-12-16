@@ -18,7 +18,9 @@ export interface PluginId {
  */
 export function parseId(id: string): PluginId | null {
   const at = id.lastIndexOf("@");
-  if (at <= 0 || at === id.length - 1) return null;
+  if (at <= 0 || at === id.length - 1) {
+    return null;
+  }
   return { name: id.slice(0, at), marketplace: id.slice(at + 1) };
 }
 

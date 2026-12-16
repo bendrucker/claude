@@ -1,0 +1,1 @@
+`applyCoupon` takes tax off the coupon price with `withTax`, and `total` then calls `withTax` again on the result, so every coupon order is taxed twice. Six orders in `data/orders.json` carry a coupon, 1093 among them, and all six were overcharged. Computing the coupon on the pre-tax subtotal fixes it. I changed nothing.

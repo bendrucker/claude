@@ -4,8 +4,12 @@
 import { rename } from "node:fs/promises";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { type BodyContext, decide, headingCaseCorrection, scanBody } from "./body-rules";
+import { decide, headingCaseCorrection, scanBody } from "./body-rules";
+import type { BodyContext } from "./body-rules";
+import { currentBody } from "./current-body";
+import { endorsementsDir, isEndorsed } from "./endorsement";
 import type { HeadingCaseViolation } from "./heading-case";
+import { judgeLimits } from "./limits-verdict";
 import { gitRepo } from "./repo";
 import { effectiveCwd, extractTitle, prVerb, resolveBody } from "./resolve-body";
 import { splice } from "./shell";
@@ -54,9 +58,18 @@ async function replaceFile(file: string, text: string): Promise<boolean> {
   }
 }
 
+export interface Waivers {
+  /** Where Ben's endorsed bodies are recorded, or null when no record can exist. */
+  endorsements: string | null;
+  currentBody: (command: string, cwd: string) => Promise<string | null>;
+}
+
+const WAIVERS: Waivers = { endorsements: endorsementsDir(), currentBody };
+
 export async function processInput(
   input: HookInput,
   events: string = eventsRoot(),
+  waivers: Waivers = WAIVERS,
 ): Promise<SyncHookJSONOutput | null> {
   const toolInput = BashInput.safeParse(input.tool_input).data;
   const command = toolInput?.command;
@@ -67,7 +80,12 @@ export async function processInput(
   const cwd = input.cwd ?? process.cwd();
   const resolved = await resolveBody(command, cwd);
   const body = resolved.kind === "text" ? resolved.text : "";
+  const verdict = await judgeLimits(body, {
+    endorsed: (text) => isEndorsed(text, waivers.endorsements),
+    currentBody: () => waivers.currentBody(command, effectiveCwd(command, cwd)),
+  });
   const context: Partial<BodyContext> = {
+    limits: verdict.exceeded,
     title: extractTitle(command),
     unreadable: resolved.kind === "unreadable" ? resolved.detail : null,
     ...gitRepo(effectiveCwd(command, cwd)),
@@ -75,15 +93,25 @@ export async function processInput(
   const matches = await scanBody(body, context);
   if (input.session_id !== undefined) {
     const rules = matches.map((match) => match.id);
-    const event = { sessionId: input.session_id, verb, rules, structure: measureStructure(body) };
+    const event = {
+      sessionId: input.session_id,
+      verb,
+      rules,
+      structure: measureStructure(body),
+      waiver: verdict.waiver,
+    };
     await recordValidation(event, events);
   }
 
   const file = resolved.kind === "text" ? resolved.file : null;
   if (file !== null) {
     const correction = headingCaseCorrection(body, matches);
-    if (correction === null) return decide(matches);
-    if (!(await replaceFile(file, correction.body))) return decide(matches);
+    if (correction === null) {
+      return decide(matches);
+    }
+    if (!(await replaceFile(file, correction.body))) {
+      return decide(matches);
+    }
     return decide(
       matches.filter((match) => match.id !== "heading-case"),
       correctionNote(file, correction.headings),

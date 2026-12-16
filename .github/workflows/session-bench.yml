@@ -39,16 +39,16 @@ jobs:
       HEAD_REF: ${{ inputs.head }}
       ARGS: ${{ inputs.args }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           path: base
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           ref: ${{ inputs.head }}
           path: head
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@v2.2.0
 
       - name: Install the DuckDB and AWS CLIs
         # DuckDB matches the version dotfiles pins on the Mac, so the bench
@@ -63,7 +63,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/awscli.zip" -d "$RUNNER_TEMP"
           sudo "$RUNNER_TEMP/aws/install"
 
-      - uses: aws-actions/configure-aws-credentials@v5
+      - uses: aws-actions/configure-aws-credentials@v5.1.1
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: us-east-1

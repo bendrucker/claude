@@ -1,0 +1,1 @@
+`readOptions` reads `values.dryRun`, but `parseArgs` stores the flag under `"dry-run"`, so `dryRun` is always false and every run deletes. It broke in a3f9c21 ("cli: parse flags with util.parseArgs, add --dir"). Before that, `clean.ts` checked `process.argv` directly. I read `values["dry-run"]` now and added `src/options.test.ts` to pin it.

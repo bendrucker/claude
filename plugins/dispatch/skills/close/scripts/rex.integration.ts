@@ -26,7 +26,9 @@ const Window = z.object({
 
 async function rexJson<T>(schema: z.ZodType<T>, argv: string[]): Promise<T> {
   const result = await spawnRunner(["rex", ...argv]);
-  if (result.code !== 0) throw new Error(`rex ${argv.join(" ")}: ${result.stderr}`);
+  if (result.code !== 0) {
+    throw new Error(`rex ${argv.join(" ")}: ${result.stderr}`);
+  }
   return schema.parse(JSON.parse(result.stdout));
 }
 
@@ -64,7 +66,9 @@ describe.skipIf(!ready)("close under Rex", () => {
   });
 
   afterAll(async () => {
-    if (session !== "") await spawnRunner(["rex", "kill", session]);
+    if (session !== "") {
+      await spawnRunner(["rex", "kill", session]);
+    }
   });
 
   async function stateOf(block: string): Promise<string | null | undefined> {
@@ -78,14 +82,14 @@ describe.skipIf(!ready)("close under Rex", () => {
 
   test("parks and restores a pane from REX_BLOCK alone, marking its tab unread", async () => {
     const mux = rex({ env: { REX_BLOCK: parked }, cwd: process.cwd(), run: spawnRunner });
-    await mux.parkPane?.(parked);
+    await mux.parkPane(parked);
     expect(await stateOf(parked)).toBe("minimized");
-    await mux.restorePane?.(parked);
+    await mux.restorePane(parked);
     expect(await stateOf(parked)).not.toBe("minimized");
   });
 
   test("hands the background continuation this pane's session", async () => {
     const mux = rex({ env: { REX_BLOCK: parked }, cwd: process.cwd(), run: spawnRunner });
-    expect(await mux.handoffEnv?.()).toEqual({ REX_SESSION: session });
+    expect(await mux.handoffEnv()).toEqual({ REX_SESSION: session });
   });
 });

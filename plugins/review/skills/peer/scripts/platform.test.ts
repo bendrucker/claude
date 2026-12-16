@@ -52,7 +52,9 @@ describe("validateInDiff", () => {
     const parsed = parseDiff(SETTINGS_DIFF);
     const result = validateInDiff(comment({ start_line: 1, end_line: 1, side: "new" }), parsed);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.reason).toContain("line 1");
+    if (!result.ok) {
+      expect(result.reason).toContain("line 1");
+    }
   });
 
   test("accepts an old-side deletion anchor", () => {
@@ -72,7 +74,9 @@ describe("validateInDiff", () => {
       parsed,
     );
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.reason).toContain("not in the diff");
+    if (!result.ok) {
+      expect(result.reason).toContain("not in the diff");
+    }
   });
 
   test("rejects an anchor one line past a newline-terminated hunk", () => {

@@ -1,8 +1,9 @@
 import { readdirSync } from "node:fs";
-import { readdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import type { Database, ScannedFile } from "./db";
-import { type Source, dirExists, indexedFiles, reap, syncSource } from "./file-catalog";
+import { dirExists, indexedFiles, reap, syncSource } from "./file-catalog";
+import type { Source } from "./file-catalog";
 import { MiB, overCap } from "./retention";
 
 interface Entry {
@@ -26,7 +27,9 @@ function parseFields(text: string): Record<string, string> {
   const fields: Record<string, string> = {};
   for (const token of text.trim().split(/\s+/)) {
     const eq = token.indexOf("=");
-    if (eq > 0) fields[token.slice(0, eq)] = token.slice(eq + 1);
+    if (eq > 0) {
+      fields[token.slice(0, eq)] = token.slice(eq + 1);
+    }
   }
   return fields;
 }
@@ -93,7 +96,9 @@ const debugLogs = (root: string, host: string): Source => ({
   async import(db, file) {
     const events = parseDebugLog(await Bun.file(file.path).text());
     await db.run("DELETE FROM debug_events WHERE source_file = $path", { path: file.path });
-    if (events.length === 0) return;
+    if (events.length === 0) {
+      return;
+    }
     await db.run(
       `INSERT INTO debug_events
        SELECT $host, $session, $path,
@@ -148,13 +153,76 @@ const modEvents = (root: string, host: string): Source => ({
   remove: keepRows,
 });
 
+function scanProfiles(root: string): ScannedFile[] {
+  return (listRoot(root) ?? [])
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+    .map((entry) => fileOf(join(root, entry.name)));
+}
+
+function isJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
+    return false;
+  }
+}
+
+// A reader writes its profile as its query finishes, so a refresh can catch one half
+// written. It records with no rows, and the rewrite's new size reimports it.
+const queryProfiles = (root: string, host: string): Source => ({
+  catalog: "telemetry_files",
+  key: "profiles",
+  root,
+  cap: 100 * MiB,
+  scan: scanProfiles,
+  async import(db, file) {
+    await db.run("DELETE FROM query_profiles WHERE source_file = $path", { path: file.path });
+    const profile = await Bun.file(file.path).text();
+    if (!isJson(profile)) {
+      return;
+    }
+    await db.run(
+      `INSERT INTO query_profiles
+       SELECT
+         $host,
+         nullif($session, 'cli'),
+         epoch_ms($mtime::BIGINT),
+         p->>'$.query.sql',
+         TRY_CAST(p->>'$.query.total_time' AS DOUBLE),
+         TRY_CAST(p->>'$.query.cpu_time' AS DOUBLE),
+         TRY_CAST(p->>'$.io.total_bytes_read' AS BIGINT),
+         TRY_CAST(p->>'$.io.total_bytes_written' AS BIGINT),
+         TRY_CAST(p->>'$.query.total_rows_scanned' AS BIGINT),
+         TRY_CAST(p->>'$.system.peak_buffer_memory' AS BIGINT),
+         TRY_CAST(p->>'$.system.peak_temp_dir_size' AS BIGINT),
+         $path
+       FROM (SELECT $profile::JSON AS p)
+       WHERE p->>'$.query.sql' IS NOT NULL`,
+      {
+        host,
+        session: basename(file.path).split(".")[0] ?? "cli",
+        mtime: String(file.mtime),
+        path: file.path,
+        profile,
+      },
+    );
+  },
+  remove: keepRows,
+});
+
 // A missing directory lists as empty. diffSource checks the root first, so this covers a
 // session directory removed mid-scan.
 function listRoot(root: string): Entry[] | undefined {
   try {
     return readdirSync(root, { withFileTypes: true });
   } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") return undefined;
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return undefined;
+    }
     throw error;
   }
 }
@@ -164,7 +232,9 @@ function listRoot(root: string): Entry[] | undefined {
  * drops their catalog rows. The source's `remove` decides whether their rows stay.
  */
 export async function prune(db: Database, source: Source): Promise<number> {
-  if (source.cap === undefined || !dirExists(source.root)) return 0;
+  if (source.cap === undefined || !dirExists(source.root)) {
+    return 0;
+  }
   const scanned = await source.scan(source.root);
   const indexed = await indexedFiles(db, source);
   const current = new Set(indexed.map((row) => `${row.path}\0${row.mtime}\0${row.size}`));
@@ -190,7 +260,9 @@ export async function prune(db: Database, source: Source): Promise<number> {
 
 async function removeIfEmpty(dir: string): Promise<void> {
   const entries = await readdir(dir).catch(() => undefined);
-  if (entries?.length === 0) await rm(dir, { recursive: true, force: true });
+  if (entries?.length === 0) {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 /**
@@ -214,4 +286,21 @@ export async function ensureTelemetry(
     changed += await prune(db, source);
   }
   return changed;
+}
+
+/** Marks the directory limits.sql writes profiles to, which a reader requires before writing there. */
+export const PROFILES_MARKER = ".enabled";
+
+/**
+ * Creates the profiles directory and its marker, indexes the profiles readers wrote,
+ * then prunes past the cap. Returns how many files changed.
+ */
+export async function ensureProfiles(db: Database, root: string): Promise<number> {
+  await mkdir(root, { recursive: true });
+  const marker = Bun.file(join(root, PROFILES_MARKER));
+  if (!(await marker.exists())) {
+    await Bun.write(marker, "");
+  }
+  const source = queryProfiles(root, "local");
+  return (await syncSource(db, source)) + (await prune(db, source));
 }

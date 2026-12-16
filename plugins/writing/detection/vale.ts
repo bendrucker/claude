@@ -31,9 +31,13 @@ export class ValeError extends Error {
 
 export function valeBinary(): string | null {
   const onPath = Bun.which("vale");
-  if (onPath !== null) return onPath;
+  if (onPath !== null) {
+    return onPath;
+  }
   const data = process.env.CLAUDE_PLUGIN_DATA;
-  if (data === undefined || data === "") return null;
+  if (data === undefined || data === "") {
+    return null;
+  }
   const bundled = join(data, "bin", "vale");
   return Bun.which(bundled) ?? null;
 }
@@ -43,7 +47,9 @@ const KIND_EXTENSIONS = { body: ".prbody", commit: ".commitmsg", review: ".revie
 // A file goes by its path relative to the config root, which is what a
 // directory-scoped section such as `[docs/*.md]` matches against.
 function sourceArg(source: ValeSource, root: string | null): string {
-  if ("kind" in source) return `--ext=${KIND_EXTENSIONS[source.kind]}`;
+  if ("kind" in source) {
+    return `--ext=${KIND_EXTENSIONS[source.kind]}`;
+  }
   const path = root === null ? basename(source.filePath) : relative(root, source.filePath);
   return `--path=${path}`;
 }
@@ -53,7 +59,9 @@ const PluginManifest = z.object({ name: z.string() });
 // A checkout or worktree of this plugin has its own `.vale.ini` but lacks the packages it syncs.
 async function isPluginCopy(dir: string): Promise<boolean> {
   const manifest = Bun.file(join(dir, ".claude-plugin", "plugin.json"));
-  if (!(await manifest.exists())) return false;
+  if (!(await manifest.exists())) {
+    return false;
+  }
   return PluginManifest.safeParse(await manifest.json().catch(() => null)).data?.name === "writing";
 }
 
@@ -62,7 +70,9 @@ export async function repoConfigRoot(filePath: string): Promise<string | null> {
   const ancestors: string[] = [];
   for (let dir = dirname(filePath); ; dir = dirname(dir)) {
     ancestors.push(dir);
-    if (dirname(dir) === dir) break;
+    if (dirname(dir) === dir) {
+      break;
+    }
   }
   const adopted = await Promise.all(
     ancestors.map(async (dir) => {
@@ -79,11 +89,17 @@ export async function repoConfigRoot(filePath: string): Promise<string | null> {
 export function sectionExtensions(ini: string): Set<string> | null {
   const extensions = new Set<string>();
   for (const [, header = ""] of ini.matchAll(/^\[([^\]]+)\]\s*$/gm)) {
-    if (header === "formats") continue;
+    if (header === "formats") {
+      continue;
+    }
     // `*.md` or `*.{md,ts}`: the extension, or the braced list.
     const glob = /^\*\.(?:\{([\w,]+)\}|(\w+))$/.exec(header);
-    if (glob === null) return null;
-    for (const ext of (glob[1] ?? glob[2] ?? "").split(",")) extensions.add(ext);
+    if (glob === null) {
+      return null;
+    }
+    for (const ext of (glob[1] ?? glob[2] ?? "").split(",")) {
+      extensions.add(ext);
+    }
   }
   return extensions;
 }
@@ -93,7 +109,9 @@ let pluginExtensions: Promise<Set<string> | null> | undefined;
 // Vale returns nothing for an extension outside every section, so skip the spawn. A repo's own config
 // merges with the global one, so only Vale knows what it lints.
 async function pluginSkips(filePath: string, root: string | null): Promise<boolean> {
-  if (root !== null) return false;
+  if (root !== null) {
+    return false;
+  }
   pluginExtensions ??= Bun.file(VALE_CONFIG).text().then(sectionExtensions);
   const extensions = await pluginExtensions;
   return extensions !== null && !extensions.has(extname(filePath).slice(1));
@@ -129,18 +147,28 @@ async function holdLock(): Promise<boolean> {
     await mkdir(SYNC_LOCK);
     return true;
   } catch (error) {
-    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
-    if ((await lockAge()) < LOCK_STALE_MS) return false;
+    if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) {
+      throw error;
+    }
+    if ((await lockAge()) < LOCK_STALE_MS) {
+      return false;
+    }
     await rm(SYNC_LOCK, { recursive: true, force: true });
     return holdLock();
   }
 }
 
 async function awaitSync(packages: string, deadline: number): Promise<boolean> {
-  if (await isSynced(packages)) return true;
-  if (Date.now() >= deadline) return false;
+  if (await isSynced(packages)) {
+    return true;
+  }
+  if (Date.now() >= deadline) {
+    return false;
+  }
   // The holder writes the stamp before it releases the lock. A released lock without a stamp means its sync failed.
-  if ((await lockAge()) === Infinity) return isSynced(packages);
+  if ((await lockAge()) === Infinity) {
+    return isSynced(packages);
+  }
   await Bun.sleep(250);
   return awaitSync(packages, deadline);
 }
@@ -160,9 +188,13 @@ async function syncedBy(version: string): Promise<boolean> {
 export async function ensurePackages(binary: string): Promise<void> {
   const packages = await pinnedPackages();
   const version = await valeVersion(binary);
-  if ((await isSynced(packages)) && (await syncedBy(version))) return;
+  if ((await isSynced(packages)) && (await syncedBy(version))) {
+    return;
+  }
   if (!(await holdLock())) {
-    if (await awaitSync(packages, Date.now() + LOCK_STALE_MS)) return;
+    if (await awaitSync(packages, Date.now() + LOCK_STALE_MS)) {
+      return;
+    }
     throw new Error("timed out waiting for another process to sync Vale packages");
   }
   try {
@@ -171,7 +203,9 @@ export async function ensurePackages(binary: string): Promise<void> {
       stderr: "pipe",
     });
     const [stderr, exitCode] = await Promise.all([new Response(proc.stderr).text(), proc.exited]);
-    if (exitCode !== 0) throw new Error(`vale sync exited ${exitCode}: ${stderr.trim()}`);
+    if (exitCode !== 0) {
+      throw new Error(`vale sync exited ${exitCode}: ${stderr.trim()}`);
+    }
     await Bun.write(SYNC_VERSION, version);
     await Bun.write(SYNC_STAMP, packages);
   } finally {
@@ -183,8 +217,12 @@ const SYNC_WAIT_MS = 30_000;
 
 async function packagesReady(): Promise<boolean> {
   const packages = await pinnedPackages();
-  if (await isSynced(packages)) return true;
-  if ((await lockAge()) >= LOCK_STALE_MS) return false;
+  if (await isSynced(packages)) {
+    return true;
+  }
+  if ((await lockAge()) >= LOCK_STALE_MS) {
+    return false;
+  }
   return awaitSync(packages, Date.now() + SYNC_WAIT_MS);
 }
 
@@ -199,7 +237,9 @@ function skipsGlobal(root: string | null): boolean {
 
 function configArgs(source: ValeSource, root: string | null): { args: string[]; cwd?: string } {
   const args = root === null ? [`--config=${VALE_CONFIG}`] : [];
-  if (skipsGlobal(root)) args.push("--no-global");
+  if (skipsGlobal(root)) {
+    args.push("--no-global");
+  }
   args.push(sourceArg(source, root));
   return root === null ? { args } : { args, cwd: root };
 }
@@ -209,7 +249,9 @@ async function runVale(
   { cwd, stdin }: { cwd?: string | undefined; stdin?: string } = {},
 ): Promise<string | null> {
   const binary = valeBinary();
-  if (binary === null) return null;
+  if (binary === null) {
+    return null;
+  }
   // The SessionStart hook installs the packages, so a lint only waits out a sync already running.
   if (cwd === undefined && !(await packagesReady())) {
     throw new Error(`Vale packages are not installed. Run ${INSTALL_HINT}`);
@@ -226,18 +268,24 @@ async function runVale(
     proc.exited,
   ]);
   // vale exits 1 when it reports an error-level alert, 2 on a runtime failure.
-  if (exitCode > 1) throw new ValeError(exitCode, `${stdout.trim()}${stderr.trim()}`);
+  if (exitCode > 1) {
+    throw new ValeError(exitCode, `${stdout.trim()}${stderr.trim()}`);
+  }
   return stdout;
 }
 
 function alertsOf(stdout: string | null): ValeAlert[] {
-  if (stdout === null || stdout.trim() === "") return [];
+  if (stdout === null || stdout.trim() === "") {
+    return [];
+  }
   return Object.values(Output.parse(JSON.parse(stdout))).flat();
 }
 
 function fileArgs(filePath: string, root: string | null): string[] {
   const args = root === null ? [`--config=${VALE_CONFIG}`, filePath] : [relative(root, filePath)];
-  if (skipsGlobal(root)) args.unshift("--no-global");
+  if (skipsGlobal(root)) {
+    args.unshift("--no-global");
+  }
   return args;
 }
 
@@ -246,9 +294,13 @@ const Metrics = z.object({ words: z.number().default(0) });
 
 /** Lint `text` with the plugin's Vale config. Returns [] when vale is unavailable, and throws on a runtime failure. */
 export async function valeAlerts(text: string, source: ValeSource): Promise<ValeAlert[]> {
-  if (text.trim() === "") return [];
+  if (text.trim() === "") {
+    return [];
+  }
   const root = "filePath" in source ? await repoConfigRoot(source.filePath) : null;
-  if ("filePath" in source && (await pluginSkips(source.filePath, root))) return [];
+  if ("filePath" in source && (await pluginSkips(source.filePath, root))) {
+    return [];
+  }
   const { args, cwd } = configArgs(source, root);
   return alertsOf(await runVale(args, { cwd, stdin: text }));
 }
@@ -261,7 +313,9 @@ export async function isLinted(filePath: string): Promise<boolean> {
 /** Lint the file at `filePath` as saved, under the repo's Vale config if it has one and the plugin's otherwise. */
 export async function lintFile(filePath: string): Promise<ValeAlert[]> {
   const root = await repoConfigRoot(filePath);
-  if (await pluginSkips(filePath, root)) return [];
+  if (await pluginSkips(filePath, root)) {
+    return [];
+  }
   return alertsOf(await runVale(fileArgs(filePath, root), { cwd: root ?? undefined }));
 }
 

@@ -49,7 +49,9 @@ function ordered({ results }: z.output<typeof Output>) {
     .map((row) => {
       const label = results.prompts[row.promptIdx]?.label ?? "";
       const arm = ARMS[label];
-      if (arm === undefined) throw new Error(`unknown prompt label: ${label}`);
+      if (arm === undefined) {
+        throw new Error(`unknown prompt label: ${label}`);
+      }
       return { row, arm, name: row.testCase.description };
     });
 }
@@ -76,7 +78,9 @@ export const adapter: Adapter = {
         .env({ ...process.env, PROMPTFOO_DISABLE_TELEMETRY: "1" })
         .nothrow();
     // Exit code 100 means some assertion failed.
-    if (exitCode !== 0 && exitCode !== 100) throw new Error(`promptfoo exited ${exitCode}`);
+    if (exitCode !== 0 && exitCode !== 100) {
+      throw new Error(`promptfoo exited ${exitCode}`);
+    }
     return output;
   },
 
@@ -126,7 +130,9 @@ export const adapter: Adapter = {
         .cwd(dir)
         .env({ ...process.env, PROMPTFOO_DISABLE_TELEMETRY: "1" })
         .nothrow();
-    if (exitCode !== 0 && exitCode !== 100) throw new Error(`promptfoo exited ${exitCode}`);
+    if (exitCode !== 0 && exitCode !== 100) {
+      throw new Error(`promptfoo exited ${exitCode}`);
+    }
     const { results } = Output.parse(await Bun.file(join(dir, "regraded.json")).json());
     const after = results.results.toSorted((a, b) => a.testIdx - b.testIdx);
     const seen = new Map<string, number>();
@@ -138,7 +144,9 @@ export const adapter: Adapter = {
         const passed = after[i]?.gradingResult.componentResults.find(
           (c) => c.assertion.metric === before.assertion.metric,
         )?.pass;
-        if (passed === undefined || passed === before.pass) return [];
+        if (passed === undefined || passed === before.pass) {
+          return [];
+        }
         before.pass = passed;
         return [{ grader: `${name}/${before.assertion.metric}`, run: `${arm}/${run}`, passed }];
       });

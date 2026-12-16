@@ -42,7 +42,9 @@ export interface Arm {
 }
 
 export function median(values: number[]): number {
-  if (values.length === 0) return Number.NaN;
+  if (values.length === 0) {
+    return Number.NaN;
+  }
   const sorted = values.toSorted((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1
@@ -68,7 +70,9 @@ export function permutationP(
       [pooled[j], pooled[k]] = [pooled[k] ?? 0, pooled[j] ?? 0];
     }
     const diff = Math.abs(median(pooled.slice(0, a.length)) - median(pooled.slice(a.length)));
-    if (diff >= observed) extreme++;
+    if (diff >= observed) {
+      extreme++;
+    }
   }
   return (extreme + 1) / (iterations + 1);
 }
@@ -94,7 +98,9 @@ export function pool(exports: z.infer<typeof Export>[]): Arm[] {
           continue;
         }
         arm.times.push(time);
-        if (m.memory_peak_resident !== undefined) arm.memory.push(m.memory_peak_resident.value);
+        if (m.memory_peak_resident !== undefined) {
+          arm.memory.push(m.memory_peak_resident.value);
+        }
       }
       arms.set(name, arm);
     }
@@ -130,11 +136,13 @@ export function compare(
   metric: Metric = "wall",
 ): Row[] {
   const baseArm = arms.find((a) => a.name === base);
-  if (baseArm === undefined)
+  if (baseArm === undefined) {
     throw new Error(`no arm named ${base}; arms: ${arms.map((a) => a.name).join(", ")}`);
+  }
   const missing = arms.filter((a) => a.times.length > 0 && samples(a, metric).length === 0);
-  if (missing.length > 0)
+  if (missing.length > 0) {
     throw new Error(`no ${metric} samples for ${missing.map((a) => a.name).join(", ")}`);
+  }
   const baseSamples = samples(baseArm, metric);
   const baseMedian = median(baseSamples);
   return arms.map((arm) => {
@@ -149,7 +157,9 @@ export function compare(
       failures: arm.failures,
       ...(arm.memory.length > 0 && { memory: median(arm.memory) }),
     };
-    if (arm === baseArm) return row;
+    if (arm === baseArm) {
+      return row;
+    }
     const change = row.median / baseMedian - 1;
     // Arms that each repeat one value differ deterministically, and the median
     // test, which counts tied relabelings as extreme, would never star them.
@@ -192,7 +202,9 @@ export function render(rows: Row[], markdown: boolean, metric: Metric = "wall"):
     r.memory === undefined ? "" : (r.memory / 1e6).toFixed(1),
     r.failures === 0 ? "" : String(r.failures),
   ]);
-  if (!markdown) return table([header, ...body]);
+  if (!markdown) {
+    return table([header, ...body]);
+  }
   return [
     markdownRow(header),
     markdownRow(header.map((_, i) => (i === 0 ? "---" : "---:"))),
@@ -225,7 +237,9 @@ export function flagged(meta: Meta): number[] {
 export function loadSummary(meta: Meta): string {
   const loaded = flagged(meta);
   const head = `hypothesis: ${meta.hypothesis}`;
-  if (loaded.length === 0) return `${head}\nload: no round above 2×${meta.ncpu} cpus`;
+  if (loaded.length === 0) {
+    return `${head}\nload: no round above 2×${meta.ncpu} cpus`;
+  }
   return `${head}\nload: ${loaded.length} of ${meta.rounds.length} rounds above 2×${meta.ncpu} cpus (${loaded.join(", ")}). Re-run an accept that rests on them`;
 }
 
@@ -299,7 +313,9 @@ async function readExports(
 
 function number(value: string): number {
   const n = Number(value);
-  if (Number.isNaN(n)) throw new InvalidArgumentError("Not a number.");
+  if (Number.isNaN(n)) {
+    throw new InvalidArgumentError("Not a number.");
+  }
   return n;
 }
 
@@ -308,8 +324,9 @@ function collect(value: string, previous: string[] = []): string[] {
 }
 
 function parseMetric(value: string): Metric {
-  if (value !== "wall" && value !== "memory")
+  if (value !== "wall" && value !== "memory") {
     throw new InvalidArgumentError("--metric is wall or memory");
+  }
   return value;
 }
 
@@ -335,19 +352,27 @@ const runCmd = new Command("run")
   .action(async (out, hyperfineArgs, flags) => {
     const arms = flags.arm.map((spec) => {
       const eq = spec.indexOf("=");
-      if (eq < 1) throw new Error(`--arm expects name=command, got ${spec}`);
+      if (eq < 1) {
+        throw new Error(`--arm expects name=command, got ${spec}`);
+      }
       return { name: spec.slice(0, eq), command: spec.slice(eq + 1) };
     });
-    if (arms.length < 2) throw new Error("give at least two --arm flags");
+    if (arms.length < 2) {
+      throw new Error("give at least two --arm flags");
+    }
     const hypothesis = flags.hypothesis?.trim() ?? "";
-    if (hypothesis === "")
+    if (hypothesis === "") {
       throw new Error(
         "give --hypothesis before measuring: the profile entry, the metric, and the expected move, or 'A/A' for a noise floor",
       );
-    if (Bun.which("hyperfine") === null) throw new Error("hyperfine not found on PATH");
+    }
+    if (Bun.which("hyperfine") === null) {
+      throw new Error("hyperfine not found on PATH");
+    }
     mkdirSync(out, { recursive: true });
-    if (readdirSync(out).some((f) => f.endsWith(".json")))
+    if (readdirSync(out).some((f) => f.endsWith(".json"))) {
       throw new Error(`${out} already holds exports; report would pool them with this run`);
+    }
     const ncpu = availableParallelism();
     const meta: Meta = { hypothesis, started: new Date().toISOString(), ncpu, arms, rounds: [] };
     const metaPath = join(out, META);
@@ -393,10 +418,11 @@ async function runRounds(
     meta.rounds.push({ order: ordered.map((a) => a.name), loadBefore, loadAfter });
     // oxlint-disable-next-line no-await-in-loop -- rounds run one after another, and each records its load before the next starts.
     await Bun.write(metaPath, JSON.stringify(meta, null, 2));
-    if (proc.exitCode !== 0)
+    if (proc.exitCode !== 0) {
       throw new Error(
         `hyperfine exited ${proc.exitCode} in round ${round + 1}, which it does when a run exits nonzero. Pass -i after -- to record the failed run instead`,
       );
+    }
     // oxlint-disable-next-line no-await-in-loop -- rounds run one after another, and each reports before the next starts.
     const pooled = pool([Export.parse(await Bun.file(out).json())]);
     const loaded = Math.max(loadBefore, loadAfter) > 2 * meta.ncpu ? " ⚠" : "";
@@ -404,10 +430,11 @@ async function runRounds(
       `  ${progress(pooled)}  load ${loadBefore.toFixed(0)}→${loadAfter.toFixed(0)} /${meta.ncpu}cpu${loaded}`,
     );
     const failed = pooled.filter((a) => a.failures > 0).map((a) => a.name);
-    if (failed.length > 0)
+    if (failed.length > 0) {
       throw new Error(
         `${failed.join(", ")} failed in round ${round + 1}. Run each once with its output visible to find the cause before measuring`,
       );
+    }
   }
 }
 
@@ -429,9 +456,13 @@ const reportCmd = new Command("report")
   .action(async (exports, flags) => {
     const arms = pool(await readExports(exports));
     const base = flags.base ?? arms[0]?.name;
-    if (base === undefined) throw new Error("no results found");
+    if (base === undefined) {
+      throw new Error("no results found");
+    }
     const metas = await readMeta(exports);
-    for (const { meta } of metas) console.log(`${loadSummary(meta)}\n`);
+    for (const { meta } of metas) {
+      console.log(`${loadSummary(meta)}\n`);
+    }
     const report = (pooled: Arm[]) =>
       render(
         compare(pooled, base, flags.alpha, flags.minEffect, Math.random, flags.metric),

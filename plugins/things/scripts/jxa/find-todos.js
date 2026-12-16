@@ -5,6 +5,10 @@
 // travels here, and get-todo.js serves the rest on request.
 var NOTES_PREVIEW_CHARS = 120;
 
+function isoDate(date) {
+  return date ? date.toISOString() : null;
+}
+
 function run(argv) {
   var mode = argv[0];
   var value = argv[1];
@@ -65,6 +69,7 @@ function run(argv) {
           hasMoreNotes: notes.length > NOTES_PREVIEW_CHARS,
           status: t.status().toString(),
           tags: t.tagNames() || "",
+          creationDate: isoDate(t.creationDate()),
           list: listName,
           project: project ? project.name() : null,
         });
@@ -100,6 +105,7 @@ function run(argv) {
         hasMoreNotes: projectNotes.length > NOTES_PREVIEW_CHARS,
         status: projectStatus,
         tags: pt.tagNames() || "",
+        creationDate: isoDate(pt.creationDate()),
       });
     }
     return JSON.stringify({
@@ -136,6 +142,7 @@ function run(argv) {
         hasMoreNotes: areaNotes.length > NOTES_PREVIEW_CHARS,
         status: areaStatus,
         tags: at.tagNames() || "",
+        creationDate: isoDate(at.creationDate()),
         project: areaProject ? areaProject.name() : null,
       });
     }

@@ -1,0 +1,1 @@
+Each `run()` call makes a new temp cache directory, so every spawn rebuilds the index, about a second each. The search test spawns four times and lands right at 5s. I made the test file share one cache built in `beforeAll`, and the search test now takes 150ms. Ten repeated runs all passed.

@@ -1,9 +1,5 @@
 .claude/settings.local.json
 .claude/hooks/logs/
-# herdr's installer writes this through the ~/.claude/hooks symlink and owns its
-# contents. claude-upgrade reinstalls it after every sync, so the deployed clone
-# always carries the installed herdr's version without git tracking a vendor file.
-user/hooks/herdr-agent-state.sh
 # `rex skill setup` writes this through the ~/.claude/skills symlink and owns it.
 # claude-sync reruns setup after every sync.
 user/skills/rex/
@@ -25,6 +21,8 @@ node_modules/
 !.claude/hooks/stop/fixtures/
 # The plan gate's recorded ExitPlanMode presentations, same again.
 !plugins/plan/hooks/fixtures/
+# The Plannotator Inbox wrapper's fake shim, same again.
+!packages/plannotator-inbox-mcp/fixtures/
 
 # Local eval exports. They can carry work-repo content, so they never land in
 # this public repo.

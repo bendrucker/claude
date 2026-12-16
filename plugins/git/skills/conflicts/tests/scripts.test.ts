@@ -2,12 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { $ } from "bun";
 import { z } from "zod";
-import {
-  createConflictFixture,
-  createDivergenceFixture,
-  type DivergenceFixture,
-  type Fixture,
-} from "./fixtures/setup";
+import { createConflictFixture, createDivergenceFixture } from "./fixtures/setup";
+import type { DivergenceFixture, Fixture } from "./fixtures/setup";
 
 const scriptsDir = join(import.meta.dirname, "..", "scripts");
 

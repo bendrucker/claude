@@ -1,4 +1,5 @@
-import { type Segment, splitPrefix } from "./command";
+import { splitPrefix } from "./command";
+import type { Segment } from "./command";
 
 /** A pool of commands that may run at most `limit` at once on the machine. */
 export interface Cap {
@@ -16,7 +17,9 @@ export function parseCaps(entries: readonly string[]): { caps: Cap[]; invalid: s
   for (const entry of entries) {
     const match = ENTRY.exec(entry);
     try {
-      if (match === null) throw new Error("not pool:limit:regex");
+      if (match === null) {
+        throw new Error("not pool:limit:regex");
+      }
       caps.push({
         pool: match[1] ?? "",
         limit: Number(match[2]),
@@ -53,10 +56,16 @@ export function plan(caps: readonly Cap[], segments: Segment[]): Plan {
       .argv.filter((word) => !/\s/.test(word))
       .join(" ");
     const cap = poolOf(caps, line);
-    if (cap === undefined) continue;
+    if (cap === undefined) {
+      continue;
+    }
     pools.push(cap.pool);
-    if (isBackground) backgrounded++;
-    if (PARALLEL_RUNNERS.test(line)) fanned = true;
+    if (isBackground) {
+      backgrounded++;
+    }
+    if (PARALLEL_RUNNERS.test(line)) {
+      fanned = true;
+    }
   }
   // A backgrounded job inside a loop starts one job per iteration at once.
   const isParallel = fanned || (backgrounded > 0 && (pools.length > 1 || isLoop));
@@ -78,23 +87,37 @@ export function processes(caps: readonly Cap[], ps: string): Processes {
     .split("\n")
     .map((line) => /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line))
     .filter((match) => match !== null)
-    .map(([, pid, ppid, command]) => ({ pid, ppid, command: command ?? "" }));
-  const pools = new Map(rows.map(({ pid, command }) => [pid, poolOf(caps, command)?.pool]));
+    .map(([, pid, ppid, command = ""]) => ({
+      pid,
+      ppid,
+      command,
+      isSession: basename(command.split(" ")[0]) === "claude",
+    }));
+  // A session's argv includes its prompt, which may mention a capped tool.
+  const pools = new Map(
+    rows.map(({ pid, command, isSession }) => [
+      pid,
+      isSession ? undefined : poolOf(caps, command)?.pool,
+    ]),
+  );
   const running: string[] = [];
   for (const { pid, ppid } of rows) {
     const pool = pools.get(pid);
     // Wrappers (`zsh -c`, `npm exec`) and workers repeat a job's words, so
     // only the top of a matching tree counts.
-    if (pool !== undefined && pools.get(ppid) !== pool) running.push(pool);
+    if (pool !== undefined && pools.get(ppid) !== pool) {
+      running.push(pool);
+    }
   }
-  const sessions = rows.filter(({ command }) => basename(command.split(" ")[0]) === "claude");
-  return { running, sessions: sessions.length };
+  return { running, sessions: rows.filter(({ isSession }) => isSession).length };
 }
 
 /** Parses `sysctl -n vm.loadavg hw.ncpu kern.memorystatus_vm_pressure_level`. */
 export function loadPerCore(sysctl: string): number | undefined {
   const match = /\{\s*([\d.]+)[^}]*\}\s+(\d+)/.exec(sysctl);
-  if (match === null) return undefined;
+  if (match === null) {
+    return undefined;
+  }
   const cores = Number(match[2]);
   return cores > 0 ? Number(match[1]) / cores : undefined;
 }
@@ -124,7 +147,9 @@ export function judge(
   machine: Machine,
   refuse: number,
 ): Verdict {
-  if (pools.length === 0) return {};
+  if (pools.length === 0) {
+    return {};
+  }
   const jobs = pools.join(", ");
   if (isParallel) {
     return {

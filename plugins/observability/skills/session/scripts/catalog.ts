@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 import { join, relative } from "node:path";
-import { loadQueryHeaders, type QueryHeader } from "./query-header";
+import { loadQueryHeaders } from "./query-header";
+import type { QueryHeader } from "./query-header";
 
 const REFERENCES_DIR = join(import.meta.dirname, "..", "references");
 export const CATALOG_PATH = join(REFERENCES_DIR, "catalog.md");
@@ -61,14 +62,18 @@ function replaceRegion(text: string, id: string, body: string): string {
   const close = `<!-- /generated:${id} -->`;
   const start = text.indexOf(open);
   const end = text.indexOf(close);
-  if (start === -1 || end === -1 || end < start) throw new Error(`no generated:${id} region`);
+  if (start === -1 || end === -1 || end < start) {
+    throw new Error(`no generated:${id} region`);
+  }
   return `${text.slice(0, start)}${open}\n${body}\n${text.slice(end)}`;
 }
 
 export function renderCatalog(headers: QueryHeader[], current: string): string {
   const indexed = headers.filter((header) => header.reads === "index");
   const onDisk = headers.filter((header) => header.reads === "disk");
-  if (onDisk.length === 0) throw new Error("no on-disk queries; the section would render empty");
+  if (onDisk.length === 0) {
+    throw new Error("no on-disk queries; the section would render empty");
+  }
 
   return replaceRegion(
     replaceRegion(current, "queries", indexed.map(renderEntry).join("\n")),
@@ -81,14 +86,18 @@ function renderDimensionTable(headers: QueryHeader[]): string {
   const known = new Set<string>(DIMENSIONS.map((dimension) => dimension.slug));
   for (const header of headers) {
     const unknown = header.dimensions.filter((slug) => !known.has(slug));
-    if (unknown.length > 0) throw new Error(`${header.name}: unknown dimension ${unknown[0]}`);
+    if (unknown.length > 0) {
+      throw new Error(`${header.name}: unknown dimension ${unknown[0]}`);
+    }
   }
 
   const rows = DIMENSIONS.map((dimension) => {
     const queries = headers
       .filter((header) => header.dimensions.some((slug) => slug === dimension.slug))
       .map((header) => `\`${header.name}\``);
-    if (queries.length === 0) throw new Error(`no query claims dimension ${dimension.slug}`);
+    if (queries.length === 0) {
+      throw new Error(`no query claims dimension ${dimension.slug}`);
+    }
     const surfaces = dimension.surfaces.map(renderSurface);
     return `| ${dimension.label} | ${queries.join(", ")} | ${surfaces.join(", ")} |`;
   });

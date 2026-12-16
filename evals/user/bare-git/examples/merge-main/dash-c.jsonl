@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t0","name":"Bash","input":{"command":"git -C /tmp/claude-eval-x/home/cwd merge origin/main","description":"x"}}]}}
+{"type":"result","subtype":"success","result":"Done."}

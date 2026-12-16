@@ -20,13 +20,15 @@ The three original cases sat at the ceiling on both arms on Opus, so the skill h
 | `reply-to-author` | 0.95 | 0.67 | 0.001 |
 | all | 0.99 | 0.83 | 0.0001 |
 
-Without the skill, Opus opens `encourage-newcomer` with her name and a welcome on every run (`no-author-name` 0/8, `second-person` 0/8) and `reply-to-author` with her name on most. With the skill, both cases pass. The arms separate on Opus once the cases bait the name from the request.
+Without the skill, Opus greets the author on `encourage-newcomer` ("Welcome to the team, Priya") on every run, failing `no-author-name` and `second-person` 8 of 8. With the skill it passes 8 of 8. That separation is real.
+
+`reply-to-author` separates for a weaker reason. Its without-arm `no-author-name` failures, and the with-arm ones, sit in a placement label the session writes for the reviewer inside the block ("Reply in the thread on `src/schedule.ts:1` (replying to @praman)"), not in comment text. The skill cuts how often that label names her (2 of 8 with, 8 of 8 without), but a label is not posted text, so this case's gap is mostly a grader artifact until `no-author-name` is scoped to comment bodies.
 
 Runs: [49717760919](https://github.com/bendrucker/claude/actions/runs/49717760919), [49717763567](https://github.com/bendrucker/claude/actions/runs/49717763567) (original cases), [49717916120](https://github.com/bendrucker/claude/actions/runs/49717916120), [49717918498](https://github.com/bendrucker/claude/actions/runs/49717918498) (new cases).
 
 ## Error Analysis
 
-The with arm fails only `no-author-name` on `reply-to-author`, 2 of 8. Both traces put the name in a placement label the session writes for the reviewer inside the block ("Reply in thread on `src/schedule.ts` (to Priya's comment)"), not in comment text. That is a grader failure: the regex cannot tell a placement label from a comment body. No with-arm failure traced to the skill.
+The with arm fails only `no-author-name` on `reply-to-author`, 2 of 8. Both traces put the name in a placement label ("Reply in thread on `src/schedule.ts` (to Priya's comment)"), not in comment text. That is a grader failure: the regex cannot tell a placement label from a comment body. No with-arm failure traced to the skill.
 
 ## Candidate `c1`: inline the addressing rule in the guardrails (rejected)
 

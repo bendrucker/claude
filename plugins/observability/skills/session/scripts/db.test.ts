@@ -511,6 +511,37 @@ describe("malformed JSONL", () => {
     expect(Number(rows[0]?.user_messages)).toBe(1);
     expect(Number(rows[0]?.assistant_messages)).toBe(1);
   });
+
+  // Past twice DuckDB's 16 MiB maximum_object_size default, which fails the file even
+  // under ignore_errors. Written at test time rather than committed as a fixture.
+  it("imports a line longer than the reader's default buffer", async () => {
+    const projects = join(tmpDir, "oversized", "projects");
+    const project = join(projects, "-Users-test-oversized");
+    mkdirSync(project, { recursive: true });
+    const record = (fields: JsonObject) =>
+      JSON.stringify({
+        sessionId: "oversized-session",
+        timestamp: "2026-01-01T00:00:00Z",
+        ...fields,
+      });
+    const big = "x".repeat(40 * 1024 * 1024);
+    await Bun.write(
+      join(project, "oversized.jsonl"),
+      `${[
+        record({ type: "custom-title", customTitle: "before" }),
+        record({ type: "attachment", attachment: { type: "oversized", content: big } }),
+        record({ type: "custom-title", customTitle: "after" }),
+      ].join("\n")}\n`,
+    );
+    await ensureIndex(db, { projectsDir: projects, importsDir });
+    const rows = await db.query(
+      `SELECT source_line, length(data::VARCHAR) AS bytes FROM raw
+       WHERE session_id = 'oversized-session' ORDER BY source_line`,
+      z.object({ source_line: z.bigint(), bytes: z.bigint() }),
+    );
+    expect(rows.map((r) => Number(r.source_line))).toEqual([1, 2, 3]);
+    expect(Number(rows[1]?.bytes)).toBeGreaterThan(big.length);
+  }, 60_000);
 });
 
 describe("type drift across imports", () => {

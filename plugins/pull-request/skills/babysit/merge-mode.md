@@ -9,10 +9,10 @@ Read state with `gh pr view --json mergeable,mergeStateStatus,reviewDecision,sta
 On GitHub, check stack membership, because `gh pr merge` fails on a stacked PR:
 
 ```
-gh api graphql -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){stack{number size}}}}' -F owner=<owner> -F repo=<repo> -F number=<n>
+gh api "repos/<owner>/<repo>/stacks?pull_request=<n>"
 ```
 
-`"stack": null` takes the unstacked path. Anything else takes [Stacked PRs](#stacked-prs).
+`[]` takes the unstacked path. Anything else takes [Stacked PRs](#stacked-prs).
 
 ## Submit
 

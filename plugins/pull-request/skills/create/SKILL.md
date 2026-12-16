@@ -92,7 +92,7 @@ When the context above shows a detected PR template, load [`references/template.
    - **GitLab**: `glab mr create --title "..." --description-file tmp/pr-body-<branch>.md`
    - Upload a screenshot or recording the body references by local path. GitHub: load `github:attach`, then pass `--attach ./shot.png` per file on `gh pr create`, which rewrites the reference to the uploaded asset. GitLab: pass `--attach ./shot.png` per file on `glab mr create`.
    - Keep the branch name in the body filename so concurrent agents use separate files. Writing the file with a quoted heredoc (`cat > tmp/pr-body-<branch>.md <<'EOF'`) in the same call as the create command works, because the validation hook reads the heredoc directly.
-1. Chain a GitHub stack layer into its stack once the PR exists. Load `github:stack` for the `gh stack link` forms, the detection query that picks between them, and what an exit code 9 means.
+1. Chain a GitHub stack layer into its stack once the PR exists. Load `github:stack` for the link forms, the REST fallback where `gh stack` is missing, the detection call that picks between them, and what an exit code 9 means.
 1. When `--[no-]auto` resolves on, enable auto-merge per [`references/merge.md`](references/merge.md).
 1. On a corporate or internal repo, suggest reviewers for the user to choose from and assign only the ones the user accepts. Load [`references/reviewers.md`](references/reviewers.md) for the visibility gate, the ranking script (`${CLAUDE_PLUGIN_ROOT}/scripts/suggest-reviewers.ts`), and username resolution.
 

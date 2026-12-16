@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import {
   evidenceReason,
   evidenceSection,
-  hasEvidence,
   judgeEvidence,
   readSessionRecord,
   shapeFlaws,
@@ -20,12 +19,21 @@ function transcript(...runs: [command: string, output: string][]): string {
       JSON.stringify({
         type: "assistant",
         message: {
-          content: [{ type: "tool_use", id: `t${index}`, name: "Bash", input: { command } }],
+          content: [
+            {
+              type: "tool_use",
+              id: `t${index}`,
+              name: "Bash",
+              input: { command },
+            },
+          ],
         },
       }),
       JSON.stringify({
         type: "user",
-        message: { content: [{ type: "tool_result", tool_use_id: `t${index}`, content: output }] },
+        message: {
+          content: [{ type: "tool_result", tool_use_id: `t${index}`, content: output }],
+        },
       }),
     ])
     .join("\n");
@@ -39,7 +47,7 @@ const SESSION = transcript(
   ["curl -s localhost:3000/flags | jq .beta", "\u001b[32mtrue\u001b[0m"],
 );
 
-describe("hasEvidence", () => {
+describe("evidenceSection", () => {
   test.each<[string, string, boolean]>([
     ["fenced output under the heading", WITH, true],
     [
@@ -59,7 +67,7 @@ describe("hasEvidence", () => {
     ["the word inside prose", "The evidence is in the logs.", false],
     ["a heading inside fenced code", "```\n## Evidence\nran\n```", false],
   ])("%s", (_name, body, expected) => {
-    expect(hasEvidence(body)).toBe(expected);
+    expect(evidenceSection(body) !== null).toBe(expected);
   });
 });
 
@@ -84,6 +92,23 @@ describe("shapeFlaws", () => {
     ["filler", "See diff.", ["no-substance"]],
     ["a command with no output", "```\n$ bun test\n```", ["bare-command"]],
     ["an empty gap", "Not verified: n/a", ["no-substance"]],
+    ["a fenced diff", "```diff\n-  channel: ops\n+  channel: integrations\n```", ["diff-echo"]],
+    [
+      "an unlabeled diff",
+      "```\ndiff --git a/alerts.yaml b/alerts.yaml\n@@ -3 +3 @@\n-  channel: ops\n+  channel: integrations\n```",
+      ["diff-echo"],
+    ],
+    ["ruff output", "```\n$ ruff check .\nAll checks passed!\n```", ["lint-only"]],
+    [
+      "mypy output",
+      "```\n$ mypy src\nSuccess: no issues found in 12 source files\n```",
+      ["lint-only"],
+    ],
+    [
+      "formatter output",
+      "```\n$ ruff format --check .\n14 files already formatted\n```",
+      ["lint-only"],
+    ],
   ])("refuses %s", (_name, section, expected) => {
     expect(flawIds(section)).toEqual(expected);
   });
@@ -100,6 +125,14 @@ describe("shapeFlaws", () => {
     ],
     ["an honest gap", "Not verified: the iOS build, since this machine has no simulator."],
     ["output beside a template checklist", "- [x] Tests added\n\n```\n 3 pass\n```"],
+    [
+      "one sentence of real-world evidence",
+      "The alert's last fire was real: the CRM rejected the integration's login with invalid_client_id.",
+    ],
+    [
+      "lint findings",
+      "```\n$ ruff check .\nsrc/a.py:3:1: F401 'os' imported but unused\nFound 1 error.\n```",
+    ],
   ])("accepts %s", (_name, section) => {
     expect(flawIds(section)).toEqual([]);
   });
@@ -160,30 +193,27 @@ describe("judgeEvidence", () => {
     };
   }
 
+  const CLAIM = "Adds a flag.\n\n## Evidence\n\nAll tests pass.";
+
   test.each<[string, string, Partial<EvidenceSources>, boolean, EvidenceWaiver | null]>([
     ["a create with evidence", WITH, {}, false, null],
-    ["a create without it", WITHOUT, {}, true, null],
-    ["a body Ben approved", WITHOUT, { endorsed: () => Promise.resolve(true) }, false, "endorsed"],
-    ["an edit that sets no body", "", { creates: false }, false, "no-body"],
-    ["an edit of a PR that never had it", WITHOUT, { creates: false }, false, "current-body"],
+    ["a create with no section", WITHOUT, {}, false, null],
+    ["a create with a claim", CLAIM, {}, true, null],
+    ["a claim Ben approved", CLAIM, { endorsed: () => Promise.resolve(true) }, false, "endorsed"],
     [
-      "an edit that drops the PR's evidence",
-      WITHOUT,
-      { creates: false, currentBody: () => Promise.resolve(WITH) },
-      true,
-      null,
-    ],
-    ["a draft for a new PR", WITHOUT, { creates: null }, true, null],
-    [
-      "a draft for a PR that never had it",
-      WITHOUT,
-      { creates: null, currentBody: () => Promise.resolve(WITHOUT) },
+      "an edit that keeps the PR's own claim",
+      CLAIM,
+      { creates: false, currentBody: () => Promise.resolve(CLAIM) },
       false,
       "current-body",
     ],
-  ])("%s", async (_name, body, overrides, missing, waiver) => {
+    ["a draft for a new PR with a claim", CLAIM, { creates: null }, true, null],
+  ])("%s", async (_name, body, overrides, flawed, waiver) => {
     const verdict = await judgeEvidence(body, sources(overrides));
-    expect({ missing: verdict.missing, waiver: verdict.waiver }).toEqual({ missing, waiver });
+    expect({
+      flawed: verdict.flaws.length > 0,
+      waiver: verdict.waiver,
+    }).toEqual({ flawed, waiver });
   });
 
   const FAKE = "Adds a flag.\n\n## Evidence\n\n```\n$ bun test\n 42 pass\n```";

@@ -94,7 +94,7 @@ export async function processInput(
     currentBody: () => (current ??= waivers.currentBody(command, effectiveCwd(command, cwd))),
   };
   const verdict = await judgeLimits(body, sources);
-  // Only a body the command sets owes evidence. An unreadable one is denied on
+  // Only a body the command sets has its evidence checked. An unreadable one is denied on
   // its own, and a command that sets none leaves the body to the CLI.
   const evidence =
     resolved.kind === "text"

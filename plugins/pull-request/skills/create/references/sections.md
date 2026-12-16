@@ -23,7 +23,7 @@ A change to existing behavior can open instead with two lines, `Before:` and `Af
 
 After the paragraph, add at most two short sentences, each holding a fact a reviewer would get wrong without being told. Take them from this list, in order:
 
-- Evidence that answers the reviewer's first question, led by its verdict ("The benchmark shows no regression.") and then the figure.
+- The evidence (see Evidence below), led by its verdict ("The benchmark shows no regression.") and then the figure.
 - The constraint behind a design choice (why a threshold, default, or limit is set where it is).
 - The scope ("Only the CI profile sets the limit.").
 - A dependency on another PR.
@@ -36,16 +36,16 @@ Aim for about 60 words. The hook limits listed in the context are hard caps, so 
 
 ## Evidence
 
-End the body with an `## Evidence` section, after any `## Deferred` list and before the closing reference. It lets the reviewer judge the change without re-running it. The hook denies a new PR without one, and an edit that drops it.
+Evidence shows the change's claim is right, so the reviewer can judge it without re-running anything. Proof that the edit was made, or that lint ran, is never evidence. For a code change it is usually a run of the changed behavior: a repro before and after, an end-to-end run, an eval, then the test that covers it. For a config, routing, or prose change it is usually a real-world observation, such as a data query, an incident, or an alert's fire history.
 
-- Each command you ran to check the change, in a fenced block with its real output, trimmed to the lines that prove the point. Copy commands and output from this session's tool results, marking cuts with `...`. The hook matches every fenced line against the session transcript and denies one it can't find.
-- Lead with the check closest to real use: a repro of the bug before and after, an end-to-end run, an eval. The test run that covers the change comes after.
-- A manual check gets one line saying what you did and what you observed.
-- A `Not verified:` line naming what you didn't check and why. Leave it off only when nothing was left unchecked.
+Put a single observation in the body as one plain sentence: "The alert's last fire was real: the CRM rejected the integration's login with `invalid_client_id`." Use an `## Evidence` section, after any `## Deferred` list and before the closing reference, only when there is command output to show.
 
-The section shows results. It never asserts them: "tests pass", "CI is green", "verified locally", and "works as expected" are denied there, and so are a ticked checklist and a command with no output. Pick the check that exercises the changed behavior, and show the output line that proves it. Unrelated output proves nothing, even when it is real.
+- Show each command in a fenced block with its real output, trimmed to the lines that prove the point. Copy commands and output from this session's tool results, marking cuts with `...`. The hook matches every fenced line against the session transcript and denies one it can't find.
+- Never echo the diff. The reviewer already has it, and the hook denies a fenced diff.
+- Leave out lint, format, and type-check output unless the change is about them. The hook denies a block whose only output is a clean run.
+- Add a `Not verified:` line only for a check this change needs that nothing else runs, with the reason. Leave off checks CI runs anyway, such as lint or a plan the pipeline posts.
 
-When you checked nothing, say so in a `Not verified:` line with the reason. Fenced output doesn't count toward the limits, and the lines outside it do.
+Evidence shows results. It never asserts them: "tests pass", "CI is green", "verified locally", and "works as expected" are denied in the section, and so are a ticked checklist and a command with no output. Unrelated output proves nothing, even when it is real. When nothing beyond the motivation justifies the change, skip it. Fenced output is exempt from the limits, while the lines outside it count.
 
 ## Selection
 
@@ -55,7 +55,7 @@ These stay in the session, even when they were hard-won:
 
 - Alternatives you rejected.
 - The mechanism: file paths, type names, the type it introduces, what a helper takes, what the query counts, the README it updates.
-- Verification outside the Evidence section, and claims about what stays byte-identical.
+- Verification that doesn't show the change is right, such as a lint run or a check CI repeats, and claims about what stays byte-identical.
 - Cleanup and side fixes in the same diff, including removed tests and sandbox or config fixes the change needed to run.
 - Figures for spend, counts, and history, other than the one measurement in the paragraph.
 - Follow-ups, bugs, and ideas outside this change's goal. They belong in an issue.
@@ -71,7 +71,7 @@ After drafting, run a cut pass before writing the file. Tag each sentence with t
 - `figure`: the one measurement at the failure's scale.
 - `fact`: a sentence from the list after the paragraph, at most two.
 - `deferred`: an item in the `## Deferred` list.
-- `evidence`: a line or block in the `## Evidence` section.
+- `evidence`: the evidence sentence, or a line or block in the `## Evidence` section.
 - `ref`: the closing issue reference.
 
 Delete every sentence without a tag, and every sentence past a tag's limit. When a tagged sentence also states a second fact, cut the second fact. The body is done when every sentence carries a tag. Write the body without the tags.

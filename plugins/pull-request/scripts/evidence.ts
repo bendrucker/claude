@@ -1,9 +1,10 @@
-// Whether a PR body carries an evidence section: what the session ran and what
-// it showed, so a reviewer can judge the change without re-running it. A
-// section only counts when it holds something a reviewer can check: output the
-// session produced, an observation, or a named gap. Claims that a suite or CI
-// passed, a heading over filler, and output the session never printed are the
-// forms an agent reaches for when it owes evidence it doesn't have.
+// Whether a PR body's evidence section shows why the change is right, so a
+// reviewer can judge it without re-running it. The section is optional, since
+// one observation reads best as a sentence in the body. When present, it only
+// counts when it holds something a reviewer can check: output the session
+// produced, an observation, or a named gap. Pass claims, a
+// heading over filler, an echo of the diff, lint output, and output the session
+// never printed are the forms an agent reaches for when padding the section.
 
 import type { RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
@@ -20,12 +21,20 @@ export interface EvidenceSection {
   text: string;
   /** Paragraph and list-item text outside fences, one entry per line. */
   prose: string[];
-  /** The lines of each fenced block. */
-  fences: string[][];
+  /** Each fenced block's info-string language and lines. */
+  fences: Fence[];
+}
+
+export interface Fence {
+  lang: string | null;
+  lines: string[];
 }
 
 function parse(body: string): RootContent[] {
-  return fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] }).children;
+  return fromMarkdown(body, {
+    extensions: [gfm()],
+    mdastExtensions: [gfmFromMarkdown()],
+  }).children;
 }
 
 // Task-list items restate a checklist, not a result, so they add no prose.
@@ -71,10 +80,13 @@ export function evidenceSection(body: string): EvidenceSection | null {
     const start = content[0]?.position?.start.offset ?? 0;
     const end = content.at(-1)?.position?.end.offset ?? start;
     const prose: string[] = [];
-    const fences: string[][] = [];
+    const fences: Fence[] = [];
     for (const child of content) {
       if (child.type === "code") {
-        fences.push(child.value.split("\n"));
+        fences.push({
+          lang: child.lang ?? null,
+          lines: child.value.split("\n"),
+        });
       } else {
         proseLines(child, prose);
       }
@@ -82,11 +94,6 @@ export function evidenceSection(body: string): EvidenceSection | null {
     return { text: body.slice(start, end), prose, fences };
   }
   return null;
-}
-
-/** Whether the body has an evidence heading with something under it. */
-export function hasEvidence(body: string): boolean {
-  return evidenceSection(body) !== null;
 }
 
 // A result asserted in prose. The output that would show it belongs in a fence.
@@ -109,7 +116,20 @@ function words(line: string): number {
 
 const COMMAND = /^\$ +(.+)$/;
 
-export type EvidenceFlawId = "claim" | "bare-command" | "no-substance" | "unproven";
+// A unified diff's file and hunk headers, which appear only in a pasted diff.
+const DIFF_HEADER = /^(?:diff --git |@@ -\d)/;
+
+// The whole output of a clean linter, formatter, or type-checker run.
+const LINT_PASS =
+  /^(?:all checks passed!?|success: no issues found\b.*|found 0 errors\b.*|0 problems\b.*|\d+ files? (?:left unchanged|already formatted|would be left unchanged)\b.*|checked \d+ files? in .*no fixes (?:applied|needed)\.?)$/i;
+
+export type EvidenceFlawId =
+  | "claim"
+  | "bare-command"
+  | "no-substance"
+  | "unproven"
+  | "diff-echo"
+  | "lint-only";
 
 export interface EvidenceFlaw {
   id: EvidenceFlawId;
@@ -137,11 +157,19 @@ export function shapeFlaws(section: EvidenceSection): EvidenceFlaw[] {
       observed = true;
     }
   }
-  for (const lines of section.fences) {
-    const content = lines.map((line) => line.trim()).filter((line) => line !== "");
-    if (content.length > 0 && content.every((line) => COMMAND.test(line))) {
+  for (const fence of section.fences) {
+    const content = fence.lines.map((line) => line.trim()).filter((line) => line !== "");
+    const output = content.filter((line) => !COMMAND.test(line));
+    if (content.length === 0) {
+      continue;
+    }
+    if (fence.lang === "diff" || content.some((line) => DIFF_HEADER.test(line))) {
+      flaws.push({ id: "diff-echo", detail: quote(content[0] ?? "") });
+    } else if (output.length === 0) {
       flaws.push({ id: "bare-command", detail: quote(content[0] ?? "") });
-    } else if (content.length > 0) {
+    } else if (output.every((line) => LINT_PASS.test(line))) {
+      flaws.push({ id: "lint-only", detail: quote(output[0] ?? "") });
+    } else {
       observed = true;
     }
   }
@@ -178,7 +206,10 @@ const Block = z.looseObject({
   id: z.string().optional(),
   name: z.string().optional(),
   input: z
-    .looseObject({ command: z.unknown().optional(), file_path: z.unknown().optional() })
+    .looseObject({
+      command: z.unknown().optional(),
+      file_path: z.unknown().optional(),
+    })
     .optional(),
   tool_use_id: z.string().optional(),
   content: z.unknown().optional(),
@@ -266,7 +297,7 @@ const ELISION = /\s*(?:\.\.\.|…|\[\.\.\.\]|\[…\])\s*/;
 /** The fenced lines the session never ran or printed. */
 export function unprovenLines(section: EvidenceSection, record: SessionRecord): string[] {
   const unproven: string[] = [];
-  for (const raw of section.fences.flat()) {
+  for (const raw of section.fences.flatMap((fence) => fence.lines)) {
     const line = collapse(raw).trim();
     if (line === "") {
       continue;
@@ -286,14 +317,13 @@ export function unprovenLines(section: EvidenceSection, record: SessionRecord): 
   return unproven;
 }
 
-/** Why a body passed with no evidence section, or with a flawed one. */
-export type EvidenceWaiver = "no-body" | "endorsed" | "current-body";
+/** Why a body passed with a flawed evidence section. */
+export type EvidenceWaiver = "endorsed" | "current-body";
 
 /** Whether the fenced output was held to the transcript. */
 export type Provenance = "checked" | "skipped";
 
 export interface EvidenceVerdict {
-  missing: boolean;
   flaws: EvidenceFlaw[];
   waiver: EvidenceWaiver | null;
   provenance: Provenance | null;
@@ -313,13 +343,13 @@ export interface EvidenceSources {
   transcript?: () => Promise<string | null>;
 }
 
-const PASS: EvidenceVerdict = { missing: false, flaws: [], waiver: null, provenance: null };
+const PASS: EvidenceVerdict = { flaws: [], waiver: null, provenance: null };
 
 /**
- * A new PR must carry evidence a reviewer can check. A replaced body must keep
- * evidence the PR already shows, so a PR opened before the requirement, or by
- * hand, can still be edited, and a section carried over unchanged is not held
- * to this session's transcript. Ben's approval waives both.
+ * An evidence section must hold something a reviewer can check. A body without
+ * one passes, since a single observation belongs in the paragraph. A section
+ * carried over unchanged from the PR is not held to this session's transcript,
+ * and Ben's approval waives the check.
  */
 export async function judgeEvidence(
   body: string,
@@ -327,7 +357,7 @@ export async function judgeEvidence(
 ): Promise<EvidenceVerdict> {
   const section = evidenceSection(body);
   if (section === null) {
-    return judgeMissing(body, sources);
+    return PASS;
   }
   const flaws = shapeFlaws(section);
   let provenance: Provenance | null = null;
@@ -357,42 +387,23 @@ export async function judgeEvidence(
   return { ...PASS, flaws, provenance };
 }
 
-async function judgeMissing(body: string, sources: EvidenceSources): Promise<EvidenceVerdict> {
-  if (sources.creates === false && body.trim() === "") {
-    return { ...PASS, waiver: "no-body" };
-  }
-  if (await sources.endorsed(body)) {
-    return { ...PASS, waiver: "endorsed" };
-  }
-  if (sources.creates !== true) {
-    const current = await sources.currentBody();
-    const newPr = current === null && sources.creates === null;
-    if (!newPr && (current === null || !hasEvidence(current))) {
-      return { ...PASS, waiver: "current-body" };
-    }
-  }
-  return { ...PASS, missing: true };
-}
-
-export const EVIDENCE_REASON =
-  "The body has no `## Evidence` section. End it with one that shows what you ran to check the change and what it showed: the commands in a fenced block with their real output, trimmed to the lines that prove the point, any manual or end-to-end check as one line saying what you observed, and a `Not verified:` line naming what you didn't check. Use only runs from this session. When you checked nothing, say so under the heading.";
-
 const FLAW_REASONS: Record<EvidenceFlawId, (details: string[]) => string> = {
   claim: (details) =>
-    `It asserts a result without showing it (${details.join(", ")}). Replace each claim with the command and the output that shows it, or with what you observed, or name it under \`Not verified:\`.`,
+    `It asserts a result without showing it (${details.join(", ")}). Replace each claim with what you observed that shows the change is right, or drop it: CI reports its own checks.`,
   "bare-command": (details) =>
     `A fenced block shows a command with no output (${details.join(", ")}). Paste the lines of its real output that show the result.`,
   "no-substance": () =>
-    "It holds nothing a reviewer can check. Give the output of what you ran, a line saying what you observed, or a `Not verified:` line saying what you didn't check and why.",
+    "It holds nothing a reviewer can check. State the observation that shows the change is right, such as a query result, an incident, or a run of the changed behavior. One sentence in the body does, so drop the section when that is all there is.",
+  "diff-echo": (details) =>
+    `A fenced block repeats the diff (${details.join(", ")}). The reviewer already has it. Show what justifies the change instead.`,
+  "lint-only": (details) =>
+    `A fenced block holds only lint, format, or type-check output (${details.join(", ")}). A clean lint run doesn't show the change is right, so drop it unless the change is about lint.`,
   unproven: (details) =>
     `Fenced lines match no command this session ran and no output it printed (${details.join(", ")}). Copy commands and output from this session's tool results, trimmed with \`...\` where needed. Never retype or compose them.`,
 };
 
 /** The deny reason for a verdict, or null when the body passes. */
 export function evidenceReason(verdict: EvidenceVerdict): string | null {
-  if (verdict.missing) {
-    return EVIDENCE_REASON;
-  }
   if (verdict.flaws.length === 0) {
     return null;
   }

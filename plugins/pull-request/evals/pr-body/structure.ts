@@ -12,6 +12,9 @@ export interface Structure {
   proseWords: number;
   listWords: number;
   collapsedWords: number;
+  /** Words in fenced or collapsed output under an Evidence heading. */
+  evidenceWords: number;
+  /** Fenced, collapsed, and table words outside the Evidence section. */
   hiddenWords: number;
   leadWords: number;
   paragraphs: number;
@@ -56,6 +59,10 @@ const PATH_SPAN =
 // Contrast connectives Claude stacks to justify a decision. Ben's own PRs
 // rarely use two.
 const CONTRAST = /\b(?:instead of|rather than|so that|without)\b/gi;
+
+// The section that holds command output, which the hidden-words guard leaves
+// out. The hook's `evidence.ts` accepts the same headings.
+const EVIDENCE_HEADING = /^(?:evidence|testing|test plan|verification)$/i;
 
 const parsedWallMin = Number(process.env.WALL_MIN_ITEMS);
 export const WALL_MIN_ITEMS =
@@ -106,6 +113,9 @@ interface Acc {
   collapsedWords: number;
   tableWords: number;
   fenceWords: number;
+  evidenceWords: number;
+  /** Whether the walk is inside the Evidence section, which holds command output. */
+  inEvidence: boolean;
   listWords: number;
   headings: number;
   visibleTables: number;
@@ -203,7 +213,9 @@ function visitChildren(children: RootContent[], acc: Acc, collapsed: boolean): v
     }
     const hidden = collapsed || depth > 0;
     if (hidden) {
-      if (node.type === "code") {
+      if (acc.inEvidence) {
+        acc.evidenceWords += countWords(node.type === "code" ? node.value : toString(node));
+      } else if (node.type === "code") {
         if (node.lang !== "mermaid") {
           acc.fenceWords += countWords(node.value);
         }
@@ -217,6 +229,7 @@ function visitChildren(children: RootContent[], acc: Acc, collapsed: boolean): v
       case "heading":
         acc.headings++;
         acc.visibleWords += countWords(toString(node));
+        acc.inEvidence = EVIDENCE_HEADING.test(toString(node).trim());
         break;
       case "paragraph": {
         const text = toString(node);
@@ -252,6 +265,8 @@ function visitChildren(children: RootContent[], acc: Acc, collapsed: boolean): v
         acc.visibleCodeLines += node.value.split("\n").length;
         if (node.lang === "mermaid") {
           acc.mermaidFigures++;
+        } else if (acc.inEvidence) {
+          acc.evidenceWords += countWords(node.value);
         } else {
           acc.fenceWords += countWords(node.value);
         }
@@ -282,6 +297,8 @@ export function measureStructure(body: string): Structure {
     collapsedWords: 0,
     tableWords: 0,
     fenceWords: 0,
+    evidenceWords: 0,
+    inEvidence: false,
     listWords: 0,
     headings: 0,
     visibleTables: 0,
@@ -305,6 +322,7 @@ export function measureStructure(body: string): Structure {
     proseWords: v - acc.listWords,
     listWords: acc.listWords,
     collapsedWords: acc.collapsedWords,
+    evidenceWords: acc.evidenceWords,
     hiddenWords: acc.collapsedWords + acc.tableWords + acc.fenceWords,
     leadWords: firstParagraph ? countWords(toString(firstParagraph)) : 0,
     paragraphs: acc.paragraphWords.length,
@@ -361,7 +379,8 @@ export const limitKeys: LimitKey[] = Object.keys(LIMITS).filter(isLimitKey);
 
 // Trimming a body to fit the limits must not move its prose into <details>,
 // tables, or fences, or pile it into one long list. No baseline body comes near
-// the first, and lists past five items are rare in Ben's own PRs.
+// the first, and lists past five items are rare in Ben's own PRs. Command
+// output in the Evidence section is not moved prose, so the first skips it.
 export const GUARDS = {
   hiddenWords: 60,
   maxItemsPerList: 5,

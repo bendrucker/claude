@@ -1,22 +1,19 @@
 import { describe, expect, test } from "claude-code/testing";
+import { baselineOf, combine, decide } from "./decide.ts";
+import type { Approval, Decision, Promoted } from "./decide.ts";
+import { QUOTE_MAX, messageOf, quotableOf } from "./message.ts";
+import { noiseOf, snapshotOf } from "./snapshot.ts";
+import type { Read, Snapshot } from "./snapshot.ts";
+import { statusOf } from "./status.ts";
 import {
-  parseMerge,
-  decide,
-  messageOf,
-  QUOTE_MAX,
-  quotableOf,
   parseApprovals,
   parseJobs,
+  parseMerge,
   parseNotes,
   parseReviewers,
   parseView,
-  baselineOf,
-  combine,
-  noiseOf,
-  snapshotOf,
-  statusOf,
-} from "./mr.ts";
-import type { Approval, Decision, Promoted, Quote, Job, Read, Snapshot } from "./mr.ts";
+} from "./view.ts";
+import type { Job, Quote } from "./view.ts";
 
 const job = (name: string, status: string, over: Partial<Job> = {}): Job => ({
   id: 100,

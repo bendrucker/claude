@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
-import { execSync } from "node:child_process";
 import { join } from "node:path";
+import { repoRoot } from "./repo-root";
 import { markdown } from "bun";
 import { z } from "zod";
 
@@ -22,10 +22,10 @@ const TEMPLATE_PATHS: Record<Provider, string[]> = {
   ],
 };
 
-export async function findTemplate(provider: Provider, repoRoot: string): Promise<string | null> {
+export async function findTemplate(provider: Provider, root: string): Promise<string | null> {
   const paths = TEMPLATE_PATHS[provider];
   for (const p of paths) {
-    const full = join(repoRoot, p);
+    const full = join(root, p);
     const file = Bun.file(full);
     // oxlint-disable-next-line no-await-in-loop -- first match wins: a later candidate must not be read once an earlier one exists.
     if (await file.exists()) {
@@ -36,17 +36,13 @@ export async function findTemplate(provider: Provider, repoRoot: string): Promis
   return null;
 }
 
-function getRepoRoot(): string {
-  return execSync("git rev-parse --show-toplevel", {
-    encoding: "utf8",
-    stdio: ["pipe", "pipe", "pipe"],
-  }).trim();
-}
-
 if (import.meta.main) {
-  const repoRoot = getRepoRoot();
+  const root = repoRoot();
+  if (root === null) {
+    process.exit(0);
+  }
   const provider = Provider.safeParse(process.argv[2]).data ?? "github";
-  const template = await findTemplate(provider, repoRoot);
+  const template = await findTemplate(provider, root);
   if (template != null && template !== "") {
     process.stdout.write(markdown.ansi(template));
   }

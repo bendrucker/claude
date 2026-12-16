@@ -130,7 +130,7 @@
       "source": {
         "source": "github",
         "repo": "backnotprop/plannotator",
-        "ref": "v0.29.34"
+        "ref": "v0.29.35"
       }
     }
   },
@@ -214,6 +214,7 @@
         "~/.cache",
         "~/.local/state/friction",
         "~/.local/state/rex-try",
+        "~/Library/Application Support/rex/servers",
         "~/.local/state/ah",
         "~/.local/share/terminal-browser-*/**/*",
         "~/.local/state/terminal-browser-*/**/*",
@@ -261,6 +262,7 @@
       "git config:*",
       "git remote:*",
       "git clone:*",
+      "gh repo clone:*",
       "git init:*",
       "git submodule:*",
       "git branch:*",
@@ -284,7 +286,7 @@
       "agent-browser:*",
       "open:*",
       "osascript:*",
-      "claude-dispatch:*",
+      "dispatch-agent:*",
       "claude-dispatch-close:*",
       "session-index-pull:*",
       "prompt-scan-edit:*",
@@ -305,6 +307,7 @@
   "preferredNotifChannel": "terminal_bell",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
+  "remoteControlAtStartup": true,
   "teammateMode": "in-process",
   "env": {
     "TMPDIR": "/tmp",

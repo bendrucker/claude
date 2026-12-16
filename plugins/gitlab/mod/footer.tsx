@@ -1,6 +1,7 @@
 import type { EngineInterface, RenderElement, RenderInput } from "claude-code";
-import { statusOf, statusPartsOf } from "./mr.ts";
-import type { Part, Snapshot, Tone } from "./mr.ts";
+import type { Snapshot } from "./snapshot.ts";
+import { statusOf, statusPartsOf } from "./status.ts";
+import type { Part, Tone } from "./status.ts";
 
 export interface Chip {
   key: string;

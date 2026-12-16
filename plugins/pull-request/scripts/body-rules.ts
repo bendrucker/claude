@@ -38,6 +38,8 @@ export interface BodyContext extends RepoContext {
   unreadable: string | null;
   /** Limits a caller already judged against Ben's review and the PR's current body. */
   limits: ExceededLimit[] | null;
+  /** Why a caller judged the body's evidence missing or not checkable, or null. */
+  evidence: string | null;
 }
 
 type Tier = "deny" | "warn";
@@ -69,6 +71,12 @@ function rule<Id extends string, Evidence>(def: RuleDef<Id, Evidence>): Rule<Id>
 
 function nonEmpty<T>(items: T[]): T[] | null {
   return items.length > 0 ? items : null;
+}
+
+// Fenced blocks hold command output, which states counts and statuses in its
+// own words, so the rules about how prose reports them read around it.
+function outsideFences(body: string): string {
+  return linesOutsideFences(body).join("\n");
 }
 
 const TEST_COUNT_PATTERN =
@@ -233,7 +241,7 @@ const RULES = [
   rule({
     id: "test-count",
     tier: "deny",
-    detect: (body) => TEST_COUNT_PATTERN.test(body) || null,
+    detect: (body) => TEST_COUNT_PATTERN.test(outsideFences(body)) || null,
     message: () =>
       "Testing section should not mention test counts. Describe what is covered instead.",
   }),
@@ -279,7 +287,8 @@ const RULES = [
   rule({
     id: "ci-status",
     tier: "warn",
-    detect: (body) => CI_STATUS_PATTERNS.some((pattern) => pattern.test(body)) || null,
+    detect: (body) =>
+      CI_STATUS_PATTERNS.some((pattern) => pattern.test(outsideFences(body))) || null,
     message: () =>
       "The body states that lint, types, tests, or a build passed. The PR's status checks already show that. Drop it, unless the result is one CI won't post: a manual check CI doesn't run, an intentional exclusion, or a pre-existing warning you're leaving in place.",
   }),
@@ -320,6 +329,12 @@ const RULES = [
     message: ({ exceeded, body }) => limitsReason(exceeded, body),
   }),
   rule({
+    id: "evidence",
+    tier: "deny",
+    detect: (_body, context) => context.evidence,
+    message: (reason) => reason,
+  }),
+  rule({
     id: "title-length",
     tier: "warn",
     detect: (_body, context) =>
@@ -353,6 +368,7 @@ export async function scanBody(
     title: context.title ?? null,
     unreadable: context.unreadable ?? null,
     limits: context.limits ?? null,
+    evidence: context.evidence ?? null,
     hasCommit: context.hasCommit ?? (() => Promise.resolve(false)),
   };
   const matches = await Promise.all(

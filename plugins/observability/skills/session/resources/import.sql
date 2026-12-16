@@ -23,6 +23,13 @@ WHERE host = getvariable('host')
 -- The projected columns come from pinned_columns (00_pinned.sql), which db.ts also
 -- applies to rows already in the table, so an edit there reaches the whole corpus
 -- without re-reading a file.
+--
+-- ignore_errors does not cover a line longer than the reader's buffer: that fails the
+-- whole file, and the refresh with it. At the 16 MiB maximum_object_size default the
+-- buffer holds 32 MiB, which a transcript line carrying a large tool result or image
+-- can pass. The buffer grows to twice the limit only when a line needs it, so 256 MiB
+-- costs nothing on ordinary files, and its 512 MiB buffer fits under WRITER_CONFIG's
+-- 4 GiB memory_limit, where 1 GiB's 2 GiB buffer runs out of memory.
 INSERT INTO raw
 SELECT
   getvariable('host')                                 AS host,
@@ -34,6 +41,7 @@ FROM read_json_objects(
   getvariable('source_path'),
   format='newline_delimited',
   ignore_errors=true,
+  maximum_object_size=268435456,
   filename=true
 );
 

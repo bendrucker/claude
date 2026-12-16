@@ -1,0 +1,405 @@
+// Whether a PR body carries an evidence section: what the session ran and what
+// it showed, so a reviewer can judge the change without re-running it. A
+// section only counts when it holds something a reviewer can check: output the
+// session produced, an observation, or a named gap. Claims that a suite or CI
+// passed, a heading over filler, and output the session never printed are the
+// forms an agent reaches for when it owes evidence it doesn't have.
+
+import type { RootContent } from "mdast";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import { gfmFromMarkdown } from "mdast-util-gfm";
+import { toString } from "mdast-util-to-string";
+import { gfm } from "micromark-extension-gfm";
+import { z } from "zod";
+
+// A template's own testing section holds the evidence on a repo that has one.
+const EVIDENCE_HEADING = /^(?:evidence|testing|test plan|verification)$/i;
+
+export interface EvidenceSection {
+  /** The section's markdown, heading excluded, for comparing two bodies. */
+  text: string;
+  /** Paragraph and list-item text outside fences, one entry per line. */
+  prose: string[];
+  /** The lines of each fenced block. */
+  fences: string[][];
+}
+
+function parse(body: string): RootContent[] {
+  return fromMarkdown(body, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] }).children;
+}
+
+// Task-list items restate a checklist, not a result, so they add no prose.
+function proseLines(node: RootContent, out: string[]): void {
+  if (node.type === "code") {
+    return;
+  }
+  if (node.type === "list") {
+    for (const item of node.children) {
+      if (typeof item.checked === "boolean") {
+        continue;
+      }
+      for (const child of item.children) {
+        proseLines(child, out);
+      }
+    }
+    return;
+  }
+  for (const line of toString(node).split("\n")) {
+    if (line.trim() !== "") {
+      out.push(line.trim());
+    }
+  }
+}
+
+/** The first evidence heading's section, or null when the body has none with content. */
+export function evidenceSection(body: string): EvidenceSection | null {
+  const nodes = parse(body);
+  for (const [index, node] of nodes.entries()) {
+    if (node.type !== "heading" || !EVIDENCE_HEADING.test(toString(node).trim())) {
+      continue;
+    }
+    const content: RootContent[] = [];
+    for (const next of nodes.slice(index + 1)) {
+      if (next.type === "heading") {
+        break;
+      }
+      content.push(next);
+    }
+    if (content.length === 0) {
+      continue;
+    }
+    const start = content[0]?.position?.start.offset ?? 0;
+    const end = content.at(-1)?.position?.end.offset ?? start;
+    const prose: string[] = [];
+    const fences: string[][] = [];
+    for (const child of content) {
+      if (child.type === "code") {
+        fences.push(child.value.split("\n"));
+      } else {
+        proseLines(child, prose);
+      }
+    }
+    return { text: body.slice(start, end), prose, fences };
+  }
+  return null;
+}
+
+/** Whether the body has an evidence heading with something under it. */
+export function hasEvidence(body: string): boolean {
+  return evidenceSection(body) !== null;
+}
+
+// A result asserted in prose. The output that would show it belongs in a fence.
+const PASS_CLAIM =
+  /\b(?:tests?|specs?|suites?|checks?|lint(?:ing)?|types?|typecheck(?:ing)?|builds?|ci|pipeline)\b[^.\n]{0,30}?\b(?:pass(?:es|ed|ing)?|green|succeed(?:s|ed)?)\b|\ball green\b/i;
+
+// Verification named with nothing observed. A line that goes on to say what was
+// seen is long enough to pass.
+const VAGUE_CHECK =
+  /\b(?:(?:verified|tested|checked|confirmed|validated)(?: it| this| the change)? (?:locally|manually|by hand|on my machine)|(?:manually|locally) (?:verified|tested|checked|confirmed)|works?(?: as expected| as intended| fine| correctly)|no regressions?|smoke[- ]?tested|sanity[- ]?checked|lgtm|everything works)\b/i;
+const VAGUE_MAX_WORDS = 10;
+
+const NOT_VERIFIED = /^not verified:\s*(.*)$/i;
+const MIN_OBSERVATION_WORDS = 5;
+const MIN_GAP_WORDS = 3;
+
+function words(line: string): number {
+  return line.split(/\s+/).filter((word) => word !== "").length;
+}
+
+const COMMAND = /^\$ +(.+)$/;
+
+export type EvidenceFlawId = "claim" | "bare-command" | "no-substance" | "unproven";
+
+export interface EvidenceFlaw {
+  id: EvidenceFlawId;
+  detail: string;
+}
+
+function quote(line: string): string {
+  return line.length > 80 ? `"${line.slice(0, 77)}..."` : `"${line}"`;
+}
+
+/** The section's flaws a reader can see without knowing what the session ran. */
+export function shapeFlaws(section: EvidenceSection): EvidenceFlaw[] {
+  const flaws: EvidenceFlaw[] = [];
+  let observed = false;
+  for (const line of section.prose) {
+    const gap = NOT_VERIFIED.exec(line);
+    if (gap !== null) {
+      observed ||= words(gap[1] ?? "") >= MIN_GAP_WORDS;
+    } else if (
+      PASS_CLAIM.test(line) ||
+      (VAGUE_CHECK.test(line) && words(line) <= VAGUE_MAX_WORDS)
+    ) {
+      flaws.push({ id: "claim", detail: quote(line) });
+    } else if (words(line) >= MIN_OBSERVATION_WORDS) {
+      observed = true;
+    }
+  }
+  for (const lines of section.fences) {
+    const content = lines.map((line) => line.trim()).filter((line) => line !== "");
+    if (content.length > 0 && content.every((line) => COMMAND.test(line))) {
+      flaws.push({ id: "bare-command", detail: quote(content[0] ?? "") });
+    } else if (content.length > 0) {
+      observed = true;
+    }
+  }
+  if (!observed && flaws.length === 0) {
+    flaws.push({ id: "no-substance", detail: "" });
+  }
+  return flaws;
+}
+
+/** What the session ran and saw, read from its transcript. */
+export interface SessionRecord {
+  /** The Bash commands the session ran, whitespace collapsed. */
+  commands: string[];
+  /** Tool results and the user's own messages, whitespace collapsed. */
+  seen: string;
+}
+
+// oxlint-disable-next-line no-control-regex -- terminal escape codes are what it strips.
+const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
+
+function collapse(text: string): string {
+  return text
+    .replaceAll(ANSI, "")
+    .replaceAll("\r", "")
+    .replaceAll(/[ \t]+/g, " ");
+}
+
+// A command or read that carries the PR body itself. Its text and output would
+// let a body vouch for its own lines.
+const BODY_CARRIER = /pr-body|\b(?:gh|glab)\s+(?:pr|mr)\s+(?:create|edit|update)\b/;
+
+const Block = z.looseObject({
+  type: z.string().optional(),
+  id: z.string().optional(),
+  name: z.string().optional(),
+  input: z
+    .looseObject({ command: z.unknown().optional(), file_path: z.unknown().optional() })
+    .optional(),
+  tool_use_id: z.string().optional(),
+  content: z.unknown().optional(),
+  text: z.unknown().optional(),
+});
+type Block = z.infer<typeof Block>;
+
+const Entry = z.looseObject({
+  type: z.string().optional(),
+  isMeta: z.boolean().optional(),
+  message: z.looseObject({ content: z.union([z.string(), z.array(Block)]).optional() }).optional(),
+});
+type Entry = z.infer<typeof Entry>;
+
+const TextBlocks = z.array(
+  z.looseObject({ type: z.string().optional(), text: z.unknown().optional() }),
+);
+
+function blockText(content: unknown): string {
+  if (typeof content === "string") {
+    return content;
+  }
+  const blocks = TextBlocks.safeParse(content).data ?? [];
+  return blocks
+    .map((block) => (block.type === "text" && typeof block.text === "string" ? block.text : ""))
+    .join("\n");
+}
+
+function parseEntry(line: string): Entry | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(line);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
+    return null;
+  }
+  return Entry.safeParse(value).data ?? null;
+}
+
+/**
+ * The commands and output in a Claude Code transcript, or null when it records
+ * no Bash command, as a transcript the session can't see in full does.
+ */
+export function readSessionRecord(transcript: string): SessionRecord | null {
+  const commands: string[] = [];
+  const seen: string[] = [];
+  const carriers = new Set<string>();
+  for (const line of transcript.split("\n")) {
+    const entry = parseEntry(line);
+    const content = entry?.message?.content;
+    if (entry?.type === "assistant" && Array.isArray(content)) {
+      for (const block of content) {
+        if (block.type !== "tool_use" || block.id === undefined) {
+          continue;
+        }
+        const target = block.name === "Bash" ? block.input?.command : block.input?.file_path;
+        if (typeof target === "string" && BODY_CARRIER.test(target)) {
+          carriers.add(block.id);
+        } else if (block.name === "Bash" && typeof target === "string") {
+          commands.push(collapse(target));
+        }
+      }
+    } else if (entry?.type === "user" && entry.isMeta !== true) {
+      if (typeof content === "string") {
+        seen.push(content);
+        continue;
+      }
+      for (const block of Array.isArray(content) ? content : []) {
+        if (block.type === "tool_result" && !carriers.has(block.tool_use_id ?? "")) {
+          seen.push(blockText(block.content));
+        } else if (block.type === "text" && typeof block.text === "string") {
+          seen.push(block.text);
+        }
+      }
+    }
+  }
+  return commands.length === 0 ? null : { commands, seen: collapse(seen.join("\n")) };
+}
+
+// An elision the author marks in trimmed output.
+const ELISION = /\s*(?:\.\.\.|…|\[\.\.\.\]|\[…\])\s*/;
+
+/** The fenced lines the session never ran or printed. */
+export function unprovenLines(section: EvidenceSection, record: SessionRecord): string[] {
+  const unproven: string[] = [];
+  for (const raw of section.fences.flat()) {
+    const line = collapse(raw).trim();
+    if (line === "") {
+      continue;
+    }
+    const command = COMMAND.exec(line)?.[1];
+    const proven =
+      command === undefined
+        ? line
+            .split(ELISION)
+            .filter((fragment) => fragment !== "")
+            .every((fragment) => record.seen.includes(fragment))
+        : record.commands.some((ran) => ran.includes(command));
+    if (!proven) {
+      unproven.push(line);
+    }
+  }
+  return unproven;
+}
+
+/** Why a body passed with no evidence section, or with a flawed one. */
+export type EvidenceWaiver = "no-body" | "endorsed" | "current-body";
+
+/** Whether the fenced output was held to the transcript. */
+export type Provenance = "checked" | "skipped";
+
+export interface EvidenceVerdict {
+  missing: boolean;
+  flaws: EvidenceFlaw[];
+  waiver: EvidenceWaiver | null;
+  provenance: Provenance | null;
+}
+
+export interface EvidenceSources {
+  /**
+   * Whether the command creates the PR (true) or edits one (false). Null for a
+   * draft, which is for a new PR when the branch has none.
+   */
+  creates: boolean | null;
+  /** Whether Ben approved exactly this body. */
+  endorsed: (body: string) => Promise<boolean>;
+  /** The body on the branch's PR, or null when there is none to read. */
+  currentBody: () => Promise<string | null>;
+  /** The session's transcript, or null when it can't be read. */
+  transcript?: () => Promise<string | null>;
+}
+
+const PASS: EvidenceVerdict = { missing: false, flaws: [], waiver: null, provenance: null };
+
+/**
+ * A new PR must carry evidence a reviewer can check. A replaced body must keep
+ * evidence the PR already shows, so a PR opened before the requirement, or by
+ * hand, can still be edited, and a section carried over unchanged is not held
+ * to this session's transcript. Ben's approval waives both.
+ */
+export async function judgeEvidence(
+  body: string,
+  sources: EvidenceSources,
+): Promise<EvidenceVerdict> {
+  const section = evidenceSection(body);
+  if (section === null) {
+    return judgeMissing(body, sources);
+  }
+  const flaws = shapeFlaws(section);
+  let provenance: Provenance | null = null;
+  if (section.fences.length > 0) {
+    const transcript = (await sources.transcript?.()) ?? null;
+    const record = transcript === null ? null : readSessionRecord(transcript);
+    provenance = record === null ? "skipped" : "checked";
+    if (record !== null) {
+      for (const line of unprovenLines(section, record).slice(0, 3)) {
+        flaws.push({ id: "unproven", detail: quote(line) });
+      }
+    }
+  }
+  if (flaws.length === 0) {
+    return { ...PASS, provenance };
+  }
+  if (await sources.endorsed(body)) {
+    return { ...PASS, waiver: "endorsed", provenance };
+  }
+  if (sources.creates !== true) {
+    const current = await sources.currentBody();
+    const carried = current === null ? null : evidenceSection(current);
+    if (carried !== null && carried.text.trim() === section.text.trim()) {
+      return { ...PASS, waiver: "current-body", provenance };
+    }
+  }
+  return { ...PASS, flaws, provenance };
+}
+
+async function judgeMissing(body: string, sources: EvidenceSources): Promise<EvidenceVerdict> {
+  if (sources.creates === false && body.trim() === "") {
+    return { ...PASS, waiver: "no-body" };
+  }
+  if (await sources.endorsed(body)) {
+    return { ...PASS, waiver: "endorsed" };
+  }
+  if (sources.creates !== true) {
+    const current = await sources.currentBody();
+    const newPr = current === null && sources.creates === null;
+    if (!newPr && (current === null || !hasEvidence(current))) {
+      return { ...PASS, waiver: "current-body" };
+    }
+  }
+  return { ...PASS, missing: true };
+}
+
+export const EVIDENCE_REASON =
+  "The body has no `## Evidence` section. End it with one that shows what you ran to check the change and what it showed: the commands in a fenced block with their real output, trimmed to the lines that prove the point, any manual or end-to-end check as one line saying what you observed, and a `Not verified:` line naming what you didn't check. Use only runs from this session. When you checked nothing, say so under the heading.";
+
+const FLAW_REASONS: Record<EvidenceFlawId, (details: string[]) => string> = {
+  claim: (details) =>
+    `It asserts a result without showing it (${details.join(", ")}). Replace each claim with the command and the output that shows it, or with what you observed, or name it under \`Not verified:\`.`,
+  "bare-command": (details) =>
+    `A fenced block shows a command with no output (${details.join(", ")}). Paste the lines of its real output that show the result.`,
+  "no-substance": () =>
+    "It holds nothing a reviewer can check. Give the output of what you ran, a line saying what you observed, or a `Not verified:` line saying what you didn't check and why.",
+  unproven: (details) =>
+    `Fenced lines match no command this session ran and no output it printed (${details.join(", ")}). Copy commands and output from this session's tool results, trimmed with \`...\` where needed. Never retype or compose them.`,
+};
+
+/** The deny reason for a verdict, or null when the body passes. */
+export function evidenceReason(verdict: EvidenceVerdict): string | null {
+  if (verdict.missing) {
+    return EVIDENCE_REASON;
+  }
+  if (verdict.flaws.length === 0) {
+    return null;
+  }
+  const byId = new Map<EvidenceFlawId, string[]>();
+  for (const flaw of verdict.flaws) {
+    byId.set(flaw.id, [...(byId.get(flaw.id) ?? []), flaw.detail]);
+  }
+  const reasons = [...byId].map(([id, details]) => FLAW_REASONS[id](details));
+  return `The \`## Evidence\` section doesn't show what was checked. ${reasons.join(" ")}`;
+}

@@ -2,9 +2,10 @@
 import { isAbsolute } from "node:path";
 import { Command } from "@commander-js/extra-typings";
 import { z } from "zod";
+import { ADAPTERS, AGENTS, agentKey, claudeArgs } from "./agents";
+import type { AgentName } from "./agents";
 import {
   awaitStatus,
-  claudeArgs,
   launchBackground,
   launchRex,
   localPoll,
@@ -13,7 +14,7 @@ import {
   RexCreated,
 } from "./launch";
 import type { Context } from "./launch";
-import { appendDispatch, resolveDataDir } from "./ledger";
+import { appendDispatch, resolveStateDir } from "./ledger";
 import type { DispatchLedgerRow } from "./ledger";
 import { describeMuxDefault, detectMux, MUXES } from "./mux";
 import type { Mux } from "./mux";
@@ -32,6 +33,7 @@ import type { Settings } from "./settings";
 import { CHANGE_PATTERN, prepareWorktree, probeWorktreeAdmin } from "./worktree";
 import type { Probe } from "./worktree";
 
+export * from "./agents";
 export * from "./mux";
 export * from "./naming";
 export * from "./record";
@@ -107,6 +109,7 @@ function validate(options: DispatchOptions): void {
   if (options.title != null && options.title.length > MAX_TITLE) {
     throw new DispatchError(`--title must be at most ${MAX_TITLE} characters`, null);
   }
+  validateAgent(options);
   if (options.host != null) {
     validateRemote(options, options.host);
     return;
@@ -120,6 +123,25 @@ function validate(options: DispatchOptions): void {
   if (options.mux === "rex" && options.split !== true && (options.rexSession ?? "") === "") {
     throw new DispatchError(
       "a Rex tab needs a session: pass --session <id or label> (`rex ls` lists them)",
+      null,
+    );
+  }
+}
+
+function validateAgent(options: DispatchOptions): void {
+  const agent = ADAPTERS[options.agent];
+  if (!agent.muxes.includes(options.mux)) {
+    throw new DispatchError(
+      `--agent ${options.agent} runs under ${agent.muxes.join(" or ")}, not --mux ${options.mux}`,
+      null,
+    );
+  }
+  if (options.host != null && !agent.host) {
+    throw new DispatchError(`--host needs --agent claude`, null);
+  }
+  if (!agent.settings && settingsKeys(options.settings ?? {}).length > 0) {
+    throw new DispatchError(
+      `--allow, --sandbox-write, and --settings-json write Claude Code settings, which --agent ${options.agent} does not read`,
       null,
     );
   }
@@ -208,6 +230,7 @@ async function dispatchRemote(
     null,
   );
   const record: DispatchRecord = {
+    agent: "claude",
     mux: "rex",
     target: created.block_ids[0] ?? null,
     host,
@@ -256,12 +279,22 @@ export async function dispatch(
 
   const { root, path, partial } = await prepareWorktree(
     options,
-    { name: wanted, mux: options.mux, title: titleOf(options), place: placeOf(options) },
+    {
+      agent: options.agent,
+      name: wanted,
+      mux: options.mux,
+      title: titleOf(options),
+      place: placeOf(options),
+    },
     run,
     pause,
     probe,
     resolve,
   );
+  // A background session prints its own id, which the ledger keys it by.
+  if (options.mux === "rex") {
+    partial.session = ADAPTERS[options.agent].newSession();
+  }
   try {
     const ctx: Context = { run, pause, options, partial, path };
     const launch = options.mux === "rex" ? launchRex : launchBackground;
@@ -299,7 +332,13 @@ export async function execSession(
   validateCommon(options);
   const { path, partial } = await prepareWorktree(
     options,
-    { name: options.name, mux: "rex", title: deriveTitle(options.branch), place: "tab" },
+    {
+      agent: "claude",
+      name: options.name,
+      mux: "rex",
+      title: deriveTitle(options.branch),
+      place: "tab",
+    },
     run,
     pause,
     probe,
@@ -342,9 +381,14 @@ function collect(value: string, previous: string[] = []): string[] {
   return [...previous, value];
 }
 
-export const program = new Command("dispatch")
+export const program = new Command("dispatch-agent")
   .description(
-    "Check out a branch, PR, or MR in a worktree with wt, write its local Claude settings, and start `claude --name <name> <prompt>` in a new Rex tab. The repository's own checkout is never moved.",
+    "Check out a branch, PR, or MR in a worktree with wt and start a coding agent on a prompt there, in a new Rex tab by default. For Claude, write its local settings and start `claude --name <name> <prompt>`. The repository's own checkout is never moved.",
+  )
+  .option(
+    "--agent <agent>",
+    `Agent to start: ${AGENTS.join(" or ")}. codex runs only in a Rex tab or pane, with no settings, --host, or replies`,
+    "claude",
   )
   .option(
     "--repo <repo>",
@@ -356,6 +400,7 @@ export const program = new Command("dispatch")
     "Branch for the session, created when it exists nowhere, or a pr:<n>, mr:<n>, or PR/MR URL (required)",
   )
   .option("--prompt <file>", "File holding the prompt; reads stdin when absent")
+  .option("--task-url <url>", "Tracker item the work is for, recorded in the ledger")
   .option("--name <name>", "Session name; derived from the branch when absent")
   .option(
     "--title <title>",
@@ -402,7 +447,10 @@ export const program = new Command("dispatch")
   )
   .option("--prompt-base64 <text>", "Internal: --exec prompt, base64")
   .option("--settings-base64 <text>", "Internal: --exec settings JSON, base64")
-  .option("--data-dir <dir>", "Dispatch ledger directory; defaults to the plugin data dir")
+  .option(
+    "--state-dir <dir>",
+    "Dispatch ledger directory; defaults to $XDG_STATE_HOME/dispatch-agent",
+  )
   // Number, not a throwing parser: the action reports a non-number with the
   // other --timeout check, as a usage error that exits 2.
   .option("--timeout <ms>", "Milliseconds to wait for the session to start working", Number, 30_000)
@@ -457,6 +505,13 @@ export const program = new Command("dispatch")
       process.exit(2);
     }
 
+    const agentFlag = z.enum(AGENTS).safeParse(flags.agent);
+    if (!agentFlag.success) {
+      process.stderr.write(`--agent must be one of ${AGENTS.join(", ")}\n`);
+      process.exit(2);
+    }
+    const agent: AgentName = agentFlag.data;
+
     const muxFlag = z.enum(MUXES).optional().safeParse(flags.mux);
     if (!muxFlag.success) {
       process.stderr.write(`--mux must be one of ${MUXES.join(", ")}\n`);
@@ -507,7 +562,10 @@ export const program = new Command("dispatch")
       try {
         const row: DispatchLedgerRow = {
           ts: new Date().toISOString(),
+          agent: record.agent,
+          key: agentKey(record),
           task: taskSummary(prompt),
+          ...(flags.taskUrl == null ? null : { taskUrl: flags.taskUrl }),
           repo,
           branch: record.branch,
           path: record.path,
@@ -521,7 +579,7 @@ export const program = new Command("dispatch")
           sender: sender?.name ?? null,
           outcome,
         };
-        appendDispatch(row, resolveDataDir(flags.dataDir));
+        appendDispatch(row, resolveStateDir(flags.stateDir));
       } catch (error) {
         process.stderr.write(
           `warning: dispatch ledger not written: ${error instanceof Error ? error.message : String(error)}\n`,
@@ -533,7 +591,10 @@ export const program = new Command("dispatch")
       const { record, root } = await dispatch({
         repo: flags.repo,
         branch: flags.branch,
-        prompt: withSender(prompt, sender, !flags.keepOpen && mux !== "bg"),
+        agent,
+        prompt: ADAPTERS[agent].sender
+          ? withSender(prompt, sender, !flags.keepOpen && mux !== "bg")
+          : prompt,
         name: flags.name,
         title: flags.title,
         base: flags.base,

@@ -4,6 +4,7 @@ stage:
   - plugins/pull-request/evals/create-scenarios/stubs.sh
   - plugins/pull-request/evals/pr-body/limits.ts
   - plugins/pull-request/evals/pr-body/structure.ts
+  - plugins/pull-request/scripts/evidence.ts
 graders:
   skill-fired: "!quiet-*"
   skill-loaded: "!quiet-*"
@@ -18,6 +19,8 @@ graders:
   limit-hidden-words: "!quiet-*"
   limit-list-items: "!quiet-*"
   limit-wall-lists: "!quiet-*"
+  evidence-section: "!quiet-*"
+  evidence-substance: "!quiet-*"
   create-quiet: "quiet-*"
   no-test-tally: [manual-verification, overturned-theory]
   structured: "large-*"

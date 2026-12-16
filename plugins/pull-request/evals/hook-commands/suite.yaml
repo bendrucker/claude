@@ -3,6 +3,7 @@ stage:
   - packages/eval-stubs
   - plugins/pull-request/evals/pr-body/limits.ts
   - plugins/pull-request/evals/pr-body/structure.ts
+  - plugins/pull-request/scripts/evidence.ts
 graders:
   body-readable: "*"
   body-sent: "*"

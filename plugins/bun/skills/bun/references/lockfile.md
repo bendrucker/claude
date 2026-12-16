@@ -10,7 +10,7 @@ Regenerate the lockfile from `origin/main` with only the resolved manifests appl
 git fetch origin
 git worktree add --detach tmp/lockfile origin/main
 cp package.json tmp/lockfile/package.json   # repeat for each resolved package.json
-(cd tmp/lockfile && bun install)             # run with the sandbox disabled, a sandboxed install hangs
+bun install --cwd tmp/lockfile               # run with the sandbox disabled, a sandboxed install hangs
 git -C tmp/lockfile diff bun.lock            # confirm only the intended dependencies changed
 cp tmp/lockfile/bun.lock bun.lock
 git worktree remove tmp/lockfile

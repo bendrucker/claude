@@ -3,6 +3,7 @@ name: pull-request:create
 description: |
   Create a pull request, merge request, or change request (PR, MR, CR).
   Use when the user asks to open one, including right after committing changes, and when the user asks to review the work before the PR opens.
+  Also load it before writing any PR body, and tell a subagent that will open a PR to load it instead of briefing it on body format.
 
 argument-hint: "[--draft] [--[no-]auto] [--base <ref>] [--label <name>] [--no-bot-review] [--review claude|human]..."
 allowed-tools:
@@ -12,6 +13,7 @@ allowed-tools:
   - Skill(github:stack)
   - Skill(gitlab:merge-request)
   - Skill(github:attach)
+  - Skill(review:design)
   - "Bash(git add:*)"
   - "Bash(git commit:*)"
   - "Bash(git push:*)"
@@ -31,9 +33,10 @@ The commit log, PR template, CONTRIBUTING notes, and review-bot config in the co
 
 ## Context
 
-- Remote URL: !`git remote get-url origin`
 - Review bot: !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/detect-bot.ts"`
 - PR Template: !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/pr-template.ts"`
+
+!`bun "${CLAUDE_PLUGIN_ROOT}/scripts/body-limits.ts"`
 
 !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/git-context.ts"`
 
@@ -69,6 +72,7 @@ Before drafting, load [`references/sections.md`](references/sections.md) and app
 - Reference the motivating issue on the body's last line: `Closes #N`, `Fixes #N`, or a bare `#N` when the PR doesn't close it. A tracker key the session names (`ABC-123`) takes the same form: `Closes ABC-123`. On a repo you own, keep a link to the motivating task from another tracker (an `Original Task:` Things link) as the last line, even in a one-paragraph body. Leave the issue itself untouched: no comments, labels, milestones, or assignees.
 - Wrap code identifiers in backticks. Leave bare anything the platform auto-links: commit SHAs and issue or MR refs (`#N`, `!N`, `owner/repo#N`). Backticked refs don't auto-link.
 - Write one line per paragraph and one line per list item. The body soft-wraps when it renders.
+- End with the `## Evidence` section from `sections.md`: what you ran, its real output, and what you didn't verify. The hook denies a body without one.
 
 Load the `writing` skill and cut the tropes it lists.
 
@@ -81,16 +85,18 @@ When the context above shows a detected PR template, load [`references/template.
 1. When the branch carries no commits yet, commit in the same format as the PR title.
 1. Local bot review: the Review bot line above reports repo config, CLI presence, and any cooldown. On a config hit with no cooldown, apply the gate in follow-up's SKILL.md to decide whether the diff needs a metered review, and run `pull-request:follow-up --local` before pushing when it does. With no config, decide from the hosted signals in follow-up's `local.md`. Skip it when a local bot pass already ran on this branch this session, the gate says skip, the provider is paused, detection finds nothing, or the user declines.
 1. Under `--review claude`, invoke `code-review` through the `Skill` tool at `low` effort, or the effort the user named. Fix each finding it confirms and commit the fixes in the same format as the PR title.
+1. On a repo you don't own, including a PR from your fork, run `review:design` and apply what it confirms.
 1. Push the branch: `git push -u origin HEAD`
 1. Resolve every label against the repo before creating: each `--label` value, plus the review label when the gate warranted a metered review that no local pass already spent. Load [`references/labels.md`](references/labels.md) for the lookup and for a label that doesn't resolve.
 1. Draft the title and body.
 1. Write the body to `tmp/pr-body-<branch>.md`. Under `--review human`, run Human Review below to its end before creating.
 1. Create the PR/MR, appending `--draft` when set, `--base <parent>` when the branch is a stack layer, and `--label <name>` for each label that resolved:
    - **GitHub**: `gh pr create --title "..." --body-file tmp/pr-body-<branch>.md`
+   - **GitHub, where `gh pr` is refused** (cloud sessions allow only `gh api`): `gh api repos/<owner>/<repo>/pulls -f title="..." -f head=<branch> -f base=<base> -F body=@tmp/pr-body-<branch>.md`, plus `-F draft=true` under `--draft`. Add labels after with `gh api repos/<owner>/<repo>/issues/<number>/labels -f "labels[]=<name>"`. The create hook doesn't see this call, so write the body file with the Write tool, which runs the draft check.
    - **GitLab**: `glab mr create --title "..." --description-file tmp/pr-body-<branch>.md`
    - Upload a screenshot or recording the body references by local path. GitHub: load `github:attach`, then pass `--attach ./shot.png` per file on `gh pr create`, which rewrites the reference to the uploaded asset. GitLab: pass `--attach ./shot.png` per file on `glab mr create`.
    - Keep the branch name in the body filename so concurrent agents use separate files. Writing the file with a quoted heredoc (`cat > tmp/pr-body-<branch>.md <<'EOF'`) in the same call as the create command works, because the validation hook reads the heredoc directly.
-1. Chain a GitHub stack layer into its stack once the PR exists. Load `github:stack` for the `gh stack link` forms, the detection query that picks between them, and what an exit code 9 means.
+1. Chain a GitHub stack layer into its stack once the PR exists. Load `github:stack` for the link forms, the REST fallback where `gh stack` is missing, the detection call that picks between them, and what an exit code 9 means.
 1. When `--[no-]auto` resolves on, enable auto-merge per [`references/merge.md`](references/merge.md).
 1. On a corporate or internal repo, suggest reviewers for the user to choose from and assign only the ones the user accepts. Load [`references/reviewers.md`](references/reviewers.md) for the visibility gate, the ranking script (`${CLAUDE_PLUGIN_ROOT}/scripts/suggest-reviewers.ts`), and username resolution.
 

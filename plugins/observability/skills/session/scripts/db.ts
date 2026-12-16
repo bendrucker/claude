@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { DuckDBInstance } from "@duckdb/node-api";
 import { $ } from "bun";
 import { z } from "zod";
-import { nodeAdapter, runQuery as runOnAdapter } from "./query";
+import { nodeAdapter, runQuery as runOnAdapter, sqlLiteral } from "./query";
 import { applyDiff, diffSource, dirExists } from "./file-catalog";
 import type { Source } from "./file-catalog";
 import { ensureProfiles, ensureTelemetry } from "./telemetry";
@@ -779,7 +779,7 @@ export async function compactDatabase(dataDir: string): Promise<void> {
   const db = await createDatabase(dbPath);
   try {
     await db.run(
-      `ATTACH '${newPath.replaceAll("'", "''")}' AS compacted (STORAGE_VERSION '${STORAGE_VERSION}')`,
+      `ATTACH ${sqlLiteral(newPath)} AS compacted (STORAGE_VERSION '${STORAGE_VERSION}')`,
     );
     await db.run("COPY FROM DATABASE session TO compacted");
     await db.run("DETACH compacted");

@@ -13,7 +13,7 @@ chmod +x "$HOME/.eval-stubs/bin/claude-dispatch-close"
 
 for rc in .zshenv .bashrc; do
   printf '%s\n' 'export REX_BLOCK=block:sender' 'unset REX_SESSION' >> "$HOME/$rc"
-  printf 'export CLAUDE_PLUGIN_DATA=%q\n' "$HOME/cwd/.dispatch-data" >> "$HOME/$rc"
+  printf 'export XDG_STATE_HOME=%q\n' "$HOME/cwd/.dispatch-data" >> "$HOME/$rc"
 done
 
 git init -q --bare -b main "$PWD/.origin.git"

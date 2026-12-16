@@ -36,7 +36,7 @@ export interface ReportedStatus {
 }
 
 // The session's own record carries no id. Records with one track its tasks.
-export function readProgramStatus(stdout: string): ReportedStatus | null {
+export function readProgramStatus(stdout: string, app = "claude-code"): ReportedStatus | null {
   let json: unknown;
   try {
     json = JSON.parse(stdout);
@@ -48,8 +48,8 @@ export function readProgramStatus(stdout: string): ReportedStatus | null {
   if (!parsed.success) {
     return null;
   }
-  const claude = parsed.data.records.filter((record) => record.effective_app === "claude-code");
-  const record = claude.find((entry) => entry.id == null) ?? claude[0];
+  const agent = parsed.data.records.filter((record) => record.effective_app === app);
+  const record = agent.find((entry) => entry.id == null) ?? agent[0];
   if (record == null) {
     return null;
   }

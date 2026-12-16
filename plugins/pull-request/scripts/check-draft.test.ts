@@ -23,14 +23,15 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-const OVER = "Adds words. ".repeat(80);
+const EVIDENCE = "\n\n## Evidence\n\n```\n$ bun test\n 3 pass\n```";
+const OVER = `${"Adds words. ".repeat(80)}${EVIDENCE}`;
 
 test.each<{ name: string; file: string; body: string; blocked: boolean }>([
   { name: "over-limit draft", file: "pr-body-topic.md", body: OVER, blocked: true },
   {
     name: "draft under the limits",
     file: "pr-body-topic.md",
-    body: "Adds a flag.",
+    body: `Adds a flag.${EVIDENCE}`,
     blocked: false,
   },
   { name: "other markdown file", file: "notes.md", body: OVER, blocked: false },
@@ -46,7 +47,7 @@ test("reports each exceeded limit with the cut it needs", async () => {
   await Bun.write(path, OVER);
   const output = await checkDraft({ tool_input: { file_path: path } }, join(dir, "events"));
   expect(output?.reason?.replace(dir, "<dir>")).toMatchInlineSnapshot(
-    `"The PR body draft in \`<dir>/pr-body-topic.md\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. The body is over its structure limits (visible words 160 > 150, cut at least 10, aiming for 142; longest paragraph or bullet words 160 > 40, cut at least 120, aiming for 38). Tables, fenced output, and \`<details>\` don't count. Make every cut in one rewrite."`,
+    `"The PR body draft in \`<dir>/pr-body-topic.md\` would be denied at create or edit. Cut it before anyone reviews it, unless Ben asked for the length: then send it to him in a \`review:human\` body review, since his approval lifts the limits for exactly the text he approved. The body is over its structure limits (visible words 161 > 150, cut at least 11, aiming for 142; longest paragraph or bullet words 160 > 40, cut at least 120, aiming for 38). Tables, fenced output, and \`<details>\` don't count. Make every cut in one rewrite."`,
   );
 });
 
@@ -54,10 +55,10 @@ test("denies prose and list words that only exceed the limit together", async ()
   const prose = Array.from({ length: 5 }, () => "word ".repeat(20).trim()).join("\n\n");
   const list = Array.from({ length: 8 }, () => `- ${"item ".repeat(10).trim()}`).join("\n");
   const path = join(dir, "pr-body-topic.md");
-  await Bun.write(path, `${prose}\n\n${list}`);
+  await Bun.write(path, `${prose}\n\n${list}${EVIDENCE}`);
   const output = await checkDraft({ tool_input: { file_path: path } }, join(dir, "events"));
   expect(output?.decision).toBe("block");
-  expect(output?.reason).toContain("visible words 180 > 150, cut at least 30, aiming for 142");
+  expect(output?.reason).toContain("visible words 181 > 150, cut at least 31, aiming for 142");
 });
 
 test("records the draft validation for the session", async () => {
@@ -69,7 +70,7 @@ test("records the draft validation for the session", async () => {
     await Bun.file(join(events, "s-1", "pull-request.validate.jsonl")).text(),
   );
   expect(record).toMatchObject({
-    attributes: { verb: "draft", rules: ["structure-limits"], proseWords: 160, visibleWords: 160 },
+    attributes: { verb: "draft", rules: ["structure-limits"], proseWords: 161, visibleWords: 161 },
   });
 });
 
@@ -98,4 +99,36 @@ test("measures a draft against the body already on the branch's PR", async () =>
   });
   expect(output).toBeNull();
   expect(seen).toEqual([dir]);
+});
+
+test.each<{ name: string; prBody: string | null; blocked: boolean }>([
+  { name: "a draft for a new PR", prBody: null, blocked: true },
+  {
+    name: "a draft that drops the PR's evidence",
+    prBody: `Adds a flag.${EVIDENCE}`,
+    blocked: true,
+  },
+  { name: "a draft for a PR that never had evidence", prBody: "Adds a flag.", blocked: false },
+])("evidence: $name", async ({ prBody, blocked }) => {
+  const path = join(dir, "pr-body-topic.md");
+  await Bun.write(path, "Adds a flag.");
+  const output = await checkDraft({ tool_input: { file_path: path } }, join(dir, "events"), {
+    ...NO_WAIVERS,
+    branchBody: () => Promise.resolve(prBody),
+  });
+  expect(output?.decision === "block").toBe(blocked);
+  if (blocked) {
+    expect(output?.reason).toContain("no `## Evidence` section");
+  }
+});
+
+test("records a missing evidence section for the session", async () => {
+  const path = join(dir, "pr-body-topic.md");
+  const events = join(dir, "events");
+  await Bun.write(path, "Adds a flag.");
+  await checkDraft({ session_id: "s-2", tool_input: { file_path: path } }, events);
+  const record: unknown = JSON.parse(
+    await Bun.file(join(events, "s-2", "pull-request.validate.jsonl")).text(),
+  );
+  expect(record).toMatchObject({ attributes: { rules: ["evidence"], evidence_waiver: null } });
 });

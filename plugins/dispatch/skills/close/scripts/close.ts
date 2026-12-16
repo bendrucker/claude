@@ -6,7 +6,7 @@ import {
   appendDispatch,
   isClosedRow,
   readLedger,
-  resolveDataDir,
+  resolveStateDir,
 } from "../../dispatch/scripts/ledger";
 import type { ClosedRow } from "../../dispatch/scripts/ledger";
 import { CloseError, errorText } from "./errors";
@@ -37,7 +37,7 @@ export function defaultDeps(): Deps {
     run: spawnRunner,
     env,
     cwd: process.cwd(),
-    dataDir: resolveDataDir(),
+    stateDir: resolveStateDir(),
     now: () => new Date(),
     wait: (ms) => Bun.sleep(ms),
     out: (line) => {
@@ -58,7 +58,7 @@ const FORK_ID = /^[A-Za-z0-9._-]+$/;
 
 export async function resolveChildPane(name: string, deps: Deps): Promise<ChildPane> {
   const sender = await deps.sender();
-  const ledger = readLedger(deps.dataDir);
+  const ledger = readLedger(deps.stateDir);
   const index =
     sender == null
       ? -1
@@ -165,7 +165,7 @@ export async function closeSession(options: CloseOptions, deps: Deps): Promise<C
   );
   const report: CloseReport = { fork, resumer, pane, row };
   try {
-    appendDispatch(row, deps.dataDir);
+    appendDispatch(row, deps.stateDir);
     // Closing the caller's own pane kills this process. Report before it.
     deps.out(JSON.stringify(report));
     await host.closePane(pane.target);
@@ -191,7 +191,7 @@ function withdrawClose(row: ClosedRow, resumer: number | null, cause: unknown, d
   try {
     appendDispatch(
       { ...row, event: "ended", ts: deps.now().toISOString(), outcome: "stopped", summary },
-      deps.dataDir,
+      deps.stateDir,
     );
   } catch {
     // The ledger itself may be what failed, and the stop result still has to reach the caller.
@@ -236,7 +236,7 @@ export async function parkSession(options: ParkOptions, deps: Deps): Promise<Par
     },
     pane,
   );
-  appendDispatch(row, deps.dataDir);
+  appendDispatch(row, deps.stateDir);
   return { pane, row };
 }
 
@@ -346,7 +346,7 @@ export function createProgram(deps: Deps): Command {
     .option("--left-behind", "only branches whose latest row has dirty or unpushed work")
     .option("--count", "print one line counting the rows per event instead")
     .action((options) => {
-      const rows = closedRows(deps.dataDir, options.leftBehind === true);
+      const rows = closedRows(deps.stateDir, options.leftBehind === true);
       if (options.count === true) {
         deps.out(JSON.stringify(eventCounts(rows)));
         return;

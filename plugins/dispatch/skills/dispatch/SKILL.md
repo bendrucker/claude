@@ -5,7 +5,7 @@ description: >-
 argument-hint: "--branch <branch | pr:<n> | mr:<n>> --prompt <file>"
 effort: low
 allowed-tools:
-  - Bash(claude-dispatch:*)
+  - Bash(dispatch-agent:*)
   - 'Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/bin-path-check.sh":*)'
   - 'Bash(bun "${CLAUDE_SKILL_DIR}/scripts/dispatch.ts" --help)'
   - 'Bash(bun "${CLAUDE_SKILL_DIR}/scripts/dispatch.ts" sessions:*)'
@@ -52,24 +52,30 @@ Take the first rule that fits:
 - A light follow-up to existing work, such as a small CI fix: stay in this session, or pass `--session I/O`.
 - One area session clearly matches the repo, a working directory, a tab label, or the description: pass `--session <label>`.
 - Several sessions match, or none does: pass `--session I/O`, and name the closest areas in the hand-off. Once the user picks one, move the tab there with `rex window move <title> -s I/O --to <session>`.
-- The user named another host: list that host's sessions with `claude-dispatch sessions --host <label>`, then dispatch with `--host <label> --session <label> --repo <path or slug>`.
+- The user named another host: list that host's sessions with `dispatch-agent sessions --host <label>`, then dispatch with `--host <label> --session <label> --repo <path or slug>`.
 
 `--help` above names the tab multiplexer `--mux` defaults to. When the task calls for a pane or tab and `--help` says no multiplexer hosts this session, use `--mux bg` and say so in the hand-off.
 
-The user finds a background session in `claude agents` and picks it up with `claude attach <target>`. This session follows it with `SendMessage` to `name`, and reads its output with `claude logs <target>`. The ledger, `dispatches.jsonl` in the plugin data dir, records every dispatch.
+The user finds a background session in `claude agents` and picks it up with `claude attach <target>`. This session follows it with `SendMessage` to `name`, and reads its output with `claude logs <target>`. The ledger, `$XDG_STATE_HOME/dispatch-agent/dispatches.jsonl` (`~/.local/state/dispatch-agent` by default), records every dispatch.
 
 ## Run It
 
-!`sh "${CLAUDE_PLUGIN_ROOT}/scripts/bin-path-check.sh" claude-dispatch`
+!`sh "${CLAUDE_PLUGIN_ROOT}/scripts/bin-path-check.sh" dispatch-agent`
 
 ```bash
-claude-dispatch --branch "$BRANCH" --prompt "$PROMPT_FILE" [--allow <rule>]... [--sandbox-write <path>]...
+dispatch-agent --branch "$BRANCH" --prompt "$PROMPT_FILE" [--allow <rule>]... [--sandbox-write <path>]...
 ```
 
-- Make `claude-dispatch` the entire Bash command, with no `cd`, env prefix, pipe, `&&`, or loop, because only that form matches its sandbox exclusion. For several dispatches, write one prompt file each and issue the Bash calls in parallel in one message.
+- Make `dispatch-agent` the entire Bash command, with no `cd`, env prefix, pipe, `&&`, or loop, because only that form matches its sandbox exclusion. For several dispatches, write one prompt file each and issue the Bash calls in parallel in one message.
 - `--repo` defaults to this session's repository, shown in `--help` above. Pass it only to dispatch into another repository. See Other Repositories below.
 - A branch that exists locally or on a remote is reused, and a branch that already has a worktree opens there. `wt` resolves a PR or MR to its head branch. `--base` applies only to a branch being created, and is fetched first.
 - Under Rex the session opens in a new tab, or a pane with `--split`, labeled with the title. From outside Rex, pass `--session <id or label>` from `rex ls`.
+
+## Other Agents
+
+`--agent` picks the coding agent and defaults to `claude`. Everything else on this page describes Claude. `--agent codex` opens Codex in a Rex tab or pane on the same worktree, and refuses `--mux bg`, `--host`, and the settings flags. A Codex session gets no `SendMessage` footer and no `dispatch:close` instruction, so its prompt must say how the work ends. Use another agent only when the user names one.
+
+Pass `--task-url <url>` when the work is for a tracker item, such as an issue, PR, or Linear issue. The ledger records it beside the session's `key`.
 
 ## Other Repositories
 
@@ -91,6 +97,7 @@ To run the session on another machine, pass `--host <label> --session <remote se
 On success the script prints one JSON line:
 
 - `name`: the session name to address it by.
+- `agent`, `key`: the agent and its stable `<agent>:<id>` key. A Claude session in Rex is keyed by its session id, a `bg` session by its background id, and anything else by `name`.
 - `title`: the tab or pane label.
 - `place`: `pane`, `tab`, or `bg`.
 - `path`, `branch`: the worktree. For a PR or MR, `branch` is its head branch.

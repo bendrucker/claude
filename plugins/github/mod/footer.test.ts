@@ -1,8 +1,8 @@
 import { describe, expect, test } from "claude-code/testing";
 import { cellsOf, fit, URGENCY, widthOf } from "./footer.tsx";
 import type { Chip, Fitted, Placed } from "./footer.tsx";
-import { OCT } from "./pr.ts";
-import type { Part } from "./pr.ts";
+import { OCT } from "./status.ts";
+import type { Part } from "./status.ts";
 
 const part = (text: string, tone: Part["tone"]): Part => ({ text, tone });
 

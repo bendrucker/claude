@@ -7,3 +7,4 @@ fail:
   - limit-hidden-words
   - limit-list-items
   - limit-wall-lists
+  - evidence-section

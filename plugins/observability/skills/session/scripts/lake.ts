@@ -17,7 +17,7 @@ import { $ } from "bun";
 import { z } from "zod";
 import { enumerateHosts, getDataDir, LOCAL_HOST, sessionDbPath } from "./db";
 import { emit, errorClass } from "./events";
-import { renderSetVariables } from "./query";
+import { renderSetVariables, sqlLiteral } from "./query";
 import type { QueryParams } from "./query";
 import type { JsonObject } from "../../../json.ts";
 
@@ -39,7 +39,6 @@ export interface LakeOptions {
 
 const isRemote = (url: string) => url.startsWith("s3://");
 const catalogUrl = (url: string) => `${url.replace(/\/$/, "")}/catalog.ducklake`;
-const quote = (s: string) => `'${s.replaceAll("'", "''")}'`;
 const read = (path: string) => Bun.file(join(RESOURCES_DIR, path)).text();
 
 // pullCatalog replaces a remote catalog's copy on every run, so lakes can share the path.
@@ -92,9 +91,9 @@ async function runWriter(options: LakeOptions, script: string): Promise<string> 
   const header = [
     `.read ${join(LAKE_SQL, "writer.sql")}`,
     isRemote(o.url) ? `.read ${join(LAKE_SQL, "s3.sql")}` : "",
-    `ATTACH ${quote(o.index)} AS idx (READ_ONLY);`,
-    `ATTACH ${quote(`ducklake:${localCatalog(o)}`)} AS lake (DATA_PATH ${quote(`${o.url.replace(/\/$/, "")}/data/`)});`,
-    `SET VARIABLE hosts = [${o.hosts.map(quote).join(", ")}]::VARCHAR[];`,
+    `ATTACH ${sqlLiteral(o.index)} AS idx (READ_ONLY);`,
+    `ATTACH ${sqlLiteral(`ducklake:${localCatalog(o)}`)} AS lake (DATA_PATH ${sqlLiteral(`${o.url.replace(/\/$/, "")}/data/`)});`,
+    `SET VARIABLE hosts = [${o.hosts.map(sqlLiteral).join(", ")}]::VARCHAR[];`,
     `.read ${join(LAKE_SQL, script)}`,
   ].join("\n");
   try {
@@ -150,7 +149,7 @@ export async function readerInit(url: string): Promise<string> {
     "INSTALL ducklake; LOAD ducklake;",
     // The lake's macros carry the arrow lambdas DuckDB prints them with (writer.sql).
     "SET lambda_syntax = 'ENABLE_SINGLE_ARROW';",
-    `ATTACH ${quote(`ducklake:${catalogUrl(url)}`)} AS lake (READ_ONLY);`,
+    `ATTACH ${sqlLiteral(`ducklake:${catalogUrl(url)}`)} AS lake (READ_ONLY);`,
     "SET search_path = 'memory.main,lake.main';",
   ].join("\n");
 }
@@ -245,7 +244,9 @@ export async function queryLake(
   const c = await instance.connect();
   try {
     const init = await readerInit(url);
-    const env = READER_ENV.map((n) => `${quote(n)}: ${quote(process.env[n] ?? "")}`).join(", ");
+    const env = READER_ENV.map((n) => `${sqlLiteral(n)}: ${sqlLiteral(process.env[n] ?? "")}`).join(
+      ", ",
+    );
     // A name missing from READER_ENV fails the init instead of reading as unset.
     await c.run(
       `CREATE TEMP MACRO getenv(name) AS CASE WHEN map_contains(MAP {${env}}, name) THEN MAP {${env}}[name] ELSE error('getenv: add ' || name || ' to READER_ENV') END`,
@@ -265,7 +266,7 @@ export async function queryLake(
     const plan = explained.flatMap((r) =>
       z.array(z.unknown()).parse(JSON.parse(z.string().parse(r.explain_value))),
     );
-    await c.run(`SET VARIABLE scans = ${quote(JSON.stringify(lakeScans(plan)))}`);
+    await c.run(`SET VARIABLE scans = ${sqlLiteral(JSON.stringify(lakeScans(plan)))}`);
     const scans = Estimate.parse(
       (await c.runAndReadAll(await read("lake/estimate.sql"))).getRowObjectsJS(),
     );

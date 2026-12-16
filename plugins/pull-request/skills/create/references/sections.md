@@ -28,7 +28,7 @@ State it as a plain fact. Estimates, rejected alternatives, rollout steps, and r
 
 Add a `## Deferred` list only when the change leaves its own goal unfinished, such as a limit raised partway with the next step known. Follow-ups that build on a finished change, and loose ends found during the work, stay out of the body.
 
-Aim for about 60 words.
+Aim for about 60 words. The hook limits listed in the context are hard caps, so draft a few words under each.
 
 ## Selection
 

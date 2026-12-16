@@ -35,6 +35,8 @@ The commit log, PR template, CONTRIBUTING notes, and review-bot config in the co
 - Review bot: !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/detect-bot.ts"`
 - PR Template: !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/pr-template.ts"`
 
+!`bun "${CLAUDE_PLUGIN_ROOT}/scripts/body-limits.ts"`
+
 !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/git-context.ts"`
 
 !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/sem-context.ts" --stack-file "${user_config.stack_file}"`

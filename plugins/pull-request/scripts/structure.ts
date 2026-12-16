@@ -44,7 +44,7 @@ export const LIMITS = {
   contrastPhrases: 1,
 } as const satisfies Pick<Structure, LimitKey>;
 
-const LIMIT_LABELS = {
+export const LIMIT_LABELS = {
   visibleWords: "visible words",
   maxBlockWords: "longest paragraph or bullet words",
   proseCodeSpans: "inline code spans",
@@ -52,7 +52,7 @@ const LIMIT_LABELS = {
   contrastPhrases: "contrast phrases (instead of, rather than, so that, without)",
 } as const satisfies Record<LimitKey, string>;
 
-const LIMIT_KEYS = [
+export const LIMIT_KEYS = [
   "visibleWords",
   "maxBlockWords",
   "proseCodeSpans",

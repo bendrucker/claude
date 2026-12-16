@@ -50,6 +50,12 @@ node_modules/
 # It moves a removed account-synced skill into ~/.claude/skills/.trash.
 /user/skills/.trash/
 
+# herdr's installer wrote this through the ~/.claude/hooks symlink. herdr is
+# gone, but a machine where dotfiles' herdr migration never ran still has the
+# file, and untracked it holds claude-sync's gate shut. Drop this rule when
+# dotfiles' 202612160001-remove-herdr-claude-hook migration expires.
+/user/hooks/herdr-agent-state.sh
+
 # The similarity scorer's corpora and cached profile live in the plugin data
 # dir outside the repo. A --data-dir or --out pointed inside it would otherwise
 # stage real corpus text, which must never be committed.

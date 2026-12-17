@@ -19,4 +19,4 @@ A failed train pipeline drops the MR from the train. Before re-queueing, print i
 glab api "projects/:id/merge_requests/<iid>/notes?sort=asc&per_page=100" | jq '.[] | select(.system) | {author: .author.username, body, created_at}'
 ```
 
-Re-run `merge.ts <iid> --auto-merge` only when the user added the MR to the train, the train then removed it because its pipeline failed, and nobody has pushed to it since. Otherwise ask the user.
+Re-run `merge.ts <iid> --auto-merge` only when a note by the user (`glab api user`) queued the MR, a later note says the train removed it "because the pipeline did not succeed", and nobody has pushed to it since. Otherwise ask the user.

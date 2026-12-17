@@ -305,7 +305,7 @@ Retire each entry when the session index shows it inert. Count `automode-blocked
 
 #### Merge Train Requeue
 
-A failed merge train pipeline drops the MR from the train, and auto mode refuses `merge.ts --auto-merge` as Destructive or Unwanted Actions even when the user queued that MR. Merge Train Requeue allows the re-queue only when the transcript shows the MR's system notes: `bendrucker` added it to the train, then the train removed it for a failed pipeline, with no push since. The gitlab plugin's `merge-trains.md` prints those notes. **Drop it** if `automode-blocked` rows for `merge.ts` and `--auto-merge` don't fall within four weeks of the merge. **Narrow it** if a session re-queues an MR whose notes don't show `bendrucker` queueing it.
+A failed merge train pipeline drops the MR from the train, and auto mode refuses `merge.ts --auto-merge` as Destructive or Unwanted Actions even when the user queued that MR. Merge Train Requeue allows the re-queue only when the transcript shows the MR's system notes: the user's GitLab account `ben782` queued it, then a note removed it because the pipeline did not succeed, with no push since. GitLab attributes the removal note to the account that queued the MR. The rule matches on the note's reason text. The gitlab plugin's `merge-trains.md` prints those notes. **Drop it** if `automode-blocked` rows for `merge.ts` and `--auto-merge` don't fall within four weeks of the merge. **Narrow it** if a session re-queues an MR whose notes don't show `ben782` queueing it. **Update the username** if the user's GitLab account changes.
 
 #### Plannotator Inbox Replies
 

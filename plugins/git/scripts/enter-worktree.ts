@@ -4,8 +4,7 @@ import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import type { PreToolUseHookInput, SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { PreToolUse } from "./hook-input";
-import { timeHook } from "./hook-metrics";
+import { PreToolUse, timeHook } from "@bendrucker/claude-hooks";
 import { realpath } from "./realpath";
 import { readTranscriptTail } from "./transcript";
 

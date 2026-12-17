@@ -3,7 +3,7 @@
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { invokesWorkflowRun } from "./gh-invocations";
-import { timeHook } from "./hook-metrics";
+import { timeHook } from "@bendrucker/claude-hooks";
 
 // `gh workflow run` returns as soon as GitHub accepts the dispatch, so a job
 // waiting on a busy self-hosted runner looks the same as one about to start.

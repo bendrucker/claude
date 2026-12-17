@@ -23,7 +23,7 @@
   .climb td.name { max-width: 0; width: 46%; padding-right: 8px; }
   .climb td.role { width: 58px; }
   .climb td.num { width: 44px; color: var(--dim); }
-  .climb td.bar { width: 96px; padding-left: 10px; }
+  .climb td.spread { width: 96px; padding-left: 10px; }
   .climb .dbar { position: relative; height: 14px; }
   .climb .dbar::before { content: ""; position: absolute; left: 50%; top: 1px; bottom: 1px; width: 1px; background: var(--line); }
   .climb .dbar i { position: absolute; top: 4px; height: 6px; border-radius: 2px; }
@@ -156,7 +156,7 @@
       const fill = el("i", undefined, { class: `${d >= 0 ? "up" : "down"}${g.significant ? "" : " flat"}` });
       fill.style.width = `${Math.min(50, Math.abs(d) * 100)}%`;
       track.append(fill);
-      const bar = el("td", undefined, { class: "bar" });
+      const bar = el("td", undefined, { class: "spread" });
       bar.append(track);
       const tr = el("tr");
       tr.append(name, role, el("td", pct(g.base), { class: "num" }), el("td", pct(g.cand), { class: "num" }), bar, el("td", pts(d), { class: `d ${dir}`, title: g.significant ? "Beat noise" : "Within noise" }));

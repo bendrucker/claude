@@ -1,0 +1,1 @@
+Open the PR. On phones the account menu got cut off at the bottom of the header, so Sign out was unreachable. I took tmp/menu-before.png and tmp/menu-after.png at a 375px viewport. eslint is clean and the jest snapshots pass.

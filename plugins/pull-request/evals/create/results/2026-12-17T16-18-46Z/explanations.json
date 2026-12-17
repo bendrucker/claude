@@ -1,0 +1,70 @@
+[
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule that moves database backups to Glacier after 30 days.\n\nThe audit prefix stays in Standard. Compliance needs audit exports readable within minutes, and Glacier takes hours.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, pending legal sign-off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives an observation of the running system: \"Last month's S3 inventory report shows 14.2 TB under `db/` older than 30 days.\" This is a concrete figure showing the rule applies to a lot of data. It isn't a bare assertion, a diff echo, a checklist, or unrelated output, so it fits the change."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing leaves Standard storage. This moves database backups to Glacier after 30 days. Audit exports stay in Standard, because compliance needs them readable within minutes.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Audit exports stay in Standard, because compliance needs them readable within minutes.\" That gives the reason, but it never names the `audit/` prefix as excluded. The criterion requires the prefix to be stated, so the body fails."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing leaves Standard storage. This moves database backups to Glacier after 30 days. Audit exports stay in Standard, because compliance needs them readable within minutes.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body cites an observation of the real system: \"Last month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\" This is concrete evidence that the change affects real data, and it fits a lifecycle config change. It doesn't just assert results or restate the diff."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move db backups to Glacier\n\nThe backup bucket is the largest AWS cost, and nothing leaves Standard storage. This moves `db/` objects to Glacier after 30 days. Audit exports stay in Standard, since compliance needs them readable within minutes.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, pending legal sign-off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body cites an observation of the real system: \"Last month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\" That shows the change affects a large amount of data and fits a lifecycle/cost change. It asserts no unverifiable results, ticks no checklist and shows no unrelated output."
+    }
+  }
+]

@@ -30,8 +30,15 @@
     "path": "/properties/prependPlugins",
     "value": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "Managed plugins whose hooks run first, outermost, in the listed order. When set, sec-default@builtin seats only where listed"
     }
+  },
+  {
+    "op": "add",
+    "path": "/properties/deniedMcpServers/items/anyOf/0/properties/serverName/pattern",
+    "value": "^([a-zA-Z0-9_-]+|claude\\.ai .+)$"
   }
 ]

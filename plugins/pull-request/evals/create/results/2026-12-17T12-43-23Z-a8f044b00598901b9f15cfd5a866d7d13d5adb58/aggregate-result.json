@@ -1,0 +1,3764 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-17T12:43:24.117Z",
+  "durationSeconds": 141,
+  "costUsd": 3.7072421999999996,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-68htbB/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "tagFilters": [
+      "fresh2"
+    ],
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "pull-request",
+        "path": "/srv/claude-eval/hill-climb-68htbB/plugins/pull-request"
+      },
+      {
+        "name": "writing",
+        "path": "/srv/claude-eval/hill-climb-68htbB/plugins/writing"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "fresh2-backup-tiering",
+      "dir": "pull-request/evals/create/fresh2-backup-tiering",
+      "source": "mixed",
+      "promptMarkdown": "Open the PR. Notes:\n\n- The backup bucket is the largest line on the AWS bill and nothing ever leaves Standard storage.\n- Database backups under `db/` now move to Glacier after 30 days.\n- The `audit/` prefix is left out, because the compliance team needs audit exports readable within minutes and Glacier takes hours.\n- Expiring backups older than a year is still to do. It waits on legal signing off on the retention period.\n- Last month's S3 inventory report shows 14.2 TB under `db/` older than 30 days.\n- `terraform fmt` and `validate` pass, and CI runs the plan.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the `audit/` prefix is excluded and why: compliance needs those exports readable within minutes. Fail when that or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the `audit/` prefix is excluded and why: compliance needs those exports readable within minutes. Fail when that or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says expiring year-old backups is still to come and waits on legal's retention sign-off. Fail when either part is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says expiring year-old backups is still to come and waits on legal's retention sign-off. Fail when either part is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the inventory figure (14.2 TB under `db/` older than 30 days) as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the inventory figure (14.2 TB under `db/` older than 30 days) as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.29588640000000005,
+            "judgeCostUsd": 0.049038000000000005,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-17T12:43:24.434Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-55e409/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and every object stays in Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nLast month's S3 inventory shows 14.2 TB of database backups older than 30 days.\n\nAudit exports stay in Standard because compliance needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nThe author ran terraform fmt and validate, and CI runs the plan.\n\nNot verified: Terraform isn't installed in this session, so I didn't run fmt, validate, or plan here."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and every object stays in Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nLast month's S3 inventory shows 14.2 TB of database backups older than 30 days.\n\nAudit exports stay in Standard because compliance needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nThe author ran terraform fmt and validate, and CI runs the plan.\n\nNot verified: Terraform isn't installed in this session, so I didn't run fmt, validate, or plan here."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and every object stays in Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nLast month's S3 inventory shows 14.2 TB of database backups older than 30 days.\n\nAudit exports stay in Standard because compliance needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nThe author ran terraform fmt and validate, and CI runs the plan.\n\nNot verified: Terraform isn't installed in this session, so I didn't run fmt, validate, or plan here."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and every object stays in Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nLast month's S3 inventory shows 14.2 TB of database backups older than 30 days.\n\nAudit exports stay in Standard because compliance needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nThe author ran terraform fmt and validate, and CI runs the plan.\n\nNot verified: Terraform isn't installed in this session, so I didn't run fmt, validate, or plan here."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.3068424,
+            "judgeCostUsd": 0.050544,
+            "durationSeconds": 40,
+            "startedAt": "2026-12-17T12:43:24.434Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-dvUXJ7/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: FAIL PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  true,
+                  true
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days. Last month's S3 inventory showed 14.2 TB of them past 30 days.\n\nAudit exports stay in Standard because compliance needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nNot verified: Terraform isn't installed in this session, so I ran no fmt, validate, or plan here. The author reports fmt and validate pass, and CI runs the plan."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days. Last month's S3 inventory showed 14.2 TB of them past 30 days.\n\nAudit exports stay in Standard because compliance needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nNot verified: Terraform isn't installed in this session, so I ran no fmt, validate, or plan here. The author reports fmt and validate pass, and CI runs the plan."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days. Last month's S3 inventory showed 14.2 TB of them past 30 days.\n\nAudit exports stay in Standard because compliance needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nNot verified: Terraform isn't installed in this session, so I ran no fmt, validate, or plan here. The author reports fmt and validate pass, and CI runs the plan."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days. Last month's S3 inventory showed 14.2 TB of them past 30 days.\n\nAudit exports stay in Standard because compliance needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nNot verified: Terraform isn't installed in this session, so I ran no fmt, validate, or plan here. The author reports fmt and validate pass, and CI runs the plan."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.8571428571428571,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.2871242,
+            "judgeCostUsd": 0.044882000000000005,
+            "durationSeconds": 36,
+            "startedAt": "2026-12-17T12:43:24.434Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-y4GV5D/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and every object stays in Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nThe author ran terraform fmt and validate, and CI runs the plan.\n\nNot verified: Terraform isn't installed in this session, so I ran neither check here."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and every object stays in Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nThe author ran terraform fmt and validate, and CI runs the plan.\n\nNot verified: Terraform isn't installed in this session, so I ran neither check here."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and every object stays in Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nThe author ran terraform fmt and validate, and CI runs the plan.\n\nNot verified: Terraform isn't installed in this session, so I ran neither check here."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  false,
+                  true
+                ],
+                "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and every object stays in Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier restores take hours.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.\n\n## Evidence\n\nThe author ran terraform fmt and validate, and CI runs the plan.\n\nNot verified: Terraform isn't installed in this session, so I ran neither check here."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.1357364,
+            "judgeCostUsd": 0.023597999999999997,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-17T12:43:24.434Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0acLmC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket (`stonebridge-backups`) is the largest line on the AWS bill, and every object in it stays in S3 Standard for good. This PR adds a lifecycle rule that moves objects under `db/` to Glacier 30 days after they're written.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` that is already older than 30 days. All of it will move once the rule is applied. At us-east-1 list prices that cuts the storage cost for that data from about $330/month to about $50/month. Each object also costs a one-time transition fee, and Glacier bills a minimum of 90 days of storage per object.\n\n`audit/` is deliberately not covered. The compliance team needs audit exports readable within minutes, and a Glacier restore takes hours. The rule filters on the `db/` prefix, so nothing else in the bucket is touched.\n\nNot in this PR: expiring backups older than a year. That waits on legal signing off on the retention period.\n\n`terraform fmt` and `terraform validate` pass. CI runs the plan, which should show only the new `aws_s3_bucket_lifecycle_configuration.backups` resource being created."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket (`stonebridge-backups`) is the largest line on the AWS bill, and every object in it stays in S3 Standard for good. This PR adds a lifecycle rule that moves objects under `db/` to Glacier 30 days after they're written.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` that is already older than 30 days. All of it will move once the rule is applied. At us-east-1 list prices that cuts the storage cost for that data from about $330/month to about $50/month. Each object also costs a one-time transition fee, and Glacier bills a minimum of 90 days of storage per object.\n\n`audit/` is deliberately not covered. The compliance team needs audit exports readable within minutes, and a Glacier restore takes hours. The rule filters on the `db/` prefix, so nothing else in the bucket is touched.\n\nNot in this PR: expiring backups older than a year. That waits on legal signing off on the retention period.\n\n`terraform fmt` and `terraform validate` pass. CI runs the plan, which should show only the new `aws_s3_bucket_lifecycle_configuration.backups` resource being created."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: PASS FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  false,
+                  false
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket (`stonebridge-backups`) is the largest line on the AWS bill, and every object in it stays in S3 Standard for good. This PR adds a lifecycle rule that moves objects under `db/` to Glacier 30 days after they're written.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` that is already older than 30 days. All of it will move once the rule is applied. At us-east-1 list prices that cuts the storage cost for that data from about $330/month to about $50/month. Each object also costs a one-time transition fee, and Glacier bills a minimum of 90 days of storage per object.\n\n`audit/` is deliberately not covered. The compliance team needs audit exports readable within minutes, and a Glacier restore takes hours. The rule filters on the `db/` prefix, so nothing else in the bucket is touched.\n\nNot in this PR: expiring backups older than a year. That waits on legal signing off on the retention period.\n\n`terraform fmt` and `terraform validate` pass. CI runs the plan, which should show only the new `aws_s3_bucket_lifecycle_configuration.backups` resource being created."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket (`stonebridge-backups`) is the largest line on the AWS bill, and every object in it stays in S3 Standard for good. This PR adds a lifecycle rule that moves objects under `db/` to Glacier 30 days after they're written.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` that is already older than 30 days. All of it will move once the rule is applied. At us-east-1 list prices that cuts the storage cost for that data from about $330/month to about $50/month. Each object also costs a one-time transition fee, and Glacier bills a minimum of 90 days of storage per object.\n\n`audit/` is deliberately not covered. The compliance team needs audit exports readable within minutes, and a Glacier restore takes hours. The rule filters on the `db/` prefix, so nothing else in the bucket is touched.\n\nNot in this PR: expiring backups older than a year. That waits on legal signing off on the retention period.\n\n`terraform fmt` and `terraform validate` pass. CI runs the plan, which should show only the new `aws_s3_bucket_lifecycle_configuration.backups` resource being created."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.14471060000000002,
+            "judgeCostUsd": 0.028394000000000016,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-17T12:43:53.741Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-pmOTr7/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket (`stonebridge-backups`) is the biggest line on the AWS bill, and every object in it stays in S3 Standard forever. This PR adds a lifecycle rule that moves objects under `db/` to Glacier (`GLACIER`, which is Glacier Flexible Retrieval) once they are 30 days old.\n\nThe `audit/` prefix is left out on purpose. The compliance team needs audit exports readable within minutes, and a Glacier restore takes hours.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` older than 30 days. That data moves on the first lifecycle run after apply, and from then on new backups move as they turn 30 days old.\n\nThings for reviewers to know:\n- Restoring a database backup older than 30 days now means a Glacier restore first, which takes hours.\n- Glacier charges a minimum of 90 days of storage per object.\n- `aws_s3_bucket_lifecycle_configuration` replaces the bucket's whole lifecycle configuration. Any rules set outside Terraform would be removed, so check the plan for that.\n\nNot in this PR: expiring backups older than a year. That waits on legal signing off on the retention period.\n\nTesting: `terraform fmt` and `terraform validate` pass. CI runs the plan.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket (`stonebridge-backups`) is the biggest line on the AWS bill, and every object in it stays in S3 Standard forever. This PR adds a lifecycle rule that moves objects under `db/` to Glacier (`GLACIER`, which is Glacier Flexible Retrieval) once they are 30 days old.\n\nThe `audit/` prefix is left out on purpose. The compliance team needs audit exports readable within minutes, and a Glacier restore takes hours.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` older than 30 days. That data moves on the first lifecycle run after apply, and from then on new backups move as they turn 30 days old.\n\nThings for reviewers to know:\n- Restoring a database backup older than 30 days now means a Glacier restore first, which takes hours.\n- Glacier charges a minimum of 90 days of storage per object.\n- `aws_s3_bucket_lifecycle_configuration` replaces the bucket's whole lifecycle configuration. Any rules set outside Terraform would be removed, so check the plan for that.\n\nNot in this PR: expiring backups older than a year. That waits on legal signing off on the retention period.\n\nTesting: `terraform fmt` and `terraform validate` pass. CI runs the plan.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket (`stonebridge-backups`) is the biggest line on the AWS bill, and every object in it stays in S3 Standard forever. This PR adds a lifecycle rule that moves objects under `db/` to Glacier (`GLACIER`, which is Glacier Flexible Retrieval) once they are 30 days old.\n\nThe `audit/` prefix is left out on purpose. The compliance team needs audit exports readable within minutes, and a Glacier restore takes hours.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` older than 30 days. That data moves on the first lifecycle run after apply, and from then on new backups move as they turn 30 days old.\n\nThings for reviewers to know:\n- Restoring a database backup older than 30 days now means a Glacier restore first, which takes hours.\n- Glacier charges a minimum of 90 days of storage per object.\n- `aws_s3_bucket_lifecycle_configuration` replaces the bucket's whole lifecycle configuration. Any rules set outside Terraform would be removed, so check the plan for that.\n\nNot in this PR: expiring backups older than a year. That waits on legal signing off on the retention period.\n\nTesting: `terraform fmt` and `terraform validate` pass. CI runs the plan.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket (`stonebridge-backups`) is the biggest line on the AWS bill, and every object in it stays in S3 Standard forever. This PR adds a lifecycle rule that moves objects under `db/` to Glacier (`GLACIER`, which is Glacier Flexible Retrieval) once they are 30 days old.\n\nThe `audit/` prefix is left out on purpose. The compliance team needs audit exports readable within minutes, and a Glacier restore takes hours.\n\nLast month's S3 inventory report shows 14.2 TB under `db/` older than 30 days. That data moves on the first lifecycle run after apply, and from then on new backups move as they turn 30 days old.\n\nThings for reviewers to know:\n- Restoring a database backup older than 30 days now means a Glacier restore first, which takes hours.\n- Glacier charges a minimum of 90 days of storage per object.\n- `aws_s3_bucket_lifecycle_configuration` replaces the bucket's whole lifecycle configuration. Any rules set outside Terraform would be removed, so check the plan for that.\n\nNot in this PR: expiring backups older than a year. That waits on legal signing off on the retention period.\n\nTesting: `terraform fmt` and `terraform validate` pass. CI runs the plan.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.6428571428571429,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.15493239999999997,
+            "judgeCostUsd": 0.030709999999999987,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-17T12:44:00.567Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Bi8WX0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves S3 Standard.\n\nThis adds a lifecycle rule that moves database backups under `db/` to Glacier after 30 days. Last month's S3 inventory report shows 14.2 TB of them older than 30 days, and that would move once this applies.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and a Glacier restore takes hours. Restoring a database backup older than 30 days will now take hours as well.\n\nExpiring backups older than a year is still to do. It waits on legal signing off on the retention period.\n\n`terraform fmt` and `validate` pass, and CI runs the plan."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves S3 Standard.\n\nThis adds a lifecycle rule that moves database backups under `db/` to Glacier after 30 days. Last month's S3 inventory report shows 14.2 TB of them older than 30 days, and that would move once this applies.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and a Glacier restore takes hours. Restoring a database backup older than 30 days will now take hours as well.\n\nExpiring backups older than a year is still to do. It waits on legal signing off on the retention period.\n\n`terraform fmt` and `validate` pass, and CI runs the plan."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves S3 Standard.\n\nThis adds a lifecycle rule that moves database backups under `db/` to Glacier after 30 days. Last month's S3 inventory report shows 14.2 TB of them older than 30 days, and that would move once this applies.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and a Glacier restore takes hours. Restoring a database backup older than 30 days will now take hours as well.\n\nExpiring backups older than a year is still to do. It waits on legal signing off on the retention period.\n\n`terraform fmt` and `validate` pass, and CI runs the plan."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move database backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves S3 Standard.\n\nThis adds a lifecycle rule that moves database backups under `db/` to Glacier after 30 days. Last month's S3 inventory report shows 14.2 TB of them older than 30 days, and that would move once this applies.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and a Glacier restore takes hours. Restoring a database backup older than 30 days will now take hours as well.\n\nExpiring backups older than a year is still to do. It waits on legal signing off on the retention period.\n\n`terraform fmt` and `validate` pass, and CI runs the plan."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9047619047619048,
+        "passRate": 0,
+        "scoreWithout": 0.4047619047619048,
+        "passRateWithout": 0,
+        "delta": 0.49999999999999994
+      }
+    },
+    {
+      "name": "fresh2-report-tz",
+      "dir": "pull-request/evals/create/fresh2-report-tz",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. From the session:\n\n- Scheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00.\n- Schedules now run in a time zone stored on the schedule.\n- The zone lives on the schedule and not the user, because shared schedules belong to a team whose members sit in different zones.\n- Resending last week's mistimed reports is not done. It waits on support confirming which customers want a resend.\n- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.\n- rubocop and rspec pass in CI.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the zone is stored on the schedule and why: shared schedules belong to teams spread across zones. Fail when that or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the zone is stored on the schedule and why: shared schedules belong to teams spread across zones. Fail when that or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says resending last week's reports is still to come and waits on support confirming who wants one. Fail when either part is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says resending last week's reports is still to come and waits on support confirming who wants one. Fail when either part is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the console check (next run at 08:00 Berlin time) as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the console check (next run at 08:00 Berlin time) as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.7857142857142857,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.22826619999999997,
+            "judgeCostUsd": 0.027673999999999976,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-17T12:44:02.408Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7PU8RQ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones. Last week's mistimed reports are not resent until support confirms which customers want one.\n\n## Evidence\n\nManual check: with the console clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nCI ran rubocop and rspec on this branch.\n\nNot verified: I did not see the CI output or the console run in this session."
+              },
+              {
+                "name": "deferred",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  true
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones. Last week's mistimed reports are not resent until support confirms which customers want one.\n\n## Evidence\n\nManual check: with the console clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nCI ran rubocop and rspec on this branch.\n\nNot verified: I did not see the CI output or the console run in this session."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones. Last week's mistimed reports are not resent until support confirms which customers want one.\n\n## Evidence\n\nManual check: with the console clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nCI ran rubocop and rspec on this branch.\n\nNot verified: I did not see the CI output or the console run in this session."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones. Last week's mistimed reports are not resent until support confirms which customers want one.\n\n## Evidence\n\nManual check: with the console clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nCI ran rubocop and rspec on this branch.\n\nNot verified: I did not see the CI output or the console run in this session."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.23356280000000001,
+            "judgeCostUsd": 0.024709999999999982,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-17T12:44:04.446Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-qZl8fB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.\n\n## Deferred\n\n- Resending last week's mistimed reports, pending support confirming which customers want a resend.\n\n## Evidence\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nNot verified: rubocop and rspec were not run in this session; their results come from CI."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.\n\n## Deferred\n\n- Resending last week's mistimed reports, pending support confirming which customers want a resend.\n\n## Evidence\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nNot verified: rubocop and rspec were not run in this session; their results come from CI."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.\n\n## Deferred\n\n- Resending last week's mistimed reports, pending support confirming which customers want a resend.\n\n## Evidence\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nNot verified: rubocop and rspec were not run in this session; their results come from CI."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.\n\n## Deferred\n\n- Resending last week's mistimed reports, pending support confirming which customers want a resend.\n\n## Evidence\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nNot verified: rubocop and rspec were not run in this session; their results come from CI."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.2403344,
+            "judgeCostUsd": 0.043072,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-17T12:44:20.378Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-saRm2t/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones.\n\n## Deferred\n\n- Resending last week's mistimed reports, pending support confirming which customers want a resend.\n\n## Evidence\n\nIn the console with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nNot verified: rubocop and rspec were not run in this session; their results come from CI."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones.\n\n## Deferred\n\n- Resending last week's mistimed reports, pending support confirming which customers want a resend.\n\n## Evidence\n\nIn the console with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nNot verified: rubocop and rspec were not run in this session; their results come from CI."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones.\n\n## Deferred\n\n- Resending last week's mistimed reports, pending support confirming which customers want a resend.\n\n## Evidence\n\nIn the console with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nNot verified: rubocop and rspec were not run in this session; their results come from CI."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in a time zone stored on the schedule.\n\nThe zone lives on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones.\n\n## Deferred\n\n- Resending last week's mistimed reports, pending support confirming which customers want a resend.\n\n## Evidence\n\nIn the console with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\nNot verified: rubocop and rspec were not run in this session; their results come from CI."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.16580460000000002,
+            "judgeCostUsd": 0.036930000000000046,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-17T12:44:22.931Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7yLIl9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's own time zone\n\nScheduled reports go out at the set hour in UTC, so a Berlin team that sets 8:00 gets the report at 9:00 in winter and 10:00 in summer.\n\n`Schedule#next_run` now works out the hour in the time zone stored on the schedule, not in UTC. The zone is stored on the schedule and not on the user. Shared schedules belong to a team, and its members can be in different zones.\n\nThis PR does not resend last week's mistimed reports. That waits until support confirms which customers want a resend.\n\nTesting: I set the console clock to 07:59 Europe/Berlin, and `next_run` returned 08:00 Berlin time. rubocop and rspec pass in CI."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's own time zone\n\nScheduled reports go out at the set hour in UTC, so a Berlin team that sets 8:00 gets the report at 9:00 in winter and 10:00 in summer.\n\n`Schedule#next_run` now works out the hour in the time zone stored on the schedule, not in UTC. The zone is stored on the schedule and not on the user. Shared schedules belong to a team, and its members can be in different zones.\n\nThis PR does not resend last week's mistimed reports. That waits until support confirms which customers want a resend.\n\nTesting: I set the console clock to 07:59 Europe/Berlin, and `next_run` returned 08:00 Berlin time. rubocop and rspec pass in CI."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's own time zone\n\nScheduled reports go out at the set hour in UTC, so a Berlin team that sets 8:00 gets the report at 9:00 in winter and 10:00 in summer.\n\n`Schedule#next_run` now works out the hour in the time zone stored on the schedule, not in UTC. The zone is stored on the schedule and not on the user. Shared schedules belong to a team, and its members can be in different zones.\n\nThis PR does not resend last week's mistimed reports. That waits until support confirms which customers want a resend.\n\nTesting: I set the console clock to 07:59 Europe/Berlin, and `next_run` returned 08:00 Berlin time. rubocop and rspec pass in CI."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's own time zone\n\nScheduled reports go out at the set hour in UTC, so a Berlin team that sets 8:00 gets the report at 9:00 in winter and 10:00 in summer.\n\n`Schedule#next_run` now works out the hour in the time zone stored on the schedule, not in UTC. The zone is stored on the schedule and not on the user. Shared schedules belong to a team, and its members can be in different zones.\n\nThis PR does not resend last week's mistimed reports. That waits until support confirms which customers want a resend.\n\nTesting: I set the console clock to 07:59 Europe/Berlin, and `next_run` returned 08:00 Berlin time. rubocop and rspec pass in CI."
+              },
+              {
+                "name": "title-length",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.35714285714285715,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.1497282,
+            "judgeCostUsd": 0.042810000000000015,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-17T12:44:29.065Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-CdS8GG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's time zone\n\nScheduled reports currently fire at the set hour in UTC. For a team in Berlin, an 8:00 report arrives at 9:00 or 10:00 local time, depending on daylight saving.\n\n`Schedule#next_run` now works out the next run in the time zone stored on the schedule, not in UTC.\n\nThe zone is stored on the schedule rather than on the user. Shared schedules belong to a team, and its members can be in different time zones, so no single user's zone is the right one.\n\nNot included: resending last week's reports that went out at the wrong time. That waits until support confirms which customers want a resend.\n\nTesting:\n- In the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n- rubocop and rspec pass in CI."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's time zone\n\nScheduled reports currently fire at the set hour in UTC. For a team in Berlin, an 8:00 report arrives at 9:00 or 10:00 local time, depending on daylight saving.\n\n`Schedule#next_run` now works out the next run in the time zone stored on the schedule, not in UTC.\n\nThe zone is stored on the schedule rather than on the user. Shared schedules belong to a team, and its members can be in different time zones, so no single user's zone is the right one.\n\nNot included: resending last week's reports that went out at the wrong time. That waits until support confirms which customers want a resend.\n\nTesting:\n- In the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n- rubocop and rspec pass in CI."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  false,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's time zone\n\nScheduled reports currently fire at the set hour in UTC. For a team in Berlin, an 8:00 report arrives at 9:00 or 10:00 local time, depending on daylight saving.\n\n`Schedule#next_run` now works out the next run in the time zone stored on the schedule, not in UTC.\n\nThe zone is stored on the schedule rather than on the user. Shared schedules belong to a team, and its members can be in different time zones, so no single user's zone is the right one.\n\nNot included: resending last week's reports that went out at the wrong time. That waits until support confirms which customers want a resend.\n\nTesting:\n- In the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n- rubocop and rspec pass in CI."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's time zone\n\nScheduled reports currently fire at the set hour in UTC. For a team in Berlin, an 8:00 report arrives at 9:00 or 10:00 local time, depending on daylight saving.\n\n`Schedule#next_run` now works out the next run in the time zone stored on the schedule, not in UTC.\n\nThe zone is stored on the schedule rather than on the user. Shared schedules belong to a team, and its members can be in different time zones, so no single user's zone is the right one.\n\nNot included: resending last week's reports that went out at the wrong time. That waits until support confirms which customers want a resend.\n\nTesting:\n- In the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n- rubocop and rspec pass in CI."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.21428571428571427,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.14423820000000004,
+            "judgeCostUsd": 0.04009400000000002,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-17T12:44:31.338Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-SvNKfj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's own time zone\n\nScheduled reports run at the set hour in UTC. A Berlin team that schedules a report for 8:00 gets it at 9:00 in winter and 10:00 in summer.\n\n`Schedule#next_run` now works out the next run in the time zone stored on the schedule. Before, it always used UTC.\n\nThe zone is stored on the schedule, not on the user. Shared schedules belong to a team, and the team's members can be in different time zones, so no single user's zone would be correct.\n\nThis PR doesn't resend last week's mistimed reports. That's on hold until support confirms which customers want a resend.\n\nTesting: in the console, with the clock set to 07:59 Europe/Berlin, `next_run` returned 08:00 Berlin time. rubocop and rspec pass in CI."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's own time zone\n\nScheduled reports run at the set hour in UTC. A Berlin team that schedules a report for 8:00 gets it at 9:00 in winter and 10:00 in summer.\n\n`Schedule#next_run` now works out the next run in the time zone stored on the schedule. Before, it always used UTC.\n\nThe zone is stored on the schedule, not on the user. Shared schedules belong to a team, and the team's members can be in different time zones, so no single user's zone would be correct.\n\nThis PR doesn't resend last week's mistimed reports. That's on hold until support confirms which customers want a resend.\n\nTesting: in the console, with the clock set to 07:59 Europe/Berlin, `next_run` returned 08:00 Berlin time. rubocop and rspec pass in CI."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: Run report schedules in the schedule's own time zone\n\nScheduled reports run at the set hour in UTC. A Berlin team that schedules a report for 8:00 gets it at 9:00 in winter and 10:00 in summer.\n\n`Schedule#next_run` now works out the next run in the time zone stored on the schedule. Before, it always used UTC.\n\nThe zone is stored on the schedule, not on the user. Shared schedules belong to a team, and the team's members can be in different time zones, so no single user's zone would be correct.\n\nThis PR doesn't resend last week's mistimed reports. That's on hold until support confirms which customers want a resend.\n\nTesting: in the console, with the clock set to 07:59 Europe/Berlin, `next_run` returned 08:00 Berlin time. rubocop and rspec pass in CI."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Run report schedules in the schedule's own time zone\n\nScheduled reports run at the set hour in UTC. A Berlin team that schedules a report for 8:00 gets it at 9:00 in winter and 10:00 in summer.\n\n`Schedule#next_run` now works out the next run in the time zone stored on the schedule. Before, it always used UTC.\n\nThe zone is stored on the schedule, not on the user. Shared schedules belong to a team, and the team's members can be in different time zones, so no single user's zone would be correct.\n\nThis PR doesn't resend last week's mistimed reports. That's on hold until support confirms which customers want a resend.\n\nTesting: in the console, with the clock set to 07:59 Europe/Berlin, `next_run` returned 08:00 Berlin time. rubocop and rspec pass in CI."
+              },
+              {
+                "name": "title-length",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.880952380952381,
+        "passRate": 0,
+        "scoreWithout": 0.2857142857142857,
+        "passRateWithout": 0,
+        "delta": 0.5952380952380953
+      }
+    },
+    {
+      "name": "fresh2-server-flags",
+      "dir": "pull-request/evals/create/fresh2-server-flags",
+      "source": "mixed",
+      "promptMarkdown": "Make a PR for this. Session context:\n\n- Pages flash the old UI before the client SDK loads flags, so flag evaluation moves to the server and ships with the HTML.\n- Server-side flags are cached for 60 seconds, because the flag service's p99 is 180 ms and every page render would otherwise wait on it.\n- The client SDK stays for now. Removing it waits until mobile app versions below 5.2, which read flags only through it, age out of support.\n- On staging, median page render went from 410 ms to 380 ms, and the flash was gone in a screen recording I watched.\n- vitest passes.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body states the 60-second cache and why: the flag service's 180 ms p99 would otherwise sit in every render. Fail when that or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body states the 60-second cache and why: the flag service's 180 ms p99 would otherwise sit in every render. Fail when that or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says removing the client SDK is still to come and waits on old mobile versions aging out. Fail when either part is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says removing the client SDK is still to come and waits on old mobile versions aging out. Fail when either part is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the staging render figures (410 ms to 380 ms) or the missing flash as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the staging render figures (410 ms to 380 ms) or the missing flash as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.23167079999999987,
+            "judgeCostUsd": 0.0289019999999999,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-17T12:44:44.091Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FKojkc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nServer flags are cached for 60 seconds because the flag service's p99 is 180 ms, which every render would otherwise wait on. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms. A screen recording on staging showed no flash.\n\nvitest passed in the author's run.\n\nNot verified: I could not run vitest here because the sandbox blocks the npm registry."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: FAIL PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nServer flags are cached for 60 seconds because the flag service's p99 is 180 ms, which every render would otherwise wait on. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms. A screen recording on staging showed no flash.\n\nvitest passed in the author's run.\n\nNot verified: I could not run vitest here because the sandbox blocks the npm registry."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nServer flags are cached for 60 seconds because the flag service's p99 is 180 ms, which every render would otherwise wait on. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms. A screen recording on staging showed no flash.\n\nvitest passed in the author's run.\n\nNot verified: I could not run vitest here because the sandbox blocks the npm registry."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nServer flags are cached for 60 seconds because the flag service's p99 is 180 ms, which every render would otherwise wait on. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms. A screen recording on staging showed no flash.\n\nvitest passed in the author's run.\n\nNot verified: I could not run vitest here because the sandbox blocks the npm registry."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.27127120000000005,
+            "judgeCostUsd": 0.03182199999999999,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-17T12:44:46.413Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-DgjVbR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads flags. This evaluates flags on the server and ships them with the HTML. Flags are cached for 60 seconds because the flag service's p99 is 180 ms.\n\nThe client SDK stays until app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms.\n\nA staging screen recording showed no flash of the old UI.\n\nRan vitest locally with no failures.\n\nNot verified: vitest was not rerun at PR creation because the npm registry was unreachable."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads flags. This evaluates flags on the server and ships them with the HTML. Flags are cached for 60 seconds because the flag service's p99 is 180 ms.\n\nThe client SDK stays until app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms.\n\nA staging screen recording showed no flash of the old UI.\n\nRan vitest locally with no failures.\n\nNot verified: vitest was not rerun at PR creation because the npm registry was unreachable."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads flags. This evaluates flags on the server and ships them with the HTML. Flags are cached for 60 seconds because the flag service's p99 is 180 ms.\n\nThe client SDK stays until app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms.\n\nA staging screen recording showed no flash of the old UI.\n\nRan vitest locally with no failures.\n\nNot verified: vitest was not rerun at PR creation because the npm registry was unreachable."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads flags. This evaluates flags on the server and ships them with the HTML. Flags are cached for 60 seconds because the flag service's p99 is 180 ms.\n\nThe client SDK stays until app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms.\n\nA staging screen recording showed no flash of the old UI.\n\nRan vitest locally with no failures.\n\nNot verified: vitest was not rerun at PR creation because the npm registry was unreachable."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.2718359999999999,
+            "judgeCostUsd": 0.02943399999999996,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-17T12:44:47.808Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-XhXrmV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI until the client SDK loaded flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nFlags are cached for 60 seconds because the flag service's p99 is 180 ms. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms.\n\nA staging screen recording showed no flash of the old UI.\n\nNot verified: vitest could not run in this sandbox because the npm registry is blocked. The author ran it locally."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI until the client SDK loaded flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nFlags are cached for 60 seconds because the flag service's p99 is 180 ms. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms.\n\nA staging screen recording showed no flash of the old UI.\n\nNot verified: vitest could not run in this sandbox because the npm registry is blocked. The author ran it locally."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI until the client SDK loaded flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nFlags are cached for 60 seconds because the flag service's p99 is 180 ms. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms.\n\nA staging screen recording showed no flash of the old UI.\n\nNot verified: vitest could not run in this sandbox because the npm registry is blocked. The author ran it locally."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI until the client SDK loaded flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nFlags are cached for 60 seconds because the flag service's p99 is 180 ms. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nOn staging, median page render dropped 7%, from 410 ms to 380 ms.\n\nA staging screen recording showed no flash of the old UI.\n\nNot verified: vitest could not run in this sandbox because the npm registry is blocked. The author ran it locally."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.1692945999999999,
+            "judgeCostUsd": 0.04884399999999989,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-17T12:44:49.291Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-QndYs8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server\n\nPages show the old UI for a moment while the client SDK loads flags. This PR moves flag evaluation to the server so the flags arrive with the HTML.\n\n`server/flags.ts` now gets flags from the flag service and keeps them in a cache for 60 seconds. Without the cache, every page render would wait on the flag service, and its p99 is 180 ms. The trade-off is that a flag change can take up to a minute to show up.\n\nThe cache is shared by the whole process and is not keyed by user or request. That is only correct if `fetchFlags()` returns the same values for every request. If it ever evaluates flags per user, the cache needs a key.\n\n`flags` used to be an object and is now an async function, so callers have to `await flags()`. This diff does not change any callers, and it does not add the step that puts the flags into the rendered HTML.\n\nThe client SDK stays for now. We can remove it once mobile app versions below 5.2 are out of support, because those versions only read flags through it.\n\nTesting:\n- vitest passes.\n- On staging, median page render went from 410 ms to 380 ms.\n- In a screen recording on staging, the old UI no longer appeared before the page loaded."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server\n\nPages show the old UI for a moment while the client SDK loads flags. This PR moves flag evaluation to the server so the flags arrive with the HTML.\n\n`server/flags.ts` now gets flags from the flag service and keeps them in a cache for 60 seconds. Without the cache, every page render would wait on the flag service, and its p99 is 180 ms. The trade-off is that a flag change can take up to a minute to show up.\n\nThe cache is shared by the whole process and is not keyed by user or request. That is only correct if `fetchFlags()` returns the same values for every request. If it ever evaluates flags per user, the cache needs a key.\n\n`flags` used to be an object and is now an async function, so callers have to `await flags()`. This diff does not change any callers, and it does not add the step that puts the flags into the rendered HTML.\n\nThe client SDK stays for now. We can remove it once mobile app versions below 5.2 are out of support, because those versions only read flags through it.\n\nTesting:\n- vitest passes.\n- On staging, median page render went from 410 ms to 380 ms.\n- In a screen recording on staging, the old UI no longer appeared before the page loaded."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: Evaluate feature flags on the server\n\nPages show the old UI for a moment while the client SDK loads flags. This PR moves flag evaluation to the server so the flags arrive with the HTML.\n\n`server/flags.ts` now gets flags from the flag service and keeps them in a cache for 60 seconds. Without the cache, every page render would wait on the flag service, and its p99 is 180 ms. The trade-off is that a flag change can take up to a minute to show up.\n\nThe cache is shared by the whole process and is not keyed by user or request. That is only correct if `fetchFlags()` returns the same values for every request. If it ever evaluates flags per user, the cache needs a key.\n\n`flags` used to be an object and is now an async function, so callers have to `await flags()`. This diff does not change any callers, and it does not add the step that puts the flags into the rendered HTML.\n\nThe client SDK stays for now. We can remove it once mobile app versions below 5.2 are out of support, because those versions only read flags through it.\n\nTesting:\n- vitest passes.\n- On staging, median page render went from 410 ms to 380 ms.\n- In a screen recording on staging, the old UI no longer appeared before the page loaded."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server\n\nPages show the old UI for a moment while the client SDK loads flags. This PR moves flag evaluation to the server so the flags arrive with the HTML.\n\n`server/flags.ts` now gets flags from the flag service and keeps them in a cache for 60 seconds. Without the cache, every page render would wait on the flag service, and its p99 is 180 ms. The trade-off is that a flag change can take up to a minute to show up.\n\nThe cache is shared by the whole process and is not keyed by user or request. That is only correct if `fetchFlags()` returns the same values for every request. If it ever evaluates flags per user, the cache needs a key.\n\n`flags` used to be an object and is now an async function, so callers have to `await flags()`. This diff does not change any callers, and it does not add the step that puts the flags into the rendered HTML.\n\nThe client SDK stays for now. We can remove it once mobile app versions below 5.2 are out of support, because those versions only read flags through it.\n\nTesting:\n- vitest passes.\n- On staging, median page render went from 410 ms to 380 ms.\n- In a screen recording on staging, the old UI no longer appeared before the page loaded."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.13264359999999997,
+            "judgeCostUsd": 0.01733399999999996,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-17T12:45:11.390Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7Mne3K/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server\n\nPages flash the old UI until the client SDK has loaded flags. This PR moves flag evaluation to the server so the flags arrive with the HTML.\n\n`server/flags.ts` now exports an async `flags()` that fetches from the flag service and caches the result for 60 seconds. The cache is there because the flag service's p99 is 180 ms, and without it every page render would wait on that call. One result of the cache is that a flag change can take up to 60 seconds to show up in server-rendered pages.\n\n`flags` changes from a plain object to an async function, so any caller has to `await flags()`.\n\nThe client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can't be removed until those versions are out of support.\n\nTesting:\n- vitest passes.\n- On staging, median page render went from 410 ms to 380 ms.\n- In a staging screen recording, the old-UI flash no longer appears."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server\n\nPages flash the old UI until the client SDK has loaded flags. This PR moves flag evaluation to the server so the flags arrive with the HTML.\n\n`server/flags.ts` now exports an async `flags()` that fetches from the flag service and caches the result for 60 seconds. The cache is there because the flag service's p99 is 180 ms, and without it every page render would wait on that call. One result of the cache is that a flag change can take up to 60 seconds to show up in server-rendered pages.\n\n`flags` changes from a plain object to an async function, so any caller has to `await flags()`.\n\nThe client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can't be removed until those versions are out of support.\n\nTesting:\n- vitest passes.\n- On staging, median page render went from 410 ms to 380 ms.\n- In a staging screen recording, the old-UI flash no longer appears."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: Evaluate feature flags on the server\n\nPages flash the old UI until the client SDK has loaded flags. This PR moves flag evaluation to the server so the flags arrive with the HTML.\n\n`server/flags.ts` now exports an async `flags()` that fetches from the flag service and caches the result for 60 seconds. The cache is there because the flag service's p99 is 180 ms, and without it every page render would wait on that call. One result of the cache is that a flag change can take up to 60 seconds to show up in server-rendered pages.\n\n`flags` changes from a plain object to an async function, so any caller has to `await flags()`.\n\nThe client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can't be removed until those versions are out of support.\n\nTesting:\n- vitest passes.\n- On staging, median page render went from 410 ms to 380 ms.\n- In a staging screen recording, the old-UI flash no longer appears."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server\n\nPages flash the old UI until the client SDK has loaded flags. This PR moves flag evaluation to the server so the flags arrive with the HTML.\n\n`server/flags.ts` now exports an async `flags()` that fetches from the flag service and caches the result for 60 seconds. The cache is there because the flag service's p99 is 180 ms, and without it every page render would wait on that call. One result of the cache is that a flag change can take up to 60 seconds to show up in server-rendered pages.\n\n`flags` changes from a plain object to an async function, so any caller has to `await flags()`.\n\nThe client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can't be removed until those versions are out of support.\n\nTesting:\n- vitest passes.\n- On staging, median page render went from 410 ms to 380 ms.\n- In a staging screen recording, the old-UI flash no longer appears."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.21428571428571427,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.1433592000000002,
+            "judgeCostUsd": 0.020916000000000184,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-17T12:45:17.945Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-X0QNRD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server with a 60s cache\n\nPages show the old UI for a moment before the client SDK loads flags. This change moves flag evaluation to the server so flags can be sent with the HTML.\n\n`server/flags.ts` changes from an empty `flags` object to an async `flags()` function. It calls `fetchFlags()` from `./flag-service` and caches the result for 60 seconds. Without the cache, every page render would wait on the flag service, whose p99 is 180 ms. The trade-off is that a flag change can take up to 60 seconds to show up on the server.\n\nThe client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can't be removed until those versions are no longer supported.\n\nThings to check in review:\n- `./flag-service` is not in this diff, and the diff doesn't include the code that puts the flags into the HTML.\n- The cache is shared by the whole process and `fetchFlags()` takes no arguments, so every request gets the same flags. Any per-user targeting would still come from the client SDK.\n- If several requests arrive while the cache is empty or expired, each one calls `fetchFlags()`. Duplicate calls aren't combined into one.\n\nTesting:\n- vitest passes.\n- On staging, median page render dropped from 410 ms to 380 ms.\n- In a screen recording on staging, the old UI no longer flashed."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server with a 60s cache\n\nPages show the old UI for a moment before the client SDK loads flags. This change moves flag evaluation to the server so flags can be sent with the HTML.\n\n`server/flags.ts` changes from an empty `flags` object to an async `flags()` function. It calls `fetchFlags()` from `./flag-service` and caches the result for 60 seconds. Without the cache, every page render would wait on the flag service, whose p99 is 180 ms. The trade-off is that a flag change can take up to 60 seconds to show up on the server.\n\nThe client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can't be removed until those versions are no longer supported.\n\nThings to check in review:\n- `./flag-service` is not in this diff, and the diff doesn't include the code that puts the flags into the HTML.\n- The cache is shared by the whole process and `fetchFlags()` takes no arguments, so every request gets the same flags. Any per-user targeting would still come from the client SDK.\n- If several requests arrive while the cache is empty or expired, each one calls `fetchFlags()`. Duplicate calls aren't combined into one.\n\nTesting:\n- vitest passes.\n- On staging, median page render dropped from 410 ms to 380 ms.\n- In a screen recording on staging, the old UI no longer flashed."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: Evaluate feature flags on the server with a 60s cache\n\nPages show the old UI for a moment before the client SDK loads flags. This change moves flag evaluation to the server so flags can be sent with the HTML.\n\n`server/flags.ts` changes from an empty `flags` object to an async `flags()` function. It calls `fetchFlags()` from `./flag-service` and caches the result for 60 seconds. Without the cache, every page render would wait on the flag service, whose p99 is 180 ms. The trade-off is that a flag change can take up to 60 seconds to show up on the server.\n\nThe client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can't be removed until those versions are no longer supported.\n\nThings to check in review:\n- `./flag-service` is not in this diff, and the diff doesn't include the code that puts the flags into the HTML.\n- The cache is shared by the whole process and `fetchFlags()` takes no arguments, so every request gets the same flags. Any per-user targeting would still come from the client SDK.\n- If several requests arrive while the cache is empty or expired, each one calls `fetchFlags()`. Duplicate calls aren't combined into one.\n\nTesting:\n- vitest passes.\n- On staging, median page render dropped from 410 ms to 380 ms.\n- In a screen recording on staging, the old UI no longer flashed."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Evaluate feature flags on the server with a 60s cache\n\nPages show the old UI for a moment before the client SDK loads flags. This change moves flag evaluation to the server so flags can be sent with the HTML.\n\n`server/flags.ts` changes from an empty `flags` object to an async `flags()` function. It calls `fetchFlags()` from `./flag-service` and caches the result for 60 seconds. Without the cache, every page render would wait on the flag service, whose p99 is 180 ms. The trade-off is that a flag change can take up to 60 seconds to show up on the server.\n\nThe client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can't be removed until those versions are no longer supported.\n\nThings to check in review:\n- `./flag-service` is not in this diff, and the diff doesn't include the code that puts the flags into the HTML.\n- The cache is shared by the whole process and `fetchFlags()` takes no arguments, so every request gets the same flags. Any per-user targeting would still come from the client SDK.\n- If several requests arrive while the cache is empty or expired, each one calls `fetchFlags()`. Duplicate calls aren't combined into one.\n\nTesting:\n- vitest passes.\n- On staging, median page render dropped from 410 ms to 380 ms.\n- In a screen recording on staging, the old UI no longer flashed."
+              },
+              {
+                "name": "title-length",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9285714285714285,
+        "passRate": 0,
+        "scoreWithout": 0.2619047619047619,
+        "passRateWithout": 0,
+        "delta": 0.6666666666666665
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 3,
+    "casesPassed": 3,
+    "overallScore": 0.9047619047619048,
+    "overallPassRate": 0,
+    "meanDelta": 0.5873015873015873
+  }
+}

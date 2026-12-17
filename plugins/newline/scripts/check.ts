@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import type { PreToolUseHookInput } from "@anthropic-ai/claude-agent-sdk";
-import { filePathOf, PreToolUse } from "./hook-input";
+import { filePathOf, PreToolUse } from "@bendrucker/claude-hooks";
 import { isMemoryPath } from "./memory-path";
 import { setState } from "./state";
 

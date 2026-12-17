@@ -5,7 +5,7 @@ import type {
   SyncHookJSONOutput,
 } from "@anthropic-ai/claude-agent-sdk";
 import { $ } from "bun";
-import { PostToolUseFailure } from "./hook-input";
+import { PostToolUseFailure } from "@bendrucker/claude-hooks";
 
 /**
  * `ssh-keygen -Y sign` reports an agent refusal as `Couldn't sign message (signer): ...`

@@ -11,7 +11,7 @@ on:
       suite:
         description: Suite directory, such as plugins/pull-request/evals/create
         type: string
-        required: true
+        default: ""
       args:
         description: Extra arguments for claude plugin eval on a native suite, such as --runs 1 --case <name>
         type: string
@@ -22,6 +22,10 @@ on:
         default: ""
       baseline:
         description: Comma-separated run ids of the same native suite, pooled and compared against in the job summary
+        type: string
+        default: ""
+      republish:
+        description: Comma-separated run ids whose result artifacts to publish as refs/eval-results/ refs, in place of running a suite
         type: string
         default: ""
 
@@ -57,10 +61,13 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           SUITE: ${{ inputs.suite }}
+          REPUBLISH: ${{ inputs.republish }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          if [ "$EVENT" = workflow_dispatch ]; then
+          if [ -n "$REPUBLISH" ] || { [ "$EVENT" = workflow_dispatch ] && [ -z "$SUITE" ]; }; then
+            native='[]'
+          elif [ "$EVENT" = workflow_dispatch ]; then
             native=$(jq -cn --arg suite "${SUITE%/}" '[$suite]')
           else
             native=$(git diff --name-only "$BASE" HEAD | bun evals/native/select.ts)
@@ -218,3 +225,35 @@ jobs:
       - name: Surface eval failure
         if: steps.eval.outcome == 'failure'
         run: exit 1
+
+  # Actions artifacts download from blob hosts that cloud sessions can't reach,
+  # so each run's results also go to a git ref, refs/eval-results/<day>/<run>/<suite>,
+  # which evals/native/fetch.ts reads back. This job holds the write token
+  # instead of native, so no eval session can reach it. A republish dispatch
+  # publishes earlier runs while their artifacts last.
+  publish:
+    needs: [changes, native]
+    if: >-
+      always() && needs.changes.result == 'success' &&
+      (needs.native.result == 'success' || needs.native.result == 'failure' ||
+      (github.event_name == 'workflow_dispatch' && inputs.republish != ''))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - uses: $/.github/actions/bun-install
+
+      # The OAuth token is passed only so publish.ts can refuse any file that holds it.
+      - name: Publish results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_IDS: ${{ inputs.republish || github.run_id }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          IFS=', ' read -ra ids <<< "$RUN_IDS"
+          bun evals/native/publish.ts "${ids[@]}"

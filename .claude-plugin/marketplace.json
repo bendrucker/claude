@@ -208,6 +208,11 @@
       "source": "./plugins/dispatch"
     },
     {
+      "name": "views",
+      "description": "Live views the model draws on demand in a Plannotator Inbox message, with buttons that send the session its next step",
+      "source": "./plugins/views"
+    },
+    {
       "name": "rex",
       "description": "Conventions for driving the Rex terminal multiplexer: tabs, panes, splits, hosts, and reading other terminals",
       "source": "./plugins/rex"

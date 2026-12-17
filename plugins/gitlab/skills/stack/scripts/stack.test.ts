@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import type { MergeRequestDetail } from "../../../scripts/merge";
-import { discover, land, layerStatus, restack } from "./stack";
+import { carriedMerge, discover, land, layerStatus, restack } from "./stack";
 import type { Forge, LogEvent } from "./stack";
 
 Object.assign(process.env, {
@@ -101,7 +101,12 @@ function forge(mrs: MergeRequestDetail[], onArm?: (m: MergeRequestDetail) => Pro
           return r.exitCode === 0;
         }),
       );
-      return mrs.filter((_, i) => carried[i]).map((m) => ({ iid: m.iid, state: m.state }));
+      // GitLab also links an MR's merge and squash commits to it.
+      const landed = (m: MergeRequestDetail) =>
+        m.merge_commit_sha === commitSha || m.squash_commit_sha === commitSha;
+      return mrs
+        .filter((m, i) => landed(m) || carried[i] === true)
+        .map((m) => ({ iid: m.iid, state: m.state }));
     },
     heads: (iid) => Promise.resolve(heads.get(iid) ?? []),
     retarget: (iid, branch) => {
@@ -305,6 +310,57 @@ describe("restack", () => {
     expect(await restack(api, await discover(api, mrs[1]!), push)).toBe(false);
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ event: "conflict", branch: "b" });
+  });
+});
+
+describe("carriedMerge", () => {
+  // A sibling MR merged into main, and the branch was rebased onto main fetched by URL, so
+  // origin/main is stale and the sibling's landed commit sits between it and the branch.
+  test.each<{ name: string; squash: boolean }>([
+    { name: "squash", squash: true },
+    { name: "merge commit", squash: false },
+  ])("ignores a sibling's $name merge reached by rebasing onto main", async ({ squash }) => {
+    await git(clone, "checkout", "-qb", "e");
+    const e = mr(5, "e", "main", await commit(clone, "e.txt", "ee\n"));
+    await git(clone, "push", "-q", "origin", "e");
+
+    await git(helper, "fetch", "-q", "origin");
+    await git(helper, "checkout", "-qb", "f", "origin/main");
+    const f = mr(6, "f", "main", await commit(helper, "f.txt", "eff\n"));
+    await git(helper, "push", "-q", "origin", "f");
+    await git(helper, "checkout", "-q", "main");
+    if (squash) {
+      await git(helper, "merge", "--squash", "-q", "f");
+      await git(helper, "commit", "-qm", "squash f");
+      f.squash_commit_sha = await sha(helper, "HEAD");
+    } else {
+      await git(helper, "merge", "--no-ff", "-q", "-m", "merge f", "f");
+      f.merge_commit_sha = await sha(helper, "HEAD");
+    }
+    await git(helper, "push", "-q", "origin", "main");
+    f.state = "merged";
+
+    await git(clone, "fetch", "-q", join(root, "origin.git"), "main");
+    await git(clone, "rebase", "-q", "FETCH_HEAD");
+    const { api } = forge([e, f]);
+
+    expect(await carriedMerge(api, "main", "e", await sha(clone, "e"))).toBeNull();
+  });
+
+  test("names a squash-merged parent whose commits the branch still carries", async () => {
+    const mrs = await stack();
+    await squashMerge("a", { deleteBranch: true });
+    mrs[0]!.state = "merged";
+    mrs[0]!.squash_commit_sha = await sha(helper, "HEAD");
+    mrs[1]!.target_branch = "main";
+    await git(clone, "fetch", "-q", "--prune", "origin");
+    await git(clone, "rebase", "-q", "origin/main");
+    const { api } = forge(mrs);
+
+    expect(await carriedMerge(api, "main", "b", await sha(clone, "origin/b"))).toEqual({
+      iid: 2,
+      parent: 1,
+    });
   });
 });
 

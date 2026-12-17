@@ -1,0 +1,43 @@
+<style>
+  main { color: var(--foreground); font: 14px/1.4 system-ui, sans-serif; }
+  main .stale { color: var(--chart-4); }
+  main table { width: 100%; border-collapse: collapse; }
+  main td { padding: 4px 6px; border-top: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent); }
+  main td.status[data-status="failed"] { color: var(--chart-1); }
+  main td.status[data-status="done"] { color: var(--chart-2); }
+  main button { font: inherit; }
+  main .hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+<main>
+  <p id="summary"></p>
+  <div style="overflow-x: auto"><table><tbody id="items"></tbody></table></div>
+</main>
+<script type="application/json" id="view-data"></script>
+<script>
+  const data = JSON.parse(document.getElementById("view-data").textContent);
+
+  const el = (tag, text, attrs = {}) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = String(text);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+    return node;
+  };
+
+  const generated = new Date(data.generatedAt);
+  const summary = document.getElementById("summary");
+  summary.textContent = `${data.items.length} items, as of ${generated.toLocaleTimeString()}`;
+
+  const rows = document.getElementById("items");
+  for (const item of data.items) {
+    const row = el("tr");
+    row.append(el("td", item.title), el("td", item.status, { class: "status", "data-status": item.status }));
+    const actions = el("td");
+    if (item.status === "failed") {
+      const retry = el("button", "Retry", { "data-pn-action": "retry", "data-pn-value": JSON.stringify({ id: item.id }) });
+      retry.append(el("span", ` ${item.title}`, { class: "hidden-label" }));
+      actions.append(retry);
+    }
+    row.append(actions);
+    rows.append(row);
+  }
+</script>

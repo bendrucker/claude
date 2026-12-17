@@ -27,15 +27,18 @@ Keep each view in a directory of its own: `tmp/views/<slug>/` in the repo being 
 
 - `gen.ts`: reads the real source (files on disk, command output, logs) and writes `data.json` beside itself. Take the source path as an argument. Run it with `bun` in the foreground. Every number on the page comes from this script, so a rerun refreshes everything.
 - `data.json`: the generator's output, shaped for drawing: totals already computed, items sorted and grouped, each item with a stable `id`. It carries `generatedAt`, the ISO 8601 time the generator ran.
-- `view.html`: the page, started from `cp ${CLAUDE_SKILL_DIR}/assets/view.html <dir>/`. It holds one empty `<script type="application/json" id="view-data"></script>` and draws from it.
+- `view.html`: the page, started from `cp ${CLAUDE_SKILL_DIR}/assets/view.html <dir>/`. It holds the kit slot `<!-- views:kit -->`, one empty `<script type="application/json" id="view-data"></script>`, and a script that draws from the data with the kit.
 
-Build the posted page with `bun ${CLAUDE_SKILL_DIR}/scripts/embed.ts <dir>/view.html <dir>/data.json`, which prints the page with the data inlined and escaped. Put its output inside the message's `html` fence unchanged.
+Build the posted page with `bun ${CLAUDE_SKILL_DIR}/scripts/embed.ts <dir>/view.html <dir>/data.json`, which prints the page with the kit and the data inlined, the data escaped. Put its output inside the message's `html` fence unchanged.
 
 ## Ready-made Views
 
 Start from a ready-made view when one fits, and read its reference before building it. Its commands write the skill directory as `<skill-dir>`, which is `${CLAUDE_SKILL_DIR}`.
 
 - GitHub notifications to triage: [`references/notifications.md`](references/notifications.md)
+- An eval hill-climb's candidates, with a verdict to give on the latest: [`references/climb.md`](references/climb.md)
+- Open design questions, one decision at a time, sent as one answer: [`references/decisions.md`](references/decisions.md)
+- Pictures to choose between, such as screenshots or renders: [`references/picker.md`](references/picker.md)
 
 ## Layout
 
@@ -47,6 +50,18 @@ Pick the layout from what the user will do with the page:
 - Summary figures across the top, and an item's detail in a `<details>` element under its row.
 
 The Inbox shows about the first 480px of a page with Show more below, so put what needs the user in that first screen.
+
+## Kit
+
+`assets/kit.html` holds the styles and helpers every view draws with. `embed.ts` puts it where the page has `<!-- views:kit -->`. Put `class="kit"` on the page's `<main>`, then build from its pieces instead of writing new ones, so every view shares one look and follows the theme:
+
+- Classes: `head` (title row, with `ask` for what needs the user and `rest` for the rest), `panel`, `pad`, `btn` (`primary`, `quiet`), `icon-btn`, `chip` (`accent`, `good`, `warn`, `bad`), `seg`, `meter`, `bar` with a `grow` cell, `field`, `rows`, `grid` tables, `clip`, `scroll`, `sr`.
+- Colors: `--fg`, `--dim`, `--line`, `--hover`, `--accent`, `--good`, `--warn`, `--bad`, `--surface`, and radii `--r` and `--r-sm`. Each falls back to a neutral value outside the Inbox.
+- Helpers on `kit`: `data()`, `el(tag, text, attrs)`, `svg(tag, attrs)`, `icon(name)`, `button(label, { action, value, item, kind })`, `afterPress(root, selector, fn)`, `segmented`, `meter`, `ago`, `pct`, `signed`.
+
+`kit.button` sets `data-pn-action` and `data-pn-value` and adds `item` as a visually hidden suffix, so a repeated "Reject" reaches this session as "Reject candidate 6". Change a control only inside `kit.afterPress`, which runs once the Inbox has read the press: a control disabled or relabeled in the click handler itself sends nothing or the wrong label.
+
+Add view-specific styles under the view's own class beside `kit`, such as `.kit.climb`. A piece that a second view needs moves into the kit.
 
 ## Page Constraints
 

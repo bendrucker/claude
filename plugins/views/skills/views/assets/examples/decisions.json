@@ -1,0 +1,94 @@
+{
+  "id": "sqlite-mcp-open-questions",
+  "title": "SQLite MCP",
+  "decisions": [
+    {
+      "id": "find",
+      "question": "How should the server find app databases?",
+      "context": "Mac apps keep SQLite files under ~/Library, often in group containers with changing names.",
+      "recommended": "allowlist",
+      "options": [
+        {
+          "id": "allowlist",
+          "label": "Allowlist in config",
+          "summary": "Each database is named with a path glob in the config file.",
+          "effort": 1,
+          "pros": ["Nothing surprising is exposed", "One line per app"],
+          "cons": ["A new app needs a config edit"]
+        },
+        {
+          "id": "scan",
+          "label": "Scan containers",
+          "summary": "Walk ~/Library/Group Containers and list every SQLite file found.",
+          "effort": 2,
+          "pros": ["Finds apps you forgot"],
+          "cons": ["Exposes databases you never meant to share", "Slow first call"]
+        },
+        {
+          "id": "both",
+          "label": "Allowlist, scan on request",
+          "summary": "Serve the allowlist; a discover tool lists other files without opening them.",
+          "effort": 3,
+          "pros": ["Discovery without exposure"],
+          "cons": ["Two tools to explain to agents"]
+        }
+      ]
+    },
+    {
+      "id": "surface",
+      "question": "What can an agent query?",
+      "context": "Things and MyStuff2 schemas are undocumented and change between app versions.",
+      "recommended": "views",
+      "options": [
+        {
+          "id": "sql",
+          "label": "Read-only SQL",
+          "summary": "Any SELECT against the opened file.",
+          "effort": 1,
+          "pros": ["Agents already write SQL well"],
+          "cons": ["Every agent relearns the schema", "Breaks silently on app updates"]
+        },
+        {
+          "id": "views",
+          "label": "Named views first",
+          "summary": "Curated views per app, with raw SQL behind a flag.",
+          "effort": 2,
+          "pros": ["Stable names across app versions", "Schema knowledge lives in one place"],
+          "cons": ["Views to maintain per app"]
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "question": "How should it read a database the app has open?",
+      "context": "The apps write while the server reads; WAL mode is common.",
+      "recommended": "snapshot",
+      "options": [
+        {
+          "id": "immutable",
+          "label": "Open immutable",
+          "summary": "Open with immutable=1 and skip locking.",
+          "effort": 1,
+          "pros": ["Never blocks the app"],
+          "cons": ["Misses rows still in the WAL"]
+        },
+        {
+          "id": "snapshot",
+          "label": "Copy, then read",
+          "summary": "Copy the file and its WAL to a temp dir per call.",
+          "effort": 2,
+          "pros": ["Consistent and current", "App is never locked"],
+          "cons": ["Copy cost on large files"]
+        },
+        {
+          "id": "wal",
+          "label": "Shared WAL read",
+          "summary": "Open read-only in WAL mode alongside the app.",
+          "effort": 1,
+          "pros": ["Current, no copy"],
+          "cons": ["Needs write access to the -shm file"]
+        }
+      ]
+    }
+  ]
+}

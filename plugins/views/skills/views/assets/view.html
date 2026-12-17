@@ -1,43 +1,34 @@
+<!-- views:kit -->
 <style>
-  main { color: var(--foreground); font: 14px/1.4 system-ui, sans-serif; }
-  main .stale { color: var(--chart-4); }
-  main table { width: 100%; border-collapse: collapse; }
-  main td { padding: 4px 6px; border-top: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent); }
-  main td.status[data-status="failed"] { color: var(--chart-1); }
-  main td.status[data-status="done"] { color: var(--chart-2); }
-  main button { font: inherit; }
-  main .hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .starter li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 7px 10px; }
 </style>
-<main>
-  <p id="summary"></p>
-  <div style="overflow-x: auto"><table><tbody id="items"></tbody></table></div>
+<main class="kit starter">
+  <header class="head" id="summary"></header>
+  <ul class="panel rows" id="items"></ul>
 </main>
 <script type="application/json" id="view-data"></script>
 <script>
-  const data = JSON.parse(document.getElementById("view-data").textContent);
+  const { el, button, afterPress } = kit;
+  const data = kit.data();
+  const TONE = { failed: "bad", running: "accent", done: "good" };
 
-  const el = (tag, text, attrs = {}) => {
-    const node = document.createElement(tag);
-    if (text !== undefined) node.textContent = String(text);
-    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-    return node;
-  };
-
-  const generated = new Date(data.generatedAt);
-  const summary = document.getElementById("summary");
-  summary.textContent = `${data.items.length} items, as of ${generated.toLocaleTimeString()}`;
+  const failed = data.items.filter((item) => item.status === "failed").length;
+  document.getElementById("summary").append(
+    el("strong", data.title ?? "Runs"),
+    el("span", failed === 0 ? "Nothing needs you" : `${failed} failed`, { class: "ask" }),
+    el("span", `· ${data.items.length} items · ${new Date(data.generatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`, { class: "rest" }),
+  );
 
   const rows = document.getElementById("items");
   for (const item of data.items) {
-    const row = el("tr");
-    row.append(el("td", item.title), el("td", item.status, { class: "status", "data-status": item.status }));
-    const actions = el("td");
-    if (item.status === "failed") {
-      const retry = el("button", "Retry", { "data-pn-action": "retry", "data-pn-value": JSON.stringify({ id: item.id }) });
-      retry.append(el("span", ` ${item.title}`, { class: "hidden-label" }));
-      actions.append(retry);
-    }
-    row.append(actions);
-    rows.append(row);
+    const li = el("li");
+    li.append(el("span", item.title, { class: "clip", title: item.title }), el("span", item.status, { class: `chip ${TONE[item.status] ?? ""}` }));
+    li.append(item.status === "failed" ? button("Retry", { action: "retry", value: { id: item.id }, item: item.title }) : el("span"));
+    rows.append(li);
   }
+
+  afterPress(rows, "[data-pn-action]", (control) => {
+    control.disabled = true;
+    control.textContent = "Retrying…";
+  });
 </script>

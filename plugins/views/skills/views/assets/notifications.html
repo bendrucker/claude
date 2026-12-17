@@ -1,32 +1,14 @@
+<!-- views:kit -->
 <style>
-  .tri {
-    --fg: var(--foreground, CanvasText);
-    --dim: var(--muted-foreground, color-mix(in srgb, var(--fg) 60%, transparent));
-    --line: var(--border, color-mix(in srgb, var(--fg) 12%, transparent));
-    --hover: var(--muted, color-mix(in srgb, var(--fg) 5%, transparent));
-    --r: var(--radius, 8px);
-    color: var(--fg);
-    font: 13px/1.4 var(--font-sans, system-ui, sans-serif);
-  }
-  .tri svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-  .tri button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  .tri button:focus-visible { outline: 2px solid var(--primary, Highlight); outline-offset: 1px; }
-  .tri button:disabled { cursor: default; }
-
-  .tri header { display: flex; align-items: baseline; gap: 8px; padding: 2px 2px 10px; }
-  .tri header strong { font-size: 14px; font-weight: 600; }
-  .tri header .need { color: var(--primary, var(--fg)); font-weight: 500; }
-  .tri header .rest { color: var(--dim); }
-
   .tri section + section { margin-top: 6px; }
-  .tri .head { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 2px; }
+  .tri .bucket-head { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 2px; }
   .tri .toggle { display: flex; align-items: center; gap: 6px; height: 100%; flex: 1; text-align: left; font-weight: 600; font-size: 12px; color: var(--dim); }
   .tri .toggle svg { width: 12px; height: 12px; transition: transform 0.15s; }
   .tri .toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
   .tri .n { font-weight: 500; font-variant-numeric: tabular-nums; padding: 0 6px; border-radius: 999px; background: var(--hover); color: var(--dim); }
   .tri section.urgent .toggle { color: var(--fg); }
-  .tri section.urgent .n { background: var(--primary, var(--fg)); color: var(--primary-foreground, Canvas); }
-  .tri .clear { font-size: 12px; color: var(--dim); padding: 3px 8px; border-radius: calc(var(--r) - 2px); }
+  .tri section.urgent .n { background: var(--accent); color: var(--on-accent); }
+  .tri .clear { font-size: 12px; color: var(--dim); padding: 3px 8px; border-radius: var(--r-sm); }
   .tri .clear:hover:not(:disabled) { background: var(--hover); color: var(--fg); }
 
   .tri ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--card, transparent); overflow: hidden; }
@@ -43,25 +25,22 @@
   .tri .meta b { font-weight: 500; color: var(--fg); opacity: 0.8; }
   .tri .side { display: flex; align-items: center; gap: 2px; }
   .tri time { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; margin-right: 4px; }
-  .tri .act { display: grid; place-items: center; width: 26px; height: 26px; border-radius: calc(var(--r) - 2px); color: var(--dim); opacity: 0.55; }
-  .tri li:hover .act, .tri .act:focus-visible { opacity: 1; }
-  .tri .act:hover { background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+  .tri .icon-btn { opacity: 0.55; }
+  .tri li:hover .icon-btn, .tri .icon-btn:focus-visible { opacity: 1; }
   .tri .status { font-size: 12px; color: var(--dim); padding-right: 4px; }
   .tri li[data-sent] .title, .tri li[data-sent] .meta, .tri li[data-sent] .kind { opacity: 0.45; }
   .tri li[data-sent] .title { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent); }
   .tri li[data-sent]:hover { background: none; }
-  .tri .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media (hover: none) { .tri .act { opacity: 1; } }
-  @media (prefers-reduced-motion: reduce) { .tri .toggle svg { transition: none; } }
+  @media (hover: none) { .tri .icon-btn { opacity: 1; } }
 </style>
-<main class="tri">
-  <header id="summary"></header>
+<main class="kit tri">
+  <header class="head" id="summary"></header>
   <div id="buckets"></div>
 </main>
 <script type="application/json" id="view-data"></script>
 <script>
-  const data = JSON.parse(document.getElementById("view-data").textContent);
-  const SVG = "http://www.w3.org/2000/svg";
+  const { el, afterPress } = kit;
+  const data = kit.data();
 
   const PATHS = {
     PullRequest: "M4 5.25v5.5 M12 10.75V6.5a2 2 0 0 0-2-2H7.5 M9 3 7.5 4.5 9 6 M5.75 3.5a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0 M5.75 12.5a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0 M13.75 12.5a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0",
@@ -79,46 +58,21 @@
   const STATUS = { done: "Done", mute: "Muted", handoff: "Handed off" };
   const LABEL = { done: "Done", mute: "Mute", handoff: "Hand off to a thread" };
 
-  const el = (tag, text, attrs = {}) => {
-    const node = document.createElement(tag);
-    if (text !== undefined) node.textContent = String(text);
-    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-    return node;
-  };
-
-  const icon = (name) => {
-    const svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("viewBox", "0 0 16 16");
-    svg.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS(SVG, "path");
-    path.setAttribute("d", PATHS[name] ?? PATHS.other);
-    svg.append(path);
-    return svg;
-  };
+  const icon = (name) => kit.icon(name, PATHS[name] ?? PATHS.other);
 
   const generated = new Date(data.generatedAt);
-  const age = (iso) => {
-    const minutes = Math.max(0, Math.round((generated - new Date(iso)) / 60000));
-    if (minutes < 60) return `${minutes}m`;
-    if (minutes < 60 * 24) return `${Math.round(minutes / 60)}h`;
-    return `${Math.round(minutes / (60 * 24))}d`;
-  };
+  const age = (iso) => kit.ago(iso, generated);
 
   const urgent = data.buckets.find((bucket) => bucket.id === "needs-you")?.items.length ?? 0;
   document.getElementById("summary").append(
     el("strong", "GitHub"),
-    el("span", urgent === 0 ? "Nothing needs you" : `${urgent} need you`, { class: "need" }),
+    el("span", urgent === 0 ? "Nothing needs you" : `${urgent} need you`, { class: "ask" }),
     el("span", `· ${data.total} unread · ${generated.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`, { class: "rest" }),
   );
 
   const action = (name, id, ref) => {
-    const button = el("button", undefined, {
-      class: "act",
-      title: LABEL[name],
-      "data-pn-action": name,
-      "data-pn-value": JSON.stringify({ id }),
-    });
-    button.append(icon(name), el("span", `${LABEL[name]} ${ref}`, { class: "sr" }));
+    const button = kit.button(LABEL[name], { action: name, value: { id }, item: ref, kind: "icon-btn", title: LABEL[name] });
+    button.prepend(icon(name));
     return button;
   };
 
@@ -154,7 +108,7 @@
     const list = el("ul", undefined, { id: `list-${bucket.id}` });
     for (const item of bucket.items) list.append(row(item));
     list.hidden = !isUrgent;
-    const head = el("div", undefined, { class: "head" });
+    const head = el("div", undefined, { class: "bucket-head" });
     const toggle = el("button", undefined, {
       class: "toggle",
       "aria-expanded": String(isUrgent),
@@ -182,26 +136,21 @@
   }
 
   // Marks what was pressed until the refresh lands, since the Inbox has no live push into a drawn page.
-  // Deferred so the Inbox reads the press before the controls change.
-  document.querySelector(".tri").addEventListener("click", (event) => {
-    const control = event.target instanceof Element ? event.target.closest("[data-pn-action]") : null;
-    if (control === null) return;
+  afterPress(document.querySelector(".tri"), "[data-pn-action]", (control) => {
     const name = control.getAttribute("data-pn-action");
     const { id } = JSON.parse(control.getAttribute("data-pn-value"));
     const bulk = id.startsWith("bucket:");
     const ids = bulk
       ? new Set(data.buckets.find((bucket) => `bucket:${bucket.id}` === id)?.items.map((item) => item.id))
       : new Set([id]);
-    setTimeout(() => {
-      if (bulk) {
-        control.disabled = true;
-        control.textContent = "Clearing…";
-      }
-      for (const li of document.querySelectorAll(".tri li")) {
-        if (!ids.has(li.dataset.id) || li.dataset.sent) continue;
-        li.dataset.sent = name;
-        li.querySelector(".side").replaceChildren(el("span", STATUS[name], { class: "status" }));
-      }
-    });
+    if (bulk) {
+      control.disabled = true;
+      control.textContent = "Clearing…";
+    }
+    for (const li of document.querySelectorAll(".tri li")) {
+      if (!ids.has(li.dataset.id) || li.dataset.sent) continue;
+      li.dataset.sent = name;
+      li.querySelector(".side").replaceChildren(el("span", STATUS[name], { class: "status" }));
+    }
   });
 </script>

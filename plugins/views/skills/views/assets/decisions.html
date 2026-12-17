@@ -1,0 +1,193 @@
+<!-- views:kit -->
+<style>
+  .decisions .steps { display: flex; gap: 4px; }
+  .decisions .step { width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 600; color: var(--dim); border: 1px solid var(--line); display: grid; place-items: center; }
+  .decisions .step[aria-current="step"] { border-color: var(--accent); color: var(--accent); }
+  .decisions .step.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .decisions .step.done svg { width: 11px; height: 11px; }
+
+  .decisions #card { padding: 14px 14px 12px; }
+  .decisions h2 { margin: 2px 0 4px; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+  .decisions .context { margin: 0 0 12px; color: var(--dim); }
+
+  .decisions .opts { display: grid; gap: 8px; }
+  .decisions .opt { position: relative; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 10px; text-align: left; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); transition: border-color 0.12s, background 0.12s; }
+  .decisions .opt:hover { background: var(--hover); }
+  .decisions .opt[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .decisions .radio { grid-row: 1 / span 3; margin-top: 2px; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--dim); display: grid; place-items: center; }
+  .decisions .opt[aria-checked="true"] .radio { border-color: var(--accent); }
+  .decisions .opt[aria-checked="true"] .radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .decisions .opt-head { display: flex; align-items: center; gap: 8px; }
+  .decisions .opt-head b { font-weight: 600; }
+  .decisions .badge { font-size: 11px; font-weight: 500; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+  .decisions .cost { margin-left: auto; font-size: 11px; color: var(--dim); white-space: nowrap; }
+  .decisions .cost i { display: inline-block; width: 5px; height: 9px; margin-left: 2px; border-radius: 1px; background: var(--line); vertical-align: -1px; }
+  .decisions .cost i.on { background: var(--dim); }
+  .decisions .summary { color: var(--dim); }
+  .decisions .tradeoffs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; }
+  .decisions .tradeoffs li { display: flex; gap: 6px; }
+  .decisions .tradeoffs li::before { flex: none; width: 10px; font-weight: 700; }
+  .decisions .tradeoffs .pro::before { content: "+"; color: var(--good); }
+  .decisions .tradeoffs .con::before { content: "−"; color: var(--bad); }
+  .decisions .key { position: absolute; top: 9px; right: 10px; font: 10px var(--font-mono, ui-monospace, monospace); color: var(--dim); opacity: 0; }
+  .decisions .opt:hover .key { opacity: 0.8; }
+  .decisions .opt:hover .cost { margin-right: 18px; }
+
+  .decisions .foot { margin-top: 12px; }
+
+  .decisions .review { list-style: none; margin: 4px 0 0; padding: 0; }
+  .decisions .review li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+  .decisions .review li:first-child { border-top: 0; }
+  .decisions .review .q { color: var(--dim); font-size: 12px; }
+  .decisions .review .a { font-weight: 500; }
+  .decisions .review .a.open { color: var(--dim); font-weight: 400; font-style: italic; }
+  .decisions .review .off { font-size: 11px; color: var(--warn); }
+  .decisions .review .change { grid-row: 1 / span 2; align-self: center; }
+  @media (max-width: 460px) { .decisions .tradeoffs { grid-template-columns: 1fr; } }
+</style>
+<main class="kit decisions">
+  <header class="head">
+    <strong id="title"></strong>
+    <span class="rest" id="sub"></span>
+    <nav class="steps end" id="steps" aria-label="Decisions"></nav>
+  </header>
+  <section class="panel" id="card" aria-live="polite"></section>
+</main>
+<script type="application/json" id="view-data"></script>
+<script>
+  const { el, icon, afterPress } = kit;
+  const data = kit.data();
+  const picks = Object.fromEntries(data.decisions.map((d) => [d.id, d.recommended ?? null]));
+  const touched = new Set();
+  let at = 0;
+
+  const check = () => icon("check");
+  const optionOf = (d, id) => d.options.find((o) => o.id === id);
+
+  document.getElementById("title").textContent = data.title;
+  document.getElementById("sub").textContent = `· ${data.decisions.length} decisions`;
+
+  const steps = document.getElementById("steps");
+  const renderSteps = () => {
+    steps.replaceChildren();
+    data.decisions.forEach((d, i) => {
+      const done = touched.has(d.id) && i !== at;
+      const b = el("button", undefined, { class: `step${done ? " done" : ""}`, title: d.question });
+      if (i === at) b.setAttribute("aria-current", "step");
+      if (done) b.append(check());
+      else b.textContent = String(i + 1);
+      b.append(el("span", d.question, { hidden: "" }));
+      b.addEventListener("click", () => go(i));
+      steps.append(b);
+    });
+    const r = el("button", undefined, { class: "step", title: "Review and send" });
+    if (at === data.decisions.length) r.setAttribute("aria-current", "step");
+    r.append(check());
+    r.addEventListener("click", () => go(data.decisions.length));
+    steps.append(r);
+  };
+
+  const card = document.getElementById("card");
+
+  const renderDecision = (d, i) => {
+    card.replaceChildren(
+      el("div", `Decision ${i + 1} of ${data.decisions.length}`, { class: "eyebrow" }),
+      el("h2", d.question),
+      el("p", d.context, { class: "context" }),
+    );
+    const opts = el("div", undefined, { class: "opts", role: "radiogroup", "aria-label": d.question });
+    d.options.forEach((o, k) => {
+      const b = el("button", undefined, { class: "opt", role: "radio", "aria-checked": String(picks[d.id] === o.id) });
+      const head = el("span", undefined, { class: "opt-head" });
+      head.append(el("b", o.label));
+      if (o.id === d.recommended) head.append(el("span", "Agent's pick", { class: "chip accent" }));
+      const cost = el("span", "Effort", { class: "cost", title: `Effort ${o.effort} of 3` });
+      for (let n = 1; n <= 3; n++) cost.append(el("i", undefined, n <= o.effort ? { class: "on" } : {}));
+      head.append(cost);
+      const trade = el("ul", undefined, { class: "tradeoffs" });
+      for (const p of o.pros) trade.append(el("li", p, { class: "pro" }));
+      for (const c of o.cons) trade.append(el("li", c, { class: "con" }));
+      b.append(el("span", undefined, { class: "radio" }), head, el("span", o.summary, { class: "summary" }), trade, el("span", String(k + 1), { class: "key" }));
+      b.addEventListener("click", () => choose(d, o.id));
+      opts.append(b);
+    });
+    card.append(opts);
+
+    const foot = el("footer", undefined, { class: "bar foot" });
+    const back = el("button", "Back", { class: "btn" });
+    back.disabled = i === 0;
+    back.addEventListener("click", () => go(i - 1));
+    const leave = el("button", "Leave open", { class: "link" });
+    leave.addEventListener("click", () => {
+      picks[d.id] = null;
+      touched.add(d.id);
+      go(i + 1);
+    });
+    const next = el("button", i === data.decisions.length - 1 ? "Review" : "Next", { class: "btn primary" });
+    next.addEventListener("click", () => {
+      touched.add(d.id);
+      go(i + 1);
+    });
+    foot.append(el("span", `Keys 1–${d.options.length} pick, ← → move`, { class: "grow" }), leave, back, next);
+    card.append(foot);
+  };
+
+  const renderReview = () => {
+    const decided = data.decisions.filter((d) => picks[d.id] !== null).length;
+    card.replaceChildren(el("div", "Review", { class: "eyebrow" }), el("h2", decided === data.decisions.length ? "Send these decisions?" : `${decided} of ${data.decisions.length} decided`));
+    const list = el("ul", undefined, { class: "review" });
+    data.decisions.forEach((d, i) => {
+      const li = el("li");
+      const chosen = picks[d.id] === null ? null : optionOf(d, picks[d.id]);
+      const a = el("span", chosen ? chosen.label : "Left open", { class: `a${chosen ? "" : " open"}` });
+      if (chosen && d.recommended && chosen.id !== d.recommended) {
+        a.append(" ", el("span", `over the agent's ${optionOf(d, d.recommended).label.toLowerCase()}`, { class: "off" }));
+      }
+      const change = el("button", "Change", { class: "link change" });
+      change.addEventListener("click", () => go(i));
+      li.append(el("span", d.question, { class: "q" }), change, a);
+      list.append(li);
+    });
+    card.append(list);
+
+    const value = JSON.stringify({ deck: data.id, picks });
+    const foot = el("footer", undefined, { class: "bar foot" });
+    const back = el("button", "Back", { class: "btn" });
+    back.addEventListener("click", () => go(data.decisions.length - 1));
+    const send = el("button", `Send ${decided} decision${decided === 1 ? "" : "s"}`, { class: "btn primary", "data-pn-action": "decide", "data-pn-value": value });
+    send.disabled = decided === 0;
+    const status = el("span", "", { class: "grow" });
+    foot.append(status, back, send);
+    // The Inbox reads the press first; then the deck locks so a second send can't follow.
+    afterPress(foot, "[data-pn-action]", () => {
+      for (const b of document.querySelectorAll(".decisions button")) b.disabled = true;
+      status.textContent = "Sent. The next view replaces this one.";
+    });
+    card.append(foot);
+  };
+
+  const choose = (d, id) => {
+    picks[d.id] = id;
+    touched.add(d.id);
+    for (const b of card.querySelectorAll(".opt")) b.setAttribute("aria-checked", "false");
+    const k = d.options.findIndex((o) => o.id === id);
+    card.querySelectorAll(".opt")[k].setAttribute("aria-checked", "true");
+  };
+
+  const go = (i) => {
+    at = Math.max(0, Math.min(i, data.decisions.length));
+    renderSteps();
+    if (at === data.decisions.length) renderReview();
+    else renderDecision(data.decisions[at], at);
+  };
+
+  document.querySelector(".decisions").addEventListener("keydown", (event) => {
+    if (event.target instanceof HTMLInputElement) return;
+    const d = data.decisions[at];
+    if (d && /^[1-9]$/.test(event.key) && d.options[Number(event.key) - 1]) choose(d, d.options[Number(event.key) - 1].id);
+    else if (event.key === "ArrowRight") go(at + 1);
+    else if (event.key === "ArrowLeft") go(at - 1);
+  });
+
+  go(0);
+</script>

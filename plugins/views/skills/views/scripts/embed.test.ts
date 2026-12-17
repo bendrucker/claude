@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { DATA_SLOT, embed } from "./embed";
+import { DATA_SLOT, KIT_SLOT, embed, withKit } from "./embed";
 
 const page = `<main></main>\n${DATA_SLOT}\n<script>draw()</script>`;
 
@@ -40,5 +40,29 @@ describe("embed", () => {
 
   test("allows backticks inside a line", () => {
     expect(() => embed(`${page}\n<code>\`\`\`js</code>`, {})).not.toThrow();
+  });
+});
+
+describe("withKit", () => {
+  test("puts the kit where the page asks for it", () => {
+    const out = withKit(`${KIT_SLOT}\n<main></main>`, "<style>.kit{}</style>\n");
+    expect(out).toBe("<style>.kit{}</style>\n<main></main>");
+  });
+
+  test("leaves a page without the slot unchanged", () => {
+    expect(withKit(page, "<style></style>")).toBe(page);
+  });
+
+  test("refuses a page with two kit slots", () => {
+    expect(() => withKit(`${KIT_SLOT}${KIT_SLOT}`, "")).toThrow("more than one");
+  });
+
+  test("embed refuses a page whose kit slot was never filled", () => {
+    expect(() => embed(`${KIT_SLOT}\n${page}`, {})).toThrow("withKit");
+  });
+
+  test("the shipped kit embeds without tripping the fence check", async () => {
+    const kit = await Bun.file(new URL("../assets/kit.html", import.meta.url)).text();
+    expect(() => embed(withKit(`${KIT_SLOT}\n${page}`, kit), {})).not.toThrow();
   });
 });

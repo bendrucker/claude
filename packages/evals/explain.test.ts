@@ -68,14 +68,15 @@ describe("explain", () => {
   test("re-judges with the suite judge model and the grader body", async () => {
     const file = await fixture();
     const calls: { model: string | undefined; prompt: string }[] = [];
-    const query: QueryFn = async function* ({ prompt: p, options }) {
+    const message: Message = {
+      type: "result",
+      subtype: "success",
+      structured_output: { passed: false, reason: "no reason given" },
+    };
+    const query: QueryFn = ({ prompt: p, options }) => {
       calls.push({ model: options.model, prompt: p });
-      const message: Message = {
-        type: "result",
-        subtype: "success",
-        structured_output: { passed: false, reason: "no reason given" },
-      };
-      yield message;
+      const it = [message][Symbol.iterator]();
+      return { [Symbol.asyncIterator]: () => ({ next: () => Promise.resolve(it.next()) }) };
     };
     const out = await explain(file, { grader: "decision", arm: "with", query });
     expect(out).toHaveLength(1);

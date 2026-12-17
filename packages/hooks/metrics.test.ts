@@ -4,15 +4,15 @@ import { rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
-import { decodeFileLines } from "../../packages/decode/index";
+import { decodeFileLines } from "../decode/index";
 import {
   appendHookMetric,
   classifyOutcome,
   HookMetric,
   resolveMetricsPath,
   timeHook,
-} from "./hook-metrics";
-import type { HookOutcome } from "./hook-metrics";
+} from "./metrics";
+import type { HookOutcome } from "./metrics";
 
 let dir: string;
 

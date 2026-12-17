@@ -6,7 +6,7 @@ import { z } from "zod";
 import { decodeStdin } from "../../../packages/decode/index";
 import { loadPlugins } from "../../../packages/marketplace/index";
 import { modPlugins, typesDir } from "../../../scripts/mod-types";
-import { timeHook } from "../../../user/scripts/hook-metrics";
+import { timeHook } from "../../../packages/hooks/index";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
 

@@ -1,1 +1,0 @@
-../../plugins/git/scripts/hook-metrics.ts

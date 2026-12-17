@@ -23,14 +23,13 @@ A change to existing behavior can open instead with two lines, `Before:` and `Af
 
 After the paragraph, add at most two short sentences, each holding a fact a reviewer would get wrong without being told. Take them from this list, in order:
 
-- The evidence (see Evidence below), led by its verdict ("The benchmark shows no regression.") and then the figure.
 - The constraint behind a design choice (why a threshold, default, or limit is set where it is).
 - The scope ("Only the CI profile sets the limit.").
 - A dependency on another PR.
 
-State it as a plain fact. Estimates, rejected alternatives, rollout steps, and removed tests never fill this line.
+State it as a plain fact. Estimates, rejected alternatives, rollout steps, and removed tests never fill this line. The evidence sentence from Evidence below comes after these and doesn't count toward the two.
 
-Add a `## Deferred` list only when the change leaves its own goal unfinished, such as a limit raised partway with the next step known. Follow-ups that build on a finished change, and loose ends found during the work, stay out of the body.
+Add a `## Deferred` list only when the change leaves its own goal unfinished, such as a limit raised partway with the next step known. Follow-ups that build on a finished change, and loose ends found during the work, stay out of the body. Write the list under its own heading even when the body has no other section.
 
 Aim for about 60 words. The hook limits listed in the context are hard caps, so draft a few words under each.
 
@@ -83,7 +82,7 @@ After drafting, run a cut pass before writing the file. Tag each sentence with t
 - `figure`: the one measurement at the failure's scale.
 - `fact`: a sentence from the list after the paragraph, at most two.
 - `deferred`: an item in the `## Deferred` list.
-- `evidence`: the evidence sentence, or a line or block in the `## Evidence` section.
+- `evidence`: the one evidence sentence, or a line or block in the `## Evidence` section.
 - `ref`: the closing issue reference.
 
 Delete every sentence without a tag, and every sentence past a tag's limit. When a tagged sentence also states a second fact, cut the second fact. The body is done when every sentence carries a tag. Write the body without the tags.

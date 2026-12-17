@@ -155,6 +155,23 @@ jobs:
           mapfile -d '' -t args < <(xargs -r printf '%s\0' <<<"$ARGS")
           bun evals/native/run.ts "$SUITE_DIR" "${ref[@]}" -- --no-publish --threshold 0 --concurrency 4 "${args[@]}"
 
+      # The runner keeps each llm verdict's votes and judged text but not the
+      # judge's reasoning, so re-judge the failed with-arm verdicts for a
+      # reason and keep it beside the run as explanations.json.
+      - name: Explain failed verdicts
+        if: steps.eval.outcome != 'skipped'
+        continue-on-error: true
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          for result in "$SUITE_DIR"/results/*/aggregate-result.json; do
+            [ -e "$result" ] || continue
+            dir=$(dirname "$result")
+            bun evals/native/explain.ts "$dir" --failed --arm with --json > "$RUNNER_TEMP/explanations.json"
+            mv "$RUNNER_TEMP/explanations.json" "$dir/explanations.json"
+          done
+
       - name: Upload results
         id: upload
         if: steps.eval.outcome != 'skipped' && hashFiles(format('{0}/results/*/aggregate-result.json', env.SUITE_DIR)) != ''

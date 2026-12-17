@@ -50,7 +50,7 @@ Show the strongest one you have from this session or from what the user reported
 
 Proof that the edit was made, or that a routine check ran, is never evidence. Leave out the diff, which the reviewer already has, and lint, format, and type-check output unless the change is about them. Add a `Not verified:` line only for a check this change needs that nothing else runs, with the reason. Leave off checks CI runs anyway.
 
-Put a single observation in the body as one plain sentence after the paragraph, naming how it was observed, such as checked live, measured, or reported by the user. Stated without that, it reads as a claim. Two or more figures or observations go in an `## Evidence` section, after any `## Deferred` list and before the closing reference, and so do screenshots and command output:
+Put a single observation in the body as one plain sentence after the paragraph, naming how it was observed, such as checked live or measured. Credit a check the user reported to the user, since this session didn't see it run. Stated without that, it reads as a claim. Two or more figures or observations go in an `## Evidence` section, after any `## Deferred` list and before the closing reference, and so do screenshots and command output:
 
 - Embed a screenshot or recording by its local path. The create step uploads it.
 - Put before-and-after figures in a table, one row per measurement.

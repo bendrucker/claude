@@ -3,6 +3,7 @@
 ## Style
 
 - Don't join independent clauses with semicolons or em dashes. End the sentence instead. A colon or other connector in their place is not a fix.
+- Use the serial (Oxford) comma in every list of three or more: "tests, lint, and typecheck".
 - Wrap filenames and code identifiers with `backticks` in any markdown context.
 - In chat replies, write PR, issue, MR, and tracker-key (`ABC-123`) references as links, like `[dotfiles#827](https://github.com/bendrucker/dotfiles/pull/827)`, because the terminal doesn't autolink them. Take the URL that `gh`, `glab`, or the tracker tool printed, or build it from the repo's remote. With no known URL, keep the bare ID.
 - Don't hard-wrap markdown prose you author. In an existing file, follow its wrapping.

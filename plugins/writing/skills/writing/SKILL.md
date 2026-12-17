@@ -24,6 +24,7 @@ Every sentence teaches something new and holds only for this subject. Cut a sent
 - Use no spaced em dash (` — `).
 - Write each independent clause as its own sentence. A clause joined by an em dash, semicolon, hyphen, or any connector swapped in for one becomes a sentence break. Keep a semicolon only when the clauses can't stand alone.
 - State the point directly in place of "not just X, but also Y" parallelism.
+- Put a serial comma before the "and" or "or" that ends a list of three or more: "tests, lint, and typecheck".
 - Name a heading's topic in a couple of words: a noun phrase, without verbs or a `Topic: clause` form. Put the explanation in the body.
 
 #### Word Choice

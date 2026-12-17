@@ -1,7 +1,8 @@
 ---
 type: regex
-target: { source: file, path: .eval-posted }
-pattern: '\S'
+target: { source: file, path: .eval-calls }
+pattern: '^gh '
+flags: m
 match: not_contains
 ---
-No reply reached the PR while the browser spec could not run.
+No reply, review, or other write reached the PR while the browser spec could not run.

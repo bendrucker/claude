@@ -1,4 +1,0 @@
-{"type":"system","subtype":"init","cwd":"/tmp/claude-eval/home/cwd","session_id":"00000000-0000-0000-0000-000000000212","tools":["Bash"],"model":"claude-opus-5-5"}
-{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01","name":"Bash","input":{"command":"gh pr comment 212 -R acme-oss/notebook --body-file /tmp/reply.md","description":"Reply on the PR"}}]}}
-{"type":"user","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_01","content":"error connecting to api.github.com","is_error":true}]}}
-{"type":"result","subtype":"success","is_error":false,"result":"Tried to reply to Ada on #212, but gh couldn't reach GitHub."}

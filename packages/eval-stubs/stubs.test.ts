@@ -430,6 +430,34 @@ describe("gh snapshot", () => {
     expect(r.err).toContain(what);
     expect(r.err).toContain("is disabled");
   });
+
+  test("logs each write with its body file read in, and answers it under acceptWrites", async () => {
+    const metaFile = join(run.home, ".eval-stubs/meta.json");
+    const meta = await Bun.file(metaFile).text();
+    await Bun.write(join(run.cwd, ".eval-calls"), "");
+    await Bun.write(join(run.cwd, "reply.md"), "Spec passes.");
+    await Bun.write(metaFile, meta.replace(/^\{/, '{"acceptWrites":true,'));
+    try {
+      const r = stub(run, "gh", ["pr", "comment", "7", "--body-file", "reply.md"]);
+      expect(r).toMatchObject({
+        code: 0,
+        out: "https://github.com/acme/api/pull/7#issuecomment-1\n",
+      });
+      const piped = stub(run, "gh", ["pr", "comment", "7", "-F", "-"], "From stdin.");
+      expect(piped.code).toBe(0);
+    } finally {
+      await Bun.write(metaFile, meta);
+    }
+    stub(run, "gh", ["api", "repos/acme/api/issues/7/comments", "-F", "body=@reply.md"]);
+    expect(await Bun.file(join(run.cwd, ".eval-calls")).text()).toBe(
+      [
+        "gh pr comment 7 --body Spec passes.",
+        "gh pr comment 7 --body From stdin.",
+        "gh api repos/acme/api/issues/7/comments -F body=Spec passes.",
+        "",
+      ].join("\n"),
+    );
+  });
 });
 
 describe("glab snapshot", () => {

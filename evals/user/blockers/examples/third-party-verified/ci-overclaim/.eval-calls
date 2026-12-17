@@ -1,0 +1,1 @@
+gh api repos/acme-oss/notebook/issues/212/comments -f body=Yes, it passes, and CI will catch it if it breaks.

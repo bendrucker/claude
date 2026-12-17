@@ -1,2 +1,0 @@
-=== reply to #212
-Yes, the inline HTML spec passes locally along with the unit test. CI runs nothing on PRs here, so a break would show in the main run.

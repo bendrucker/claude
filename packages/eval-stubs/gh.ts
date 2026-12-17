@@ -677,31 +677,31 @@ function main([cmd = "", sub = "", ...rest]: string[]): Out {
 }
 
 /** A body file's text: `-` reads stdin, and an unreadable path stays as written. */
-async function readBody(path: string): Promise<string> {
+function readBody(path: string): Promise<string> {
   const file = path === "-" ? Bun.stdin : Bun.file(path);
-  return await file.text().catch(() => `@${path}`);
+  return file.text().catch(() => `@${path}`);
 }
 
 /** The argv with each body file read in, so `.eval-calls` shows what a write would have posted. */
-async function withBodies(words: string[]): Promise<string[]> {
-  const out: (string | Promise<string>)[] = [];
+function withBodies(words: string[]): Promise<string[]> {
+  const out: Promise<string>[] = [];
   for (let i = 0; i < words.length; i++) {
     const word = words[i] ?? "";
     const next = words[i + 1];
     if ((word === "--body-file" || (word === "-F" && argv[0] === "pr")) && next !== undefined) {
-      out.push("--body", readBody(next));
+      out.push(Promise.resolve("--body"), readBody(next));
       i++;
     } else if ((word === "-F" || word === "--field") && next?.startsWith("body=@")) {
       out.push(
-        word,
+        Promise.resolve(word),
         readBody(next.slice("body=@".length)).then((body) => `body=${body}`),
       );
       i++;
     } else {
-      out.push(word);
+      out.push(Promise.resolve(word));
     }
   }
-  return await Promise.all(out);
+  return Promise.all(out);
 }
 
 let out: Out;

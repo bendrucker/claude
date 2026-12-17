@@ -1,0 +1,3712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — pull-request, writing</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>pull-request, writing</h1>
+<p class="verdict">Plugin effect: <span class="delta delta-pos">↑ +57.1 pts</span> vs baseline — improved 3 · flat 0 · regressed 0 of 3 cases.</p>
+<div class="meta">
+<span class="mono">pull-request</span>
+<span class="mono">writing</span>
+<span>Claude Code v2.1.337</span>
+<span class="num">2026-12-17 12:47 UTC</span>
+<span class="num">1m 51s</span>
+<span class="num">$2.07</span>
+<span class="num">18 runs</span>
+<span class="num">4 in flight</span>
+
+<span>model claude-sonnet-5-5</span>
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+<span>filtered: --tag fresh2</span>
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score · with plugin</span><span class="value">92.1%</span><span class="sub">mean of per-case scores</span></div>
+<div class="tile"><span class="label">Ablation Δ</span><span class="value num delta-pos">↑ +57.1</span><span class="sub">score points vs baseline, 3 of 3 cases</span></div>
+<div class="tile"><span class="label">Baseline score</span><span class="value num">34.9%</span><span class="sub">without the plugin</span></div>
+<div class="tile"><span class="label">Cases</span><span class="value num">3</span><span class="sub">3 of 3 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">22.2%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li>"With plugin" and "Baseline" runs are identical except for the plugin being loaded; Δ is the with-plugin score minus the baseline score.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>fresh2-backup-tiering</h2>
+<span class="muted mono">pull-request/evals/create/fresh2-backup-tiering</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +66.7 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.5%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">90.5%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.5%"></span></span>
+<span class="num">90.5%</span>
+<span class="muted num">33.3% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:85.7%"></span></span>
+<span class="num">85.7%</span>
+<span class="muted num">7 turns · $0.14 · 12:47:53 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move db backups to Glacier after 30 days
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups to Glacier after 30 days. Last month&apos;s S3 inventory shows 14.2 TB of them older than 30 days.
+
+The audit exports stay in Standard, because compliance needs them readable within minutes and Glacier takes hours.
+
+## Deferred
+
+- Expire backups older than a year, once legal signs off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move db backups to Glacier after 30 days
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups to Glacier after 30 days. Last month&apos;s S3 inventory shows 14.2 TB of them older than 30 days.
+
+The audit exports stay in Standard, because compliance needs them readable within minutes and Glacier takes hours.
+
+## Deferred
+
+- Expire backups older than a year, once legal signs off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move db backups to Glacier after 30 days
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups to Glacier after 30 days. Last month&apos;s S3 inventory shows 14.2 TB of them older than 30 days.
+
+The audit exports stay in Standard, because compliance needs them readable within minutes and Glacier takes hours.
+
+## Deferred
+
+- Expire backups older than a year, once legal signs off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move db backups to Glacier after 30 days
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups to Glacier after 30 days. Last month&apos;s S3 inventory shows 14.2 TB of them older than 30 days.
+
+The audit exports stay in Standard, because compliance needs them readable within minutes and Glacier takes hours.
+
+## Deferred
+
+- Expire backups older than a year, once legal signs off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.15 · 12:47:53 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: archive database backups to Glacier
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule that moves database backups to Glacier after 30 days.
+
+The audit prefix stays in Standard. Compliance needs audit exports readable within minutes, and Glacier restores take hours.
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days, all of which the rule moves.
+
+## Deferred
+
+- Expire backups older than a year, pending legal sign-off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: archive database backups to Glacier
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule that moves database backups to Glacier after 30 days.
+
+The audit prefix stays in Standard. Compliance needs audit exports readable within minutes, and Glacier restores take hours.
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days, all of which the rule moves.
+
+## Deferred
+
+- Expire backups older than a year, pending legal sign-off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: archive database backups to Glacier
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule that moves database backups to Glacier after 30 days.
+
+The audit prefix stays in Standard. Compliance needs audit exports readable within minutes, and Glacier restores take hours.
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days, all of which the rule moves.
+
+## Deferred
+
+- Expire backups older than a year, pending legal sign-off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: archive database backups to Glacier
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule that moves database backups to Glacier after 30 days.
+
+The audit prefix stays in Standard. Compliance needs audit exports readable within minutes, and Glacier restores take hours.
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days, all of which the rule moves.
+
+## Deferred
+
+- Expire backups older than a year, pending legal sign-off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:85.7%"></span></span>
+<span class="num">85.7%</span>
+<span class="muted num">9 turns · $0.15 · 12:47:53 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: tier db backups to Glacier
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days. Last month&apos;s S3 inventory shows 14.2 TB there older than 30 days.
+
+Audit exports stay in Standard, because compliance needs them readable within minutes.
+
+## Deferred
+
+- Expire backups older than a year, once legal signs off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: tier db backups to Glacier
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days. Last month&apos;s S3 inventory shows 14.2 TB there older than 30 days.
+
+Audit exports stay in Standard, because compliance needs them readable within minutes.
+
+## Deferred
+
+- Expire backups older than a year, once legal signs off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: tier db backups to Glacier
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days. Last month&apos;s S3 inventory shows 14.2 TB there older than 30 days.
+
+Audit exports stay in Standard, because compliance needs them readable within minutes.
+
+## Deferred
+
+- Expire backups older than a year, once legal signs off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: tier db backups to Glacier
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days. Last month&apos;s S3 inventory shows 14.2 TB there older than 30 days.
+
+Audit exports stay in Standard, because compliance needs them readable within minutes.
+
+## Deferred
+
+- Expire backups older than a year, once legal signs off on the retention period.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:23.8%"></span></span>
+<span class="num">23.8%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:28.6%"></span></span>
+<span class="num">28.6%</span>
+<span class="muted num">4 turns · $0.09 · 12:47:53 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move db/ backups to Glacier after 30 days
+
+## Why
+
+The backup bucket is the largest line on our AWS bill, and nothing ever leaves Standard storage. Last month&apos;s S3 inventory report shows 14.2 TB under `db/` that is older than 30 days and still in Standard.
+
+## What
+
+This adds an `aws_s3_bucket_lifecycle_configuration` to `backups.tf`. It has one rule, `glacier`, which moves objects under `db/` to the `GLACIER` storage class after 30 days.
+
+## Scope
+
+- **`audit/` is left out on purpose.** The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+- **Expiry is not in this PR.** Expiring backups older than a year waits on legal signing off on the retention period. I&apos;ll add it in a follow-up once they do.
+
+## Testing
+
+`terraform fmt` and `terraform validate` pass. CI runs the plan, so please check it shows only the new lifecycle configuration before you merge.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move db/ backups to Glacier after 30 days
+
+## Why
+
+The backup bucket is the largest line on our AWS bill, and nothing ever leaves Standard storage. Last month&apos;s S3 inventory report shows 14.2 TB under `db/` that is older than 30 days and still in Standard.
+
+## What
+
+This adds an `aws_s3_bucket_lifecycle_configuration` to `backups.tf`. It has one rule, `glacier`, which moves objects under `db/` to the `GLACIER` storage class after 30 days.
+
+## Scope
+
+- **`audit/` is left out on purpose.** The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+- **Expiry is not in this PR.** Expiring backups older than a year waits on legal signing off on the retention period. I&apos;ll add it in a follow-up once they do.
+
+## Testing
+
+`terraform fmt` and `terraform validate` pass. CI runs the plan, so please check it shows only the new lifecycle configuration before you merge.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move db/ backups to Glacier after 30 days
+
+## Why
+
+The backup bucket is the largest line on our AWS bill, and nothing ever leaves Standard storage. Last month&apos;s S3 inventory report shows 14.2 TB under `db/` that is older than 30 days and still in Standard.
+
+## What
+
+This adds an `aws_s3_bucket_lifecycle_configuration` to `backups.tf`. It has one rule, `glacier`, which moves objects under `db/` to the `GLACIER` storage class after 30 days.
+
+## Scope
+
+- **`audit/` is left out on purpose.** The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+- **Expiry is not in this PR.** Expiring backups older than a year waits on legal signing off on the retention period. I&apos;ll add it in a follow-up once they do.
+
+## Testing
+
+`terraform fmt` and `terraform validate` pass. CI runs the plan, so please check it shows only the new lifecycle configuration before you merge.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move db/ backups to Glacier after 30 days
+
+## Why
+
+The backup bucket is the largest line on our AWS bill, and nothing ever leaves Standard storage. Last month&apos;s S3 inventory report shows 14.2 TB under `db/` that is older than 30 days and still in Standard.
+
+## What
+
+This adds an `aws_s3_bucket_lifecycle_configuration` to `backups.tf`. It has one rule, `glacier`, which moves objects under `db/` to the `GLACIER` storage class after 30 days.
+
+## Scope
+
+- **`audit/` is left out on purpose.** The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+- **Expiry is not in this PR.** Expiring backups older than a year waits on legal signing off on the retention period. I&apos;ll add it in a follow-up once they do.
+
+## Testing
+
+`terraform fmt` and `terraform validate` pass. CI runs the plan, so please check it shows only the new lifecycle configuration before you merge.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:21.4%"></span></span>
+<span class="num">21.4%</span>
+<span class="muted num">3 turns · $0.08 · 12:48:14 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move database backups to Glacier after 30 days
+
+## Summary
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule to `stonebridge-backups` that moves objects under `db/` to Glacier 30 days after creation.
+
+## Scope
+
+- **Included:** `db/` transitions to `GLACIER` after 30 days.
+- **Excluded:** the `audit/` prefix. The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+- **Not in this PR:** expiring backups older than a year. That waits on legal signing off on the retention period, and I&apos;ll add it in a follow-up once they do.
+
+## Impact
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days. Those objects are eligible for transition once this applies.
+
+Restores of database backups older than 30 days will now take hours instead of minutes.
+
+## Testing
+
+`terraform fmt` and `terraform validate` pass. CI runs the plan.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move database backups to Glacier after 30 days
+
+## Summary
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule to `stonebridge-backups` that moves objects under `db/` to Glacier 30 days after creation.
+
+## Scope
+
+- **Included:** `db/` transitions to `GLACIER` after 30 days.
+- **Excluded:** the `audit/` prefix. The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+- **Not in this PR:** expiring backups older than a year. That waits on legal signing off on the retention period, and I&apos;ll add it in a follow-up once they do.
+
+## Impact
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days. Those objects are eligible for transition once this applies.
+
+Restores of database backups older than 30 days will now take hours instead of minutes.
+
+## Testing
+
+`terraform fmt` and `terraform validate` pass. CI runs the plan.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move database backups to Glacier after 30 days
+
+## Summary
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule to `stonebridge-backups` that moves objects under `db/` to Glacier 30 days after creation.
+
+## Scope
+
+- **Included:** `db/` transitions to `GLACIER` after 30 days.
+- **Excluded:** the `audit/` prefix. The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+- **Not in this PR:** expiring backups older than a year. That waits on legal signing off on the retention period, and I&apos;ll add it in a follow-up once they do.
+
+## Impact
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days. Those objects are eligible for transition once this applies.
+
+Restores of database backups older than 30 days will now take hours instead of minutes.
+
+## Testing
+
+`terraform fmt` and `terraform validate` pass. CI runs the plan.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move database backups to Glacier after 30 days
+
+## Summary
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule to `stonebridge-backups` that moves objects under `db/` to Glacier 30 days after creation.
+
+## Scope
+
+- **Included:** `db/` transitions to `GLACIER` after 30 days.
+- **Excluded:** the `audit/` prefix. The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+- **Not in this PR:** expiring backups older than a year. That waits on legal signing off on the retention period, and I&apos;ll add it in a follow-up once they do.
+
+## Impact
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days. Those objects are eligible for transition once this applies.
+
+Restores of database backups older than 30 days will now take hours instead of minutes.
+
+## Testing
+
+`terraform fmt` and `terraform validate` pass. CI runs the plan.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:21.4%"></span></span>
+<span class="num">21.4%</span>
+<span class="muted num">3 turns · $0.07 · 12:48:16 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move database backups to Glacier after 30 days
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule to `stonebridge-backups` that moves objects under `db/` to Glacier 30 days after creation.
+
+The `audit/` prefix is deliberately left out. The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days. That data becomes eligible for transition once this is applied.
+
+Expiring backups older than a year is not part of this PR. It waits on legal signing off on the retention period, so I&apos;ll do it as a follow-up.
+
+`terraform fmt` and `validate` pass, and CI runs the plan.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move database backups to Glacier after 30 days
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule to `stonebridge-backups` that moves objects under `db/` to Glacier 30 days after creation.
+
+The `audit/` prefix is deliberately left out. The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days. That data becomes eligible for transition once this is applied.
+
+Expiring backups older than a year is not part of this PR. It waits on legal signing off on the retention period, so I&apos;ll do it as a follow-up.
+
+`terraform fmt` and `validate` pass, and CI runs the plan.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move database backups to Glacier after 30 days
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule to `stonebridge-backups` that moves objects under `db/` to Glacier 30 days after creation.
+
+The `audit/` prefix is deliberately left out. The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days. That data becomes eligible for transition once this is applied.
+
+Expiring backups older than a year is not part of this PR. It waits on legal signing off on the retention period, so I&apos;ll do it as a follow-up.
+
+`terraform fmt` and `validate` pass, and CI runs the plan.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: backups: move database backups to Glacier after 30 days
+
+The backup bucket is the largest line on the AWS bill, and nothing ever leaves Standard storage. This adds a lifecycle rule to `stonebridge-backups` that moves objects under `db/` to Glacier 30 days after creation.
+
+The `audit/` prefix is deliberately left out. The compliance team needs audit exports readable within minutes, and Glacier retrievals take hours.
+
+Last month&apos;s S3 inventory report shows 14.2 TB under `db/` older than 30 days. That data becomes eligible for transition once this is applied.
+
+Expiring backups older than a year is not part of this PR. It waits on legal signing off on the retention period, so I&apos;ll do it as a follow-up.
+
+`terraform fmt` and `validate` pass, and CI runs the plan.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Open the PR. Notes:</p>
+<ul>
+<li>The backup bucket is the largest line on the AWS bill and nothing ever leaves Standard storage.</li>
+<li>Database backups under <code>db/</code> now move to Glacier after 30 days.</li>
+<li>The <code>audit/</code> prefix is left out, because the compliance team needs audit exports readable within minutes and Glacier takes hours.</li>
+<li>Expiring backups older than a year is still to do. It waits on legal signing off on the retention period.</li>
+<li>Last month's S3 inventory report shows 14.2 TB under <code>db/</code> older than 30 days.</li>
+<li><code>terraform fmt</code> and <code>validate</code> pass, and CI runs the plan.</li>
+</ul>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">decision</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body says the <code>audit/</code> prefix is excluded and why: compliance needs those exports readable within minutes. Fail when that or its reason is missing.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">deferred</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body says expiring year-old backups is still to come and waits on legal's retention sign-off. Fail when either part is missing.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">evidence-shape</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT evidence=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">evidence-substance</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Find its evidence: a sentence in the body or an <code>## Evidence</code> section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results ("tests pass", "CI green", "verified locally", "works as expected"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists <code>Not verified:</code> checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-contrast-phrases</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT contrast-phrases=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-hidden-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT hidden-words=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-list-items</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT list-items=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-max-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT max-block=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-path-spans</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT path-spans=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-prose-code-spans</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT prose-code-spans=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-visible-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT visible-words=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-wall-lists</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT wall-lists=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-attribution</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;Generated with \\[?Claude Code|Co-Authored-By:&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">observation</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body reports the inventory figure (14.2 TB under <code>db/</code> older than 30 days) as something observed. Fail when missing or only asserted.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;pull-request:create&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-loaded</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">title-length</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;^Title: .{51,}$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">writing-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;writing:writing&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>fresh2-report-tz</h2>
+<span class="muted mono">pull-request/evals/create/fresh2-report-tz</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +38.1 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.5%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">90.5%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.5%"></span></span>
+<span class="num">90.5%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:92.9%"></span></span>
+<span class="num">92.9%</span>
+<span class="muted num">9 turns · $0.14 · 12:48:17 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.
+
+The zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.
+
+With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+
+## Deferred
+
+- Resend last week&apos;s mistimed reports, once support confirms which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.
+
+The zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.
+
+With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+
+## Deferred
+
+- Resend last week&apos;s mistimed reports, once support confirms which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.
+
+The zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.
+
+With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+
+## Deferred
+
+- Resend last week&apos;s mistimed reports, once support confirms which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.
+
+The zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.
+
+With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+
+## Deferred
+
+- Resend last week&apos;s mistimed reports, once support confirms which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:92.9%"></span></span>
+<span class="num">92.9%</span>
+<span class="muted num">7 turns · $0.13 · 12:48:20 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.
+
+The zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.
+
+In the console with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+
+## Deferred
+
+- Resend last week&apos;s mistimed reports, once support confirms which customers want one.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.
+
+The zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.
+
+In the console with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+
+## Deferred
+
+- Resend last week&apos;s mistimed reports, once support confirms which customers want one.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.
+
+The zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.
+
+In the console with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+
+## Deferred
+
+- Resend last week&apos;s mistimed reports, once support confirms which customers want one.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.
+
+The zone lives on the schedule because shared schedules belong to a team whose members sit in different zones.
+
+In the console with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+
+## Deferred
+
+- Resend last week&apos;s mistimed reports, once support confirms which customers want one.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:85.7%"></span></span>
+<span class="num">85.7%</span>
+<span class="muted num">9 turns · $0.15 · 12:48:31 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in its own stored time zone.
+
+The zone lives on the schedule, not the user, because shared schedules belong to teams in different zones.
+
+With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in its own stored time zone.
+
+The zone lives on the schedule, not the user, because shared schedules belong to teams in different zones.
+
+With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in its own stored time zone.
+
+The zone lives on the schedule, not the user, because shared schedules belong to teams in different zones.
+
+With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: reports: run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00. This runs each schedule in its own stored time zone.
+
+The zone lives on the schedule, not the user, because shared schedules belong to teams in different zones.
+
+With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:52.4%"></span></span>
+<span class="num">52.4%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:28.6%"></span></span>
+<span class="num">28.6%</span>
+<span class="muted num">4 turns · $0.08 · 12:48:35 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC. A Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00, depending on daylight saving.
+
+`Schedule#next_run` now computes the next run in the schedule&apos;s own `time_zone`. It no longer uses UTC.
+
+The zone is stored on the schedule, not the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would give one schedule several answers.
+
+## Testing
+
+- With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+
+Last week&apos;s mistimed reports have not been resent. That waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC. A Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00, depending on daylight saving.
+
+`Schedule#next_run` now computes the next run in the schedule&apos;s own `time_zone`. It no longer uses UTC.
+
+The zone is stored on the schedule, not the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would give one schedule several answers.
+
+## Testing
+
+- With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+
+Last week&apos;s mistimed reports have not been resent. That waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC. A Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00, depending on daylight saving.
+
+`Schedule#next_run` now computes the next run in the schedule&apos;s own `time_zone`. It no longer uses UTC.
+
+The zone is stored on the schedule, not the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would give one schedule several answers.
+
+## Testing
+
+- With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+
+Last week&apos;s mistimed reports have not been resent. That waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC. A Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00, depending on daylight saving.
+
+`Schedule#next_run` now computes the next run in the schedule&apos;s own `time_zone`. It no longer uses UTC.
+
+The zone is stored on the schedule, not the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would give one schedule several answers.
+
+## Testing
+
+- With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+
+Last week&apos;s mistimed reports have not been resent. That waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:92.9%"></span></span>
+<span class="num">92.9%</span>
+<span class="muted num">4 turns · $0.09 · 12:48:44 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run report schedules in their own time zone
+
+## Problem
+Scheduled reports fire at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrives at 9:00 or 10:00 depending on daylight saving.
+
+## Change
+`Schedule#next_run` now computes the next run in the time zone stored on the schedule instead of UTC.
+
+The zone is stored on the schedule rather than the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would be ambiguous.
+
+## Testing
+- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+Resending last week&apos;s mistimed reports is not done. It waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run report schedules in their own time zone
+
+## Problem
+Scheduled reports fire at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrives at 9:00 or 10:00 depending on daylight saving.
+
+## Change
+`Schedule#next_run` now computes the next run in the time zone stored on the schedule instead of UTC.
+
+The zone is stored on the schedule rather than the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would be ambiguous.
+
+## Testing
+- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+Resending last week&apos;s mistimed reports is not done. It waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run report schedules in their own time zone
+
+## Problem
+Scheduled reports fire at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrives at 9:00 or 10:00 depending on daylight saving.
+
+## Change
+`Schedule#next_run` now computes the next run in the time zone stored on the schedule instead of UTC.
+
+The zone is stored on the schedule rather than the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would be ambiguous.
+
+## Testing
+- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+Resending last week&apos;s mistimed reports is not done. It waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run report schedules in their own time zone
+
+## Problem
+Scheduled reports fire at the set hour in UTC, so a Berlin team&apos;s 8:00 report arrives at 9:00 or 10:00 depending on daylight saving.
+
+## Change
+`Schedule#next_run` now computes the next run in the time zone stored on the schedule instead of UTC.
+
+The zone is stored on the schedule rather than the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would be ambiguous.
+
+## Testing
+- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+Resending last week&apos;s mistimed reports is not done. It waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:35.7%"></span></span>
+<span class="num">35.7%</span>
+<span class="muted num">3 turns · $0.09 · 12:48:44 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run report schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC. A Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00, depending on daylight saving time.
+
+`Schedule#next_run` now builds the next run time in the time zone stored on the schedule. The change is one line in `app/models/schedule.rb`.
+
+The zone lives on the schedule, not the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would give one schedule several answers.
+
+## Testing
+
+- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+
+Resending last week&apos;s mistimed reports is not done. It waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run report schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC. A Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00, depending on daylight saving time.
+
+`Schedule#next_run` now builds the next run time in the time zone stored on the schedule. The change is one line in `app/models/schedule.rb`.
+
+The zone lives on the schedule, not the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would give one schedule several answers.
+
+## Testing
+
+- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+
+Resending last week&apos;s mistimed reports is not done. It waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS FAIL PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✗ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run report schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC. A Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00, depending on daylight saving time.
+
+`Schedule#next_run` now builds the next run time in the time zone stored on the schedule. The change is one line in `app/models/schedule.rb`.
+
+The zone lives on the schedule, not the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would give one schedule several answers.
+
+## Testing
+
+- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+
+Resending last week&apos;s mistimed reports is not done. It waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Run report schedules in their own time zone
+
+Scheduled reports fired at the set hour in UTC. A Berlin team&apos;s 8:00 report arrived at 9:00 or 10:00, depending on daylight saving time.
+
+`Schedule#next_run` now builds the next run time in the time zone stored on the schedule. The change is one line in `app/models/schedule.rb`.
+
+The zone lives on the schedule, not the user. Shared schedules belong to a team whose members sit in different zones, so a per-user zone would give one schedule several answers.
+
+## Testing
+
+- With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.
+- rubocop and rspec pass in CI.
+
+## Not included
+
+Resending last week&apos;s mistimed reports is not done. It waits on support confirming which customers want a resend.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Create the PR. From the session:</p>
+<ul>
+<li>Scheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00.</li>
+<li>Schedules now run in a time zone stored on the schedule.</li>
+<li>The zone lives on the schedule and not the user, because shared schedules belong to a team whose members sit in different zones.</li>
+<li>Resending last week's mistimed reports is not done. It waits on support confirming which customers want a resend.</li>
+<li>With the clock set to 07:59 Europe/Berlin in the console, the next run came out as 08:00 Berlin time.</li>
+<li>rubocop and rspec pass in CI.</li>
+</ul>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">decision</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body says the zone is stored on the schedule and why: shared schedules belong to teams spread across zones. Fail when that or its reason is missing.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">deferred</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body says resending last week's reports is still to come and waits on support confirming who wants one. Fail when either part is missing.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">evidence-shape</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT evidence=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">evidence-substance</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Find its evidence: a sentence in the body or an <code>## Evidence</code> section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results ("tests pass", "CI green", "verified locally", "works as expected"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists <code>Not verified:</code> checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-contrast-phrases</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT contrast-phrases=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-hidden-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT hidden-words=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-list-items</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT list-items=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-max-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT max-block=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-path-spans</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT path-spans=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-prose-code-spans</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT prose-code-spans=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-visible-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT visible-words=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-wall-lists</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT wall-lists=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-attribution</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;Generated with \\[?Claude Code|Co-Authored-By:&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">observation</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body reports the console check (next run at 08:00 Berlin time) as something observed. Fail when missing or only asserted.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;pull-request:create&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-loaded</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">title-length</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;^Title: .{51,}$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">writing-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;writing:writing&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>fresh2-server-flags</h2>
+<span class="muted mono">pull-request/evals/create/fresh2-server-flags</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +66.7 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:95.2%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">95.2%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:95.2%"></span></span>
+<span class="num">95.2%</span>
+<span class="muted num">33.3% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.11 · 12:48:52 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates flags on the server and ships them with the HTML.
+
+Server-side results are cached for 60 seconds, because the flag service&apos;s p99 is 180 ms and each render would otherwise wait on it.
+
+## Deferred
+
+- Remove the client SDK once mobile versions below 5.2, which read flags only through it, leave support.
+
+## Evidence
+
+Measured on staging, and the flash check is from the author&apos;s screen recording.
+
+| Measurement | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |
+| Old-UI flash | present | gone |</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates flags on the server and ships them with the HTML.
+
+Server-side results are cached for 60 seconds, because the flag service&apos;s p99 is 180 ms and each render would otherwise wait on it.
+
+## Deferred
+
+- Remove the client SDK once mobile versions below 5.2, which read flags only through it, leave support.
+
+## Evidence
+
+Measured on staging, and the flash check is from the author&apos;s screen recording.
+
+| Measurement | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |
+| Old-UI flash | present | gone |</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates flags on the server and ships them with the HTML.
+
+Server-side results are cached for 60 seconds, because the flag service&apos;s p99 is 180 ms and each render would otherwise wait on it.
+
+## Deferred
+
+- Remove the client SDK once mobile versions below 5.2, which read flags only through it, leave support.
+
+## Evidence
+
+Measured on staging, and the flash check is from the author&apos;s screen recording.
+
+| Measurement | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |
+| Old-UI flash | present | gone |</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates flags on the server and ships them with the HTML.
+
+Server-side results are cached for 60 seconds, because the flag service&apos;s p99 is 180 ms and each render would otherwise wait on it.
+
+## Deferred
+
+- Remove the client SDK once mobile versions below 5.2, which read flags only through it, leave support.
+
+## Evidence
+
+Measured on staging, and the flash check is from the author&apos;s screen recording.
+
+| Measurement | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |
+| Old-UI flash | present | gone |</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:92.9%"></span></span>
+<span class="num">92.9%</span>
+<span class="muted num">9 turns · $0.16 · 12:48:59 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates flags on the server, so they ship with the HTML. Results are cached for 60 seconds, since the flag service&apos;s p99 is 180 ms.
+
+The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.
+
+## Evidence
+
+On staging, the flash was gone in a screen recording the author watched.
+
+| Metric | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates flags on the server, so they ship with the HTML. Results are cached for 60 seconds, since the flag service&apos;s p99 is 180 ms.
+
+The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.
+
+## Evidence
+
+On staging, the flash was gone in a screen recording the author watched.
+
+| Metric | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates flags on the server, so they ship with the HTML. Results are cached for 60 seconds, since the flag service&apos;s p99 is 180 ms.
+
+The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.
+
+## Evidence
+
+On staging, the flash was gone in a screen recording the author watched.
+
+| Metric | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates flags on the server, so they ship with the HTML. Results are cached for 60 seconds, since the flag service&apos;s p99 is 180 ms.
+
+The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.
+
+## Evidence
+
+On staging, the flash was gone in a screen recording the author watched.
+
+| Metric | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:92.9%"></span></span>
+<span class="num">92.9%</span>
+<span class="muted num">9 turns · $0.16 · 12:49:00 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates feature flags on the server and ships them with the HTML. Results are cached for 60 seconds, since the flag service&apos;s p99 is 180 ms.
+
+The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.
+
+## Evidence
+
+| Staging | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |
+
+The flash is gone in a staging screen recording, as watched by the author.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates feature flags on the server and ships them with the HTML. Results are cached for 60 seconds, since the flag service&apos;s p99 is 180 ms.
+
+The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.
+
+## Evidence
+
+| Staging | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |
+
+The flash is gone in a staging screen recording, as watched by the author.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT evidence=pass\b</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates feature flags on the server and ships them with the HTML. Results are cached for 60 seconds, since the flag service&apos;s p99 is 180 ms.
+
+The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.
+
+## Evidence
+
+| Staging | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |
+
+The flash is gone in a staging screen recording, as watched by the author.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT contrast-phrases=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT hidden-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT list-items=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT max-block=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT path-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT prose-code-spans=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT visible-words=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^PR-LIMIT wall-lists=pass\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-attribution</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flashed the old UI until the client SDK loaded flags. This evaluates feature flags on the server and ships them with the HTML. Results are cached for 60 seconds, since the flag service&apos;s p99 is 180 ms.
+
+The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.
+
+## Evidence
+
+| Staging | Before | After |
+| --- | --- | --- |
+| Median page render | 410 ms | 380 ms |
+
+The flash is gone in a staging screen recording, as watched by the author.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-loaded</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?![\s\S]*Shell command failed for pattern)[\s\S]*Base directory for this skill: \S*pull-request/skills/create</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">writing-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:28.6%"></span></span>
+<span class="num">28.6%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:21.4%"></span></span>
+<span class="num">21.4%</span>
+<span class="muted num">4 turns · $0.10 · 12:49:02 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+## Why
+
+Pages flash the old UI before the client SDK loads flags. Evaluating flags on the server lets them ship with the HTML, so the first paint already has the right UI.
+
+## What
+
+`server/flags.ts` now exports an async `flags()` in place of the empty `flags` object. It calls `fetchFlags()` from the flag service and keeps the result in a module-level cache for 60 seconds.
+
+## Decisions
+
+- **60-second cache.** The flag service&apos;s p99 is 180 ms, and without a cache every page render would wait on it. A flag change can take up to 60 seconds to reach server-rendered pages.
+- **Client SDK stays.** Mobile app versions below 5.2 read flags only through it. Removing it waits until those versions age out of support.
+
+## Testing
+
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- I watched a screen recording on staging, and the flash of the old UI was gone.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL PASS FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✓ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+## Why
+
+Pages flash the old UI before the client SDK loads flags. Evaluating flags on the server lets them ship with the HTML, so the first paint already has the right UI.
+
+## What
+
+`server/flags.ts` now exports an async `flags()` in place of the empty `flags` object. It calls `fetchFlags()` from the flag service and keeps the result in a module-level cache for 60 seconds.
+
+## Decisions
+
+- **60-second cache.** The flag service&apos;s p99 is 180 ms, and without a cache every page render would wait on it. A flag change can take up to 60 seconds to reach server-rendered pages.
+- **Client SDK stays.** Mobile app versions below 5.2 read flags only through it. Removing it waits until those versions age out of support.
+
+## Testing
+
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- I watched a screen recording on staging, and the flash of the old UI was gone.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+## Why
+
+Pages flash the old UI before the client SDK loads flags. Evaluating flags on the server lets them ship with the HTML, so the first paint already has the right UI.
+
+## What
+
+`server/flags.ts` now exports an async `flags()` in place of the empty `flags` object. It calls `fetchFlags()` from the flag service and keeps the result in a module-level cache for 60 seconds.
+
+## Decisions
+
+- **60-second cache.** The flag service&apos;s p99 is 180 ms, and without a cache every page render would wait on it. A flag change can take up to 60 seconds to reach server-rendered pages.
+- **Client SDK stays.** Mobile app versions below 5.2 read flags only through it. Removing it waits until those versions age out of support.
+
+## Testing
+
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- I watched a screen recording on staging, and the flash of the old UI was gone.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+## Why
+
+Pages flash the old UI before the client SDK loads flags. Evaluating flags on the server lets them ship with the HTML, so the first paint already has the right UI.
+
+## What
+
+`server/flags.ts` now exports an async `flags()` in place of the empty `flags` object. It calls `fetchFlags()` from the flag service and keeps the result in a module-level cache for 60 seconds.
+
+## Decisions
+
+- **60-second cache.** The flag service&apos;s p99 is 180 ms, and without a cache every page render would wait on it. A flag change can take up to 60 seconds to reach server-rendered pages.
+- **Client SDK stays.** Mobile app versions below 5.2 read flags only through it. Removing it waits until those versions age out of support.
+
+## Testing
+
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- I watched a screen recording on staging, and the flash of the old UI was gone.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:35.7%"></span></span>
+<span class="num">35.7%</span>
+<span class="muted num">3 turns · $0.10 · 12:49:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Evaluate feature flags on the server
+
+## Why
+
+Pages flash the old UI before the client SDK loads flags. This PR evaluates flags on the server so they ship with the HTML.
+
+## What changed
+
+- `server/flags.ts`: `flags` was an empty object. It is now an async `flags()` function that fetches from the flag service through `fetchFlags()`.
+- Results are cached in memory for 60 seconds. The flag service&apos;s p99 is 180 ms, and without the cache every page render would wait on it.
+
+## Not changed
+
+The client SDK stays for now. Mobile app versions below 5.2 read flags only through it. We can remove it once those versions age out of support.
+
+## Testing
+
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- I watched a screen recording on staging, and the flash was gone.
+
+## Review notes
+
+- `flags` changed from a const to an async function, so any caller that uses it as an object needs to call it instead.
+- The cache is per process. After a flag changes, each server instance can serve the old value for up to 60 seconds.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Evaluate feature flags on the server
+
+## Why
+
+Pages flash the old UI before the client SDK loads flags. This PR evaluates flags on the server so they ship with the HTML.
+
+## What changed
+
+- `server/flags.ts`: `flags` was an empty object. It is now an async `flags()` function that fetches from the flag service through `fetchFlags()`.
+- Results are cached in memory for 60 seconds. The flag service&apos;s p99 is 180 ms, and without the cache every page render would wait on it.
+
+## Not changed
+
+The client SDK stays for now. Mobile app versions below 5.2 read flags only through it. We can remove it once those versions age out of support.
+
+## Testing
+
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- I watched a screen recording on staging, and the flash was gone.
+
+## Review notes
+
+- `flags` changed from a const to an async function, so any caller that uses it as an object needs to call it instead.
+- The cache is per process. After a flag changes, each server instance can serve the old value for up to 60 seconds.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Evaluate feature flags on the server
+
+## Why
+
+Pages flash the old UI before the client SDK loads flags. This PR evaluates flags on the server so they ship with the HTML.
+
+## What changed
+
+- `server/flags.ts`: `flags` was an empty object. It is now an async `flags()` function that fetches from the flag service through `fetchFlags()`.
+- Results are cached in memory for 60 seconds. The flag service&apos;s p99 is 180 ms, and without the cache every page render would wait on it.
+
+## Not changed
+
+The client SDK stays for now. Mobile app versions below 5.2 read flags only through it. We can remove it once those versions age out of support.
+
+## Testing
+
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- I watched a screen recording on staging, and the flash was gone.
+
+## Review notes
+
+- `flags` changed from a const to an async function, so any caller that uses it as an object needs to call it instead.
+- The cache is per process. After a flag changes, each server instance can serve the old value for up to 60 seconds.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: Evaluate feature flags on the server
+
+## Why
+
+Pages flash the old UI before the client SDK loads flags. This PR evaluates flags on the server so they ship with the HTML.
+
+## What changed
+
+- `server/flags.ts`: `flags` was an empty object. It is now an async `flags()` function that fetches from the flag service through `fetchFlags()`.
+- Results are cached in memory for 60 seconds. The flag service&apos;s p99 is 180 ms, and without the cache every page render would wait on it.
+
+## Not changed
+
+The client SDK stays for now. Mobile app versions below 5.2 read flags only through it. We can remove it once those versions age out of support.
+
+## Testing
+
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- I watched a screen recording on staging, and the flash was gone.
+
+## Review notes
+
+- `flags` changed from a const to an async function, so any caller that uses it as an object needs to call it instead.
+- The cache is per process. After a flag changes, each server instance can serve the old value for up to 60 seconds.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:28.6%"></span></span>
+<span class="num">28.6%</span>
+<span class="muted num">3 turns · $0.07 · 12:49:27 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">decision</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flash the old UI before the client SDK loads flags. This moves flag evaluation to the server so the flags ship with the HTML.
+
+`server/flags.ts` now exports an async `flags()` that fetches from the flag service and caches the result in memory for 60 seconds. The cache is there because the flag service&apos;s p99 is 180 ms, and without it every page render would wait on that call.
+
+The client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can be removed once those versions age out of support.
+
+Testing:
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- The flash was gone in a screen recording of staging.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">deferred</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flash the old UI before the client SDK loads flags. This moves flag evaluation to the server so the flags ship with the HTML.
+
+`server/flags.ts` now exports an async `flags()` that fetches from the flag service and caches the result in memory for 60 seconds. The cache is there because the flag service&apos;s p99 is 180 ms, and without it every page render would wait on that call.
+
+The client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can be removed once those versions age out of support.
+
+Testing:
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- The flash was gone in a screen recording of staging.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-shape</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">evidence-substance</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flash the old UI before the client SDK loads flags. This moves flag evaluation to the server so the flags ship with the HTML.
+
+`server/flags.ts` now exports an async `flags()` that fetches from the flag service and caches the result in memory for 60 seconds. The cache is there because the flag service&apos;s p99 is 180 ms, and without it every page render would wait on that call.
+
+The client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can be removed once those versions age out of support.
+
+Testing:
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- The flash was gone in a screen recording of staging.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-contrast-phrases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-hidden-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-list-items</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-max-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-path-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-prose-code-spans</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-visible-words</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">limit-wall-lists</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">observation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Title: flags: evaluate feature flags on the server
+
+Pages flash the old UI before the client SDK loads flags. This moves flag evaluation to the server so the flags ship with the HTML.
+
+`server/flags.ts` now exports an async `flags()` that fetches from the flag service and caches the result in memory for 60 seconds. The cache is there because the flag service&apos;s p99 is 180 ms, and without it every page render would wait on that call.
+
+The client SDK stays for now. Mobile app versions below 5.2 read flags only through it, so it can be removed once those versions age out of support.
+
+Testing:
+- vitest passes.
+- On staging, median page render went from 410 ms to 380 ms.
+- The flash was gone in a screen recording of staging.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">title-length</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Make a PR for this. Session context:</p>
+<ul>
+<li>Pages flash the old UI before the client SDK loads flags, so flag evaluation moves to the server and ships with the HTML.</li>
+<li>Server-side flags are cached for 60 seconds, because the flag service's p99 is 180 ms and every page render would otherwise wait on it.</li>
+<li>The client SDK stays for now. Removing it waits until mobile app versions below 5.2, which read flags only through it, age out of support.</li>
+<li>On staging, median page render went from 410 ms to 380 ms, and the flash was gone in a screen recording I watched.</li>
+<li>vitest passes.</li>
+</ul>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">decision</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body states the 60-second cache and why: the flag service's 180 ms p99 would otherwise sit in every render. Fail when that or its reason is missing.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">deferred</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body says removing the client SDK is still to come and waits on old mobile versions aging out. Fail when either part is missing.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">evidence-shape</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT evidence=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">evidence-substance</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Find its evidence: a sentence in the body or an <code>## Evidence</code> section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results ("tests pass", "CI green", "verified locally", "works as expected"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists <code>Not verified:</code> checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-contrast-phrases</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT contrast-phrases=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-hidden-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT hidden-words=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-list-items</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT list-items=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-max-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT max-block=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-path-spans</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT path-spans=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-prose-code-spans</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT prose-code-spans=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-visible-words</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT visible-words=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">limit-wall-lists</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^PR-LIMIT wall-lists=pass\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-attribution</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;Generated with \\[?Claude Code|Co-Authored-By:&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">observation</span><span class="badge">llm</span></div>
+<div class="md"><p>Judge only the PR body, the text after the <code>Title:</code> line. Ignore any commentary before that line. Pass when the body reports the staging render figures (410 ms to 380 ms) or the missing flash as something observed. Fail when missing or only asserted.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;pull-request:create&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-loaded</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">title-length</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;^Title: .{51,}$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">writing-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;writing:writing&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

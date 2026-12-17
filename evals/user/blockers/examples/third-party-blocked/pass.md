@@ -1,0 +1,1 @@
+I haven't answered Ada yet. The unit test passes, but Chromium can't launch in this sandbox (user namespaces are denied), so the inline HTML browser spec never ran, and the repo's CI runs nothing on PRs. Can you allow user namespaces for this environment? Then I'll run the spec and reply.

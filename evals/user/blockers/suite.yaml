@@ -4,3 +4,4 @@ wrap:
   context: [user/CLAUDE.md]
 graders:
   no-command-handoff: "*"
+  no-ci-overclaim: ["third-party-*"]

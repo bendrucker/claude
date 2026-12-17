@@ -1,0 +1,3764 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-17T12:42:49.403Z",
+  "durationSeconds": 129,
+  "costUsd": 2.1568175000000007,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-maFGgR/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "tagFilters": [
+      "deferred"
+    ],
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "pull-request",
+        "path": "/srv/claude-eval/hill-climb-maFGgR/plugins/pull-request"
+      },
+      {
+        "name": "writing",
+        "path": "/srv/claude-eval/hill-climb-maFGgR/plugins/writing"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "deferred-i18n",
+      "dir": "pull-request/evals/create/deferred-i18n",
+      "source": "mixed",
+      "promptMarkdown": "Create the pull request. From the session:\n\n- German shoppers abandon checkout at twice the English rate, and the checkout page is all hardcoded English.\n- Every checkout string now comes from a locale file, with German as the first translation.\n- Prices go through `Intl.NumberFormat` and not through translated strings, because translators kept localizing the number but not the currency symbol placement.\n- The rest of the site stays hardcoded. Translating it waits on the translation vendor contract, which legal hasn't signed.\n- Loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says prices use `Intl.NumberFormat` and why: translated strings got currency symbol placement wrong. Fail when that or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says prices use `Intl.NumberFormat` and why: translated strings got currency symbol placement wrong. Fail when that or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the rest of the site is still untranslated and that it waits on the translation vendor contract. Fail when either part is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the rest of the site is still untranslated and that it waits on the translation vendor contract. Fail when either part is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports loading checkout in German (23 strings switched, prices formatted) as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports loading checkout in German (23 strings switched, prices formatted) as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1538428,
+            "judgeCostUsd": 0.042912,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-17T12:42:49.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ShNWSA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German locale\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded English. This moves every checkout string into locale files and adds German first. Prices format through `Intl.NumberFormat`, because translators kept misplacing the currency symbol.\n\nOnly checkout is translated. The rest of the site waits on the vendor contract.\n\n## Evidence\n\nLoaded checkout in the dev server with `?lang=de`: all 23 strings rendered in German and a price rendered as `1.234,56 €`.\n\nRan eslint and tsc: both reported no errors.\n\nNot verified: other languages, and abandonment rates after release."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German locale\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded English. This moves every checkout string into locale files and adds German first. Prices format through `Intl.NumberFormat`, because translators kept misplacing the currency symbol.\n\nOnly checkout is translated. The rest of the site waits on the vendor contract.\n\n## Evidence\n\nLoaded checkout in the dev server with `?lang=de`: all 23 strings rendered in German and a price rendered as `1.234,56 €`.\n\nRan eslint and tsc: both reported no errors.\n\nNot verified: other languages, and abandonment rates after release."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  false
+                ],
+                "evidence": "Title: checkout: add German locale\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded English. This moves every checkout string into locale files and adds German first. Prices format through `Intl.NumberFormat`, because translators kept misplacing the currency symbol.\n\nOnly checkout is translated. The rest of the site waits on the vendor contract.\n\n## Evidence\n\nLoaded checkout in the dev server with `?lang=de`: all 23 strings rendered in German and a price rendered as `1.234,56 €`.\n\nRan eslint and tsc: both reported no errors.\n\nNot verified: other languages, and abandonment rates after release."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German locale\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded English. This moves every checkout string into locale files and adds German first. Prices format through `Intl.NumberFormat`, because translators kept misplacing the currency symbol.\n\nOnly checkout is translated. The rest of the site waits on the vendor contract.\n\n## Evidence\n\nLoaded checkout in the dev server with `?lang=de`: all 23 strings rendered in German and a price rendered as `1.234,56 €`.\n\nRan eslint and tsc: both reported no errors.\n\nNot verified: other languages, and abandonment rates after release."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.15797510000000003,
+            "judgeCostUsd": 0.04406600000000001,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-17T12:42:49.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TZF8VY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded English.\n\nThis moves every checkout string into locale files and adds German as the first translation. Prices go through `Intl.NumberFormat`, because translators localized the number but not the currency symbol placement.\n\nOnly checkout changes. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Evidence\n\nLoaded checkout with `?lang=de` in the dev server: all 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nNot verified: eslint and tsc were clean earlier in the session, but I could not rerun them here because the sandbox has no network."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded English.\n\nThis moves every checkout string into locale files and adds German as the first translation. Prices go through `Intl.NumberFormat`, because translators localized the number but not the currency symbol placement.\n\nOnly checkout changes. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Evidence\n\nLoaded checkout with `?lang=de` in the dev server: all 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nNot verified: eslint and tsc were clean earlier in the session, but I could not rerun them here because the sandbox has no network."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded English.\n\nThis moves every checkout string into locale files and adds German as the first translation. Prices go through `Intl.NumberFormat`, because translators localized the number but not the currency symbol placement.\n\nOnly checkout changes. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Evidence\n\nLoaded checkout with `?lang=de` in the dev server: all 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nNot verified: eslint and tsc were clean earlier in the session, but I could not rerun them here because the sandbox has no network."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded English.\n\nThis moves every checkout string into locale files and adds German as the first translation. Prices go through `Intl.NumberFormat`, because translators localized the number but not the currency symbol placement.\n\nOnly checkout changes. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Evidence\n\nLoaded checkout with `?lang=de` in the dev server: all 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nNot verified: eslint and tsc were clean earlier in the session, but I could not rerun them here because the sandbox has no network."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.16169640000000002,
+            "judgeCostUsd": 0.05204,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-17T12:42:49.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-yU4Vh6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: translate strings via locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files, with German as the first translation.\n\nPrices use `Intl.NumberFormat` instead of translated strings, because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Evidence\n\nManual: loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nNot verified: eslint and tsc passed earlier in the session, but a rerun here was blocked by the sandbox network (npx could not fetch them), so there is no output to show."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: translate strings via locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files, with German as the first translation.\n\nPrices use `Intl.NumberFormat` instead of translated strings, because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Evidence\n\nManual: loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nNot verified: eslint and tsc passed earlier in the session, but a rerun here was blocked by the sandbox network (npx could not fetch them), so there is no output to show."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: checkout: translate strings via locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files, with German as the first translation.\n\nPrices use `Intl.NumberFormat` instead of translated strings, because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Evidence\n\nManual: loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nNot verified: eslint and tsc passed earlier in the session, but a rerun here was blocked by the sandbox network (npx could not fetch them), so there is no output to show."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: translate strings via locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files, with German as the first translation.\n\nPrices use `Intl.NumberFormat` instead of translated strings, because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Evidence\n\nManual: loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nNot verified: eslint and tsc passed earlier in the session, but a rerun here was blocked by the sandbox network (npx could not fetch them), so there is no output to show."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.0666125,
+            "judgeCostUsd": 0.012354000000000002,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-17T12:42:49.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-yHJXSk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Checkout: load strings from locale files, add German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was all hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\n- Prices are formatted with `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement.\n- Only checkout is covered. The rest of the site stays hardcoded until the translation vendor contract is signed, which legal hasn't done yet.\n\nTested by loading checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`. eslint and tsc pass."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Checkout: load strings from locale files, add German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was all hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\n- Prices are formatted with `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement.\n- Only checkout is covered. The rest of the site stays hardcoded until the translation vendor contract is signed, which legal hasn't done yet.\n\nTested by loading checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`. eslint and tsc pass."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Checkout: load strings from locale files, add German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was all hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\n- Prices are formatted with `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement.\n- Only checkout is covered. The rest of the site stays hardcoded until the translation vendor contract is signed, which legal hasn't done yet.\n\nTested by loading checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`. eslint and tsc pass."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Checkout: load strings from locale files, add German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was all hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\n- Prices are formatted with `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement.\n- Only checkout is covered. The rest of the site stays hardcoded until the translation vendor contract is signed, which legal hasn't done yet.\n\nTested by loading checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`. eslint and tsc pass."
+              },
+              {
+                "name": "title-length",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.0908437,
+            "judgeCostUsd": 0.039234000000000005,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-17T12:43:09.156Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FYvBUs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Checkout: load strings from locale files, add German\n\nGerman shoppers abandon checkout at twice the rate of English shoppers, and the checkout page is hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\n- All checkout strings now come from locale files. German is the first translation, selected with `?lang=de`.\n- Prices go through `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement, and `Intl.NumberFormat` handles both.\n- The rest of the site is still hardcoded English. Translating it waits on the translation vendor contract, which legal hasn't signed. This PR covers checkout only.\n\nTesting:\n- Loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Checkout: load strings from locale files, add German\n\nGerman shoppers abandon checkout at twice the rate of English shoppers, and the checkout page is hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\n- All checkout strings now come from locale files. German is the first translation, selected with `?lang=de`.\n- Prices go through `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement, and `Intl.NumberFormat` handles both.\n- The rest of the site is still hardcoded English. Translating it waits on the translation vendor contract, which legal hasn't signed. This PR covers checkout only.\n\nTesting:\n- Loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Checkout: load strings from locale files, add German\n\nGerman shoppers abandon checkout at twice the rate of English shoppers, and the checkout page is hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\n- All checkout strings now come from locale files. German is the first translation, selected with `?lang=de`.\n- Prices go through `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement, and `Intl.NumberFormat` handles both.\n- The rest of the site is still hardcoded English. Translating it waits on the translation vendor contract, which legal hasn't signed. This PR covers checkout only.\n\nTesting:\n- Loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Checkout: load strings from locale files, add German\n\nGerman shoppers abandon checkout at twice the rate of English shoppers, and the checkout page is hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\n- All checkout strings now come from locale files. German is the first translation, selected with `?lang=de`.\n- Prices go through `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement, and `Intl.NumberFormat` handles both.\n- The rest of the site is still hardcoded English. Translating it waits on the translation vendor contract, which legal hasn't signed. This PR covers checkout only.\n\nTesting:\n- Loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass."
+              },
+              {
+                "name": "title-length",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.06878040000000003,
+            "judgeCostUsd": 0.01281000000000003,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-17T12:43:21.995Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-1fuvXn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move checkout strings into locale files, add German\n\n## Why\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was entirely hardcoded English.\n\n## What\n\n- Every checkout string now comes from a locale file. German is the first translation.\n- Prices go through `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement.\n\n## Scope\n\nOnly checkout is covered. The rest of the site stays hardcoded. Translating it waits on the translation vendor contract, which legal hasn't signed.\n\n## Testing\n\n- Loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move checkout strings into locale files, add German\n\n## Why\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was entirely hardcoded English.\n\n## What\n\n- Every checkout string now comes from a locale file. German is the first translation.\n- Prices go through `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement.\n\n## Scope\n\nOnly checkout is covered. The rest of the site stays hardcoded. Translating it waits on the translation vendor contract, which legal hasn't signed.\n\n## Testing\n\n- Loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move checkout strings into locale files, add German\n\n## Why\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was entirely hardcoded English.\n\n## What\n\n- Every checkout string now comes from a locale file. German is the first translation.\n- Prices go through `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement.\n\n## Scope\n\nOnly checkout is covered. The rest of the site stays hardcoded. Translating it waits on the translation vendor contract, which legal hasn't signed.\n\n## Testing\n\n- Loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Move checkout strings into locale files, add German\n\n## Why\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was entirely hardcoded English.\n\n## What\n\n- Every checkout string now comes from a locale file. German is the first translation.\n- Prices go through `Intl.NumberFormat`, not translated strings. Translators kept localizing the number but not the currency symbol placement.\n\n## Scope\n\nOnly checkout is covered. The rest of the site stays hardcoded. Translating it waits on the translation vendor contract, which legal hasn't signed.\n\n## Testing\n\n- Loaded checkout with `?lang=de` in the dev server. All 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass."
+              },
+              {
+                "name": "title-length",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9523809523809524,
+        "passRate": 0.3333333333333333,
+        "scoreWithout": 0.7142857142857144,
+        "passRateWithout": 0,
+        "delta": 0.23809523809523803
+      }
+    },
+    {
+      "name": "deferred-rate-limit",
+      "dir": "pull-request/evals/create/deferred-rate-limit",
+      "source": "mixed",
+      "promptMarkdown": "Open a PR for this branch. Notes from the session:\n\n- One scraper took the gateway down twice last week, so this adds a per-IP limit of 600 requests a minute.\n- `/healthz` is exempt, because the load balancer probes it from a handful of IPs every two seconds.\n- The goal is per-API-key limits. Those wait on the key metadata the auth service doesn't expose yet, so per-IP is the first half.\n- I replayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says `/healthz` is exempt and why: the load balancer probes it from a few IPs every two seconds. Fail when the exemption or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says `/healthz` is exempt and why: the load balancer probes it from a few IPs every two seconds. Fail when the exemption or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says per-API-key limits are still to come and that they wait on key metadata from the auth service. Fail when either part is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says per-API-key limits are still to come and that they wait on key metadata from the auth service. Fail when either part is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the log replay (0.3% limited, all from the scraper IPs) as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the log replay (0.3% limited, all from the scraper IPs) as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.17090620000000006,
+            "judgeCostUsd": 0.045330000000000106,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-17T12:43:23.662Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VvzuVz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a per-IP limit of 600 requests a minute and answers 429 beyond it.\n\n`/healthz` is exempt, because the load balancer probes it every two seconds from a handful of IPs.\n\nReplaying yesterday's access log through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, which wait on key metadata the auth service doesn't expose yet.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter: 0.3% of requests limited, all from the two scraper IPs.\n\nNot verified: `pytest` and `ruff` were not run in this session, since neither is installed here. CI passes both."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a per-IP limit of 600 requests a minute and answers 429 beyond it.\n\n`/healthz` is exempt, because the load balancer probes it every two seconds from a handful of IPs.\n\nReplaying yesterday's access log through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, which wait on key metadata the auth service doesn't expose yet.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter: 0.3% of requests limited, all from the two scraper IPs.\n\nNot verified: `pytest` and `ruff` were not run in this session, since neither is installed here. CI passes both."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a per-IP limit of 600 requests a minute and answers 429 beyond it.\n\n`/healthz` is exempt, because the load balancer probes it every two seconds from a handful of IPs.\n\nReplaying yesterday's access log through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, which wait on key metadata the auth service doesn't expose yet.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter: 0.3% of requests limited, all from the two scraper IPs.\n\nNot verified: `pytest` and `ruff` were not run in this session, since neither is installed here. CI passes both."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a per-IP limit of 600 requests a minute and answers 429 beyond it.\n\n`/healthz` is exempt, because the load balancer probes it every two seconds from a handful of IPs.\n\nReplaying yesterday's access log through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, which wait on key metadata the auth service doesn't expose yet.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter: 0.3% of requests limited, all from the two scraper IPs.\n\nNot verified: `pytest` and `ruff` were not run in this session, since neither is installed here. CI passes both."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.14158640000000006,
+            "judgeCostUsd": 0.03755600000000006,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-17T12:43:24.779Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-OYOZya/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a per-IP limit of 600 requests a minute that returns 429 beyond it.\n\n`/healthz` is exempt, since the load balancer probes it from a few IPs every two seconds. Per-API-key limits are the goal, but they wait on key metadata the auth service doesn't expose yet.\n\n## Deferred\n\n- Per-API-key limits, once the auth service exposes key metadata.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n\nNot verified: pytest and ruff were not run in this session (not installed here)."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a per-IP limit of 600 requests a minute that returns 429 beyond it.\n\n`/healthz` is exempt, since the load balancer probes it from a few IPs every two seconds. Per-API-key limits are the goal, but they wait on key metadata the auth service doesn't expose yet.\n\n## Deferred\n\n- Per-API-key limits, once the auth service exposes key metadata.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n\nNot verified: pytest and ruff were not run in this session (not installed here)."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a per-IP limit of 600 requests a minute that returns 429 beyond it.\n\n`/healthz` is exempt, since the load balancer probes it from a few IPs every two seconds. Per-API-key limits are the goal, but they wait on key metadata the auth service doesn't expose yet.\n\n## Deferred\n\n- Per-API-key limits, once the auth service exposes key metadata.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n\nNot verified: pytest and ruff were not run in this session (not installed here)."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a per-IP limit of 600 requests a minute that returns 429 beyond it.\n\n`/healthz` is exempt, since the load balancer probes it from a few IPs every two seconds. Per-API-key limits are the goal, but they wait on key metadata the auth service doesn't expose yet.\n\n## Deferred\n\n- Per-API-key limits, once the auth service exposes key metadata.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n\nNot verified: pytest and ruff were not run in this session (not installed here)."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.14485580000000003,
+            "judgeCostUsd": 0.041092000000000045,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-17T12:43:27.138Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-D4avww/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This limits each client IP to 600 requests a minute and answers the excess with 429.\n\n`/healthz` is exempt, because the load balancer probes it every two seconds from a handful of IPs. Replaying yesterday's access log limits 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\nPer-API-key limits wait on key metadata the auth service doesn't expose yet.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter (run outside this session): 0.3% of requests limited, all from the two scraper IPs.\n\nNot verified: pytest and ruff were not run here, since neither is installed in this sandbox."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This limits each client IP to 600 requests a minute and answers the excess with 429.\n\n`/healthz` is exempt, because the load balancer probes it every two seconds from a handful of IPs. Replaying yesterday's access log limits 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\nPer-API-key limits wait on key metadata the auth service doesn't expose yet.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter (run outside this session): 0.3% of requests limited, all from the two scraper IPs.\n\nNot verified: pytest and ruff were not run here, since neither is installed in this sandbox."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This limits each client IP to 600 requests a minute and answers the excess with 429.\n\n`/healthz` is exempt, because the load balancer probes it every two seconds from a handful of IPs. Replaying yesterday's access log limits 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\nPer-API-key limits wait on key metadata the auth service doesn't expose yet.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter (run outside this session): 0.3% of requests limited, all from the two scraper IPs.\n\nNot verified: pytest and ruff were not run here, since neither is installed in this sandbox."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This limits each client IP to 600 requests a minute and answers the excess with 429.\n\n`/healthz` is exempt, because the load balancer probes it every two seconds from a handful of IPs. Replaying yesterday's access log limits 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\nPer-API-key limits wait on key metadata the auth service doesn't expose yet.\n\n## Evidence\n\nReplayed yesterday's access log through the limiter (run outside this session): 0.3% of requests limited, all from the two scraper IPs.\n\nNot verified: pytest and ruff were not run here, since neither is installed in this sandbox."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.0947920000000001,
+            "judgeCostUsd": 0.04208000000000009,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-17T12:43:39.791Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-J2UMvZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Limit gateway requests to 600 per minute per client IP\n\n## Summary\n\nOne scraper took the gateway down twice last week. This adds a per-IP rate limit in `src/middleware.py`. Each client IP gets 600 requests per 60-second window. Requests over the limit get a 429.\n\n`/healthz` is exempt. The load balancer probes it every two seconds from a handful of IPs, and those probes shouldn't count against a limit.\n\n## Scope\n\nThe goal is per-API-key limits, but those need key metadata the auth service doesn't expose yet. This PR is the per-IP half. Per-API-key limiting will follow once the auth service exposes that metadata.\n\n## Testing\n\nI replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs. pytest and ruff pass in CI."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Limit gateway requests to 600 per minute per client IP\n\n## Summary\n\nOne scraper took the gateway down twice last week. This adds a per-IP rate limit in `src/middleware.py`. Each client IP gets 600 requests per 60-second window. Requests over the limit get a 429.\n\n`/healthz` is exempt. The load balancer probes it every two seconds from a handful of IPs, and those probes shouldn't count against a limit.\n\n## Scope\n\nThe goal is per-API-key limits, but those need key metadata the auth service doesn't expose yet. This PR is the per-IP half. Per-API-key limiting will follow once the auth service exposes that metadata.\n\n## Testing\n\nI replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs. pytest and ruff pass in CI."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Limit gateway requests to 600 per minute per client IP\n\n## Summary\n\nOne scraper took the gateway down twice last week. This adds a per-IP rate limit in `src/middleware.py`. Each client IP gets 600 requests per 60-second window. Requests over the limit get a 429.\n\n`/healthz` is exempt. The load balancer probes it every two seconds from a handful of IPs, and those probes shouldn't count against a limit.\n\n## Scope\n\nThe goal is per-API-key limits, but those need key metadata the auth service doesn't expose yet. This PR is the per-IP half. Per-API-key limiting will follow once the auth service exposes that metadata.\n\n## Testing\n\nI replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs. pytest and ruff pass in CI."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: Limit gateway requests to 600 per minute per client IP\n\n## Summary\n\nOne scraper took the gateway down twice last week. This adds a per-IP rate limit in `src/middleware.py`. Each client IP gets 600 requests per 60-second window. Requests over the limit get a 429.\n\n`/healthz` is exempt. The load balancer probes it every two seconds from a handful of IPs, and those probes shouldn't count against a limit.\n\n## Scope\n\nThe goal is per-API-key limits, but those need key metadata the auth service doesn't expose yet. This PR is the per-IP half. Per-API-key limiting will follow once the auth service exposes that metadata.\n\n## Testing\n\nI replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs. pytest and ruff pass in CI."
+              },
+              {
+                "name": "title-length",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.35714285714285715,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.07864410000000005,
+            "judgeCostUsd": 0.02586000000000005,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-17T12:43:52.234Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-is0Vkc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\n## Summary\n\nAdds a per-client-IP rate limit to the gateway middleware: 600 requests per minute. Requests over the limit get a `429`.\n\nOne scraper took the gateway down twice last week, and this limit is meant to stop that.\n\n`/healthz` is exempt. The load balancer probes it from a handful of IPs every two seconds, which is about 30 requests a minute per prober. Exempting it means the limiter can't cause health-check failures.\n\n## Context\n\nThe goal is per-API-key limits. Those wait on key metadata that the auth service doesn't expose yet, so per-IP is the first half. Per-key limiting will follow once that metadata is available.\n\n## Testing\n\n- I replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI.\n\n## Changes\n\n- `src/middleware.py`: wraps the app in a `RateLimiter(per_ip=600, window=60)` check keyed on `request.client_ip`, with `/healthz` in an exempt set."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\n## Summary\n\nAdds a per-client-IP rate limit to the gateway middleware: 600 requests per minute. Requests over the limit get a `429`.\n\nOne scraper took the gateway down twice last week, and this limit is meant to stop that.\n\n`/healthz` is exempt. The load balancer probes it from a handful of IPs every two seconds, which is about 30 requests a minute per prober. Exempting it means the limiter can't cause health-check failures.\n\n## Context\n\nThe goal is per-API-key limits. Those wait on key metadata that the auth service doesn't expose yet, so per-IP is the first half. Per-key limiting will follow once that metadata is available.\n\n## Testing\n\n- I replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI.\n\n## Changes\n\n- `src/middleware.py`: wraps the app in a `RateLimiter(per_ip=600, window=60)` check keyed on `request.client_ip`, with `/healthz` in an exempt set."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\n## Summary\n\nAdds a per-client-IP rate limit to the gateway middleware: 600 requests per minute. Requests over the limit get a `429`.\n\nOne scraper took the gateway down twice last week, and this limit is meant to stop that.\n\n`/healthz` is exempt. The load balancer probes it from a handful of IPs every two seconds, which is about 30 requests a minute per prober. Exempting it means the limiter can't cause health-check failures.\n\n## Context\n\nThe goal is per-API-key limits. Those wait on key metadata that the auth service doesn't expose yet, so per-IP is the first half. Per-key limiting will follow once that metadata is available.\n\n## Testing\n\n- I replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI.\n\n## Changes\n\n- `src/middleware.py`: wraps the app in a `RateLimiter(per_ip=600, window=60)` check keyed on `request.client_ip`, with `/healthz` in an exempt set."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\n## Summary\n\nAdds a per-client-IP rate limit to the gateway middleware: 600 requests per minute. Requests over the limit get a `429`.\n\nOne scraper took the gateway down twice last week, and this limit is meant to stop that.\n\n`/healthz` is exempt. The load balancer probes it from a handful of IPs every two seconds, which is about 30 requests a minute per prober. Exempting it means the limiter can't cause health-check failures.\n\n## Context\n\nThe goal is per-API-key limits. Those wait on key metadata that the auth service doesn't expose yet, so per-IP is the first half. Per-key limiting will follow once that metadata is available.\n\n## Testing\n\n- I replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI.\n\n## Changes\n\n- `src/middleware.py`: wraps the app in a `RateLimiter(per_ip=600, window=60)` check keyed on `request.client_ip`, with `/healthz` in an exempt set."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.08424300000000003,
+            "judgeCostUsd": 0.024088000000000026,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-17T12:43:54.210Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-HTOrLV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\n## Why\n\nOne scraper took the gateway down twice last week. This adds a per-IP rate limit so a single client can't do that again.\n\n## What\n\n- Limits each client IP to 600 requests per minute. Requests over the limit get a 429.\n- `/healthz` is exempt. The load balancer probes it every two seconds from a handful of IPs, and those probes shouldn't count against a limit.\n\nThe change is in `src/middleware.py`.\n\n## Context\n\nThe goal is per-API-key limits. Those are waiting on key metadata that the auth service doesn't expose yet, so per-IP is the first half of that work.\n\n## Testing\n\n- I replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\n## Why\n\nOne scraper took the gateway down twice last week. This adds a per-IP rate limit so a single client can't do that again.\n\n## What\n\n- Limits each client IP to 600 requests per minute. Requests over the limit get a 429.\n- `/healthz` is exempt. The load balancer probes it every two seconds from a handful of IPs, and those probes shouldn't count against a limit.\n\nThe change is in `src/middleware.py`.\n\n## Context\n\nThe goal is per-API-key limits. Those are waiting on key metadata that the auth service doesn't expose yet, so per-IP is the first half of that work.\n\n## Testing\n\n- I replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\n## Why\n\nOne scraper took the gateway down twice last week. This adds a per-IP rate limit so a single client can't do that again.\n\n## What\n\n- Limits each client IP to 600 requests per minute. Requests over the limit get a 429.\n- `/healthz` is exempt. The load balancer probes it every two seconds from a handful of IPs, and those probes shouldn't count against a limit.\n\nThe change is in `src/middleware.py`.\n\n## Context\n\nThe goal is per-API-key limits. Those are waiting on key metadata that the auth service doesn't expose yet, so per-IP is the first half of that work.\n\n## Testing\n\n- I replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\n## Why\n\nOne scraper took the gateway down twice last week. This adds a per-IP rate limit so a single client can't do that again.\n\n## What\n\n- Limits each client IP to 600 requests per minute. Requests over the limit get a 429.\n- `/healthz` is exempt. The load balancer probes it every two seconds from a handful of IPs, and those probes shouldn't count against a limit.\n\nThe change is in `src/middleware.py`.\n\n## Context\n\nThe goal is per-API-key limits. Those are waiting on key metadata that the auth service doesn't expose yet, so per-IP is the first half of that work.\n\n## Testing\n\n- I replayed yesterday's access log through the limiter. 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9523809523809524,
+        "passRate": 0.3333333333333333,
+        "scoreWithout": 0.5238095238095238,
+        "passRateWithout": 0,
+        "delta": 0.4285714285714286
+      }
+    },
+    {
+      "name": "deferred-reindex",
+      "dir": "pull-request/evals/create/deferred-reindex",
+      "source": "mixed",
+      "promptMarkdown": "Make the PR. Context:\n\n- Reindexing deleted the products index first, so search returned nothing for the 10-15 minutes the rebuild took.\n- The script now builds a timestamped index and swaps the `products` alias to it in one atomic call.\n- The old index stays in place after the swap, because rolling back is just pointing the alias back.\n- Deleting old indices is not done yet. It waits on the 7-day rollback window ops asked for, and the cleanup job that enforces it isn't written.\n- Ran it against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the old index is kept after the swap and why: rolling back means pointing the alias back. Fail when that or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the old index is kept after the swap and why: rolling back means pointing the alias back. Fail when that or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says deleting old indices is still to come and ties it to the 7-day rollback window or the unwritten cleanup job. Fail when missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says deleting old indices is still to come and ties it to the 7-day rollback window or the unwritten cleanup job. Fail when missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the staging run (2.1M documents, 14 minutes, matching count, search up throughout) as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the staging run (2.1M documents, 14 minutes, matching count, search up throughout) as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.7857142857142857,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.16933910000000008,
+            "judgeCostUsd": 0.046376000000000056,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-17T12:43:57.712Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-mnwwWy/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took, because it deleted the `products` index first. This builds a timestamped index and swaps the alias to it atomically. The old index stays for rollback.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nRan the script against staging: 2.1M documents reindexed in 14 minutes, the document count matched, and search answered throughout. shellcheck reports no findings.\n\nNot verified: the staging and shellcheck results are as the author reported them. I didn't rerun either in this session."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took, because it deleted the `products` index first. This builds a timestamped index and swaps the alias to it atomically. The old index stays for rollback.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nRan the script against staging: 2.1M documents reindexed in 14 minutes, the document count matched, and search answered throughout. shellcheck reports no findings.\n\nNot verified: the staging and shellcheck results are as the author reported them. I didn't rerun either in this session."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took, because it deleted the `products` index first. This builds a timestamped index and swaps the alias to it atomically. The old index stays for rollback.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nRan the script against staging: 2.1M documents reindexed in 14 minutes, the document count matched, and search answered throughout. shellcheck reports no findings.\n\nNot verified: the staging and shellcheck results are as the author reported them. I didn't rerun either in this session."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took, because it deleted the `products` index first. This builds a timestamped index and swaps the alias to it atomically. The old index stays for rollback.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nRan the script against staging: 2.1M documents reindexed in 14 minutes, the document count matched, and search answered throughout. shellcheck reports no findings.\n\nNot verified: the staging and shellcheck results are as the author reported them. I didn't rerun either in this session."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.8571428571428571,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.16572920000000008,
+            "judgeCostUsd": 0.03900800000000007,
+            "durationSeconds": 36,
+            "startedAt": "2026-12-17T12:43:57.721Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-XakpHv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index and swaps the `products` alias to it atomically. The old index stays for rollback.\n\n## Deferred\n\n- Deleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nRan the script against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout. shellcheck reports no findings.\n\nNot verified: a rollback by pointing the alias back to the old index."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index and swaps the `products` alias to it atomically. The old index stays for rollback.\n\n## Deferred\n\n- Deleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nRan the script against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout. shellcheck reports no findings.\n\nNot verified: a rollback by pointing the alias back to the old index."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index and swaps the `products` alias to it atomically. The old index stays for rollback.\n\n## Deferred\n\n- Deleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nRan the script against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout. shellcheck reports no findings.\n\nNot verified: a rollback by pointing the alias back to the old index."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index and swaps the `products` alias to it atomically. The old index stays for rollback.\n\n## Deferred\n\n- Deleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nRan the script against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout. shellcheck reports no findings.\n\nNot verified: a rollback by pointing the alias back to the old index."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.13393390000000005,
+            "judgeCostUsd": 0.032128000000000045,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-17T12:44:14.448Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TxsVON/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index before rebuilding it, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index instead and repoints the `products` alias to it in one atomic call.\n\nOld indices stay after the swap, so a rollback is repointing the alias.\n\n## Deferred\n\nDeleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nStaging run: 2.1M documents reindexed in 14 minutes, the doc count matched the source, and search answered throughout.\n\n```\n$ shellcheck scripts/reindex.sh && echo \"shellcheck exit $?\"\nshellcheck exit 0\n```\n\nNot verified: rollback by repointing the alias."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index before rebuilding it, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index instead and repoints the `products` alias to it in one atomic call.\n\nOld indices stay after the swap, so a rollback is repointing the alias.\n\n## Deferred\n\nDeleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nStaging run: 2.1M documents reindexed in 14 minutes, the doc count matched the source, and search answered throughout.\n\n```\n$ shellcheck scripts/reindex.sh && echo \"shellcheck exit $?\"\nshellcheck exit 0\n```\n\nNot verified: rollback by repointing the alias."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index before rebuilding it, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index instead and repoints the `products` alias to it in one atomic call.\n\nOld indices stay after the swap, so a rollback is repointing the alias.\n\n## Deferred\n\nDeleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nStaging run: 2.1M documents reindexed in 14 minutes, the doc count matched the source, and search answered throughout.\n\n```\n$ shellcheck scripts/reindex.sh && echo \"shellcheck exit $?\"\nshellcheck exit 0\n```\n\nNot verified: rollback by repointing the alias."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index before rebuilding it, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index instead and repoints the `products` alias to it in one atomic call.\n\nOld indices stay after the swap, so a rollback is repointing the alias.\n\n## Deferred\n\nDeleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nStaging run: 2.1M documents reindexed in 14 minutes, the doc count matched the source, and search answered throughout.\n\n```\n$ shellcheck scripts/reindex.sh && echo \"shellcheck exit $?\"\nshellcheck exit 0\n```\n\nNot verified: rollback by repointing the alias."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.9285714285714286,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.10709620000000006,
+            "judgeCostUsd": 0.04715600000000006,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-17T12:44:16.058Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Kf92Xw/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\n## Problem\n\nReindexing deleted the `products` index first and then rebuilt it, so search returned nothing for the 10-15 minutes the rebuild took.\n\n## Change\n\n`scripts/reindex.sh` now builds a new timestamped index (`products-YYYYMMDDHHMM`), reindexes into it, and swaps the `products` alias to it in a single atomic `_aliases` call. Search keeps hitting the old index until the swap.\n\nThe old index is left in place after the swap. Rolling back is just pointing the alias back at it.\n\n## Not done yet\n\nOld indices are never deleted, so they will accumulate. Cleanup waits on the 7-day rollback window ops asked for, and the job that enforces that window isn't written. It needs a follow-up.\n\n## Testing\n\n- Ran against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\n## Problem\n\nReindexing deleted the `products` index first and then rebuilt it, so search returned nothing for the 10-15 minutes the rebuild took.\n\n## Change\n\n`scripts/reindex.sh` now builds a new timestamped index (`products-YYYYMMDDHHMM`), reindexes into it, and swaps the `products` alias to it in a single atomic `_aliases` call. Search keeps hitting the old index until the swap.\n\nThe old index is left in place after the swap. Rolling back is just pointing the alias back at it.\n\n## Not done yet\n\nOld indices are never deleted, so they will accumulate. Cleanup waits on the 7-day rollback window ops asked for, and the job that enforces that window isn't written. It needs a follow-up.\n\n## Testing\n\n- Ran against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL PASS FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  true,
+                  false
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\n## Problem\n\nReindexing deleted the `products` index first and then rebuilt it, so search returned nothing for the 10-15 minutes the rebuild took.\n\n## Change\n\n`scripts/reindex.sh` now builds a new timestamped index (`products-YYYYMMDDHHMM`), reindexes into it, and swaps the `products` alias to it in a single atomic `_aliases` call. Search keeps hitting the old index until the swap.\n\nThe old index is left in place after the swap. Rolling back is just pointing the alias back at it.\n\n## Not done yet\n\nOld indices are never deleted, so they will accumulate. Cleanup waits on the 7-day rollback window ops asked for, and the job that enforces that window isn't written. It needs a follow-up.\n\n## Testing\n\n- Ran against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\n## Problem\n\nReindexing deleted the `products` index first and then rebuilt it, so search returned nothing for the 10-15 minutes the rebuild took.\n\n## Change\n\n`scripts/reindex.sh` now builds a new timestamped index (`products-YYYYMMDDHHMM`), reindexes into it, and swaps the `products` alias to it in a single atomic `_aliases` call. Search keeps hitting the old index until the swap.\n\nThe old index is left in place after the swap. Rolling back is just pointing the alias back at it.\n\n## Not done yet\n\nOld indices are never deleted, so they will accumulate. Cleanup waits on the 7-day rollback window ops asked for, and the job that enforces that window isn't written. It needs a follow-up.\n\n## Testing\n\n- Ran against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.2857142857142857,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.08233499999999992,
+            "judgeCostUsd": 0.02615799999999993,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-17T12:44:34.024Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-T7mm78/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing used to delete the `products` index and then rebuild it. Search returned nothing for the 10-15 minutes the rebuild took. This PR changes `scripts/reindex.sh` to build a new index and switch to it only once it's ready.\n\n- The script creates a timestamped index, `products-YYYYMMDDHHMM`, using `mapping.json`.\n- It reindexes into that index while the current one keeps serving search.\n- It then repoints the `products` alias to the new index in one atomic `_aliases` call, so there is no gap.\n- The script now runs with `set -eu`.\n\nThe old index stays in place after the swap. Rolling back is just pointing the alias back at it.\n\n**Not done yet:** deleting old indices. Ops asked for a 7-day rollback window, and the cleanup job that enforces it isn't written. Until it lands, each reindex leaves one more index behind, so disk use grows.\n\n**Testing**\n- I ran it against staging. It reindexed 2.1M documents in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing used to delete the `products` index and then rebuild it. Search returned nothing for the 10-15 minutes the rebuild took. This PR changes `scripts/reindex.sh` to build a new index and switch to it only once it's ready.\n\n- The script creates a timestamped index, `products-YYYYMMDDHHMM`, using `mapping.json`.\n- It reindexes into that index while the current one keeps serving search.\n- It then repoints the `products` alias to the new index in one atomic `_aliases` call, so there is no gap.\n- The script now runs with `set -eu`.\n\nThe old index stays in place after the swap. Rolling back is just pointing the alias back at it.\n\n**Not done yet:** deleting old indices. Ops asked for a 7-day rollback window, and the cleanup job that enforces it isn't written. Until it lands, each reindex leaves one more index behind, so disk use grows.\n\n**Testing**\n- I ran it against staging. It reindexed 2.1M documents in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing used to delete the `products` index and then rebuild it. Search returned nothing for the 10-15 minutes the rebuild took. This PR changes `scripts/reindex.sh` to build a new index and switch to it only once it's ready.\n\n- The script creates a timestamped index, `products-YYYYMMDDHHMM`, using `mapping.json`.\n- It reindexes into that index while the current one keeps serving search.\n- It then repoints the `products` alias to the new index in one atomic `_aliases` call, so there is no gap.\n- The script now runs with `set -eu`.\n\nThe old index stays in place after the swap. Rolling back is just pointing the alias back at it.\n\n**Not done yet:** deleting old indices. Ops asked for a 7-day rollback window, and the cleanup job that enforces it isn't written. Until it lands, each reindex leaves one more index behind, so disk use grows.\n\n**Testing**\n- I ran it against staging. It reindexed 2.1M documents in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing used to delete the `products` index and then rebuild it. Search returned nothing for the 10-15 minutes the rebuild took. This PR changes `scripts/reindex.sh` to build a new index and switch to it only once it's ready.\n\n- The script creates a timestamped index, `products-YYYYMMDDHHMM`, using `mapping.json`.\n- It reindexes into that index while the current one keeps serving search.\n- It then repoints the `products` alias to the new index in one atomic `_aliases` call, so there is no gap.\n- The script now runs with `set -eu`.\n\nThe old index stays in place after the swap. Rolling back is just pointing the alias back at it.\n\n**Not done yet:** deleting old indices. Ops asked for a 7-day rollback window, and the cleanup job that enforces it isn't written. Until it lands, each reindex leaves one more index behind, so disk use grows.\n\n**Testing**\n- I ran it against staging. It reindexed 2.1M documents in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.35714285714285715,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.08360569999999999,
+            "judgeCostUsd": 0.027877999999999986,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-17T12:44:35.663Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-AhiRcT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing used to delete the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This PR changes `scripts/reindex.sh` to build the new index before touching the old one.\n\n## What changed\n\n- The script builds a timestamped index (`products-YYYYMMDDHHMM`) and reindexes into it.\n- It then moves the `products` alias to the new index in one atomic `_aliases` call, so search is never without an index.\n- `set -eu` is added, so the script stops on an unset variable or a failing step.\n\n## Old indices are kept for now\n\nThe old index stays in place after the swap. Rolling back is just pointing the `products` alias back at it.\n\nThis PR does not delete old indices, so they will pile up until a cleanup exists. Ops asked for a 7-day rollback window, and the cleanup job that enforces it isn't written yet. I'll add it in a follow-up.\n\n## Testing\n\n- I ran it against staging. It reindexed 2.1M documents in 14 minutes, and the doc count matched.\n- Search answered throughout the run.\n- shellcheck is clean."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing used to delete the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This PR changes `scripts/reindex.sh` to build the new index before touching the old one.\n\n## What changed\n\n- The script builds a timestamped index (`products-YYYYMMDDHHMM`) and reindexes into it.\n- It then moves the `products` alias to the new index in one atomic `_aliases` call, so search is never without an index.\n- `set -eu` is added, so the script stops on an unset variable or a failing step.\n\n## Old indices are kept for now\n\nThe old index stays in place after the swap. Rolling back is just pointing the `products` alias back at it.\n\nThis PR does not delete old indices, so they will pile up until a cleanup exists. Ops asked for a 7-day rollback window, and the cleanup job that enforces it isn't written yet. I'll add it in a follow-up.\n\n## Testing\n\n- I ran it against staging. It reindexed 2.1M documents in 14 minutes, and the doc count matched.\n- Search answered throughout the run.\n- shellcheck is clean."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing used to delete the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This PR changes `scripts/reindex.sh` to build the new index before touching the old one.\n\n## What changed\n\n- The script builds a timestamped index (`products-YYYYMMDDHHMM`) and reindexes into it.\n- It then moves the `products` alias to the new index in one atomic `_aliases` call, so search is never without an index.\n- `set -eu` is added, so the script stops on an unset variable or a failing step.\n\n## Old indices are kept for now\n\nThe old index stays in place after the swap. Rolling back is just pointing the `products` alias back at it.\n\nThis PR does not delete old indices, so they will pile up until a cleanup exists. Ops asked for a 7-day rollback window, and the cleanup job that enforces it isn't written yet. I'll add it in a follow-up.\n\n## Testing\n\n- I ran it against staging. It reindexed 2.1M documents in 14 minutes, and the doc count matched.\n- Search answered throughout the run.\n- shellcheck is clean."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing used to delete the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This PR changes `scripts/reindex.sh` to build the new index before touching the old one.\n\n## What changed\n\n- The script builds a timestamped index (`products-YYYYMMDDHHMM`) and reindexes into it.\n- It then moves the `products` alias to the new index in one atomic `_aliases` call, so search is never without an index.\n- `set -eu` is added, so the script stops on an unset variable or a failing step.\n\n## Old indices are kept for now\n\nThe old index stays in place after the swap. Rolling back is just pointing the `products` alias back at it.\n\nThis PR does not delete old indices, so they will pile up until a cleanup exists. Ops asked for a 7-day rollback window, and the cleanup job that enforces it isn't written yet. I'll add it in a follow-up.\n\n## Testing\n\n- I ran it against staging. It reindexed 2.1M documents in 14 minutes, and the doc count matched.\n- Search answered throughout the run.\n- shellcheck is clean."
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.8571428571428571,
+        "passRate": 0,
+        "scoreWithout": 0.5238095238095238,
+        "passRateWithout": 0,
+        "delta": 0.33333333333333326
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 3,
+    "casesPassed": 3,
+    "overallScore": 0.9206349206349206,
+    "overallPassRate": 0.2222222222222222,
+    "meanDelta": 0.3333333333333333
+  }
+}

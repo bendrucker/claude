@@ -23,7 +23,7 @@ The script sorts each thread into one bucket, newest first:
 | Closed or merged | Any pull request or issue that is closed or merged, whatever the reason |
 | CI | Check suite and workflow notifications |
 
-Every bucket but Needs you gets a bulk Done button at the top of the page, since the user clears those without reading each one. Needs you gets none: each of its threads waits for a decision on its own.
+Every bucket but Needs you gets a Clear all button in its header, which marks the whole bucket done, since the user clears those without reading each one. Needs you gets none: each of its threads waits for a decision on its own. Needs you is drawn open and the rest collapsed, so the first screen of the message is the part that needs the user.
 
 ## Presses
 
@@ -40,4 +40,4 @@ A hand-off starts a new Inbox thread with `send_message` and no `reply_to`. Read
 
 ## Refresh
 
-Act on the whole burst, then refresh once: refetch `raw.json`, rerun `notifications.ts` and `embed.ts`, and reply under the last view. The page greys out each pressed row until then, so the user can work through several rows before the refresh lands.
+Act on the whole burst, then refresh once: refetch `raw.json`, rerun `notifications.ts` and `embed.ts`, and reply under the last view. The page strikes through each pressed row and swaps its buttons for what was sent until then, so the user can work through several rows before the refresh lands.

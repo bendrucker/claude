@@ -1,29 +1,83 @@
 <style>
-  main { color: var(--foreground); font: 14px/1.4 system-ui, sans-serif; }
-  main .muted { opacity: 0.7; }
-  main .bulk { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  main h3 { font-size: 14px; margin: 12px 0 4px; }
-  main summary h3 { display: inline; }
-  main ul { list-style: none; margin: 0; padding: 0; }
-  main li { padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent); }
-  main li[data-sent] { opacity: 0.45; }
-  main .title { overflow-wrap: anywhere; }
-  main .meta { font-size: 12px; }
-  main .state-merged { color: var(--chart-5); }
-  main .state-closed { color: var(--chart-1); }
-  main .state-open, main .state-draft { color: var(--chart-2); }
-  main .actions { display: flex; gap: 6px; margin-top: 4px; }
-  main button { font: inherit; }
-  main .hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tri {
+    --fg: var(--foreground, CanvasText);
+    --dim: var(--muted-foreground, color-mix(in srgb, var(--fg) 60%, transparent));
+    --line: var(--border, color-mix(in srgb, var(--fg) 12%, transparent));
+    --hover: var(--muted, color-mix(in srgb, var(--fg) 5%, transparent));
+    --r: var(--radius, 8px);
+    color: var(--fg);
+    font: 13px/1.4 var(--font-sans, system-ui, sans-serif);
+  }
+  .tri svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .tri button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .tri button:focus-visible { outline: 2px solid var(--primary, Highlight); outline-offset: 1px; }
+  .tri button:disabled { cursor: default; }
+
+  .tri header { display: flex; align-items: baseline; gap: 8px; padding: 2px 2px 10px; }
+  .tri header strong { font-size: 14px; font-weight: 600; }
+  .tri header .need { color: var(--primary, var(--fg)); font-weight: 500; }
+  .tri header .rest { color: var(--dim); }
+
+  .tri section + section { margin-top: 6px; }
+  .tri .head { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 2px; }
+  .tri .toggle { display: flex; align-items: center; gap: 6px; height: 100%; flex: 1; text-align: left; font-weight: 600; font-size: 12px; color: var(--dim); }
+  .tri .toggle svg { width: 12px; height: 12px; transition: transform 0.15s; }
+  .tri .toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+  .tri .n { font-weight: 500; font-variant-numeric: tabular-nums; padding: 0 6px; border-radius: 999px; background: var(--hover); color: var(--dim); }
+  .tri section.urgent .toggle { color: var(--fg); }
+  .tri section.urgent .n { background: var(--primary, var(--fg)); color: var(--primary-foreground, Canvas); }
+  .tri .clear { font-size: 12px; color: var(--dim); padding: 3px 8px; border-radius: calc(var(--r) - 2px); }
+  .tri .clear:hover:not(:disabled) { background: var(--hover); color: var(--fg); }
+
+  .tri ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--card, transparent); overflow: hidden; }
+  .tri ul[hidden] { display: none; }
+  .tri li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 7px 8px 7px 10px; }
+  .tri li + li { border-top: 1px solid var(--line); }
+  .tri li:hover { background: var(--hover); }
+  .tri .kind { align-self: start; margin-top: 1px; color: var(--dim); }
+  .tri .kind.open { color: var(--success, #1a7f37); }
+  .tri .kind.merged { color: var(--chart-5, #8250df); }
+  .tri .kind.closed { color: var(--destructive, #cf222e); }
+  .tri .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tri .meta { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tri .meta b { font-weight: 500; color: var(--fg); opacity: 0.8; }
+  .tri .side { display: flex; align-items: center; gap: 2px; }
+  .tri time { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; margin-right: 4px; }
+  .tri .act { display: grid; place-items: center; width: 26px; height: 26px; border-radius: calc(var(--r) - 2px); color: var(--dim); opacity: 0.55; }
+  .tri li:hover .act, .tri .act:focus-visible { opacity: 1; }
+  .tri .act:hover { background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+  .tri .status { font-size: 12px; color: var(--dim); padding-right: 4px; }
+  .tri li[data-sent] .title, .tri li[data-sent] .meta, .tri li[data-sent] .kind { opacity: 0.45; }
+  .tri li[data-sent] .title { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent); }
+  .tri li[data-sent]:hover { background: none; }
+  .tri .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (hover: none) { .tri .act { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .tri .toggle svg { transition: none; } }
 </style>
-<main>
-  <p id="summary"></p>
-  <div class="bulk" id="bulk"></div>
+<main class="tri">
+  <header id="summary"></header>
   <div id="buckets"></div>
 </main>
 <script type="application/json" id="view-data"></script>
 <script>
   const data = JSON.parse(document.getElementById("view-data").textContent);
+  const SVG = "http://www.w3.org/2000/svg";
+
+  const PATHS = {
+    PullRequest: "M4 5.25v5.5 M12 10.75V6.5a2 2 0 0 0-2-2H7.5 M9 3 7.5 4.5 9 6 M5.75 3.5a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0 M5.75 12.5a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0 M13.75 12.5a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0",
+    Issue: "M14.25 8a6.25 6.25 0 1 1-12.5 0 6.25 6.25 0 0 1 12.5 0 M8.75 8a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0",
+    Release: "M2.5 2.5h5l6 6-5 5-6-6z M6.25 5.5a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0",
+    CheckSuite: "M14.25 8a6.25 6.25 0 1 1-12.5 0 6.25 6.25 0 0 1 12.5 0 M6.75 5.5 10.5 8l-3.75 2.5z",
+    Discussion: "M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z",
+    other: "M4 11V7a4 4 0 0 1 8 0v4l1.5 1.5h-11z M6.5 14h3",
+    chevron: "M4 6l4 4 4-4",
+    done: "M3 8.5 6.5 12 13 4.5",
+    mute: "M4 11V7a4 4 0 0 1 6.5-3.1 M12 7v4l1.5 1.5H5 M6.5 14h3 M2 2l12 12",
+    handoff: "M6 3h7v7 M13 3 4 12",
+  };
+  PATHS.WorkflowRun = PATHS.CheckSuite;
+  const STATUS = { done: "Done", mute: "Muted", handoff: "Handed off" };
+  const LABEL = { done: "Done", mute: "Mute", handoff: "Hand off to a thread" };
 
   const el = (tag, text, attrs = {}) => {
     const node = document.createElement(tag);
@@ -32,72 +86,121 @@
     return node;
   };
 
-  const button = (action, label, id, hidden) => {
-    const node = el("button", label, { "data-pn-action": action, "data-pn-value": JSON.stringify({ id }) });
-    if (hidden !== undefined) node.append(el("span", ` ${hidden}`, { class: "hidden-label" }));
-    return node;
+  const icon = (name) => {
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(SVG, "path");
+    path.setAttribute("d", PATHS[name] ?? PATHS.other);
+    svg.append(path);
+    return svg;
   };
 
-  const count = (id) => data.buckets.find((bucket) => bucket.id === id)?.items.length ?? 0;
   const generated = new Date(data.generatedAt);
-  document.getElementById("summary").textContent =
-    `${data.total} notifications, ${count("needs-you")} need you, as of ${generated.toLocaleTimeString()}`;
+  const age = (iso) => {
+    const minutes = Math.max(0, Math.round((generated - new Date(iso)) / 60000));
+    if (minutes < 60) return `${minutes}m`;
+    if (minutes < 60 * 24) return `${Math.round(minutes / 60)}h`;
+    return `${Math.round(minutes / (60 * 24))}d`;
+  };
 
-  const bulk = document.getElementById("bulk");
-  for (const bucket of data.buckets) {
-    if (bucket.id === "needs-you" || bucket.items.length === 0) continue;
-    bulk.append(button("done", `Done: ${bucket.label} (${bucket.items.length})`, `bucket:${bucket.id}`));
-  }
+  const urgent = data.buckets.find((bucket) => bucket.id === "needs-you")?.items.length ?? 0;
+  document.getElementById("summary").append(
+    el("strong", "GitHub"),
+    el("span", urgent === 0 ? "Nothing needs you" : `${urgent} need you`, { class: "need" }),
+    el("span", `· ${data.total} unread · ${generated.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`, { class: "rest" }),
+  );
+
+  const action = (name, id, ref) => {
+    const button = el("button", undefined, {
+      class: "act",
+      title: LABEL[name],
+      "data-pn-action": name,
+      "data-pn-value": JSON.stringify({ id }),
+    });
+    button.append(icon(name), el("span", `${LABEL[name]} ${ref}`, { class: "sr" }));
+    return button;
+  };
 
   const row = (item) => {
     const li = el("li", undefined, { "data-id": item.id });
-    li.append(el("div", item.title, { class: "title" }));
-    const meta = el("div", undefined, { class: "meta muted" });
-    meta.append(`${item.ref} · ${item.reason.replaceAll("_", " ")}`);
-    if (item.state !== null) {
-      meta.append(" · ", el("span", item.state, { class: `state-${item.state}` }));
-    }
-    li.append(meta);
-    const actions = el("div", undefined, { class: "actions" });
-    actions.append(
-      button("done", "Done", item.id, item.ref),
-      button("mute", "Mute", item.id, item.ref),
-      button("handoff", "Hand off", item.id, item.ref),
+    const kind = el("span", undefined, {
+      class: `kind ${item.state ?? ""}`,
+      title: [item.type, item.state].filter(Boolean).join(", "),
+    });
+    kind.append(icon(item.type));
+    const body = el("div");
+    body.append(el("div", item.title, { class: "title", title: item.title }));
+    const meta = el("div", undefined, { class: "meta" });
+    const [owner, name] = item.repo.split("/");
+    meta.append(`${owner}/`, el("b", name), `${item.ref.slice(item.repo.length)} · ${item.reason.replaceAll("_", " ")}`);
+    body.append(meta);
+    const side = el("div", undefined, { class: "side" });
+    side.append(
+      el("time", age(item.updatedAt), { datetime: item.updatedAt }),
+      action("done", item.id, item.ref),
+      action("mute", item.id, item.ref),
+      action("handoff", item.id, item.ref),
     );
-    li.append(actions);
+    li.append(kind, body, side);
     return li;
   };
 
   const root = document.getElementById("buckets");
   for (const bucket of data.buckets) {
     if (bucket.items.length === 0) continue;
-    const list = el("ul");
+    const isUrgent = bucket.id === "needs-you";
+    const section = el("section", undefined, { class: isUrgent ? "urgent" : "" });
+    const list = el("ul", undefined, { id: `list-${bucket.id}` });
     for (const item of bucket.items) list.append(row(item));
-    if (bucket.id === "needs-you") {
-      root.append(el("h3", `${bucket.label} (${bucket.items.length})`), list);
-    } else {
-      const details = el("details");
-      const summary = el("summary");
-      summary.append(el("h3", `${bucket.label} (${bucket.items.length})`));
-      details.append(summary, list);
-      root.append(details);
+    list.hidden = !isUrgent;
+    const head = el("div", undefined, { class: "head" });
+    const toggle = el("button", undefined, {
+      class: "toggle",
+      "aria-expanded": String(isUrgent),
+      "aria-controls": list.id,
+    });
+    toggle.append(icon("chevron"), el("span", bucket.label), el("span", bucket.items.length, { class: "n" }));
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      list.hidden = !open;
+    });
+    head.append(toggle);
+    if (!isUrgent) {
+      const clear = el("button", "Clear all", {
+        class: "clear",
+        title: `Mark all ${bucket.items.length} done`,
+        "data-pn-action": "done",
+        "data-pn-value": JSON.stringify({ id: `bucket:${bucket.id}` }),
+      });
+      clear.append(el("span", ` ${bucket.label}`, { class: "sr" }));
+      head.append(clear);
     }
+    section.append(head, list);
+    root.append(section);
   }
 
-  // Greys out what was pressed until the refresh lands, since the Inbox has no live push into a drawn page.
-  document.querySelector("main").addEventListener("click", (event) => {
+  // Marks what was pressed until the refresh lands, since the Inbox has no live push into a drawn page.
+  // Deferred so the Inbox reads the press before the controls change.
+  document.querySelector(".tri").addEventListener("click", (event) => {
     const control = event.target instanceof Element ? event.target.closest("[data-pn-action]") : null;
     if (control === null) return;
+    const name = control.getAttribute("data-pn-action");
     const { id } = JSON.parse(control.getAttribute("data-pn-value"));
-    const ids = id.startsWith("bucket:")
+    const bulk = id.startsWith("bucket:");
+    const ids = bulk
       ? new Set(data.buckets.find((bucket) => `bucket:${bucket.id}` === id)?.items.map((item) => item.id))
       : new Set([id]);
     setTimeout(() => {
-      control.disabled = true;
-      for (const li of document.querySelectorAll("#buckets li")) {
-        if (!ids.has(li.dataset.id)) continue;
-        li.dataset.sent = control.getAttribute("data-pn-action");
-        for (const other of li.querySelectorAll("button")) other.disabled = true;
+      if (bulk) {
+        control.disabled = true;
+        control.textContent = "Clearing…";
+      }
+      for (const li of document.querySelectorAll(".tri li")) {
+        if (!ids.has(li.dataset.id) || li.dataset.sent) continue;
+        li.dataset.sent = name;
+        li.querySelector(".side").replaceChildren(el("span", STATUS[name], { class: "status" }));
       }
     });
   });

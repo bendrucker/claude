@@ -6,6 +6,7 @@
   main td.status[data-status="failed"] { color: var(--chart-1); }
   main td.status[data-status="done"] { color: var(--chart-2); }
   main button { font: inherit; }
+  main .hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 <main>
   <p id="summary"></p>
@@ -32,7 +33,9 @@
     row.append(el("td", item.title), el("td", item.status, { class: "status", "data-status": item.status }));
     const actions = el("td");
     if (item.status === "failed") {
-      actions.append(el("button", "Retry", { "data-pn-action": "retry", "data-pn-value": JSON.stringify({ id: item.id }) }));
+      const retry = el("button", "Retry", { "data-pn-action": "retry", "data-pn-value": JSON.stringify({ id: item.id }) });
+      retry.append(el("span", ` ${item.title}`, { class: "hidden-label" }));
+      actions.append(retry);
     }
     row.append(actions);
     rows.append(row);

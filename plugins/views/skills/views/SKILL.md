@@ -56,7 +56,7 @@ Give each control `data-pn-action`, a short verb such as `retry`, `rebase`, or `
 - Buttons that act on every item at once go in one row near the top, with `{"id":"all"}`.
 - For input the user types, use `<form data-pn-action="note">`. Its named fields become the value, and the Inbox cancels the submit, so nothing navigates.
 - A script that decides the value at press time calls `plannotator.send(action, value)` inside the click handler itself. A send from a timer or a promise callback is dropped.
-- Give every control visible text or an `aria-label`. The Inbox shows it to the user as what they pressed and passes it to this session as the press's label.
+- Give every control text that names what it acts on. The Inbox takes the control's text as the press's label, falling back to `aria-label` or `title` only when it has none, then shows the label to the user and passes it to this session. When rows repeat a button, put the item's name in the button, in a visually hidden span if needed, as the starter's Retry does.
 
 ## Presses
 

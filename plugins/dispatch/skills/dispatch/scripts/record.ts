@@ -7,6 +7,13 @@ import type { Status } from "./status";
 export type Checkout = "new-branch" | "existing-branch" | "existing-worktree";
 export type Place = "pane" | "tab" | "bg";
 
+// The Rex session a tab opened in. A created session gets its id from rex at launch.
+export interface RexSession {
+  id: string | null;
+  label: string;
+  created: boolean;
+}
+
 export interface DispatchRecord {
   agent: AgentName;
   mux: Mux;
@@ -23,6 +30,7 @@ export interface DispatchRecord {
   session: string | null;
   status: Status;
   settings: string[];
+  rexSession?: RexSession;
   // Unknown for another host, whose worktree is prepared there.
   checkout?: Checkout;
   submoduleError?: string;

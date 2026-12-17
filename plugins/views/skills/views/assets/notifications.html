@@ -1,0 +1,104 @@
+<style>
+  main { color: var(--foreground); font: 14px/1.4 system-ui, sans-serif; }
+  main .muted { opacity: 0.7; }
+  main .bulk { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  main h3 { font-size: 14px; margin: 12px 0 4px; }
+  main summary h3 { display: inline; }
+  main ul { list-style: none; margin: 0; padding: 0; }
+  main li { padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--foreground) 15%, transparent); }
+  main li[data-sent] { opacity: 0.45; }
+  main .title { overflow-wrap: anywhere; }
+  main .meta { font-size: 12px; }
+  main .state-merged { color: var(--chart-5); }
+  main .state-closed { color: var(--chart-1); }
+  main .state-open, main .state-draft { color: var(--chart-2); }
+  main .actions { display: flex; gap: 6px; margin-top: 4px; }
+  main button { font: inherit; }
+  main .hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+<main>
+  <p id="summary"></p>
+  <div class="bulk" id="bulk"></div>
+  <div id="buckets"></div>
+</main>
+<script type="application/json" id="view-data"></script>
+<script>
+  const data = JSON.parse(document.getElementById("view-data").textContent);
+
+  const el = (tag, text, attrs = {}) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = String(text);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+    return node;
+  };
+
+  const button = (action, label, id, hidden) => {
+    const node = el("button", label, { "data-pn-action": action, "data-pn-value": JSON.stringify({ id }) });
+    if (hidden !== undefined) node.append(el("span", ` ${hidden}`, { class: "hidden-label" }));
+    return node;
+  };
+
+  const count = (id) => data.buckets.find((bucket) => bucket.id === id)?.items.length ?? 0;
+  const generated = new Date(data.generatedAt);
+  document.getElementById("summary").textContent =
+    `${data.total} notifications, ${count("needs-you")} need you, as of ${generated.toLocaleTimeString()}`;
+
+  const bulk = document.getElementById("bulk");
+  for (const bucket of data.buckets) {
+    if (bucket.id === "needs-you" || bucket.items.length === 0) continue;
+    bulk.append(button("done", `Done: ${bucket.label} (${bucket.items.length})`, `bucket:${bucket.id}`));
+  }
+
+  const row = (item) => {
+    const li = el("li", undefined, { "data-id": item.id });
+    li.append(el("div", item.title, { class: "title" }));
+    const meta = el("div", undefined, { class: "meta muted" });
+    meta.append(`${item.ref} · ${item.reason.replaceAll("_", " ")}`);
+    if (item.state !== null) {
+      meta.append(" · ", el("span", item.state, { class: `state-${item.state}` }));
+    }
+    li.append(meta);
+    const actions = el("div", undefined, { class: "actions" });
+    actions.append(
+      button("done", "Done", item.id, item.ref),
+      button("mute", "Mute", item.id, item.ref),
+      button("handoff", "Hand off", item.id, item.ref),
+    );
+    li.append(actions);
+    return li;
+  };
+
+  const root = document.getElementById("buckets");
+  for (const bucket of data.buckets) {
+    if (bucket.items.length === 0) continue;
+    const list = el("ul");
+    for (const item of bucket.items) list.append(row(item));
+    if (bucket.id === "needs-you") {
+      root.append(el("h3", `${bucket.label} (${bucket.items.length})`), list);
+    } else {
+      const details = el("details");
+      const summary = el("summary");
+      summary.append(el("h3", `${bucket.label} (${bucket.items.length})`));
+      details.append(summary, list);
+      root.append(details);
+    }
+  }
+
+  // Greys out what was pressed until the refresh lands, since the Inbox has no live push into a drawn page.
+  document.querySelector("main").addEventListener("click", (event) => {
+    const control = event.target instanceof Element ? event.target.closest("[data-pn-action]") : null;
+    if (control === null) return;
+    const { id } = JSON.parse(control.getAttribute("data-pn-value"));
+    const ids = id.startsWith("bucket:")
+      ? new Set(data.buckets.find((bucket) => `bucket:${bucket.id}` === id)?.items.map((item) => item.id))
+      : new Set([id]);
+    setTimeout(() => {
+      control.disabled = true;
+      for (const li of document.querySelectorAll("#buckets li")) {
+        if (!ids.has(li.dataset.id)) continue;
+        li.dataset.sent = control.getAttribute("data-pn-action");
+        for (const other of li.querySelectorAll("button")) other.disabled = true;
+      }
+    });
+  });
+</script>

@@ -4,6 +4,7 @@ description: Use when the user wants a live view of work in progress that they c
 argument-hint: "[<what to track>]"
 allowed-tools:
   - Bash(bun ${CLAUDE_SKILL_DIR}/scripts/embed.ts:*)
+  - Bash(bun ${CLAUDE_SKILL_DIR}/scripts/notifications.ts:*)
 ---
 
 # Views
@@ -29,6 +30,12 @@ Keep each view in a directory of its own: `tmp/views/<slug>/` in the repo being 
 - `view.html`: the page, started from `cp ${CLAUDE_SKILL_DIR}/assets/view.html <dir>/`. It holds one empty `<script type="application/json" id="view-data"></script>` and draws from it.
 
 Build the posted page with `bun ${CLAUDE_SKILL_DIR}/scripts/embed.ts <dir>/view.html <dir>/data.json`, which prints the page with the data inlined and escaped. Put its output inside the message's `html` fence unchanged.
+
+## Ready-made Views
+
+Start from a ready-made view when one fits, and read its reference before building it. Its commands write the skill directory as `<skill-dir>`, which is `${CLAUDE_SKILL_DIR}`.
+
+- GitHub notifications to triage: [`references/notifications.md`](references/notifications.md)
 
 ## Layout
 

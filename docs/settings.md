@@ -303,6 +303,10 @@ Installing a launchd service from one of the user's own repositories writes `~/.
 
 Retire each entry when the session index shows it inert. Count `automode-blocked` rows whose command starts with the matching verb, before and after the merge. If `reset --hard` denials hold steady three weeks out, the CLAUDE.md line is not steering and comes out.
 
+#### Merge Train Requeue
+
+A failed merge train pipeline drops the MR from the train, and auto mode refuses `merge.ts --auto-merge` as Destructive or Unwanted Actions even when the user queued that MR. Merge Train Requeue allows the re-queue only when the transcript shows the MR's system notes: `bendrucker` added it to the train, then the train removed it for a failed pipeline, with no push since. The gitlab plugin's `merge-trains.md` prints those notes. **Drop it** if `automode-blocked` rows for `merge.ts` and `--auto-merge` don't fall within four weeks of the merge. **Narrow it** if a session re-queues an MR whose notes don't show `bendrucker` queueing it.
+
 #### Plannotator Inbox Replies
 
 The `Plannotator Inbox replies` `environment` entry makes an answer the user gives in the Plannotator Inbox count as user intent, the same as a typed message. Claude Code frames every plugin-submitted prompt as `The <name> plugin sent a message:` and records its `origin` as `plugin` with that plugin's name, so a plugin cannot submit under another plugin's name. A peer session's message arrives as a `<teammate-message>` or task notification, which the built-in Multi-Agent Coordination entry already denies consent. The entry covers only the plannotator frame, and it excludes the same wording quoted in a tool result, a file, a teammate message, or the agent's own text, so text inside a tool result cannot forge an approval.

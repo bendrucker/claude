@@ -1,0 +1,1 @@
+Write up the PR for this. Customers on dark mode couldn't read the Overdue badge on invoices, it was gray on near-black. Screenshots of the invoice list in dark mode are at tmp/badge-dark-before.png and tmp/badge-dark-after.png. stylelint passes and Chromatic runs in CI.

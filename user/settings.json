@@ -84,6 +84,7 @@
     "comments@bendrucker": true,
     "dispatch@bendrucker": true,
     "rex@bendrucker": true,
+    "views@bendrucker": true,
     "run-command@bendrucker": true,
     "session-limit@bendrucker": true,
     "session-config@bendrucker": true,
@@ -130,7 +131,7 @@
       "source": {
         "source": "github",
         "repo": "backnotprop/plannotator",
-        "ref": "v0.29.36"
+        "ref": "v0.29.38"
       }
     }
   },
@@ -185,6 +186,7 @@
         "~/Library/Application Support/rex/server.sock",
         "~/.local/state/vm",
         "~/.colima/default/docker.sock",
+        "~/.config/colima/default/docker.sock",
         "~/.agent-browser",
         "~/.local/state/terminal-browser-dd87bccd",
         "/tmp/claude",

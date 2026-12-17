@@ -69,7 +69,7 @@ dispatch-agent --branch "$BRANCH" --prompt "$PROMPT_FILE" [--allow <rule>]... [-
 - Make `dispatch-agent` the entire Bash command, with no `cd`, env prefix, pipe, `&&`, or loop, because only that form matches its sandbox exclusion. For several dispatches, write one prompt file each and issue the Bash calls in parallel in one message.
 - `--repo` defaults to this session's repository, shown in `--help` above. Pass it only to dispatch into another repository. See Other Repositories below.
 - A branch that exists locally or on a remote is reused, and a branch that already has a worktree opens there. `wt` resolves a PR or MR to its head branch. `--base` applies only to a branch being created, and is fetched first.
-- Under Rex the session opens in a new tab, or a pane with `--split`, labeled with the title. From outside Rex, pass `--session <id or label>` from `rex ls`.
+- Under Rex the session opens in a new tab, or a pane with `--split`, labeled with the title. From outside Rex, pass `--session <id or label>` from `rex ls`. A `--session` label that doesn't match a session creates a Rex session with that label, with the tab as its first window, on this machine or on `--host`. An unknown session ID, or a Rex server that does not answer, fails before the worktree exists.
 
 ## Other Agents
 
@@ -103,6 +103,7 @@ On success the script prints one JSON line:
 - `path`, `branch`: the worktree. For a PR or MR, `branch` is its head branch.
 - `checkout`: `new-branch`, `existing-branch`, or `existing-worktree`. Absent for `--host`.
 - `mux`, `target`: the Rex block or `claude --bg` id running the session.
+- `rexSession`, for a Rex tab: the session's `id` and `label`, and `created`, true when the dispatch made the session.
 - `settings`: the settings keys written.
 - `status`:
   - `working`: the session took the prompt.

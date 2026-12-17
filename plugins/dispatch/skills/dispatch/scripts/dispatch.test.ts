@@ -49,6 +49,8 @@ import type {
   Status,
 } from "./dispatch";
 import { appendDispatch, ledgerPath, resolveStateDir } from "./ledger";
+import { resolveRexSession } from "./sessions";
+import type { ResolveSession } from "./sessions";
 
 const ok = (stdout: string): CommandResult => ({ code: 0, stdout, stderr: "" });
 const fail = (stderr: string, code = 1): CommandResult => ({ code, stdout: "", stderr });
@@ -143,8 +145,11 @@ const writable: Probe = () => Promise.resolve(null);
 
 const asGiven = (spec: string) => Promise.resolve(spec);
 
+const knownSession: ResolveSession = (_run, _server, session) =>
+  Promise.resolve({ id: session, label: session, created: false });
+
 const dispatch = (options: DispatchOptions, run?: Runner, pause?: Pause) =>
-  dispatchWith(options, run, pause, writable, asGiven);
+  dispatchWith(options, run, pause, writable, asGiven, knownSession);
 
 const execSession = (
   options: Parameters<typeof execSessionWith>[0],
@@ -749,7 +754,7 @@ describe("dispatch under rex", () => {
 
     expect(root).toBe("/repo");
     expect(formatRecord(record)).toMatchInlineSnapshot(
-      `"{"agent":"claude","mux":"rex","target":"block:new","host":null,"name":"fix-thing","title":"Fix Thing","place":"tab","path":"/tmp/worktrees/demo/fix-thing","branch":"fix-thing","session":"00000000-0000-4000-8000-000000000001","status":"working","settings":[],"checkout":"new-branch","key":"claude:00000000-0000-4000-8000-000000000001"}"`,
+      `"{"agent":"claude","mux":"rex","target":"block:new","host":null,"name":"fix-thing","title":"Fix Thing","place":"tab","path":"/tmp/worktrees/demo/fix-thing","branch":"fix-thing","session":"00000000-0000-4000-8000-000000000001","status":"working","settings":[],"checkout":"new-branch","rexSession":{"id":"session:s1","label":"session:s1","created":false},"key":"claude:00000000-0000-4000-8000-000000000001"}"`,
     );
   });
 
@@ -1008,11 +1013,151 @@ describe("dispatch under rex from outside", () => {
   });
 });
 
+describe("dispatch to a Rex session by label", () => {
+  const dispatchResolving = (options: DispatchOptions, run: Runner) =>
+    dispatchWith(options, run, instant, writable, asGiven, resolveRexSession);
+  const notFound = (target: string) => fail(`Error: session target "${target}" not found\n`, 3);
+  const listed = ok(JSON.stringify({ sessions: [{ session_id: "session:api", label: "api" }] }));
+  const sessionCreated = ok(
+    JSON.stringify({
+      session_id: "session:agents",
+      initial_windows: [{ window_id: "window:new", block_ids: ["block:new"] }],
+    }),
+  );
+
+  test("creates a session for an unknown label with the tab as its first window", async () => {
+    const { run, calls } = fakeRunner([
+      notFound("Agents"),
+      listed,
+      ...rexPath(),
+      sessionCreated,
+      REPORTED_WORKING,
+    ]);
+    const { record } = await dispatchResolving(makeOptions({ rexSession: "Agents" }), run);
+    const rex = calls.filter((argv) => argv[0] === "rex");
+    expect(rex.slice(0, 3)).toEqual([
+      ["rex", "session", "inspect", "Agents", "--json"],
+      ["rex", "ls", "--json"],
+      [
+        "rex",
+        "session",
+        "new",
+        "Agents",
+        "--window",
+        "Fix Thing",
+        "-c",
+        PATH,
+        "--json",
+        "--",
+        "claude",
+        "--name",
+        "fix-thing",
+        "--session-id",
+        SESSION,
+        "--",
+        "do the thing",
+      ],
+    ]);
+    expect(record).toMatchObject({
+      target: "block:new",
+      rexSession: { id: "session:agents", label: "Agents", created: true },
+    });
+  });
+
+  test("opens the tab in the session a known label resolves to", async () => {
+    const inspected = ok(JSON.stringify({ session_id: "session:api", label: "api" }));
+    const { run, calls } = fakeRunner([inspected, ...rexPath(), REX_CREATED, REPORTED_WORKING]);
+    const { record } = await dispatchResolving(makeOptions({ rexSession: "api" }), run);
+    expect(calls.filter((argv) => argv[0] === "rex").slice(0, 2)).toEqual([
+      ["rex", "session", "inspect", "api", "--json"],
+      [
+        "rex",
+        "window",
+        "new",
+        "-s",
+        "session:api",
+        "Fix Thing",
+        "-c",
+        PATH,
+        "--focus=false",
+        "--json",
+        "--",
+        "claude",
+        "--name",
+        "fix-thing",
+        "--session-id",
+        SESSION,
+        "--",
+        "do the thing",
+      ],
+    ]);
+    expect(record.rexSession).toEqual({ id: "session:api", label: "api", created: false });
+  });
+
+  test.each<{ name: string; session: string; responses: CommandResult[]; message: RegExp }>([
+    {
+      name: "an unknown session ID",
+      session: "session:gone",
+      responses: [notFound("session:gone"), listed],
+      message: /session target "session:gone" not found/,
+    },
+    {
+      name: "a Rex server that is down",
+      session: "Agents",
+      responses: [notFound("Agents"), fail("Error: cannot connect to the Rex server\n")],
+      message: /cannot connect to the Rex server/,
+    },
+  ])("fails on $name before creating a worktree", async ({ session, responses, message }) => {
+    const { run, calls } = fakeRunner(responses);
+    const failure = await failureOf(dispatchResolving(makeOptions({ rexSession: session }), run));
+    expect(failure.message).toMatch(message);
+    expect(failure.partial).toBeNull();
+    expect(calls.every((argv) => argv[0] === "rex")).toBe(true);
+  });
+
+  test("creates an unknown session on another host", async () => {
+    const { run, calls } = fakeRunner([
+      notFound("Agents"),
+      listed,
+      sessionCreated,
+      REPORTED_WORKING,
+      ok(`dispatch worktree: /home/ben/src/demo/.worktrees/fix-thing\n`),
+    ]);
+    const { record } = await dispatchResolving(
+      makeOptions({ host: "studio", rexSession: "Agents", rexBlock: undefined }),
+      run,
+    );
+    expect(calls.slice(0, 2)).toEqual([
+      ["rex", "-S", "studio", "session", "inspect", "Agents", "--json"],
+      ["rex", "-S", "studio", "ls", "--json"],
+    ]);
+    expect(calls[2]?.slice(0, 14)).toEqual([
+      "rex",
+      "-S",
+      "studio",
+      "session",
+      "new",
+      "Agents",
+      "--window",
+      "Fix Thing",
+      "-c",
+      "/repo",
+      "--keep-open",
+      "--json",
+      "--",
+      "sh",
+    ]);
+    expect(record.rexSession).toEqual({ id: "session:agents", label: "Agents", created: true });
+  });
+});
+
 describe("dispatch worktree", () => {
   test("refuses a read-only worktree admin directory before touching git", async () => {
     const { run, calls } = fakeRunner([GIT_COMMON]);
     const denied: Probe = () => Promise.resolve("/repo/.git/worktrees is not writable");
-    const failure = await failureOf(dispatchWith(makeOptions(), run, instant, denied, asGiven));
+    const failure = await failureOf(
+      dispatchWith(makeOptions(), run, instant, denied, asGiven, knownSession),
+    );
     expect(failure.message).toBe("/repo/.git/worktrees is not writable");
     expect(failure.partial).toBeNull();
     expect(calls.map((argv) => argv.slice(3, 5))).toEqual([["worktree", "list"]]);
@@ -1096,7 +1241,7 @@ describe("dispatch worktree", () => {
     const { run, calls } = fakeRunner([]);
     const refuse = () => Promise.reject(new Error("/nowhere does not exist"));
     const failure = await failureOf(
-      dispatchWith(makeOptions({ repo: "/nowhere" }), run, instant, writable, refuse),
+      dispatchWith(makeOptions({ repo: "/nowhere" }), run, instant, writable, refuse, knownSession),
     );
     expect(failure.message).toBe("/nowhere does not exist");
     expect(failure.partial).toBeNull();
@@ -1467,7 +1612,7 @@ describe("dispatch to another host", () => {
     expect(calls.slice(1)).toEqual([status, capture]);
     expect(root).toBe("/home/ben/src/demo");
     expect(formatRecord(record)).toMatchInlineSnapshot(
-      `"{"agent":"claude","mux":"rex","target":"block:new","host":"studio","name":"fix-thing","title":"Fix Thing","place":"tab","path":"/home/ben/src/demo/.worktrees/fix-thing","branch":"fix-thing","session":null,"status":"working","settings":["permissions.allow"],"key":"claude:fix-thing"}"`,
+      `"{"agent":"claude","mux":"rex","target":"block:new","host":"studio","name":"fix-thing","title":"Fix Thing","place":"tab","path":"/home/ben/src/demo/.worktrees/fix-thing","branch":"fix-thing","session":null,"status":"working","settings":["permissions.allow"],"rexSession":{"id":"work","label":"work","created":false},"key":"claude:fix-thing"}"`,
     );
   });
 

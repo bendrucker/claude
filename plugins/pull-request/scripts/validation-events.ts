@@ -18,7 +18,7 @@ export interface Validation {
   structure: Structure;
   /** Why a body over the default structure limits passed them. */
   waiver: Waiver | null;
-  /** Why a body with no evidence section passed, when one was checked. */
+  /** Why a body with a flawed evidence section passed, when one was checked. */
   evidenceWaiver?: EvidenceWaiver | null;
   /** Whether fenced evidence was held to the transcript, or skipped for want of one. */
   evidenceProvenance?: Provenance | null;

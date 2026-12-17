@@ -6,8 +6,7 @@ import type {
 } from "@anthropic-ai/claude-agent-sdk";
 import { $ } from "bun";
 import manifest from "../.claude-plugin/plugin.json";
-import { BashInput, PostToolUseFailure } from "./hook-input";
-import { timeHook } from "./hook-metrics";
+import { BashInput, PostToolUseFailure, timeHook } from "@bendrucker/claude-hooks";
 import { hasSigningRefusal } from "./signing-refusal";
 
 /**

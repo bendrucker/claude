@@ -2,7 +2,7 @@
 
 import type { PreToolUseHookInput, SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { $ } from "bun";
-import { BashInput, PreToolUse } from "./hook-input";
+import { BashInput, PreToolUse } from "@bendrucker/claude-hooks";
 
 /**
  * A sandboxed `git push -u` can't write `.git/config` but still lands the push

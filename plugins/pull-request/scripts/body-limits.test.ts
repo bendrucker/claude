@@ -10,6 +10,6 @@ test("lists every limit the hook enforces", () => {
   expect(output.split("\n")).toHaveLength(Object.keys(LIMITS).length + 2);
 });
 
-test("names the evidence requirement", () => {
+test("names the evidence checks", () => {
   expect(bodyLimits()).toContain("`## Evidence`");
 });

@@ -4,7 +4,7 @@ import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
 import { readHookInput } from "../../scripts/hook-input";
 import type { HookInput } from "../../scripts/hook-input";
-import { timeHook } from "../../scripts/hook-metrics";
+import { timeHook } from "../../../packages/hooks/index";
 
 const WebFetchInput = z.looseObject({ url: z.string() });
 

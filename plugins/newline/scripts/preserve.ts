@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import type { PostToolUseHookInput, SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
-import { filePathOf, PostToolUse } from "./hook-input";
+import { filePathOf, PostToolUse } from "@bendrucker/claude-hooks";
 import { isMemoryPath } from "./memory-path";
 import { clearState, getState } from "./state";
 

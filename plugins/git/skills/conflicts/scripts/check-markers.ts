@@ -2,7 +2,7 @@
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { $ } from "bun";
-import { PreToolUse } from "../../../scripts/hook-input";
+import { PreToolUse } from "@bendrucker/claude-hooks";
 
 function formatOutput(reason: string): SyncHookJSONOutput {
   return {

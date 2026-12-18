@@ -51,6 +51,13 @@
       ],
       datasourceTemplate: "github-releases",
     },
+    {
+      customType: "regex",
+      description: "Packages this repo publishes, which the npm manager skips as workspace members",
+      managerFilePatterns: ["plugins/*/package.json"],
+      matchStrings: ['"(?<depName>@bendrucker/claude-[^"]+)":\\s*"(?<currentValue>\\d[^"]*)"'],
+      datasourceTemplate: "npm",
+    },
   ],
   packageRules: [
     {

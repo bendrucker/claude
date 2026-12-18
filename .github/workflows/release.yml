@@ -57,7 +57,7 @@ jobs:
         run: |
           if [ -n "$PICKED" ]; then
             [ "$PICKED" = "$PACKAGE" ] || echo "skip=true" >> "$GITHUB_OUTPUT"
-          elif git diff --quiet "$BEFORE" HEAD -- . ':(exclude)*.test.ts'; then
+          elif git diff --quiet "$BEFORE" HEAD -- '*.ts' package.json README.md ':(exclude)*.test.ts'; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 

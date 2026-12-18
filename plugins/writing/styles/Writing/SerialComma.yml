@@ -1,0 +1,51 @@
+# evidence: the user wants the serial comma. On outgoing prose (model drafts, PR bodies, chat replies, and the user's pre-AI writing in the 2026-12-02 base-rate surfaces), 72 of 80 sampled hits were lists missing it, so message formats raise it to warning in `.vale.ini`. On the repo's markdown about 1 in 7 hits is a list: dense instruction prose puts compound items ("metric and instrument names, task and registry keys"), counted appositives ("two gateways, development and production"), and clause breaks ("rows are fine, 500 or 1000 lose") in the same shape, so files keep it at suggestion. Model output hits 2.3 to 5.1/10k words.
+# retire when: judged precision on a fresh message sample falls under 0.7, or on files under 0.2.
+extends: sequence
+message: "Put a comma before the 'and' or 'or' that ends a list of three or more."
+link: https://github.com/bendrucker/claude/blob/main/plugins/writing/styles/Writing/SerialComma.yml
+level: suggestion
+scope: ~table
+# Items are one noun, adjective, or number. A middle item with a determiner or a verb reads as a clause break more often than a list.
+tokens:
+  - tag: NN|NNS|NNP|NNPS|JJ|CD
+  - pattern: ','
+  - tag: NN|NNS|NNP|NNPS|JJ|CD
+  - pattern: and|or
+  - tag: NN|NNS|NNP|NNPS|JJ|CD|DT|PRP\$
+tests:
+  - name: "flags a noun list joined by and"
+    input: |
+      The tests, lint and typecheck pass.
+    contains: [Writing.SerialComma]
+  - name: "flags a list joined by or"
+    input: |
+      It accepts JSON, YAML or TOML input.
+    contains: [Writing.SerialComma]
+  - name: "flags a last item with a determiner"
+    input: |
+      Run the build, lint and the mod's tests.
+    contains: [Writing.SerialComma]
+  - name: "allows a list with the serial comma"
+    input: |
+      The tests, lint, and typecheck pass.
+    absent: Writing.SerialComma
+  - name: "allows two items"
+    input: |
+      The tests and lint pass.
+    absent: Writing.SerialComma
+  - name: "allows an introductory clause"
+    about: a comma closing a subordinate clause, then a verb phrase joined by and
+    input: |
+      If it fails, report the scores and open no PR.
+    absent: Writing.SerialComma
+  - name: "allows an introductory phrase before a pair"
+    input: |
+      After the rebase, the build and full test suite pass.
+    absent: Writing.SerialComma
+  - name: "allows a table cell"
+    about: table cells hold terse fragments such as "size, cold and remote latency"
+    input: |
+      | Metric | Value |
+      | --- | --- |
+      | index size, cold and remote latency | 4 |
+    absent: Writing.SerialComma

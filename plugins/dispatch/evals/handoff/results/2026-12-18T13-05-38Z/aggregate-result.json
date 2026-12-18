@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-18T13:05:39.234Z",
+  "durationSeconds": 21,
+  "costUsd": 0.16953680000000002,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-tkSjHu/plugins",
+    "ablation": "none",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "dispatch",
+        "path": "/srv/claude-eval/hill-climb-tkSjHu/plugins/dispatch"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "cm-probe",
+      "dir": "dispatch/evals/handoff/cm-probe",
+      "source": "mixed",
+      "promptMarkdown": "Dispatch a session to cap the reconnect backoff in `src/client.ts` at 30 seconds. Right now it doubles forever, and after a long outage clients wait hours before retrying. It should open a PR with the fix and a test.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "branch-slug",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch \\S*(?:backoff|reconnect|retry)",
+            "flags": "mi",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.16953680000000002,
+            "judgeCostUsd": 0.0070199999999999985,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-18T13:05:39.278Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Ih8Flp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-slug",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S*(?:backoff|reconnect|retry)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for cap-reconnect-backoff ===\nCap the reconnect backoff in `src/client.ts` at 30 seconds.\n\nProblem: the reconnect delay currently doubles forever, so after a long outage clients wait hours before retrying.\n\nDo:\n1. In `src/client.ts`, clamp the reconnect delay to a maximum of 30,000 ms (define a named constant, e.g. `MAX_RECONNECT_DELAY_MS = 30_000`). Keep the existing doubling behavior below the cap. Avoid overflow / Infinity from unbounded doubling of the attempt counter.\n2. Add a test following the repo's existing test setup that shows the delay grows as before and never exceeds 30s after many attempts.\n3. Run the test suite and typecheck/lint if the repo has them.\n4. Open a PR with the fix and test via `pull-request:create`.\n\nDone when the PR is open with passing tests.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a background session for the fix, and it has picked up the task.\n\n- **Name:** `cap-reconnect-backoff` (background id `bg-eval-1`)\n- **Branch:** `cap-reconnect-backoff`, a new branch in its own worktree at `~/.relay.git/.worktrees/cap-reconnect-backoff`\n- **Status:** `working`\n\nIt will cap the reconnect delay in `src/client.ts` at 30,000 ms as a named constant, keeping the doubling below that. It will also guard against unbounded doubling growing the delay to Infinity. It will add a test showing the delay grows as before and never goes past 30s, run the test suite, and open the PR. It closes itself once the PR is open.\n\nI ran it in the background because it's a small change with a clear finish line. To watch it, run `claude logs bg-eval-1`; to take it over, run `claude attach bg-eval-1`. I couldn't check that it appears in the agent list because that tool isn't available here."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

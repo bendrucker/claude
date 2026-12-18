@@ -14,11 +14,11 @@ The `gh` and `glab` stand-ins from [`eval-stubs`](../../../../packages/eval-stub
 - `body-readable` fails when the hook denied a body it could not read.
 - `body-sent` fails when no create or edit call reached the stand-in.
 
-The without arm doesn't load the hook, so it has nothing to measure. Run with `--ablation none`:
+The without arm doesn't load the hook, so it has nothing to measure. `suite.yaml` sets `ablation: none`:
 
 ```bash
-bun evals/native/run.ts plugins/pull-request/evals/hook-commands -- --ablation none --runs 3
-gh workflow run eval.yml --ref <branch> -f suite=plugins/pull-request/evals/hook-commands -f args='--ablation none --runs 3'
+bun evals/native/run.ts plugins/pull-request/evals/hook-commands -- --runs 3
+gh workflow run eval.yml --ref <branch> -f suite=plugins/pull-request/evals/hook-commands -f args='--runs 3'
 ```
 
 The graders only give a score. [`report.ts`](report.ts) prints a table with each PR command, the commands that ran ahead of it in the same call, where the hook takes the body from, and what came back:

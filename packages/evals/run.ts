@@ -308,6 +308,12 @@ export function splitKeepTemp(args: string[]): [keep: boolean, rest: string[]] {
   return [rest.length < args.length, rest];
 }
 
+/** Adds the suite's `--ablation` default unless the caller passed one. */
+export function withAblation(args: string[], ablation: string | undefined): string[] {
+  const passed = args.some((arg) => arg === "--ablation" || arg.startsWith("--ablation="));
+  return ablation === undefined || passed ? args : ["--ablation", ablation, ...args];
+}
+
 /** Deletes the staged case directories that don't match any glob, and returns the rest. */
 export async function keepCases(dir: string, globs: string[]): Promise<string[]> {
   const patterns = globs.map((g) => new Bun.Glob(g));

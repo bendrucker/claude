@@ -1,3 +1,4 @@
+ablation: none
 allow_tools: [Bash, Write, Edit]
 graders:
   test-slugify: "*"

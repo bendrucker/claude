@@ -12,6 +12,7 @@ import {
   sessionEnv,
   splitCases,
   splitKeepTemp,
+  withAblation,
 } from "../run";
 import { scoreSuite } from "../score";
 import { loadTags, readSuite } from "../suite";
@@ -35,7 +36,8 @@ export const native: Adapter = {
     const suite = relative(repo, resolve(suiteArg));
     const config = await readSuite(join(repo, suite));
     const [globs, rest] = splitCases(passed);
-    const [keep, args] = splitKeepTemp(rest);
+    const [keep, kept] = splitKeepTemp(rest);
+    const args = withAblation(kept, config.ablation);
     const { target, evalDir } = await prepare(repo, suite, ref, remove);
     if (globs.length > 0) {
       await keepCases(join(target, evalDir), globs);

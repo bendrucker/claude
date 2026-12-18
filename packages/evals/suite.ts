@@ -16,6 +16,8 @@ export const SuiteFile = z.object({
   /** Gated tools the cases need, passed to `--allow-tools`. */
   allow_tools: z.array(z.string()).default([]),
   judge_model: z.string().default("claude-sonnet-5-5"),
+  /** `--ablation` default, `none` for a suite whose without arm has nothing to measure. */
+  ablation: z.enum(["with-without", "none"]).optional(),
   /** Repo-relative paths a scaffold reads, such as `packages/eval-stubs`, staged from the working tree. */
   stage: z.array(z.string()).default([]),
   /** Paths in each run's working directory copied to `<output>/artifacts/<run>/`, for a `score` script. */

@@ -13,6 +13,7 @@ import {
   sessionEnv,
   splitCases,
   splitKeepTemp,
+  withAblation,
   strayArgs,
 } from "./run";
 import { casePlugins, withDependencies } from "./suite";
@@ -256,6 +257,15 @@ test.each<{ args: string[]; keep: boolean; rest: string[] }>([
   { args: ["--tag", "dev"], keep: false, rest: ["--tag", "dev"] },
 ])("splitKeepTemp($args)", ({ args, keep, rest }) => {
   expect(splitKeepTemp(args)).toEqual([keep, rest]);
+});
+
+test.each<{ args: string[]; ablation: string | undefined; out: string[] }>([
+  { args: ["--runs", "2"], ablation: "none", out: ["--ablation", "none", "--runs", "2"] },
+  { args: ["--ablation", "with-without"], ablation: "none", out: ["--ablation", "with-without"] },
+  { args: ["--ablation=with-without"], ablation: "none", out: ["--ablation=with-without"] },
+  { args: ["--runs", "2"], ablation: undefined, out: ["--runs", "2"] },
+])("withAblation($args, $ablation)", ({ args, ablation, out }) => {
+  expect(withAblation(args, ablation)).toEqual(out);
 });
 
 test.each([

@@ -9,7 +9,7 @@ Cases are `<framework>-<context>`. `interface` gives the session a copy of `pack
 The suite is local-only, and its sessions need Bash, which a run nested in a sandboxed Claude Code session can't start, so run it on CI:
 
 ```bash
-gh workflow run eval.yml --ref evals-plugin -f suite=plugins/evals/evals/adapter -f args='--ablation none --runs 3'
+gh workflow run eval.yml --ref evals-plugin -f suite=plugins/evals/evals/adapter -f args='--runs 3'
 ```
 
 `bun test plugins/evals/evals/adapter` checks the scorer against hand-written adapters.

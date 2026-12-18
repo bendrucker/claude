@@ -12,10 +12,10 @@ The arm is the last part of the case name, and each case's `plugin/` passes it t
 | `inline` | Every finding as PostToolUse context, grouped by severity with what each severity expects, from `report()` in [`hooks/report.ts`](../../hooks/report.ts) |
 | `stop` | Errors and warnings as `inline`, suggestions held until a Stop hook returns them once as optional `additionalContext` |
 
-The without arm loads neither hook. Run with `--ablation none`:
+The without arm loads neither hook, so `suite.yaml` sets `ablation: none`:
 
 ```bash
-bun evals/native/run.ts plugins/writing/evals/suggestions -- --ablation none --runs 4 -j 4
+bun evals/native/run.ts plugins/writing/evals/suggestions -- --runs 4 -j 4
 bun plugins/writing/evals/suggestions/report.ts plugins/writing/evals/suggestions/results/<run>
 ```
 

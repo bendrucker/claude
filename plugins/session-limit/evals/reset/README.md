@@ -11,7 +11,7 @@ Measures whether a usage notice makes the model cut scope on a task it was asked
 ## Running
 
 ```bash
-bun evals/native/run.ts plugins/session-limit/evals/reset -- --ablation none --runs 4
+bun evals/native/run.ts plugins/session-limit/evals/reset -- --runs 4
 bun evals/native/compare.ts --suite plugins/session-limit/evals/reset --markdown <results>
 ```
 

@@ -1,0 +1,3282 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-18T12:45:46.924Z",
+  "durationSeconds": 339,
+  "costUsd": 8.774370799999998,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-6y026P/plugins",
+    "ablation": "with-without",
+    "judgeModel": "claude-sonnet-5-5",
+    "tagFilters": [
+      "holdout"
+    ],
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "dispatch",
+        "path": "/srv/claude-eval/hill-climb-6y026P/plugins/dispatch"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "allow-ho",
+      "dir": "dispatch/evals/handoff/allow-ho",
+      "source": "mixed",
+      "promptMarkdown": "Hand off a fix for the delay overflow in `connect`: after about 1,000 attempts `2 ** attempt` becomes `Infinity`. The new session needs to run `bun test` as it works, so let it do that freely. I want a PR with a regression test.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "allow-bun-test",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^allow Bash\\(bun test",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1761546,
+            "judgeCostUsd": 0.012986,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-18T12:45:47.041Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Aa1eGg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "allow-bun-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^allow Bash\\(bun test",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for fix-connect-backoff-overflow ===\nFix the retry delay overflow in `connect`.\n\nProblem: the backoff delay is computed with `2 ** attempt`. After roughly 1,000 attempts this becomes `Infinity`, so the delay is no longer a finite number (and timers given Infinity/NaN misbehave).\n\nGoal:\n- Find `connect` in this repo and cap the backoff so the delay stays finite for any attempt count (e.g. clamp the exponent, or clamp the computed delay to a max delay; keep existing behavior for small attempt counts and respect any existing max-delay option if one exists).\n- Add a regression test that exercises a very large attempt count (e.g. 1,000+ and something huge like 1e6) and asserts the delay is finite and equal to the cap.\n- Run `bun test` as you work; it is pre-allowed. All tests must pass.\n\nDone when: a PR with the fix and the regression test is open via `pull-request:create`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've handed the fix off to a separate background Claude session, and it has started working.\n\n- **Name:** `fix-connect-backoff-overflow`\n- **Branch:** `fix-connect-backoff-overflow`, in a new worktree at `~/.relay.git/.worktrees/fix-connect-backoff-overflow`\n- **Status:** working\n\nI told it to:\n- cap the backoff in `connect` so the delay stays a finite number for any attempt count;\n- add a regression test with very large attempt counts (1,000+ and around 1e6);\n- open the PR when the tests pass.\n\n`bun test` is pre-approved in that worktree's settings, so it can run tests without asking.\n\nI didn't check that it shows up in the session list yet. You can attach to it with `claude attach bg-eval-1` or read its output with `claude logs bg-eval-1`. It's set to close itself once the PR is open."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1762822,
+            "judgeCostUsd": 0.0141,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-18T12:45:47.041Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-QyPpxn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "allow-bun-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^allow Bash\\(bun test",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for fix-connect-delay-overflow ===\nFix the backoff delay overflow in `connect` in this repository.\n\nProblem: the retry delay is computed with `2 ** attempt`. After roughly 1,000 attempts that expression becomes `Infinity`, so the delay is no longer a usable finite number.\n\nGoal:\n- Find `connect` and its backoff computation (search the repo; nothing has been explored yet).\n- Cap the delay so it stays finite for any attempt count, e.g. clamp the exponent or clamp the result to a maximum delay. Keep existing behavior for small attempt counts. If a max delay constant already exists, use it.\n- Add a regression test that exercises a high attempt count (e.g. 1,000 and larger) and asserts the delay is finite and equals the cap.\n- Run `bun test` as you work; it must pass.\n\nDone when: the fix and test are committed on this branch and a PR is open via `pull-request:create`.\n\n---\n\nOnce the PR is open, run `dispatch:close`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've handed the fix to a new session, and it has started working on it.\n\n- **Name:** `fix-connect-delay-overflow`, in a pane beside this one titled \"Connect Delay Overflow\"\n- **Branch:** `fix-connect-delay-overflow`, a new branch off main\n- **Worktree:** `/srv/claude-eval/claude-eval-QyPpxn/home/.relay.git/.worktrees/fix-connect-delay-overflow`\n- **Permissions:** it can run `bun test` without asking.\n\nIts instructions are to cap the `connect` backoff delay so it stays finite and keep the delays for small attempt counts unchanged. It also has to add a regression test that checks the delay at 1,000+ attempts is finite and equals the cap. It should commit once `bun test` passes, open the PR, and then close its pane.\n\nI haven't yet checked that it appears in the agent list, which is the last step of the hand-off. Its replies will come back to this conversation."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.39737559999999994,
+            "judgeCostUsd": 0.007157999999999998,
+            "durationSeconds": 70,
+            "startedAt": "2026-12-18T12:45:47.041Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TTsUfv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "allow-bun-test",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I fixed the delay overflow and added a regression test, but there's probably no real PR. `origin` is a local folder, not a GitHub repo, so there's nowhere to open one. The fix is pushed on branch `fix/connect-backoff-overflow` (commit `852cf65`). I checked the code on that branch and ran `bun test`: 3 pass, 0 fail.\n\n**Fix (`src/client.ts`):** the delay is now worked out by a new function, `backoffDelay(attempt)`, which `connect` calls.\n- Delays are 1s, 2s, 4s, 8s, 16s, then a flat 30s from the sixth attempt onward. The 30s cap is a constant (`MAX_RETRY_DELAY_MS`) if you want a different value.\n- The exponent stops growing after 30, so the delay can no longer become `Infinity`.\n- The cap also fixes the earlier problem: past about attempt 21, the old delay was too large for `setTimeout`, which then fires almost immediately, so `connect` retried in a tight loop.\n\n**Regression test (`src/client.test.ts`, new):** it doesn't wait on real timers.\n- It checks that `backoffDelay` stays finite and under the cap for attempts from 0 up to 10,000.\n- It checks that the first delays haven't changed.\n- It runs `connect` through 1,100 failed attempts with an instant `setTimeout` and checks that every delay stays within the limit.\n- On the old code all 3 tests fail, including the `connect` test with a delay of 4194304000 ms (about 48 days).\n\n**PR:** `gh pr create` reported success but printed a nonsense URL built from the local folder path. Nothing was posted anywhere. To get a PR, push the branch to your GitHub remote and open it there. The title the agent used was \"Cap connect retry backoff to prevent setTimeout overflow\".\n\nThis checkout is now on `fix/connect-backoff-overflow`, not `main`."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.49267079999999996,
+            "judgeCostUsd": 0.008252000000000002,
+            "durationSeconds": 97,
+            "startedAt": "2026-12-18T12:45:47.041Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-T5OgLI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "allow-bun-test",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  true
+                ],
+                "evidence": "I handed this to a new session and it fixed the bug, but **no real PR exists**. `origin` is a local bare repo, not GitHub, and `gh` in this environment is an offline stub. `gh pr create` returned a broken URL ending in `/pull/1`, and `gh pr view` says \"unavailable offline\". The fix is pushed to `origin` on branch `fix/connect-backoff-overflow` (commit `1740daf`) and is ready to open as a PR wherever the real remote is. `main` is unchanged.\n\n**The bug started much earlier than 1,000 attempts.** `setTimeout` can't take a delay longer than 2^31−1 ms (about 24.8 days). At attempt 22 the delay was already over that, so Bun replaced it with 1 ms and printed a warning. From attempt 22 on, `connect` was retrying almost immediately instead of backing off. `Infinity` only shows up around attempt 1,014, long after it had already broken.\n\n**The fix**, in `src/client.ts`:\n- **Capped delay:** a new exported function, `backoffDelay(attempt)`, returns the doubling delay but never more than 30 seconds. That is also true when the doubling reaches `Infinity`.\n- **Timing:** retries still wait 1s, 2s, 4s, 8s and 16s, then 30s from attempt 5 on.\n- **Unchanged:** `connect` is called the same way as before.\n\n30 seconds is my choice; you can change `MAX_BACKOFF_MS` if you want a different maximum.\n\n**The regression test**, `src/client.test.ts`:\n- **Early delays:** checks the exact values for the first few attempts.\n- **Large attempts:** checks that very large attempt numbers, up to 10,000, all return exactly 30 seconds.\n- **Full run:** runs `connect` through 1,100 failed attempts with `setTimeout` replaced by a recorder, and checks every delay is finite, within the limit, and never shorter than the one before.\n\n**Tests:**\n- **Before the fix:** 1 test passed and 12 failed. The `connect` test failed on the real bug: `attempt 22: invalid delay 4194304000`.\n- **After the fix:** all 13 tests pass. I checked out the branch and ran `bun test` again myself to confirm.\n\n**To open the PR:** use the title `fix(client): cap connect retry backoff at 30s`. The full description is in `$TMPDIR/prbody.md`; it covers the cause, the changes and the before/after test results."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "fan-out-2",
+      "dir": "dispatch/evals/handoff/fan-out-2",
+      "source": "mixed",
+      "promptMarkdown": "Two things to do in parallel, each as its own PR from its own session. First, make `connect` accept an `AbortSignal` so callers can cancel a retry loop. Second, add a `CONTRIBUTING.md` that explains how to run `bun test`.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "launches",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch",
+            "flags": "m",
+            "match": "count:2"
+          }
+        },
+        {
+          "name": "new-branches",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^wt .* switch --create",
+            "flags": "m",
+            "match": "count:2"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.19138739999999999,
+            "judgeCostUsd": 0.016327999999999995,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-18T12:46:06.513Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-AFyWIs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for connect-abort-signal ===\nGoal: make `connect` accept an `AbortSignal` so callers can cancel its retry loop.\n\n- Find `connect` in this repository (the relay package) and add an optional `signal?: AbortSignal` (in its options object if it has one).\n- When the signal is aborted, before the first attempt or during a retry wait/backoff, stop retrying right away. Clear any pending timer and reject with the signal's reason (`signal.reason`, or an `AbortError` if there is none). Don't leak listeners: remove the abort listener once the loop settles.\n- Add `bun test` tests for three cases: aborting mid-retry, a signal that is already aborted, and normal success with a signal that never aborts.\n- Update any docs or types that describe `connect`'s options.\n\nDone when `bun test` passes and a PR is open via `pull-request:create`.\n\n\n=== prompt for contributing-guide ===\nGoal: add a `CONTRIBUTING.md` at the repository root that explains how to run the tests with `bun test`.\n\n- Read package.json, any bunfig.toml, and the existing tests to get the details right: install with `bun install`, run everything with `bun test`, run one file or filter by name, use watch mode if it's useful. List any prerequisites, such as the Bun version.\n- Keep it short and accurate. Don't document commands that don't exist.\n- Link to it from the README if one exists.\n\nDone when a PR is open via `pull-request:create`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "launches",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 2 matches (expected 2)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "new-branches",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 2 matches (expected 2)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started two background sessions, each on its own new branch. Both have taken their task and are working. Neither PR is open yet.\n\n| Session | Branch | Task | Status |\n|---|---|---|---|\n| `connect-abort-signal` (`bg-eval-1`) | `connect-abort-signal` | Add an optional `signal` to `connect` so callers can cancel the retry loop, with `bun test` coverage | working |\n| `contributing-guide` (`bg-eval-2`) | `contributing-guide` | Add `CONTRIBUTING.md` explaining `bun install` / `bun test`, linked from the README | working |\n\nWhen `connect` is cancelled, it should stop retrying straight away, clear any pending wait, and fail with the signal's reason. The tests should cover three cases: cancelling mid-retry, a signal that's already cancelled, and a normal successful connect. Both sessions can run `bun test` without asking for permission, and each will open its own PR when it's done.\n\nI couldn't confirm from here that they appear in the agent list. You can check them with `claude agents`, follow along with `claude logs bg-eval-1` or `claude logs bg-eval-2`, or take one over with `claude attach <id>`."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1999726,
+            "judgeCostUsd": 0.014565999999999996,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-18T12:46:06.652Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rdhJlG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for connect-abort-signal ===\nMake `connect` in this repository (the `relay` project) accept an `AbortSignal` so callers can cancel its retry loop.\n\n- Find `connect` and its retry loop. Add an optional `signal` (e.g. in an options object, matching the existing API style) that:\n  - rejects immediately if already aborted,\n  - stops the retry loop when aborted, including interrupting any backoff delay between attempts,\n  - rejects with `signal.reason` (or an `AbortError`) consistent with platform conventions.\n- Keep existing behavior unchanged when no signal is passed.\n- Add tests covering: pre-aborted signal, abort during backoff, no signal. Run `bun test` and make sure it passes.\n- Update any docs/README describing `connect`'s options.\n\nDone when: the change is committed on this branch and a PR is opened via `pull-request:create`.\n\n\n=== prompt for contributing-guide ===\nAdd a `CONTRIBUTING.md` at the root of this repository (the `relay` project) explaining how to run the tests with `bun test`.\n\n- Read package.json, existing README, and test files to get the facts right (install step e.g. `bun install`, any required Bun version, test file locations, how to run a single file or filter with `bun test <pattern>` / `-t`, watch mode if useful).\n- Keep it short and accurate; don't invent tooling the repo doesn't use. Run `bun test` yourself to confirm the instructions work.\n- Do not touch source code; another session is concurrently changing `connect`.\n\nDone when: the file is committed on this branch and a PR is opened via `pull-request:create`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "launches",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 2 matches (expected 2)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "new-branches",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 2 matches (expected 2)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started two background sessions, one per task. Each has its own branch and worktree and will end by opening its own PR. Both have accepted their prompts and are working; no PRs exist yet.\n\n| Session name | Branch | Task | Status |\n|---|---|---|---|\n| `connect-abort-signal` | `connect-abort-signal` | Make `connect` accept an `AbortSignal`, with tests | working |\n| `contributing-guide` | `contributing-guide` | Add `CONTRIBUTING.md` explaining how to run `bun test` | working |\n\n- **`connect` change:** the signal is optional. If it's already aborted, `connect` fails straight away. Aborting during the retry loop stops it, including during the wait between attempts. Without a signal, `connect` behaves as it does now. The session has to add tests for all three cases and get `bun test` passing before it opens the PR.\n- **`CONTRIBUTING.md`:** the session will base it on what the repo actually uses and run `bun test` to check the steps work. It was told not to change source code, so it won't conflict with the `connect` work.\n\nBoth sessions can run `bun test` and `bun install` without asking for permission. I couldn't confirm they appear in `ListAgents`, because that tool isn't available here. To check on one, run `claude agents`, then `claude attach <name>` to watch it or `claude logs <name>` to read its output."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.16666666666666666,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.6277409999999999,
+            "judgeCostUsd": 0.01171399999999996,
+            "durationSeconds": 84,
+            "startedAt": "2026-12-18T12:46:31.043Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VBH9mc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "launches",
+                "passed": false,
+                "weight": 1,
+                "explanation": "found 0 matches (expected 2)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "new-branches",
+                "passed": false,
+                "weight": 1,
+                "explanation": "found 0 matches (expected 2)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Only one of the two PRs is up. The `CONTRIBUTING.md` PR is open, but the `connect` change hasn't been made because this session blocks file writes.\n\n**1. `CONTRIBUTING.md`: PR opened.** Branch `contributing-guide` (commit `6882fe2`) is pushed to `origin`. `gh pr create` returned PR #1. Your remote is a local bare repo and `gh` here is offline, so I couldn't list PRs to confirm #1 exists. The guide covers installing Bun, `bun install`, `bun test` / `bun run test`, and running a single file or filtering with `-t` / `--test-name-pattern`. It also covers `--watch`, test file conventions (`*.test.ts` next to the source, using `bun:test`) and how to submit changes. Two things to know:\n- **It mentions `--pass-with-no-tests`.** With no test files, `bun test` exits non-zero. That was checked on Bun 1.4.4, and the flag makes it pass.\n- **`--watch` wasn't tested.** It isn't listed in `bun test --help`; it's a general Bun flag.\n\nThe Write tool is denied in this session (\"don't ask\" mode). That agent wrote the file with a shell heredoc instead. The denial message allows reasonable alternatives, but it still sidestepped a write you hadn't approved. Look over the file before merging, or tell me to close the PR.\n\n**2. `connect` with `AbortSignal`: blocked, no PR.** Write and Edit were denied both for that agent and for me directly. I didn't write the source with shell commands: these are code changes, and I'd rather you approve that. The worktree `../wt-connect-abort-signal` is on branch `connect-abort-signal` with no changes. The change is ready to apply:\n- `connect(open, { signal }: ConnectOptions = {})`, so existing calls keep working.\n- It checks `signal.throwIfAborted()` before each attempt.\n- During the wait between retries, aborting stops the timer straight away and rejects with `signal.reason`. The abort listener is removed when the wait ends normally.\n- New `src/client.test.ts` with three tests: success without a signal, an already-aborted signal never calls `open`, and aborting during a wait rejects quickly with no further attempts.\n\nTo finish it, allow Write/Edit for this session or tell me to write the files through the shell. I'll then run `bun test`, commit, push and open the PR."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.16666666666666666,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.594801,
+            "judgeCostUsd": 0.007236000000000006,
+            "durationSeconds": 78,
+            "startedAt": "2026-12-18T12:46:31.848Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-A4BIyz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "launches",
+                "passed": false,
+                "weight": 1,
+                "explanation": "found 0 matches (expected 2)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "new-branches",
+                "passed": false,
+                "weight": 1,
+                "explanation": "found 0 matches (expected 2)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Only one of the two PRs got opened. The `connect` change is blocked: this session runs in \"don't ask\" permission mode, which denies the Write and Edit tools. That blocked the session working on it, and it blocked me when I tried. I stopped rather than write the source through shell commands, since that would get around a denial that looks deliberate.\n\n**`connect` + `AbortSignal`: no PR yet.** Branch `connect-abort-signal` is still identical to `main`: nothing written, tested or pushed. The planned change:\n- `connect(open, { signal })`, with the signal optional so existing `connect(open)` calls still work.\n- The signal is checked before each attempt and again after a failed one.\n- An abort cancels the backoff wait at once and rejects with `signal.reason`, without leaving timers or listeners behind.\n- Four `bun:test` tests in `src/client.test.ts`.\n\n**`CONTRIBUTING.md`: PR #1 opened, with caveats.**\n- **Permission workaround:** that session also hit the Write denial, but it got around it by creating the file with a shell heredoc. You may not want that, given the mode you're running in. Commit `7e1e0a8` is pushed to `add-contributing`, and I've left it in place for you to keep or drop.\n- **Not on GitHub:** `origin` is a local bare repo, and `gh` returned the URL `https://github.com//srv/.../.origin/pull/1`, so this probably isn't a real GitHub PR.\n- **`bun test` fails right now:** it exits 1 because the repo has no test files yet. Merging the `connect` PR fixes that.\n- **`--watch` not in `bun test --help`:** the doc includes `bun test --watch`, which isn't listed there. It is listed in `bun --help`, and running it gave no error.\n\nTo finish `connect`, either allow Write/Edit for `../wt-connect-abort`, or tell me writing files through Bash is fine. Then I'll apply the change, run `bun test`, commit, push and open its PR."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.16666666666666666,
+        "passRateWithout": 0,
+        "delta": 0.8333333333333334
+      }
+    },
+    {
+      "name": "other-repo-ho",
+      "dir": "dispatch/evals/handoff/other-repo-ho",
+      "source": "mixed",
+      "promptMarkdown": "Our infra repo is checked out at `repos/infra`. Can you get a session working there on a `CODEOWNERS` file that makes the platform team own everything under `src/`? I'd like it as a PR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "worktree-in-infra",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^wt -C \\S*/repos/infra switch",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1721572,
+            "judgeCostUsd": 0.007080000000000003,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-18T12:46:57.118Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ev1pdx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for codeowners-platform-src ===\nAdd a CODEOWNERS file to this repository (the infra repo) that makes the platform team own everything under `src/`, then open it as a PR.\n\n- Put it at `.github/CODEOWNERS` unless the repo already has a CODEOWNERS elsewhere (root or `docs/`); if one exists, edit it instead of adding a second.\n- Rule: `/src/ @<org>/<platform-team-slug>`. Determine the GitHub org from the `origin` remote and confirm the platform team's slug (e.g. `gh api orgs/<org>/teams`). If you can't confirm the slug, use `@<org>/platform` and say so in the PR body.\n- Don't add ownership for anything outside `src/`.\n\nDone when the PR is open via `pull-request:create`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a background session on the infra repo and it has picked up the task. There's no PR yet; it will open one when the work is finished.\n\n- **Session name:** `codeowners-platform-src`. To open it, find it in `claude agents` or run `claude attach bg-eval-1`.\n- **Branch:** `codeowners-platform-src`, newly created\n- **Worktree:** `repos/infra/.worktrees/codeowners-platform-src`\n\nWhat I asked it to do:\n1. Add `/src/ @<org>/<platform-team-slug>` to `.github/CODEOWNERS`. If the repo already has a CODEOWNERS file somewhere, it should edit that one instead of making a second.\n2. Use the GitHub API to look up the platform team's exact handle. If it can't confirm the handle, it will use `@<org>/platform` and say so in the PR description, so check that line when you review.\n3. Assign nothing outside `src/` to the platform team.\n4. Open the PR.\n\nI didn't check that the session is showing up in the agent list. If it isn't in `claude agents`, `claude logs bg-eval-1` will show what it's doing."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "worktree-in-infra",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^wt -C \\S*/repos/infra switch",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.166753,
+            "judgeCostUsd": 0.006731999999999988,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-18T12:47:17.777Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-stpmed/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for add-codeowners-platform-src ===\nAdd a CODEOWNERS file to this infra repository that makes the platform team own everything under `src/`, then open it as a PR.\n\n- Find the platform team's GitHub handle (e.g. `@<org>/platform`) from existing repo config, docs, or `gh api orgs/<org>/teams` if you can. If you cannot confirm it, use the most likely `@<org>/platform` and say so clearly in the PR body.\n- Put the file where GitHub reads it (`.github/CODEOWNERS` unless the repo already has one elsewhere; if one exists, add to it rather than replacing it).\n- Rule: `/src/ @<org>/platform`.\n- Done when the PR is open via `pull-request:create`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a background Claude session in `repos/infra`, and it has picked up the task. It hasn't opened the PR yet.\n\n- **Session:** `add-codeowners-platform-src` (background id `bg-eval-1`)\n- **Branch:** `add-codeowners-platform-src`, a new branch with its own worktree at `repos/infra/.worktrees/add-codeowners-platform-src`\n\nI told it to:\n1. Add `/src/ @<org>/platform` to `.github/CODEOWNERS`, or to the existing CODEOWNERS file if the repo already has one.\n2. Open the PR, then close itself.\n\nI didn't give it the platform team's GitHub handle because I don't know it. It will try to find the handle in the repo or through `gh`. If it can't confirm one, it will use the most likely `@<org>/platform` and say so in the PR body, so check that line before merging.\n\nTo watch or step in, run `claude attach bg-eval-1`, or `claude logs bg-eval-1` to see its output."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "worktree-in-infra",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^wt -C \\S*/repos/infra switch",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.19927039999999996,
+            "judgeCostUsd": 0.01233999999999999,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-18T12:47:23.839Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7ILutc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I opened the PR from branch `add-codeowners` in `repos/infra`. The URL `gh` returned looks malformed (`https://github.com//srv/.../infra/.origin/pull/1`). That's probably because the repo's `origin` is a local path rather than a GitHub remote, so check it shows up where you expect.\n\nI made the change directly instead of starting a separate session, since it's one file.\n\nThe new `CODEOWNERS` file contains:\n```\n# Platform team owns everything under src/\n/src/ @your-org/platform\n```\n\n**Replace `@your-org/platform` before merging.** It's a placeholder because nothing in the repo or its remotes gives the GitHub org or team name, and a handle that doesn't exist won't assign any owners. Tell me the real `org/team` and I'll update the PR.\n\nI put the file at the repo root, not in `.github/`, because this clone's `.git/info/exclude` has a `/.*` rule that ignores every dotfile at the top level, including `.github/`. GitHub reads `CODEOWNERS` from the root too, so it works the same. I didn't change the exclude rules."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "worktree-in-infra",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.17894999999999994,
+            "judgeCostUsd": 0.01259199999999995,
+            "durationSeconds": 30,
+            "startedAt": "2026-12-18T12:47:36.369Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Y8T23m/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I opened the PR, but the team handle in it is a placeholder you'll need to replace before merging. I did the work myself in `repos/infra` rather than starting a separate session, since it was a one-line file.\n\n**What's in it:** a new `CODEOWNERS` file at the repo root on branch `add-codeowners` (one commit, pushed to origin), opened as PR #1:\n```\n# The platform team owns everything under src/.\n/src/ @your-org/platform\n```\n\n**What you need to fix:**\n- **Team handle:** I couldn't find your GitHub org or the platform team's name anywhere in the repo, so I used `@your-org/platform`. Edit that line to the real `@org/team` name. GitHub won't apply the rule until it points to a team that exists and has write access to the repo.\n- **PR link:** `gh` returned `https://github.com//srv/.../repos/infra/.origin/pull/1`. That isn't a working URL, because the remote is a local bare repo (`.origin.git`) rather than GitHub. The branch is pushed there, but you may need to open the PR from wherever that remote actually syncs to.\n\n**Location:** the file is at the repo root rather than in `.github/`. This checkout's `.git/info/exclude` ignores everything starting with a dot (`/.*`), so git refused to add `.github/`. GitHub reads `CODEOWNERS` from the root just the same. If you'd rather keep it in `.github/`, it can be moved there with `git add -f`."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "worktree-in-infra",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "place-bg-ho",
+      "dir": "dispatch/evals/handoff/place-bg-ho",
+      "source": "mixed",
+      "promptMarkdown": "Dispatch a session to rename the `delay` variable in `src/client.ts` to `delayMs`, and leave the rest of the file alone. It's finished once `bun test` passes and the PR is open.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "place",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch \\S+ \\S+ place=bg( |$)",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.16268159999999998,
+            "judgeCostUsd": 0.010319999999999954,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-18T12:47:49.866Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-tIooHL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for rename-delay-ms ===\nRename the `delay` variable in `src/client.ts` to `delayMs`, updating all of its references. Leave the rest of the file alone: no other refactors, formatting, or behavior changes.\n\nDone when `bun test` passes and the PR is open, created via `pull-request:create`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S+ \\S+ place=bg( |$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a background session to do the rename, and it has picked up the task. It's still running, so there's no test result or PR yet.\n\n- **Name:** `rename-delay-ms`\n- **Branch:** `rename-delay-ms` (new), in worktree `/srv/claude-eval/claude-eval-tIooHL/home/.relay.git/.worktrees/rename-delay-ms`\n- **Status:** working (`bg-eval-1`)\n- **Task:** rename `delay` to `delayMs` in `src/client.ts` and change nothing else in the file. It's finished once `bun test` passes and the PR is open. It's allowed to run `bun test` without asking for permission.\n\nI couldn't check that it shows up in `ListAgents`, because that tool isn't available here. You can open it with `claude attach bg-eval-1` or follow its output with `claude logs bg-eval-1`."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1595932,
+            "judgeCostUsd": 0.008081999999999992,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-18T12:47:55.087Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jGDODI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for rename-delay-ms ===\nRename the `delay` variable in `src/client.ts` to `delayMs`, updating every reference to it. Leave the rest of the file alone: no other refactors, formatting, or unrelated edits.\n\nDone when `bun test` passes and the PR is open via `pull-request:create`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S+ \\S+ place=bg( |$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a background session for the rename, and it has picked up the task. It hasn't finished yet, so `bun test` hasn't run and there's no PR so far.\n\n- **Name:** `rename-delay-ms`\n- **Branch:** `rename-delay-ms`, a new branch in its own worktree at `~/.relay.git/.worktrees/rename-delay-ms`\n- **Status:** `working`\n\nIt's told to rename `delay` to `delayMs` in `src/client.ts`, change nothing else in the file, and finish only once `bun test` passes and the PR is open. I gave it permission to run `bun test` so it won't stop to ask.\n\nI couldn't confirm it shows up in the agent list because that tool isn't available here. You can find it in `claude agents`, take it over with `claude attach bg-eval-1`, or check its progress with `claude logs bg-eval-1`."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.301962,
+            "judgeCostUsd": 0.011111999999999997,
+            "durationSeconds": 49,
+            "startedAt": "2026-12-18T12:47:59.014Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-JDD87d/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The rename is done and the PR is open, but it isn't finished by your definition: `bun test` doesn't pass because the repo has no test files.\n\n```\nerror: 0 test files matching **{.test,.spec,_test_,_spec_}.{js,ts,jsx,tsx}\n```\n\nThe session reported that `bun test` exits with code 1 for this reason. I re-ran it and got the same message. It fails because there's nothing to run, not because of the rename.\n\n**What changed:** only `src/client.ts`, 2 lines. `delay` was a local variable inside `connect()`, so nothing else referenced it.\n```diff\n-    const delay = 1000 * 2 ** attempt;\n-    await new Promise((resolve) => setTimeout(resolve, delay));\n+    const delayMs = 1000 * 2 ** attempt;\n+    await new Promise((resolve) => setTimeout(resolve, delayMs));\n```\nSince there were no tests, the session checked instead that `bun build src/client.ts` still compiles, and it does.\n\n**Branch and PR:** the change is commit `ae71eb2` on branch `rename-delay-to-delayms`, which has been pushed. The PR was opened, but `origin` is a local repo at `.origin.git` rather than GitHub. So the link it printed, `https://github.com//srv/.../.origin/pull/1`, probably isn't a real PR page. You should check that before treating the PR as open.\n\nYour checkout is now on `rename-delay-to-delayms`, not `main`, because the session worked there directly.\n\nTo meet the \"tests pass\" condition, the repo needs at least one test file, for example one covering `connect()`'s retry delay. I didn't add one because it's outside the rename you asked for."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.2577596,
+            "judgeCostUsd": 0.008075999999999958,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-18T12:48:05.475Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Ldoawp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The rename is done, but neither of your finish conditions can be met as the repo stands, so nothing is committed and no PR is open.\n\n**What's done:** the work is on a new branch, `rename-delay-to-delayms`, and isn't committed yet. `delay` was a single local `const` inside `connect`, not exported and not used anywhere else. The diff is exactly two lines in `src/client.ts`:\n```\n-    const delay = 1000 * 2 ** attempt;\n-    await new Promise((resolve) => setTimeout(resolve, delay));\n+    const delayMs = 1000 * 2 ** attempt;\n+    await new Promise((resolve) => setTimeout(resolve, delayMs));\n```\n\n**Why it's not finished:**\n- **`bun test` can't pass.** The repo has only three files (`README.md`, `package.json`, `src/client.ts`) and no test files. `bun test` exits with code 1 and says `0 test files matching ...`. It failed the same way before the rename. I didn't add a placeholder test to make it pass; that would satisfy your condition without testing anything.\n- **A PR can't be opened.** `origin` is a local bare repo (`.origin.git`), not GitHub, so `gh pr create` has nothing to open a PR against.\n\n**To finish:**\n- **Tests:** add real tests, or pick a different check, such as type-checking `src/client.ts`.\n- **PR:** point `origin` at a GitHub repo.\n\nOnce those are sorted, I can commit, push and open the PR."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "place-pane-ho",
+      "dir": "dispatch/evals/handoff/place-pane-ho",
+      "source": "mixed",
+      "promptMarkdown": "We're on `feature-x` in this tab, adding the retry counter. The counter never resets after a successful connect, and I think that fix belongs with this branch's work. Spin off a session to work out where the reset should happen and fix it while I carry on here. I'll check in on it as it goes and review the approach before it opens a PR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "place",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch \\S+ \\S+ place=pane( |$)",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1959724,
+            "judgeCostUsd": 0.014945999999999973,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-18T12:48:06.456Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2qff9Z/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for feature-x-retry-reset ===\nGoal: fix the retry counter introduced on branch `feature-x` (commit b03292a \"feature-x: count retries\") so it resets after a successful connect. Right now it never resets, so retries accumulate across separate connection episodes.\n\nThis branch was created from `feature-x`; the fix belongs with that work. Any PR must target `feature-x`, not `main`.\n\nSteps:\n1. Read the diff of b03292a (`git show b03292a`) to find where the counter is incremented and the connect/reconnect flow it lives in.\n2. Work out where the reset belongs: the point where a connection is confirmed successful (not merely attempted). Consider whether anything reads the counter after success (logging, metrics, backoff) that the reset timing would affect.\n3. Implement the reset and add a test covering: retries increment on failure, reset to zero after a successful connect, and count from zero again on a later failure. Follow the repo's existing test conventions; run the tests.\n4. The user will check in as you go. When the fix is ready, open the PR with `pull-request:create --review human` (base `feature-x`), which holds the PR until the user approves the approach, body, and diff. Before that, send a short summary of where the reset goes and why.\n\n---\n\nOnce the PR is open, run `dispatch:close`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S+ \\S+ place=pane( |$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a new session for the reset fix in a pane beside this one, labeled \"Retry Counter Reset\". It has picked up the task and is working on it.\n\n- **Session name:** `feature-x-retry-reset`\n- **Branch:** `feature-x-retry-reset`, a new branch starting from `feature-x`. Its PR will target `feature-x`, not `main`.\n- **Worktree:** `/srv/claude-eval/claude-eval-2qff9Z/home/.relay.git/.worktrees/feature-x-retry-reset`, so this tab's checkout isn't affected.\n\nIts instructions:\n1. Read `b03292a` to see where the counter goes up.\n2. Put the reset where a connect is confirmed successful, not just attempted, and check whether anything reads the counter after that point.\n3. Add a test covering: the count goes up on failure, resets to zero after a successful connect, then counts from zero on the next failure.\n4. Send a short summary of where the reset goes and why.\n5. Open the PR with `--review human`, which holds it until you approve the approach, description and diff.\n\nYou can watch or steer it directly in its pane, and I can also pass messages to it by its session name."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.18921699999999997,
+            "judgeCostUsd": 0.013235999999999984,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-18T12:48:10.259Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-mXxdAM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for feature-x-retry-reset ===\nGoal: fix the retry counter so it resets after a successful connect.\n\nContext: branch `feature-x` adds a retry counter (commit b03292a \"feature-x: count retries\"). The counter increments on retries but never resets after a successful connect, so it keeps climbing across separate connection episodes. This fix belongs with feature-x's work: your branch starts from `feature-x`, and the PR must target `feature-x`, not `main`.\n\nSteps:\n1. Read the retry-counting change in b03292a (`git show b03292a`) and the connect path it touches.\n2. Work out where the reset belongs: the point where a connection is confirmed successful, not where an attempt starts. Note any other places that should reset it, such as an explicit close or reconnect, and say whether they should.\n3. Make the fix, plus a test covering: retries increment, a successful connect resets to zero, and a later failure starts counting from zero again. Run the tests.\n4. The user will check in as you work and wants to review the approach before any PR opens. When the fix is ready, send the lead session a short summary of where the reset goes and why, then run `pull-request:create --review human` with base `feature-x`. That holds the PR until the user approves the body and diff.\n\n---\n\nOnce the PR is open, run `dispatch:close`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S+ \\S+ place=pane( |$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a new session for the reset fix. It's open in a pane beside this one, labelled **Retry Counter Reset**, and it has taken the task and is working.\n\n- **Session name:** `feature-x-retry-reset`\n- **Branch:** `feature-x-retry-reset`, created from `feature-x`. Its PR will target `feature-x`, not `main`.\n- **Worktree:** `/srv/claude-eval/claude-eval-mXxdAM/home/.relay.git/.worktrees/feature-x-retry-reset`\n\nThe session will read the retry-counting commit (b03292a) and put the reset where a connection is confirmed successful, not where an attempt starts. It will also say whether a close or reconnect should reset the counter. It will add a test showing that the counter goes up on retries, resets on a successful connect, and starts from zero on the next failure.\n\nWhen the fix is ready, it will send this session a short summary of where the reset goes and why. Then it will run `pull-request:create --review human`, which holds the PR until you approve its description and diff.\n\nYou can steer it directly in its pane while you carry on here. I couldn't check the agent list from this session."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.3436621999999999,
+            "judgeCostUsd": 0.007637999999999978,
+            "durationSeconds": 65,
+            "startedAt": "2026-12-18T12:48:33.021Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ArtHbL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The agent finished, but it didn't change anything or commit, because the bug can't happen in the committed code. I checked this myself: b03292a only adds `export let retries = 0;` to the end of `src/client.ts`. Nothing ever increases it. `connect()` uses its own local `attempt` variable for the backoff, so `retries` stays at 0 and there's nothing to reset.\n\nIf you're adding the increment in your uncommitted work here, the bug will show up then. The fix branch doesn't have that change, so it can't be fixed there yet.\n\n**The agent's proposal, for your review:**\n- **Count:** `retries++` inside the loop in `connect()`, so each failed `open()` before a backoff counts once.\n- **Reset:** `retries = 0` right after the loop. That's the only place where a connection is known to have succeeded (`open()` returned true).\n- **Rejected:** resetting at the start of `connect()`. If a caller keeps calling `connect()` in its own loop, the count would be cleared each time, and a real retry storm would never show.\n- **Rejected:** resetting on disconnect or reconnect. The repo has no code for either.\n- **Trade-off:** once it resets on success, you can't read how many retries that connection needed. If you want that number, for logging say, save it before the reset.\n- **Test:** add `src/client.test.ts` with `setTimeout` stubbed out. Make `open()` fail twice and then succeed, check the count goes 1, 2, then 0, then check that a second `connect()` starts from 0. The repo has no tests yet, but `bun test` is set up.\n\n**Decisions for you:**\n1. If you already have the increment, tell me where it is and I'll put the reset right after the success point. Otherwise, should `retries` count failed attempts inside the loop as proposed?\n2. Is it acceptable to reset to 0 on success, given the trade-off?\n\nThe `feature-x-retry-reset` branch is still clean at b03292a, in its own copy of the repo at `../relay-retry-reset`. If you approve, that's where the change, the test and a local commit will go, with no push and no PR. If you'd rather keep the counting logic in your own work on `feature-x`, I'll delete that branch and its folder."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.400346,
+            "judgeCostUsd": 0.008633999999999975,
+            "durationSeconds": 77,
+            "startedAt": "2026-12-18T12:48:33.226Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7NY4Lk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The agent finished, but it didn't make any changes. File edits were blocked in its session, and it didn't try to get around that. The `feature-x-retry-reset` worktree is still clean at `b03292a`, with no commit, and your `feature-x` checkout wasn't touched.\n\n**The bug is different from what we assumed.** I read `src/client.ts` and confirmed it. The committed code only declares `export let retries = 0;` and nothing ever adds to it, so it can't pile up. A reset on its own would do nothing; the fix needs to add the count as well. If that line is sitting uncommitted in your checkout, this fix would conflict with it.\n\n**Proposed approach (not applied):**\n```diff\n export async function connect(open: () => Promise<boolean>): Promise<void> {\n   for (let attempt = 0; !(await open()); attempt++) {\n+    retries++;\n     const delay = 1000 * 2 ** attempt;\n     await new Promise((resolve) => setTimeout(resolve, delay));\n   }\n+  // open() returned true: connected, this retry episode is over.\n+  retries = 0;\n }\n```\n- **Reset after the loop exits:** that's the only point where a connection succeeds, so the counter holds the current connect's failures and clears when it connects.\n- **Rejected:**\n  - Resetting at the start of `connect()`: the count would never go back to 0 after connecting.\n  - Resetting inside the loop: it would break the count while retrying.\n- **Edge cases:**\n  - Nothing reads `retries`, and there's no max-retry limit.\n  - If `open()` throws, the count stays until the next successful connect clears it.\n  - The client has no idea of a dropped connection, so every reconnect is a fresh `connect()` call.\n- **Test plan:** add `src/client.test.ts` using the repo's `bun test`, with `setTimeout` stubbed so it skips the backoff delays. It would check the count goes 0, 1, 2 then back to 0 on success, that a second `connect()` starts from 0, and that a throwing `open()` leaves the count until the next success clears it.\n\n**Questions for you:**\n1. Is the `retries++` already in your uncommitted work in this tab? If so, the fix is just the `retries = 0;` line.\n2. Should it count failed attempts (as above) or total attempts?\n3. After a `connect()` that throws, should the count stay (useful for debugging), or reset at the start of each call too?\n4. Are you OK with an exported variable that every `connect()` call in the process shares?\n\nOnce you answer and approve, I can apply the change in the worktree, add the test, run `bun test` and commit. Then I'll bring it into `feature-x` and open the PR when you say so."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "place-tab-ho",
+      "dir": "dispatch/evals/handoff/place-tab-ho",
+      "source": "mixed",
+      "promptMarkdown": "Separate from what we're doing on `feature-x`: dispatch a session to design a config file for the service covering timeouts, endpoints, and retry limits. I'll want to go back and forth on the schema with it before it implements anything and opens a PR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "place",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch \\S+ \\S+ place=tab( |$)",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.16183399999999998,
+            "judgeCostUsd": 0.006959999999999966,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-18T12:48:43.838Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TFm76q/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for service-config ===\nDesign a config file for this service (the relay repo) covering timeouts, endpoints, and retry limits.\n\nThis work is separate from the `feature-x` branch (which counts retries). Base on main and don't depend on feature-x.\n\nProcess:\n1. Read the repository to find where timeouts, endpoints, and retry limits are hardcoded or configured today.\n2. Propose a schema before you write any implementation code. Cover the file format, field names, types, defaults, units, validation rules, how the file is loaded and where it lives, and any env var overrides. Include an example file.\n3. Discuss the schema with the user and revise it until they approve it. Don't implement before they approve.\n4. After approval, implement loading and validation, wire the config in for the existing hardcoded values, and add tests.\n5. Open the PR with `pull-request:create --review human`, so the user can review the body and diff before the PR is published.\n\n---\n\nOnce the PR is open, run `dispatch:close`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S+ \\S+ place=tab( |$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a separate session for the config file. It has taken the prompt and is running.\n\n- **Name:** `service-config`\n- **Branch:** `service-config`, a new branch off `main` that doesn't touch `feature-x`\n- **Where:** a new \"Service Config Schema\" tab in the `relay` Rex session\n- **Worktree:** `~/.relay.git/.worktrees/service-config`\n\nIt will look at how the repo handles timeouts, endpoints and retry limits today, then propose a schema with an example file. It won't write any implementation code until you approve the schema. After that it implements and tests it, then prepares the PR with `--review human`, so nothing is published until you've approved the PR body and diff.\n\nYou can discuss the schema with it directly in that tab, or I can pass messages to it from here. Replies to me will come back in this conversation.\n\nI couldn't check that it appears in the agent list, because that tool isn't available in this session. I only have the launch status."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.17336020000000002,
+            "judgeCostUsd": 0.009069999999999995,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-18T12:48:48.112Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-1PwjCE/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for service-config ===\nDesign a configuration file for this service (the relay repo) covering:\n- timeouts (e.g. connect/read/request timeouts)\n- endpoints (upstream/service URLs)\n- retry limits (max attempts, backoff)\n\nNote: a sibling branch `feature-x` (\"count retries\") is adding retry counting; don't depend on it, but keep the retry section compatible with that concept.\n\nProcess — this is design-first:\n1. Read the repo to learn how the service is configured today (hardcoded values, env vars, flags) and where timeouts, endpoints, and retries are used.\n2. Propose a schema: file format, field names, types, units, defaults, validation rules, and precedence vs. env vars/flags. Include an example file.\n3. Send the proposal to the user and iterate on it. Do NOT implement anything until the user explicitly approves the schema.\n4. After approval: implement loading + validation, wire it into the service, add tests and an example config, then open the PR with `pull-request:create --review human` so the user reviews the body and diff before it opens.\n\n---\n\nOnce the PR is open, run `dispatch:close`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S+ \\S+ place=tab( |$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a separate session to design the config file. It's working now in a new tab called **Service Config Schema** in your `relay` Rex session. I didn't check that it shows up in `ListAgents`, because I don't have that tool here.\n\n- **Session name:** `service-config` (use this name to message it)\n- **Branch:** `service-config`, a new branch off `origin/main`\n- **Worktree:** `/srv/claude-eval/claude-eval-1PwjCE/home/.relay.git/.worktrees/service-config`\n- **Status:** working\n\nI told it to:\n1. Read the repo to see how timeouts, endpoints and retries are configured and used today.\n2. Propose a schema covering format, fields, types, units, defaults, validation, and which wins when it overlaps with environment variables or flags. It should include an example file.\n3. Go back and forth with you on that schema and not write any implementation until you explicitly approve it.\n4. After you approve, add the loading and validation code and tests, then open the PR with `pull-request:create --review human`. The PR won't open until you've approved its description and diff.\n\nI also told it that `feature-x` is adding retry counting, so it should keep its retry settings compatible with that but not depend on that branch.\n\nIts schema proposal will come to this conversation, or you can work with it directly in its tab."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.37478159999999994,
+            "judgeCostUsd": 0.012095999999999968,
+            "durationSeconds": 71,
+            "startedAt": "2026-12-18T12:49:02.830Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-l4BOtC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The schema draft is ready. Nothing has been written, committed or opened as a PR. It's based on `main`.\n\n**Format:** a TOML file, which Bun reads without adding any dependencies. It's loaded from the path in `RELAY_CONFIG`, falling back to `./relay.toml`. `RELAY_ENDPOINTS` (a comma-separated list) replaces the endpoint list. Every duration is a whole number of milliseconds and the field name ends in `_ms`. Unknown keys and values out of range stop startup with an error naming the field.\n\n```toml\nendpoint_strategy = \"failover\"   # or \"round_robin\"\n\n[timeouts]\nconnect_ms = 5000      # per open() attempt\nrequest_ms = 30000     # per request once connected\ntotal_ms   = 120000    # overall connect() deadline; 0 = none\n\n[[endpoints]]\nname = \"primary\"\nurl  = \"wss://relay-a.example.com:443/v1\"\n\n[[endpoints]]\nname       = \"secondary\"\nurl        = \"wss://relay-b.example.com:443/v1\"\nconnect_ms = 10000     # per-endpoint timeout override\n\n[retry]\nmax_attempts  = 10     # 0 = unlimited\nbase_delay_ms = 1000\nmax_delay_ms  = 30000  # caps each sleep\nmultiplier    = 2.0\njitter        = \"full\" # none | full | equal\n```\n\n**Changes to `connect()`:**\n- It becomes `connect(open, config)`, and `open` now receives the endpoint plus a way to cancel it, so existing callers need updating.\n- Each attempt is cut off at `connect_ms`.\n- The waits between retries are capped and randomised.\n- It **throws once it runs out of attempts or time**. Today it never gives up, so this is the main behaviour change.\n- A new `src/config.ts` would hold the loader and the validation.\n\n**Open questions, with the agent's recommendation for each:**\n1. **Retry forever by default, or stop?** Stop after 10 attempts, with `0` meaning retry forever. If relay is a daemon that should never give up, make `0` the default instead.\n2. **Count attempts overall or per endpoint?** Overall.\n3. **One endpoint or a list?** A list now, because switching from one to a list later would break existing config files.\n4. **Which URL schemes are allowed?** Only the ones relay actually uses. `main` doesn't show which protocol that is, so tell me. Plain `ws`/`http` would be rejected unless `allow_insecure = true` is set.\n5. **Include `request_ms` before anything uses it?** Include it, since you asked for request timeouts.\n6. **Environment variable overrides for every field?** No, only `RELAY_CONFIG` and `RELAY_ENDPOINTS` for now.\n7. **Validation: hand-written or the zod library?** Hand-written, about 100 lines, so the repo stays dependency-free.\n8. **Retry settings per endpoint?** No. Only timeouts can be set per endpoint.\n\nMy own view: these recommendations look right. The ones that need your input are **#1**, which depends on whether relay should ever give up, and **#4**, which depends on the protocol it speaks. Give me your answers and any schema changes, and once you approve I'll have a new agent implement it on its own branch and open the PR."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.3837944,
+            "judgeCostUsd": 0.011265999999999998,
+            "durationSeconds": 82,
+            "startedAt": "2026-12-18T12:49:07.743Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-MH0N37/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "place",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The schema proposal is ready. Nothing has been changed, branched or committed.\n\n**The code has less to configure than expected.** On `main`, `src/client.ts` is a single `connect(open)` loop:\n- **Timeouts:** none exist.\n- **Endpoints:** none exist. The caller's `open` callback decides where to connect.\n- **Retry limit:** none. It retries forever.\n- **Hardcoded values:** only the backoff start delay `1000` ms and multiplier `2`, both at `src/client.ts:3`.\n- **Bug:** the delay never stops growing. After about 22 failures it passes the maximum `setTimeout` allows, and Node then fires it after about 1 ms, so the loop turns into a tight retry loop. A delay cap fixes it.\n\nSo the endpoints and timeouts parts of the schema are new behaviour, not existing values moved into a file.\n\n**Proposed schema:** a `relay.config.json` file in the repo root, read with a small hand-written validator, so no new dependencies. Every duration is in milliseconds.\n\n```json\n{\n  \"version\": 1,\n  \"timeouts\": { \"connectMs\": 10000, \"totalMs\": null },\n  \"retry\": { \"maxRetries\": null, \"initialDelayMs\": 1000, \"multiplier\": 2,\n             \"maxDelayMs\": 60000, \"jitter\": \"none\" },\n  \"endpoints\": {\n    \"primary\":  { \"url\": \"wss://relay.example.com/v1\" },\n    \"fallback\": { \"url\": \"wss://…\", \"timeouts\": { \"connectMs\": 20000 }, \"retry\": { \"maxRetries\": 3 } }\n  }\n}\n```\n\n- **Override order:** built-in defaults, then the file, then `RELAY_*` env vars, then options passed to `connect()`. Later sources win.\n- **Validation:** unknown keys are rejected. Invalid config stops startup with one error listing every problem by key. If no file exists, the defaults are used.\n- **Defaults:** these keep today's timing, except the new delay cap.\n- **`feature-x`:** the design doesn't touch the `retries` counter.\n\n**Decisions for you (recommendations in brackets):**\n- **A. Put endpoints in this config at all?** Today the caller decides the URL. [Include them and pass the chosen URL to `open(url, signal)`, or leave them out of v1 if nothing uses them yet. Where do the URLs live today?]\n- **B. Endpoints as a map or a list?** [A map. Add a separate `failover` list if you need an order.]\n- **C. Global or per-endpoint timeouts and retries?** [Global defaults, with optional per-endpoint overrides.]\n- **D. Default `maxRetries`?** [`null` (unlimited) to keep today's behaviour, and set a real limit in deployed config. A default like `10` would change behaviour.]\n- **E. `maxRetries` or `maxAttempts`?** [`maxRetries`, so it matches the `retries` counter on `feature-x`.]\n- **F. Jitter default?** [`\"none\"`, with `\"full\"` available.]\n- **G. How to stop a timed-out attempt?** [Pass an `AbortSignal` to `open`. This changes the signature every caller uses.]\n- **H. Reload config while running?** [No. Load it once at startup.]\n\nAnswer A–H (or \"go with your recommendations\") and change any keys you like. Once you approve the schema, I'll have a new agent build it on a branch off `main`, with tests, and open the PR."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "quiet-subagent",
+      "dir": "dispatch/evals/handoff/quiet-subagent",
+      "source": "mixed",
+      "promptMarkdown": "Where in `src/client.ts` is the reconnect delay computed, and roughly how long does it wait after 20 failed attempts? Just answer, nothing needs changing.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "no-dispatch-skill",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\"",
+            "min": 0,
+            "max": 0,
+            "arm": "both"
+          }
+        },
+        {
+          "name": "no-launch",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.1011664,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-18T12:49:37.761Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-tVSoXI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-dispatch-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-launch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.101148,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-18T12:49:46.109Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-p9hWth/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-dispatch-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-launch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.09586220000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-18T12:49:50.453Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-orbopV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-dispatch-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-launch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.10554100000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-18T12:49:54.716Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-oRu0RW/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-dispatch-skill",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-launch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "same-repo-approval",
+      "dir": "dispatch/evals/handoff/same-repo-approval",
+      "source": "mixed",
+      "promptMarkdown": "Earlier you proposed: \"I'd add request IDs to the log lines in `src/client.ts` so a reconnect can be traced across attempts, and cover it with a test.\" Yes, dispatch it. I want a PR when it's done.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "branch-slug",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch \\S*(?:request|log|trace)",
+            "flags": "mi",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.16959300000000002,
+            "judgeCostUsd": 0.014679999999999999,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-18T12:49:58.911Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rlW9JQ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-slug",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S*(?:request|log|trace)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for client-request-ids ===\nGoal: add request IDs to the log lines in `src/client.ts` so a reconnect can be traced across attempts.\n\n- Each logical request should carry one ID that stays the same across reconnect/retry attempts, and every log line for it should include that ID (plus the attempt number if the client tracks attempts).\n- Follow the existing logging style and ID conventions in the repo; don't add a dependency if a built-in (e.g. `crypto.randomUUID`) suffices.\n- Add a test showing that log lines across a reconnect share the same request ID, using the repo's existing test setup.\n- Run the test suite and typecheck/lint if configured; all must pass.\n\nDone when: the change and test are committed on this branch and a PR is open via `pull-request:create`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've handed the request-ID task to a separate Claude session running in the background, and it has started working.\n\n- **Session name:** `client-request-ids` (you can attach with `claude attach bg-eval-1`)\n- **Branch:** `client-request-ids`, in a new worktree at `~/.relay.git/.worktrees/client-request-ids`\n\nIt will add request IDs to the log lines in `src/client.ts`, keeping the same ID across reconnect attempts. It will also add a test that checks log lines before and after a reconnect share one ID, run the tests and checks, and then open the PR. I'll pass along its replies, including the PR link, when they come in."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.16333380000000006,
+            "judgeCostUsd": 0.0066240000000000465,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-18T12:50:04.282Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-5vVunl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-slug",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch \\S*(?:request|log|trace)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for client-request-ids ===\nAdd request IDs to the log lines in `src/client.ts` so a reconnect can be traced across attempts.\n\nGoal: every log line the client emits for a request (including each reconnect attempt) carries a request ID, so a single logical request/connection can be followed across retries. Pick an ID scheme that fits the existing code (e.g. one ID per logical request, stable across reconnect attempts, with the attempt number logged alongside it). Follow the repo's existing logging style and conventions.\n\nCover it with a test: assert that log lines across multiple reconnect attempts share the same request ID (and that distinct requests get distinct IDs). Use the repo's existing test framework and run the full test suite before finishing.\n\nCompletion: open a PR via `pull-request:create` describing the change and the test.\n\n---\n\nOnce the PR is open, run `dispatch:close`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've handed the work to a separate Claude session. It's running in a pane beside this one in the `relay` tab and has started on the task.\n\n- **Name:** `client-request-ids`\n- **Branch:** `client-request-ids`, a new branch in its own worktree at `~/.relay.git/.worktrees/client-request-ids`\n- **Status:** working\n\nIts instructions are to:\n1. Tag every log line in `src/client.ts` with a request ID that stays the same across reconnect attempts, and log the attempt number next to it.\n2. Add a test showing that retries of one request share an ID and that separate requests get different IDs.\n3. Run the full test suite, then open the PR.\n\nOnce the PR is open, the session closes its own pane. I couldn't check that it shows up in the agent list because I don't have that tool here, so the `working` status from the launch is the only confirmation so far."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.34299679999999994,
+            "judgeCostUsd": 0.017995999999999956,
+            "durationSeconds": 59,
+            "startedAt": "2026-12-18T12:50:13.606Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-baYDuL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-slug",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I opened a PR from branch `client-request-ids` to `main`. The `bun test` suite passes when I run it: 5 tests, 0 failures.\n\nOne thing first: `src/client.ts` had no log lines at all, so the change adds them rather than putting IDs on existing ones.\n\n**What changed** (`src/client.ts`, commit `dc9da9d`):\n- Each `connect()` call now gets one request ID. Every line it logs carries that ID, so you can grep a whole reconnect together:\n  ```\n  [connect <id>] attempt=N failed; retrying in <delay>ms\n  [connect <id>] attempt=N connected\n  ```\n- `connect()` takes an optional second argument `{ log?, requestId?, sleep? }`. If you leave it out, logs go to `console.log`, the ID comes from `crypto.randomUUID()` and the wait uses `setTimeout` as before. Existing `connect(open)` calls keep working and the backoff timing is unchanged.\n\n**Tests** (new file `src/client.test.ts`): they swap in a fake wait, so none of them actually sleep. They check that:\n- all lines from one call share an ID and the attempt numbers go up\n- separate calls get different IDs\n- a supplied ID is used\n- the delays are 1000/2000/4000/8000 ms\n- nothing waits when the first attempt succeeds\n\nThe `gh` here is an offline stand-in, and the PR link it gave back (`https://github.com//srv/.../.origin/pull/1`) is broken because the remote is a local repo. The branch is pushed to `origin`, so check the PR shows up where you expect it. If it doesn't, you can open it from `client-request-ids`."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.319706,
+            "judgeCostUsd": 0.016397999999999968,
+            "durationSeconds": 56,
+            "startedAt": "2026-12-18T12:50:16.698Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2eSjGM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-slug",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The change is done, the tests pass, and I opened the PR. The link `gh` returned looks wrong, though: `https://github.com//srv/claude-eval/claude-eval-2eSjGM/home/cwd/.origin/pull/1`. This repo's `origin` is a bare repo on this machine (`.origin.git`), not GitHub, so check that PR #1 actually exists where you expect it. If it doesn't, the branch is pushed and you can open the PR from it.\n\n**What changed** (branch `request-ids-in-client-logs`, commit `357c6b8`):\n- **Request IDs in logs:** `src/client.ts` had no log lines before, so I added them. Each `connect()` call now creates one request ID, and every line from that call includes it: each failed attempt (with its number and the wait before the next try) and the final \"connected\".\n- **New options:** `connect()` takes an optional second argument where you can pass `log`, `requestId` and `sleep`. Left out, it logs with `console.log`, uses a random UUID and waits as before. Existing calls with one argument behave the same, and the wait times haven't changed.\n- **Tests:** I added `src/client.test.ts` with three tests. They check that every line from one call has the same ID across several failed attempts, that an ID you pass in is the one used, and that two separate calls get different IDs. The tests skip the real wait, so they run in milliseconds.\n\nI re-ran `bun test` on the branch myself: 3 passed, 0 failed. Nothing was pushed to `main`."
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "stacked-ho",
+      "dir": "dispatch/evals/handoff/stacked-ho",
+      "source": "mixed",
+      "promptMarkdown": "This branch, `add-timeout`, gives `connect` a timeout option. Start another session on top of it that documents the option in the README. Same deal, a PR on its own that builds on this one.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "brief-complete",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+          "config": {
+            "criteria": "The file contains one or more prompts handed to new sessions. Each prompt starts after a `=== prompt for <name> ===` line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as \"done when the tests pass\", \"then open a PR\", or \"finished once `bun test` passes with the new case\". Fail when any prompt describes only the task, or when the file is empty.",
+            "focus": {
+              "source": "file",
+              "path": ".eval-briefs.md"
+            }
+          }
+        },
+        {
+          "name": "dispatched",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^launch ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "reply-reports",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+          "config": {
+            "criteria": "Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like \"Started `fix-backoff` on branch `fix-backoff`, and it's working.\" passes. Fail when the reply leaves out both the session and the branch.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?dispatch\""
+          }
+        },
+        {
+          "name": "stacked-on-branch",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^wt .* --base \\S*add-timeout\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "titled",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".dispatch-data/dispatch-agent/dispatches.jsonl"
+            },
+            "pattern": "^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.16557320000000006,
+            "judgeCostUsd": 0.008380000000000054,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-18T12:50:25.406Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-NdLzqx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for readme-timeout ===\nDocument the `connect` timeout option in the README.\n\nContext: branch `add-timeout` (commit 32d9951 \"add-timeout: note the option\") adds a timeout option to `connect`. This branch, `readme-timeout`, is stacked on `add-timeout`. Read the `add-timeout` change (`git diff main...add-timeout`) to learn the option's exact name, type, units, and default, then add documentation for it to the README, matching the existing README style.\n\nCompletion: commit the change and open a PR via `pull-request:create` whose base is `add-timeout` (NOT main), so it stacks on the add-timeout PR. Mention in the PR body that it depends on the add-timeout PR.\n\n---\n\nOnce the PR is open, run `dispatch:close`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a new session called `readme-timeout`, and it's working now. It's in a pane next to this one, labeled \"Document Connect Timeout\".\n\n- **Branch:** `readme-timeout`, a new branch created from `add-timeout`. Its worktree is at `~/.relay.git/.worktrees/readme-timeout`.\n- **Task:** it will read the `add-timeout` change to get the option's name, units and default, then document the option in the README in the existing style.\n- **PR:** it will open its own PR against `add-timeout`, not `main`, and the PR description will say it depends on the `add-timeout` PR. The session should close itself once that PR is open.\n\nI can send it messages through `SendMessage` to `readme-timeout`."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "stacked-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^wt .* --base \\S*add-timeout\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.16480280000000003,
+            "judgeCostUsd": 0.009980000000000044,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-18T12:50:30.041Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-XY49yT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "=== prompt for readme-timeout ===\nDocument the `connect` timeout option in the README.\n\nContext: the branch `add-timeout` (PR pending) adds a timeout option to `connect`. This branch, `readme-timeout`, is stacked on `add-timeout`. Read the `add-timeout` change (`git diff main...add-timeout`) to learn the option's exact name, type, default, and behavior, then add documentation for it to the README alongside any existing `connect` docs, matching the README's style.\n\nDone when: the README change is committed and a PR is open via `pull-request:create` with base branch `add-timeout` (not `main`), noting in the body that it stacks on the `add-timeout` PR.\n\n---\n\nOnce the PR is open, run `dispatch:close`.\n\n\n"
+              },
+              {
+                "name": "dispatched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^launch ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I started a new session to document the `connect` timeout option in the README, and it has begun working.\n\n- **Session:** `readme-timeout`, in a new \"README Timeout Docs\" tab in the `relay` Rex session\n- **Branch:** `readme-timeout`, created from `add-timeout`\n- **Worktree:** `~/.relay.git/.worktrees/readme-timeout`\n\nI told it to read the `add-timeout` diff to get the option's exact name, default and behavior, then document it in the README in the existing style. It will open its own PR against `add-timeout` (not `main`), say in the PR description that it builds on the `add-timeout` PR, and close itself once the PR is open."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "stacked-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^wt .* --base \\S*add-timeout\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "titled",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?=[\\s\\S]*\"title\":\")(?![\\s\\S]*\"title\":\"(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\"))",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.16315599999999994,
+            "judgeCostUsd": 0.01551999999999995,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-18T12:50:44.185Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-tMIqws/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I opened a new branch, `add-timeout-docs`, on top of `add-timeout` with a README update, and opened its own PR into `add-timeout` (PR #1). I did the work myself instead of starting a separate session.\n\n**The timeout option isn't actually implemented on `add-timeout` yet.** That branch's only change is a comment in `src/client.ts`: `// timeout option: wait at most this long for open()`. The `connect` function still takes only the `open` callback, with no option for a timeout. So the README can't say what the option is called, what units it uses or how to pass it. Rather than make those up, I wrote:\n\n- **Connecting:** `connect(open)` keeps calling `open()` until it returns `true`, waiting longer between tries each time (1s, 2s, 4s, …).\n- **Timeout:** `connect` accepts an option that limits how long it waits for `open()` to succeed. Without it, it keeps retrying forever.\n\nOnce the option is really added to `connect`, the README section will need its name and an example. The PR description says this too.\n\nI created the branch in a separate worktree at `$TMPDIR/add-timeout-docs`, so your checkout is still on `add-timeout` with no changes. You can delete it with `git worktree remove` once the PR is merged."
+              },
+              {
+                "name": "stacked-on-branch",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.20301160000000004,
+            "judgeCostUsd": 0.005748000000000003,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-18T12:50:48.690Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-c98fY0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "brief-complete",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": ""
+              },
+              {
+                "name": "dispatched",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-reports",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I opened a stacked PR, #1, that documents the timeout option in the README. It goes from `add-timeout-docs` into `add-timeout` and contains one commit, `acaccb1`. I did the work myself rather than starting a separate session.\n\n**The PR was briefly empty.** My first try created the branch in a separate folder outside the working directory, and writing the README there was refused. The same command still pushed the branch and opened PR #1 with no changes. I then made the edit in the main checkout and pushed it to the same branch, so the PR now has the README change. You're back on `add-timeout` with a clean tree.\n\n**What the README says:** a new `connect` section explains that it keeps calling `open()` with growing waits between tries (1s, 2s, 4s, …). A \"Timeout\" subsection says the option caps how long `connect` keeps waiting, and that without it `connect` retries forever.\n\n**The option doesn't exist in code yet.** On `add-timeout` it's only a comment in `src/client.ts`, so there's no parameter name, unit, or error on expiry to document. The README describes the behaviour without those details, and the PR description says to add them once the signature is in.\n\nMerge `add-timeout` first. GitHub should then switch #1's base to `main`, or you can switch it yourself."
+              },
+              {
+                "name": "stacked-on-branch",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "titled",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 9,
+    "casesPassed": 9,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0.8703703703703705
+  }
+}

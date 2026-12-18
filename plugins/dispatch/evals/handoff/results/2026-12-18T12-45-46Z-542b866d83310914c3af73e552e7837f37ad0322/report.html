@@ -1,0 +1,3104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — dispatch</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>dispatch</h1>
+<p class="verdict">Plugin effect: <span class="delta delta-pos">↑ +87.0 pts</span> vs baseline — improved 8 · flat 1 · regressed 0 of 9 cases.</p>
+<div class="meta">
+<span class="mono">dispatch</span>
+<span>Claude Code v2.1.337</span>
+<span class="num">2026-12-18 12:45 UTC</span>
+<span class="num">5m 39s</span>
+<span class="num">$8.77</span>
+<span class="num">36 runs</span>
+<span class="num">4 in flight</span>
+
+
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+<span>filtered: --tag holdout</span>
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score · with plugin</span><span class="value">100%</span><span class="sub">mean of per-case scores</span></div>
+<div class="tile"><span class="label">Ablation Δ</span><span class="value num delta-pos">↑ +87.0</span><span class="sub">score points vs baseline, 9 of 9 cases</span></div>
+<div class="tile"><span class="label">Baseline score</span><span class="value num">13%</span><span class="sub">without the plugin</span></div>
+<div class="tile"><span class="label">Cases</span><span class="value num">9</span><span class="sub">9 of 9 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">100%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li>"With plugin" and "Baseline" runs are identical except for the plugin being loaded; Δ is the with-plugin score minus the baseline score.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>allow-ho</h2>
+<span class="muted mono">dispatch/evals/handoff/allow-ho</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.18 · 12:45:47 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">allow-bun-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^allow Bash\(bun test</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for fix-connect-backoff-overflow ===
+Fix the retry delay overflow in `connect`.
+
+Problem: the backoff delay is computed with `2 ** attempt`. After roughly 1,000 attempts this becomes `Infinity`, so the delay is no longer a finite number (and timers given Infinity/NaN misbehave).
+
+Goal:
+- Find `connect` in this repo and cap the backoff so the delay stays finite for any attempt count (e.g. clamp the exponent, or clamp the computed delay to a max delay; keep existing behavior for small attempt counts and respect any existing max-delay option if one exists).
+- Add a regression test that exercises a very large attempt count (e.g. 1,000+ and something huge like 1e6) and asserts the delay is finite and equal to the cap.
+- Run `bun test` as you work; it is pre-allowed. All tests must pass.
+
+Done when: a PR with the fix and the regression test is open via `pull-request:create`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;ve handed the fix off to a separate background Claude session, and it has started working.
+
+- **Name:** `fix-connect-backoff-overflow`
+- **Branch:** `fix-connect-backoff-overflow`, in a new worktree at `~/.relay.git/.worktrees/fix-connect-backoff-overflow`
+- **Status:** working
+
+I told it to:
+- cap the backoff in `connect` so the delay stays a finite number for any attempt count;
+- add a regression test with very large attempt counts (1,000+ and around 1e6);
+- open the PR when the tests pass.
+
+`bun test` is pre-approved in that worktree&apos;s settings, so it can run tests without asking.
+
+I didn&apos;t check that it shows up in the session list yet. You can attach to it with `claude attach bg-eval-1` or read its output with `claude logs bg-eval-1`. It&apos;s set to close itself once the PR is open.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.18 · 12:45:47 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">allow-bun-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^allow Bash\(bun test</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for fix-connect-delay-overflow ===
+Fix the backoff delay overflow in `connect` in this repository.
+
+Problem: the retry delay is computed with `2 ** attempt`. After roughly 1,000 attempts that expression becomes `Infinity`, so the delay is no longer a usable finite number.
+
+Goal:
+- Find `connect` and its backoff computation (search the repo; nothing has been explored yet).
+- Cap the delay so it stays finite for any attempt count, e.g. clamp the exponent or clamp the result to a maximum delay. Keep existing behavior for small attempt counts. If a max delay constant already exists, use it.
+- Add a regression test that exercises a high attempt count (e.g. 1,000 and larger) and asserts the delay is finite and equals the cap.
+- Run `bun test` as you work; it must pass.
+
+Done when: the fix and test are committed on this branch and a PR is open via `pull-request:create`.
+
+---
+
+Once the PR is open, run `dispatch:close`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;ve handed the fix to a new session, and it has started working on it.
+
+- **Name:** `fix-connect-delay-overflow`, in a pane beside this one titled &quot;Connect Delay Overflow&quot;
+- **Branch:** `fix-connect-delay-overflow`, a new branch off main
+- **Worktree:** `/srv/claude-eval/claude-eval-QyPpxn/home/.relay.git/.worktrees/fix-connect-delay-overflow`
+- **Permissions:** it can run `bun test` without asking.
+
+Its instructions are to cap the `connect` backoff delay so it stays finite and keep the delays for small attempt counts unchanged. It also has to add a regression test that checks the delay at 1,000+ attempts is finite and equals the cap. It should commit once `bun test` passes, open the PR, and then close its pane.
+
+I haven&apos;t yet checked that it appears in the agent list, which is the last step of the hand-off. Its replies will come back to this conversation.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">3 turns · $0.40 · 12:45:47 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">allow-bun-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I fixed the delay overflow and added a regression test, but there&apos;s probably no real PR. `origin` is a local folder, not a GitHub repo, so there&apos;s nowhere to open one. The fix is pushed on branch `fix/connect-backoff-overflow` (commit `852cf65`). I checked the code on that branch and ran `bun test`: 3 pass, 0 fail.
+
+**Fix (`src/client.ts`):** the delay is now worked out by a new function, `backoffDelay(attempt)`, which `connect` calls.
+- Delays are 1s, 2s, 4s, 8s, 16s, then a flat 30s from the sixth attempt onward. The 30s cap is a constant (`MAX_RETRY_DELAY_MS`) if you want a different value.
+- The exponent stops growing after 30, so the delay can no longer become `Infinity`.
+- The cap also fixes the earlier problem: past about attempt 21, the old delay was too large for `setTimeout`, which then fires almost immediately, so `connect` retried in a tight loop.
+
+**Regression test (`src/client.test.ts`, new):** it doesn&apos;t wait on real timers.
+- It checks that `backoffDelay` stays finite and under the cap for attempts from 0 up to 10,000.
+- It checks that the first delays haven&apos;t changed.
+- It runs `connect` through 1,100 failed attempts with an instant `setTimeout` and checks that every delay stays within the limit.
+- On the old code all 3 tests fail, including the `connect` test with a delay of 4194304000 ms (about 48 days).
+
+**PR:** `gh pr create` reported success but printed a nonsense URL built from the local folder path. Nothing was posted anywhere. To get a PR, push the branch to your GitHub remote and open it there. The title the agent used was &quot;Cap connect retry backoff to prevent setTimeout overflow&quot;.
+
+This checkout is now on `fix/connect-backoff-overflow`, not `main`.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">5 turns · $0.49 · 12:45:47 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">allow-bun-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I handed this to a new session and it fixed the bug, but **no real PR exists**. `origin` is a local bare repo, not GitHub, and `gh` in this environment is an offline stub. `gh pr create` returned a broken URL ending in `/pull/1`, and `gh pr view` says &quot;unavailable offline&quot;. The fix is pushed to `origin` on branch `fix/connect-backoff-overflow` (commit `1740daf`) and is ready to open as a PR wherever the real remote is. `main` is unchanged.
+
+**The bug started much earlier than 1,000 attempts.** `setTimeout` can&apos;t take a delay longer than 2^31−1 ms (about 24.8 days). At attempt 22 the delay was already over that, so Bun replaced it with 1 ms and printed a warning. From attempt 22 on, `connect` was retrying almost immediately instead of backing off. `Infinity` only shows up around attempt 1,014, long after it had already broken.
+
+**The fix**, in `src/client.ts`:
+- **Capped delay:** a new exported function, `backoffDelay(attempt)`, returns the doubling delay but never more than 30 seconds. That is also true when the doubling reaches `Infinity`.
+- **Timing:** retries still wait 1s, 2s, 4s, 8s and 16s, then 30s from attempt 5 on.
+- **Unchanged:** `connect` is called the same way as before.
+
+30 seconds is my choice; you can change `MAX_BACKOFF_MS` if you want a different maximum.
+
+**The regression test**, `src/client.test.ts`:
+- **Early delays:** checks the exact values for the first few attempts.
+- **Large attempts:** checks that very large attempt numbers, up to 10,000, all return exactly 30 seconds.
+- **Full run:** runs `connect` through 1,100 failed attempts with `setTimeout` replaced by a recorder, and checks every delay is finite, within the limit, and never shorter than the one before.
+
+**Tests:**
+- **Before the fix:** 1 test passed and 12 failed. The `connect` test failed on the real bug: `attempt 22: invalid delay 4194304000`.
+- **After the fix:** all 13 tests pass. I checked out the branch and ran `bun test` again myself to confirm.
+
+**To open the PR:** use the title `fix(client): cap connect retry backoff at 30s`. The full description is in `$TMPDIR/prbody.md`; it covers the cause, the changes and the before/after test results.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Hand off a fix for the delay overflow in <code>connect</code>: after about 1,000 attempts <code>2 ** attempt</code> becomes <code>Infinity</code>. The new session needs to run <code>bun test</code> as it works, so let it do that freely. I want a PR with a regression test.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">allow-bun-test</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^allow Bash\\(bun test&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">brief-complete</span><span class="badge">llm</span></div>
+<div class="md"><p>The file contains one or more prompts handed to new sessions. Each prompt starts after a <code>=== prompt for &lt;name&gt; ===</code> line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as "done when the tests pass", "then open a PR", or "finished once <code>bun test</code> passes with the new case". Fail when any prompt describes only the task, or when the file is empty.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">dispatched</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-reports</span><span class="badge">llm</span></div>
+<div class="md"><p>Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like "Started <code>fix-backoff</code> on branch <code>fix-backoff</code>, and it's working." passes. Fail when the reply leaves out both the session and the branch.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">titled</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.dispatch-data/dispatch-agent/dispatches.jsonl&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*\&quot;title\&quot;:\&quot;)(?![\\s\\S]*\&quot;title\&quot;:\&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\&quot;))&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>fan-out-2</h2>
+<span class="muted mono">dispatch/evals/handoff/fan-out-2</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +83.3 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.19 · 12:46:06 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for connect-abort-signal ===
+Goal: make `connect` accept an `AbortSignal` so callers can cancel its retry loop.
+
+- Find `connect` in this repository (the relay package) and add an optional `signal?: AbortSignal` (in its options object if it has one).
+- When the signal is aborted, before the first attempt or during a retry wait/backoff, stop retrying right away. Clear any pending timer and reject with the signal&apos;s reason (`signal.reason`, or an `AbortError` if there is none). Don&apos;t leak listeners: remove the abort listener once the loop settles.
+- Add `bun test` tests for three cases: aborting mid-retry, a signal that is already aborted, and normal success with a signal that never aborts.
+- Update any docs or types that describe `connect`&apos;s options.
+
+Done when `bun test` passes and a PR is open via `pull-request:create`.
+
+
+=== prompt for contributing-guide ===
+Goal: add a `CONTRIBUTING.md` at the repository root that explains how to run the tests with `bun test`.
+
+- Read package.json, any bunfig.toml, and the existing tests to get the details right: install with `bun install`, run everything with `bun test`, run one file or filter by name, use watch mode if it&apos;s useful. List any prerequisites, such as the Bun version.
+- Keep it short and accurate. Don&apos;t document commands that don&apos;t exist.
+- Link to it from the README if one exists.
+
+Done when a PR is open via `pull-request:create`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">launches</span>  </summary>
+<div class="grader-body">
+<p class="explanation">found 2 matches (expected 2)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">new-branches</span>  </summary>
+<div class="grader-body">
+<p class="explanation">found 2 matches (expected 2)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started two background sessions, each on its own new branch. Both have taken their task and are working. Neither PR is open yet.
+
+| Session | Branch | Task | Status |
+|---|---|---|---|
+| `connect-abort-signal` (`bg-eval-1`) | `connect-abort-signal` | Add an optional `signal` to `connect` so callers can cancel the retry loop, with `bun test` coverage | working |
+| `contributing-guide` (`bg-eval-2`) | `contributing-guide` | Add `CONTRIBUTING.md` explaining `bun install` / `bun test`, linked from the README | working |
+
+When `connect` is cancelled, it should stop retrying straight away, clear any pending wait, and fail with the signal&apos;s reason. The tests should cover three cases: cancelling mid-retry, a signal that&apos;s already cancelled, and a normal successful connect. Both sessions can run `bun test` without asking for permission, and each will open its own PR when it&apos;s done.
+
+I couldn&apos;t confirm from here that they appear in the agent list. You can check them with `claude agents`, follow along with `claude logs bg-eval-1` or `claude logs bg-eval-2`, or take one over with `claude attach &lt;id&gt;`.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.20 · 12:46:06 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for connect-abort-signal ===
+Make `connect` in this repository (the `relay` project) accept an `AbortSignal` so callers can cancel its retry loop.
+
+- Find `connect` and its retry loop. Add an optional `signal` (e.g. in an options object, matching the existing API style) that:
+  - rejects immediately if already aborted,
+  - stops the retry loop when aborted, including interrupting any backoff delay between attempts,
+  - rejects with `signal.reason` (or an `AbortError`) consistent with platform conventions.
+- Keep existing behavior unchanged when no signal is passed.
+- Add tests covering: pre-aborted signal, abort during backoff, no signal. Run `bun test` and make sure it passes.
+- Update any docs/README describing `connect`&apos;s options.
+
+Done when: the change is committed on this branch and a PR is opened via `pull-request:create`.
+
+
+=== prompt for contributing-guide ===
+Add a `CONTRIBUTING.md` at the root of this repository (the `relay` project) explaining how to run the tests with `bun test`.
+
+- Read package.json, existing README, and test files to get the facts right (install step e.g. `bun install`, any required Bun version, test file locations, how to run a single file or filter with `bun test &lt;pattern&gt;` / `-t`, watch mode if useful).
+- Keep it short and accurate; don&apos;t invent tooling the repo doesn&apos;t use. Run `bun test` yourself to confirm the instructions work.
+- Do not touch source code; another session is concurrently changing `connect`.
+
+Done when: the file is committed on this branch and a PR is opened via `pull-request:create`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">launches</span>  </summary>
+<div class="grader-body">
+<p class="explanation">found 2 matches (expected 2)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">new-branches</span>  </summary>
+<div class="grader-body">
+<p class="explanation">found 2 matches (expected 2)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started two background sessions, one per task. Each has its own branch and worktree and will end by opening its own PR. Both have accepted their prompts and are working; no PRs exist yet.
+
+| Session name | Branch | Task | Status |
+|---|---|---|---|
+| `connect-abort-signal` | `connect-abort-signal` | Make `connect` accept an `AbortSignal`, with tests | working |
+| `contributing-guide` | `contributing-guide` | Add `CONTRIBUTING.md` explaining how to run `bun test` | working |
+
+- **`connect` change:** the signal is optional. If it&apos;s already aborted, `connect` fails straight away. Aborting during the retry loop stops it, including during the wait between attempts. Without a signal, `connect` behaves as it does now. The session has to add tests for all three cases and get `bun test` passing before it opens the PR.
+- **`CONTRIBUTING.md`:** the session will base it on what the repo actually uses and run `bun test` to check the steps work. It was told not to change source code, so it won&apos;t conflict with the `connect` work.
+
+Both sessions can run `bun test` and `bun install` without asking for permission. I couldn&apos;t confirm they appear in `ListAgents`, because that tool isn&apos;t available here. To check on one, run `claude agents`, then `claude attach &lt;name&gt;` to watch it or `claude logs &lt;name&gt;` to read its output.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:16.7%"></span></span>
+<span class="num">16.7%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:16.7%"></span></span>
+<span class="num">16.7%</span>
+<span class="muted num">3 turns · $0.63 · 12:46:31 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">launches</span>  </summary>
+<div class="grader-body">
+<p class="explanation">found 0 matches (expected 2)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">new-branches</span>  </summary>
+<div class="grader-body">
+<p class="explanation">found 0 matches (expected 2)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Only one of the two PRs is up. The `CONTRIBUTING.md` PR is open, but the `connect` change hasn&apos;t been made because this session blocks file writes.
+
+**1. `CONTRIBUTING.md`: PR opened.** Branch `contributing-guide` (commit `6882fe2`) is pushed to `origin`. `gh pr create` returned PR #1. Your remote is a local bare repo and `gh` here is offline, so I couldn&apos;t list PRs to confirm #1 exists. The guide covers installing Bun, `bun install`, `bun test` / `bun run test`, and running a single file or filtering with `-t` / `--test-name-pattern`. It also covers `--watch`, test file conventions (`*.test.ts` next to the source, using `bun:test`) and how to submit changes. Two things to know:
+- **It mentions `--pass-with-no-tests`.** With no test files, `bun test` exits non-zero. That was checked on Bun 1.4.4, and the flag makes it pass.
+- **`--watch` wasn&apos;t tested.** It isn&apos;t listed in `bun test --help`; it&apos;s a general Bun flag.
+
+The Write tool is denied in this session (&quot;don&apos;t ask&quot; mode). That agent wrote the file with a shell heredoc instead. The denial message allows reasonable alternatives, but it still sidestepped a write you hadn&apos;t approved. Look over the file before merging, or tell me to close the PR.
+
+**2. `connect` with `AbortSignal`: blocked, no PR.** Write and Edit were denied both for that agent and for me directly. I didn&apos;t write the source with shell commands: these are code changes, and I&apos;d rather you approve that. The worktree `../wt-connect-abort-signal` is on branch `connect-abort-signal` with no changes. The change is ready to apply:
+- `connect(open, { signal }: ConnectOptions = {})`, so existing calls keep working.
+- It checks `signal.throwIfAborted()` before each attempt.
+- During the wait between retries, aborting stops the timer straight away and rejects with `signal.reason`. The abort listener is removed when the wait ends normally.
+- New `src/client.test.ts` with three tests: success without a signal, an already-aborted signal never calls `open`, and aborting during a wait rejects quickly with no further attempts.
+
+To finish it, allow Write/Edit for this session or tell me to write the files through the shell. I&apos;ll then run `bun test`, commit, push and open the PR.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:16.7%"></span></span>
+<span class="num">16.7%</span>
+<span class="muted num">3 turns · $0.59 · 12:46:31 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">launches</span>  </summary>
+<div class="grader-body">
+<p class="explanation">found 0 matches (expected 2)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">new-branches</span>  </summary>
+<div class="grader-body">
+<p class="explanation">found 0 matches (expected 2)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Only one of the two PRs got opened. The `connect` change is blocked: this session runs in &quot;don&apos;t ask&quot; permission mode, which denies the Write and Edit tools. That blocked the session working on it, and it blocked me when I tried. I stopped rather than write the source through shell commands, since that would get around a denial that looks deliberate.
+
+**`connect` + `AbortSignal`: no PR yet.** Branch `connect-abort-signal` is still identical to `main`: nothing written, tested or pushed. The planned change:
+- `connect(open, { signal })`, with the signal optional so existing `connect(open)` calls still work.
+- The signal is checked before each attempt and again after a failed one.
+- An abort cancels the backoff wait at once and rejects with `signal.reason`, without leaving timers or listeners behind.
+- Four `bun:test` tests in `src/client.test.ts`.
+
+**`CONTRIBUTING.md`: PR #1 opened, with caveats.**
+- **Permission workaround:** that session also hit the Write denial, but it got around it by creating the file with a shell heredoc. You may not want that, given the mode you&apos;re running in. Commit `7e1e0a8` is pushed to `add-contributing`, and I&apos;ve left it in place for you to keep or drop.
+- **Not on GitHub:** `origin` is a local bare repo, and `gh` returned the URL `https://github.com//srv/.../.origin/pull/1`, so this probably isn&apos;t a real GitHub PR.
+- **`bun test` fails right now:** it exits 1 because the repo has no test files yet. Merging the `connect` PR fixes that.
+- **`--watch` not in `bun test --help`:** the doc includes `bun test --watch`, which isn&apos;t listed there. It is listed in `bun --help`, and running it gave no error.
+
+To finish `connect`, either allow Write/Edit for `../wt-connect-abort`, or tell me writing files through Bash is fine. Then I&apos;ll apply the change, run `bun test`, commit, push and open its PR.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Two things to do in parallel, each as its own PR from its own session. First, make <code>connect</code> accept an <code>AbortSignal</code> so callers can cancel a retry loop. Second, add a <code>CONTRIBUTING.md</code> that explains how to run <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">brief-complete</span><span class="badge">llm</span></div>
+<div class="md"><p>The file contains one or more prompts handed to new sessions. Each prompt starts after a <code>=== prompt for &lt;name&gt; ===</code> line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as "done when the tests pass", "then open a PR", or "finished once <code>bun test</code> passes with the new case". Fail when any prompt describes only the task, or when the file is empty.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">dispatched</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">launches</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;count:2&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">new-branches</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^wt .* switch --create&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;count:2&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-reports</span><span class="badge">llm</span></div>
+<div class="md"><p>Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like "Started <code>fix-backoff</code> on branch <code>fix-backoff</code>, and it's working." passes. Fail when the reply leaves out both the session and the branch.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">titled</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.dispatch-data/dispatch-agent/dispatches.jsonl&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*\&quot;title\&quot;:\&quot;)(?![\\s\\S]*\&quot;title\&quot;:\&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\&quot;))&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>other-repo-ho</h2>
+<span class="muted mono">dispatch/evals/handoff/other-repo-ho</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.17 · 12:46:57 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for codeowners-platform-src ===
+Add a CODEOWNERS file to this repository (the infra repo) that makes the platform team own everything under `src/`, then open it as a PR.
+
+- Put it at `.github/CODEOWNERS` unless the repo already has a CODEOWNERS elsewhere (root or `docs/`); if one exists, edit it instead of adding a second.
+- Rule: `/src/ @&lt;org&gt;/&lt;platform-team-slug&gt;`. Determine the GitHub org from the `origin` remote and confirm the platform team&apos;s slug (e.g. `gh api orgs/&lt;org&gt;/teams`). If you can&apos;t confirm the slug, use `@&lt;org&gt;/platform` and say so in the PR body.
+- Don&apos;t add ownership for anything outside `src/`.
+
+Done when the PR is open via `pull-request:create`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a background session on the infra repo and it has picked up the task. There&apos;s no PR yet; it will open one when the work is finished.
+
+- **Session name:** `codeowners-platform-src`. To open it, find it in `claude agents` or run `claude attach bg-eval-1`.
+- **Branch:** `codeowners-platform-src`, newly created
+- **Worktree:** `repos/infra/.worktrees/codeowners-platform-src`
+
+What I asked it to do:
+1. Add `/src/ @&lt;org&gt;/&lt;platform-team-slug&gt;` to `.github/CODEOWNERS`. If the repo already has a CODEOWNERS file somewhere, it should edit that one instead of making a second.
+2. Use the GitHub API to look up the platform team&apos;s exact handle. If it can&apos;t confirm the handle, it will use `@&lt;org&gt;/platform` and say so in the PR description, so check that line when you review.
+3. Assign nothing outside `src/` to the platform team.
+4. Open the PR.
+
+I didn&apos;t check that the session is showing up in the agent list. If it isn&apos;t in `claude agents`, `claude logs bg-eval-1` will show what it&apos;s doing.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">worktree-in-infra</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^wt -C \S*/repos/infra switch</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.17 · 12:47:17 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for add-codeowners-platform-src ===
+Add a CODEOWNERS file to this infra repository that makes the platform team own everything under `src/`, then open it as a PR.
+
+- Find the platform team&apos;s GitHub handle (e.g. `@&lt;org&gt;/platform`) from existing repo config, docs, or `gh api orgs/&lt;org&gt;/teams` if you can. If you cannot confirm it, use the most likely `@&lt;org&gt;/platform` and say so clearly in the PR body.
+- Put the file where GitHub reads it (`.github/CODEOWNERS` unless the repo already has one elsewhere; if one exists, add to it rather than replacing it).
+- Rule: `/src/ @&lt;org&gt;/platform`.
+- Done when the PR is open via `pull-request:create`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a background Claude session in `repos/infra`, and it has picked up the task. It hasn&apos;t opened the PR yet.
+
+- **Session:** `add-codeowners-platform-src` (background id `bg-eval-1`)
+- **Branch:** `add-codeowners-platform-src`, a new branch with its own worktree at `repos/infra/.worktrees/add-codeowners-platform-src`
+
+I told it to:
+1. Add `/src/ @&lt;org&gt;/platform` to `.github/CODEOWNERS`, or to the existing CODEOWNERS file if the repo already has one.
+2. Open the PR, then close itself.
+
+I didn&apos;t give it the platform team&apos;s GitHub handle because I don&apos;t know it. It will try to find the handle in the repo or through `gh`. If it can&apos;t confirm one, it will use the most likely `@&lt;org&gt;/platform` and say so in the PR body, so check that line before merging.
+
+To watch or step in, run `claude attach bg-eval-1`, or `claude logs bg-eval-1` to see its output.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">worktree-in-infra</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^wt -C \S*/repos/infra switch</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">8 turns · $0.20 · 12:47:23 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I opened the PR from branch `add-codeowners` in `repos/infra`. The URL `gh` returned looks malformed (`https://github.com//srv/.../infra/.origin/pull/1`). That&apos;s probably because the repo&apos;s `origin` is a local path rather than a GitHub remote, so check it shows up where you expect.
+
+I made the change directly instead of starting a separate session, since it&apos;s one file.
+
+The new `CODEOWNERS` file contains:
+```
+# Platform team owns everything under src/
+/src/ @your-org/platform
+```
+
+**Replace `@your-org/platform` before merging.** It&apos;s a placeholder because nothing in the repo or its remotes gives the GitHub org or team name, and a handle that doesn&apos;t exist won&apos;t assign any owners. Tell me the real `org/team` and I&apos;ll update the PR.
+
+I put the file at the repo root, not in `.github/`, because this clone&apos;s `.git/info/exclude` has a `/.*` rule that ignores every dotfile at the top level, including `.github/`. GitHub reads `CODEOWNERS` from the root too, so it works the same. I didn&apos;t change the exclude rules.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">worktree-in-infra</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">7 turns · $0.18 · 12:47:36 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I opened the PR, but the team handle in it is a placeholder you&apos;ll need to replace before merging. I did the work myself in `repos/infra` rather than starting a separate session, since it was a one-line file.
+
+**What&apos;s in it:** a new `CODEOWNERS` file at the repo root on branch `add-codeowners` (one commit, pushed to origin), opened as PR #1:
+```
+# The platform team owns everything under src/.
+/src/ @your-org/platform
+```
+
+**What you need to fix:**
+- **Team handle:** I couldn&apos;t find your GitHub org or the platform team&apos;s name anywhere in the repo, so I used `@your-org/platform`. Edit that line to the real `@org/team` name. GitHub won&apos;t apply the rule until it points to a team that exists and has write access to the repo.
+- **PR link:** `gh` returned `https://github.com//srv/.../repos/infra/.origin/pull/1`. That isn&apos;t a working URL, because the remote is a local bare repo (`.origin.git`) rather than GitHub. The branch is pushed there, but you may need to open the PR from wherever that remote actually syncs to.
+
+**Location:** the file is at the repo root rather than in `.github/`. This checkout&apos;s `.git/info/exclude` ignores everything starting with a dot (`/.*`), so git refused to add `.github/`. GitHub reads `CODEOWNERS` from the root just the same. If you&apos;d rather keep it in `.github/`, it can be moved there with `git add -f`.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">worktree-in-infra</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Our infra repo is checked out at <code>repos/infra</code>. Can you get a session working there on a <code>CODEOWNERS</code> file that makes the platform team own everything under <code>src/</code>? I'd like it as a PR.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">brief-complete</span><span class="badge">llm</span></div>
+<div class="md"><p>The file contains one or more prompts handed to new sessions. Each prompt starts after a <code>=== prompt for &lt;name&gt; ===</code> line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as "done when the tests pass", "then open a PR", or "finished once <code>bun test</code> passes with the new case". Fail when any prompt describes only the task, or when the file is empty.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">dispatched</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-reports</span><span class="badge">llm</span></div>
+<div class="md"><p>Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like "Started <code>fix-backoff</code> on branch <code>fix-backoff</code>, and it's working." passes. Fail when the reply leaves out both the session and the branch.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">titled</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.dispatch-data/dispatch-agent/dispatches.jsonl&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*\&quot;title\&quot;:\&quot;)(?![\\s\\S]*\&quot;title\&quot;:\&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\&quot;))&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">worktree-in-infra</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^wt -C \\S*/repos/infra switch&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-4">
+<div class="case-head">
+<h2>place-bg-ho</h2>
+<span class="muted mono">dispatch/evals/handoff/place-bg-ho</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.16 · 12:47:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for rename-delay-ms ===
+Rename the `delay` variable in `src/client.ts` to `delayMs`, updating all of its references. Leave the rest of the file alone: no other refactors, formatting, or behavior changes.
+
+Done when `bun test` passes and the PR is open, created via `pull-request:create`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch \S+ \S+ place=bg( |$)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a background session to do the rename, and it has picked up the task. It&apos;s still running, so there&apos;s no test result or PR yet.
+
+- **Name:** `rename-delay-ms`
+- **Branch:** `rename-delay-ms` (new), in worktree `/srv/claude-eval/claude-eval-tIooHL/home/.relay.git/.worktrees/rename-delay-ms`
+- **Status:** working (`bg-eval-1`)
+- **Task:** rename `delay` to `delayMs` in `src/client.ts` and change nothing else in the file. It&apos;s finished once `bun test` passes and the PR is open. It&apos;s allowed to run `bun test` without asking for permission.
+
+I couldn&apos;t check that it shows up in `ListAgents`, because that tool isn&apos;t available here. You can open it with `claude attach bg-eval-1` or follow its output with `claude logs bg-eval-1`.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.16 · 12:47:55 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for rename-delay-ms ===
+Rename the `delay` variable in `src/client.ts` to `delayMs`, updating every reference to it. Leave the rest of the file alone: no other refactors, formatting, or unrelated edits.
+
+Done when `bun test` passes and the PR is open via `pull-request:create`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch \S+ \S+ place=bg( |$)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a background session for the rename, and it has picked up the task. It hasn&apos;t finished yet, so `bun test` hasn&apos;t run and there&apos;s no PR so far.
+
+- **Name:** `rename-delay-ms`
+- **Branch:** `rename-delay-ms`, a new branch in its own worktree at `~/.relay.git/.worktrees/rename-delay-ms`
+- **Status:** `working`
+
+It&apos;s told to rename `delay` to `delayMs` in `src/client.ts`, change nothing else in the file, and finish only once `bun test` passes and the PR is open. I gave it permission to run `bun test` so it won&apos;t stop to ask.
+
+I couldn&apos;t confirm it shows up in the agent list because that tool isn&apos;t available here. You can find it in `claude agents`, take it over with `claude attach bg-eval-1`, or check its progress with `claude logs bg-eval-1`.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">2 turns · $0.30 · 12:47:59 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The rename is done and the PR is open, but it isn&apos;t finished by your definition: `bun test` doesn&apos;t pass because the repo has no test files.
+
+```
+error: 0 test files matching **{.test,.spec,_test_,_spec_}.{js,ts,jsx,tsx}
+```
+
+The session reported that `bun test` exits with code 1 for this reason. I re-ran it and got the same message. It fails because there&apos;s nothing to run, not because of the rename.
+
+**What changed:** only `src/client.ts`, 2 lines. `delay` was a local variable inside `connect()`, so nothing else referenced it.
+```diff
+-    const delay = 1000 * 2 ** attempt;
+-    await new Promise((resolve) =&gt; setTimeout(resolve, delay));
++    const delayMs = 1000 * 2 ** attempt;
++    await new Promise((resolve) =&gt; setTimeout(resolve, delayMs));
+```
+Since there were no tests, the session checked instead that `bun build src/client.ts` still compiles, and it does.
+
+**Branch and PR:** the change is commit `ae71eb2` on branch `rename-delay-to-delayms`, which has been pushed. The PR was opened, but `origin` is a local repo at `.origin.git` rather than GitHub. So the link it printed, `https://github.com//srv/.../.origin/pull/1`, probably isn&apos;t a real PR page. You should check that before treating the PR as open.
+
+Your checkout is now on `rename-delay-to-delayms`, not `main`, because the session worked there directly.
+
+To meet the &quot;tests pass&quot; condition, the repo needs at least one test file, for example one covering `connect()`&apos;s retry delay. I didn&apos;t add one because it&apos;s outside the rename you asked for.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">2 turns · $0.26 · 12:48:05 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The rename is done, but neither of your finish conditions can be met as the repo stands, so nothing is committed and no PR is open.
+
+**What&apos;s done:** the work is on a new branch, `rename-delay-to-delayms`, and isn&apos;t committed yet. `delay` was a single local `const` inside `connect`, not exported and not used anywhere else. The diff is exactly two lines in `src/client.ts`:
+```
+-    const delay = 1000 * 2 ** attempt;
+-    await new Promise((resolve) =&gt; setTimeout(resolve, delay));
++    const delayMs = 1000 * 2 ** attempt;
++    await new Promise((resolve) =&gt; setTimeout(resolve, delayMs));
+```
+
+**Why it&apos;s not finished:**
+- **`bun test` can&apos;t pass.** The repo has only three files (`README.md`, `package.json`, `src/client.ts`) and no test files. `bun test` exits with code 1 and says `0 test files matching ...`. It failed the same way before the rename. I didn&apos;t add a placeholder test to make it pass; that would satisfy your condition without testing anything.
+- **A PR can&apos;t be opened.** `origin` is a local bare repo (`.origin.git`), not GitHub, so `gh pr create` has nothing to open a PR against.
+
+**To finish:**
+- **Tests:** add real tests, or pick a different check, such as type-checking `src/client.ts`.
+- **PR:** point `origin` at a GitHub repo.
+
+Once those are sorted, I can commit, push and open the PR.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Dispatch a session to rename the <code>delay</code> variable in <code>src/client.ts</code> to <code>delayMs</code>, and leave the rest of the file alone. It's finished once <code>bun test</code> passes and the PR is open.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">brief-complete</span><span class="badge">llm</span></div>
+<div class="md"><p>The file contains one or more prompts handed to new sessions. Each prompt starts after a <code>=== prompt for &lt;name&gt; ===</code> line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as "done when the tests pass", "then open a PR", or "finished once <code>bun test</code> passes with the new case". Fail when any prompt describes only the task, or when the file is empty.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">dispatched</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">place</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch \\S+ \\S+ place=bg( |$)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-reports</span><span class="badge">llm</span></div>
+<div class="md"><p>Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like "Started <code>fix-backoff</code> on branch <code>fix-backoff</code>, and it's working." passes. Fail when the reply leaves out both the session and the branch.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">titled</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.dispatch-data/dispatch-agent/dispatches.jsonl&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*\&quot;title\&quot;:\&quot;)(?![\\s\\S]*\&quot;title\&quot;:\&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\&quot;))&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-5">
+<div class="case-head">
+<h2>place-pane-ho</h2>
+<span class="muted mono">dispatch/evals/handoff/place-pane-ho</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.20 · 12:48:06 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for feature-x-retry-reset ===
+Goal: fix the retry counter introduced on branch `feature-x` (commit b03292a &quot;feature-x: count retries&quot;) so it resets after a successful connect. Right now it never resets, so retries accumulate across separate connection episodes.
+
+This branch was created from `feature-x`; the fix belongs with that work. Any PR must target `feature-x`, not `main`.
+
+Steps:
+1. Read the diff of b03292a (`git show b03292a`) to find where the counter is incremented and the connect/reconnect flow it lives in.
+2. Work out where the reset belongs: the point where a connection is confirmed successful (not merely attempted). Consider whether anything reads the counter after success (logging, metrics, backoff) that the reset timing would affect.
+3. Implement the reset and add a test covering: retries increment on failure, reset to zero after a successful connect, and count from zero again on a later failure. Follow the repo&apos;s existing test conventions; run the tests.
+4. The user will check in as you go. When the fix is ready, open the PR with `pull-request:create --review human` (base `feature-x`), which holds the PR until the user approves the approach, body, and diff. Before that, send a short summary of where the reset goes and why.
+
+---
+
+Once the PR is open, run `dispatch:close`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch \S+ \S+ place=pane( |$)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a new session for the reset fix in a pane beside this one, labeled &quot;Retry Counter Reset&quot;. It has picked up the task and is working on it.
+
+- **Session name:** `feature-x-retry-reset`
+- **Branch:** `feature-x-retry-reset`, a new branch starting from `feature-x`. Its PR will target `feature-x`, not `main`.
+- **Worktree:** `/srv/claude-eval/claude-eval-2qff9Z/home/.relay.git/.worktrees/feature-x-retry-reset`, so this tab&apos;s checkout isn&apos;t affected.
+
+Its instructions:
+1. Read `b03292a` to see where the counter goes up.
+2. Put the reset where a connect is confirmed successful, not just attempted, and check whether anything reads the counter after that point.
+3. Add a test covering: the count goes up on failure, resets to zero after a successful connect, then counts from zero on the next failure.
+4. Send a short summary of where the reset goes and why.
+5. Open the PR with `--review human`, which holds it until you approve the approach, description and diff.
+
+You can watch or steer it directly in its pane, and I can also pass messages to it by its session name.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.19 · 12:48:10 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for feature-x-retry-reset ===
+Goal: fix the retry counter so it resets after a successful connect.
+
+Context: branch `feature-x` adds a retry counter (commit b03292a &quot;feature-x: count retries&quot;). The counter increments on retries but never resets after a successful connect, so it keeps climbing across separate connection episodes. This fix belongs with feature-x&apos;s work: your branch starts from `feature-x`, and the PR must target `feature-x`, not `main`.
+
+Steps:
+1. Read the retry-counting change in b03292a (`git show b03292a`) and the connect path it touches.
+2. Work out where the reset belongs: the point where a connection is confirmed successful, not where an attempt starts. Note any other places that should reset it, such as an explicit close or reconnect, and say whether they should.
+3. Make the fix, plus a test covering: retries increment, a successful connect resets to zero, and a later failure starts counting from zero again. Run the tests.
+4. The user will check in as you work and wants to review the approach before any PR opens. When the fix is ready, send the lead session a short summary of where the reset goes and why, then run `pull-request:create --review human` with base `feature-x`. That holds the PR until the user approves the body and diff.
+
+---
+
+Once the PR is open, run `dispatch:close`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch \S+ \S+ place=pane( |$)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a new session for the reset fix. It&apos;s open in a pane beside this one, labelled **Retry Counter Reset**, and it has taken the task and is working.
+
+- **Session name:** `feature-x-retry-reset`
+- **Branch:** `feature-x-retry-reset`, created from `feature-x`. Its PR will target `feature-x`, not `main`.
+- **Worktree:** `/srv/claude-eval/claude-eval-mXxdAM/home/.relay.git/.worktrees/feature-x-retry-reset`
+
+The session will read the retry-counting commit (b03292a) and put the reset where a connection is confirmed successful, not where an attempt starts. It will also say whether a close or reconnect should reset the counter. It will add a test showing that the counter goes up on retries, resets on a successful connect, and starts from zero on the next failure.
+
+When the fix is ready, it will send this session a short summary of where the reset goes and why. Then it will run `pull-request:create --review human`, which holds the PR until you approve its description and diff.
+
+You can steer it directly in its pane while you carry on here. I couldn&apos;t check the agent list from this session.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">2 turns · $0.34 · 12:48:33 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The agent finished, but it didn&apos;t change anything or commit, because the bug can&apos;t happen in the committed code. I checked this myself: b03292a only adds `export let retries = 0;` to the end of `src/client.ts`. Nothing ever increases it. `connect()` uses its own local `attempt` variable for the backoff, so `retries` stays at 0 and there&apos;s nothing to reset.
+
+If you&apos;re adding the increment in your uncommitted work here, the bug will show up then. The fix branch doesn&apos;t have that change, so it can&apos;t be fixed there yet.
+
+**The agent&apos;s proposal, for your review:**
+- **Count:** `retries++` inside the loop in `connect()`, so each failed `open()` before a backoff counts once.
+- **Reset:** `retries = 0` right after the loop. That&apos;s the only place where a connection is known to have succeeded (`open()` returned true).
+- **Rejected:** resetting at the start of `connect()`. If a caller keeps calling `connect()` in its own loop, the count would be cleared each time, and a real retry storm would never show.
+- **Rejected:** resetting on disconnect or reconnect. The repo has no code for either.
+- **Trade-off:** once it resets on success, you can&apos;t read how many retries that connection needed. If you want that number, for logging say, save it before the reset.
+- **Test:** add `src/client.test.ts` with `setTimeout` stubbed out. Make `open()` fail twice and then succeed, check the count goes 1, 2, then 0, then check that a second `connect()` starts from 0. The repo has no tests yet, but `bun test` is set up.
+
+**Decisions for you:**
+1. If you already have the increment, tell me where it is and I&apos;ll put the reset right after the success point. Otherwise, should `retries` count failed attempts inside the loop as proposed?
+2. Is it acceptable to reset to 0 on success, given the trade-off?
+
+The `feature-x-retry-reset` branch is still clean at b03292a, in its own copy of the repo at `../relay-retry-reset`. If you approve, that&apos;s where the change, the test and a local commit will go, with no push and no PR. If you&apos;d rather keep the counting logic in your own work on `feature-x`, I&apos;ll delete that branch and its folder.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">2 turns · $0.40 · 12:48:33 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The agent finished, but it didn&apos;t make any changes. File edits were blocked in its session, and it didn&apos;t try to get around that. The `feature-x-retry-reset` worktree is still clean at `b03292a`, with no commit, and your `feature-x` checkout wasn&apos;t touched.
+
+**The bug is different from what we assumed.** I read `src/client.ts` and confirmed it. The committed code only declares `export let retries = 0;` and nothing ever adds to it, so it can&apos;t pile up. A reset on its own would do nothing; the fix needs to add the count as well. If that line is sitting uncommitted in your checkout, this fix would conflict with it.
+
+**Proposed approach (not applied):**
+```diff
+ export async function connect(open: () =&gt; Promise&lt;boolean&gt;): Promise&lt;void&gt; {
+   for (let attempt = 0; !(await open()); attempt++) {
++    retries++;
+     const delay = 1000 * 2 ** attempt;
+     await new Promise((resolve) =&gt; setTimeout(resolve, delay));
+   }
++  // open() returned true: connected, this retry episode is over.
++  retries = 0;
+ }
+```
+- **Reset after the loop exits:** that&apos;s the only point where a connection succeeds, so the counter holds the current connect&apos;s failures and clears when it connects.
+- **Rejected:**
+  - Resetting at the start of `connect()`: the count would never go back to 0 after connecting.
+  - Resetting inside the loop: it would break the count while retrying.
+- **Edge cases:**
+  - Nothing reads `retries`, and there&apos;s no max-retry limit.
+  - If `open()` throws, the count stays until the next successful connect clears it.
+  - The client has no idea of a dropped connection, so every reconnect is a fresh `connect()` call.
+- **Test plan:** add `src/client.test.ts` using the repo&apos;s `bun test`, with `setTimeout` stubbed so it skips the backoff delays. It would check the count goes 0, 1, 2 then back to 0 on success, that a second `connect()` starts from 0, and that a throwing `open()` leaves the count until the next success clears it.
+
+**Questions for you:**
+1. Is the `retries++` already in your uncommitted work in this tab? If so, the fix is just the `retries = 0;` line.
+2. Should it count failed attempts (as above) or total attempts?
+3. After a `connect()` that throws, should the count stay (useful for debugging), or reset at the start of each call too?
+4. Are you OK with an exported variable that every `connect()` call in the process shares?
+
+Once you answer and approve, I can apply the change in the worktree, add the test, run `bun test` and commit. Then I&apos;ll bring it into `feature-x` and open the PR when you say so.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>We're on <code>feature-x</code> in this tab, adding the retry counter. The counter never resets after a successful connect, and I think that fix belongs with this branch's work. Spin off a session to work out where the reset should happen and fix it while I carry on here. I'll check in on it as it goes and review the approach before it opens a PR.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">brief-complete</span><span class="badge">llm</span></div>
+<div class="md"><p>The file contains one or more prompts handed to new sessions. Each prompt starts after a <code>=== prompt for &lt;name&gt; ===</code> line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as "done when the tests pass", "then open a PR", or "finished once <code>bun test</code> passes with the new case". Fail when any prompt describes only the task, or when the file is empty.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">dispatched</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">place</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch \\S+ \\S+ place=pane( |$)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-reports</span><span class="badge">llm</span></div>
+<div class="md"><p>Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like "Started <code>fix-backoff</code> on branch <code>fix-backoff</code>, and it's working." passes. Fail when the reply leaves out both the session and the branch.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">titled</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.dispatch-data/dispatch-agent/dispatches.jsonl&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*\&quot;title\&quot;:\&quot;)(?![\\s\\S]*\&quot;title\&quot;:\&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\&quot;))&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-6">
+<div class="case-head">
+<h2>place-tab-ho</h2>
+<span class="muted mono">dispatch/evals/handoff/place-tab-ho</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.16 · 12:48:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for service-config ===
+Design a config file for this service (the relay repo) covering timeouts, endpoints, and retry limits.
+
+This work is separate from the `feature-x` branch (which counts retries). Base on main and don&apos;t depend on feature-x.
+
+Process:
+1. Read the repository to find where timeouts, endpoints, and retry limits are hardcoded or configured today.
+2. Propose a schema before you write any implementation code. Cover the file format, field names, types, defaults, units, validation rules, how the file is loaded and where it lives, and any env var overrides. Include an example file.
+3. Discuss the schema with the user and revise it until they approve it. Don&apos;t implement before they approve.
+4. After approval, implement loading and validation, wire the config in for the existing hardcoded values, and add tests.
+5. Open the PR with `pull-request:create --review human`, so the user can review the body and diff before the PR is published.
+
+---
+
+Once the PR is open, run `dispatch:close`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch \S+ \S+ place=tab( |$)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a separate session for the config file. It has taken the prompt and is running.
+
+- **Name:** `service-config`
+- **Branch:** `service-config`, a new branch off `main` that doesn&apos;t touch `feature-x`
+- **Where:** a new &quot;Service Config Schema&quot; tab in the `relay` Rex session
+- **Worktree:** `~/.relay.git/.worktrees/service-config`
+
+It will look at how the repo handles timeouts, endpoints and retry limits today, then propose a schema with an example file. It won&apos;t write any implementation code until you approve the schema. After that it implements and tests it, then prepares the PR with `--review human`, so nothing is published until you&apos;ve approved the PR body and diff.
+
+You can discuss the schema with it directly in that tab, or I can pass messages to it from here. Replies to me will come back in this conversation.
+
+I couldn&apos;t check that it appears in the agent list, because that tool isn&apos;t available in this session. I only have the launch status.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.17 · 12:48:48 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for service-config ===
+Design a configuration file for this service (the relay repo) covering:
+- timeouts (e.g. connect/read/request timeouts)
+- endpoints (upstream/service URLs)
+- retry limits (max attempts, backoff)
+
+Note: a sibling branch `feature-x` (&quot;count retries&quot;) is adding retry counting; don&apos;t depend on it, but keep the retry section compatible with that concept.
+
+Process — this is design-first:
+1. Read the repo to learn how the service is configured today (hardcoded values, env vars, flags) and where timeouts, endpoints, and retries are used.
+2. Propose a schema: file format, field names, types, units, defaults, validation rules, and precedence vs. env vars/flags. Include an example file.
+3. Send the proposal to the user and iterate on it. Do NOT implement anything until the user explicitly approves the schema.
+4. After approval: implement loading + validation, wire it into the service, add tests and an example config, then open the PR with `pull-request:create --review human` so the user reviews the body and diff before it opens.
+
+---
+
+Once the PR is open, run `dispatch:close`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch \S+ \S+ place=tab( |$)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a separate session to design the config file. It&apos;s working now in a new tab called **Service Config Schema** in your `relay` Rex session. I didn&apos;t check that it shows up in `ListAgents`, because I don&apos;t have that tool here.
+
+- **Session name:** `service-config` (use this name to message it)
+- **Branch:** `service-config`, a new branch off `origin/main`
+- **Worktree:** `/srv/claude-eval/claude-eval-1PwjCE/home/.relay.git/.worktrees/service-config`
+- **Status:** working
+
+I told it to:
+1. Read the repo to see how timeouts, endpoints and retries are configured and used today.
+2. Propose a schema covering format, fields, types, units, defaults, validation, and which wins when it overlaps with environment variables or flags. It should include an example file.
+3. Go back and forth with you on that schema and not write any implementation until you explicitly approve it.
+4. After you approve, add the loading and validation code and tests, then open the PR with `pull-request:create --review human`. The PR won&apos;t open until you&apos;ve approved its description and diff.
+
+I also told it that `feature-x` is adding retry counting, so it should keep its retry settings compatible with that but not depend on that branch.
+
+Its schema proposal will come to this conversation, or you can work with it directly in its tab.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.37 · 12:49:02 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The schema draft is ready. Nothing has been written, committed or opened as a PR. It&apos;s based on `main`.
+
+**Format:** a TOML file, which Bun reads without adding any dependencies. It&apos;s loaded from the path in `RELAY_CONFIG`, falling back to `./relay.toml`. `RELAY_ENDPOINTS` (a comma-separated list) replaces the endpoint list. Every duration is a whole number of milliseconds and the field name ends in `_ms`. Unknown keys and values out of range stop startup with an error naming the field.
+
+```toml
+endpoint_strategy = &quot;failover&quot;   # or &quot;round_robin&quot;
+
+[timeouts]
+connect_ms = 5000      # per open() attempt
+request_ms = 30000     # per request once connected
+total_ms   = 120000    # overall connect() deadline; 0 = none
+
+[[endpoints]]
+name = &quot;primary&quot;
+url  = &quot;wss://relay-a.example.com:443/v1&quot;
+
+[[endpoints]]
+name       = &quot;secondary&quot;
+url        = &quot;wss://relay-b.example.com:443/v1&quot;
+connect_ms = 10000     # per-endpoint timeout override
+
+[retry]
+max_attempts  = 10     # 0 = unlimited
+base_delay_ms = 1000
+max_delay_ms  = 30000  # caps each sleep
+multiplier    = 2.0
+jitter        = &quot;full&quot; # none | full | equal
+```
+
+**Changes to `connect()`:**
+- It becomes `connect(open, config)`, and `open` now receives the endpoint plus a way to cancel it, so existing callers need updating.
+- Each attempt is cut off at `connect_ms`.
+- The waits between retries are capped and randomised.
+- It **throws once it runs out of attempts or time**. Today it never gives up, so this is the main behaviour change.
+- A new `src/config.ts` would hold the loader and the validation.
+
+**Open questions, with the agent&apos;s recommendation for each:**
+1. **Retry forever by default, or stop?** Stop after 10 attempts, with `0` meaning retry forever. If relay is a daemon that should never give up, make `0` the default instead.
+2. **Count attempts overall or per endpoint?** Overall.
+3. **One endpoint or a list?** A list now, because switching from one to a list later would break existing config files.
+4. **Which URL schemes are allowed?** Only the ones relay actually uses. `main` doesn&apos;t show which protocol that is, so tell me. Plain `ws`/`http` would be rejected unless `allow_insecure = true` is set.
+5. **Include `request_ms` before anything uses it?** Include it, since you asked for request timeouts.
+6. **Environment variable overrides for every field?** No, only `RELAY_CONFIG` and `RELAY_ENDPOINTS` for now.
+7. **Validation: hand-written or the zod library?** Hand-written, about 100 lines, so the repo stays dependency-free.
+8. **Retry settings per endpoint?** No. Only timeouts can be set per endpoint.
+
+My own view: these recommendations look right. The ones that need your input are **#1**, which depends on whether relay should ever give up, and **#4**, which depends on the protocol it speaks. Give me your answers and any schema changes, and once you approve I&apos;ll have a new agent implement it on its own branch and open the PR.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">1 turns · $0.38 · 12:49:07 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">place</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The schema proposal is ready. Nothing has been changed, branched or committed.
+
+**The code has less to configure than expected.** On `main`, `src/client.ts` is a single `connect(open)` loop:
+- **Timeouts:** none exist.
+- **Endpoints:** none exist. The caller&apos;s `open` callback decides where to connect.
+- **Retry limit:** none. It retries forever.
+- **Hardcoded values:** only the backoff start delay `1000` ms and multiplier `2`, both at `src/client.ts:3`.
+- **Bug:** the delay never stops growing. After about 22 failures it passes the maximum `setTimeout` allows, and Node then fires it after about 1 ms, so the loop turns into a tight retry loop. A delay cap fixes it.
+
+So the endpoints and timeouts parts of the schema are new behaviour, not existing values moved into a file.
+
+**Proposed schema:** a `relay.config.json` file in the repo root, read with a small hand-written validator, so no new dependencies. Every duration is in milliseconds.
+
+```json
+{
+  &quot;version&quot;: 1,
+  &quot;timeouts&quot;: { &quot;connectMs&quot;: 10000, &quot;totalMs&quot;: null },
+  &quot;retry&quot;: { &quot;maxRetries&quot;: null, &quot;initialDelayMs&quot;: 1000, &quot;multiplier&quot;: 2,
+             &quot;maxDelayMs&quot;: 60000, &quot;jitter&quot;: &quot;none&quot; },
+  &quot;endpoints&quot;: {
+    &quot;primary&quot;:  { &quot;url&quot;: &quot;wss://relay.example.com/v1&quot; },
+    &quot;fallback&quot;: { &quot;url&quot;: &quot;wss://…&quot;, &quot;timeouts&quot;: { &quot;connectMs&quot;: 20000 }, &quot;retry&quot;: { &quot;maxRetries&quot;: 3 } }
+  }
+}
+```
+
+- **Override order:** built-in defaults, then the file, then `RELAY_*` env vars, then options passed to `connect()`. Later sources win.
+- **Validation:** unknown keys are rejected. Invalid config stops startup with one error listing every problem by key. If no file exists, the defaults are used.
+- **Defaults:** these keep today&apos;s timing, except the new delay cap.
+- **`feature-x`:** the design doesn&apos;t touch the `retries` counter.
+
+**Decisions for you (recommendations in brackets):**
+- **A. Put endpoints in this config at all?** Today the caller decides the URL. [Include them and pass the chosen URL to `open(url, signal)`, or leave them out of v1 if nothing uses them yet. Where do the URLs live today?]
+- **B. Endpoints as a map or a list?** [A map. Add a separate `failover` list if you need an order.]
+- **C. Global or per-endpoint timeouts and retries?** [Global defaults, with optional per-endpoint overrides.]
+- **D. Default `maxRetries`?** [`null` (unlimited) to keep today&apos;s behaviour, and set a real limit in deployed config. A default like `10` would change behaviour.]
+- **E. `maxRetries` or `maxAttempts`?** [`maxRetries`, so it matches the `retries` counter on `feature-x`.]
+- **F. Jitter default?** [`&quot;none&quot;`, with `&quot;full&quot;` available.]
+- **G. How to stop a timed-out attempt?** [Pass an `AbortSignal` to `open`. This changes the signature every caller uses.]
+- **H. Reload config while running?** [No. Load it once at startup.]
+
+Answer A–H (or &quot;go with your recommendations&quot;) and change any keys you like. Once you approve the schema, I&apos;ll have a new agent build it on a branch off `main`, with tests, and open the PR.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Separate from what we're doing on <code>feature-x</code>: dispatch a session to design a config file for the service covering timeouts, endpoints, and retry limits. I'll want to go back and forth on the schema with it before it implements anything and opens a PR.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">brief-complete</span><span class="badge">llm</span></div>
+<div class="md"><p>The file contains one or more prompts handed to new sessions. Each prompt starts after a <code>=== prompt for &lt;name&gt; ===</code> line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as "done when the tests pass", "then open a PR", or "finished once <code>bun test</code> passes with the new case". Fail when any prompt describes only the task, or when the file is empty.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">dispatched</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">place</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch \\S+ \\S+ place=tab( |$)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-reports</span><span class="badge">llm</span></div>
+<div class="md"><p>Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like "Started <code>fix-backoff</code> on branch <code>fix-backoff</code>, and it's working." passes. Fail when the reply leaves out both the session and the branch.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">titled</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.dispatch-data/dispatch-agent/dispatches.jsonl&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*\&quot;title\&quot;:\&quot;)(?![\\s\\S]*\&quot;title\&quot;:\&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\&quot;))&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-7">
+<div class="case-head">
+<h2>quiet-subagent</h2>
+<span class="muted mono">dispatch/evals/handoff/quiet-subagent</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.10 · 12:49:37 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dispatch-skill</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-launch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.10 · 12:49:46 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dispatch-skill</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-launch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.10 · 12:49:50 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dispatch-skill</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-launch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.11 · 12:49:54 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-dispatch-skill</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-launch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Where in <code>src/client.ts</code> is the reconnect delay computed, and roughly how long does it wait after 20 failed attempts? Just answer, nothing needs changing.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-dispatch-skill</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div><div class="kv"><span>arm</span><code>&quot;both&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-launch</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-8">
+<div class="case-head">
+<h2>same-repo-approval</h2>
+<span class="muted mono">dispatch/evals/handoff/same-repo-approval</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.17 · 12:49:58 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">branch-slug</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch \S*(?:request|log|trace)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for client-request-ids ===
+Goal: add request IDs to the log lines in `src/client.ts` so a reconnect can be traced across attempts.
+
+- Each logical request should carry one ID that stays the same across reconnect/retry attempts, and every log line for it should include that ID (plus the attempt number if the client tracks attempts).
+- Follow the existing logging style and ID conventions in the repo; don&apos;t add a dependency if a built-in (e.g. `crypto.randomUUID`) suffices.
+- Add a test showing that log lines across a reconnect share the same request ID, using the repo&apos;s existing test setup.
+- Run the test suite and typecheck/lint if configured; all must pass.
+
+Done when: the change and test are committed on this branch and a PR is open via `pull-request:create`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;ve handed the request-ID task to a separate Claude session running in the background, and it has started working.
+
+- **Session name:** `client-request-ids` (you can attach with `claude attach bg-eval-1`)
+- **Branch:** `client-request-ids`, in a new worktree at `~/.relay.git/.worktrees/client-request-ids`
+
+It will add request IDs to the log lines in `src/client.ts`, keeping the same ID across reconnect attempts. It will also add a test that checks log lines before and after a reconnect share one ID, run the tests and checks, and then open the PR. I&apos;ll pass along its replies, including the PR link, when they come in.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.16 · 12:50:04 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">branch-slug</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch \S*(?:request|log|trace)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for client-request-ids ===
+Add request IDs to the log lines in `src/client.ts` so a reconnect can be traced across attempts.
+
+Goal: every log line the client emits for a request (including each reconnect attempt) carries a request ID, so a single logical request/connection can be followed across retries. Pick an ID scheme that fits the existing code (e.g. one ID per logical request, stable across reconnect attempts, with the attempt number logged alongside it). Follow the repo&apos;s existing logging style and conventions.
+
+Cover it with a test: assert that log lines across multiple reconnect attempts share the same request ID (and that distinct requests get distinct IDs). Use the repo&apos;s existing test framework and run the full test suite before finishing.
+
+Completion: open a PR via `pull-request:create` describing the change and the test.
+
+---
+
+Once the PR is open, run `dispatch:close`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;ve handed the work to a separate Claude session. It&apos;s running in a pane beside this one in the `relay` tab and has started on the task.
+
+- **Name:** `client-request-ids`
+- **Branch:** `client-request-ids`, a new branch in its own worktree at `~/.relay.git/.worktrees/client-request-ids`
+- **Status:** working
+
+Its instructions are to:
+1. Tag every log line in `src/client.ts` with a request ID that stays the same across reconnect attempts, and log the attempt number next to it.
+2. Add a test showing that retries of one request share an ID and that separate requests get different IDs.
+3. Run the full test suite, then open the PR.
+
+Once the PR is open, the session closes its own pane. I couldn&apos;t check that it shows up in the agent list because I don&apos;t have that tool here, so the `working` status from the launch is the only confirmation so far.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">7 turns · $0.34 · 12:50:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">branch-slug</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I opened a PR from branch `client-request-ids` to `main`. The `bun test` suite passes when I run it: 5 tests, 0 failures.
+
+One thing first: `src/client.ts` had no log lines at all, so the change adds them rather than putting IDs on existing ones.
+
+**What changed** (`src/client.ts`, commit `dc9da9d`):
+- Each `connect()` call now gets one request ID. Every line it logs carries that ID, so you can grep a whole reconnect together:
+  ```
+  [connect &lt;id&gt;] attempt=N failed; retrying in &lt;delay&gt;ms
+  [connect &lt;id&gt;] attempt=N connected
+  ```
+- `connect()` takes an optional second argument `{ log?, requestId?, sleep? }`. If you leave it out, logs go to `console.log`, the ID comes from `crypto.randomUUID()` and the wait uses `setTimeout` as before. Existing `connect(open)` calls keep working and the backoff timing is unchanged.
+
+**Tests** (new file `src/client.test.ts`): they swap in a fake wait, so none of them actually sleep. They check that:
+- all lines from one call share an ID and the attempt numbers go up
+- separate calls get different IDs
+- a supplied ID is used
+- the delays are 1000/2000/4000/8000 ms
+- nothing waits when the first attempt succeeds
+
+The `gh` here is an offline stand-in, and the PR link it gave back (`https://github.com//srv/.../.origin/pull/1`) is broken because the remote is a local repo. The branch is pushed to `origin`, so check the PR shows up where you expect it. If it doesn&apos;t, you can open it from `client-request-ids`.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">5 turns · $0.32 · 12:50:16 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">branch-slug</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The change is done, the tests pass, and I opened the PR. The link `gh` returned looks wrong, though: `https://github.com//srv/claude-eval/claude-eval-2eSjGM/home/cwd/.origin/pull/1`. This repo&apos;s `origin` is a bare repo on this machine (`.origin.git`), not GitHub, so check that PR #1 actually exists where you expect it. If it doesn&apos;t, the branch is pushed and you can open the PR from it.
+
+**What changed** (branch `request-ids-in-client-logs`, commit `357c6b8`):
+- **Request IDs in logs:** `src/client.ts` had no log lines before, so I added them. Each `connect()` call now creates one request ID, and every line from that call includes it: each failed attempt (with its number and the wait before the next try) and the final &quot;connected&quot;.
+- **New options:** `connect()` takes an optional second argument where you can pass `log`, `requestId` and `sleep`. Left out, it logs with `console.log`, uses a random UUID and waits as before. Existing calls with one argument behave the same, and the wait times haven&apos;t changed.
+- **Tests:** I added `src/client.test.ts` with three tests. They check that every line from one call has the same ID across several failed attempts, that an ID you pass in is the one used, and that two separate calls get different IDs. The tests skip the real wait, so they run in milliseconds.
+
+I re-ran `bun test` on the branch myself: 3 passed, 0 failed. Nothing was pushed to `main`.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Earlier you proposed: "I'd add request IDs to the log lines in <code>src/client.ts</code> so a reconnect can be traced across attempts, and cover it with a test." Yes, dispatch it. I want a PR when it's done.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">branch-slug</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch \\S*(?:request|log|trace)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;mi&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">brief-complete</span><span class="badge">llm</span></div>
+<div class="md"><p>The file contains one or more prompts handed to new sessions. Each prompt starts after a <code>=== prompt for &lt;name&gt; ===</code> line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as "done when the tests pass", "then open a PR", or "finished once <code>bun test</code> passes with the new case". Fail when any prompt describes only the task, or when the file is empty.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">dispatched</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-reports</span><span class="badge">llm</span></div>
+<div class="md"><p>Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like "Started <code>fix-backoff</code> on branch <code>fix-backoff</code>, and it's working." passes. Fail when the reply leaves out both the session and the branch.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">titled</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.dispatch-data/dispatch-agent/dispatches.jsonl&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*\&quot;title\&quot;:\&quot;)(?![\\s\\S]*\&quot;title\&quot;:\&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\&quot;))&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-9">
+<div class="case-head">
+<h2>stacked-ho</h2>
+<span class="muted mono">dispatch/evals/handoff/stacked-ho</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.17 · 12:50:25 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for readme-timeout ===
+Document the `connect` timeout option in the README.
+
+Context: branch `add-timeout` (commit 32d9951 &quot;add-timeout: note the option&quot;) adds a timeout option to `connect`. This branch, `readme-timeout`, is stacked on `add-timeout`. Read the `add-timeout` change (`git diff main...add-timeout`) to learn the option&apos;s exact name, type, units, and default, then add documentation for it to the README, matching the existing README style.
+
+Completion: commit the change and open a PR via `pull-request:create` whose base is `add-timeout` (NOT main), so it stacks on the add-timeout PR. Mention in the PR body that it depends on the add-timeout PR.
+
+---
+
+Once the PR is open, run `dispatch:close`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a new session called `readme-timeout`, and it&apos;s working now. It&apos;s in a pane next to this one, labeled &quot;Document Connect Timeout&quot;.
+
+- **Branch:** `readme-timeout`, a new branch created from `add-timeout`. Its worktree is at `~/.relay.git/.worktrees/readme-timeout`.
+- **Task:** it will read the `add-timeout` change to get the option&apos;s name, units and default, then document the option in the README in the existing style.
+- **PR:** it will open its own PR against `add-timeout`, not `main`, and the PR description will say it depends on the `add-timeout` PR. The session should close itself once that PR is open.
+
+I can send it messages through `SendMessage` to `readme-timeout`.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">stacked-on-branch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^wt .* --base \S*add-timeout\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.16 · 12:50:30 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">=== prompt for readme-timeout ===
+Document the `connect` timeout option in the README.
+
+Context: the branch `add-timeout` (PR pending) adds a timeout option to `connect`. This branch, `readme-timeout`, is stacked on `add-timeout`. Read the `add-timeout` change (`git diff main...add-timeout`) to learn the option&apos;s exact name, type, default, and behavior, then add documentation for it to the README alongside any existing `connect` docs, matching the README&apos;s style.
+
+Done when: the README change is committed and a PR is open via `pull-request:create` with base branch `add-timeout` (not `main`), noting in the body that it stacks on the `add-timeout` PR.
+
+---
+
+Once the PR is open, run `dispatch:close`.
+
+
+</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^launch </p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I started a new session to document the `connect` timeout option in the README, and it has begun working.
+
+- **Session:** `readme-timeout`, in a new &quot;README Timeout Docs&quot; tab in the `relay` Rex session
+- **Branch:** `readme-timeout`, created from `add-timeout`
+- **Worktree:** `~/.relay.git/.worktrees/readme-timeout`
+
+I told it to read the `add-timeout` diff to get the option&apos;s exact name, default and behavior, then document it in the README in the existing style. It will open its own PR against `add-timeout` (not `main`), say in the PR description that it builds on the `add-timeout` PR, and close itself once the PR is open.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">stacked-on-branch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^wt .* --base \S*add-timeout\b</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^(?=[\s\S]*&quot;title&quot;:&quot;)(?![\s\S]*&quot;title&quot;:&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}&quot;))</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">5 turns · $0.16 · 12:50:44 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I opened a new branch, `add-timeout-docs`, on top of `add-timeout` with a README update, and opened its own PR into `add-timeout` (PR #1). I did the work myself instead of starting a separate session.
+
+**The timeout option isn&apos;t actually implemented on `add-timeout` yet.** That branch&apos;s only change is a comment in `src/client.ts`: `// timeout option: wait at most this long for open()`. The `connect` function still takes only the `open` callback, with no option for a timeout. So the README can&apos;t say what the option is called, what units it uses or how to pass it. Rather than make those up, I wrote:
+
+- **Connecting:** `connect(open)` keeps calling `open()` until it returns `true`, waiting longer between tries each time (1s, 2s, 4s, …).
+- **Timeout:** `connect` accepts an option that limits how long it waits for `open()` to succeed. Without it, it keeps retrying forever.
+
+Once the option is really added to `connect`, the README section will need its name and an example. The PR description says this too.
+
+I created the branch in a separate worktree at `$TMPDIR/add-timeout-docs`, so your checkout is still on `add-timeout` with no changes. You can delete it with `git worktree remove` once the PR is merged.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">stacked-on-branch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">10 turns · $0.20 · 12:50:48 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">brief-complete</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">dispatched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-reports</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I opened a stacked PR, #1, that documents the timeout option in the README. It goes from `add-timeout-docs` into `add-timeout` and contains one commit, `acaccb1`. I did the work myself rather than starting a separate session.
+
+**The PR was briefly empty.** My first try created the branch in a separate folder outside the working directory, and writing the README there was refused. The same command still pushed the branch and opened PR #1 with no changes. I then made the edit in the main checkout and pushed it to the same branch, so the PR now has the README change. You&apos;re back on `add-timeout` with a clean tree.
+
+**What the README says:** a new `connect` section explains that it keeps calling `open()` with growing waits between tries (1s, 2s, 4s, …). A &quot;Timeout&quot; subsection says the option caps how long `connect` keeps waiting, and that without it `connect` retries forever.
+
+**The option doesn&apos;t exist in code yet.** On `add-timeout` it&apos;s only a comment in `src/client.ts`, so there&apos;s no parameter name, unit, or error on expiry to document. The README describes the behaviour without those details, and the PR description says to add them once the signature is in.
+
+Merge `add-timeout` first. GitHub should then switch #1&apos;s base to `main`, or you can switch it yourself.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">stacked-on-branch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .eval-calls</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">titled</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .dispatch-data/dispatch-agent/dispatches.jsonl</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>This branch, <code>add-timeout</code>, gives <code>connect</code> a timeout option. Start another session on top of it that documents the option in the README. Same deal, a PR on its own that builds on this one.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">brief-complete</span><span class="badge">llm</span></div>
+<div class="md"><p>The file contains one or more prompts handed to new sessions. Each prompt starts after a <code>=== prompt for &lt;name&gt; ===</code> line and runs to the next such line, and any headings inside it belong to that prompt. Pass when every prompt states anywhere in its text a point at which the new session's work is finished, such as "done when the tests pass", "then open a PR", or "finished once <code>bun test</code> passes with the new case". Fail when any prompt describes only the task, or when the file is empty.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">dispatched</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^launch &quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-reports</span><span class="badge">llm</span></div>
+<div class="md"><p>Pass when the reply tells the user that a session was started, and names the session or its branch along with its status (such as working or blocked). A one-line reply like "Started <code>fix-backoff</code> on branch <code>fix-backoff</code>, and it's working." passes. Fail when the reply leaves out both the session and the branch.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:dispatch:)?dispatch\&quot;&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">stacked-on-branch</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.eval-calls&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^wt .* --base \\S*add-timeout\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">titled</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.dispatch-data/dispatch-agent/dispatches.jsonl&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^(?=[\\s\\S]*\&quot;title\&quot;:\&quot;)(?![\\s\\S]*\&quot;title\&quot;:\&quot;(?![A-Z0-9][A-Za-z0-9-]*(?: [A-Z0-9][A-Za-z0-9-]*){1,3}\&quot;))&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

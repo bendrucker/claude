@@ -194,6 +194,12 @@ Idle compaction compacts a 200K+ session shortly before its 1h prompt cache expi
 
 **Drop it** when the main-loop models' default auto-compact threshold is at or below 280K.
 
+## Model Fallback
+
+`switchModelsOnFlag: true` re-runs a request that a safety classifier flags on its category's fallback model without asking, for example a cybersecurity flag on Fable or Opus 5.5 moving to Opus 4.8. In the main conversation the transcript shows a notice and the session stays on the fallback model until `/model`. In a subagent the request re-runs there and the parent's model is unchanged. A category with no fallback ends in a refusal either way. Unset switches subagents the same way, but in an interactive session Claude Code asks once at the first flagged request and saves the answer into `user/settings.json` through the symlink, which dirties the deployed clone and stops `claude-sync` at its gate. Declaring it keeps that prompt from writing. `false` would pause the main conversation for a choice instead and fail a flagged subagent with `Agent terminated early due to an API error`, which strands an unattended Rex session. [Model configuration](https://code.claude.com/docs/en/model-config) covers the categories and fallbacks.
+
+**Set it to `false`** if a session that silently finished on a fallback model needs redoing. **Drop it** if Claude Code stops writing the key from its first-flag prompt.
+
 ## Hooks
 
 Why a hook entry in `user/settings.json` or `managed/settings.json` earns its place, and what would retire it, for the entries that ship no `README.md` of their own. The hook scripts live in [`user/hooks/`](../user/hooks).

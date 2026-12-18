@@ -17,6 +17,14 @@
   },
   {
     "op": "add",
+    "path": "/properties/switchModelsOnFlag",
+    "value": {
+      "type": "boolean",
+      "description": "Whether a request flagged by a safety classifier re-runs on its category's fallback model without asking (true) or pauses to ask (false). Unset behaves as true, and Claude Code asks once and saves the answer here"
+    }
+  },
+  {
+    "op": "add",
     "path": "/properties/autoCompactWindow",
     "value": {
       "type": "integer",

@@ -303,6 +303,7 @@
   "skipWorkflowUsageWarning": true,
   "alwaysThinkingEnabled": true,
   "spinnerTipsEnabled": false,
+  "switchModelsOnFlag": true,
   "showClearContextOnPlanAccept": true,
   "autoCompactEnabled": true,
   "autoCompactWindow": 280000,

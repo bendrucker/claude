@@ -8,7 +8,10 @@ import { endorse } from "./endorsement";
 import { processInput as processHook } from "./validate";
 import type { HookInput, Waivers } from "./validate";
 
-const NO_WAIVERS: Waivers = { endorsements: null, currentBody: () => Promise.resolve(null) };
+const NO_WAIVERS: Waivers = {
+  endorsements: null,
+  currentBody: () => Promise.resolve(null),
+};
 
 function processInput(input: HookInput, events?: string, waivers: Waivers = NO_WAIVERS) {
   return processHook(input, events, waivers);
@@ -56,12 +59,18 @@ describe("processInput", () => {
   });
 
   const repoRoot = join(import.meta.dir, "..", "..", "..");
-  const headSha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" })
+  const headSha = spawnSync("git", ["rev-parse", "HEAD"], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  })
     .stdout.trim()
     .slice(0, 12);
 
   function createInput(command: string, cwd?: string): HookInput {
-    return { tool_input: { command }, ...(cwd != null && cwd !== "" && { cwd }) };
+    return {
+      tool_input: { command },
+      ...(cwd != null && cwd !== "" && { cwd }),
+    };
   }
 
   describe("validation events", () => {
@@ -89,7 +98,7 @@ describe("processInput", () => {
         severity_text: "WARN",
         attributes: {
           verb: "gh pr create",
-          rules: ["run-on-prose", "structure-limits", "evidence"],
+          rules: ["run-on-prose", "structure-limits"],
           proseWords: 160,
           visibleWords: 160,
           hiddenWords: 4,
@@ -104,7 +113,10 @@ describe("processInput", () => {
       await Bun.write(body, "Adds words. ".repeat(80));
       const run = (verb: string) =>
         processInput(
-          { ...createInput(`gh pr ${verb} --body-file ${body}`), session_id: "s-2" },
+          {
+            ...createInput(`gh pr ${verb} --body-file ${body}`),
+            session_id: "s-2",
+          },
           events,
         );
       const verbs = ["edit 1", "create --title 'x: y'", "create --title 'x: y'", "edit 1"];
@@ -159,7 +171,9 @@ describe("processInput", () => {
           { endorsements },
         );
         expect(getDenyReason(result)).toBeUndefined();
-        expect(record).toMatchObject({ attributes: { structure_waiver: "endorsed" } });
+        expect(record).toMatchObject({
+          attributes: { structure_waiver: "endorsed" },
+        });
       });
 
       it("denies a body Claude changed after Ben approved it", async () => {
@@ -170,7 +184,9 @@ describe("processInput", () => {
           { endorsements },
         );
         expect(getDenyReason(result)).toContain("visible words 163 > 150");
-        expect(record).toMatchObject({ attributes: { structure_waiver: null } });
+        expect(record).toMatchObject({
+          attributes: { structure_waiver: null },
+        });
       });
 
       it("passes an edit that keeps the PR's own over-limit text", async () => {
@@ -180,7 +196,9 @@ describe("processInput", () => {
           { currentBody: () => Promise.resolve(bens) },
         );
         expect(getDenyReason(result)).toBeUndefined();
-        expect(record).toMatchObject({ attributes: { structure_waiver: "current-body" } });
+        expect(record).toMatchObject({
+          attributes: { structure_waiver: "current-body" },
+        });
       });
 
       it("denies an edit that adds visible words past the PR's current body", async () => {
@@ -231,13 +249,12 @@ describe("processInput", () => {
       });
     }
 
-    it("denies a new PR whose body has no evidence section", async () => {
+    it("passes a new PR that states its evidence in the paragraph", async () => {
       const result = await run(
         (file) => `gh pr create --title T --body-file ${file}`,
-        "Adds a flag.",
+        "Routes the login alert to the integrations channel. Its last fire was a real login rejection.",
       );
-      expect(getPermissionDecision(result)).toBe("deny");
-      expect(getDenyReason(result)).toContain("no `## Evidence` section");
+      expect(result).toBeNull();
     });
 
     it("reads counts in fenced output as output, not prose", async () => {
@@ -248,18 +265,19 @@ describe("processInput", () => {
       expect(result).toBeNull();
     });
 
-    it("passes an edit of a PR that never had evidence", async () => {
+    it("passes an edit that drops the PR's evidence section", async () => {
       const result = await run((file) => `gh pr edit 12 --body-file ${file}`, "Adds a flag.", {
-        currentBody: () => Promise.resolve("Ben wrote this."),
+        currentBody: () => Promise.resolve(`Adds a flag.\n\n${evidence}`),
       });
       expect(result).toBeNull();
     });
 
-    it("denies an edit that drops the PR's evidence", async () => {
-      const result = await run((file) => `gh pr edit 12 --body-file ${file}`, "Adds a flag.", {
-        currentBody: () => Promise.resolve(`Adds a flag.\n\n${evidence}`),
-      });
-      expect(getDenyReason(result)).toContain("no `## Evidence` section");
+    it("denies a section that echoes the diff", async () => {
+      const result = await run(
+        (file) => `gh pr create --title T --body-file ${file}`,
+        "Adds a flag.\n\n## Evidence\n\n```diff\n-  channel: ops\n+  channel: integrations\n```",
+      );
+      expect(getDenyReason(result)).toContain("repeats the diff");
     });
 
     it("denies a section that only claims the tests pass", async () => {
@@ -275,14 +293,25 @@ describe("processInput", () => {
         JSON.stringify({
           type: "assistant",
           message: {
-            content: [{ type: "tool_use", id: "t1", name: "Bash", input: { command: "bun test" } }],
+            content: [
+              {
+                type: "tool_use",
+                id: "t1",
+                name: "Bash",
+                input: { command: "bun test" },
+              },
+            ],
           },
         }),
         JSON.stringify({
           type: "user",
           message: {
             content: [
-              { type: "tool_result", tool_use_id: "t1", content: "Ran 3 tests across 1 file." },
+              {
+                type: "tool_result",
+                tool_use_id: "t1",
+                content: "Ran 3 tests across 1 file.",
+              },
             ],
           },
         }),
@@ -295,17 +324,14 @@ describe("processInput", () => {
       expect(getDenyReason(result)).toContain('"Ran 34 tests across 5 files."');
     });
 
-    it("passes a body Ben approved without one", async () => {
+    it("passes a flawed section Ben approved", async () => {
+      const claim = "Adds a flag.\n\n## Evidence\n\nAll tests pass.";
       const endorsements = join(tempDir, "endorsed");
-      await endorse("Adds a flag.", endorsements);
-      const result = await run(
-        (file) => `gh pr create --title T --body-file ${file}`,
-        "Adds a flag.",
-        {
-          endorsements,
-        },
-      );
-      expect(result).toBeNull();
+      await endorse(claim, endorsements);
+      const result = await run((file) => `gh pr create --title T --body-file ${file}`, claim, {
+        endorsements,
+      });
+      expect(getPermissionDecision(result)).not.toBe("deny");
     });
   });
 
@@ -550,7 +576,10 @@ describe("processInput", () => {
     });
     const output = result?.hookSpecificOutput;
     const updatedInput = output && "updatedInput" in output ? output.updatedInput : undefined;
-    expect(updatedInput).toMatchObject({ description: "Open the PR", timeout: 5000 });
+    expect(updatedInput).toMatchObject({
+      description: "Open the PR",
+      timeout: 5000,
+    });
   });
 
   // A heredoc directly on the PR command's own stdin is the other shape the

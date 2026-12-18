@@ -1,0 +1,1 @@
+Open the PR. The monthly statement endpoint times out for big accounts. I added an index on invoices(account_id, issued_at) in db/migrations/0042_invoice_month_index.sql and ran EXPLAIN ANALYZE on a prod snapshot before and after: tmp/explain-before.txt and tmp/explain-after.txt. sqlfluff lint passes and the migration runs in CI.

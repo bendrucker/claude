@@ -23,29 +23,31 @@ A change to existing behavior can open instead with two lines, `Before:` and `Af
 
 After the paragraph, add at most two short sentences, each holding a fact a reviewer would get wrong without being told. Take them from this list, in order:
 
-- Evidence that answers the reviewer's first question, led by its verdict ("The benchmark shows no regression.") and then the figure.
 - The constraint behind a design choice (why a threshold, default, or limit is set where it is).
 - The scope ("Only the CI profile sets the limit.").
 - A dependency on another PR.
 
-State it as a plain fact. Estimates, rejected alternatives, rollout steps, and removed tests never fill this line.
+State it as a plain fact. Estimates, rejected alternatives, rollout steps, and removed tests never fill this line. The evidence sentence from Evidence below comes after these and doesn't count toward the two.
 
-Add a `## Deferred` list only when the change leaves its own goal unfinished, such as a limit raised partway with the next step known. Follow-ups that build on a finished change, and loose ends found during the work, stay out of the body.
+Add a `## Deferred` list only when the change leaves its own goal unfinished, such as a limit raised partway with the next step known. Follow-ups that build on a finished change, and loose ends found during the work, stay out of the body. Write the list under its own heading even when the body has no other section.
 
 Aim for about 60 words. The hook limits listed in the context are hard caps, so draft a few words under each.
 
 ## Evidence
 
-End the body with an `## Evidence` section, after any `## Deferred` list and before the closing reference. It lets the reviewer judge the change without re-running it. The hook denies a new PR without one, and an edit that drops it.
+Evidence is whatever shows the change's claim is right, so the reviewer can judge it without re-running anything. Its form follows from what the change claims, and [`evidence.md`](evidence.md) holds a worked example for each kind of change: screenshots for a screen change, a table with percentages for performance, eval scores for a prompt, a link to the failure and a repro for a bug fix. Load it before writing evidence.
 
-- Each command you ran to check the change, in a fenced block with its real output, trimmed to the lines that prove the point. Copy commands and output from this session's tool results, marking cuts with `...`. The hook matches every fenced line against the session transcript and denies one it can't find.
-- Lead with the check closest to real use: a repro of the bug before and after, an end-to-end run, an eval. The test run that covers the change comes after.
-- A manual check gets one line saying what you did and what you observed.
-- A `Not verified:` line naming what you didn't check and why. Leave it off only when nothing was left unchecked.
+Show the strongest one you have from this session or from what the user reported, whatever the kind of change. A live check that something works, or that a step was unnecessary, counts as an observation. Write no evidence only when nothing was observed beyond reading the change, as with most docs edits and renames.
 
-The section shows results. It never asserts them: "tests pass", "CI is green", "verified locally", and "works as expected" are denied there, and so are a ticked checklist and a command with no output. Pick the check that exercises the changed behavior, and show the output line that proves it. Unrelated output proves nothing, even when it is real.
+Proof that the edit was made, or that a routine check ran, is never evidence. Leave out the diff, which the reviewer already has, and lint, format, and type-check output unless the change is about them. Add a `Not verified:` line only for a check this change needs that nothing else runs, with the reason. Leave off checks CI runs anyway.
 
-When you checked nothing, say so in a `Not verified:` line with the reason. Fenced output doesn't count toward the limits, and the lines outside it do.
+Put a single observation in the body as one plain sentence after the paragraph, naming how it was observed, such as checked live or measured. Credit a check the user reported to the user, since this session didn't see it run. Stated without that, it reads as a claim. Two or more figures or observations go in an `## Evidence` section, after any `## Deferred` list and before the closing reference, and so do screenshots and command output:
+
+- Embed a screenshot or recording by its local path. The create step uploads it.
+- Put before-and-after figures in a table, one row per measurement.
+- Show each command in a fenced block with its real output, trimmed to the lines that prove the point. Copy commands and output from this session's tool results, marking cuts with `...`. The hook matches every fenced line against the session transcript and denies one it can't find.
+
+Evidence shows results. It never asserts them: "tests pass", "CI is green", "verified locally", and "works as expected" are denied in the section, and so are a ticked checklist and a command with no output. Unrelated output proves nothing, even when it is real. Fenced output is exempt from the limits, while the lines outside it count.
 
 ## Selection
 
@@ -55,7 +57,7 @@ These stay in the session, even when they were hard-won:
 
 - Alternatives you rejected.
 - The mechanism: file paths, type names, the type it introduces, what a helper takes, what the query counts, the README it updates.
-- Verification outside the Evidence section, and claims about what stays byte-identical.
+- Verification that doesn't show the change is right, such as a lint run or a check CI repeats, and claims about what stays byte-identical.
 - Cleanup and side fixes in the same diff, including removed tests and sandbox or config fixes the change needed to run.
 - Figures for spend, counts, and history, other than the one measurement in the paragraph.
 - Follow-ups, bugs, and ideas outside this change's goal. They belong in an issue.
@@ -71,7 +73,7 @@ After drafting, run a cut pass before writing the file. Tag each sentence with t
 - `figure`: the one measurement at the failure's scale.
 - `fact`: a sentence from the list after the paragraph, at most two.
 - `deferred`: an item in the `## Deferred` list.
-- `evidence`: a line or block in the `## Evidence` section.
+- `evidence`: the one evidence sentence, or a line or block in the `## Evidence` section.
 - `ref`: the closing issue reference.
 
 Delete every sentence without a tag, and every sentence past a tag's limit. When a tagged sentence also states a second fact, cut the second fact. The body is done when every sentence carries a tag. Write the body without the tags.

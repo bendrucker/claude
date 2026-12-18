@@ -14,7 +14,7 @@ test("passes a short body on every row", () => {
     "PR-LIMIT hidden-words=pass (0 of 60)",
     "PR-LIMIT list-items=pass (0 of 5)",
     "PR-LIMIT wall-lists=pass (0 of 0)",
-    "PR-LIMIT evidence=fail",
+    "PR-LIMIT evidence=pass",
   ]);
 });
 
@@ -23,7 +23,6 @@ test("fails code spans and hidden words without counting collapsed prose as visi
   expect(lines.filter((l) => l.includes("=fail"))).toEqual([
     "PR-LIMIT prose-code-spans=fail (7 of 6)",
     "PR-LIMIT hidden-words=fail (70 of 60)",
-    "PR-LIMIT evidence=fail",
   ]);
 });
 
@@ -31,7 +30,6 @@ test("fails length on a long single paragraph", () => {
   expect(limitLines(long(160)).filter((l) => l.includes("=fail"))).toEqual([
     "PR-LIMIT visible-words=fail (160 of 150)",
     "PR-LIMIT max-block=fail (160 of 40)",
-    "PR-LIMIT evidence=fail",
   ]);
 });
 
@@ -39,12 +37,21 @@ test("counts list words with prose words", () => {
   const list = Array.from({ length: 5 }, () => `- ${long(38)}`).join("\n");
   expect(limitLines(`${long(10)}\n\n${list}`).filter((l) => l.includes("=fail"))).toEqual([
     "PR-LIMIT visible-words=fail (200 of 150)",
-    "PR-LIMIT evidence=fail",
   ]);
 });
 
-test("passes evidence when the body ends with an Evidence section", () => {
-  expect(limitLines(`${long(10)}\n\n## Evidence\n\nRan the suite.`).at(-1)).toBe(
-    "PR-LIMIT evidence=pass",
-  );
+test.each<{ name: string; body: string; verdict: string }>([
+  { name: "a body with no section", body: "Adds a flag.", verdict: "pass" },
+  {
+    name: "an observed sentence",
+    body: "Adds a flag.\n\n## Evidence\n\nThe last fire was a real login failure.",
+    verdict: "pass",
+  },
+  {
+    name: "a pass claim",
+    body: "Adds a flag.\n\n## Evidence\n\nAll tests pass.",
+    verdict: "fail",
+  },
+])("evidence row for $name", ({ body, verdict }) => {
+  expect(limitLines(body).at(-1)).toBe(`PR-LIMIT evidence=${verdict}`);
 });

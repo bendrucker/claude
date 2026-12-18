@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 // Holds a drafted PR body file to the structure limits and the evidence
-// requirement as soon as it is written, so a draft is fixed before anyone
+// checks as soon as it is written, so a draft is fixed before anyone
 // reviews it. A body sent through `gh api` meets no other check.
 
 import { basename, dirname } from "node:path";

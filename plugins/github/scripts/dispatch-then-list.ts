@@ -54,7 +54,7 @@ export function decide(input: unknown): SyncHookJSONOutput | null {
   };
 }
 
-// Same semantics and record shape as `hook-metrics.ts`, which imports zod.
+// Same semantics and record shape as `timeHook` in `@bendrucker/claude-hooks`, which imports zod.
 export function metricsPath(
   env: string | undefined = process.env.CLAUDE_HOOK_METRICS,
 ): string | null {

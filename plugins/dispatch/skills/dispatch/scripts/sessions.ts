@@ -4,6 +4,9 @@ import { Command } from "@commander-js/extra-typings";
 import { parse as parseToml } from "smol-toml";
 import { table } from "table";
 import { z } from "zod";
+import { DispatchError } from "./record";
+import type { RexSession } from "./record";
+import { decode } from "./required";
 
 interface Result {
   code: number;
@@ -205,6 +208,40 @@ export function renderSessions(
 }
 
 const BlockSessionSchema = z.object({ session_id: z.string().min(1) });
+const InspectedSessionSchema = z.object({ session_id: z.string().min(1), label: z.string() });
+const REX_ID = /^(?:session|window|block):/;
+
+export type ResolveSession = (
+  run: RexRunner,
+  server: readonly string[],
+  session: string,
+) => Promise<RexSession>;
+
+// The launch creates a session for a label that matches none. An unknown ID
+// fails here instead, before any worktree exists.
+export const resolveRexSession: ResolveSession = async (run, server, session) => {
+  const inspected = await run(["rex", ...server, "session", "inspect", session, "--json"]);
+  if (inspected.code === 0) {
+    const found = decode(InspectedSessionSchema, inspected, "rex session inspect", null);
+    return { id: found.session_id, label: found.label, created: false };
+  }
+  const listed = await run(["rex", ...server, "ls", "--json"]);
+  if (listed.code !== 0) {
+    const reason = listed.stderr.trim();
+    throw new DispatchError(reason === "" ? "rex ls failed" : reason, null);
+  }
+  const match = decode(SessionListSchema, listed, "rex ls", null).sessions.find(
+    (s) => s.session_id === session || s.label === session,
+  );
+  if (match != null) {
+    return { id: match.session_id, label: match.label, created: false };
+  }
+  if (REX_ID.test(session)) {
+    const reason = inspected.stderr.trim();
+    throw new DispatchError(reason === "" ? `session ${session} not found` : reason, null);
+  }
+  return { id: null, label: session, created: true };
+};
 
 // Rex no longer sets REX_SESSION in new terminals. A closed pane's block is
 // gone, and REX_SESSION is then the only record of its session. A block ID

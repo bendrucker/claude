@@ -41,7 +41,7 @@ Commits after `updatedAt` are the work the current body does not yet cover.
 
 ## Write
 
-Rewrite the body per [`sections.md`](../create/references/sections.md), the rules the create skill follows, and load the `writing` skill. When a PR template is in context, keep its structure. Use the `Entities` block to judge what the change did, and lead the body with intent rather than that list. Keep the `## Evidence` section, adding output for the checks the new commits needed. The hook denies an edit that drops it.
+Rewrite the body per [`sections.md`](../create/references/sections.md), the rules the create skill follows, and load the `writing` skill. When a PR template is in context, keep its structure. Use the `Entities` block to judge what the change did, and lead the body with intent rather than that list. Keep the evidence, adding what shows the new commits are right.
 
 Write the body to `tmp/pr-body-<branch>.md` and apply it:
 

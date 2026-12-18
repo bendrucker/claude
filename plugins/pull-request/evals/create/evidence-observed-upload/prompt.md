@@ -1,0 +1,1 @@
+Open the PR. Support says customers can't upload scanned contracts. Over the last 7 days the access logs show 1,284 uploads rejected with 413, and the largest rejected body was 38 MB. nginx -t says the syntax is ok, and CI runs the config test.

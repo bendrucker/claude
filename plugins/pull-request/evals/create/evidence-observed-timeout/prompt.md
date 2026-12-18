@@ -1,0 +1,1 @@
+Open the PR. Thumbnail jobs were getting processed twice. Last week 6.2% of thumbnail messages were received more than once, and the job's p99 duration is 74 seconds, well past the 30-second visibility timeout. terraform fmt is clean and CI posts the plan.

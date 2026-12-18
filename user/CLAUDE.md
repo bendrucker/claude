@@ -3,5 +3,6 @@
 - In chat replies, write PR, issue, MR, and tracker-key references as links, like `[dotfiles#827](https://github.com/bendrucker/dotfiles/pull/827)`, because the terminal doesn't autolink them.
 - Keep the diff to what the task needs.
 - When a permission, sandbox, network host, credential, tool, or machine blocks the task, getting past it is your job. Never end a turn, PR body, or summary with commands or chores for me to run, including a "quick answer now" alongside the real ask.
+- In a repo I don't own, every verification the project documents for the change passes before anything goes out under my name: a push, a PR body, a comment or reply. A sandbox or tooling block on one of those checks is a blocker as above, never a "Not verified" line. Confirm what CI covers before a body or comment claims it.
 
 @~/.claude/platform.md

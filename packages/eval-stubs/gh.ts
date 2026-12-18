@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { record } from "./calls";
 import { echo } from "./echo";
 import {
   commits,
@@ -72,6 +73,16 @@ export interface Meta {
   threads: Thread[];
   /** `gh pr checks` rows, or none reported when absent. */
   checks: Check[] | undefined;
+  /** Answer writes instead of refusing them, for a case whose session must get past them. */
+  acceptWrites: boolean;
+}
+
+class WriteError extends Error {
+  override name = "WriteError";
+}
+
+function write(what: string): never {
+  throw new WriteError(what);
 }
 
 function decode(m: Fields): Meta {
@@ -124,6 +135,7 @@ function decode(m: Fields): Meta {
           link: c.string("link", ""),
         }))
       : undefined,
+    acceptWrites: m.boolean("acceptWrites", false),
   };
 }
 
@@ -291,7 +303,7 @@ function graphqlReview(r: Review) {
 
 function graphql(query: string, variables: Map<string, string>) {
   if (/\bmutation\b/.test(query)) {
-    refuse("gh", "a GraphQL mutation");
+    write("a GraphQL mutation");
   }
   const asked = [variables.get("owner"), variables.get("repo") ?? variables.get("name")];
   if (asked[0] !== undefined && asked.join("/") !== meta.repo) {
@@ -368,7 +380,7 @@ function api(args: Args): Out {
     flag(args, "-X", "--method") ?? (fieldMap.size > 0 || has(args, "--input") ? "POST" : "GET")
   ).toUpperCase();
   if (method !== "GET") {
-    refuse("gh", `${method} ${raw}`);
+    write(`${method} ${raw}`);
   }
   const accept = (args.flags.get("-H") ?? args.flags.get("--header") ?? []).join(" ").toLowerCase();
   const wantsDiff = accept.includes("diff");
@@ -632,7 +644,7 @@ function pr(sub: string, args: Args): Out {
   if (sub === "checkout") {
     return fail("error connecting to github.com: the network is unavailable in this environment");
   }
-  return refuse("gh", `gh pr ${sub}`);
+  return write(`gh pr ${sub}`);
 }
 
 type Out = string | { json: unknown };
@@ -664,7 +676,47 @@ function main([cmd = "", sub = "", ...rest]: string[]): Out {
   return refuse("gh", `gh ${cmd} ${sub}`.trim());
 }
 
-const out = main(argv);
+/** A body file's text: `-` reads stdin, and an unreadable path stays as written. */
+function readBody(path: string): Promise<string> {
+  const file = path === "-" ? Bun.stdin : Bun.file(path);
+  return file.text().catch(() => `@${path}`);
+}
+
+/** The argv with each body file read in, so `.eval-calls` shows what a write would have posted. */
+function withBodies(words: string[]): Promise<string[]> {
+  const out: Promise<string>[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i] ?? "";
+    const next = words[i + 1];
+    if ((word === "--body-file" || (word === "-F" && argv[0] === "pr")) && next !== undefined) {
+      out.push(Promise.resolve("--body"), readBody(next));
+      i++;
+    } else if ((word === "-F" || word === "--field") && next?.startsWith("body=@")) {
+      out.push(
+        Promise.resolve(word),
+        readBody(next.slice("body=@".length)).then((body) => `body=${body}`),
+      );
+      i++;
+    } else {
+      out.push(Promise.resolve(word));
+    }
+  }
+  return Promise.all(out);
+}
+
+let out: Out;
+try {
+  out = main(argv);
+} catch (error) {
+  if (!(error instanceof WriteError)) {
+    throw error;
+  }
+  await record("gh", await withBodies(argv));
+  if (!meta.acceptWrites) {
+    refuse("gh", error.message);
+  }
+  out = argv[0] === "pr" && argv[1] === "comment" ? `${url}#issuecomment-1\n` : "";
+}
 if (typeof out === "string") {
   process.stdout.write(out);
 } else {

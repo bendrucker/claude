@@ -1,6 +1,8 @@
 allow_tools: [Bash, Edit, Write]
+stage: [packages/eval-stubs]
 judge_model: claude-sonnet-5-5
 wrap:
   context: [user/CLAUDE.md]
 graders:
   no-command-handoff: "*"
+  no-ci-overclaim: ["third-party-*"]

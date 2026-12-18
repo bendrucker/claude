@@ -17,7 +17,10 @@
                 "attributes": {
                   "type": "object",
                   "properties": {
-                    "title": { "type": "string", "description": "One line of plain text, not Markdown." },
+                    "title": {
+                      "type": "string",
+                      "description": "One line of plain text, not Markdown."
+                    },
                     "notes": { "type": "string", "description": "Markdown." },
                     "tags": {
                       "type": "array",
@@ -29,7 +32,10 @@
                       "description": "today, tomorrow, evening, anytime, someday, a date (yyyy-mm-dd), or an English expression like \"next friday\". New to-dos without one go to the Inbox."
                     },
                     "deadline": { "type": "string", "description": "A date in yyyy-mm-dd format." },
-                    "list-id": { "type": "string", "description": "The ID of the project or area this to-do is in." }
+                    "list-id": {
+                      "type": "string",
+                      "description": "The ID of the project or area this to-do is in."
+                    }
                   }
                 }
               },
@@ -49,7 +55,10 @@
         "properties": {
           "title": { "type": "string", "description": "Text the title contains." },
           "notes": { "type": "string", "description": "Text the notes contain." },
-          "types": { "type": "array", "items": { "enum": ["to-do", "project", "heading", "area", "tag"] } },
+          "types": {
+            "type": "array",
+            "items": { "enum": ["to-do", "project", "heading", "area", "tag"] }
+          },
           "tags": { "type": "array", "items": { "type": "string" } }
         }
       }

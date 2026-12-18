@@ -8,9 +8,17 @@ on:
   push:
     branches: [main]
     paths:
+      - packages/decode/**
       - packages/hooks/**
-      - "!packages/hooks/**/*.test.ts"
-  workflow_dispatch: {}
+      - packages/vale-runner/**
+      - "!packages/**/*.test.ts"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Directory under packages/ to publish
+        required: true
+        type: choice
+        options: [decode, hooks, vale-runner]
 
 concurrency:
   group: release
@@ -30,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [hooks]
+        package: [decode, hooks, vale-runner]
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}
@@ -40,26 +48,45 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # A push publishes only the packages whose published files it changed.
+      - id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+          PICKED: ${{ inputs.package }}
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          if [ -n "$PICKED" ]; then
+            [ "$PICKED" = "$PACKAGE" ] || echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$BEFORE" HEAD -- . ':(exclude)*.test.ts'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: $/.github/actions/bun-install
+        if: steps.changed.outputs.skip != 'true'
 
       # Trusted publishing needs a newer npm than the runner image carries.
       - uses: jdx/mise-action@v5.6.0
+        if: steps.changed.outputs.skip != 'true'
         with:
-          working_directory: packages/${{ matrix.package }}
+          working_directory: packages
           cache: false
 
       - run: bun test packages/${{ matrix.package }}
+        if: steps.changed.outputs.skip != 'true'
         working-directory: ${{ github.workspace }}
 
       # package.json holds major.minor. The patch is the commit count, so
       # every release is unique and ordered without a version-bump commit.
       - id: version
+        if: steps.changed.outputs.skip != 'true'
         run: |
           base=$(jq -r '.version | split(".")[:2] | join(".")' package.json)
           echo "version=$base.$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
 
       - run: npm pkg set "version=$VERSION"
+        if: steps.changed.outputs.skip != 'true'
         env:
           VERSION: ${{ steps.version.outputs.version }}
 
       - run: npm publish
+        if: steps.changed.outputs.skip != 'true'

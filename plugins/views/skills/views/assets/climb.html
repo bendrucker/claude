@@ -196,11 +196,11 @@
     );
     card.append(actions, steer);
 
-    // The Inbox has no live push, so the page shows what was sent until the next round's view arrives.
+    // A drawn page never hears back from the session, so it shows what was sent until the next round's view arrives.
     afterPress(card, ".actions [data-pn-action]", (control) => {
       for (const node of card.querySelectorAll(".actions button, .actions select")) node.disabled = true;
       head.querySelector(".chip").textContent = "Sent";
-      card.append(el("div", `${control.textContent} sent. The next round's chart replaces this one.`, { class: "sent" }));
+      card.append(el("div", `${control.textContent} sent. The next round's view follows in this thread.`, { class: "sent" }));
     });
   } else {
     card.remove();

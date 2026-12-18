@@ -161,7 +161,7 @@
     // The Inbox reads the press first; then the deck locks so a second send can't follow.
     afterPress(foot, "[data-pn-action]", () => {
       for (const b of document.querySelectorAll(".decisions button")) b.disabled = true;
-      status.textContent = "Sent. The next view replaces this one.";
+      status.textContent = "Sent. The next view follows in this thread.";
     });
     card.append(foot);
   };

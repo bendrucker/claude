@@ -28,7 +28,7 @@ Write a `gen.ts` that reads the climb log and the result files its columns pool,
 |--------|-------|----|
 | `accept` | `{"candidate":6}` | Accept per the hill-climb skill, which opens the PR after its review agent |
 | `reject` | `{"candidate":6}` | Record the verdict in the log and start the next candidate |
-| `rerun` | `{"candidate":6,"runs":12}` | Add runs to both columns at that count per case, then refresh |
+| `rerun` | `{"candidate":6,"runs":12}` | Add runs to both columns at that count per case, then post the next view |
 | `steer` | `{"candidate":"6","note":"…"}` | Take the note as the user's direction for the next candidate's hypothesis |
 
-The page names a candidate by number only. Check that the candidate still waits on a verdict before acting, and when another verdict landed since the page was drawn, say so in the refresh's opening line.
+The page names a candidate by number only. Check that the candidate still waits on a verdict before acting, and when another verdict landed since the page was drawn, say so in the next view's opening line.

@@ -66,3 +66,18 @@ describe("withKit", () => {
     expect(() => embed(withKit(`${KIT_SLOT}\n${page}`, kit), {})).not.toThrow();
   });
 });
+
+describe("ready-made views", () => {
+  const assets = new URL("../assets/", import.meta.url);
+
+  test.each(["budget", "climb", "decisions", "merge", "picker", "replies"])(
+    "%s embeds its example",
+    async (name) => {
+      const kit = await Bun.file(new URL("kit.html", assets)).text();
+      const view = await Bun.file(new URL(`${name}.html`, assets)).text();
+      const example: unknown = await Bun.file(new URL(`examples/${name}.json`, assets)).json();
+      const out = embed(withKit(view, kit), example);
+      expect(JSON.parse(dataBlock(out))).toEqual(example);
+    },
+  );
+});

@@ -1,0 +1,89 @@
+{
+  "id": "agent-skills-ready",
+  "title": "agent-skills",
+  "checks": [
+    {
+      "id": "unit",
+      "label": "Unit",
+      "required": true
+    },
+    {
+      "id": "lint",
+      "label": "Lint",
+      "required": true
+    },
+    {
+      "id": "e2e",
+      "label": "E2E",
+      "title": "Browser end-to-end suite",
+      "required": true
+    },
+    {
+      "id": "evals",
+      "label": "Evals",
+      "title": "Skill eval suite, 24 cases",
+      "required": false
+    }
+  ],
+  "prs": [
+    {
+      "id": 412,
+      "title": "Pin the formatter to one version",
+      "add": 3,
+      "del": 3,
+      "risk": "low",
+      "recommended": true,
+      "checks": {
+        "unit": "ci",
+        "lint": "ci",
+        "e2e": "ci",
+        "evals": "none"
+      }
+    },
+    {
+      "id": 415,
+      "title": "Retry flaky fixture downloads",
+      "add": 48,
+      "del": 12,
+      "risk": "low",
+      "recommended": true,
+      "note": "Ran the E2E suite 5 times locally with the retry: 5 of 5 green.",
+      "checks": {
+        "unit": "ci",
+        "lint": "ci",
+        "e2e": "local",
+        "evals": "none"
+      }
+    },
+    {
+      "id": 418,
+      "title": "Split the review skill's reference into two files",
+      "add": 210,
+      "del": 184,
+      "risk": "medium",
+      "recommended": true,
+      "note": "Evals 0.71 → 0.72, inside noise. Stacked on #415.",
+      "checks": {
+        "unit": "ci",
+        "lint": "ci",
+        "e2e": "ci",
+        "evals": "local"
+      }
+    },
+    {
+      "id": 421,
+      "title": "Drop the legacy config loader",
+      "add": 12,
+      "del": 390,
+      "risk": "high",
+      "recommended": false,
+      "note": "Nothing tests a config written before v2. Hold until a fixture covers it.",
+      "checks": {
+        "unit": "ci",
+        "lint": "ci",
+        "e2e": "none",
+        "evals": "none"
+      }
+    }
+  ]
+}

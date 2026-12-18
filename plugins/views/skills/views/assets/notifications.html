@@ -135,7 +135,7 @@
     root.append(section);
   }
 
-  // Marks what was pressed until the refresh lands, since the Inbox has no live push into a drawn page.
+  // Marks what was pressed until the next view lands, since a drawn page never hears back from the session.
   afterPress(document.querySelector(".tri"), "[data-pn-action]", (control) => {
     const name = control.getAttribute("data-pn-action");
     const { id } = JSON.parse(control.getAttribute("data-pn-value"));

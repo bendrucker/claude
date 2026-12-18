@@ -1,6 +1,0 @@
----
-expect:
-  text: string
----
-
-[]

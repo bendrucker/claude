@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { $ } from "bun";
 import { Command as CommanderCommand } from "@commander-js/extra-typings";
 import { findSiblingScript } from "../src/marketplace";
-import { requireTags } from "../src/mcp/tags";
-import type { TagRequirer } from "../src/mcp/tags";
+import { requireTags } from "../src/tags";
+import type { TagRequirer } from "../src/tags";
 import { ensureThingsRunning } from "./ensure-running";
 import { parseTags } from "./tags";
 
@@ -86,9 +86,7 @@ async function openUrl(
   const background = options?.background ?? (command !== "show" && command !== "search");
 
   try {
-    // Bun's `$` inherits stdout, which is the MCP server's JSON-RPC channel, so
-    // anything Launch Services prints there corrupts the protocol. Capture it
-    // and forward it to stderr, where both the CLI and tailgate's logs read it.
+    // Forwards Launch Services output to stderr so a caller parsing stdout reads only the result.
     const result = background ? await $`open -g ${url}`.quiet() : await $`open ${url}`.quiet();
     const output = result.stdout.toString() + result.stderr.toString();
     if (output !== "") {
@@ -143,7 +141,7 @@ const ARRAY_ATTRIBUTES = TAG_PARAMS;
 
 /**
  * Resolves a CLI write's tag params against the tags Things holds, so the raw
- * dispatcher rejects an unknown tag the way the MCP tools and `inbox.ts` do.
+ * dispatcher rejects an unknown tag the way `inbox.ts` does.
  * Things drops a tag it does not know and reports success anyway, so a write
  * that skips this lands with the tag missing and nothing said about it.
  *

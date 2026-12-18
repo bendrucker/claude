@@ -1,48 +1,57 @@
 {
   "tools": [
     {
-      "name": "add_todo",
-      "description": "Create a todo. Goes to the inbox unless when/list places it elsewhere.",
+      "name": "CreateOrUpdateItems",
+      "description": "Creates or updates to-dos, projects, headings, areas and tags, returning the resulting items. All changes in a call are applied together, or none are if there's an error. Updates only change the attributes given, so pass just what should change.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "title": { "type": "string", "minLength": 1 },
-          "notes": { "type": "string", "description": "Markdown supported, max 10,000 chars" },
-          "tags": {
+          "items": {
             "type": "array",
-            "items": { "type": "string" },
-            "description": "Tag names; each must already exist in Things unless create_tags is set"
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": { "enum": ["to-do", "project", "heading", "area", "tag"] },
+                "operation": { "enum": ["create", "update"], "description": "Defaults to create." },
+                "id": { "type": "string" },
+                "attributes": {
+                  "type": "object",
+                  "properties": {
+                    "title": { "type": "string", "description": "One line of plain text, not Markdown." },
+                    "notes": { "type": "string", "description": "Markdown." },
+                    "tags": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "description": "Titles of existing tags, matched ignoring case; other titles fail the call."
+                    },
+                    "when": {
+                      "type": "string",
+                      "description": "today, tomorrow, evening, anytime, someday, a date (yyyy-mm-dd), or an English expression like \"next friday\". New to-dos without one go to the Inbox."
+                    },
+                    "deadline": { "type": "string", "description": "A date in yyyy-mm-dd format." },
+                    "list-id": { "type": "string", "description": "The ID of the project or area this to-do is in." }
+                  }
+                }
+              },
+              "required": ["type", "attributes"]
+            }
           },
-          "when": {
-            "type": "string",
-            "description": "Schedule: today, tomorrow, evening, anytime, someday, yyyy-mm-dd, or natural language like 'next week'"
-          },
-          "deadline": { "type": "string", "description": "yyyy-mm-dd" },
-          "list": { "type": "string", "description": "Project name to file under (projects only)" }
+          "dryRun": { "type": "boolean" }
         },
-        "required": ["title"]
+        "required": ["items"]
       }
     },
     {
-      "name": "search_todos",
-      "description": "Find todos whose title or notes contain a substring. Matching is case-sensitive and literal. Covers open todos only.",
+      "name": "FindItems",
+      "description": "Finds to-dos, projects, headings, areas and tags matching all the given filters. Without filters, it returns all areas, tags and headings, and the open to-dos and projects.",
       "inputSchema": {
         "type": "object",
         "properties": {
-          "text": { "type": "string", "minLength": 1, "description": "Substring to look for" },
-          "field": { "type": "string", "enum": ["name", "notes", "both"] },
-          "limit": { "type": "integer", "exclusiveMinimum": 0 }
-        },
-        "required": ["text"]
-      }
-    },
-    {
-      "name": "list_metadata",
-      "description": "List all projects, areas, or tags with their IDs.",
-      "inputSchema": {
-        "type": "object",
-        "properties": { "type": { "type": "string", "enum": ["projects", "areas", "tags"] } },
-        "required": ["type"]
+          "title": { "type": "string", "description": "Text the title contains." },
+          "notes": { "type": "string", "description": "Text the notes contain." },
+          "types": { "type": "array", "items": { "enum": ["to-do", "project", "heading", "area", "tag"] } },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        }
       }
     }
   ]

@@ -47,8 +47,7 @@ describe("buildAttribution", () => {
     expect(buildAttribution("sess-1", directory)).toContain(expected);
   });
 
-  // The point of the quoting is that a shell reads the value back whole, so ask
-  // one. `directory` reaches this as an MCP tool argument, hence arbitrary.
+  // The point of the quoting is that a shell reads the value back whole, so ask one.
   test.each([
     "/repos/my thing",
     "/repos/ben's thing",

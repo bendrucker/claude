@@ -8,25 +8,25 @@ disable-model-invocation: true
 
 Group, prioritize, defer, and reorder the Things Today list.
 
-Every step runs through the `things` MCP server's tools. When those tools are absent, tailgate is unreachable and there is nothing to triage against. Say so rather than falling back to the CLI scripts, which reach Things only from the machine running it.
+Every step runs through the tools of the Things MCP server, served by `thingscli mcp` inside Things.app. When those tools are absent, say so rather than falling back to the CLI scripts, which reach Things only from the machine running it.
 
 ## Query
 
-`list_todos` with `list: "today"`. Filter to open items.
+`GetListContents` with `list: "today"`. While it returns `nextCursor`, call again with it as `cursor`.
 
-Each todo carries `id`, `name`, `creationDate`, `dueDate`, `activationDate`, and a notes preview. `get_todo` serves one todo's full notes when a decision needs them.
+Each item has `id`, `type`, and `attributes`: `title`, `when`, `deadline`, `tags`, `list-id`, `notes`, and `repeating-id` on a copy of a repeating to-do. Resolve `list-id` to a project or area name with `FindItems` and `ids`.
 
-## Repeating Task Detection
+## Repeating Copies
 
-A todo with `repeating: true` is an instance of a repeating todo. Open todos sharing a title are usually several instances of one repeating todo.
+A to-do with `repeating-id` is one copy of a repeating to-do. Open to-dos sharing a title are usually several undone copies of one repeating to-do, not duplicates.
 
-Things refuses to reschedule a repeating todo. A `when` update is a no-op on one: the write reports success and the todo stays where it was. That covers Defer, Drop, and the reschedule `reorder_todos` runs on. Keep every repeating instance out of all three, whether or not it is overdue.
+A copy takes `when`, `completed`, and `canceled` like any to-do, and changing it leaves the repeat and its later copies alone. Changing `when`, `deadline`, or `repeat` on the repeating to-do itself, the item `repeating-id` names, changes every future copy, so never write to that id during triage.
 
-Completion is the only disposal Things accepts on one. Report the overdue repeating instances as a group and offer that, and leave the rest scheduled where they are.
+Report overdue copies as a group, since several copies of one repeat usually mean it should be completed or canceled rather than kept.
 
 ## Grouping
 
-Group the remaining items by area first and tag second, for batch triage.
+Group the items by area first and tag second, for batch triage.
 
 ## Triage Questions
 
@@ -37,19 +37,15 @@ Per group, use `AskUserQuestion`:
 - **Complete**: mark done
 - **Drop**: move to Someday
 
-Offer a repeating instance Keep and Complete only. Defer and Drop both write `when`, which it rejects.
-
 ## Batch Operations
 
-One `update_todos` call per decision group, passing every id in that group:
+One `CreateOrUpdateItems` call contains every decision, one item per to-do, each `{"type": "to-do", "operation": "update", "id": ..., "attributes": {...}}`. The call applies all of them or none.
 
-- Defer: `when` as `tomorrow`, `someday`, `yyyy-mm-dd`, or natural language like `next week`
+- Defer: `when` as `tomorrow`, `someday`, `yyyy-mm-dd`, or English like `next friday`
 - Complete: `completed: true`
 - Drop: `when: "someday"`
 
-Batches rate-limit to 250 operations per 10 seconds, so group by target rather than calling per todo.
-
-Build the Defer and Drop batches from the one-off todos alone. A repeating instance takes `completed: true`.
+Run it with `dryRun: true` first and show the user any `effects`, which name items the call would change beyond those listed.
 
 ## Ordering
 
@@ -63,14 +59,10 @@ Present the proposed order and confirm it before writing.
 
 ## Reorder
 
-`reorder_todos` with `list: "today"` and `ids` in confirmed top-to-bottom order.
-
-It reschedules each todo out of Today and back, which replaces a specific date with the list itself. Hold back a todo carrying a date it needs to keep, along with every repeating instance, and say which ones were held back.
-
-It moves the ids it receives to the top of Today in the given order, and returns the count it was handed rather than a reading of the list. Held-back todos keep their own positions below or among them.
+`ReorderItems` with `list: "today"`, `position: "top"`, and `items` as `{"type": "to-do", "id": ...}` in confirmed top-to-bottom order. It changes only the order and leaves every `when` alone. This Evening is its own section, so reorder its items in a separate call.
 
 ## Summary
 
-Re-run `list_todos` with `list: "today"` once the writes land, and read the final order off that result. The proposed order describes what was asked for, and this describes what Things holds.
+Re-run `GetListContents` with `list: "today"` once the writes return, and read the final order off that result. The proposed order describes what was asked for, and this describes what Things holds.
 
-Report kept, deferred by date, completed, and that final Today order as a numbered list. Name any todo whose state came back other than the decision it was given.
+Report kept, deferred by date, completed, and that final Today order as a numbered list. Name any to-do whose state came back other than the decision it was given.

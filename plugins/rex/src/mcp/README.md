@@ -2,7 +2,7 @@
 
 A read-only MCP server over Rex panes. It lists every terminal pane with its foreground program and Claude Code status, and reads a pane's recent output. It speaks JSON-RPC on stdin and stdout, contains no auth code, and opens no socket.
 
-[tailgate](https://github.com/bendrucker/tailgate) spawns it as a child process and owns OAuth, audience validation, and per-identity policy, the same way it serves the [Things server](../../../things/src/mcp/README.md).
+[tailgate](https://github.com/bendrucker/tailgate) spawns it as a child process and owns OAuth, audience validation, and per-identity policy.
 
 ## Tools
 

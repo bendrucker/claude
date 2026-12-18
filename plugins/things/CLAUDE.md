@@ -10,7 +10,7 @@ JXA scripts run via `osascript`, which requires Apple Events mach-lookup service
 - Formatter (`scripts/format-output.ts`): reads JSON from stdin, outputs tables or passes through `--json`
 - JXA execution: invoke the `mac:jxa-run` skill, which validates `Application("Things3")` scope via AST
 
-The scripts that hand off to Launch Services (`inbox.ts`, `url.ts`, `reorder.ts`) run fully outside the command sandbox through `sandbox.excludedCommands` entries naming their `bin/` shims, `things-inbox`, `things-url`, and `things-reorder`. `sandbox.allowAppleEvents` alone does not survive the handoff. `src/mcp/stdio.ts` needs no entry, since tailgate launches it outside Claude Code.
+The scripts that hand off to Launch Services (`inbox.ts`, `url.ts`, `reorder.ts`) run fully outside the command sandbox through `sandbox.excludedCommands` entries naming their `bin/` shims, `things-inbox`, `things-url`, and `things-reorder`. `sandbox.allowAppleEvents` alone does not survive the handoff.
 
 ## JXA Script Conventions
 
@@ -39,21 +39,17 @@ A degraded dispatch is no longer silent. `dispatch` returns a `fallbackReason` n
 
 `xcallBackstopMs` in `url.ts` guards a runner that dies without honoring its own watchdogs. It reads `run.sh`'s two bounds from the environment and adds a margin, so raising either bound cannot make the backstop kill the runner before it names its own failure.
 
-## MCP Server
+## Reads and Tags
 
-`src/mcp/stdio.ts` serves the same reads and writes over stdio for tailgate, reusing `url.ts`, `inbox.ts`, `reorder.ts`, and `ensure-running.ts`. stdout there is the JSON-RPC channel, so anything those modules print at runtime corrupts the protocol.
+Keep `console.log` under `import.meta.main`. A function a caller imports returns its result and lets the CLI print it, and diagnostics go to stderr, so a caller parsing stdout reads only the result.
 
-Keep `console.log` under `import.meta.main`. A function both the CLI and a tool call returns its result and lets the CLI print it. Send diagnostics to stderr, which tailgate logs. Pipe or `.quiet()` every subprocess, including Bun's `$`, which inherits stdout by default. `src/mcp/stdio.test.ts` fails on any stdout line that will not parse as JSON.
+`src/tags.ts` gates every tag-carrying write on the tags Things already holds, because Things drops an unknown tag and still reports success. The matching itself is pure and lives in `scripts/tags.ts`, and the module here is the IO shell, with the fetch and the create behind a `TagActions` seam the way `dispatch` puts its runner behind `DispatchActions`. `scripts/inbox.ts` routes its capture through the requirer, and `resolveTagParams` in `url.ts` does the same for the raw dispatcher's `tags` and `add-tags` params. It takes the requirer as an argument so tests can drive it without Things.
 
-`src/mcp/tools.ts` maps a write tool's arguments through one `ATTRIBUTES` table rather than per handler. `registerTools` takes a `ThingsClient`, so a test drives a tool call through an in-memory MCP round trip against a fake. Both are documented in [`src/mcp/README.md`](src/mcp/README.md).
-
-`src/mcp/tags.ts` gates every tag-carrying write on the tags Things already holds, because Things drops an unknown tag and still reports success. The matching itself is pure and lives in `scripts/tags.ts`; the module here is the IO shell, with the fetch and the create behind a `TagActions` seam the way `dispatch` puts its runner behind `DispatchActions`. `scripts/inbox.ts` routes its CLI capture through the same requirer, so the CLI and the tool agree on which tags exist. `resolveTagParams` in `url.ts` does the same for the raw dispatcher's `tags` and `add-tags` params, which keeps a hand-run write from being the one path that drops a tag silently. It takes the requirer as an argument so tests can drive it without Things.
-
-A list read returns a notes preview per todo, capped at `NOTES_PREVIEW_CHARS`, and `get-todo.js` serves one todo's full notes on request. Notes are most of what a list read weighs, and a client's framing has a hard ceiling, so shipping them everywhere buys a few dozen todos instead of a few hundred. The read scripts also take `--limit`, which breaks the walk rather than slicing the result: each todo visited costs several Apple Events, so the limit is a scan bound.
+The read scripts also take `--limit`, which breaks the walk rather than slicing the result: each todo visited costs several Apple Events, so the limit is a scan bound.
 
 A `.whose()` predicate only pays off when the collection it scopes is small or the predicate is one Things can answer. Text predicates against the top-level `toDos` answer in well under a second; date predicates and text predicates scoped to the logbook list do not return inside two minutes. Things also keeps working on a predicate whose Apple Event already timed out, so one such call degrades the calls after it.
 
-`src/mcp/jxa.ts` resolves the `mac` plugin's JXA runner across the same two layouts as `findXcallRunner`, and accepts only the sibling under this plugin's own version directory. The runner's argument contract is versioned: this build expects the runner to forward everything past the script path to the script itself, and a runner from another commit may claim those flags and leave the script answering with a usage error. `findJxaRunner` takes the plugin root as an argument so tests can point it at a fixture tree.
+`src/jxa.ts` resolves the `mac` plugin's JXA runner across the same two layouts as `findXcallRunner`, and accepts only the sibling under this plugin's own version directory. The runner's argument contract is versioned: this build expects the runner to forward everything past the script path to the script itself, and a runner from another commit may claim those flags and leave the script answering with a usage error. `findJxaRunner` takes the plugin root as an argument so tests can point it at a fixture tree.
 
 ## What NOT to Do
 

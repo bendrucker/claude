@@ -7,9 +7,9 @@
 
 import { join } from "node:path";
 import { z } from "zod";
-import { findSiblingScript } from "../marketplace";
+import { findSiblingScript } from "./marketplace";
 
-const PLUGIN_ROOT = join(import.meta.dirname, "..", "..");
+const PLUGIN_ROOT = join(import.meta.dirname, "..");
 
 /**
  * The version match matters here because the runner's argument contract moves
@@ -33,10 +33,8 @@ export async function runScript(script: string, args: string[]): Promise<unknown
   }
 
   const scriptPath = join(PLUGIN_ROOT, "scripts", "jxa", script);
-  // Uses process.execPath because this process is spawned by tailgate, which
-  // inherits launchd's PATH, and that lacks /opt/homebrew/bin. Both streams are
-  // piped so the runner's diagnostics cannot reach this process's stdout, where
-  // JSON-RPC lives.
+  // Uses process.execPath because a launchd-spawned caller's PATH lacks
+  // /opt/homebrew/bin.
   const proc = Bun.spawn([process.execPath, runner, "Things3", scriptPath, ...args], {
     stdout: "pipe",
     stderr: "pipe",

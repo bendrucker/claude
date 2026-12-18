@@ -8,7 +8,7 @@
  */
 
 import { z } from "zod";
-import { resolveTags } from "../../scripts/tags";
+import { resolveTags } from "../scripts/tags";
 import { runScript } from "./jxa";
 
 export interface TagActions {

@@ -35,16 +35,7 @@ Aim for about 60 words. The hook limits listed in the context are hard caps, so 
 
 ## Evidence
 
-Evidence is whatever shows the change's claim is right, so the reviewer can judge it without re-running anything. Its form follows from what the change claims:
-
-| The change claims | Evidence |
-| --- | --- |
-| Something looks or reads different on screen | Screenshots or a recording, before and after |
-| It is faster or lighter | Benchmark figures, before and after, from the same machine and input |
-| A prompt, skill, or model behaves better | Eval scores against the base, with the run linked |
-| A bug is fixed | The repro failing before and passing after |
-| A config, limit, or route is set right | An observation of the real system: a query, a log count, an incident |
-| Data was moved or rewritten | Counts or a sample query, before and after |
+Evidence is whatever shows the change's claim is right, so the reviewer can judge it without re-running anything. Its form follows from what the change claims, and [`evidence.md`](evidence.md) holds a worked example for each kind of change: screenshots for a screen change, a table with percentages for performance, eval scores for a prompt, a link to the failure and a repro for a bug fix. Load it before writing evidence.
 
 Show the strongest one you have from this session or from what the user reported, whatever the kind of change. A live check that something works, or that a step was unnecessary, counts as an observation. Write no evidence only when nothing was observed beyond reading the change, as with most docs edits and renames.
 

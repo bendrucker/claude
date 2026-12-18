@@ -88,7 +88,9 @@ if (first === "ls" && words.includes("--json")) {
 if (first === "api" && words.includes("session.view")) {
   const id = after("-s");
   const blocks = id === "session:eval" ? [{ block_id: "block:sender" }] : [];
-  print({ windows: [{ label: id === "session:eval" ? "relay" : "Scratch", layers: [{ blocks }] }] });
+  print({
+    windows: [{ label: id === "session:eval" ? "relay" : "Scratch", layers: [{ blocks }] }],
+  });
 }
 if (first === "block" && second === "call" && words.includes("process")) {
   print({ foreground: { cwd: join(homedir(), "cwd") } });

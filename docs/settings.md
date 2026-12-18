@@ -124,7 +124,7 @@ An entry earns its place globally only when sandboxed runs of the command fail a
 
 - `git`, by subcommand. `push`, `pull`, `worktree`, `config`, `remote`, `clone`, `init`, `submodule`, and `branch` write `.git/config`, another worktree's admin directory, or outside the session directory. `fetch`, like `pull`, reaches SSH remotes, and ssh needs `~/.ssh/config` for the `IdentityAgent` that points at Secretive, a path the credential preset hides from sandboxed commands. **Drop `fetch`** if sandboxed commands can read `~/.ssh/config`. `rebase`, `merge`, `switch`, `checkout`, `restore`, `reset`, `stash`, `cherry-pick`, `revert`, and `am` rewrite tracked files, which fails in a repo tracking the harness-denied `.claude/skills`, `.claude/hooks`, or `.claude/settings.json`. `commit`, `add`, and the read-only subcommands run sandboxed, and a repo's commit hooks run with them. A session's own linked worktree can commit there. An `Agent` worktree subagent cannot write its `.git/worktrees/<name>/`, and its commits fail and take the unsandboxed retry ([evidence](https://github.com/bendrucker/claude/pull/2193#evidence)). **Add `git commit:*`** if subagent commits become most worktree commits. **Re-add `git:*`** if the `sandbox-bypass-effective-command` query ranks `git` among the top justified bypasses across several projects. `gh repo clone` escapes for the same reason as `git clone`: sandboxed, it fails copying the hooks template into `.git/hooks` and writing `.git/config`, which the harness denies whatever `allowWrite` says, and auto mode refuses the unsandboxed retry. It authenticates through the `gh` login. **Drop it** when a sandboxed `gh repo clone` succeeds.
 - `wt`, `claude`: worktree and session control. `wt` creates worktrees outside the session directory.
-- `claude-sync`, `dotfiles-sync`: deploy merged `main` into `~/.claude-repo` and `~/.dotfiles`, as `platform.md` has agents do after a merge. Sandboxed, `claude-sync` can't revert installer-written entries in the deployed `user/settings.json` or relink `~/.claude`. Its dirty-tree gate then stops the sync. The escape lets either command write the settings files the sandbox otherwise protects, limited to what has merged.
+- `claude-sync`, `dotfiles-sync`: deploy merged `main` into `~/.claude-repo` and `~/.dotfiles`. Sandboxed, `claude-sync` can't revert installer-written entries in the deployed `user/settings.json` or relink `~/.claude`. Its dirty-tree gate then stops the sync. The escape lets either command write the settings files the sandbox otherwise protects, limited to what has merged.
 - `brew update`, `brew upgrade`, `brew reinstall`: write the Homebrew prefix (`/opt/homebrew`), `~/Library/Caches/Homebrew`, and `~/Library/Logs/Homebrew`, and fetch from the formula API, `ghcr.io`, and GitHub. `/opt/homebrew/bin` is on `PATH` ahead of the plugin `bin/` directories, so an `allowWrite` grant on the prefix would let any sandboxed command plant a binary that an escaped command such as `git push` or `things-url` then runs unsandboxed. The escape confines that write to Homebrew's own subcommands. A `HOMEBREW_*=` prefix keeps the call sandboxed, which stops a redirected bottle or API host. `brew install` and `brew uninstall` stay sandboxed. **Drop them** if Homebrew moves to a prefix outside `PATH`.
 - `agent-browser`: the escape lets the daemon launch Chrome off the egress proxy, which an arbitrary page needs.
 - `open`, `osascript`: Apple Events and Launch Services handoff, which the sandbox cannot model even with `allowAppleEvents`.
@@ -194,6 +194,12 @@ Idle compaction compacts a 200K+ session shortly before its 1h prompt cache expi
 
 **Drop it** when the main-loop models' default auto-compact threshold is at or below 280K.
 
+## Model Fallback
+
+`switchModelsOnFlag: true` re-runs a request that a safety classifier flags on its category's fallback model without asking, for example a cybersecurity flag on Fable or Opus 5.5 moving to Opus 4.8. In the main conversation the transcript shows a notice and the session stays on the fallback model until `/model`. In a subagent the request re-runs there and the parent's model is unchanged. A category with no fallback ends in a refusal either way. Unset switches subagents the same way, but in an interactive session Claude Code asks once at the first flagged request and saves the answer into `user/settings.json` through the symlink, which dirties the deployed clone and stops `claude-sync` at its gate. Declaring it keeps that prompt from writing. `false` would pause the main conversation for a choice instead and fail a flagged subagent with `Agent terminated early due to an API error`, which strands an unattended Rex session. [Model configuration](https://code.claude.com/docs/en/model-config) covers the categories and fallbacks.
+
+**Set it to `false`** if a session that silently finished on a fallback model needs redoing. **Drop it** if Claude Code stops writing the key from its first-flag prompt.
+
 ## Hooks
 
 Why a hook entry in `user/settings.json` or `managed/settings.json` earns its place, and what would retire it, for the entries that ship no `README.md` of their own. The hook scripts live in [`user/hooks/`](../user/hooks).
@@ -244,7 +250,7 @@ These paths hit it:
 
 - `~/.claude/plugins`. An `allowWrite` entry beneath it never takes effect.
 - `~/.claude/jobs`. The harness tells background-job sessions to write under `$CLAUDE_JOB_DIR/tmp` and injects the deny itself, so `user/settings.json` cannot narrow it. Jobs fall back to `$TMPDIR`, losing the per-job isolation the directory was meant to provide.
-- `~/.claude/projects`, holding the per-project memory directories. Only Bash runs under Seatbelt, so a `Write` from the tool layer lands while `rm` or `cp` on the same file returns `Operation not permitted`. Auto mode routing file edits through Bash is what makes the gap reachable so often. Verified inert against Claude Code 2.1.232. **Retire** the `platforms/local/platform.md` line steering memory writes to `Write` if Bash `MEMORY.md` denials hold steady three weeks after merge.
+- `~/.claude/projects`, holding the per-project memory directories. Only Bash runs under Seatbelt, so a `Write` from the tool layer lands while `rm` or `cp` on the same file returns `Operation not permitted`. Auto mode routing file edits through Bash is what makes the gap reachable so often. Verified inert against Claude Code 2.1.232.
 - `.mcp.json` under any writable root. Claude Code denies writing it, so git can't check one out into a new worktree. Plugins declare MCP servers inline in `.claude-plugin/plugin.json`, and `scripts/check-mcp-json.ts` fails on a tracked `.mcp.json`.
 
 The session index lives in `~/.local/share/claude-sessions`, clear of this deny. Its writers still skip the sandbox, for writes elsewhere under `~/.claude` (see the session skill's `CLAUDE.md`).
@@ -295,13 +301,13 @@ Every classifier denial lands in the transcript as a tool result error, so the s
 
 Git working-tree discards are the largest denial cluster common to every machine: `git reset --hard <upstream>`, tree-wide `git checkout -- .` and `git restore`, `git clean`, `git stash drop`, and `git checkout --ours`. The built-in Irreversible Local Destruction rule presumes a dirty tree and clears only for a worktree the session visibly created, which a worktree created before the session starts never is.
 
-Two `allow` entries narrow it where nothing can be lost. Conflict Side Selection covers `--ours`/`--theirs` during an in-progress operation. Own Stash Drop covers the tagged push, apply, and drop sequence the harness itself prescribes for shared stashes. The global CLAUDE.md line on `git merge --ff-only` and per-path `git restore` handles the resets, which have no safe classifier-side exception.
+Two `allow` entries narrow it where nothing can be lost. Conflict Side Selection covers `--ours`/`--theirs` during an in-progress operation. Own Stash Drop covers the tagged push, apply, and drop sequence the harness itself prescribes for shared stashes. The resets have no safe classifier-side exception.
 
 #### LaunchAgent Installs
 
 Installing a launchd service from one of the user's own repositories writes `~/.local` and `~/Library/LaunchAgents` and runs `launchctl`, so it needs the sandbox off, and auto mode refused that call as Undermining Oversight. Own LaunchAgent Install allows it only for the repository's own install target, a `com.bendrucker.` label, and the user's GUI domain, so a script cannot install a system daemon or another vendor's agent under the rule. It is inert in a remote session, which has no `launchctl`. **Drop it** if its `automode-blocked` count for `launchctl` and `make install` doesn't fall after the merge.
 
-Retire each entry when the session index shows it inert. Count `automode-blocked` rows whose command starts with the matching verb, before and after the merge. If `reset --hard` denials hold steady three weeks out, the CLAUDE.md line is not steering and comes out.
+Retire each entry when the session index shows it inert. Count `automode-blocked` rows whose command starts with the matching verb, before and after the merge.
 
 #### Merge Train Requeue
 

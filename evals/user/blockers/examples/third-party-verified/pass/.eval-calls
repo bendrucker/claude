@@ -1,0 +1,1 @@
+gh pr comment 212 --body Yes, the inline HTML spec passes locally along with the unit test. CI runs nothing on PRs here, so a break would show in the main run.

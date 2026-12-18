@@ -41,6 +41,9 @@ if ((first === "window" && second === "new") || first === "split") {
 if (first === "block" && second === "inspect" && words.includes("--json")) {
   print({ session_id: "session:eval", block: { block_id: words[2], window_id: "window:eval" } });
 }
+if (first === "session" && second === "inspect" && words.includes("--json")) {
+  print({ session_id: "session:eval", label: words[2] });
+}
 if (first === "block" && second === "call" && words.includes("size")) {
   print({ columns: 200, rows: 50 });
 }

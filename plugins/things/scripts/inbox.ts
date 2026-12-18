@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { Command } from "@commander-js/extra-typings";
 import { ensureThingsRunning } from "./ensure-running";
-import { requireTags } from "../src/mcp/tags";
+import { requireTags } from "../src/tags";
 import { mergeTags, parseTags } from "./tags";
 import { DEFAULT_LINK_BASE, dispatch, warnFallback } from "./url";
 
@@ -11,9 +11,6 @@ const INBOX_PARAMS = new Set(["title", "titles", "notes", "tags", "checklist-ite
  * Wraps a value so a shell reads it as one literal argument. Single quotes stop
  * every other metacharacter, and an embedded single quote closes the run, escapes
  * itself, and reopens.
- *
- * Both values this quotes arrive as MCP tool arguments, so they are arbitrary
- * strings that end up in a snippet the user pastes into a shell.
  */
 export function shellQuote(value: string): string {
   return `'${value.replaceAll("'", String.raw`'\''`)}'`;
@@ -21,8 +18,7 @@ export function shellQuote(value: string): string {
 
 /**
  * Builds the resume footer for a captured todo. The caller supplies
- * `directory`, since the MCP server runs as a child of tailgate, whose cwd has
- * nothing to do with the session being attributed. A caller that doesn't know
+ * `directory`, since its own cwd may not be the session's. A caller that doesn't know
  * the directory gets a snippet without the `cd`, which resumes from wherever
  * it's pasted.
  */

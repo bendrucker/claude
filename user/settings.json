@@ -131,7 +131,7 @@
       "source": {
         "source": "github",
         "repo": "backnotprop/plannotator",
-        "ref": "v0.29.37"
+        "ref": "v0.29.45"
       }
     }
   },
@@ -303,6 +303,7 @@
   "skipWorkflowUsageWarning": true,
   "alwaysThinkingEnabled": true,
   "spinnerTipsEnabled": false,
+  "switchModelsOnFlag": true,
   "showClearContextOnPlanAccept": true,
   "autoCompactEnabled": true,
   "autoCompactWindow": 280000,

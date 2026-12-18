@@ -37,17 +37,11 @@ export interface ReorderResult {
   reordered: number;
 }
 
-/** What reordering does to the todos it moves, for callers to quote verbatim. */
-export const REORDER_MECHANISM =
-  "This works by rescheduling each todo out of the list and back, so a todo carrying a specific date has that date replaced by the target list. Order within a project is untouched, being separate from scheduling.";
-
 /**
- * Moves todos to the top of a built-in list in the order given.
- * {@link REORDER_MECHANISM} states what that costs the todos.
+ * Moves todos to the top of a built-in list in the order given, by rescheduling
+ * each out of the list and back, which replaces a specific date with the list.
  *
- * Throws on bad input and returns its outcome, leaving both for the caller to
- * present. The MCP server calls this on a live stdio connection, where an exit
- * ends the session and a print to stdout corrupts the JSON-RPC framing.
+ * Throws on bad input and returns its outcome, leaving both for the caller to present.
  */
 export async function reorder(
   targetList: string,

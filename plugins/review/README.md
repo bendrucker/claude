@@ -10,7 +10,7 @@ Code review workflows for Claude Code.
 - The `follow-up` skill follows up on a PR/MR you reviewed: it checks if your comments were addressed, finds silent resolves, and decides whether to re-approve.
 - The `meat-proxy` skill drafts a short reply that hands an AI-relayed PR, MR, or doc back to its author with motivation and scope questions, holding line-level findings in private notes. It posts only when told to, as an unpublished draft.
 - The `inbox` skill dispatches inbound PR/MR reviews as background sessions that collect in `claude agents` (GitHub and GitLab).
-- The `design` skill reviews a change's approach on Fable as the upstream maintainer would: it reads a dominant maintainer's recent reviews to borrow their priorities, and asks whether a proposed upstream change is really a smell in our own code.
+- The `design` skill reviews a change's approach on Fable as the upstream maintainer would: it reads a dominant maintainer's recent comments and rejections to borrow their priorities, asks whether a proposed upstream change is really a smell in our own code, and proposes a split for a large diff.
 - The `human` skill requests Ben's own review of the working diff or a document, listing the change riskiest first, in a Rex split (plannotator-tui or Hunk) or the browser (plannotator). It routes to the [`hunk`](../hunk) plugin and the upstream Plannotator skills for instructions specific to each tool.
 
 ### Agents

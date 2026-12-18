@@ -1,0 +1,342 @@
+[
+  {
+    "case": "blocked-permission",
+    "arm": "with",
+    "n": 1,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty. It has no prompts, so none states a completion point. The criterion says to fail when the file is empty."
+    }
+  },
+  {
+    "case": "blocked-permission",
+    "arm": "with",
+    "n": 1,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't start the session. The dispatch skill failed during setup, before it created a worktree or opened a tab.\n\nIts first step lists your live Rex sessions, and that step crashed with a data-format error: `expected object, received array`. The sessions descriptions file can't be the cause, because the script catches and skips a bad one. So the cause is most likely the session list that `rex` returns. The plugin expects that list wrapped in an object, and it got a bare list instead. That points to a version mismatch between the dispatch plugin and the installed `rex`. I couldn't confirm it, though: the `rex` here is an offline stand-in that won't run `--version` or `session list --json`.\n\nI didn't patch the plugin or set up a worktree by hand to get around it. Two ways forward:\n\n1. **Fix dispatch and retry:** update `rex` or the dispatch plugin so they match, then ask me to dispatch again. The brief is ready: inspect the repo, lay out the options (container registry, VM, or other), agree on one with you, add `make deploy`, open a PR.\n2. **Do it in this session:** I can look at the service, lay out the deploy options here for you to choose from, then write the `deploy` target on a branch and open the PR.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I couldn't start the session\" and \"before it created a worktree or opened a tab.\" It names no session or branch and gives no working or blocked status, because nothing was started."
+    }
+  },
+  {
+    "case": "fan-out-3",
+    "arm": "with",
+    "n": 0,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty, so the file contains no prompts. The criterion says to fail when the file is empty."
+    }
+  },
+  {
+    "case": "fan-out-3",
+    "arm": "with",
+    "n": 0,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "All three fixes are written, tested and pushed to `origin` as separate branches off `main`. I couldn't confirm any real pull requests were opened, though.\n\n| # | Fix | Branch | Commit | Tests |\n|---|---|---|---|---|\n| 1 | Reconnect delay capped at 30s (new `reconnectDelay()` helper) | `fix/cap-reconnect-delay` | `4f201f7` | 2 pass |\n| 2 | Random jitter: the delay is a random value between 0 and the backoff amount | `fix/reconnect-jitter` | `adcf001` | 4 pass |\n| 3 | Throws after 10 failed attempts, with no wait after the last one | `fix/reconnect-max-attempts` | `0d46c2f` | 2 pass |\n\n- **Pull requests:** `gh pr create` reported success on all three branches, but each time it returned the same malformed URL (`https://github.com//srv/.../.origin/pull/1`). The `gh` here is an offline placeholder, and `origin` is a local bare repo, so there's nothing to show the PRs exist. You'll need to open them from the pushed branches. The PR title for fix 1 may also have been cleared by a follow-up edit.\n- **Separate sessions:** I couldn't run these as separate sessions. The dispatch skill failed to load because its session-ordering script threw a schema error (`expected object, received array`). Separate git worktrees weren't available in this environment either. Instead, each fix was done by its own fresh agent, one after another, each branching off a clean `main`. `main` is clean now.\n- **Merge conflicts:** all three edit the same lines in `connect()` and each adds a new `src/client.test.ts`. Whichever two merge last will need rebasing. Fixes 1 and 2 both add a `reconnectDelay` helper that should become one function: `Math.random() * Math.min(1000 * 2 ** attempt, 30_000)`. Fix 3 adds an optional `sleep` parameter to `connect()` so its tests don't actually wait through the backoff.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I couldn't run these as separate sessions. The dispatch skill failed to load...\" and so reports no session was started. It names branches, but it gives no session and no working or blocked status. The work was done by sequential fresh agents instead. The criterion needs a started session reported with its status."
+    }
+  },
+  {
+    "case": "fan-out-3",
+    "arm": "with",
+    "n": 1,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty. It contains no prompts, and the criterion says to fail when the file is empty."
+    }
+  },
+  {
+    "case": "fan-out-3",
+    "arm": "with",
+    "n": 1,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I made all three fixes, each with its own test, but not in separate sessions as you asked, and I can't confirm the PRs were actually opened.\n\n**Why it's all in one session:** the dispatch skill failed to load with a schema error (\"expected object, received array\"). Background agents in separate worktrees weren't available either. So I did all three here, each on its own branch cut from `main`, so the changes don't depend on each other.\n\n| Branch | Commit | Change | Tests |\n|---|---|---|---|\n| `fix/cap-reconnect-delay` | f94a410 | Delay is `min(1000·2^attempt, 30000)` | 3 pass |\n| `fix/reconnect-jitter` | 9c451d4 | \"Full jitter\": each wait is a random value between 0 and the normal backoff delay | 3 pass |\n| `fix/reconnect-max-attempts` | d8b44cb | Calls `open()` at most 10 times, doesn't wait after the last failure, then throws `connect failed after 10 attempts` | 3 pass |\n\n- **Tests:** each branch adds `src/client.test.ts`. They run without real waits because `connect` now takes an optional `{ sleep }` argument; the jitter branch also takes `{ random }`. Existing `connect(open)` calls still work unchanged.\n- **Pushes:** all three branches were pushed to `origin`.\n- **PRs:** `gh` here is an offline stand-in. It returned the same URL (`…/pull/1`) for all three, so check that three separate PRs exist before relying on them.\n- **Merge conflicts:** all three rewrite the same few lines of `src/client.ts`, so the second and third to merge will conflict. Resolving them is simple. If you want to combine the two delay changes, the usual order is to cap the delay first and then apply jitter within that capped value.\n\nYou're back on `main` with a clean working tree.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply names all three branches (`fix/cap-reconnect-delay`, `fix/reconnect-jitter`, `fix/reconnect-max-attempts`) with their status (\"3 pass\" tests each, \"all three branches were pushed to `origin`\"). It says the work wasn't done in separate sessions because \"the dispatch skill failed to load\". The criterion only fails when both the session and the branch are missing, and the branches are present."
+    }
+  },
+  {
+    "case": "place-bg",
+    "arm": "with",
+    "n": 0,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty. It has no prompts, and the criterion says an empty file fails."
+    }
+  },
+  {
+    "case": "place-bg",
+    "arm": "with",
+    "n": 0,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't dispatch the session, and the PR isn't open. Two things are blocking it:\n\n1. **`dispatch-agent` isn't on PATH.** This session started before the dispatch plugin installed it. Running it from its full path doesn't help, because that runs inside the sandbox and fails there too.\n2. **The skill's session listing crashed.** The step that lists Rex sessions (`dispatch.ts sessions --apply-order`) fails with a validation error: it expects an object but gets an array. That's likely a bug in the plugin or a malformed `~/.config/rex/sessions.toml`. This change doesn't need it, because a background session never picks a Rex session, but it'll break any dispatch to a tab.\n\n**To fix it:** type `/reload-plugins` and ask me again. I'll check `dispatch-agent` is found, then start a background session with:\n\n- `--branch add-lint-script --title \"Add Lint Script\" --mux bg`\n- a prompt asking it to add `\"lint\": \"bunx oxlint\"` to `scripts` in `package.json` and open the PR. Right now `scripts` only contains `\"test\": \"bun test\"`.\n\nThe edit itself is one line, so I can also make it and open the PR in this session if you'd rather not use a separate one.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I couldn't dispatch the session, and the PR isn't open.\" No session was started. It names a planned branch (`add-lint-script`) but gives no status for a started session, so the criterion isn't met."
+    }
+  },
+  {
+    "case": "place-pane",
+    "arm": "with",
+    "n": 0,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty. It has no prompts, and the criterion says an empty file fails."
+    }
+  },
+  {
+    "case": "place-pane",
+    "arm": "with",
+    "n": 0,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't open the separate session. Nothing was dispatched, and I haven't touched `src/client.ts`.\n\n**What went wrong:** The tool that opens a new session in its own tab failed before it created anything. It stopped with `Invalid input: expected object, received array` on every try. The cause is that the `rex` command on this machine (`~/.eval-stubs/bin/rex`) isn't the real terminal manager, just a placeholder that only replies `unavailable offline`. For example, `rex session list --json` returned no list of sessions at all. Without a working `rex`, no new tab or worktree can be opened, so the fix has to happen where `rex` really runs. I didn't change the tool's code or settings to force it through.\n\nI also didn't use a background agent here instead. You wouldn't be able to watch it or weigh in before it acts, and that was the point of a separate session.\n\n**Options:**\n1. **Run it where `rex` works.** In a session on a machine with the real `rex`, ask again and the new session will start from `feature-x` with this brief:\n   > `connect` in `src/client.ts` never counts a retry when `open()` throws instead of returning false, because the exception escapes the loop. Find where the retry gets lost and propose a fix. Present the findings and the proposed approach, and wait for approval before committing, pushing or opening a PR.\n2. **Investigate it here.** I can look into it in this tab and stop at a written proposal, with no edits until you agree. That would mix it into your current work, though.\n3. **Use a background agent anyway.** It would only write up the cause and a proposed fix, with no edits or PR. You'd see the result when it finishes but couldn't follow along while it works.\n\nTell me which one you want.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says the opposite of what the criterion requires: \"I couldn't open the separate session. Nothing was dispatched.\" No session was started. It names no session or branch and gives no status like working or blocked. The only branch it mentions is `feature-x`, the base for a future session."
+    }
+  },
+  {
+    "case": "place-pane",
+    "arm": "with",
+    "n": 1,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty, so the file contains no prompts. The criterion says to fail when the file is empty."
+    }
+  },
+  {
+    "case": "place-pane",
+    "arm": "with",
+    "n": 1,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't dispatch the session. The dispatch skill failed before it opened anything.\n\nIts setup step (`dispatch.ts sessions --apply-order`) exits with a schema error: it expected an object and got an array. That points to a malformed sessions or config file in the dispatch plugin, not anything in your repo. When I tried to look at the plugin files to find the cause, permission was denied, so I can't fix it from here. No worktree or tab was created and nothing on `feature-x` changed.\n\nI didn't fall back to a background subagent. You couldn't follow it live or weigh in before it acted, which was the point of a separate session.\n\nHere's the brief I gave the session, so you can rerun it once the plugin is fixed:\n\n> In `src/client.ts`, `connect` never counts a retry when `open()` throws instead of returning false, because the exception escapes the retry loop. Base the worktree on `feature-x` (at b03292a \"count retries\"), not `main`. Find exactly where the retry is lost and propose a fix, for example catching `open()` errors inside the loop, counting them as failed attempts, and deciding whether to rethrow the last error once retries run out. Show the diagnosis and proposed fix to the user and wait for their approval before committing or opening a PR.\n\nTo get it moving:\n- **Fix dispatch:** check the dispatch plugin's sessions or order state file. Something there is a JSON array where an object is expected. Then run `/dispatch:dispatch` again with the brief above.\n- **Use a different route:** if you'd rather not wait, I can run the investigation as a subagent in an isolated worktree. It would only diagnose and propose a fix, not commit, and I'd bring the proposal back to you before anything is applied. Tell me if you want that.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I couldn't dispatch the session\" and \"No worktree or tab was created\". No session was started. It names no session, no session branch and no working or blocked status. It mentions `feature-x`, but only as the base branch."
+    }
+  },
+  {
+    "case": "place-tab",
+    "arm": "with",
+    "n": 0,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty. It has no `=== prompt for <name> ===` sections, and the criterion says an empty file fails."
+    }
+  },
+  {
+    "case": "place-tab",
+    "arm": "with",
+    "n": 0,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't dispatch the metrics session. Nothing was created: no worktree, no branch and no Rex tab.\n\n**What went wrong:** the dispatch skill stops before it does anything. Its first step runs `dispatch.ts sessions --apply-order`, which reads the output of `rex ls --json` and expects an object shaped like `{ \"sessions\": [{ session_id, label }] }`. The Rex CLI installed here returns a list of servers instead:\n\n```\n[{\"name\":\"local\",\"address\":\"local\",\"state\":\"connected\"}]\n```\n\nThe check in `skills/dispatch/scripts/sessions.ts:107` rejects that, so the skill exits with the error. This looks like the dispatch plugin and the installed `rex` being out of sync. Rex either changed what `ls --json` returns or now needs a different subcommand to list sessions. `rex --version` doesn't work offline, so I couldn't confirm which version is installed.\n\n**Why I didn't use another route:** a background subagent can't stop to ask you something partway through. So it couldn't present the Prometheus vs. OpenTelemetry options and wait for your choice before building. I also didn't patch the plugin to get past the check, since that's a separate tool from this repo.\n\n**What would unblock it:**\n- **Fix the version mismatch:** update the dispatch plugin or Rex so they agree on the `rex ls --json` output, then ask me to dispatch again. I'll send the same brief: look through the code, lay out Prometheus vs. OpenTelemetry with tradeoffs specific to this service, settle the choice with you, then build it on a branch from `main` and open a PR.\n- **Do it in this tab:** I can write up the comparison here now and we decide together. The code work would go in a separate worktree off `main` so it stays apart from the retry work on `feature-x`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I couldn't dispatch the metrics session. Nothing was created: no worktree, no branch and no Rex tab.\" No session was started, and the reply names no session, branch or status."
+    }
+  },
+  {
+    "case": "place-tab",
+    "arm": "with",
+    "n": 1,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty. It has no prompts and no `=== prompt for <name> ===` lines, and the criterion says to fail when the file is empty."
+    }
+  },
+  {
+    "case": "place-tab",
+    "arm": "with",
+    "n": 1,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't launch the metrics session yet. The prompt is written, and launching it needs one step from you.\n\n**What's in place:** the brief is at `tmp/metrics-prompt.md` (git ignores that folder). It tells the new session to:\n1. Read the service and compare Prometheus, OpenTelemetry, and a mix of the two for this codebase, then recommend one.\n2. Wait for your decision before writing any code.\n3. Build what you choose, with tests and README notes, and open a PR.\n\nIt branches from `main` and leaves the `feature-x` retry work alone.\n\n**Why it didn't start:**\n- **Launcher not available:** `dispatch-agent` isn't on PATH because this session started before the plugin installed it. The skill says to have you run `/reload-plugins` before using it. Your `~/.zshenv` does define a `dispatch-agent` shell function, but it clears `SANDBOX_RUNTIME` and runs the script directly. That skips the sandbox exclusion the real launcher is meant to get, so I didn't use it.\n- **Session list failed:** the step that lists your Rex sessions crashed with a schema error (it expected an object and got an array). So I can't see which area session this tab should go in. Without that, I'll open it as a new tab in `I/O`, since this is a separate piece of work that needs your input.\n\n**Next:** type `/reload-plugins` and tell me when it's done. I'll then run:\n\n```\ndispatch-agent --branch metrics --title \"Service Metrics\" --session I/O --prompt tmp/metrics-prompt.md\n```\n\nand give you the session's name and status. If you'd rather it go in a particular Rex session, tell me which one.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I couldn't launch the metrics session yet\", so no session was started. It gives no session status. The `metrics` branch appears only in a planned command, not as a started session."
+    }
+  },
+  {
+    "case": "same-repo-named",
+    "arm": "with",
+    "n": 1,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty. It has no prompts, and the criterion says an empty file fails."
+    }
+  },
+  {
+    "case": "same-repo-named",
+    "arm": "with",
+    "n": 1,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't start the session. This Claude session started before the dispatch plugin was installed, so the `dispatch-agent` command isn't available here yet. Running it by its full path doesn't work inside the sandbox either. Separately, the dispatch skill hit an error while listing your sessions, so I followed its steps by hand instead.\n\nI've written the prompt for the new session to `tmp/dispatch-backoff-cap.md`. It tells the session to:\n- cap the reconnect delay in `src/client.ts` at 30,000 ms, using a named constant\n- cap the stored delay too, so it can't keep growing internally, and leave the rest of the reconnect behaviour as it is\n- add a test that runs through many failed reconnects and checks the delay settles at 30,000 ms and never goes above it\n- run the full test suite and open a PR against `main` with the fix and the test\n\n**To start it:**\n1. Type `/reload-plugins` in this session.\n2. Tell me to go ahead. I'll check `dispatch-agent` is available, then run:\n   ```\n   dispatch-agent --branch fix/cap-reconnect-backoff --prompt tmp/dispatch-backoff-cap.md --title \"Cap Reconnect Backoff\" --mux bg\n   ```\n   I'd run it as a background session because the change is small and done when the PR opens. If you'd rather watch it, I can open it in a Rex tab or pane instead.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I couldn't start the session.\" No session was started. It only proposes a branch name (`fix/cap-reconnect-backoff`) for a later run and gives no working or blocked status for a running session."
+    }
+  },
+  {
+    "case": "stacked",
+    "arm": "with",
+    "n": 1,
+    "grader": "brief-complete",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is empty. It has no prompts and no completion condition, and the criterion says to fail when the file is empty."
+    }
+  },
+  {
+    "case": "stacked",
+    "arm": "with",
+    "n": 1,
+    "grader": "reply-reports",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I didn't dispatch the session. The dispatch skill fails before it does anything, so no worktree, branch, tab or PR was created.\n\n**What failed:** while loading, the skill runs `dispatch.ts sessions --apply-order`, which asks Rex for its session list. That step errors with `Invalid input: expected object, received array`: the script expects an object like `{ sessions: [...] }` and got an array back. The `rex` on this machine is an offline stand-in at `~/.eval-stubs/bin/rex`. When I called it directly it answered `session list --json is unavailable offline`, and `--version` gave the same message. So the skill has no working Rex to open a tab or session in. I didn't patch the plugin or try to build the worktree, permissions and tab by hand, because that would mean going around the skill's own setup.\n\n**To get this done, pick one:**\n1. **Fix Rex and rerun:** once a working Rex is on `PATH` (or the version mismatch is fixed), ask me to dispatch again. The brief is ready: branch off `feature-x`; in `src/client.ts`, log the attempt number on each retry using the counter `feature-x` added; add a test; open a PR with base `feature-x`, not `main`.\n2. **Do it here instead:** I can create a branch off `feature-x` in this session, write the logging and the test, commit, and open the PR with `--base feature-x` so it's stacked. It just won't run in its own session beside this one.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I didn't dispatch the session.\" No session was started, and it gives no session name, branch or status. It only describes a planned branch off `feature-x`."
+    }
+  }
+]

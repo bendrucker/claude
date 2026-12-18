@@ -221,7 +221,7 @@
     "plugins/git": {
       "name": "git",
       "dependencies": {
-        "@bendrucker/claude-hooks": "0.1.2155",
+        "@bendrucker/claude-hooks": "0.1.2156",
         "zod": "^4.4.3",
       },
       "devDependencies": {
@@ -240,7 +240,7 @@
       "name": "github",
       "version": "1.0.0",
       "dependencies": {
-        "@bendrucker/claude-hooks": "0.1.2155",
+        "@bendrucker/claude-hooks": "0.1.2156",
         "@commander-js/extra-typings": "~15.0.0",
         "commander": "~15.0.0",
         "table": "^6.9.0",
@@ -318,7 +318,7 @@
     "plugins/newline": {
       "name": "newline",
       "dependencies": {
-        "@bendrucker/claude-hooks": "0.1.2155",
+        "@bendrucker/claude-hooks": "0.1.2156",
         "zod": "^4.4.3",
       },
       "devDependencies": {
@@ -2052,9 +2052,9 @@
 
     "execa/cross-spawn": ["cross-spawn@6.0.6", "", { "dependencies": { "nice-try": "^1.0.4", "path-key": "^2.0.1", "semver": "^5.5.0", "shebang-command": "^1.2.0", "which": "^1.2.9" } }, "sha512-VqCUuhcd1iB+dsv8gxPttb5iZh/D0iubSP21g36KXdEuf6I5JiioesUVjpCdHV9MZRUfVFlvwtIUyPfxo5trtw=="],
 
-    "git/@bendrucker/claude-hooks": ["@bendrucker/claude-hooks@0.1.2155", "", { "dependencies": { "zod": "^4.4.3" }, "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk"] }, "sha512-POZRUzHH2YEDcpSO+pyXk6QJyCzjI6tNqi5ouapZU8Xew1qMuQoUX7wqPtB7F66Nk3ZtKvsCzpGOqLMns2DSoA=="],
+    "git/@bendrucker/claude-hooks": ["@bendrucker/claude-hooks@0.1.2156", "", { "dependencies": { "zod": "^4.4.3" }, "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk"] }, "sha512-lmWTSLRaA/0msZFKw25Y2f1c/EoAG0Kbk+izVLgMFRw5rQxk85rEe06/pVgk3EcF+A1wMgMDEUvg9+Vo8LlkHw=="],
 
-    "github/@bendrucker/claude-hooks": ["@bendrucker/claude-hooks@0.1.2155", "", { "dependencies": { "zod": "^4.4.3" }, "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk"] }, "sha512-POZRUzHH2YEDcpSO+pyXk6QJyCzjI6tNqi5ouapZU8Xew1qMuQoUX7wqPtB7F66Nk3ZtKvsCzpGOqLMns2DSoA=="],
+    "github/@bendrucker/claude-hooks": ["@bendrucker/claude-hooks@0.1.2156", "", { "dependencies": { "zod": "^4.4.3" }, "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk"] }, "sha512-lmWTSLRaA/0msZFKw25Y2f1c/EoAG0Kbk+izVLgMFRw5rQxk85rEe06/pVgk3EcF+A1wMgMDEUvg9+Vo8LlkHw=="],
 
     "hosted-git-info/lru-cache": ["lru-cache@6.0.0", "", { "dependencies": { "yallist": "^4.0.0" } }, "sha512-Jo6dJ04CmSjuznwJSS3pUeWmd/H0ffTlkXXgwZi+eq1UCmqQwCh+eLsYOYCwY991i2Fah4h1BEMCx4qThGbsiA=="],
 
@@ -2064,7 +2064,7 @@
 
     "memoizee/is-promise": ["is-promise@2.2.2", "", {}, "sha512-+lP4/6lKUBfQjZ2pdxThZvLUAafmZb8OAxFb8XXtiQmS35INgr85hdOGoEs124ez1FCnZJt6jau/T+alh58QFQ=="],
 
-    "newline/@bendrucker/claude-hooks": ["@bendrucker/claude-hooks@0.1.2155", "", { "dependencies": { "zod": "^4.4.3" }, "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk"] }, "sha512-POZRUzHH2YEDcpSO+pyXk6QJyCzjI6tNqi5ouapZU8Xew1qMuQoUX7wqPtB7F66Nk3ZtKvsCzpGOqLMns2DSoA=="],
+    "newline/@bendrucker/claude-hooks": ["@bendrucker/claude-hooks@0.1.2156", "", { "dependencies": { "zod": "^4.4.3" }, "peerDependencies": { "@anthropic-ai/claude-agent-sdk": ">=0.3.0" }, "optionalPeers": ["@anthropic-ai/claude-agent-sdk"] }, "sha512-lmWTSLRaA/0msZFKw25Y2f1c/EoAG0Kbk+izVLgMFRw5rQxk85rEe06/pVgk3EcF+A1wMgMDEUvg9+Vo8LlkHw=="],
 
     "normalize-package-data/semver": ["semver@7.8.1", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-rkVq3IXh+4FDGch+KwzX3aV9W3kO54GyEgpvBzSyctDA6Xtd7RJQV1xmXbeQp5v7+VzLOfVqiutSE6GICgPFvg=="],
 

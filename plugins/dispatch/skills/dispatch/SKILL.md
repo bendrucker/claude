@@ -66,7 +66,7 @@ The user finds a background session in `claude agents` and picks it up with `cla
 dispatch-agent --branch "$BRANCH" --prompt "$PROMPT_FILE" [--allow <rule>]... [--sandbox-write <path>]...
 ```
 
-- Make `dispatch-agent` the entire Bash command, with no `cd`, env prefix, pipe, `&&`, or loop, because only that form matches its sandbox exclusion. For several dispatches, write one prompt file each and issue the Bash calls in parallel in one message.
+- Make `dispatch-agent` the entire Bash command, with no `cd`, env prefix, pipe, `&&`, or loop, because only that form matches its sandbox exclusion. For several dispatches, write one prompt file each and issue the Bash calls in parallel in one message. Where `Bash` is reachable only inside `REPL`, call `await Bash({command: "dispatch-agent ..."})` there, with the same single command.
 - `--repo` defaults to this session's repository, shown in `--help` above. Pass it only to dispatch into another repository. See Other Repositories below.
 - A branch that exists locally or on a remote is reused, and a branch that already has a worktree opens there. `wt` resolves a PR or MR to its head branch. `--base` applies only to a branch being created, and is fetched first.
 - Under Rex the session opens in a new tab, or a pane with `--split`, labeled with the title. From outside Rex, pass `--session <id or label>` from `rex ls`. A `--session` label that doesn't match a session creates a Rex session with that label, with the tab as its first window, on this machine or on `--host`. An unknown session ID, or a Rex server that does not answer, fails before the worktree exists.
@@ -116,7 +116,6 @@ A failure exits 1 and prints the error. Once the worktree exists, it also prints
 
 ## Follow Up
 
-1. Confirm `name` appears in `ListAgents`.
-2. Talk to the session with `SendMessage` to `name`. Its replies arrive in this conversation.
+The script already waited for the session, so its `status` is the check. On `working`, report the hand-off without reading the screen or calling `ListAgents`. Talk to the session with `SendMessage` to `name`. Its replies arrive in this conversation.
 
-The hand-off is done when `ListAgents` lists the session and the user has its `name`, `branch`, and `status`.
+The hand-off is done when the user has its `name`, `branch`, and `status`.

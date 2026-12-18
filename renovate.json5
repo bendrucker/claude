@@ -101,6 +101,12 @@
       schedule: ["at any time"],
     },
     {
+      // release.yml publishes these on every merge that touches their source,
+      // and a plugin runs the new build only once its pin moves.
+      matchPackageNames: ["@bendrucker/claude-*"],
+      schedule: ["at any time"],
+    },
+    {
       // Renovate splits majors into their own group, which stays manual: a
       // major to a conditional action like paths-filter can pass CI by
       // skipping the jobs it gates.

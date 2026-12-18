@@ -6,7 +6,7 @@ import { isAbsolute, join } from "node:path";
 import type { PreToolUseHookInput, SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { $ } from "bun";
 import { getDefaultBranch } from "./default-branch";
-import { BashInput, PreToolUse } from "./hook-input";
+import { BashInput, PreToolUse } from "@bendrucker/claude-hooks";
 
 // Flags git accepts between the executable and its subcommand. Enumerated
 // rather than matched as a generic `-\S+` so that a value which happens to be

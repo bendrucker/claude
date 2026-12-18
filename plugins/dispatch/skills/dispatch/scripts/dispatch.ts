@@ -9,9 +9,10 @@ import {
   launchBackground,
   launchRex,
   localPoll,
+  openTab,
   pollRex,
   pollScreen,
-  RexCreated,
+  sandboxRefusal,
 } from "./launch";
 import type { Context } from "./launch";
 import { appendDispatch, resolveStateDir } from "./ledger";
@@ -23,11 +24,11 @@ import { DispatchError, formatRecord, placeOf } from "./record";
 import type { DispatchOptions, DispatchRecord, DispatchResult, WorktreeOptions } from "./record";
 import { resolveRepo } from "./repo";
 import type { ResolveRepo } from "./repo";
-import { requiredJson } from "./required";
 import { spawnRunner } from "./runner";
 import type { Pause, Runner } from "./runner";
 import { readSender, withSender } from "./sender";
-import { createSessionsCommand, currentSession } from "./sessions";
+import { createSessionsCommand, currentSession, resolveRexSession } from "./sessions";
+import type { ResolveSession } from "./sessions";
 import { mergeSettings, parseSettings, settingsKeys, settingsPatch } from "./settings";
 import type { Settings } from "./settings";
 import { CHANGE_PATTERN, prepareWorktree, probeWorktreeAdmin } from "./worktree";
@@ -43,6 +44,7 @@ export * from "./settings";
 export * from "./status";
 // worktree.ts also exports internals, so only its public names pass through.
 export { fetchArgs, type Probe, probeWorktreeAdmin } from "./worktree";
+export { sandboxRefusal } from "./launch";
 
 const BRANCH_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 const AGENT_NAME_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
@@ -205,34 +207,25 @@ async function dispatchRemote(
   host: string,
   run: Runner,
   pause: Pause,
+  resolveSession: ResolveSession,
 ): Promise<DispatchResult> {
   const name = options.name ?? deriveName(options.branch);
   const title = titleOf(options);
-  const created = await requiredJson(
+  const server = ["-S", host];
+  const rexSession = await resolveSession(run, server, options.rexSession ?? "");
+  const target = await openTab(
     run,
-    [
-      "rex",
-      "-S",
-      host,
-      "window",
-      "new",
-      "-s",
-      options.rexSession ?? "",
-      title,
-      ...(isAbsolute(options.repo) ? ["-c", options.repo] : []),
-      "--keep-open",
-      "--focus=false",
-      "--json",
-      "--",
-      ...remoteCommand(options, name),
-    ],
-    RexCreated,
+    server,
+    rexSession,
+    title,
+    [...(isAbsolute(options.repo) ? ["-c", options.repo] : []), "--keep-open"],
+    remoteCommand(options, name),
     null,
   );
   const record: DispatchRecord = {
     agent: "claude",
     mux: "rex",
-    target: created.block_ids[0] ?? null,
+    target,
     host,
     name,
     title,
@@ -242,8 +235,8 @@ async function dispatchRemote(
     session: null,
     status: "unknown",
     settings: settingsKeys(options.settings ?? {}),
+    rexSession,
   };
-  const server = ["-S", host];
   record.status = await awaitStatus(
     (last) => pollRex(run, record, server, last),
     pause,
@@ -269,11 +262,17 @@ export async function dispatch(
   pause: Pause = Bun.sleep,
   probe: Probe = probeWorktreeAdmin,
   resolve: ResolveRepo = resolveRepo,
+  resolveSession: ResolveSession = resolveRexSession,
 ): Promise<DispatchResult> {
   validate(options);
   if (options.host != null) {
-    return dispatchRemote(options, options.host, run, pause);
+    return dispatchRemote(options, options.host, run, pause, resolveSession);
   }
+  // A session that cannot be opened must fail before wt creates the worktree.
+  const rexSession =
+    placeOf(options) === "tab"
+      ? await resolveSession(run, [], options.rexSession ?? "")
+      : undefined;
 
   const wanted = options.name ?? deriveName(options.branch);
 
@@ -294,6 +293,9 @@ export async function dispatch(
   // A background session prints its own id, which the ledger keys it by.
   if (options.mux === "rex") {
     partial.session = ADAPTERS[options.agent].newSession();
+  }
+  if (rexSession != null) {
+    partial.rexSession = rexSession;
   }
   try {
     const ctx: Context = { run, pause, options, partial, path };
@@ -418,7 +420,7 @@ export const program = new Command("dispatch-agent")
   .option("--mux <mux>", `rex or bg (claude --bg); ${describeMuxDefault(process.env)}`)
   .option(
     "--session <session>",
-    "Rex session ID or label for the new tab; defaults to this pane's session",
+    "Rex session ID or label for the new tab, created when the label matches none; defaults to this pane's session",
   )
   .option(
     "--split",
@@ -492,6 +494,12 @@ export const program = new Command("dispatch-agent")
         }
         process.exit(1);
       }
+    }
+
+    const refusal = sandboxRefusal(process.env);
+    if (refusal != null) {
+      process.stderr.write(`${refusal}\n`);
+      process.exit(1);
     }
 
     if (flags.branch == null || flags.branch === "") {

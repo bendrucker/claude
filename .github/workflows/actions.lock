@@ -28,6 +28,10 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'aws-actions/configure-aws-credentials@v5.1.1'
         - 'oven-sh/setup-bun@v2.2.0'
+    '.github/workflows/release.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jdx/mise-action@v5.6.0'
+        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/renovate-lockfiles.yml':
         - 'actions/checkout@v7.0.1'
         - 'oven-sh/setup-bun@v2.2.0'

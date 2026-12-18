@@ -667,6 +667,10 @@ describe("dispatch stand-ins", () => {
       ["block", "inspect", "block:sender", "--json"],
       '{"session_id":"session:eval","block":{"block_id":"block:sender","window_id":"window:eval"}}\n',
     ],
+    [
+      ["session", "inspect", "session:eval", "--json"],
+      '{"session_id":"session:eval","label":"session:eval"}\n',
+    ],
     [["block", "call", "-b", "block:sender", "size"], '{"columns":200,"rows":50}\n'],
     [
       ["block", "call", "-b", "block:eval-1", "program_status", "{}"],

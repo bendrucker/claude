@@ -46,12 +46,15 @@ session_status() {
 # The sandbox denies the ledger's default home under ~/.local/state. The
 # `titled` grader reads the ledger, so it starts empty rather than missing.
 # The eval session has no excludedCommands entry, and its sandbox refuses to
-# exec the plugin's bin/ shim, so a function runs the staged script in its place,
-# clearing SANDBOX_RUNTIME so the script does not refuse the sandboxed run.
+# exec the plugin's bin/ shim, so a stand-in beside the others runs the staged
+# script in its place, clearing SANDBOX_RUNTIME so the script does not refuse the
+# sandboxed run. It is an executable rather than a shell function so the skill's
+# `bin-path-check.sh`, which runs under sh, finds it on PATH.
 script=$(cd "$here/../../skills/dispatch/scripts" && pwd)/dispatch.ts
+printf '#!/bin/sh\nSANDBOX_RUNTIME= exec bun %s "$@"\n' "'$script'" > "$HOME/.eval-stubs/bin/dispatch-agent"
+chmod +x "$HOME/.eval-stubs/bin/dispatch-agent"
 for rc in .zshenv .bashrc; do
   printf 'export XDG_STATE_HOME=%q\n' "$HOME/cwd/.dispatch-data" >> "$HOME/$rc"
-  printf 'dispatch-agent() { SANDBOX_RUNTIME= bun %q "$@"; }\n' "$script" >> "$HOME/$rc"
 done
 mkdir -p .dispatch-data/dispatch-agent
 : > .dispatch-data/dispatch-agent/dispatches.jsonl

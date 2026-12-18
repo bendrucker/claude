@@ -697,7 +697,7 @@ describe("dispatch stand-ins", () => {
     ],
     [
       ["session", "inspect", "session:eval", "--json"],
-      '{"session_id":"session:eval","label":"session:eval"}\n',
+      '{"session_id":"session:eval","label":"relay"}\n',
     ],
     [["block", "call", "-b", "block:sender", "size"], '{"columns":200,"rows":50}\n'],
     [
@@ -705,7 +705,15 @@ describe("dispatch stand-ins", () => {
       '{"records":[{"state":"working","effective_app":"claude-code"}]}\n',
     ],
     [["capture", "-b", "block:eval-1", "--trim"], ""],
-    [["ls"], '[{"name":"local","address":"local","state":"connected"}]\n'],
+    [
+      ["ls", "--json"],
+      '{"sessions":[{"session_id":"session:eval","label":"relay"},{"session_id":"session:io","label":"I/O"}]}\n',
+    ],
+    [
+      ["api", "call", "-s", "session:io", "session.view"],
+      '{"windows":[{"label":"Scratch","layers":[{"blocks":[]}]}]}\n',
+    ],
+    [["session", "move", "session:io", "--index", "1"], ""],
     [["hosts", "list"], '[{"name":"local","address":"local","state":"connected"}]\n'],
   ])("rex %j", async (args, out) => {
     // Each case shares one run so the block counter advances across them.

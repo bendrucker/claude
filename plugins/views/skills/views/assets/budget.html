@@ -1,0 +1,151 @@
+<!-- views:kit -->
+<style>
+  .budget .total { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .budget .total b { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .budget .total .over { color: var(--bad); font-weight: 500; }
+  .budget .total .under { color: var(--good); font-weight: 500; }
+  .budget .stack { position: relative; display: flex; height: 14px; border-radius: 4px; background: var(--hover); overflow: visible; }
+  .budget .stack .seg { height: 100%; border-right: 1.5px solid var(--card, Canvas); transition: width 0.15s; }
+  .budget .stack .seg:first-child { border-radius: 4px 0 0 4px; }
+  .budget .mark { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px solid var(--fg); }
+  .budget .mark.base { border-left: 2px dashed var(--dim); }
+  .budget .marks { position: relative; height: 16px; margin-top: 4px; font-size: 11px; color: var(--dim); }
+  .budget .marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .budget .marks span.target { color: var(--fg); font-weight: 500; }
+
+  .budget .rows > li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; padding: 7px 12px 7px 10px; }
+  .budget .rows > li.off .label b { color: var(--dim); font-weight: 500; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--dim) 50%, transparent); }
+  .budget .switch { position: relative; width: 30px; height: 18px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 18%, transparent); transition: background 0.12s; }
+  .budget .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--card, Canvas); box-shadow: 0 1px 2px color-mix(in srgb, black 25%, transparent); transition: transform 0.12s; }
+  .budget .switch[aria-checked="true"] { background: var(--accent); }
+  .budget .switch[aria-checked="true"]::after { transform: translateX(12px); }
+  .budget .switch:disabled { opacity: 0.45; }
+  .budget .label { min-width: 0; }
+  .budget .label b { font-weight: 600; }
+  .budget .label .chip { margin-left: 6px; vertical-align: 1px; }
+  .budget .label .note { display: block; font-size: 12px; color: var(--dim); }
+  .budget .cost { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+  .budget .cost i { width: 8px; height: 8px; border-radius: 2px; }
+  .budget .foot { margin-top: 12px; }
+</style>
+<main class="kit budget">
+  <header class="head">
+    <strong id="title"></strong>
+    <span class="rest" id="sub"></span>
+  </header>
+  <section class="panel pad">
+    <div class="total"><b id="sum"></b><span class="dim" id="of"></span><span id="gap"></span></div>
+    <div class="stack" id="stack" role="img"></div>
+    <div class="marks" id="marks"></div>
+  </section>
+  <section class="panel"><ul class="rows" id="items"></ul></section>
+  <footer class="bar foot">
+    <span class="grow" id="status"></span>
+    <button class="btn" id="reset">Agent's pick</button>
+    <button class="btn primary" id="send" data-pn-action="keep"></button>
+  </footer>
+</main>
+<script type="application/json" id="view-data"></script>
+<script>
+  const { el, afterPress } = kit;
+  const data = kit.data();
+  const recommended = () => new Set(data.items.filter((i) => i.required || i.recommended).map((i) => i.id));
+  let kept = recommended();
+
+  const COLORS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5"];
+  const FALLBACK = ["#4f6bed", "#2a9d8f", "#e9a23b", "#c2569b", "#6c8ebf"];
+  const color = (k) => `var(${COLORS[k % 5]}, ${FALLBACK[k % 5]})`;
+  const fmt = (n) => (data.unit === "$" ? `$${n.toFixed(2)}` : n >= 10000 ? `${(n / 1000).toFixed(1)}k` : n.toLocaleString("en-US"));
+  const unit = data.unit === "$" ? "" : ` ${data.unit}`;
+  const scale = Math.max(data.target, data.baseline ?? 0, data.items.reduce((s, i) => s + i.cost, 0)) * 1.04;
+  const at = (n) => `${(n / scale) * 100}%`;
+
+  document.getElementById("title").textContent = data.title;
+  document.getElementById("sub").textContent = `· ${data.prompt}`;
+
+  const list = document.getElementById("items");
+  data.items.forEach((item, k) => {
+    const li = el("li", undefined, { "data-id": item.id });
+    const sw = el("button", undefined, { class: "switch", role: "switch", "aria-checked": "false", title: item.required ? `${item.label} is required` : `Keep ${item.label}` });
+    sw.append(el("span", `Keep ${item.label}`, { class: "sr" }));
+    sw.disabled = Boolean(item.required);
+    sw.addEventListener("click", () => {
+      if (kept.has(item.id)) kept.delete(item.id);
+      else kept.add(item.id);
+      sync();
+    });
+    const label = el("span", undefined, { class: "label" });
+    label.append(el("b", item.label));
+    if (item.required) label.append(el("span", "required", { class: "chip" }));
+    else if (item.recommended) label.append(el("span", "Agent's pick", { class: "chip accent" }));
+    if (item.note) label.append(el("span", item.note, { class: "note" }));
+    const cost = el("span", undefined, { class: "cost" });
+    const swatch = el("i");
+    swatch.style.background = color(k);
+    cost.append(swatch, `${fmt(item.cost)}${unit}`);
+    li.append(sw, label, cost);
+    list.append(li);
+  });
+
+  const marks = document.getElementById("marks");
+  const stack = document.getElementById("stack");
+  const mark = (n, text, cls) => {
+    const line = el("span", undefined, { class: `mark ${cls}` });
+    line.style.left = at(n);
+    const tag = el("span", text, { class: cls });
+    tag.style.left = at(n);
+    return [line, tag];
+  };
+
+  const send = document.getElementById("send");
+  const status = document.getElementById("status");
+
+  const sync = () => {
+    const sum = data.items.filter((i) => kept.has(i.id)).reduce((s, i) => s + i.cost, 0);
+    stack.replaceChildren();
+    data.items.forEach((item, k) => {
+      if (!kept.has(item.id)) return;
+      const seg = el("span", undefined, { class: "seg", title: `${item.label}: ${fmt(item.cost)}${unit}` });
+      seg.style.width = at(item.cost);
+      seg.style.background = color(k);
+      stack.append(seg);
+    });
+    const [targetLine, targetTag] = mark(data.target, `target ${fmt(data.target)}`, "target");
+    stack.append(targetLine);
+    marks.replaceChildren(targetTag);
+    if (data.baseline) {
+      const [baseLine, baseTag] = mark(data.baseline, `now ${fmt(data.baseline)}`, "base");
+      stack.append(baseLine);
+      marks.append(baseTag);
+    }
+    stack.setAttribute("aria-label", `${fmt(sum)}${unit} of a ${fmt(data.target)}${unit} target`);
+
+    document.getElementById("sum").textContent = `${fmt(sum)}${unit}`;
+    document.getElementById("of").textContent = `of ${fmt(data.target)}`;
+    const gap = document.getElementById("gap");
+    gap.textContent = sum > data.target ? `${fmt(sum - data.target)} over` : `${fmt(data.target - sum)} under`;
+    gap.className = sum > data.target ? "over" : "under";
+
+    for (const li of list.children) {
+      const on = kept.has(li.dataset.id);
+      li.classList.toggle("off", !on);
+      li.querySelector(".switch").setAttribute("aria-checked", String(on));
+    }
+    const keep = data.items.filter((i) => kept.has(i.id)).map((i) => i.id);
+    const drop = data.items.filter((i) => !kept.has(i.id)).map((i) => i.id);
+    send.textContent = `Keep ${keep.length}, drop ${drop.length}`;
+    send.setAttribute("data-pn-value", JSON.stringify({ budget: data.id, keep, drop }));
+    status.textContent = data.baseline ? `${sum <= data.baseline ? "Saves" : "Adds"} ${fmt(Math.abs(data.baseline - sum))}${unit} against now` : "";
+  };
+
+  document.getElementById("reset").addEventListener("click", () => {
+    kept = recommended();
+    sync();
+  });
+  afterPress(document.querySelector(".budget .foot"), "[data-pn-action]", () => {
+    for (const b of document.querySelectorAll(".budget button")) b.disabled = true;
+    status.textContent = `${send.textContent} sent. The next view follows in this thread.`;
+  });
+
+  sync();
+</script>

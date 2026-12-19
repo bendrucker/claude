@@ -1,0 +1,182 @@
+<!-- views:kit -->
+<style>
+  .picker .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+  .picker .tile { position: relative; display: block; width: 100%; text-align: left; border-radius: var(--r); }
+  .picker .frame { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r); border: 1px solid var(--line); background: var(--hover); transition: box-shadow 0.12s, border-color 0.12s; }
+  .picker .frame img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+  .picker .tile:hover .frame { border-color: color-mix(in srgb, var(--fg) 25%, transparent); }
+  .picker .tile[aria-pressed="true"] .frame { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .picker .tick { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, white 85%, transparent); background: color-mix(in srgb, black 25%, transparent); display: grid; place-items: center; }
+  .picker .tick svg { width: 12px; height: 12px; opacity: 0; color: white; stroke-width: 2.4; }
+  .picker .tile[aria-pressed="true"] .tick { background: var(--accent); border-color: var(--accent); }
+  .picker .tile[aria-pressed="true"] .tick svg { opacity: 1; }
+  .picker .order { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+  .picker .cap { display: flex; align-items: baseline; gap: 6px; padding: 6px 2px 0; }
+  .picker .cap b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker .cap span { color: var(--dim); font-size: 12px; white-space: nowrap; }
+
+  .picker .compare { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--hover); }
+  .picker .stage { position: relative; display: grid; user-select: none; touch-action: none; cursor: ew-resize; }
+  .picker .stage img { grid-area: 1 / 1; width: 100%; height: auto; display: block; pointer-events: none; }
+  .picker .stage .top { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+  .picker .handle { position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+  .picker .handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--card, white) 70%, transparent); }
+  .picker .tag { position: absolute; top: 8px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, black 55%, transparent); color: white; pointer-events: none; }
+  .picker .tag.l { left: 8px; }
+  .picker .tag.r { right: 8px; }
+  .picker .cmp-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--card, transparent); font-size: 12px; color: var(--dim); }
+  .picker .cmp-bar input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .picker .cmp-bar select { font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: calc(var(--r) - 3px); height: 24px; padding: 0 4px; max-width: 34%; }
+
+  .picker .foot { position: sticky; bottom: 0; margin-top: 12px; padding: 8px 0 2px; background: linear-gradient(transparent, var(--background, Canvas) 30%); }
+  .picker .cmp-bar .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+</style>
+<main class="kit picker">
+  <header class="head">
+    <strong id="title"></strong>
+    <span class="rest" id="sub"></span>
+    <span class="end" id="modes"></span>
+  </header>
+  <div id="body"></div>
+  <footer class="bar foot">
+    <span class="grow" id="status"></span>
+    <button class="btn" id="clear">Clear</button>
+    <button class="btn primary" id="send" data-pn-action="pick"></button>
+  </footer>
+</main>
+<script type="application/json" id="view-data"></script>
+<script>
+  const { el, icon, afterPress, segmented } = kit;
+  const data = kit.data();
+  const picked = [];
+  let mode = "grid";
+  let pair = data.compare ?? [data.images[0].id, data.images[1]?.id ?? data.images[0].id];
+
+  const byId = (id) => data.images.find((i) => i.id === id);
+  const img = (item, attrs = {}) => {
+    const node = el("img", undefined, { alt: item.label, loading: "lazy", ...attrs });
+    node.src = item.src;
+    return node;
+  };
+  const tick = () => icon("check");
+
+  document.getElementById("title").textContent = data.title;
+  document.getElementById("sub").textContent = `· ${data.images.length} pictures`;
+
+  const body = document.getElementById("body");
+  const send = document.getElementById("send");
+  const status = document.getElementById("status");
+  const clear = document.getElementById("clear");
+
+  const sync = () => {
+    const names = picked.map((id) => byId(id).label);
+    send.textContent = picked.length === 0 ? "Pick to send" : `Send ${picked.length === 1 ? names[0] : `${picked.length} picks`}`;
+    send.disabled = picked.length === 0;
+    send.setAttribute("data-pn-value", JSON.stringify({ ids: picked }));
+    clear.disabled = picked.length === 0;
+    status.textContent = picked.length === 0 ? data.prompt : `Picked in order: ${names.join(", ")}`;
+    for (const b of body.querySelectorAll(".cmp-bar [data-id]")) {
+      const on = picked.includes(b.dataset.id);
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = `${on ? "Picked" : "Pick"} ${byId(b.dataset.id).label}`;
+    }
+    for (const t of body.querySelectorAll(".tile")) {
+      const k = picked.indexOf(t.dataset.id);
+      t.setAttribute("aria-pressed", String(k !== -1));
+      t.querySelector(".order")?.remove();
+      if (k !== -1 && picked.length > 1) t.querySelector(".frame").append(el("span", String(k + 1), { class: "order" }));
+    }
+  };
+
+  const toggle = (id) => {
+    const k = picked.indexOf(id);
+    if (k === -1) picked.push(id);
+    else picked.splice(k, 1);
+    if (picked.length >= 2) pair = picked.slice(-2);
+    sync();
+  };
+
+  const renderGrid = () => {
+    const grid = el("div", undefined, { class: "grid" });
+    for (const item of data.images) {
+      const t = el("button", undefined, { class: "tile", "aria-pressed": "false", "data-id": item.id });
+      const frame = el("span", undefined, { class: "frame" });
+      const tk = el("span", undefined, { class: "tick" });
+      tk.append(tick());
+      frame.append(img(item), tk);
+      const cap = el("span", undefined, { class: "cap" });
+      cap.append(el("b", item.label));
+      if (item.note) cap.append(el("span", item.note));
+      t.append(frame, cap);
+      t.addEventListener("click", () => toggle(item.id));
+      grid.append(t);
+    }
+    body.replaceChildren(grid);
+  };
+
+  const renderCompare = () => {
+    const [a, b] = pair.map(byId);
+    const wrap = el("div", undefined, { class: "compare" });
+    const stage = el("div", undefined, { class: "stage", role: "presentation" });
+    stage.style.setProperty("--at", "50%");
+    stage.append(img(b), img(a, { class: "top" }), el("span", undefined, { class: "handle" }), el("span", a.label, { class: "tag l" }), el("span", b.label, { class: "tag r" }));
+    const range = el("input", undefined, { type: "range", min: "0", max: "100", value: "50", "aria-label": `Reveal ${a.label} over ${b.label}` });
+    const set = (v) => {
+      stage.style.setProperty("--at", `${v}%`);
+      range.value = String(v);
+    };
+    range.addEventListener("input", () => set(Number(range.value)));
+    const drag = (event) => {
+      const box = stage.getBoundingClientRect();
+      set(Math.round(Math.max(0, Math.min(100, ((event.clientX - box.left) / box.width) * 100))));
+    };
+    stage.addEventListener("pointerdown", (event) => {
+      stage.setPointerCapture(event.pointerId);
+      drag(event);
+    });
+    stage.addEventListener("pointermove", (event) => {
+      if (stage.hasPointerCapture(event.pointerId)) drag(event);
+    });
+
+    const chooser = (side) => {
+      const s = el("select", undefined, { "aria-label": side === 0 ? "Left picture" : "Right picture" });
+      for (const item of data.images) s.append(el("option", item.label, { value: item.id }));
+      s.value = pair[side];
+      s.addEventListener("change", () => {
+        pair[side] = s.value;
+        renderCompare();
+        sync();
+      });
+      return s;
+    };
+    const bar = el("div", undefined, { class: "cmp-bar" });
+    const pickA = el("button", `Pick ${a.label}`, { class: "btn", "data-id": a.id, "aria-pressed": "false" });
+    pickA.addEventListener("click", () => toggle(a.id));
+    const pickB = el("button", `Pick ${b.label}`, { class: "btn", "data-id": b.id, "aria-pressed": "false" });
+    pickB.addEventListener("click", () => toggle(b.id));
+    bar.append(chooser(0), range, chooser(1));
+    wrap.append(stage, bar);
+    const picks = el("div", undefined, { class: "cmp-bar" });
+    picks.append(el("span", "Drag across the picture to swipe between them.", { class: "grow" }), pickA, pickB);
+    wrap.append(picks);
+    body.replaceChildren(wrap);
+  };
+
+  const setMode = (m) => {
+    mode = m;
+    if (m === "grid") renderGrid();
+    else renderCompare();
+    sync();
+  };
+  document.getElementById("modes").append(segmented("Layout", [["grid", "Grid"], ["compare", "Compare"]], "grid", setMode));
+  clear.addEventListener("click", () => {
+    picked.length = 0;
+    sync();
+  });
+  afterPress(document.querySelector(".picker .foot"), "[data-pn-action]", () => {
+    for (const b of document.querySelectorAll(".picker button, .picker select, .picker input")) b.disabled = true;
+    status.textContent = `Sent: ${picked.map((id) => byId(id).label).join(", ")}`;
+  });
+
+  setMode("grid");
+</script>

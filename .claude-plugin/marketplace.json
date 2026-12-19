@@ -209,7 +209,7 @@
     },
     {
       "name": "views",
-      "description": "Live views the model draws on demand in a Plannotator Inbox message, with buttons that send the session its next step",
+      "description": "Point-in-time views of a decision or review, drawn in a Plannotator Inbox thread, with buttons that send the session its next step",
       "source": "./plugins/views"
     },
     {

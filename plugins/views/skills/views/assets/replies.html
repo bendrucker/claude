@@ -1,0 +1,95 @@
+<!-- views:kit -->
+<style>
+  .replies .thread { padding: 10px 12px 12px; }
+  .replies .thread + .thread { border-top: 1px solid var(--line); }
+  .replies .where { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 6px; }
+  .replies .where code { color: var(--dim); }
+  .replies .where .who { font-weight: 600; }
+  .replies .where .seg { margin-left: auto; }
+  .replies blockquote { margin: 0 0 8px; padding: 2px 0 2px 10px; border-left: 2px solid var(--line); color: var(--dim); }
+  .replies .draft { display: block; width: 100%; box-sizing: border-box; min-height: 52px; padding: 7px 9px; border: 1px solid var(--line); border-radius: var(--r-sm); background: transparent; color: var(--fg); font: inherit; resize: vertical; field-sizing: content; }
+  .replies .draft:focus { border-color: var(--accent); outline: none; }
+  .replies .edited { font-size: 11px; color: var(--accent); }
+  .replies .thread.skip blockquote, .replies .thread.skip .draft { opacity: 0.45; }
+  .replies .foot { margin-top: 12px; }
+</style>
+<main class="kit replies">
+  <header class="head">
+    <strong id="title"></strong>
+    <span class="ask" id="ask"></span>
+    <span class="rest" id="sub"></span>
+  </header>
+  <section class="panel" id="threads"></section>
+  <footer class="bar foot">
+    <span class="grow" id="status"></span>
+    <button class="btn primary" id="send" data-pn-action="reply"></button>
+  </footer>
+</main>
+<script type="application/json" id="view-data"></script>
+<script>
+  const { el, afterPress, segmented } = kit;
+  const data = kit.data();
+  const plan = Object.fromEntries(data.threads.map((t) => [t.id, { action: t.proposed ?? "resolve", text: t.reply }]));
+
+  const KIND = { fixed: ["fixed", "good"], declined: ["pushback", "warn"], answer: ["answer", ""] };
+  const ACTIONS = [
+    ["resolve", "Post & resolve"],
+    ["post", "Post"],
+    ["skip", "Skip"],
+  ];
+
+  document.getElementById("title").textContent = data.title;
+  document.getElementById("sub").textContent = `· ${data.threads.length} review threads on #${data.pr}`;
+
+  const threads = document.getElementById("threads");
+  for (const t of data.threads) {
+    const box = el("article", undefined, { class: "thread", "data-id": t.id });
+    const where = el("div", undefined, { class: "where" });
+    const [kind, tone] = KIND[t.kind] ?? KIND.answer;
+    where.append(el("span", t.author, { class: "who" }), el("code", t.line ? `${t.path}:${t.line}` : t.path), el("span", t.commit ? `${kind} in ${t.commit}` : kind, { class: `chip ${tone}` }));
+    const edited = el("span", "", { class: "edited" });
+    where.append(edited);
+    where.append(
+      segmented(`What to do with ${t.author}'s thread on ${t.path}`, ACTIONS, plan[t.id].action, (id) => {
+        plan[t.id].action = id;
+        box.classList.toggle("skip", id === "skip");
+        sync();
+      }),
+    );
+    const draft = el("textarea", undefined, { class: "draft", rows: "2", "aria-label": `Reply to ${t.author} on ${t.path}` });
+    draft.value = t.reply;
+    draft.addEventListener("input", () => {
+      plan[t.id].text = draft.value;
+      edited.textContent = draft.value === t.reply ? "" : "edited";
+      sync();
+    });
+    box.classList.toggle("skip", plan[t.id].action === "skip");
+    box.append(where, el("blockquote", t.comment), draft);
+    threads.append(box);
+  }
+
+  const send = document.getElementById("send");
+  const status = document.getElementById("status");
+
+  // Only edited replies carry their text: the session already holds its own drafts.
+  const sync = () => {
+    const replies = data.threads.map((t) => {
+      const p = plan[t.id];
+      return p.text === t.reply || p.action === "skip" ? { id: t.id, action: p.action } : { id: t.id, action: p.action, text: p.text };
+    });
+    const posting = replies.filter((r) => r.action !== "skip").length;
+    const resolving = replies.filter((r) => r.action === "resolve").length;
+    const edits = replies.filter((r) => r.text !== undefined).length;
+    send.textContent = posting === 0 ? "Skip all" : `Post ${posting} repl${posting === 1 ? "y" : "ies"}`;
+    send.setAttribute("data-pn-value", JSON.stringify({ pr: data.pr, replies }));
+    document.getElementById("ask").textContent = `· ${posting} to post`;
+    status.textContent = [`${resolving} resolve`, edits ? `${edits} edited` : null, posting < replies.length ? `${replies.length - posting} skipped` : null].filter(Boolean).join(", ");
+  };
+
+  afterPress(document.querySelector(".replies .foot"), "[data-pn-action]", () => {
+    for (const c of document.querySelectorAll(".replies button, .replies textarea")) c.disabled = true;
+    status.textContent = `${send.textContent} sent. The next view follows in this thread.`;
+  });
+
+  sync();
+</script>

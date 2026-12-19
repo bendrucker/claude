@@ -1,0 +1,185 @@
+<style>
+  .kit {
+    --fg: var(--foreground, CanvasText);
+    --dim: var(--muted-foreground, color-mix(in srgb, var(--fg) 60%, transparent));
+    --line: var(--border, color-mix(in srgb, var(--fg) 12%, transparent));
+    --hover: var(--muted, color-mix(in srgb, var(--fg) 5%, transparent));
+    --accent: var(--primary, #4f6bed);
+    --on-accent: var(--primary-foreground, Canvas);
+    --good: var(--success, #1a7f37);
+    --bad: var(--destructive, #cf222e);
+    --warn: var(--warning, #9a6700);
+    --surface: var(--card, transparent);
+    --r: var(--radius, 8px);
+    --r-sm: calc(var(--r) - 2px);
+    color: var(--fg);
+    font: 13px/1.45 var(--font-sans, system-ui, sans-serif);
+    font-variant-numeric: tabular-nums;
+  }
+  .kit button, .kit input, .kit select { font: inherit; color: inherit; }
+  .kit button { background: none; border: 0; padding: 0; cursor: pointer; }
+  .kit button:disabled { cursor: default; opacity: 0.5; }
+  .kit :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .kit code { font: 12px var(--font-mono, ui-monospace, monospace); }
+  .kit svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .kit .head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 2px 2px 10px; }
+  .kit .head strong { font-size: 14px; font-weight: 600; }
+  .kit .head .ask { color: var(--accent); font-weight: 500; }
+  .kit .head .rest { color: var(--dim); }
+  .kit .head .end { margin-left: auto; }
+
+  .kit .panel { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+  .kit .panel + .panel { margin-top: 10px; }
+  .kit .pad { padding: 12px; }
+  .kit .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); }
+  .kit .dim { color: var(--dim); }
+  .kit .small { font-size: 12px; }
+
+  .kit .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); font-weight: 500; white-space: nowrap; }
+  .kit .btn:hover:not(:disabled) { background: var(--hover); }
+  .kit .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .kit .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--fg)); }
+  .kit .btn.quiet { border-color: transparent; background: none; color: var(--dim); }
+  .kit .btn.quiet:hover:not(:disabled) { color: var(--fg); }
+  .kit .icon-btn { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-sm); color: var(--dim); }
+  .kit .icon-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+  .kit .link { font-size: 12px; color: var(--dim); text-decoration: underline; text-underline-offset: 2px; }
+  .kit .link:hover { color: var(--fg); }
+
+  .kit .chip { display: inline-block; font-size: 11px; font-weight: 500; line-height: 18px; padding: 0 7px; border-radius: 999px; background: var(--hover); color: var(--dim); white-space: nowrap; }
+  .kit .chip.accent { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+  .kit .chip.good { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+  .kit .chip.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .kit .chip.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+  .kit .chip.solid { background: var(--accent); color: var(--on-accent); }
+
+  .kit .seg { display: inline-flex; padding: 2px; border-radius: calc(var(--r) - 1px); background: var(--hover); }
+  .kit .seg button { height: 24px; padding: 0 10px; border-radius: calc(var(--r) - 3px); font-size: 12px; font-weight: 500; color: var(--dim); }
+  .kit .seg button[aria-pressed="true"] { background: var(--card, Canvas); color: var(--fg); box-shadow: 0 1px 2px color-mix(in srgb, black 12%, transparent); }
+
+  .kit .meter { flex: 1; height: 4px; border-radius: 2px; background: var(--hover); overflow: hidden; }
+  .kit .meter > i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+  .kit .meter.warn > i { background: var(--warn); }
+
+  .kit .bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .kit .bar .grow { flex: 1; min-width: 0; font-size: 12px; color: var(--dim); }
+  .kit .field { height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: transparent; min-width: 0; }
+  .kit .field::placeholder { color: var(--dim); }
+  .kit select.field { padding: 0 6px; }
+
+  .kit .rows { list-style: none; margin: 0; padding: 0; }
+  .kit .rows > li + li { border-top: 1px solid var(--line); }
+  .kit .clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kit .scroll { overflow-x: auto; }
+  .kit table.grid { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .kit table.grid th { text-align: left; font-weight: 500; color: var(--dim); padding: 0 0 4px; }
+  .kit table.grid td { padding: 5px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+  .kit table.grid .num { text-align: right; }
+
+  .kit .sent { font-size: 12px; color: var(--dim); }
+  .kit .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .kit *, .kit *::before, .kit *::after { transition: none !important; } }
+</style>
+<script>
+  // Shared helpers for the skill's views. Every view draws with these; none of them reads the data itself.
+  window.kit = (() => {
+    const SVG = "http://www.w3.org/2000/svg";
+    const PATHS = {
+      check: "M3 8.5 6.5 12 13 4.5",
+      x: "M4 4l8 8 M12 4l-8 8",
+      chevron: "M4 6l4 4 4-4",
+      arrow: "M6 3h7v7 M13 3 4 12",
+      mute: "M4 11V7a4 4 0 0 1 6.5-3.1 M12 7v4l1.5 1.5H5 M6.5 14h3 M2 2l12 12",
+      left: "M10 3 5 8l5 5",
+      right: "M6 3l5 5-5 5",
+    };
+
+    const attrs = (node, values) => {
+      for (const [name, value] of Object.entries(values)) {
+        if (value !== undefined && value !== null && value !== false) node.setAttribute(name, value === true ? "" : String(value));
+      }
+      return node;
+    };
+
+    // Text goes in with textContent only, so markup in the data never runs.
+    const el = (tag, text, values = {}) => {
+      const node = attrs(document.createElement(tag), values);
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    };
+
+    const svg = (tag, values = {}) => attrs(document.createElementNS(SVG, tag), values);
+
+    const icon = (name, d = PATHS[name]) => {
+      const node = svg("svg", { class: "i", viewBox: "0 0 16 16", "aria-hidden": "true" });
+      node.append(svg("path", { d }));
+      return node;
+    };
+
+    // A control whose press reaches the session. `item` is a visually hidden suffix, so a repeated
+    // label such as "Reject" reaches the session as "Reject candidate 6".
+    const button = (label, { action, value, item, kind = "btn", title, iconName } = {}) => {
+      const node = el("button", undefined, {
+        class: kind,
+        title,
+        "data-pn-action": action,
+        "data-pn-value": value === undefined ? undefined : JSON.stringify(value),
+      });
+      if (iconName) node.append(icon(iconName));
+      if (label) node.append(kind === "icon-btn" ? el("span", label, { class: "sr" }) : label);
+      if (item) node.append(el("span", ` ${item}`, { class: "sr" }));
+      return node;
+    };
+
+    // Runs after the Inbox has read a press. Change controls here, never in the click handler itself:
+    // a disabled or relabeled control at press time sends nothing or the wrong label.
+    const afterPress = (root, selector, fn) => {
+      root.addEventListener("click", (event) => {
+        const control = event.target instanceof Element ? event.target.closest(selector) : null;
+        if (control === null || control.disabled) return;
+        setTimeout(() => fn(control));
+      });
+      root.addEventListener("submit", (event) => {
+        const form = event.target instanceof Element ? event.target.closest("form[data-pn-action]") : null;
+        if (form !== null && form.matches(selector)) setTimeout(() => fn(form));
+      });
+    };
+
+    const ago = (iso, now = Date.now()) => {
+      const minutes = Math.max(0, Math.round((now - new Date(iso)) / 60000));
+      if (minutes < 60) return `${minutes}m`;
+      if (minutes < 60 * 24) return `${Math.round(minutes / 60)}h`;
+      return `${Math.round(minutes / (60 * 24))}d`;
+    };
+
+    const pct = (x) => `${Math.round(x * 100)}%`;
+    const signed = (x, digits = 0) => `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Math.abs(x).toFixed(digits)}`;
+
+    const segmented = (label, options, current, onChange) => {
+      const group = el("div", undefined, { class: "seg", role: "group", "aria-label": label });
+      const buttons = options.map(([id, text]) => {
+        const b = el("button", text, { type: "button", "aria-pressed": String(id === current) });
+        b.addEventListener("click", () => {
+          for (const other of buttons) other.setAttribute("aria-pressed", String(other === b));
+          onChange(id);
+        });
+        return b;
+      });
+      group.append(...buttons);
+      return group;
+    };
+
+    const meter = (fraction, warnAbove = 1) => {
+      const node = el("span", undefined, { class: `meter${fraction > warnAbove ? " warn" : ""}`, role: "presentation" });
+      const fill = el("i");
+      fill.style.width = `${Math.max(0, Math.min(100, fraction * 100))}%`;
+      node.append(fill);
+      return node;
+    };
+
+    const data = () => JSON.parse(document.getElementById("view-data").textContent);
+
+    return { el, svg, icon, button, afterPress, ago, pct, signed, segmented, meter, data };
+  })();
+</script>

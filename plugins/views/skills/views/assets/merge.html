@@ -1,0 +1,144 @@
+<!-- views:kit -->
+<style>
+  .merge table.grid td { padding: 7px 0; }
+  .merge table.grid th.chk, .merge table.grid td.chk { width: 44px; text-align: center; }
+  .merge table.grid th.size, .merge table.grid td.size { width: 72px; text-align: right; padding-right: 10px; white-space: nowrap; }
+  .merge .pick { display: grid; place-items: center; width: 18px; height: 18px; margin: 0 auto; border-radius: 4px; border: 1.5px solid var(--dim); }
+  .merge .pick svg { width: 12px; height: 12px; opacity: 0; stroke-width: 2.2; }
+  .merge .pick[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .merge .pick[aria-pressed="true"] svg { opacity: 1; }
+  .merge tr.held .pr b { color: var(--dim); font-weight: 500; }
+  .merge .pr { min-width: 200px; }
+  .merge .pr b { font-weight: 600; }
+  .merge .pr .num { color: var(--dim); margin-right: 6px; }
+  .merge .pr .note { display: block; margin-top: 1px; font-size: 12px; color: var(--dim); }
+  .merge .pr .chip { margin-left: 6px; vertical-align: 1px; }
+  .merge .add { color: var(--good); }
+  .merge .del { color: var(--bad); }
+  .merge td.cell { width: 52px; text-align: center; font-size: 11px; font-weight: 500; }
+  .merge .cell .ci { color: var(--good); }
+  .merge .cell .local { color: var(--accent); }
+  .merge .cell .none { color: var(--dim); }
+  .merge .cell .fail { color: var(--bad); }
+  .merge .cell .pending { color: var(--warn); }
+  .merge .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 11px; color: var(--dim); }
+  .merge .legend b { font-weight: 600; }
+  .merge .foot { margin-top: 12px; }
+</style>
+<main class="kit merge">
+  <header class="head">
+    <strong id="title"></strong>
+    <span class="ask" id="ask"></span>
+    <span class="rest" id="sub"></span>
+  </header>
+  <section class="panel pad">
+    <div class="scroll"><table class="grid" id="queue"></table></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <footer class="bar foot">
+    <span class="grow" id="status"></span>
+    <button class="btn" id="none">Hold all</button>
+    <button class="btn primary" id="send" data-pn-action="merge"></button>
+  </footer>
+</main>
+<script type="application/json" id="view-data"></script>
+<script>
+  const { el, icon, afterPress } = kit;
+  const data = kit.data();
+  const picked = new Set(data.prs.filter((p) => p.recommended).map((p) => p.id));
+  const checks = data.checks;
+
+  const WHERE = {
+    ci: ["CI", "passed in CI"],
+    local: ["local", "passed when run locally; CI doesn't run it"],
+    none: ["—", "not run anywhere"],
+    fail: ["fail", "failed"],
+    pending: ["…", "still running"],
+  };
+
+  document.getElementById("title").textContent = data.title;
+  document.getElementById("sub").textContent = `· ${data.prs.length} pull requests, merged top to bottom`;
+
+  const queue = document.getElementById("queue");
+  const head = el("tr");
+  head.append(el("th", "", { class: "chk" }), el("th", "Pull request"), el("th", "Size", { class: "size" }));
+  for (const c of checks) head.append(el("th", c.required ? c.label : `${c.label}*`, { class: "num", title: `${c.title ?? c.label}${c.required ? "" : " (optional)"}` }));
+  const thead = el("thead");
+  thead.append(head);
+  const tbody = el("tbody");
+  queue.append(thead, tbody);
+
+  const RISK = { low: "good", medium: "warn", high: "bad" };
+
+  for (const pr of data.prs) {
+    const row = el("tr", undefined, { "data-id": String(pr.id) });
+    const box = el("button", undefined, { class: "pick", "aria-pressed": "false", title: `Merge #${pr.id}` });
+    box.append(icon("check"), el("span", `Merge #${pr.id} ${pr.title}`, { class: "sr" }));
+    box.addEventListener("click", () => {
+      if (picked.has(pr.id)) picked.delete(pr.id);
+      else picked.add(pr.id);
+      sync();
+    });
+    const chk = el("td", undefined, { class: "chk" });
+    chk.append(box);
+
+    const name = el("td", undefined, { class: "pr" });
+    name.append(el("span", `#${pr.id}`, { class: "num" }), el("b", pr.title), el("span", `${pr.risk} risk`, { class: `chip ${RISK[pr.risk] ?? ""}` }));
+    if (pr.note) name.append(el("span", pr.note, { class: "note" }));
+
+    const size = el("td", undefined, { class: "size" });
+    size.append(el("span", `+${pr.add}`, { class: "add" }), " ", el("span", `−${pr.del}`, { class: "del" }));
+
+    row.append(chk, name, size);
+    for (const c of checks) {
+      const state = pr.checks[c.id] ?? "none";
+      const [text, title] = WHERE[state] ?? WHERE.none;
+      const td = el("td", undefined, { class: "cell", title: `${c.label}: ${title}` });
+      td.append(el("span", text, { class: state }));
+      row.append(td);
+    }
+    tbody.append(row);
+  }
+
+  const legend = document.getElementById("legend");
+  for (const key of ["ci", "local", "none", "fail"]) {
+    const item = el("span");
+    item.append(el("b", WHERE[key][0], { class: key }), ` ${WHERE[key][1]}`);
+    legend.append(item);
+  }
+  if (checks.some((c) => !c.required)) legend.append(el("span", "* optional"));
+
+  const send = document.getElementById("send");
+  const none = document.getElementById("none");
+  const status = document.getElementById("status");
+  const ask = document.getElementById("ask");
+
+  const sync = () => {
+    const merge = data.prs.filter((p) => picked.has(p.id)).map((p) => p.id);
+    const hold = data.prs.filter((p) => !picked.has(p.id)).map((p) => p.id);
+    for (const row of tbody.querySelectorAll("tr")) {
+      const on = picked.has(Number(row.dataset.id));
+      row.classList.toggle("held", !on);
+      row.querySelector(".pick").setAttribute("aria-pressed", String(on));
+    }
+    send.textContent = merge.length === 0 ? "Pick to merge" : `Merge ${merge.length}${hold.length ? `, hold ${hold.length}` : ""}`;
+    send.disabled = merge.length === 0;
+    send.setAttribute("data-pn-value", JSON.stringify({ queue: data.id, merge, hold }));
+    none.disabled = merge.length === 0;
+    ask.textContent = `· ${merge.length} to merge`;
+    const required = checks.filter((c) => c.required).map((c) => c.id);
+    const untested = data.prs.filter((p) => picked.has(p.id) && required.some((id) => !["ci", "local"].includes(p.checks[id]))).map((p) => `#${p.id}`);
+    status.textContent = untested.length ? `${untested.join(", ")} ${untested.length === 1 ? "has" : "have"} a required check that hasn't passed` : "Every pick passed its required checks, in CI or locally";
+  };
+
+  none.addEventListener("click", () => {
+    picked.clear();
+    sync();
+  });
+  afterPress(document.querySelector(".merge .foot"), "[data-pn-action]", () => {
+    for (const b of document.querySelectorAll(".merge button")) b.disabled = true;
+    status.textContent = `${send.textContent} sent. The next view follows in this thread.`;
+  });
+
+  sync();
+</script>

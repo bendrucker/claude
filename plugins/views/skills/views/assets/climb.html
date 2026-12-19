@@ -1,0 +1,226 @@
+<!-- views:kit -->
+<style>
+  .climb .chart { padding: 10px 12px 6px; }
+  .climb .legend { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+  .climb .legend .grow { flex: 1; color: var(--fg); font-weight: 500; }
+  .climb .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .climb svg.plot { display: block; width: 100%; height: auto; overflow: visible; }
+  .climb .plot text { font-size: 10px; fill: var(--dim); }
+  .climb .plot .gridline { stroke: var(--line); }
+  .climb .plot .band { fill: color-mix(in srgb, var(--fg) 7%, transparent); }
+  .climb .plot .baseline { stroke: var(--dim); stroke-width: 1.25; stroke-dasharray: 3 3; fill: none; }
+  .climb .plot .err { stroke-width: 1.5; stroke-linecap: round; }
+  .climb .plot .pt { stroke: var(--card, Canvas); stroke-width: 2; }
+  .climb .plot .ring { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0.45; }
+  .climb .plot .hit { fill: transparent; }
+  .climb .spend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); padding: 6px 0 2px; border-top: 1px solid var(--line); margin-top: 4px; }
+
+  .climb .cand-head { display: flex; align-items: center; gap: 8px; }
+  .climb .cand-head h3 { margin: 0; font-size: 13px; font-weight: 600; }
+  .climb .lift { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--good); }
+  .climb .lift.neg { color: var(--bad); }
+  .climb .hyp { margin: 6px 0 10px; color: var(--dim); }
+  .climb td.name { max-width: 0; width: 46%; padding-right: 8px; }
+  .climb td.role { width: 58px; }
+  .climb td.num { width: 44px; color: var(--dim); }
+  .climb td.spread { width: 96px; padding-left: 10px; }
+  .climb .dbar { position: relative; height: 14px; }
+  .climb .dbar::before { content: ""; position: absolute; left: 50%; top: 1px; bottom: 1px; width: 1px; background: var(--line); }
+  .climb .dbar i { position: absolute; top: 4px; height: 6px; border-radius: 2px; }
+  .climb .dbar i.up { left: 50%; background: var(--good); }
+  .climb .dbar i.down { right: 50%; background: var(--bad); }
+  .climb .dbar i.flat { opacity: 0.45; }
+  .climb td.d { width: 52px; text-align: right; font-weight: 500; }
+  .climb td.d.up { color: var(--good); }
+  .climb td.d.down { color: var(--bad); }
+  .climb td.d.flat { color: var(--dim); font-weight: 400; }
+  .climb .actions { margin-top: 12px; }
+  .climb .rerun { display: inline-flex; height: 28px; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+  .climb .rerun .btn { border: 0; border-radius: 0; height: 26px; }
+  .climb .rerun select { border: 0; border-left: 1px solid var(--line); background: var(--surface); padding: 0 6px; }
+  .climb form.bar { margin-top: 8px; }
+  .climb form .field { flex: 1; }
+  .climb .sent { margin-top: 12px; }
+
+  .climb .hist { padding: 4px 0; }
+  .climb .hist li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 52px; align-items: center; gap: 8px; padding: 6px 12px; }
+  .climb .hist .r { text-align: right; font-size: 12px; color: var(--dim); }
+</style>
+<main class="kit climb">
+  <header class="head" id="summary"></header>
+  <section class="panel chart">
+    <div class="legend" id="legend"></div>
+    <div id="plot"></div>
+    <div class="spend" id="spend"></div>
+  </section>
+  <section class="panel pad" id="pending"></section>
+  <section class="panel" id="history"></section>
+</main>
+<script type="application/json" id="view-data"></script>
+<script>
+  const { el, svg, button, afterPress, pct, meter } = kit;
+  const data = kit.data();
+  const VERDICT = { accept: "Accepted", reject: "Rejected", stall: "Stalled", null: "Needs you" };
+  const TONE = { accept: "good", reject: "", stall: "warn", null: "accent" };
+  const COLOR = { accept: "var(--good)", reject: "var(--dim)", stall: "var(--warn)", null: "var(--accent)" };
+  const pts = (x) => `${x > 0 ? "+" : x < 0 ? "−" : "±"}${Math.abs(Math.round(x * 100))}`;
+  const money = (x) => `$${x.toFixed(0)}`;
+  const pending = data.candidates.find((c) => c.verdict === null);
+
+  // What needs the user comes first, so it reads above the Inbox's 480px fold.
+  document.getElementById("summary").append(
+    el("strong", `Climb · ${data.target}`),
+    el("span", pending ? `Candidate ${pending.n} needs a verdict` : "Nothing needs you", { class: "ask" }),
+    el("span", `· ${data.cases} cases × ${data.runsPerCase} runs`, { class: "rest" }),
+  );
+
+  document.getElementById("legend").append(
+    el("span", `${data.metric}, ${data.candidates.length} candidates`, { class: "grow" }),
+    ...["accept", "reject", "null"].map((v) => {
+      const key = el("span");
+      const dot = el("i");
+      dot.style.background = COLOR[v];
+      key.append(dot, VERDICT[v]);
+      return key;
+    }),
+  );
+
+  // Each candidate's rate with its interval, against the base it was read against.
+  const W = 560, H = 168, L = 30, R = 10, T = 8, B = 20;
+  const bounds = data.candidates.flatMap((c) => [c.lo, c.hi, c.base.lo, c.base.hi]);
+  const yMin = Math.floor(Math.min(...bounds) * 10) / 10;
+  const yMax = Math.ceil(Math.max(...bounds) * 10) / 10;
+  const x = (i) => L + ((W - L - R) * (i + 0.5)) / data.candidates.length;
+  const y = (v) => T + (H - T - B) * (1 - (v - yMin) / (yMax - yMin));
+  const half = (W - L - R) / data.candidates.length / 2;
+  const plot = svg("svg", { class: "plot", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${data.metric} by candidate` });
+  const text = (value, attrs) => {
+    const node = svg("text", attrs);
+    node.textContent = value;
+    return node;
+  };
+
+  for (let v = yMin; v <= yMax + 1e-9; v += 0.1) {
+    plot.append(svg("line", { class: "gridline", x1: L, x2: W - R, y1: y(v), y2: y(v) }), text(pct(v), { x: L - 6, y: y(v) + 3, "text-anchor": "end" }));
+  }
+
+  // The base steps up after each accepted candidate: a band for its interval, a dashed step for its rate.
+  let band = "", line = "";
+  data.candidates.forEach((c, i) => {
+    const x0 = x(i) - half, x1 = x(i) + half;
+    band += `M${x0},${y(c.base.hi)}H${x1}V${y(c.base.lo)}H${x0}Z`;
+    line += `${i === 0 ? "M" : "L"}${x0},${y(c.base.rate)}H${x1}`;
+  });
+  plot.append(svg("path", { class: "band", d: band }), svg("path", { class: "baseline", d: line }));
+
+  data.candidates.forEach((c, i) => {
+    const g = svg("g");
+    const title = svg("title");
+    title.textContent = `Candidate ${c.n}: ${pct(c.rate)} (${pct(c.lo)}–${pct(c.hi)}), base ${pct(c.base.rate)}. ${VERDICT[c.verdict]}.`;
+    g.append(title, svg("line", { class: "err", x1: x(i), x2: x(i), y1: y(c.lo), y2: y(c.hi), stroke: COLOR[c.verdict] }));
+    if (c.verdict === null) g.append(svg("circle", { class: "ring", cx: x(i), cy: y(c.rate), r: 8 }));
+    g.append(
+      svg("circle", { class: "pt", cx: x(i), cy: y(c.rate), r: 4.5, fill: COLOR[c.verdict] }),
+      svg("rect", { class: "hit", x: x(i) - half, y: T, width: half * 2, height: H - T - B }),
+    );
+    plot.append(g, text(`C${c.n}`, { x: x(i), y: H - 5, "text-anchor": "middle" }));
+  });
+  document.getElementById("plot").append(plot);
+
+  const share = data.spend.used / data.spend.cap;
+  document.getElementById("spend").append(el("span", "Spend"), meter(share, 0.8), el("span", `${money(data.spend.used)} of ${money(data.spend.cap)}`));
+
+  const card = document.getElementById("pending");
+  if (pending) {
+    const lift = pending.rate - pending.base.rate;
+    const head = el("div", undefined, { class: "cand-head" });
+    head.append(
+      el("h3", `Candidate ${pending.n}`),
+      el("span", VERDICT.null, { class: "chip accent" }),
+      el("span", `${pts(lift)} pts`, { class: `lift${lift < 0 ? " neg" : ""}`, title: `${pct(pending.base.rate)} → ${pct(pending.rate)}` }),
+    );
+    card.append(head, el("p", pending.hypothesis, { class: "hyp" }));
+
+    const table = el("table", undefined, { class: "grid" });
+    const heading = el("tr");
+    for (const [label, cls] of [["Grader"], ["Role"], ["Base", "num"], ["Cand.", "num"], [""], ["Δ", "num"]]) heading.append(el("th", label, { class: cls }));
+    table.append(heading);
+    for (const g of pending.graders) {
+      const d = g.cand - g.base;
+      const dir = g.significant ? (d > 0 ? "up" : "down") : "flat";
+      const name = el("td", undefined, { class: "name clip", title: g.name });
+      name.append(el("code", g.name));
+      const role = el("td", undefined, { class: "role" });
+      role.append(el("span", g.role, { class: `chip${g.role === "target" ? " accent" : ""}` }));
+      const track = el("div", undefined, { class: "dbar" });
+      const fill = el("i", undefined, { class: `${d >= 0 ? "up" : "down"}${g.significant ? "" : " flat"}` });
+      fill.style.width = `${Math.min(50, Math.abs(d) * 100)}%`;
+      track.append(fill);
+      const bar = el("td", undefined, { class: "spread" });
+      bar.append(track);
+      const tr = el("tr");
+      tr.append(name, role, el("td", pct(g.base), { class: "num" }), el("td", pct(g.cand), { class: "num" }), bar, el("td", pts(d), { class: `d ${dir}`, title: g.significant ? "Beat noise" : "Within noise" }));
+      table.append(tr);
+    }
+    const scroll = el("div", undefined, { class: "scroll" });
+    scroll.append(table);
+    card.append(scroll);
+    if (pending.tokens) {
+      const t = pending.tokens.after - pending.tokens.before;
+      card.append(el("div", `Tokens ${pending.tokens.before.toLocaleString()} → ${pending.tokens.after.toLocaleString()} (${t >= 0 ? "+" : "−"}${Math.abs(Math.round((100 * t) / pending.tokens.before))}%) · faint rows are within noise`, { class: "small dim", style: "margin-top: 8px" }));
+    }
+
+    const value = { candidate: pending.n };
+    const item = `candidate ${pending.n}`;
+    const actions = el("div", undefined, { class: "bar actions" });
+    const rerun = button("Rerun", { action: "rerun", item });
+    const runs = el("select", undefined, { "aria-label": "Runs per case for the rerun" });
+    for (const n of [data.runsPerCase, data.runsPerCase * 2, data.runsPerCase * 4]) runs.append(el("option", `${n} runs`, { value: n }));
+    runs.value = String(data.runsPerCase * 2);
+    const syncRerun = () => rerun.setAttribute("data-pn-value", JSON.stringify({ ...value, runs: Number(runs.value) }));
+    runs.addEventListener("change", syncRerun);
+    syncRerun();
+    const rerunGroup = el("span", undefined, { class: "rerun" });
+    rerunGroup.append(rerun, runs);
+    actions.append(
+      button(`Accept ${item}`, { action: "accept", value, kind: "btn primary" }),
+      button("Reject", { action: "reject", value, item }),
+      rerunGroup,
+    );
+
+    const steer = el("form", undefined, { class: "bar", "data-pn-action": "steer" });
+    steer.append(
+      el("input", undefined, { type: "hidden", name: "candidate", value: pending.n }),
+      el("input", undefined, { class: "field", name: "note", placeholder: "Steer the next candidate…", "aria-label": "Steer the next candidate", autocomplete: "off" }),
+      el("button", "Send", { class: "btn", type: "submit" }),
+    );
+    card.append(actions, steer);
+
+    // A drawn page never hears back from the session, so it shows what was sent until the next round's view arrives.
+    afterPress(card, ".actions [data-pn-action]", (control) => {
+      for (const node of card.querySelectorAll(".actions button, .actions select")) node.disabled = true;
+      head.querySelector(".chip").textContent = "Sent";
+      card.append(el("div", `${control.textContent} sent. The next round's view follows in this thread.`, { class: "sent" }));
+    });
+  } else {
+    card.remove();
+  }
+
+  const decided = data.candidates.filter((c) => c.verdict !== null).reverse();
+  const history = document.getElementById("history");
+  if (decided.length === 0) history.remove();
+  else {
+    const list = el("ul", undefined, { class: "rows hist" });
+    for (const c of decided) {
+      const li = el("li");
+      li.append(
+        el("span", `C${c.n}`, { class: "small dim" }),
+        el("span", c.hypothesis, { class: "clip", title: c.hypothesis }),
+        el("span", VERDICT[c.verdict], { class: `chip ${TONE[c.verdict]}` }),
+        el("span", `${pts(c.rate - c.base.rate)} pts`, { class: "r" }),
+      );
+      list.append(li);
+    }
+    history.append(list);
+  }
+</script>

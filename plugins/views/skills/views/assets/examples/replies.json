@@ -1,0 +1,47 @@
+{
+  "title": "docs-site",
+  "pr": 87,
+  "threads": [
+    {
+      "id": "c-2101",
+      "author": "mara",
+      "path": "src/search/index.ts",
+      "line": 42,
+      "kind": "fixed",
+      "commit": "3f9a1c2",
+      "comment": "This rebuilds the whole index on every page save. Can it update just the changed page?",
+      "reply": "Good catch. It now updates the one page's entries and rebuilds only when the schema version changes.",
+      "proposed": "resolve"
+    },
+    {
+      "id": "c-2104",
+      "author": "mara",
+      "path": "src/search/rank.ts",
+      "line": 17,
+      "kind": "declined",
+      "comment": "Should headings weigh more than body text here?",
+      "reply": "I tried 2x heading weight against the 40 saved queries and it moved 3 results, all for the worse. Keeping equal weights; the numbers are in the PR body.",
+      "proposed": "post"
+    },
+    {
+      "id": "c-2109",
+      "author": "devon",
+      "path": "README.md",
+      "kind": "fixed",
+      "commit": "81be0d4",
+      "comment": "The setup section still says Node 18.",
+      "reply": "Fixed, it says Node 22 now.",
+      "proposed": "resolve"
+    },
+    {
+      "id": "c-2112",
+      "author": "devon",
+      "path": "src/search/index.ts",
+      "line": 88,
+      "kind": "answer",
+      "comment": "Why a Map here instead of the plain object we use elsewhere?",
+      "reply": "Keys are user-supplied page slugs, and a Map keeps a slug like __proto__ from touching the prototype.",
+      "proposed": "resolve"
+    }
+  ]
+}

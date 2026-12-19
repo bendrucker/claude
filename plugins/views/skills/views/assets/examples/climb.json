@@ -1,0 +1,101 @@
+{
+  "target": "pr-review skill",
+  "metric": "Pass rate",
+  "cases": 24,
+  "runsPerCase": 6,
+  "spend": { "used": 41.2, "cap": 60 },
+  "candidates": [
+    {
+      "n": 1,
+      "hypothesis": "Name the diff's risky files before reading tests",
+      "rate": 0.61,
+      "lo": 0.55,
+      "hi": 0.67,
+      "base": { "rate": 0.62, "lo": 0.57, "hi": 0.67 },
+      "verdict": "reject"
+    },
+    {
+      "n": 2,
+      "hypothesis": "Ask for the failing input on every null-deref finding",
+      "rate": 0.71,
+      "lo": 0.66,
+      "hi": 0.76,
+      "base": { "rate": 0.62, "lo": 0.57, "hi": 0.67 },
+      "verdict": "accept"
+    },
+    {
+      "n": 3,
+      "hypothesis": "Drop the style section; point to the linter instead",
+      "rate": 0.7,
+      "lo": 0.64,
+      "hi": 0.76,
+      "base": { "rate": 0.71, "lo": 0.66, "hi": 0.76 },
+      "verdict": "stall"
+    },
+    {
+      "n": 4,
+      "hypothesis": "Cap findings at five, ranked by severity",
+      "rate": 0.66,
+      "lo": 0.6,
+      "hi": 0.72,
+      "base": { "rate": 0.71, "lo": 0.66, "hi": 0.76 },
+      "verdict": "reject"
+    },
+    {
+      "n": 5,
+      "hypothesis": "Quote the line before each finding",
+      "rate": 0.77,
+      "lo": 0.72,
+      "hi": 0.82,
+      "base": { "rate": 0.71, "lo": 0.66, "hi": 0.76 },
+      "verdict": "accept"
+    },
+    {
+      "n": 6,
+      "hypothesis": "Check concurrency only where the diff touches shared state",
+      "rate": 0.84,
+      "lo": 0.79,
+      "hi": 0.88,
+      "base": { "rate": 0.77, "lo": 0.72, "hi": 0.82 },
+      "verdict": null,
+      "tokens": { "before": 1840, "after": 1912 },
+      "graders": [
+        {
+          "name": "race/shared-map",
+          "role": "target",
+          "base": 0.5,
+          "cand": 0.83,
+          "significant": true
+        },
+        {
+          "name": "race/channel-close",
+          "role": "target",
+          "base": 0.58,
+          "cand": 0.79,
+          "significant": true
+        },
+        {
+          "name": "null/optional-chain",
+          "role": "guard",
+          "base": 0.92,
+          "cand": 0.9,
+          "significant": false
+        },
+        {
+          "name": "noise/style-nits",
+          "role": "guard",
+          "base": 0.88,
+          "cand": 0.81,
+          "significant": true
+        },
+        {
+          "name": "scope/unchanged-files",
+          "role": "guard",
+          "base": 0.96,
+          "cand": 0.96,
+          "significant": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "id": "session-start-context",
+  "title": "Session-start context",
+  "prompt": "what loads before the first prompt",
+  "unit": "tokens",
+  "target": 30000,
+  "baseline": 38400,
+  "items": [
+    { "id": "system", "label": "System prompt and tools", "cost": 9800, "required": true },
+    {
+      "id": "claude-md",
+      "label": "CLAUDE.md files",
+      "cost": 4100,
+      "required": true,
+      "note": "Root and two nested; trimmed in the last round"
+    },
+    {
+      "id": "github",
+      "label": "GitHub MCP",
+      "cost": 6200,
+      "recommended": true,
+      "note": "Used in 41 of the last 50 sessions"
+    },
+    {
+      "id": "linear",
+      "label": "Linear MCP",
+      "cost": 3900,
+      "recommended": true,
+      "note": "Used in 18 of 50"
+    },
+    {
+      "id": "browser",
+      "label": "Browser MCP",
+      "cost": 5600,
+      "note": "Used in 3 of 50; the CLI covers the rest"
+    },
+    {
+      "id": "skills",
+      "label": "Skill catalog",
+      "cost": 2800,
+      "recommended": true,
+      "note": "142 skill descriptions"
+    },
+    { "id": "figma", "label": "Figma MCP", "cost": 3700, "note": "Used in 1 of 50" },
+    { "id": "memory", "label": "Memory index", "cost": 2300, "recommended": true }
+  ]
+}

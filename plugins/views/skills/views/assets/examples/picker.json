@@ -1,0 +1,31 @@
+{
+  "title": "Notification view layouts",
+  "prompt": "Pick the layout to build, or compare two.",
+  "compare": ["a", "d"],
+  "images": [
+    {
+      "id": "a",
+      "src": "layout-a.png",
+      "label": "Dense list",
+      "note": "one line each"
+    },
+    {
+      "id": "b",
+      "src": "layout-b.png",
+      "label": "Cards",
+      "note": "two per row"
+    },
+    {
+      "id": "c",
+      "src": "layout-c.png",
+      "label": "Table",
+      "note": "sortable"
+    },
+    {
+      "id": "d",
+      "src": "layout-d.png",
+      "label": "Split pane",
+      "note": "list and detail"
+    }
+  ]
+}

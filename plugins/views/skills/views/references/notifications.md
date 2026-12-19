@@ -34,10 +34,10 @@ Every bucket but Needs you gets a Clear all button in its header, which marks th
 | `mute` | `{"id":"<thread id>"}` | `gh api -X PUT notifications/threads/<id>/subscription -F ignored=true`, then mark it done |
 | `handoff` | `{"id":"<thread id>"}` | Start a new Inbox thread on the item (see below), then mark it done |
 
-Before acting on a thread, read it with `gh api notifications/threads/<id>`. When its `updated_at` is later than the item's `updatedAt` in `data.json`, it has activity the user did not see on the page: skip it, and name it in the refresh's opening line. A bucket press resolves to the ids `data.json` listed when the page was drawn, never to a fresh query, so it clears only what the user saw.
+Before acting on a thread, read it with `gh api notifications/threads/<id>`. When its `updated_at` is later than the item's `updatedAt` in `data.json`, it has activity the user did not see on the page: skip it, and name it in the next view's opening line. A bucket press resolves to the ids `data.json` listed when the page was drawn, never to a fresh query, so it clears only what the user saw.
 
 A hand-off starts a new Inbox thread with `send_message` and no `reply_to`. Read the pull request or issue, then say in a few sentences what it asks of the user and the next step you would take. Commenting, reviewing, closing, or pushing on GitHub waits for the user to confirm it in words in that thread.
 
-## Refresh
+## Next View
 
-Act on the whole burst, then refresh once: refetch `raw.json`, rerun `notifications.ts` and `embed.ts`, and reply under the last view. The page strikes through each pressed row and swaps its buttons for what was sent until then, so the user can work through several rows before the refresh lands.
+Act on the whole burst, then post one next view: refetch `raw.json`, rerun `notifications.ts` and `embed.ts`, and reply under the last view. The page strikes through each pressed row and swaps its buttons for what was sent until then, so the user can work through several rows before the next view lands.

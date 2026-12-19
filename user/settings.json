@@ -1,6 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "theme": "auto",
+  "deniedMcpServers": [
+    { "serverName": "claude.ai Monarch" },
+    { "serverName": "claude.ai komoot" },
+    { "serverName": "claude.ai Strava" },
+    { "serverName": "claude.ai Reclaim.ai" },
+    { "serverName": "claude.ai AWS MCP" }
+  ],
   "permissions": {
     "defaultMode": "auto",
     "deny": []

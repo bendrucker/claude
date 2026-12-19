@@ -1,8 +1,25 @@
 {
   "name": "@bendrucker/claude-decode",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Parse and validate JSON against a Zod schema, with errors that name the source",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bendrucker/claude.git",
+    "directory": "packages/decode"
+  },
+  "files": [
+    "*.ts",
+    "!*.test.ts"
+  ],
   "type": "module",
-  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "zod": "^4.4.3"
   },

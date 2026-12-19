@@ -33,28 +33,13 @@ Keep each view in a directory of its own: `tmp/views/<slug>/` in the repo being 
 
 Build the posted page with `bun ${CLAUDE_SKILL_DIR}/scripts/embed.ts <dir>/view.html <dir>/data.json`, which prints the page with the kit and the data inlined, the data escaped. Put its output inside the message's `html` fence unchanged.
 
-## Ready-made Views
+## Design
 
-Start from a ready-made view when one fits, and read its reference before building it. Its commands write the skill directory as `<skill-dir>`, which is `${CLAUDE_SKILL_DIR}`.
-
-- GitHub notifications to triage: [`references/notifications.md`](references/notifications.md)
-- An eval hill-climb's candidates, with a verdict to give on the latest: [`references/climb.md`](references/climb.md)
-- Open design questions, one decision at a time, sent as one answer: [`references/decisions.md`](references/decisions.md)
-- Pictures to choose between, such as screenshots or renders: [`references/picker.md`](references/picker.md)
-- Ready PRs to merge or hold, with where each check passed: [`references/merge.md`](references/merge.md)
-- Items that each cost something against one target, such as context tokens or eval spend: [`references/budget.md`](references/budget.md)
-- Drafted replies to a PR's review threads, to post, resolve, edit, or skip: [`references/replies.md`](references/replies.md)
-
-## Layout
-
-Pick the layout from what the user will do with the page:
-
-- Values that change from step to step: a chart with one mark per step, in order. Draw small SVG charts inline: bars, lines, dot strips, heatmap grids.
-- A set of items, each with its own status: one row per item with its status and next action, and the items that need the user first. Collapse items that share an error into one group with a count.
-- Two versions measured side by side: each item's difference beside its variance across repeats, so the user can tell a difference from measurement variance.
-- Summary figures across the top, and an item's detail in a `<details>` element under its row.
+Design each view for the turn it ends: what the user decides or reviews, and the fewest presses that send it. [`references/ideas.md`](references/ideas.md) holds techniques from earlier views, such as a check matrix, a total against a target, a decision deck, editable drafts, and scores across rounds. Read it before designing, then combine, change, or skip its ideas to fit. Its pages in `assets/` are worked examples: build the page around the turn's data, and leave out any part of an example the data doesn't need.
 
 The Inbox shows about the first 480px of a page with Show more below, so put what needs the user in that first screen.
+
+For GitHub notifications, `scripts/notifications.ts` builds the data from the user's own `gh` login: see [`references/notifications.md`](references/notifications.md).
 
 ## Kit
 

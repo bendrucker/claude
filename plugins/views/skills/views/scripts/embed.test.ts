@@ -67,7 +67,7 @@ describe("withKit", () => {
   });
 });
 
-describe("ready-made views", () => {
+describe("example views", () => {
   const assets = new URL("../assets/", import.meta.url);
 
   test.each(["budget", "climb", "decisions", "merge", "picker", "replies"])(

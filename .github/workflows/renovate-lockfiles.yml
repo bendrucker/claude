@@ -6,6 +6,10 @@ name: renovate-lockfiles
 # regenerates both on Renovate's branches. Its commits come from
 # github-actions[bot], which renovate.json5 lists in gitIgnoredAuthors so that
 # Renovate keeps rebasing and automerging the branch.
+#
+# It pushes with a GitHub App token rather than GITHUB_TOKEN. A GITHUB_TOKEN
+# push starts the branch's pull_request runs as awaiting approval, and those
+# runs block the merge until someone approves them by hand.
 
 on:
   pull_request:
@@ -25,11 +29,6 @@ jobs:
       && startsWith(github.head_ref, 'renovate/')
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      # Pushes made with GITHUB_TOKEN start no pull_request runs, so the job
-      # dispatches the checks against the new commit itself.
-      actions: write
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -40,18 +39,26 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      # No lifecycle scripts: this job holds a write token, and the update under
-      # test is the code those scripts would come from.
+      # No lifecycle scripts: this job pushes with a write token, and the update
+      # under test is the code those scripts would come from.
       - name: Update bun.lock
         run: bun install --ignore-scripts
 
       - name: Regenerate plugin lockfiles
         run: bun run plugin-lockfiles generate
 
-      - name: Push and dispatch checks
+      # Minted after the install steps so the update under test never sees it.
+      - uses: actions/create-github-app-token@v3.5.0
+        id: app-token
+        with:
+          client-id: ${{ vars.LOCKFILES_APP_CLIENT_ID }}
+          private-key: ${{ secrets.LOCKFILES_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Push
         env:
           BRANCH: ${{ github.head_ref }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           git add bun.lock 'plugins/*/package-lock.json'
           if git diff --cached --quiet; then
@@ -62,5 +69,3 @@ jobs:
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "chore(deps): regenerate lockfiles"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
-          gh workflow run test.yml --ref "$BRANCH"
-          gh workflow run actions-lock.yml --ref "$BRANCH"

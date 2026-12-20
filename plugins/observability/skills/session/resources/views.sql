@@ -121,12 +121,54 @@ GROUP BY host, session_id, message_id;
 --
 -- Both passes partition within (host, session_id), and a subagent's transcript carries
 -- its parent's session_id, so one session's rows depend only on that session's lines.
--- That makes the session the unit of an incremental rebuild: `scoped` limits the scan
--- to the sessions db.ts lists in content_item_scope, and the result equals what a full
--- rebuild produces for them. `->` is spelled json_extract because a macro body parses
--- it as a lambda.
-CREATE OR REPLACE MACRO content_item_rows(scoped) AS TABLE
-WITH src AS (
+-- That makes the session the unit of a rebuild: the macro covers the sessions db.ts lists
+-- in content_item_scope, and the result equals what a rebuild of every session produces
+-- for them. The scope is a bare EXISTS, which filters lines before their JSON is parsed.
+-- An `OR` beside it (`NOT scoped OR EXISTS`), or an explicit SEMI JOIN on the nullable
+-- session_id, made DuckDB project every line of raw first, so rebuilding one session
+-- parsed the whole corpus.
+--
+-- The first pass and the item dedupe sort only keys. Each line's content is parsed
+-- twice, once for the item keys and once for the items, so the windows never carry a
+-- message's content.
+CREATE OR REPLACE MACRO content_item_rows() AS TABLE
+WITH lines AS (
+  SELECT
+    r.host,
+    r.session_id,
+    r.source_file,
+    r.source_line,
+    json_transform(r.data, '{"message": {"content": [
+      {"type": "VARCHAR", "id": "VARCHAR", "tool_use_id": "VARCHAR"}
+    ]}}').message.content AS keys
+  FROM raw r
+  WHERE r.type IN ('user', 'assistant')
+    AND EXISTS (
+      SELECT 1 FROM content_item_scope c
+      WHERE c.host = r.host AND c.session_id IS NOT DISTINCT FROM r.session_id
+    )
+  QUALIFY r.uuid IS NULL
+    OR ROW_NUMBER() OVER (
+         PARTITION BY r.host, r.session_id, r.uuid, r.timestamp
+         ORDER BY (r.source_file LIKE '%/subagents/%'), r.source_line DESC, r.source_file DESC
+       ) = 1
+),
+kept AS (
+  SELECT host, source_file, source_line, idx
+  FROM (
+    SELECT l.*, unnest(l.keys) AS k, generate_subscripts(l.keys, 1) AS idx
+    FROM lines l
+  )
+  QUALIFY COALESCE(k.id, k.tool_use_id) IS NULL
+    OR ROW_NUMBER() OVER (
+         PARTITION BY host, session_id, k.type, COALESCE(k.id, k.tool_use_id)
+         ORDER BY (source_file LIKE '%/subagents/%'), source_line DESC, source_file DESC
+       ) = 1
+),
+-- One json_transform reads everything a message contributes. Content that is not a
+-- block array transforms to NULL and yields no items, which leaves typed prompts to the
+-- branch below.
+payload AS (
   SELECT
     r.host,
     r.session_id,
@@ -134,10 +176,10 @@ WITH src AS (
     r.project_path,
     r.source_file,
     r.source_line,
-    json_extract(r.data, '$.message.content')    AS message_content,
-    json_extract(r.data, '$.toolUseResult')      AS tool_use_result,
-    r.data->>'$.toolDenialKind'                  AS tool_denial_kind,
-    json_extract(r.data, '$.permissionDecision') AS permission_decision,
+    json_transform(r.data, '{
+      "message": {"content": ["JSON"]},
+      "toolUseResult": "JSON", "toolDenialKind": "VARCHAR", "permissionDecision": "JSON"
+    }') AS parts,
     r.attribution_skill,
     r.attribution_plugin,
     r.attribution_agent,
@@ -146,56 +188,73 @@ WITH src AS (
     r.is_meta
   FROM raw r
   WHERE r.type IN ('user', 'assistant')
-    AND (NOT scoped OR EXISTS (
+    AND EXISTS (
       SELECT 1 FROM content_item_scope c
       WHERE c.host = r.host AND c.session_id IS NOT DISTINCT FROM r.session_id
-    ))
-  QUALIFY r.uuid IS NULL
-    OR ROW_NUMBER() OVER (
-         PARTITION BY r.host, r.session_id, r.uuid, r.timestamp
-         ORDER BY (r.source_file LIKE '%/subagents/%'), r.source_line DESC, r.source_file DESC
-       ) = 1
+    )
+),
+messages AS (
+  SELECT
+    * EXCLUDE (parts),
+    parts.message.content      AS blocks,
+    parts.toolUseResult        AS tool_use_result,
+    parts.toolDenialKind       AS tool_denial_kind,
+    parts.permissionDecision   AS permission_decision
+  FROM payload
+),
+items AS (
+  SELECT
+    * EXCLUDE (blocks),
+    unnest(blocks)                  AS item,
+    generate_subscripts(blocks, 1)  AS idx
+  FROM messages
+),
+fields AS (
+  SELECT
+    i.*,
+    json_extract_string(i.item, [
+      '$.type', '$.name', '$.id', '$.tool_use_id', '$.text', '$.content', '$.is_error'
+    ]) AS f
+  FROM items i
+  WHERE EXISTS (
+    SELECT 1 FROM kept k
+    WHERE k.host = i.host AND k.source_file = i.source_file
+      AND k.source_line = i.source_line AND k.idx = i.idx
+  )
 )
 SELECT
-  s.host,
-  s.session_id,
-  s.timestamp,
-  s.project_path,
-  s.source_file,
-  s.source_line,
-  (item->>'$.type')        AS type,
-  (item->>'$.name')        AS name,
-  (item->>'$.id')          AS id,
-  (item->>'$.tool_use_id') AS tool_use_id,
-  (item->>'$.text')        AS text,
-  (item->>'$.content')     AS content,
-  TRY_CAST(item->>'$.is_error' AS BOOLEAN) AS is_error,
-  item AS data,
-  s.tool_use_result,
-  s.tool_denial_kind,
-  s.permission_decision,
-  s.attribution_skill,
-  s.attribution_plugin,
-  s.attribution_agent,
-  s.role,
-  s.model,
-  s.is_meta
-FROM src s,
-LATERAL (SELECT unnest(json_extract(s.message_content, '$[*]')) AS item) t
-WHERE json_type(s.message_content) = 'ARRAY'
-QUALIFY COALESCE(id, tool_use_id) IS NULL
-  OR ROW_NUMBER() OVER (
-       PARTITION BY s.host, s.session_id, type, COALESCE(id, tool_use_id)
-       ORDER BY (s.source_file LIKE '%/subagents/%'), s.source_line DESC, s.source_file DESC
-     ) = 1
+  host,
+  session_id,
+  timestamp,
+  project_path,
+  source_file,
+  source_line,
+  f[1]                      AS type,
+  f[2]                      AS name,
+  f[3]                      AS id,
+  f[4]                      AS tool_use_id,
+  f[5]                      AS text,
+  f[6]                      AS content,
+  TRY_CAST(f[7] AS BOOLEAN) AS is_error,
+  item                      AS data,
+  tool_use_result,
+  tool_denial_kind,
+  permission_decision,
+  attribution_skill,
+  attribution_plugin,
+  attribution_agent,
+  role,
+  model,
+  is_meta
+FROM fields
 
 UNION ALL
 
 -- A typed prompt is a bare string rather than a block array, so it becomes one `prompt`
 -- item. The distinct type keeps counts over `text` blocks meaning what they did. It reads
--- `raw` rather than `src`: a second reader makes DuckDB materialize `src`, every
+-- `raw` rather than `payload`: a second reader makes DuckDB materialize `payload`, every
 -- message's content at once. A replayed line repeats its prompt verbatim, so deduping
--- among prompt lines alone keeps the line `src` would.
+-- among prompt lines alone keeps the line `lines` would.
 SELECT
   r.host,
   r.session_id,
@@ -222,17 +281,19 @@ SELECT
   r.is_meta
 FROM raw r
 WHERE r.type = 'user' AND r.content_text IS NOT NULL
-  AND (NOT scoped OR EXISTS (
+  AND EXISTS (
     SELECT 1 FROM content_item_scope c
     WHERE c.host = r.host AND c.session_id IS NOT DISTINCT FROM r.session_id
-  ))
+  )
 QUALIFY r.uuid IS NULL
   OR ROW_NUMBER() OVER (
        PARTITION BY r.host, r.session_id, r.uuid, r.timestamp
        ORDER BY (r.source_file LIKE '%/subagents/%'), r.source_line DESC, r.source_file DESC
      ) = 1;
 
-CREATE OR REPLACE TABLE content_items AS SELECT * FROM content_item_rows(false);
+-- Created empty: db.ts fills it, and the tables below, a batch of sessions at a time
+-- (fillDerived), since one statement holds every line's parsed JSON until it ends.
+CREATE OR REPLACE TABLE content_items AS SELECT * FROM content_item_rows() LIMIT 0;
 
 -- The text `search` ranks, lowercased once here so a query scans a few rows per session
 -- instead of every content block. Every main-thread content block is classified into a
@@ -241,10 +302,10 @@ CREATE OR REPLACE TABLE content_items AS SELECT * FROM content_item_rows(false);
 -- of Write and Edit input are left out because they hold file contents rather than what
 -- the session did. Skill bodies and harness `<...>` text repeat across sessions. A
 -- subagent's brief and report already reach the parent as Agent input and output, so its
--- own turns are left out too. Rows are per session, so db.ts rebuilds the scoped sessions' rows beside
--- content_items. BM25's document frequencies come from this table at query time and need
+-- own turns are left out too. Rows are per session, covering the sessions in
+-- content_item_scope as content_item_rows does, so db.ts fills them beside content_items. BM25's document frequencies come from this table at query time and need
 -- no refresh of their own.
-CREATE OR REPLACE MACRO search_item_rows(scoped) AS TABLE
+CREATE OR REPLACE MACRO search_item_rows() AS TABLE
 -- Tool text runs about five times the volume of prose, and at full weight a common term
 -- in it ranks every session alike, so it counts a quarter as much as prose.
 WITH policy(surface, weight, cap) AS (
@@ -275,21 +336,21 @@ blocks AS (
           FOR k IN json_keys(ci.data, '$.input')
           IF k NOT IN ('content', 'old_string', 'new_string', 'edits', 'new_source', 'script')],
         ' '))
-      WHEN 'tool_result' THEN CASE json_type(json_extract(ci.data, '$.content'))
+      WHEN 'tool_result' THEN CASE json_type(ci.data, '$.content')
         WHEN 'ARRAY' THEN array_to_string(json_extract_string(ci.data, '$.content[*].text'), ' ')
         ELSE ci.content END
       ELSE ci.text
     END AS text
   FROM content_items ci
   WHERE ci.source_file NOT LIKE '%/subagents/%'
+    AND EXISTS (
+      SELECT 1 FROM content_item_scope c
+      WHERE c.host = ci.host AND c.session_id IS NOT DISTINCT FROM ci.session_id
+    )
     AND NOT (ci.type = 'tool_result' AND EXISTS (
       SELECT 1 FROM content_items u
       WHERE u.host = ci.host AND u.session_id = ci.session_id
         AND u.type = 'tool_use' AND u.id = ci.tool_use_id AND u.name = 'Read'
-    ))
-    AND (NOT scoped OR EXISTS (
-      SELECT 1 FROM content_item_scope c
-      WHERE c.host = ci.host AND c.session_id IS NOT DISTINCT FROM ci.session_id
     ))
 ),
 surfaced AS (
@@ -304,15 +365,15 @@ surfaced AS (
   SELECT r.host, r.session_id, 'queued_prompt', r.data->>'$.attachment.prompt'
   FROM raw r
   WHERE r.type = 'attachment'
+    AND EXISTS (
+      SELECT 1 FROM content_item_scope c
+      WHERE c.host = r.host AND c.session_id IS NOT DISTINCT FROM r.session_id
+    )
     AND (r.data->>'$.attachment.type') = 'queued_command'
     AND coalesce(r.data->>'$.attachment.commandMode', 'prompt') = 'prompt'
     AND json_type(json_extract(r.data, '$.attachment.prompt')) = 'VARCHAR'
     AND (r.data->>'$.attachment.prompt') NOT LIKE '<%'
     AND r.source_file NOT LIKE '%/subagents/%'
-    AND (NOT scoped OR EXISTS (
-      SELECT 1 FROM content_item_scope c
-      WHERE c.host = r.host AND c.session_id IS NOT DISTINCT FROM r.session_id
-    ))
   QUALIFY r.uuid IS NULL
     OR ROW_NUMBER() OVER (
          PARTITION BY r.host, r.session_id, r.uuid
@@ -321,7 +382,7 @@ surfaced AS (
   UNION ALL
   SELECT l.host, l.session_id, 'label', l.label
   FROM session_labels l
-  WHERE NOT scoped OR EXISTS (
+  WHERE EXISTS (
     SELECT 1 FROM content_item_scope c
     WHERE c.host = l.host AND c.session_id IS NOT DISTINCT FROM l.session_id
   )
@@ -333,7 +394,7 @@ FROM surfaced s
 JOIN policy p USING (surface)
 WHERE s.text IS NOT NULL AND s.text <> '';
 
-CREATE OR REPLACE TABLE search_items AS SELECT * FROM search_item_rows(false);
+CREATE OR REPLACE TABLE search_items AS SELECT * FROM search_item_rows() LIMIT 0;
 
 -- `session_id` is the transcript's session id, which a subagent line inherits from its
 -- parent. `agent_id` names the subagent that actually made the call and is NULL on the
@@ -1174,7 +1235,7 @@ GROUP BY host, session_id;
 -- are per file, so a refresh replaces only the rows of the files listed in field_scope, and
 -- a line with no timestamp of its own takes its file's earliest. Each line is parsed once
 -- into a map, and each of its values once more.
-CREATE OR REPLACE MACRO field_rows(scoped) AS TABLE
+CREATE OR REPLACE MACRO field_rows() AS TABLE
 WITH lines AS (
   SELECT
     r.host,
@@ -1183,10 +1244,9 @@ WITH lines AS (
     COALESCE(r.timestamp, MIN(r.timestamp) OVER (PARTITION BY r.host, r.source_file)) AS ts,
     from_json(r.data, '"MAP(VARCHAR, JSON)"') AS top
   FROM raw r
-  -- The IN prefilter lets the scan skip row groups; the EXISTS alone reads every row's data.
-  WHERE NOT scoped OR (r.source_file IN (SELECT source_file FROM field_scope) AND EXISTS (
+  WHERE EXISTS (
     SELECT 1 FROM field_scope s WHERE s.host = r.host AND s.source_file = r.source_file
-  ))
+  )
 ),
 entries AS (
   SELECT host, source_file, type, ts, top['version']->>'$' AS version,
@@ -1221,7 +1281,7 @@ SELECT
 FROM paths
 GROUP BY ALL;
 
-CREATE OR REPLACE TABLE file_fields AS SELECT * FROM field_rows(false);
+CREATE OR REPLACE TABLE file_fields AS SELECT * FROM field_rows() LIMIT 0;
 
 -- `n` counts lines, so a replayed line counts again, as it does in `raw`.
 CREATE OR REPLACE VIEW fields AS

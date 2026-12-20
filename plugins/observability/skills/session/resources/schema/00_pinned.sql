@@ -16,9 +16,12 @@
 -- parses the line once per column, and over a vector of large lines (tool results run to
 -- megabytes) that outgrew the writer's memory when re-deriving the whole table. The
 -- lambda binds the extracted list once: a macro parameter is substituted at every use,
--- which would plan the extraction once per column for every statement.
+-- which would plan the extraction once per column for every statement. json_value
+-- returns NULL for an object or array, so a message's block array (screenshots, tool
+-- output) is never copied out and parsed again just to learn it is not a typed prompt.
+-- With json_extract, 350 MB of screenshot lines needed more than the writer's 4 GiB.
 CREATE OR REPLACE MACRO pinned_columns(line) AS list_transform(
-  [json_extract(line, [
+  [json_value(line, [
     '$.sessionId', '$.type', '$.cwd', '$.gitBranch', '$.isMeta', '$.isSidechain',
     '$.durationMs', '$.timestamp',
     '$.message.usage.input_tokens', '$.message.usage.output_tokens',

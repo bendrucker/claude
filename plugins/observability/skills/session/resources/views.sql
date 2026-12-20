@@ -218,8 +218,8 @@ fields AS (
   FROM items i
   WHERE EXISTS (
     SELECT 1 FROM kept k
-    WHERE k.host = i.host AND k.source_file = i.source_file
-      AND k.source_line = i.source_line AND k.idx = i.idx
+    WHERE k.host = i.host AND k.source_file IS NOT DISTINCT FROM i.source_file
+      AND k.source_line IS NOT DISTINCT FROM i.source_line AND k.idx = i.idx
   )
 )
 SELECT
@@ -1245,7 +1245,8 @@ WITH lines AS (
     from_json(r.data, '"MAP(VARCHAR, JSON)"') AS top
   FROM raw r
   WHERE EXISTS (
-    SELECT 1 FROM field_scope s WHERE s.host = r.host AND s.source_file = r.source_file
+    SELECT 1 FROM field_scope s
+    WHERE s.host = r.host AND s.source_file IS NOT DISTINCT FROM r.source_file
   )
 ),
 entries AS (

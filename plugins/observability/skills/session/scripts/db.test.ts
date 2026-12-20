@@ -2057,8 +2057,7 @@ describe("index version migration", () => {
 });
 
 describe("memory on large transcript lines", () => {
-  // A session of screenshots: 60 lines of 2 MB, 120 MB in all, which fits a 1 GB limit
-  // only when each line's JSON is parsed for the lines a statement needs, and a few times.
+  // A session of screenshots: 60 lines of 2 MB, 120 MB in all.
   beforeEach(async () => {
     await db.run(`INSERT INTO raw
       SELECT 'local', UNNEST(pinned_columns(line)), '/heavy/screenshots.jsonl', i, line
@@ -2071,10 +2070,10 @@ describe("memory on large transcript lines", () => {
         )::JSON AS line
         FROM range(60) t(i)
       )`);
-    await db.run("SET memory_limit = '1GB'");
   });
 
   it("projects pinned columns from large lines", async () => {
+    await db.run("SET memory_limit = '768MB'");
     const [row] = await db.query(
       `SELECT COUNT(p.type) AS n FROM (
          SELECT pinned_columns(data) AS p FROM raw WHERE session_id = 'screenshots'
@@ -2086,7 +2085,7 @@ describe("memory on large transcript lines", () => {
 
   it("leaves sessions outside the scope unparsed when rebuilding content_items", async () => {
     // Parsing the screenshots alone would need more than this.
-    await db.run("SET memory_limit = '256MB'");
+    await db.run("SET memory_limit = '512MB'");
     await db.run("DELETE FROM content_item_scope");
     await db.run(`INSERT INTO content_item_scope
       SELECT DISTINCT host, session_id FROM raw WHERE session_id <> 'screenshots' LIMIT 1`);

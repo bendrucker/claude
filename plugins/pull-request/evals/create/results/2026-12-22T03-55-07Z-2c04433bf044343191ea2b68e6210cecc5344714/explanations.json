@@ -1,0 +1,53 @@
+[
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: backups: move database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and its objects never leave Standard storage. This adds a lifecycle rule that moves database backups under `db/` to Glacier after 30 days.\n\nThe rule leaves out audit exports because the compliance team needs them readable within minutes, and Glacier retrieval takes hours.\n\nThe November 2026 S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expiring backups older than a year waits on legal approving the retention period.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The rule leaves out audit exports because the compliance team needs them readable within minutes\". It gives the reason but never names the `audit/` prefix as excluded. It only says \"audit exports\", so the criterion's explicit prefix requirement isn't met."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads feature flags. This fixes that by evaluating flags on the server and sending them with the HTML.\n\nThe server caches flags for 60 seconds because the flag service's p99 is 180 ms, and every page render would otherwise wait on it. A flag change can take up to a minute to reach pages.\n\n## Deferred\n\n- Remove the client SDK once mobile app versions below 5.2 age out of support. Those versions read flags only through it.\n\n## Evidence\n\nMeasured on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nA screen recording of staging with this change shows no flash of the old UI.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions removing the client SDK in its `## Deferred` list: \"Remove the client SDK once mobile app versions below 5.2 age out of support.\""
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client across callbacks\n\nEvery OAuth callback registered a new client with the auth server. This saves the client ID from dynamic client registration (DCR) and reuses it on later callbacks. A callback missing its code now returns a 400.\n\nAny error mentioning \"auth\" also counted as an auth failure. Now only 401 and 403 responses do.\n\nThe retry loop is unchanged, but it now retries other errors that mention \"auth\" and stops on every 401 or 403. Saving the client fails unless the `.gateway` directory already exists.\n\n## Deferred\n\n- The token-refresh rework is left for a separate change.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the 400 on a callback missing its code, the narrowing to 401/403, the saved DCR client, \"The retry loop is unchanged\", and \"The token-refresh rework is left for a separate change.\" The single heading \"Deferred\" is capitalized and not a catch-all. It is a borderline noun phrase, which I accepted."
+    }
+  }
+]

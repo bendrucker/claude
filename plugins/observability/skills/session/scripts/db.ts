@@ -541,6 +541,108 @@ async function tableExists(db: Database, name: string): Promise<boolean> {
 
 export async function rebuildViews(db: Database): Promise<void> {
   await db.run(await readSql(RESOURCES_DIR, "views"));
+  await db.run("DELETE FROM content_item_scope");
+  await db.run("INSERT INTO content_item_scope SELECT DISTINCT host, session_id FROM raw");
+  await db.run("DELETE FROM field_scope");
+  await db.run("INSERT INTO field_scope SELECT DISTINCT host, source_file FROM raw");
+  await fillDerived(db);
+}
+
+// The memory a statement over content_items' or file_fields' source needs grows with the
+// bytes of JSON it parses, and a session of screenshots needs about 15 times its size.
+// One statement over a few GB of such transcripts ran past WRITER_CONFIG's memory_limit,
+// and a refresh that dies there leaves views_hash cleared, so every later run tried the
+// same rebuild. Each statement therefore covers a batch of sessions (or files) holding
+// about this many bytes of transcript. A session is the unit of content_items' dedupe,
+// so one larger than this still goes in a single statement.
+export const DERIVED_BATCH_BYTES = 64 * 1024 * 1024;
+
+const ScopeBatch = z.object({ batch: z.bigint() });
+
+// Fills content_items and search_items for the sessions in content_item_scope, and
+// file_fields for the files in field_scope, a batch at a time, leaving both scope tables
+// as they were. The caller has already deleted those sessions' and files' old rows.
+async function fillDerived(db: Database): Promise<void> {
+  const budget = DERIVED_BATCH_BYTES;
+  // A batch number is the budget window a session's first byte falls in, so a batch
+  // holds at most one budget plus the last session that started inside it. A session's
+  // size is the size of the files it has lines in, which over-counts the rare file
+  // shared by two sessions and counts a removed file as empty.
+  await db.run(`CREATE OR REPLACE TEMP TABLE derived_session_batches AS
+    WITH sized AS (
+      SELECT c.host, c.session_id, COALESCE(SUM(f.size), 0) AS bytes
+      FROM (SELECT DISTINCT host, session_id FROM content_item_scope) c
+      LEFT JOIN (SELECT DISTINCT host, session_id, source_file FROM raw) r
+        ON r.host = c.host AND r.session_id IS NOT DISTINCT FROM c.session_id
+      LEFT JOIN indexed_files f ON f.host = r.host AND f.path = r.source_file
+      GROUP BY ALL
+    )
+    SELECT host, session_id,
+      (SUM(bytes) OVER (ORDER BY host, session_id NULLS FIRST ROWS UNBOUNDED PRECEDING)
+        - bytes) // ${budget} AS batch
+    FROM sized`);
+  await db.run(`CREATE OR REPLACE TEMP TABLE derived_file_batches AS
+    WITH sized AS (
+      SELECT s.host, s.source_file, COALESCE(MAX(f.size), 0) AS bytes
+      FROM (SELECT DISTINCT host, source_file FROM field_scope) s
+      LEFT JOIN indexed_files f ON f.host = s.host AND f.path = s.source_file
+      GROUP BY ALL
+    )
+    SELECT host, source_file,
+      (SUM(bytes) OVER (ORDER BY host, source_file ROWS UNBOUNDED PRECEDING) - bytes)
+        // ${budget} AS batch
+    FROM sized`);
+
+  const sessionBatches = await db.query(
+    "SELECT DISTINCT batch FROM derived_session_batches ORDER BY batch",
+    ScopeBatch,
+  );
+  for (const { batch } of sessionBatches) {
+    // oxlint-disable-next-line no-await-in-loop -- each batch is its own statement by design, on the one connection.
+    await db.run("DELETE FROM content_item_scope");
+    // oxlint-disable-next-line no-await-in-loop -- see above.
+    await db.run(
+      `INSERT INTO content_item_scope
+       SELECT host, session_id FROM derived_session_batches WHERE batch = ${batch}`,
+    );
+    // oxlint-disable-next-line no-await-in-loop -- see above.
+    await db.run("INSERT INTO content_items SELECT * FROM content_item_rows()");
+    // Rows appended since the last checkpoint stay in memory, and reading the batch's
+    // large strings back out of them for search_items ran past the memory limit.
+    // oxlint-disable-next-line no-await-in-loop -- see above.
+    await db.run("CHECKPOINT");
+    // oxlint-disable-next-line no-await-in-loop -- search_items reads the batch's content_items.
+    await db.run("INSERT INTO search_items SELECT * FROM search_item_rows()");
+    // oxlint-disable-next-line no-await-in-loop -- see above.
+    await db.run("CHECKPOINT");
+  }
+
+  const fileBatches = await db.query(
+    "SELECT DISTINCT batch FROM derived_file_batches ORDER BY batch",
+    ScopeBatch,
+  );
+  for (const { batch } of fileBatches) {
+    // oxlint-disable-next-line no-await-in-loop -- each batch is its own statement by design, on the one connection.
+    await db.run("DELETE FROM field_scope");
+    // oxlint-disable-next-line no-await-in-loop -- see above.
+    await db.run(
+      `INSERT INTO field_scope
+       SELECT host, source_file FROM derived_file_batches WHERE batch = ${batch}`,
+    );
+    // oxlint-disable-next-line no-await-in-loop -- see above.
+    await db.run("INSERT INTO file_fields SELECT * FROM field_rows()");
+    // oxlint-disable-next-line no-await-in-loop -- see above.
+    await db.run("CHECKPOINT");
+  }
+
+  await db.run("DELETE FROM content_item_scope");
+  await db.run(
+    "INSERT INTO content_item_scope SELECT host, session_id FROM derived_session_batches",
+  );
+  await db.run("DELETE FROM field_scope");
+  await db.run("INSERT INTO field_scope SELECT host, source_file FROM derived_file_batches");
+  await db.run("DROP TABLE derived_session_batches");
+  await db.run("DROP TABLE derived_file_batches");
 }
 
 const deleteScoped = (table: string) =>
@@ -553,22 +655,21 @@ const FieldChanges = z.object({ added: z.bigint(), removed: z.bigint() });
 
 // Replaces the content_items and search_items rows of the sessions in content_item_scope,
 // and the file_fields rows of the files in field_scope, with what a full rebuild would
-// produce for them, in one transaction. search_items reads content_items, so it goes
-// second. Returns how many (host, type, path) keys the registry gained and lost.
+// produce for them. search_items reads content_items, so it goes second. The batches
+// commit one at a time, which views_hash makes safe: ensureIndex cleared it before the
+// first import and restores it only once this returns, so a run that dies partway leaves
+// the next one a full rebuild. Returns how many (host, type, path) keys the registry
+// gained and lost.
 async function rebuildScoped(db: Database): Promise<z.infer<typeof FieldChanges>> {
-  await db.run("BEGIN");
-  await db.run(deleteScoped("content_items"));
-  await db.run(deleteScoped("search_items"));
-  await db.run("INSERT INTO content_items SELECT * FROM content_item_rows(true)");
-  await db.run("INSERT INTO search_items SELECT * FROM search_item_rows(true)");
   await db.run(
     "CREATE OR REPLACE TEMP TABLE field_keys AS SELECT DISTINCT host, type, path FROM file_fields",
   );
+  await db.run(deleteScoped("content_items"));
+  await db.run(deleteScoped("search_items"));
   await db.run(`DELETE FROM file_fields f WHERE EXISTS (
     SELECT 1 FROM field_scope s WHERE s.host = f.host AND s.source_file = f.source_file
   )`);
-  await db.run("INSERT INTO file_fields SELECT * FROM field_rows(true)");
-  await db.run("COMMIT");
+  await fillDerived(db);
   const [changes] = await db.query(
     `WITH now AS (SELECT DISTINCT host, type, path FROM file_fields)
      SELECT (SELECT COUNT(*) FROM (FROM now EXCEPT FROM field_keys)) AS added,

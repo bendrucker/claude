@@ -1756,11 +1756,14 @@ describe("change catalog", () => {
 
 describe("incremental content_items", () => {
   // Rows content_items or search_items holds that a full rebuild would not, plus the reverse.
+  // The macros build the sessions in content_item_scope, so every session goes in it.
   async function driftFromFullRebuild(): Promise<number> {
+    await db.run("DELETE FROM content_item_scope");
+    await db.run("INSERT INTO content_item_scope SELECT DISTINCT host, session_id FROM raw");
     const drift = (table: string, rows: string) => `(SELECT COUNT(*) FROM (
-       (SELECT * FROM ${table} EXCEPT ALL SELECT * FROM ${rows}(false))
+       (SELECT * FROM ${table} EXCEPT ALL SELECT * FROM ${rows}())
        UNION ALL
-       (SELECT * FROM ${rows}(false) EXCEPT ALL SELECT * FROM ${table})
+       (SELECT * FROM ${rows}() EXCEPT ALL SELECT * FROM ${table})
      ))`;
     const [row] = await db.query(
       `SELECT ${drift("content_items", "content_item_rows")}
@@ -2075,6 +2078,48 @@ describe("index version migration", () => {
     );
     expect(Number(row?.n)).toBe(0);
   }, 30_000);
+});
+
+describe("memory on large transcript lines", () => {
+  // A session of screenshots: 60 lines of 2 MB, 120 MB in all.
+  beforeEach(async () => {
+    await db.run(`INSERT INTO raw
+      SELECT 'local', UNNEST(pinned_columns(line)), '/heavy/screenshots.jsonl', i, line
+      FROM (
+        SELECT i, (
+          '{"type":"user","sessionId":"screenshots","uuid":"shot-' || i || '",'
+          || '"message":{"role":"user","content":[{"type":"tool_result",'
+          || '"tool_use_id":"shot-tool-' || i || '","content":[{"type":"image",'
+          || '"source":{"type":"base64","data":"' || repeat('A', 2000000) || '"}}]}]}}'
+        )::JSON AS line
+        FROM range(60) t(i)
+      )`);
+  });
+
+  it("projects pinned columns from large lines", async () => {
+    await db.run("SET memory_limit = '768MB'");
+    const [row] = await db.query(
+      `SELECT COUNT(p.type) AS n FROM (
+         SELECT pinned_columns(data) AS p FROM raw WHERE session_id = 'screenshots'
+       )`,
+      z.object({ n: z.bigint() }),
+    );
+    expect(Number(row?.n)).toBe(60);
+  });
+
+  it("leaves sessions outside the scope unparsed when rebuilding content_items", async () => {
+    // Parsing the screenshots alone would need more than this.
+    await db.run("SET memory_limit = '512MB'");
+    await db.run("DELETE FROM content_item_scope");
+    await db.run(`INSERT INTO content_item_scope
+      SELECT DISTINCT host, session_id FROM raw WHERE session_id <> 'screenshots' LIMIT 1`);
+    await db.run("INSERT INTO content_items SELECT * FROM content_item_rows()");
+    const [row] = await db.query(
+      "SELECT COUNT(*) AS n FROM content_items WHERE session_id = 'screenshots'",
+      z.object({ n: z.bigint() }),
+    );
+    expect(Number(row?.n)).toBe(0);
+  });
 });
 
 describe("compactDatabase", () => {
@@ -3577,13 +3622,16 @@ describe("field registry", () => {
     );
   }
 
-  // Rows file_fields holds that a full rebuild would not, plus the reverse.
+  // Rows file_fields holds that a full rebuild would not, plus the reverse. field_rows
+  // builds the files in field_scope, so every file goes in it.
   async function driftFromFullRebuild(): Promise<number> {
+    await db.run("DELETE FROM field_scope");
+    await db.run("INSERT INTO field_scope SELECT DISTINCT host, source_file FROM raw");
     const [row] = await db.query(
       `SELECT COUNT(*) AS n FROM (
-         (FROM file_fields EXCEPT ALL FROM field_rows(false))
+         (FROM file_fields EXCEPT ALL FROM field_rows())
          UNION ALL
-         (FROM field_rows(false) EXCEPT ALL FROM file_fields)
+         (FROM field_rows() EXCEPT ALL FROM file_fields)
        )`,
       z.object({ n: z.bigint() }),
     );

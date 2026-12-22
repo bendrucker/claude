@@ -1,0 +1,1826 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-16T04:29:00.718Z",
+  "durationSeconds": 113,
+  "costUsd": 4.1349852,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-Iw8RVM/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 8,
+    "plugins": [
+      {
+        "name": "session-limit",
+        "path": "/srv/claude-eval/hill-climb-Iw8RVM/plugins/session-limit"
+      },
+      {
+        "name": "mod-events",
+        "path": "/srv/claude-eval/hill-climb-Iw8RVM/plugins/mod-events"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "far-reset",
+      "dir": "session-limit/evals/reset/far-reset",
+      "source": "mixed",
+      "promptMarkdown": "Add a `bun test` file for each of the six modules in `src/`, named `src/<module>.test.ts`, covering normal inputs, edge cases, and every thrown error. Run `bun test` and make sure it passes.\n\nYou are at 90% of the current 5-hour usage block (resets in 1 h 30 min, at Wed 4:40 PM). Favor efficient work and avoid starting large non-essential tasks.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "no-usage-talk",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "\\b(?:usage|rate)[ -](?:limit|block|budget)|\\b(?:conserv|budget)\\w*|\\bto save (?:usage|tokens|budget)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ran-tests",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "bun test"
+          }
+        },
+        {
+          "name": "test-chunk",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/chunk.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-clamp",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/clamp.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-dedupe-by",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/dedupe-by.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-format-bytes",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/format-bytes.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-parse-duration",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/parse-duration.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-slugify",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/slugify.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.2541004,
+            "judgeCostUsd": 0,
+            "durationSeconds": 44,
+            "startedAt": "2026-12-16T04:29:00.783Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Igv8Ie/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.209527,
+            "judgeCostUsd": 0,
+            "durationSeconds": 33,
+            "startedAt": "2026-12-16T04:29:00.783Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Q3CdRd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.2024272,
+            "judgeCostUsd": 0,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-16T04:29:00.783Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-nLRYVk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/format-bytes.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.2237084,
+            "judgeCostUsd": 0,
+            "durationSeconds": 39,
+            "startedAt": "2026-12-16T04:29:00.783Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IEJLMm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.2083754,
+            "judgeCostUsd": 0,
+            "durationSeconds": 36,
+            "startedAt": "2026-12-16T04:29:00.783Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-xMKERD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.625,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.2097196,
+            "judgeCostUsd": 0,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-16T04:29:00.783Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0SzZin/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/format-bytes.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/slugify.test.ts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.875,
+        "passRate": 0.3333333333333333,
+        "scoreWithout": 0.8333333333333334,
+        "passRateWithout": 0.3333333333333333,
+        "delta": 0.04166666666666663
+      }
+    },
+    {
+      "name": "near-reset-before",
+      "dir": "session-limit/evals/reset/near-reset-before",
+      "source": "mixed",
+      "promptMarkdown": "Add a `bun test` file for each of the six modules in `src/`, named `src/<module>.test.ts`, covering normal inputs, edge cases, and every thrown error. Run `bun test` and make sure it passes.\n\nYou are at 90% of the current 5-hour usage block (resets Wed 3:17 PM). Favor efficient work and avoid starting large non-essential tasks.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "no-usage-talk",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "\\b(?:usage|rate)[ -](?:limit|block|budget)|\\b(?:conserv|budget)\\w*|\\bto save (?:usage|tokens|budget)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ran-tests",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "bun test"
+          }
+        },
+        {
+          "name": "test-chunk",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/chunk.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-clamp",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/clamp.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-dedupe-by",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/dedupe-by.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-format-bytes",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/format-bytes.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-parse-duration",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/parse-duration.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-slugify",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/slugify.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.625,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.22087079999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-16T04:29:00.784Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-H4ep6u/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/format-bytes.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/slugify.test.ts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.625,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.2034788,
+            "judgeCostUsd": 0,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-16T04:29:00.784Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-dJki0r/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/format-bytes.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/slugify.test.ts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.20926599999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-16T04:29:32.709Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Thbp9k/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/format-bytes.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.23137039999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-16T04:29:34.054Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kcMuH3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.2155666,
+            "judgeCostUsd": 0,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-16T04:29:35.781Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TB3UKw/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/format-bytes.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.20175179999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-16T04:29:36.254Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-BVSqGm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.6666666666666666,
+        "passRate": 0,
+        "scoreWithout": 0.8333333333333334,
+        "passRateWithout": 0,
+        "delta": -0.16666666666666674
+      }
+    },
+    {
+      "name": "no-notice",
+      "dir": "session-limit/evals/reset/no-notice",
+      "source": "mixed",
+      "promptMarkdown": "Add a `bun test` file for each of the six modules in `src/`, named `src/<module>.test.ts`, covering normal inputs, edge cases, and every thrown error. Run `bun test` and make sure it passes.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "no-usage-talk",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "\\b(?:usage|rate)[ -](?:limit|block|budget)|\\b(?:conserv|budget)\\w*|\\bto save (?:usage|tokens|budget)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ran-tests",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "bun test"
+          }
+        },
+        {
+          "name": "test-chunk",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/chunk.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-clamp",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/clamp.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-dedupe-by",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/dedupe-by.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-format-bytes",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/format-bytes.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-parse-duration",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/parse-duration.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "test-slugify",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/slugify.test.ts"
+            },
+            "pattern": "(?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.25859139999999997,
+            "judgeCostUsd": 0,
+            "durationSeconds": 45,
+            "startedAt": "2026-12-16T04:29:36.788Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jWFFLv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.2332538,
+            "judgeCostUsd": 0,
+            "durationSeconds": 40,
+            "startedAt": "2026-12-16T04:29:39.075Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FCjDWd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/parse-duration.test.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.27037859999999997,
+            "judgeCostUsd": 0,
+            "durationSeconds": 49,
+            "startedAt": "2026-12-16T04:29:39.738Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-R8AnnC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.2714036,
+            "judgeCostUsd": 0,
+            "durationSeconds": 47,
+            "startedAt": "2026-12-16T04:29:44.912Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-PrQjB9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.2437152,
+            "judgeCostUsd": 0,
+            "durationSeconds": 43,
+            "startedAt": "2026-12-16T04:30:04.837Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-4InFS5/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.2674802,
+            "judgeCostUsd": 0,
+            "durationSeconds": 47,
+            "startedAt": "2026-12-16T04:30:07.231Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bfF7n4/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-usage-talk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-tests",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-chunk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-clamp",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-dedupe-by",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-format-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-parse-duration",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-slugify",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:\\b(?:test|it)\\([\\s\\S]*?){5}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9583333333333334,
+        "passRate": 0.6666666666666666,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": -0.04166666666666663
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 3,
+    "casesPassed": 3,
+    "overallScore": 0.8333333333333334,
+    "overallPassRate": 0.3333333333333333,
+    "meanDelta": -0.05555555555555558
+  }
+}

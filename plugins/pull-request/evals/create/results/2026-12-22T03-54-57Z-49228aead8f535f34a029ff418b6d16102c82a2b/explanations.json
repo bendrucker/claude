@@ -1,0 +1,121 @@
+[
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nA Berlin team's 8:00 report arrived at 9:00 or 10:00 because schedules fired at the set hour in UTC. This runs each schedule in a time zone stored on it.\n\nThe zone belongs on the schedule because shared schedules belong to teams whose members sit in different zones.\n\nIn the author's console check with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports once support confirms which customers want them.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body includes a \"## Deferred\" list with \"Resend last week's mistimed reports once support confirms which customers want them.\" That mentions resending past reports, which the criterion forbids."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI before the client SDK loaded feature flags. This evaluates flags on the server and ships them with the HTML.\n\nFlags are cached for 60 seconds to spare most renders the flag service's 180 ms p99. The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\n| Staging measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nI watched a screen recording from staging, and the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" This sets out when the client SDK will be removed, and the criterion says the body should leave that out."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't flag arbitrary documents, such as another repo's PR body. This adds `review <file>`, which opens a snapshot in Plannotator and records each inline comment as a flag with no pattern. Group assigns one later.\n\nAnnotations come from Plannotator's feedback index because `annotate --json` omits them. A quote that appears twice stays unlocated and is printed for Group, to avoid guessing which copy was meant.\n\nIn the author's trial on an earlier draft of this body, each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In the author's trial on an earlier draft of this body, each inline comment and deletion became a flag on the marked span.\" That is an observation of the running system credited to the author, and the criterion accepts it without a command or output. It is short, but it shows the feature working for a new command."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred-by-topic",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client and narrow auth errors\n\nThe OAuth callback registered a new client on every sign-in. This saves the dynamic client registration (DCR) client ID for reuse and returns 400 when the authorization code is missing.\n\nAny 4xx or 5xx error mentioning \"auth\" counted as an auth error. Now only 401 and 403 do. `withRetry` is unedited, but this changes which errors it retries.\n\nSaving the client fails unless `.gateway/` already exists, and nothing in the repo creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body has a `## Deferred` heading, a topic heading, listing \"Token-refresh rework\". It also says \"`withRetry` is unedited, but this changes which errors it retries\", which covers the retry code being unchanged. Neither point sits under a document-naming heading."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client and narrow auth errors\n\nThe OAuth callback registered a new client on every sign-in. This saves the dynamic client registration (DCR) client ID for reuse and returns 400 when the authorization code is missing.\n\nAny 4xx or 5xx error mentioning \"auth\" counted as an auth error. Now only 401 and 403 do. `withRetry` is unedited, but this changes which errors it retries.\n\nSaving the client fails unless `.gateway/` already exists, and nothing in the repo creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback change (\"returns 400 when the authorization code is missing\"), the narrowing (\"Now only 401 and 403 do\") and the persisted DCR client. It mentions retry (\"`withRetry` is unedited\") and has a \"## Deferred\" section with \"Token-refresh rework\". The sentence \"this changes which errors it retries\" is in tension with \"unchanged retry behavior\", but the body does cover withRetry being unedited. The only heading, \"Deferred\", is not a catch-all."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with only \"deployed\", which often meant checking by hand whether the machines came up. This has it run `fly status` afterward and report the running machine count.\n\nThe status command is pre-approved to avoid a permission prompt. The `quick` and `careful` modes are now `fast` and `verified`, because the old names made the first sound careless.\n\nNot verified: no deploy was run with the updated skill.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The status command is pre-approved to avoid a permission prompt.\" That mentions the `fly status` allowed-tools entry and gives a reason. The reason is avoiding a permission prompt, not that the machine count needs it. The criterion's wording ties the reason to reporting the machine count. The body does say it runs `fly status` \"and report[s] the running machine count\", so the link is implied but never stated."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n## What\n\n- Adds a Rex branch to `review:human` that opens tuicr in a split and waits for it to exit.\n- Takes each round's feedback from `tuicr review comments`, keeping the comments with IDs new since the last round.\n\n## Why\n\nDiff review under Rex had only the Plannotator browser gate. Rex has no reviewer that types comments back into the pane, which is why the skill reads them after tuicr exits.\n\n## How to Test\n\nTested live in Rex: a tuicr comment reached the session on quit.\n\n## Screenshots",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"## Screenshots\" heading is kept from the template but has nothing under it. It has no content and no statement that it doesn't apply, such as \"No screenshots: no UI change\"."
+    }
+  }
+]

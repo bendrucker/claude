@@ -352,6 +352,9 @@ blocks AS (
       WHERE u.host = ci.host AND u.session_id = ci.session_id
         AND u.type = 'tool_use' AND u.id = ci.tool_use_id AND u.name = 'Read'
     ))
+  -- Keeps the filters below from re-parsing each item's JSON, since DuckDB drops AS
+  -- MATERIALIZED from a saved macro.
+  OFFSET 0
 ),
 surfaced AS (
   SELECT * FROM blocks

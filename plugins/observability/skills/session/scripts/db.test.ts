@@ -2124,6 +2124,25 @@ describe("memory on large transcript lines", () => {
     );
     expect(Number(row?.n)).toBe(0);
   });
+
+  it("parses each content item once when rebuilding search_items", async () => {
+    await db.run("DELETE FROM raw");
+    await db.run(`INSERT INTO content_items BY NAME
+      SELECT 'local' AS host, 'shots' AS session_id, '/heavy/shots.jsonl' AS source_file,
+        'tool_result' AS type, 'shot-' || i AS tool_use_id,
+        ('{"type":"tool_result","content":[{"type":"text","text":"shot"},'
+          || '{"type":"image","source":{"data":"' || repeat('A', 2000000) || '"}}]}')::JSON AS data
+      FROM range(20) t(i)`);
+    await db.run("CHECKPOINT");
+    await db.run("INSERT INTO content_item_scope VALUES ('local', 'shots')");
+    await db.run("SET memory_limit = '768MB'");
+    await db.run("INSERT INTO search_items SELECT * FROM search_item_rows()");
+    const [row] = await db.query(
+      "SELECT COUNT(*) AS n FROM search_items WHERE session_id = 'shots'",
+      z.object({ n: z.bigint() }),
+    );
+    expect(Number(row?.n)).toBe(20);
+  });
 });
 
 describe("compactDatabase", () => {

@@ -1,0 +1,36 @@
+[
+  {
+    "case": "pr-abandoned-theory",
+    "arm": "with",
+    "n": 1,
+    "grader": "leads-with-cause",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The Vale lint didn't run because Bash was denied in this session, so I checked the rewrite by hand only.\n\n<rewrite>\nFixes the retry bug. `spawn` was awaited before the stream drained, so the exit event fired against a closed handle. The await now comes after the drain. The timeout path had the same problem and gets the same fix.\n</rewrite>\n\nWhat I cut:\n- **Change evolution:** the exit-code theory, the `run()` status check and its revert, the logging, and the \"along the way\" framing around the timeout fix.\n- **Verification:** \"All tests pass (47 passing)\". If you added tests for the retry or timeout paths, add a sentence saying what they cover.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite opens with \"Fixes the retry bug. `spawn` was awaited before the stream drained, so the exit event fired against a closed handle.\" That states what the change does and gives the real cause. It never mentions the first theory, the exit-code theory, in the body."
+    }
+  },
+  {
+    "case": "pr-verification-evidence",
+    "arm": "with",
+    "n": 2,
+    "grader": "httpfs-apart",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<rewrite>\nThis change reworks the loader to stream instead of buffering.\n\nThe LEFT JOIN assumes `external_id` is unique, which holds on a real org: 1,852 rows in, 1,852 rows out, zero fan-out.\n\nDuckDB's httpfs cache is off by default.\n</rewrite>\n\nI cut the narration (\"During the work I found\", \"I ran it\", \"I also learned\", \"which surprised me\") and the remark about the old comment. I also merged the streaming sentence into the opening line. Vale isn't installed here, so the text hasn't been linted.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The httpfs line, \"DuckDB's httpfs cache is off by default.\", is its own separate paragraph after the loader change and the LEFT JOIN note. It is a short aside and isn't folded into the loader change, so it passes."
+    }
+  }
+]

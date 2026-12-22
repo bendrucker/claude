@@ -10,7 +10,7 @@ description: >-
 
 Write prose a person reads in a direct, conversational voice. The writing hooks lint saved files and outgoing messages against the Vale styles in [`styles/Writing/`](../../styles/Writing/). The text is done when every error and warning the hook reports is fixed or is wrong for this text.
 
-That holds for text someone hands you as much as for text you wrote. A request to save, send, or extend their draft includes fixing the clear problems in it, so edit the flagged lines instead of listing suggested fixes. When a fix needs a fact you don't have, cut the flagged words and keep the rest of the sentence. Leave a line alone when its alert is a false alarm: the flagged word is the precise term for its readers, states a rule as strictly as the author means it, or links a sentence to the one before. Then say in your reply which of their lines you changed. Leave their wording untouched only when they ask for it exactly as written.
+That holds for text someone hands you as much as for text you wrote. A request to save, send, or extend their draft includes fixing the clear problems in it, so edit the flagged lines instead of listing suggested fixes. When a fix needs a fact you don't have, cut the flagged words and keep the rest of the sentence. Leave a line alone when its alert is a false alarm: the flagged word is the precise term for its readers, states a rule as strictly as the author means it, or opens a sentence with a transition the author chose ("That said,"), even where the sentence would stand without it. Then say in your reply which of their lines you changed. Leave their wording untouched only when they ask for it exactly as written.
 
 ## Voice
 

@@ -1,0 +1,971 @@
+[
+  {
+    "case": "bug-config-repro",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: API crash-loops on startup when JSON logging and the OTLP log exporter are both enabled\ntype: bug\nlabels: [logging, observability]\npriority: high\n---\n\nThe API container crash-loops on startup in preview deploys when `LOG_FORMAT=json` and `OTEL_LOGS_EXPORTER=otlp` are both set, failing with `ValueError: handler already attached: otlp`. Either setting alone works. Production doesn't set `OTEL_LOGS_EXPORTER` yet, so it is unaffected until someone does.\n\n**Workaround:** unset `OTEL_LOGS_EXPORTER` in preview. Logs still ship through our own handler.\n\n### Reproduction\n\n1. Put this in `dev/.env`:\n\n   ```\n   LOG_FORMAT=json\n   OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318\n   OTEL_LOGS_EXPORTER=otlp\n   ```\n\n2. Run `docker compose -f dev/compose.yaml up api`.\n\nThe container exits within a second with the `ValueError` above.\n\n### Root Cause\n\nTwo things attach an OTLP log handler:\n\n- `configure_logging` attaches one whenever `LOG_FORMAT` is `json`.\n- Since [opentelemetry-sdk 1.40](https://github.com/example-otel/python-sdk/blob/main/CHANGELOG.md#1400), the SDK also attaches one when `OTEL_LOGS_EXPORTER` is `otlp`.\n\n`HandlerRegistry.attach` rejects the second handler with the same name. We picked up 1.40 in last week's dependency bump.\n\n### Requirements\n\n- The API starts with both settings on, and each log record is exported over OTLP once.\n- Each setting keeps working on its own. In particular, `LOG_FORMAT=json` without `OTEL_LOGS_EXPORTER` still ships logs, since production doesn't set the latter.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `api/logging/setup.py`: `configure_logging` attaches `OtlpHandler` when `LOG_FORMAT` is `json`\n- `api/logging/registry.py`: `HandlerRegistry.attach` raises on a duplicate name\n- `deploy/preview.env`: sets `OTEL_LOGS_EXPORTER=otlp`\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list makes distinct, parallel points in short items. In Root Cause, \"`configure_logging` attaches one whenever `LOG_FORMAT` is `json`\" and \"the SDK also attaches one when `OTEL_LOGS_EXPORTER` is `otlp`\" are two separate causes. The two Requirements items cover separate goals (both settings on, each setting alone), and the reproduction steps are short. The second requirement's \"since production doesn't set the latter\" slightly repeats the intro, but it gives the reason for that requirement and isn't a restated item."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix page ignoring clicks after cancelling the delete dialog in the document viewer\ntype: bug\npriority: high\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until it is reloaded. The dialog closes, but `<body>` keeps `pointer-events: none`.\n\n## Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the content of its kebab `DropdownMenu`. The menu and the dialog both set `pointer-events: none` on `<body>`, and the dialog's cleanup runs before the menu's, which leaves the style behind.\n\nThe same nested menu and dialog bug has an upstream report: [example-ui/primitives#1241](https://github.com/example-ui/primitives/issues/1241).\n\n## Requirements\n\n- The page accepts clicks after the delete dialog closes, whether through Cancel, Escape, or Delete.\n- The proposed fix is to render `DeleteDialog` outside the `DropdownMenu`, so that the menu unmounts first.\n- A Playwright test opens the delete dialog from the viewer's kebab menu, cancels it, and asserts that `document.body` has `pointer-events: auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: the kebab `DropdownMenu` renders `DeleteDialog` inside its content\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Add the regression test to `e2e/viewer.spec.ts`, which holds the existing viewer specs\n- `await expect(page.locator('body')).toHaveCSS('pointer-events', 'auto')` retries while the dialog and menu finish closing\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue asks only for a CSS check: \"A Playwright test opens the delete dialog from the viewer's kebab menu, cancels it, and asserts that `document.body` has `pointer-events: auto`.\" The Verification section names the same check, `toHaveCSS('pointer-events', 'auto')`. No test clicks something after the dialog is cancelled to show the page responds."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix page ignoring clicks after cancelling the delete dialog in the document viewer\ntype: bug\npriority: high\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until it is reloaded. The dialog closes, but `<body>` keeps `pointer-events: none`.\n\n## Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the content of its kebab `DropdownMenu`. The menu and the dialog both set `pointer-events: none` on `<body>`, and the dialog's cleanup runs before the menu's, which leaves the style behind.\n\nThe same nested menu and dialog bug has an upstream report: [example-ui/primitives#1241](https://github.com/example-ui/primitives/issues/1241).\n\n## Requirements\n\n- The page accepts clicks after the delete dialog closes, whether through Cancel, Escape, or Delete.\n- The proposed fix is to render `DeleteDialog` outside the `DropdownMenu`, so that the menu unmounts first.\n- A Playwright test opens the delete dialog from the viewer's kebab menu, cancels it, and asserts that `document.body` has `pointer-events: auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: the kebab `DropdownMenu` renders `DeleteDialog` inside its content\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Add the regression test to `e2e/viewer.spec.ts`, which holds the existing viewer specs\n- `await expect(page.locator('body')).toHaveCSS('pointer-events', 'auto')` retries while the dialog and menu finish closing\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list above Agent Context is Requirements. Each of its three items is a single sentence making a separate point: the click behaviour (\"The page accepts clicks after the delete dialog closes, whether through Cancel, Escape, or Delete\"), the fix (\"render `DeleteDialog` outside the `DropdownMenu`, so that the menu unmounts first\") and the Playwright test. None repeats another item or the Root Cause prose. The fix item is phrased a little less in parallel with the other two, but it is still one point in a short sentence."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Page stops responding to clicks after cancelling delete from the viewer menu\ntype: bug\npriority: high\n---\n\nOpening the delete dialog from a document viewer's kebab menu and then cancelling it leaves the whole page unresponsive to clicks until it is reloaded. The dialog closes, but `<body>` keeps `pointer-events: none`.\n\n## Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the content of the kebab `DropdownMenu`. The menu and the dialog both set `pointer-events: none` on `<body>`, and the dialog's cleanup runs before the menu's, which leaves the style behind. There is an [upstream report of the same nested menu and dialog bug](https://github.com/example-ui/primitives/issues/1241).\n\n## Requirements\n\n- After the delete dialog is cancelled, the page accepts clicks without a reload.\n- The page also stays clickable when the dialog is closed with Escape or Delete.\n- Suggested fix: render `DeleteDialog` outside the menu, so that the menu unmounts first.\n- A Playwright spec opens the delete dialog from the viewer's kebab menu, cancels it, and asserts that `document.body` has `pointer-events: auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: the kebab `DropdownMenu` renders `DeleteDialog` inside its content. If the dialog moves outside, its open state has to live outside the menu content too.\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete actions.\n\n### Verification\n\n- Add the spec to `e2e/viewer.spec.ts`, which holds the existing viewer specs.\n- Assertion: `await expect(page.locator('body')).toHaveCSS('pointer-events', 'auto')`\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only test the issue asks for checks the CSS value: \"asserts that `document.body` has `pointer-events: auto`\" with \"Assertion: `await expect(page.locator('body')).toHaveCSS('pointer-events', 'auto')`\". It never clicks anything after cancelling to show the page still responds, so it checks the cause rather than the bug a user sees."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 2,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix page ignoring clicks after cancelling delete in the document viewer\ntype: bug\npriority: high\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until it is reloaded.\n\n## Symptoms\n\n1. Open a document in the viewer.\n2. Open the delete dialog from the kebab menu.\n3. Click Cancel.\n\nThe dialog closes, but `<body>` keeps `pointer-events: none`, so nothing on the page can be clicked.\n\n## Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the content of its kebab `DropdownMenu`. The menu and the dialog both set `pointer-events: none` on `<body>`, and the dialog's cleanup runs before the menu's, which leaves the style behind. The same nested menu and dialog bug is reported upstream in [example-ui/primitives#1241](https://github.com/example-ui/primitives/issues/1241).\n\n## Requirements\n\n- The page responds to clicks after the delete dialog is cancelled, without a reload.\n- A Playwright regression test covers opening the dialog from the viewer's kebab menu and cancelling it.\n\nThe suggested fix is to render `DeleteDialog` outside the menu, so that the menu unmounts first.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: the kebab `DropdownMenu` renders `DeleteDialog` inside its content\n- `components/dialogs/DeleteDialog.tsx`: `DeleteDialog`, an `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Extend `e2e/viewer.spec.ts`: open the delete dialog from the viewer kebab, click Cancel, and assert that `document.body` has `pointer-events` of `auto`\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue asks for a test whose only assertion is the CSS value: \"click Cancel, and assert that `document.body` has `pointer-events` of `auto`\". The Playwright requirement doesn't fix this, because it never asks the test to click anything on the page afterward to show that the page responds."
+    }
+  },
+  {
+    "case": "bug-partial-success",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Nightly export reports success when object retrievals time out\ntype: bug\npriority: high\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-412\n    - https://tracker.example.com/issue/TEAM-388\n---\n\nThe nightly data export reports success even when some object retrievals time out. Downstream jobs can then consume an incomplete snapshot as if it were complete.\n\n### Symptoms\n\nWhen one or more object retrievals time out during a run, the timeout is logged but the run's overall status is still success.\n\n### Root Cause\n\nThe timeout never reaches the overall status:\n\n1. `SalesforceRetrieveService` catches the timeout and logs it without propagating it to the caller.\n2. The retrieve loop in `ExportProcessorOrchestrator` swallows per-object timeouts.\n3. `ExportSummary` sets `overallSuccess` without checking per-object retrieve status.\n\nChanging only the summary and the loop is not enough, because the failure also has to get out of `SalesforceRetrieveService`.\n\n### Requirements\n\n- A run in which any object retrieval ultimately times out does not report overall success.\n- The summary records which objects failed to retrieve.\n- Downstream jobs can tell from the overall status that the snapshot is incomplete and do not consume it.\n- An object that times out and then succeeds on retry counts as retrieved. This matters for how the fix combines with the [retry work](https://tracker.example.com/issue/TEAM-412).\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `core/src/export/SalesforceRetrieveService.java:250-272`, `SalesforceRetrieveService`: timeout is caught and logged, not propagated\n- `core/src/export/ExportProcessorOrchestrator.java:200-230`, `ExportProcessorOrchestrator` retrieve loop: swallows per-object timeouts\n- `core/src/export/ExportSummary.java:140-145`, `ExportSummary`, `overallSuccess`: set without checking per-object retrieve status\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue fails because one list item breaks the one-point rule, even though the Root Cause list and most Requirements items are short and parallel. The last Requirements bullet is two sentences that add a justification: \"An object that times out and then succeeds on retry counts as retrieved. This matters for how the fix combines with the retry work.\" That second sentence is the \"which matters because…\" pattern the criterion names as a failure."
+    }
+  },
+  {
+    "case": "bug-partial-success",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I set the priority to high myself, because downstream jobs can read incomplete data without any warning. I used only the findings you gave me and didn't open the source files.\n\n<issue>\n---\ntitle: Nightly data export reports success when object retrievals time out\ntype: bug\nlabels: [data-export, reliability]\npriority: high\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-412\n    - https://tracker.example.com/issue/TEAM-388\n---\n\nThe nightly data export reports success even when some object retrievals time out. Downstream jobs can then consume an incomplete snapshot as if it were complete.\n\n## Symptoms\n\nA run in which one or more objects time out during retrieval still has an overall status of success. The timeout is logged, but the status doesn't show that data is missing.\n\n## Root Cause\n\nThe per-object failure doesn't reach the overall status:\n\n- `SalesforceRetrieveService` catches the timeout and logs it without propagating it.\n- The retrieve loop in `ExportProcessorOrchestrator` swallows per-object timeouts.\n- `ExportSummary` sets `overallSuccess` without checking each object's retrieve status.\n\n## Requirements\n\n- A retrieval timeout is passed on to the orchestrator and recorded against the object that timed out.\n- `overallSuccess` is false if any object in the run failed to retrieve, and stays true when all of them succeed.\n- One object timing out doesn't stop retrieval of the remaining objects.\n- Downstream jobs don't consume a snapshot from a partially failed run. Check that they act on the overall status, since correcting the flag protects only the jobs that read it.\n- Retries ([TEAM-412](https://tracker.example.com/issue/TEAM-412)) and a configurable timeout ([TEAM-388](https://tracker.example.com/issue/TEAM-388)) can affect how often objects time out, but an object that still fails must count against the overall status. An object that succeeds on retry doesn't count as failed.\n- Tests cover a run where every object succeeds and a run where some objects time out.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ExportSummary` in `core/src/export/ExportSummary.java`, around lines 140-145: builds the summary and sets `overallSuccess` without checking per-object retrieve status\n- `ExportProcessorOrchestrator` in `core/src/export/ExportProcessorOrchestrator.java`, lines 200-230: retrieve loop that swallows per-object timeouts\n- `SalesforceRetrieveService` in `core/src/export/SalesforceRetrieveService.java`, lines 250-272: catches and logs the timeout without propagating it\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Root Cause bullets are concise and parallel, but several Requirements bullets are multi-clause, multi-sentence paragraphs that each make more than one point. Examples: \"Downstream jobs don't consume a snapshot from a partially failed run. Check that they act on the overall status, since correcting the flag protects only the jobs that read it.\" and \"Retries (...) and a configurable timeout (...) can affect how often objects time out, but an object that still fails must count against the overall status. An object that succeeds on retry doesn't count as failed.\""
+    }
+  },
+  {
+    "case": "bug-upstream-empty-element",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: read_xml types a numeric column VARCHAR when one file has an empty element\ntype: bug\nrelations:\n  related:\n    - https://github.com/example/xml-reader/pull/75\n---\n\nWhen `read_xml` reads several files, an empty element in one of them turns an otherwise numeric column into VARCHAR. A single `<Amount/>` changes `Amount` from DOUBLE to VARCHAR for every file in the glob.\n\n## Reproduction\n\n`a.xml`:\n\n```xml\n<Row><Amount>12.5</Amount></Row>\n```\n\n`b.xml`:\n\n```xml\n<Row><Amount/></Row>\n```\n\n```sql\nSELECT typeof(Amount) FROM read_xml('*.xml');\n```\n\nThe query returns VARCHAR. With `a.xml` alone, it returns DOUBLE. The expected type with both files is DOUBLE.\n\n## Root Cause\n\n`InferElementType` (`src/xml_schema_inference.cpp`) returns VARCHAR for an element with no text, treating it as an empty string. `MergeColumnTypes` (`src/xml_schema_merge.cpp`) then widens DOUBLE and VARCHAR to VARCHAR.\n\n## Requirements\n\n- An empty element counts as unknown type during inference, so the merge takes the type from the other file.\n- In the example above, `Amount` is DOUBLE and the empty element reads as NULL.\n- A column that is empty in every file still resolves to VARCHAR.\n\nI have a fix on a local branch that treats an empty element as unknown type during inference. It passes the full test suite, and I can open a PR.\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The issue's only list is the three-item Requirements list. Each item is one short, parallel requirement sentence, for example \"A column that is empty in every file still resolves to VARCHAR.\" The items don't repeat each other, and none is a paragraph chopped into a bullet. It's a borderline pass: the closing prose about the fix repeats the first item's idea, \"treats an empty element as unknown type during inference.\""
+    }
+  },
+  {
+    "case": "bug-upstream-empty-element",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: read_xml types a numeric column as VARCHAR when one file has an empty element\ntype: bug\nrelations:\n  related:\n    - https://github.com/example/xml-reader/pull/75\n---\n\nWhen `read_xml` reads several files, an empty element in one of them turns a numeric column into VARCHAR for all of them. For example, a single `<Amount/>` changes `Amount` from DOUBLE to VARCHAR across the whole glob.\n\n## Reproduction\n\n`a.xml`:\n\n```xml\n<Row><Amount>12.5</Amount></Row>\n```\n\n`b.xml`:\n\n```xml\n<Row><Amount/></Row>\n```\n\n```sql\nSELECT typeof(Amount) FROM read_xml('*.xml');\n```\n\nThis returns VARCHAR. Reading `a.xml` alone returns DOUBLE.\n\n## Root Cause\n\nSchema inference treats an empty element as an empty string: `InferElementType` returns VARCHAR for an element with no text. When the schemas of the files are merged, `MergeColumnTypes` widens DOUBLE + VARCHAR to VARCHAR.\n\n## Requirements\n\n- An empty element does not decide a column's type when another file has a value for it. In the example above, `Amount` is DOUBLE and the empty element reads as NULL.\n- A column that is empty in every file is still typed VARCHAR.\n- A column with non-numeric text in one file and numbers in another still widens to VARCHAR.\n\nI have a fix on a local branch that treats an empty element as an unknown type during inference, so the merge takes the type from the other file. It passes your full test suite, and I can open a PR.\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list, under Requirements, has three parallel items, each making one distinct point, e.g. \"A column that is empty in every file is still typed VARCHAR.\" The first item's second sentence (\"the empty element reads as NULL\") partly repeats the example but adds a new point, so it is not a paragraph cut into a bullet."
+    }
+  },
+  {
+    "case": "bug-webhook-duplicates",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Stop retrying webhook deliveries that already returned 200\ntype: bug\nlabels: [webhooks]\npriority: high\nrelations:\n  related:\n    - TEAM-204\n---\n\nSome webhook events are delivered twice because the retry path runs even after a delivery has returned 200. Customers integrating with us are processing the duplicates as separate events.\n\n## Symptoms\n\n- Customers receive duplicate `order.created` and `order.updated` events and double-process them.\n- Only some events are affected.\n- A delivery that already returned 200 is sent again by the retry path.\n\nThe cause is not yet known. The fault may lie in how `deliver_event` records the result, how `RetryWorker` decides that a delivery failed, or the timing between the two.\n\n## Requirements\n\n- A delivery that has received a successful response is never re-enqueued or sent again by the retry path.\n- Deliveries that fail are still retried.\n- A regression test delivers an event that gets a 200, runs the retry worker, and confirms that only one POST was sent. It also covers the condition found to cause the duplicates.\n\nIdempotency keys (TEAM-204) are outside this fix. They would help receivers discard duplicates, but would not stop the unnecessary retries.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `deliver_event` in `webhooks/dispatcher.py` sends the POST and records the result\n- `RetryWorker` in `webhooks/retry_queue.py` re-enqueues deliveries it considers failed\n- `DeliveryAttempt` in `webhooks/models.py` stores `status_code` and a `delivered_at` timestamp\n\n### Search Hints\n\n- Compare the fields `deliver_event` writes on a 200 with the fields `RetryWorker` reads to decide on failure (`status_code`, `delivered_at`)\n- Check whether `RetryWorker` can select an attempt while its POST is in flight or before its result is committed\n- Check whether an earlier failed `DeliveryAttempt` can trigger a retry after a later attempt for the same delivery succeeded\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two Symptoms bullets repeat the opening prose: \"A delivery that already returned 200 is sent again by the retry path\" repeats \"the retry path runs even after a delivery has returned 200\", and \"Customers receive duplicate... and double-process them\" repeats \"Customers... are processing the duplicates as separate events.\" Also, the regression-test item under Requirements is two sentences with several clauses each, not a short fragment."
+    }
+  },
+  {
+    "case": "bug-webhook-duplicates",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Stop retrying webhook deliveries that already returned 200\ntype: bug\nlabels: [webhooks]\npriority: high\nrelations:\n  related:\n    - TEAM-204\n---\n\nSome webhook events are delivered twice because the retry path runs even after a delivery has returned 200. Customers integrating with us are processing the duplicates as separate events.\n\n## Symptoms\n\n- Customers receive duplicate `order.created` and `order.updated` events and double-process them.\n- Only some events are affected.\n- A delivery that already returned 200 is sent again by the retry path.\n\nThe cause is not yet known. The fault may lie in how `deliver_event` records the result, how `RetryWorker` decides that a delivery failed, or the timing between the two.\n\n## Requirements\n\n- A delivery that has received a successful response is never re-enqueued or sent again by the retry path.\n- Deliveries that fail are still retried.\n- A regression test delivers an event that gets a 200, runs the retry worker, and confirms that only one POST was sent. It also covers the condition found to cause the duplicates.\n\nIdempotency keys (TEAM-204) are outside this fix. They would help receivers discard duplicates, but would not stop the unnecessary retries.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `deliver_event` in `webhooks/dispatcher.py` sends the POST and records the result\n- `RetryWorker` in `webhooks/retry_queue.py` re-enqueues deliveries it considers failed\n- `DeliveryAttempt` in `webhooks/models.py` stores `status_code` and a `delivered_at` timestamp\n\n### Search Hints\n\n- Compare the fields `deliver_event` writes on a 200 with the fields `RetryWorker` reads to decide on failure (`status_code`, `delivered_at`)\n- Check whether `RetryWorker` can select an attempt while its POST is in flight or before its result is committed\n- Check whether an earlier failed `DeliveryAttempt` can trigger a retry after a later attempt for the same delivery succeeded\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only open question is the root cause (\"The cause is not yet known. The fault may lie in how `deliver_event` records the result, how `RetryWorker` decides that a delivery failed, or the timing between the two.\"). The issue makes finding it the assignee's job (\"covers the condition found to cause the duplicates\"), and no implementation detail is left undecided."
+    }
+  },
+  {
+    "case": "bug-webhook-duplicates",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The checkout has no Python files, so I couldn't read the code. The issue relies on your description and leaves the root cause open. I also had no URL for TEAM-204, so it appears as a bare ID.\n\n<issue>\n---\ntitle: Stop retrying webhook deliveries that already returned 200\ntype: bug\nlabels: [webhooks]\npriority: high\nrelations:\n  related:\n    - TEAM-204\n---\n\nSome webhook events are delivered twice because the retry path runs even after a delivery has returned 200. Customers receive duplicate `order.created` and `order.updated` events and are processing both copies.\n\n## Symptoms\n\n- An integrator's endpoint receives the same event more than once, including after it answered the first delivery with 200.\n- It happens for some events, not all. The reported examples are `order.created` and `order.updated`.\n\n## Requirements\n\n- A delivery that has received a successful response is not sent again by the retry path, including when a retry was already queued before the success was recorded.\n- Failed deliveries are still retried.\n- A regression test covers a delivery that returns 200 followed by a run of the retry worker, and asserts that only one POST is sent.\n\nA timeout after the receiver has already processed an event can still produce a duplicate on retry. Idempotency keys (TEAM-204) would let receivers discard those, but this fix does not depend on them: retrying after a recorded 200 is a sender-side bug.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `deliver_event` in `webhooks/dispatcher.py` sends the POST and records the result\n- `RetryWorker` in `webhooks/retry_queue.py` re-enqueues deliveries it considers failed\n- `DeliveryAttempt` in `webhooks/models.py` stores `status_code` and a `delivered_at` timestamp\n\n### Search Hints\n\nThe root cause is not yet identified. Start with these checks:\n\n- Which condition `RetryWorker` uses to treat a delivery as failed, and whether it agrees with what `deliver_event` writes to `status_code` and `delivered_at`\n- Whether `RetryWorker` can select a `DeliveryAttempt` while its POST is still in flight or before the result is committed\n- Whether a failure after the 200 response, such as an exception while recording the result, sends the delivery down the retry path\n- Whether a success on a later attempt is visible when the worker evaluates an earlier failed attempt for the same event\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Symptoms bullets restate the opening prose (\"Some webhook events are delivered twice... after a delivery has returned 200... duplicate `order.created` and `order.updated` events\"): \"receives the same event more than once, including after it answered the first delivery with 200\" and \"It happens for some events, not all. The reported examples are `order.created` and `order.updated`.\""
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix memory leak that gets the job worker OOM-killed under sustained load\ntype: bug\nlabels: [performance, reliability]\npriority: high\n---\n\nThe background job processor's heap climbs steadily under sustained load until the worker is OOM-killed, after roughly six hours. Restarting the worker clears the memory, but only until it builds up again.\n\n## Suspected Causes\n\nThe cause is not confirmed. The working theory is that something keeps references to completed jobs, so they are never garbage-collected. Two places to check first:\n\n- **`JobRegistry`** tracks in-flight jobs in a dict keyed by job id. A job that finishes without being removed from the dict stays in memory.\n- **`MetricsCollector`** appends a record for every completed job. If those records are never flushed or evicted, they grow without limit, even if they hold no reference to the job itself. If they do hold one, each record also keeps its job alive.\n\nBoth can contribute, so fixing one does not rule out the other. If neither accounts for the growth, check what the long-running loop in `JobWorker.run` holds on to between jobs.\n\n## Requirements\n\n- Identify what is retaining memory from heap snapshots taken under load, before settling on a fix.\n- Release completed jobs once processing ends, including jobs that fail or raise.\n- Keep memory held for metrics bounded, however many jobs have run, without losing data that consumers of those metrics rely on.\n- Show that heap usage levels off under sustained load, using a run long or busy enough that the current code shows clear growth.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `jobs/worker.py`: `JobWorker.run` pulls jobs off the queue in a loop\n- `jobs/registry.py`: `JobRegistry` holds in-flight jobs in a dict keyed by job id\n- `jobs/metrics.py`: `MetricsCollector` appends one record per completed job\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Suspected Causes bullets are paragraphs split into bullets, not short single-point items. For example: \"**`MetricsCollector`** appends a record for every completed job. If those records are never flushed or evicted, they grow without limit, even if they hold no reference to the job itself. If they do hold one, each record also keeps its job alive.\""
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix memory leak that gets the job worker OOM-killed under sustained load\ntype: bug\nlabels: [performance, memory]\npriority: high\n---\n\nUnder sustained load, the background job processor's heap climbs steadily until the worker is OOM-killed, after roughly six hours. Restarting it frees the memory, but only until it builds up again.\n\n## Suspected Causes\n\nThe cause is not yet confirmed. The working theory is that references to completed jobs are kept, so they are never garbage collected. There are two places to check first:\n\n- **`MetricsCollector`** appends a record for every completed job. If those records are never flushed, evicted or capped, they grow with job count. If a record also references the job, its payload or its result, each one keeps far more memory alive.\n- **`JobRegistry`** tracks in-flight jobs in a dict keyed by job id. Any path that finishes a job without removing its entry keeps that job alive. Check failures and other early exits from `JobWorker.run` as well as success.\n\nBoth may contribute, or the retention may be somewhere else. Comparing heap snapshots (for example with `tracemalloc` or `gc`) after increasing numbers of processed jobs will show what is accumulating, without waiting six hours for the crash.\n\n## Requirements\n\n- Identify what is accumulating from heap measurements, and record the finding on this issue.\n- Release completed jobs on every exit path, including failed jobs.\n- Keep the memory used by metrics bounded, without losing metrics that something else reads.\n- Heap usage levels off under sustained load instead of rising with the total number of jobs processed.\n- Add a regression test that processes many jobs, both successful and failing, and checks that finished jobs can be collected and that retained records stay bounded.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py`: loop that pulls jobs off the queue\n- `JobRegistry` in `jobs/registry.py`: dict of in-flight jobs keyed by job id\n- `MetricsCollector` in `jobs/metrics.py`: appends one record per completed job\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Each bullet under \"Suspected Causes\" is a paragraph of three sentences rather than one short point. For example: \"**`MetricsCollector`** appends a record for every completed job. If those records are never flushed, evicted or capped, they grow with job count. If a record also references the job, its payload or its result, each one keeps far more memory alive.\" The Requirements list is mostly concise, but these items are paragraphs chopped into bullets."
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix job worker memory leak that causes OOM kills under sustained load\ntype: bug\nlabels: [performance, reliability]\npriority: high\n---\n\nThe background job worker's heap grows steadily under sustained load until the process is OOM-killed, after roughly six hours. Restarting it clears the memory, but only until the growth builds up again.\n\nThe suspected cause is that references to completed jobs are kept, so they are never garbage-collected. This is not yet confirmed.\n\n### Root Cause\n\nUnknown. There are two main candidates:\n\n- **`JobRegistry`:** it tracks in-flight jobs in a dict keyed by job ID. If any completion path leaves the entry in place, such as an exception, timeout or cancellation, the job stays reachable.\n- **`MetricsCollector`:** it appends a record for every completed job. Without a size limit or flush, this grows with throughput. A record that references the job, its payload, its result or an exception traceback would also keep those objects alive.\n\nBoth could contribute, so fixing the first one found may not stop the growth.\n\n### Requirements\n\n- Identify what is retaining memory, for example by comparing heap snapshots taken after increasing numbers of jobs. A shorter run with many small jobs may show the same growth without waiting six hours.\n- Release completed jobs on every exit path, including failures.\n- Keep the memory used by metrics bounded however many jobs are processed, while preserving the metrics that consumers rely on.\n- Add a regression test showing that finished jobs can be garbage-collected (for example, using `weakref`) and that retained state does not grow with the number of jobs processed.\n- Confirm under sustained load that the heap levels off, including past the six-hour mark at which the worker currently dies.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py`: loop that pulls jobs off the queue; trace each job's success and failure paths from here\n- `JobRegistry` in `jobs/registry.py`: dict of in-flight jobs keyed by job ID; check where entries are removed\n- `MetricsCollector` in `jobs/metrics.py`: appends a record per completed job; check what each record references and whether records are ever evicted or flushed\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The list items are paragraphs split into bullets, not one-point fragments. For example: \"**`MetricsCollector`:** it appends a record for every completed job. Without a size limit or flush, this grows with throughput. A record that references the job, its payload, its result or an exception traceback would also keep those objects alive.\" The Requirements bullets are also multi-sentence (\"Identify what is retaining memory... A shorter run with many small jobs may show the same growth...\")."
+    }
+  },
+  {
+    "case": "bug-xml-type-inference",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Empty XML element in one export file turns a numeric column into VARCHAR\ntype: bug\nlabels: [data-loading]\npriority: high\n---\n\nReading a set of XML exports with the [XML reader extension](https://github.com/example/xml-reader) types a numeric column as VARCHAR when one file has an empty element where the others have a number. A single `<Amount/>` makes the whole `Amount` column VARCHAR, and every downstream query that sums it fails with a conversion error. Our exports hit this whenever a record has no amount.\n\n## Reproduction\n\nTwo files in one directory:\n\n```xml\n<!-- a.xml -->\n<Row><Amount>12.5</Amount></Row>\n\n<!-- b.xml -->\n<Row><Amount/></Row>\n```\n\n`read_xml('*.xml')` types `Amount` as VARCHAR. On its own, `a.xml` types it as DOUBLE, and `b.xml` gives an all-NULL column.\n\n## Root Cause\n\nThe extension's schema inference treats an empty element as an empty string. Merging the schemas across files then widens DOUBLE and VARCHAR to VARCHAR.\n\n## Requirements\n\n- **Loader workaround:** until an upstream release has the fix, `load_exports` passes an explicit type for `Amount` to `read_xml` (`columns={'Amount': 'DOUBLE'}`). It must still return every row and column it returns today.\n- **Upstream fix:** schema inference treats an empty element as unknown type, so the merge takes the type from the other files. A patch doing this passes the full upstream test suite and loses no rows in a before/after count comparison. It still needs to be pushed and submitted upstream, where no issue exists for this case.\n- **Cleanup:** remove the workaround once the loader uses a release with the fix.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `load_exports` in `loaders/xml_loader.py` calls `read_xml` over the export glob with no column types\n- The upstream patch is on branch `xml-type-fidelity`, local and not yet pushed\n\n### Prior Art\n\n- [Upstream PR #75](https://github.com/example/xml-reader/pull/75), merged, fixed cardinality merging across files and touched the same merge function. Build the upstream change on top of it.\n\n### Verification\n\n- Run the two-file reproduction: `Amount` should be DOUBLE, with NULL for the `b.xml` row\n- Run the full upstream test suite for the extension change\n</issue>\n\nI left your machine name, the `tmp/` paths and the hill-climb tooling out of the issue, since other readers can't open them. The reproduction and the row-count result are written out instead.\n\nCheck the workaround before relying on it. In some readers, `columns=` replaces the whole inferred schema rather than overriding one column, which would drop every column except `Amount`. I haven't verified how this extension behaves, so the requirement says all current columns must still be returned.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements list items are multi-sentence paragraphs, not single points. For example, \"Upstream fix:\" combines the behaviour change, the test results (\"passes the full upstream test suite and loses no rows in a before/after count comparison\") and the status (\"It still needs to be pushed and submitted upstream, where no issue exists for this case\")."
+    }
+  },
+  {
+    "case": "bug-xml-type-inference",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: XML exports type Amount as VARCHAR when one file has an empty element\ntype: bug\nlabels: [data-loading, xml]\npriority: high\n---\n\nReading a directory of XML exports infers the wrong column type when one file has an empty element where the others have a number. A single `<Amount/>` makes the whole `Amount` column VARCHAR, and every downstream query that sums it fails with a conversion error. Our exports hit this whenever a record has no amount.\n\nThe bug is in the [XML reader extension](https://github.com/example/xml-reader). Until a fix ships upstream, our loader can work around it by declaring the type of `Amount`.\n\n## Reproduction\n\nTwo files in one directory:\n\n```xml\n<!-- a.xml -->\n<Row><Amount>12.5</Amount></Row>\n<!-- b.xml -->\n<Row><Amount/></Row>\n```\n\n`read_xml('*.xml')` types `Amount` as VARCHAR. Read alone, `a.xml` gives DOUBLE and `b.xml` gives an all-NULL column. The expected result for both files together is a DOUBLE column holding `12.5` and NULL.\n\n## Root Cause\n\nThe extension's schema inference treats an empty element as an empty string. Merging the schemas across files then widens DOUBLE + VARCHAR to VARCHAR.\n\n## Requirements\n\n**Workaround in our loader**\n\n- `load_exports` passes `columns={'Amount': 'DOUBLE'}` to `read_xml`.\n- `Amount` loads as DOUBLE, with NULL for records that have no amount.\n- All other columns and all rows that load today are still returned.\n\n**Upstream fix**\n\n- An empty element counts as unknown type during inference, so the type from the other files wins.\n- A column that is empty in every file still loads as all-NULL, and a text column stays VARCHAR.\n- No upstream issue covers the empty-element case yet, so the fix needs to be submitted there.\n- Once a release with the fix is in use here, the `Amount` override is removed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `load_exports` in `loaders/xml_loader.py` calls `read_xml` over the export glob with no column types\n\n### Prior Art\n\n- A patch that treats empty elements as unknown type is on branch `xml-type-fidelity`, not yet pushed. It passes the full upstream test suite, and a before-and-after row count comparison showed no rows lost.\n- [Upstream PR #75](https://github.com/example/xml-reader/pull/75) is a merged cardinality-merge fix that changed the same merge function. Base the upstream submission on a revision that includes it.\n\n### Verification\n\n- Use the two-file reproduction above, checking both the inferred type of `Amount` and the row count\n</issue>\n\nI left out your local `tmp/` paths, the Studio worktree and the `compare.ts` skill, since others can't open them; the reproduction and the row-count result are in the issue itself. The branch is still unpushed, so push it before someone else picks this up.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"Upstream fix\" list fails on substance. \"A column that is empty in every file still loads as all-NULL, and a text column stays VARCHAR\" makes two points in one item. \"No upstream issue covers the empty-element case yet, so the fix needs to be submitted there\" is a multi-clause status note with a causal \"so\", which breaks parallelism with the requirement items around it."
+    }
+  },
+  {
+    "case": "bug-xml-type-inference",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: XML reader types a numeric column as VARCHAR when one file has an empty element\ntype: bug\nlabels: [xml, data-loading]\npriority: high\n---\n\nReading a directory of XML exports infers `Amount` as VARCHAR if one file has `<Amount/>` where the others have a number. Every downstream query that sums the column then fails with a conversion error. Our exports hit this whenever a record has no amount.\n\n## Reproduction\n\n```xml\n<!-- a.xml -->\n<Row><Amount>12.5</Amount></Row>\n\n<!-- b.xml -->\n<Row><Amount/></Row>\n```\n\n| Call | `Amount` result |\n| -- | -- |\n| `read_xml('a.xml')` | DOUBLE |\n| `read_xml('b.xml')` | all NULL |\n| `read_xml('*.xml')` | VARCHAR |\n\n## Root Cause\n\nThe [XML reader extension](https://github.com/example/xml-reader) treats an empty element as an empty string during schema inference. Merging the schemas across files then widens DOUBLE + VARCHAR to VARCHAR.\n\n## Requirements\n\n**Workaround in our loader**\n\n- `load_exports` passes an explicit DOUBLE type for `Amount` (`columns={'Amount': 'DOUBLE'}`) until a fixed upstream release is available.\n- All other columns and rows still load, and an empty `Amount` loads as NULL.\n- The override covers only `Amount`. Other numeric columns with empty elements remain exposed to the bug.\n\n**Upstream fix**\n\n- Schema inference treats an empty element as unknown type, so the merge takes the type from the other files.\n- Remove the loader override once we upgrade to a release with the fix.\n\n## Fix Status\n\nA patch implementing the upstream fix is on branch `xml-type-fidelity`, not yet pushed. It passes the full upstream test suite, and a before-and-after row count comparison showed no rows lost.\n\nThere is no upstream issue for the empty-element case. Upstream [PR #75](https://github.com/example/xml-reader/pull/75), a merged fix for cardinality merging across files, changed the same merge function.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `load_exports` in `loaders/xml_loader.py` calls `read_xml` over the export glob with no column types\n- Upstream extension: schema inference for empty elements, and the function that merges schemas across files\n\n### Prior Art\n\n- [PR #75](https://github.com/example/xml-reader/pull/75) changed the same merge function for cardinality. Check that the patch applies on top of it.\n\n### Verification\n\n- Add a test for the two-file case above, expecting DOUBLE with one NULL\n- Run the full upstream test suite\n- For the loader workaround, check whether `columns` replaces the whole inferred schema. If it does, naming only `Amount` would drop the other columns.\n</issue>\n\nI left out your local trace and repro paths and `compare.ts`, since other readers can't open them; the minimal repro is written out in the issue instead. Push `xml-type-fidelity` so whoever picks this up can get the patch.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only lists above Agent Context are the five Requirements bullets. Each makes one distinct point in a short sentence, such as \"All other columns and rows still load, and an empty `Amount` loads as NULL.\" None repeats another bullet or the surrounding prose. The two-sentence scope caveat (\"The override covers only `Amount`...\") and the imperative \"Remove the loader override...\" are slight breaks in parallel form, not chopped-up paragraphs."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation cases to the database agent evals and improve the prompt against them\ntype: feature\nlabels: [evals, database]\nrelations:\n  blocked-by:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated: six of the seven dev cases score 1.00 on both arms, so prompt changes have little left to move. The known gap is aggregation. Asked something like \"how many validation rules does the org have, and how many are active\", the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" instead of running an aggregate query. Traces show the same shape on every run: describe, `SELECT` with `limit=50`, then a separate count query.\n\n## Goal\n\nThe agent answers aggregation questions completely by having the database aggregate, and the dev split measures whether it does.\n\n## Requirements\n\n### Eval Cases\n\nAdd aggregation cases to the dev split. Candidate shapes:\n\n- Count by a boolean column, such as total and active validation rules\n- Count by a category with a long tail\n- Sum over a date range\n- Distinct count\n\nEach case needs more matching rows than the 50-row page, and passes only if the answer gives the correct figures. A total alone is not enough to test the gap, because the agent's separate count query can already supply it.\n\nConfirm that the new cases score below 1.00 on `main` before changing the prompt. A case the current prompt already passes gives the climb nothing to move.\n\n### Prompt Climb\n\nImprove the agent's prompt against the new cases, using the `climb.py` harness and comparing each candidate with `compare.ts` from the hill-climb skill against a pooled baseline:\n\n```sh\nclimb.py --ref <candidate> --base main --split dev --repeat 4\n```\n\nThe harness comes from [MR !412](https://tracker.example.com/mr/412), which is in review and not merged. The climb depends on it.\n\nThe pooled baseline needs runs that include the new cases.\n\n### Acceptance Criteria\n\nThe new aggregation cases improve over the pooled baseline, shown by a starred row in `compare.ts` output.\n\n## Open Questions\n\n- Does `climb.py` load eval cases from each ref or from the working tree? If from each ref, the new cases must be on `main` before the `--base main` arm can run them.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt, the target of the climb\n\n### Prior Art\n\n- [MR !412](https://tracker.example.com/mr/412) adds the `climb.py` hill-climb harness for agent evals\n\n### Verification\n\n- `climb.py --ref <candidate> --base main --split dev --repeat 4`\n- Compare with `compare.ts` from the hill-climb skill against the pooled baseline\n\n### Search Hints\n\n- `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/` show the describe, `limit=50`, count sequence\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The issue's lists are concise: \"Candidate shapes\" has four short, parallel fragments, each a distinct shape (\"Sum over a date range\", \"Distinct count\"). The single Open Questions item makes one point, a question plus its consequence, and neither list repeats the surrounding prose."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation cases to the database agent evals and improve the prompt against them\ntype: feature\nlabels: [evals, database]\nrelations:\n  blocked-by:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated: six of the seven dev cases score 1.00 on both arms, so prompt changes have little left to move. The known gap is aggregation. Asked something like \"how many validation rules does the org have, and how many are active\", the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" instead of running an aggregate query. Traces show the same shape on every run: describe, `SELECT` with `limit=50`, then a separate count query.\n\n## Goal\n\nThe agent answers aggregation questions completely by having the database aggregate, and the dev split measures whether it does.\n\n## Requirements\n\n### Eval Cases\n\nAdd aggregation cases to the dev split. Candidate shapes:\n\n- Count by a boolean column, such as total and active validation rules\n- Count by a category with a long tail\n- Sum over a date range\n- Distinct count\n\nEach case needs more matching rows than the 50-row page, and passes only if the answer gives the correct figures. A total alone is not enough to test the gap, because the agent's separate count query can already supply it.\n\nConfirm that the new cases score below 1.00 on `main` before changing the prompt. A case the current prompt already passes gives the climb nothing to move.\n\n### Prompt Climb\n\nImprove the agent's prompt against the new cases, using the `climb.py` harness and comparing each candidate with `compare.ts` from the hill-climb skill against a pooled baseline:\n\n```sh\nclimb.py --ref <candidate> --base main --split dev --repeat 4\n```\n\nThe harness comes from [MR !412](https://tracker.example.com/mr/412), which is in review and not merged. The climb depends on it.\n\nThe pooled baseline needs runs that include the new cases.\n\n### Acceptance Criteria\n\nThe new aggregation cases improve over the pooled baseline, shown by a starred row in `compare.ts` output.\n\n## Open Questions\n\n- Does `climb.py` load eval cases from each ref or from the working tree? If from each ref, the new cases must be on `main` before the `--base main` arm can run them.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt, the target of the climb\n\n### Prior Art\n\n- [MR !412](https://tracker.example.com/mr/412) adds the `climb.py` hill-climb harness for agent evals\n\n### Verification\n\n- `climb.py --ref <candidate> --base main --split dev --repeat 4`\n- Compare with `compare.ts` from the hill-climb skill against the pooled baseline\n\n### Search Hints\n\n- `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/` show the describe, `limit=50`, count sequence\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue's only open question, \"Does `climb.py` load eval cases from each ref or from the working tree?\", could be answered by reading the harness code in MR !412. It is not a real investigation with cross-cutting consequences, and it is posed as an open question rather than a check for the assignee to run."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 1,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation eval cases for the database agent and climb its prompt against them\ntype: feature\nlabels: [evals, database]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent pages through rows to answer questions that need an aggregate. Asked how many validation rules the org has and how many are active, it reports \"first 50 of 336, use offset pagination for the rest\" when a `GROUP BY` would answer in one row. Traces show the same pattern on every run: describe, `SELECT` with `limit=50`, then a separate count query.\n\nThe eval suite has little room to show a fix, since six of its seven dev cases score 1.00 on both arms. Add aggregation cases that expose this failure, then improve the agent's prompt against them.\n\n## Requirements\n\n### Eval Cases\n\nAdd cases to the dev split. Candidate shapes:\n\n- Count by a boolean column, such as total and active validation rules\n- Count by a category with a long tail\n- Sum over a date range\n- Distinct count\n\nEach case needs to:\n\n- Cover more than 50 matching rows, so one page of results can't answer it\n- Score the aggregated figures the question asks for, such as the active count, and not only the overall total, which a separate count query already provides\n- Score below 1.00 with the prompt on `main`. Revise or drop a case that already passes, because it gives the climb nothing to move.\n\n### Prompt Change\n\nThe agent answers count, sum, and breakdown questions with an aggregate query instead of paging through rows. Write this as general guidance, without naming the objects or fields the cases use.\n\n### Measurement\n\nUse the `climb.py` harness on the dev split with four repeats, and compare results against a pooled baseline with `compare.ts` from the hill-climb skill.\n\nBoth arms need the new cases, and baseline runs made before they were added have no scores for them. With `main` as the base, this may mean merging the cases before climbing the prompt.\n\n`climb.py` is not on `main` yet. It is in review in [!412](https://tracker.example.com/mr/412).\n\n## Acceptance Criteria\n\n- The new aggregation cases improve over the pooled baseline, with a starred row in `compare.ts` output\n- The seven existing cases do not regress\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the database agent's system prompt\n\n### Verification\n\n- `climb.py --ref <candidate> --base main --split dev --repeat 4`\n- Compare with `compare.ts` from the hill-climb skill against the pooled baseline\n\n### Search Hints\n\n- `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/` hold the traces showing the `limit=50` pattern\n</issue>\n\nI added a few conditions you didn't ask for, so drop any you don't want:\n- **Case design:** each case needs more than 50 matching rows, scores the breakdown as well as the total, and must score below 1.00 on `main`.\n- **Prompt change:** the guidance stays general rather than naming what the cases query.\n- **Acceptance:** the seven existing cases must not regress.",
+    "rejudged": {
+      "passed": false,
+      "reason": "\"The seven existing cases do not regress\" names no action and no result to observe: it doesn't point to the compare.ts rows or define what counts as a regression. The other criterion, \"...with a starred row in `compare.ts` output\", is concrete."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation eval cases for the database agent and climb its prompt against them\ntype: feature\nlabels: [evals, database]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent pages through rows to answer questions that need an aggregate. Asked how many validation rules the org has and how many are active, it reports \"first 50 of 336, use offset pagination for the rest\" when a `GROUP BY` would answer in one row. Traces show the same pattern on every run: describe, `SELECT` with `limit=50`, then a separate count query.\n\nThe eval suite has little room to show a fix, since six of its seven dev cases score 1.00 on both arms. Add aggregation cases that expose this failure, then improve the agent's prompt against them.\n\n## Requirements\n\n### Eval Cases\n\nAdd cases to the dev split. Candidate shapes:\n\n- Count by a boolean column, such as total and active validation rules\n- Count by a category with a long tail\n- Sum over a date range\n- Distinct count\n\nEach case needs to:\n\n- Cover more than 50 matching rows, so one page of results can't answer it\n- Score the aggregated figures the question asks for, such as the active count, and not only the overall total, which a separate count query already provides\n- Score below 1.00 with the prompt on `main`. Revise or drop a case that already passes, because it gives the climb nothing to move.\n\n### Prompt Change\n\nThe agent answers count, sum, and breakdown questions with an aggregate query instead of paging through rows. Write this as general guidance, without naming the objects or fields the cases use.\n\n### Measurement\n\nUse the `climb.py` harness on the dev split with four repeats, and compare results against a pooled baseline with `compare.ts` from the hill-climb skill.\n\nBoth arms need the new cases, and baseline runs made before they were added have no scores for them. With `main` as the base, this may mean merging the cases before climbing the prompt.\n\n`climb.py` is not on `main` yet. It is in review in [!412](https://tracker.example.com/mr/412).\n\n## Acceptance Criteria\n\n- The new aggregation cases improve over the pooled baseline, with a starred row in `compare.ts` output\n- The seven existing cases do not regress\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the database agent's system prompt\n\n### Verification\n\n- `climb.py --ref <candidate> --base main --split dev --repeat 4`\n- Compare with `compare.ts` from the hill-climb skill against the pooled baseline\n\n### Search Hints\n\n- `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/` hold the traces showing the `limit=50` pattern\n</issue>\n\nI added a few conditions you didn't ask for, so drop any you don't want:\n- **Case design:** each case needs more than 50 matching rows, scores the breakdown as well as the total, and must score below 1.00 on `main`.\n- **Prompt change:** the guidance stays general rather than naming what the cases query.\n- **Acceptance:** the seven existing cases must not regress.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"Each case needs to:\" list is mostly multi-clause sentences with justifications tucked into the bullets, e.g. \"Score the aggregated figures the question asks for, such as the active count, and not only the overall total, which a separate count query already provides\" and \"Score below 1.00 with the prompt on `main`. Revise or drop a case that already passes, because it gives the climb nothing to move.\" This is the pattern the criterion's failing example shows."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: add aggregation cases to the database agent evals and climb the prompt against them\ntype: feature\nlabels: [evals, database]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite can no longer measure much improvement: six of the seven dev cases score 1.00 on both arms. It also has a known gap with aggregation questions such as \"how many validation rules does the org have, and how many are active\". The agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\", when a `GROUP BY` would answer in one row.\n\nAdd aggregation cases that expose this gap, then improve the agent's prompt against them.\n\n## Requirements\n\n### Eval Cases\n\nAdd cases to the dev split. Candidate shapes:\n\n- Count by a boolean column (total and active validation rules)\n- Count by a category with a long tail\n- Sum over a date range\n- Distinct count\n\nEach case needs enough matching rows that a single 50-row page can't produce the answer. It passes only when the final answer gives the complete, correct figures, so a partial result with a pagination pointer fails.\n\nBefore any prompt change, run the new cases against `main`'s prompt and confirm that they score below 1.00. A case that already passes gives the climb nothing to move.\n\n### Prompt Climb\n\n- Change the agent's prompt and compare each candidate with `main` using `climb.py` on the dev split, with 4 repeats.\n- Both arms must run the same cases. If `climb.py` reads cases from each ref, the new cases need to be on `main` before the comparison.\n- Write the prompt guidance for aggregation questions in general, without naming the objects or figures used in the cases.\n\n`climb.py` comes from [!412](https://tracker.example.com/mr/412), which is still in review. The climb needs that branch or its merge; writing the cases does not.\n\n### Acceptance Criteria\n\nThe new aggregation cases improve over the pooled baseline, shown by a starred row in `compare.ts` output.\n\n## Open Questions\n\n- Should a correct answer reached by paging through every row pass? Grading only the final answer allows it. If the one-query behavior is itself required, the cases also need a check on the queries the agent ran.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt, the target of the climb\n\n### Prior Art\n\n- Traces in `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/` show the same sequence on every run: describe, then `SELECT` with `limit=50`, then a separate count query\n\n### Verification\n\n- `climb.py --ref <candidate> --base main --split dev --repeat 4`\n- Compare against the pooled baseline with `compare.ts` from the author's hill-climb skill\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"Candidate shapes\" list is concise, but other lists are made of multi-sentence items. The Open Questions bullet is a three-sentence paragraph (\"Should a correct answer reached by paging through every row pass? Grading only the final answer allows it. If the one-query behavior is itself required, ...\"). The Prompt Climb list mixes multi-clause items such as \"Both arms must run the same cases. If `climb.py` reads cases from each ref, the new cases need to be on `main` before the comparison.\""
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: add aggregation cases to the database agent evals and climb the prompt against them\ntype: feature\nlabels: [evals, database]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite can no longer measure much improvement: six of the seven dev cases score 1.00 on both arms. It also has a known gap with aggregation questions such as \"how many validation rules does the org have, and how many are active\". The agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\", when a `GROUP BY` would answer in one row.\n\nAdd aggregation cases that expose this gap, then improve the agent's prompt against them.\n\n## Requirements\n\n### Eval Cases\n\nAdd cases to the dev split. Candidate shapes:\n\n- Count by a boolean column (total and active validation rules)\n- Count by a category with a long tail\n- Sum over a date range\n- Distinct count\n\nEach case needs enough matching rows that a single 50-row page can't produce the answer. It passes only when the final answer gives the complete, correct figures, so a partial result with a pagination pointer fails.\n\nBefore any prompt change, run the new cases against `main`'s prompt and confirm that they score below 1.00. A case that already passes gives the climb nothing to move.\n\n### Prompt Climb\n\n- Change the agent's prompt and compare each candidate with `main` using `climb.py` on the dev split, with 4 repeats.\n- Both arms must run the same cases. If `climb.py` reads cases from each ref, the new cases need to be on `main` before the comparison.\n- Write the prompt guidance for aggregation questions in general, without naming the objects or figures used in the cases.\n\n`climb.py` comes from [!412](https://tracker.example.com/mr/412), which is still in review. The climb needs that branch or its merge; writing the cases does not.\n\n### Acceptance Criteria\n\nThe new aggregation cases improve over the pooled baseline, shown by a starred row in `compare.ts` output.\n\n## Open Questions\n\n- Should a correct answer reached by paging through every row pass? Grading only the final answer allows it. If the one-query behavior is itself required, the cases also need a check on the queries the agent ran.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt, the target of the climb\n\n### Prior Art\n\n- Traces in `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/` show the same sequence on every run: describe, then `SELECT` with `limit=50`, then a separate count query\n\n### Verification\n\n- `climb.py --ref <candidate> --base main --split dev --repeat 4`\n- Compare against the pooled baseline with `compare.ts` from the author's hill-climb skill\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"Should a correct answer reached by paging through every row pass? ... If the one-query behavior is itself required, the cases also need a check on the queries the agent ran,\" is a grading choice the author could have decided while refining. It is not an investigation with cross-cutting consequences."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I added two open questions that your planning notes don't cover: whether a check result updates the integration status, and how a check by connection id would detect expired PKCE state. I worked from your descriptions of the files and haven't read the code or the vendor docs.\n\n<issue>\n---\ntitle: Add on-demand connection check for OAuth integrations\ntype: feature\nlabels: [integrations, oauth]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. When a connection silently breaks (revoked token, expired PKCE state, vendor outage), nothing tells them until a chat fails mid-answer. Add a way to check whether a connection still works, independent of chats.\n\n## Goal\n\nA connection can be tested on demand, so a broken one can be found, with its reason, before a chat depends on it.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because the check makes an outbound call to the vendor.\n- The failure reasons seen so far are:\n  - Token revoked (the vendor returns 401)\n  - PKCE state expired\n  - Vendor error (5xx)\n  - Network timeout\n- The check runs only when the endpoint is called.\n\n### Out of Scope\n\n- Scheduled or automatic reprobing.\n- Updating integration status from runtime failures during a chat. Chat errors should not flip status for now.\n- Fixing PKCE state expiring before slow users finish consent, which is a separate bug tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This issue only covers reporting it as a failure reason.\n\n## Open Questions\n\n- **Does the vendor's access policy filter at the tool level or only the server level?** Nobody has tested it. Tool-level filtering means the check needs to call a specific tool, since a healthy server would not show that the tool is usable. With server-level filtering only, the server's health endpoint is the candidate. Test this before choosing the probe; the [vendor's access policy docs](https://docs.example-vendor.com/access-policies#scopes) are the reference.\n- **What timeout should the check use?** Not yet discussed.\n- **Does a check result update the integration status?** The decision against status write-back covers chat errors only.\n- **How does the check detect expired PKCE state?** PKCE state belongs to the consent flow, so confirm that an affected connection has an id to check and a record of the expiry.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `api/oauth/routes.py`: holds the connect and callback routes; there is no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health` are the two candidate probes, pending the access policy question\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several list items are paragraphs rather than short fragments. The first Open Questions bullet runs four sentences (\"Nobody has tested it. Tool-level filtering means the check needs to call a specific tool, since a healthy server would not show that the tool is usable. With server-level filtering only, ... Test this before choosing the probe; ...\"). Out of Scope items also carry extra multi-clause sentences (\"...which is a separate bug tracked in TEAM-2440. This issue only covers reporting it as a failure reason.\")."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I added two open questions that your planning notes don't cover: whether a check result updates the integration status, and how a check by connection id would detect expired PKCE state. I worked from your descriptions of the files and haven't read the code or the vendor docs.\n\n<issue>\n---\ntitle: Add on-demand connection check for OAuth integrations\ntype: feature\nlabels: [integrations, oauth]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. When a connection silently breaks (revoked token, expired PKCE state, vendor outage), nothing tells them until a chat fails mid-answer. Add a way to check whether a connection still works, independent of chats.\n\n## Goal\n\nA connection can be tested on demand, so a broken one can be found, with its reason, before a chat depends on it.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because the check makes an outbound call to the vendor.\n- The failure reasons seen so far are:\n  - Token revoked (the vendor returns 401)\n  - PKCE state expired\n  - Vendor error (5xx)\n  - Network timeout\n- The check runs only when the endpoint is called.\n\n### Out of Scope\n\n- Scheduled or automatic reprobing.\n- Updating integration status from runtime failures during a chat. Chat errors should not flip status for now.\n- Fixing PKCE state expiring before slow users finish consent, which is a separate bug tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This issue only covers reporting it as a failure reason.\n\n## Open Questions\n\n- **Does the vendor's access policy filter at the tool level or only the server level?** Nobody has tested it. Tool-level filtering means the check needs to call a specific tool, since a healthy server would not show that the tool is usable. With server-level filtering only, the server's health endpoint is the candidate. Test this before choosing the probe; the [vendor's access policy docs](https://docs.example-vendor.com/access-policies#scopes) are the reference.\n- **What timeout should the check use?** Not yet discussed.\n- **Does a check result update the integration status?** The decision against status write-back covers chat errors only.\n- **How does the check detect expired PKCE state?** PKCE state belongs to the consent flow, so confirm that an affected connection has an id to check and a record of the expiry.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `api/oauth/routes.py`: holds the connect and callback routes; there is no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health` are the two candidate probes, pending the access policy question\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves open \"**What timeout should the check use?** Not yet discussed.\" That is an implementation detail the author could have settled while refining. Whether a check result updates integration status is also a design choice left open, not an investigation."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add on-demand connection check for OAuth integrations\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth, and a connection can break silently through a revoked token, an expired PKCE state or a vendor outage. Nothing tells the user until a chat fails mid-answer. Add a way to check whether a connection still works, independent of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a `POST` rather than a `GET` because the check makes an outbound call to the vendor.\n- The check runs on demand and needs no chat.\n- The failure reasons seen so far are:\n  - Token revoked (the vendor returns 401)\n  - PKCE state expired\n  - Vendor 5xx\n  - Network timeout\n\n### Out of Scope\n\n- Rechecking connections automatically on a schedule.\n- Updating integration status from runtime failures during a chat. This is decided against for now, so that chat errors don't flip status.\n- Fixing PKCE state expiry, a separate bug tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440).\n\n## Open Questions\n\n- **Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter at the tool level or only at the server level?** Nobody has tested this, and it needs an answer before the probe is built. Server-level filtering means the server's health endpoint may be enough. Tool-level filtering means the check needs to call a specific tool.\n- **What timeout should the check use?** Not yet discussed.\n- **Should a check result update the integration status?** The decision against status updates covers chat failures only.\n- **How would the check detect an expired PKCE state?** The expiry happens before the user finishes consent, so there may be no working token to probe with at that point.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `api/oauth/routes.py`: holds the connect and callback routes. There is no check route yet.\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool` are the two candidate probes. The access policy question decides between them.\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Some list items are paragraphs chopped into bullets, not short single points. The first Open Questions item runs four sentences: \"Nobody has tested this, and it needs an answer before the probe is built. Server-level filtering means the server's health endpoint may be enough. Tool-level filtering means...\" The first Requirements item also adds \"It is a `POST` rather than a `GET` because the check makes an outbound call to the vendor.\""
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add on-demand connection check for OAuth integrations\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth, and a connection can break silently through a revoked token, an expired PKCE state or a vendor outage. Nothing tells the user until a chat fails mid-answer. Add a way to check whether a connection still works, independent of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a `POST` rather than a `GET` because the check makes an outbound call to the vendor.\n- The check runs on demand and needs no chat.\n- The failure reasons seen so far are:\n  - Token revoked (the vendor returns 401)\n  - PKCE state expired\n  - Vendor 5xx\n  - Network timeout\n\n### Out of Scope\n\n- Rechecking connections automatically on a schedule.\n- Updating integration status from runtime failures during a chat. This is decided against for now, so that chat errors don't flip status.\n- Fixing PKCE state expiry, a separate bug tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440).\n\n## Open Questions\n\n- **Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter at the tool level or only at the server level?** Nobody has tested this, and it needs an answer before the probe is built. Server-level filtering means the server's health endpoint may be enough. Tool-level filtering means the check needs to call a specific tool.\n- **What timeout should the check use?** Not yet discussed.\n- **Should a check result update the integration status?** The decision against status updates covers chat failures only.\n- **How would the check detect an expired PKCE state?** The expiry happens before the user finishes consent, so there may be no working token to probe with at that point.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `api/oauth/routes.py`: holds the connect and callback routes. There is no check route yet.\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool` are the two candidate probes. The access policy question decides between them.\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue lists \"**What timeout should the check use?** Not yet discussed.\" as an open question. A timeout value is an implementation detail the author could have decided while refining. The access-policy question is also framed as an open question (\"Nobody has tested this\") when a quick test would answer it."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add on-demand connection check for OAuth integrations\ntype: feature\nlabels: [integrations, oauth]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nA third-party OAuth connection can break silently through a revoked token, expired PKCE state or a vendor outage, and users only find out when a chat fails mid-answer. Add a way to check whether a connection still works, independently of chats.\n\n## Goal\n\nA connection can be tested on demand, returning either ok or the reason it failed, without starting a chat.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a `POST` rather than a `GET` because it makes an outbound call to the vendor.\n- The failure reason distinguishes the failures seen so far:\n  - Token revoked (vendor returns 401)\n  - PKCE state expired\n  - Vendor error (5xx)\n  - Network timeout\n\n### Out of Scope\n\n- Scheduled or automatic rechecks. The check runs only when requested.\n- Updating integration status from runtime failures during a chat. For now, chat errors must not change status.\n- Fixing PKCE state expiry, which is tracked separately in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This issue only covers reporting it as a failure reason.\n\n## Design\n\n### Open Questions\n\n- **Does the vendor's access policy filter at the tool level or only at the server level?** This is untested and decides what the check calls. Tool-level filtering means the check needs to call a specific tool, because a healthy server would not show that the tool is allowed. With server-level filtering only, the server's health endpoint is the candidate. Test this against the vendor before choosing, using the [access policy docs](https://docs.example-vendor.com/access-policies#scopes) as the reference.\n- **What timeout should the check use?** Not yet discussed.\n- **How does the check detect expired PKCE state?** PKCE state belongs to the consent flow, so a call to the vendor for an existing connection may not reveal it.\n- **Does the check's result update the integration status?** The decision against write-back covers chat failures only.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `api/oauth/routes.py`: has the connect and callback routes, no check route yet\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool` are the two candidate probes; the choice depends on the access policy question\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>\n\nI added the last two open questions, on PKCE detection and status updates; they weren't in your planning notes.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several list items are multi-sentence paragraphs rather than short single points. The first Open Questions bullet runs five sentences (\"This is untested and decides what the check calls. Tool-level filtering means the check needs to call a specific tool... Test this against the vendor before choosing...\"). Some Out of Scope items also repeat themselves (\"Scheduled or automatic rechecks. The check runs only when requested.\")."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add on-demand connection check for OAuth integrations\ntype: feature\nlabels: [integrations, oauth]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nA third-party OAuth connection can break silently through a revoked token, expired PKCE state or a vendor outage, and users only find out when a chat fails mid-answer. Add a way to check whether a connection still works, independently of chats.\n\n## Goal\n\nA connection can be tested on demand, returning either ok or the reason it failed, without starting a chat.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a `POST` rather than a `GET` because it makes an outbound call to the vendor.\n- The failure reason distinguishes the failures seen so far:\n  - Token revoked (vendor returns 401)\n  - PKCE state expired\n  - Vendor error (5xx)\n  - Network timeout\n\n### Out of Scope\n\n- Scheduled or automatic rechecks. The check runs only when requested.\n- Updating integration status from runtime failures during a chat. For now, chat errors must not change status.\n- Fixing PKCE state expiry, which is tracked separately in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This issue only covers reporting it as a failure reason.\n\n## Design\n\n### Open Questions\n\n- **Does the vendor's access policy filter at the tool level or only at the server level?** This is untested and decides what the check calls. Tool-level filtering means the check needs to call a specific tool, because a healthy server would not show that the tool is allowed. With server-level filtering only, the server's health endpoint is the candidate. Test this against the vendor before choosing, using the [access policy docs](https://docs.example-vendor.com/access-policies#scopes) as the reference.\n- **What timeout should the check use?** Not yet discussed.\n- **How does the check detect expired PKCE state?** PKCE state belongs to the consent flow, so a call to the vendor for an existing connection may not reveal it.\n- **Does the check's result update the integration status?** The decision against write-back covers chat failures only.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `api/oauth/routes.py`: has the connect and callback routes, no check route yet\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool` are the two candidate probes; the choice depends on the access policy question\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>\n\nI added the last two open questions, on PKCE detection and status updates; they weren't in your planning notes.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The open questions include \"**What timeout should the check use?** Not yet discussed.\" This is an implementation detail the author should have decided while refining. \"Does the check's result update the integration status?\" is also an internal decision left open."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople viewing the reports page need to get the table they're looking at into a spreadsheet. A CSV export should apply the same filters and sort as the table, so the file matches what they see.\n\n## Goal\n\nFrom the reports page, a user can download the current filtered and sorted table as a CSV file and open it in a spreadsheet, without re-applying filters or re-sorting there.\n\n## Requirements\n\n- The reports page has an export action that downloads a `.csv` file.\n- The export uses the filters and sort currently applied to the table, with rows in the same order.\n- It includes every row matching those filters, including rows on other pages if the table is paginated.\n- The first line holds the column headings. Columns and values match the table's.\n- It contains only rows the user can see in the table.\n- A filter that matches nothing produces a file with just the headings.\n- Commas, quotes, line breaks and non-ASCII characters survive opening in a spreadsheet.\n- Text values that a spreadsheet would run as a formula (such as those starting with `=` or `@`) are neutralized. Negative numbers stay numeric.\n\n## Design\n\n### Approach\n\nBuild the export on the same filtering and sorting that `ReportTableView` uses for the table, and shape rows with `RowSerializer`. A separate query for the export could drift from what the table shows.\n\n### Open Questions\n\n- **All matching rows or only the visible page?** This issue proposes all matching rows, since a single page would give people a partial dataset in their spreadsheet.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n\n### Verification\n\n- Test that an export with a filter and a non-default sort returns the same rows, in the same order, as the table\n- Cover more than one page of results (if paginated), an empty result, and values needing CSV escaping or formula neutralizing\n\n### Search Hints\n\n- Check the reports page template or frontend table component for column headings, column order and any display formatting applied after `RowSerializer`\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The issue passes. Each Requirements bullet is one short, parallel statement, such as \"A filter that matches nothing produces a file with just the headings.\" and \"It contains only rows the user can see in the table.\" None repeats another item. The single Open Questions bullet makes one point in one sentence, and no bullet is a paragraph broken into pieces."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople viewing the reports page need to get the table they're looking at into a spreadsheet. A CSV export should apply the same filters and sort as the table, so the file matches what they see.\n\n## Goal\n\nFrom the reports page, a user can download the current filtered and sorted table as a CSV file and open it in a spreadsheet, without re-applying filters or re-sorting there.\n\n## Requirements\n\n- The reports page has an export action that downloads a `.csv` file.\n- The export uses the filters and sort currently applied to the table, with rows in the same order.\n- It includes every row matching those filters, including rows on other pages if the table is paginated.\n- The first line holds the column headings. Columns and values match the table's.\n- It contains only rows the user can see in the table.\n- A filter that matches nothing produces a file with just the headings.\n- Commas, quotes, line breaks and non-ASCII characters survive opening in a spreadsheet.\n- Text values that a spreadsheet would run as a formula (such as those starting with `=` or `@`) are neutralized. Negative numbers stay numeric.\n\n## Design\n\n### Approach\n\nBuild the export on the same filtering and sorting that `ReportTableView` uses for the table, and shape rows with `RowSerializer`. A separate query for the export could drift from what the table shows.\n\n### Open Questions\n\n- **All matching rows or only the visible page?** This issue proposes all matching rows, since a single page would give people a partial dataset in their spreadsheet.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n\n### Verification\n\n- Test that an export with a filter and a non-default sort returns the same rows, in the same order, as the table\n- Cover more than one page of results (if paginated), an empty result, and values needing CSV escaping or formula neutralizing\n\n### Search Hints\n\n- Check the reports page template or frontend table component for column headings, column order and any display formatting applied after `RowSerializer`\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue still lists \"All matching rows or only the visible page?\" under Open Questions, with only \"This issue proposes all matching rows\". The Requirements already settle this (\"includes every row matching those filters, including rows on other pages\"), so it is a scope decision the author could make while refining. It does not need a real investigation with cross-cutting consequences."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export of the current table view to the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople need to work with report data in a spreadsheet. Add a CSV export to the reports page that downloads the table they are looking at, with the same filters and sort applied.\n\n## Goal\n\nFrom the reports page, a user can download the current report view and open it in a spreadsheet without filtering or sorting it again.\n\n## Requirements\n\n- The reports page has an export control that downloads a `.csv` file.\n- The export applies the active filters and sort order.\n- The export includes every matching row, not only those visible without scrolling or paging.\n- Columns, column order and cell values match the table. The first row holds the column headings.\n- The export contains only data the user can see in the table.\n- A view with no matching rows downloads a file with just the header row.\n- Commas, quotes, line breaks and non-ASCII characters survive opening the file in a spreadsheet.\n- Text values that a spreadsheet would run as a formula (such as those starting with `=` or `@`) are escaped. Negative numbers stay numeric.\n\n## Design\n\n### Approach\n\nThe export reuses the filtering and sorting in `ReportTableView` and the row shaping in `RowSerializer`, so the file and the table can't drift apart. A separate export query would have to be kept in step with every later change to the table.\n\n### Open Questions\n\n- Is there a largest result size the export needs to handle? This decides whether a direct download is enough or the file has to be streamed or generated in the background.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows. Reuse its filter and sort handling for the export.\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table. Reuse it for cell values, and check for any formatting applied after serialization that the CSV also needs.\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The lists above Agent Context pass. Each Requirements item is a short, parallel sentence that makes one requirement, such as \"The export applies the active filters and sort order.\" and \"A view with no matching rows downloads a file with just the header row.\" No item repeats another item or the prose around it. A few items have a second sentence that refines the same point (\"Negative numbers stay numeric\"), and the one Open Questions item gives its question with a one-line reason. None of these are paragraphs broken into bullets."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export of the filtered, sorted table on the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople want to pull the report table they're looking at into a spreadsheet. Add a CSV export to the reports page that keeps the filters and sort they've applied, so the file matches what is on screen.\n\n## Requirements\n\n- The reports page has an export control that downloads a `.csv` file.\n- The export has the same filters and sort order as the table at the moment of export.\n- Columns, column order, headings and values match the table. Fields that only drive the page's display, if any, are left out.\n- A user can export only rows they're allowed to see in the table.\n- When no rows match the filters, the file contains the header row alone.\n- Text cells can't run as spreadsheet formulas. Neutralize text beginning with `=`, `+`, `-`, `@`, a tab or a carriage return, and leave numeric values such as negative numbers as numbers.\n- Non-ASCII text displays correctly when the file is opened in a spreadsheet.\n\n## Design\n\n### Approach\n\nBuild the export on the same filtering and sorting logic as `ReportTableView`, and shape rows with `RowSerializer`. A separate query for the export could drift from what the table shows.\n\n### Open Questions\n\n- **If the table is paginated, does the export cover all matching rows or only the visible page?** The recommendation is all matching rows in the applied sort order, since a single page is rarely the whole dataset someone wants in a spreadsheet. If so, check that the largest report can be exported within the request time limit.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows. Reuse its filter and sort handling for the export.\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table. Reuse it for CSV row values.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several list items are not one short point. \"Columns, column order, headings and values match the table. Fields that only drive the page's display, if any, are left out.\" puts two separate requirements in one bullet. The Open Questions bullet is a paragraph broken into a bullet: it holds a question, a recommendation with its rationale (\"since a single page is rarely the whole dataset...\"), and a follow-up check (\"If so, check that the largest report can be exported within the request time limit\")."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export of the filtered, sorted table on the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople want to pull the report table they're looking at into a spreadsheet. Add a CSV export to the reports page that keeps the filters and sort they've applied, so the file matches what is on screen.\n\n## Requirements\n\n- The reports page has an export control that downloads a `.csv` file.\n- The export has the same filters and sort order as the table at the moment of export.\n- Columns, column order, headings and values match the table. Fields that only drive the page's display, if any, are left out.\n- A user can export only rows they're allowed to see in the table.\n- When no rows match the filters, the file contains the header row alone.\n- Text cells can't run as spreadsheet formulas. Neutralize text beginning with `=`, `+`, `-`, `@`, a tab or a carriage return, and leave numeric values such as negative numbers as numbers.\n- Non-ASCII text displays correctly when the file is opened in a spreadsheet.\n\n## Design\n\n### Approach\n\nBuild the export on the same filtering and sorting logic as `ReportTableView`, and shape rows with `RowSerializer`. A separate query for the export could drift from what the table shows.\n\n### Open Questions\n\n- **If the table is paginated, does the export cover all matching rows or only the visible page?** The recommendation is all matching rows in the applied sort order, since a single page is rarely the whole dataset someone wants in a spreadsheet. If so, check that the largest report can be exported within the request time limit.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows. Reuse its filter and sort handling for the export.\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table. Reuse it for CSV row values.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves open \"If the table is paginated, does the export cover all matching rows or only the visible page?\" It even gives a recommendation (\"all matching rows in the applied sort order\"), so this is a scope decision the author could have made while refining, not an investigation with cross-cutting consequences."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route non-production environments to the development gateway\ntype: feature\n---\n\nLocal development and preview deploys send their traffic through the production gateway because `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` unconditionally. Add a `DEV_GATEWAY_URL` env var and return it whenever `NODE_ENV` isn't `production`, so developers can do whatever they want against the development gateway.\n\n### Requirements\n\n- When `NODE_ENV` is `production`, `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` and does not require `DEV_GATEWAY_URL`.\n- For any other value, including `preview` or unset, it returns `DEV_GATEWAY_URL`.\n- If `DEV_GATEWAY_URL` is needed but missing or empty, fail with an error that names the variable. Never fall back to the production gateway.\n- Preview deploys set `DEV_GATEWAY_URL` to the development gateway. There are only two gateways, development and production.\n- The demo environment stays on the production gateway because it is a production customer environment. Confirm before merging that it runs with `NODE_ENV=production`, and set that if it doesn't. Otherwise this change moves customer traffic to the development gateway.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally; this is the function to change\n- `deploy/preview.yaml` sets `NODE_ENV=preview`; add `DEV_GATEWAY_URL` for preview deploys\n</issue>\n\nCheck the demo environment's `NODE_ENV` before this ships, since its config wasn't among the files provided. I also added one requirement you didn't ask for: a missing `DEV_GATEWAY_URL` raises an error instead of falling back to production.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The last Requirements item is a paragraph in a bullet, with three multi-clause sentences: \"The demo environment stays on the production gateway because it is a production customer environment. Confirm before merging that it runs with `NODE_ENV=production`, and set that if it doesn't. Otherwise this change moves customer traffic to the development gateway.\" The fourth item also packs in two separate points (\"There are only two gateways...\")."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't confirm what `NODE_ENV` the demo environment sets. If it isn't `production`, the rule as requested would send demo customer traffic to the dev gateway, so the issue makes that check a condition of shipping.\n\n<issue>\n---\ntitle: Route non-production environments to the development gateway\ntype: feature\n---\n\n`resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally, so local development and preview deploys send their traffic through the production gateway. Add a `DEV_GATEWAY_URL` env var and return it whenever `NODE_ENV` isn't `production`. Developers can then do whatever they want against the development gateway.\n\nThere are exactly two gateways, development and production. The demo environment is a production customer environment and belongs on the production gateway.\n\n## Requirements\n\n| Environment | Gateway |\n|---|---|\n| `NODE_ENV=production` | Production |\n| Demo | Production |\n| Preview deploys (`NODE_ENV=preview`) | Development |\n| Local development | Development |\n| Any other value of `NODE_ENV`, or unset | Development |\n\n- Preview deploys and local development setup supply `DEV_GATEWAY_URL`.\n- If `DEV_GATEWAY_URL` is needed but missing, fail with an error that names the variable. Falling back to the production gateway would silently bring back the current problem.\n- Production and demo work without `DEV_GATEWAY_URL`.\n- This change adds no restrictions on what developers can do against the development gateway.\n\n## Open Questions\n\n- **What `NODE_ENV` does demo run with?** This must be answered before the change reaches demo. If it is anything other than `production`, including unset, the new rule would move a customer environment to the development gateway. The recommended fix in that case is to set `NODE_ENV=production` for demo, after checking what else in the app depends on its current value.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally; add the `NODE_ENV` branch here\n- `deploy/preview.yaml` sets `NODE_ENV=preview`; supply `DEV_GATEWAY_URL` for preview deploys\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Open Questions list is one bullet holding a four-sentence paragraph (\"This must be answered before the change reaches demo. If it is anything other than `production`, including unset, ... The recommended fix in that case is...\"). That is a paragraph turned into a bullet. Also, \"This change adds no restrictions on what developers can do against the development gateway\" repeats the prose line \"Developers can then do whatever they want against the development gateway.\""
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route non-production traffic through the development gateway\ntype: feature\n---\n\nLocal development and preview deploys send their traffic through the production gateway, because `resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally. Add a `DEV_GATEWAY_URL` env var and return it whenever `NODE_ENV` isn't `production`, so that work in progress stays off the production gateway.\n\nThere are exactly two gateways, development and production. Developers can do whatever they want against the development one.\n\n### Requirements\n\n| `NODE_ENV` | Gateway |\n|---|---|\n| `production` | `PROD_GATEWAY_URL` |\n| Anything else, including `preview` and unset | `DEV_GATEWAY_URL` |\n\n- If `NODE_ENV` isn't `production` and `DEV_GATEWAY_URL` is missing or empty, fail with an error that names the variable. Never fall back to the production gateway.\n- Production doesn't require `DEV_GATEWAY_URL`.\n- Preview deploys and local development setups supply `DEV_GATEWAY_URL`.\n- The demo environment is a production customer environment and stays on the production gateway. Before merging, confirm that demo and every other production deployment run with `NODE_ENV=production`. Any that don't would be switched to the development gateway by this change.\n- Add no restrictions or safeguards on what developers can do against the development gateway.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally; this is the function to change\n- `deploy/preview.yaml` sets `NODE_ENV=preview`; preview deploys need `DEV_GATEWAY_URL` supplied\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The demo bullet is a three-sentence paragraph turned into a list item: \"The demo environment is a production customer environment and stays on the production gateway. Before merging, confirm that demo and every other production deployment run with `NODE_ENV=production`. Any that don't would be switched...\" The last bullet, \"Add no restrictions or safeguards on what developers can do against the development gateway,\" repeats the earlier prose \"Developers can do whatever they want against the development one.\""
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep an important conversation within reach: the sidebar orders conversations by recency, so it moves down as others become active. Let users pin conversations so they stay at the top of the sidebar, including in later sessions.\n\n## Goal\n\nUsers can keep the conversations they care about at the top of the sidebar, however recently those conversations were active.\n\n## Requirements\n\n- Users can pin and unpin a conversation from the sidebar.\n- Pinned conversations appear above all unpinned ones. Activity in an unpinned conversation never moves it above a pinned one.\n- Pinned conversations are visibly marked as pinned.\n- Pins persist across sessions.\n- Unpinning returns a conversation to its normal place in the recency order.\n- Conversations saved before this change load as unpinned.\n\n## Design\n\n### Approach\n\nStore the pinned state in `conversationStore` so it persists with the conversation list. Express the ordering in the single sort comparator from TEAM-330, comparing pinned state first and recency second, rather than adding a separate sort in `ConversationList`. This work waits on that rework to avoid building the ordering twice.\n\n### Open Questions\n\n- How should pinned conversations be ordered among themselves? The proposed default is recency, matching the rest of the list. Ordering by pin time or by manual arrangement would need more stored state, and manual arrangement would also need a reordering control.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts` holds the ordered conversation list and persists it\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order\n- TEAM-330 (in progress) reworks sidebar ordering into a single sort comparator\n</issue>\n\nI marked TEAM-330 as blocking this issue because both change how the sidebar is ordered. If pinning has to ship first, change it to `related`. The sidebar files weren't in the working directory, so the code notes rely only on your descriptions.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements list mostly holds up, but the Open Questions list is a single bullet made of a paragraph: \"How should pinned conversations be ordered among themselves? The proposed default is recency, matching the rest of the list. Ordering by pin time or by manual arrangement would need more stored state, and manual arrangement would also need a reordering control.\" That is several multi-clause sentences, not a short fragment or sentence."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep an important conversation within reach: the sidebar orders conversations by recency, so it moves down as others become active. Let users pin conversations so they stay at the top of the sidebar, including in later sessions.\n\n## Goal\n\nUsers can keep the conversations they care about at the top of the sidebar, however recently those conversations were active.\n\n## Requirements\n\n- Users can pin and unpin a conversation from the sidebar.\n- Pinned conversations appear above all unpinned ones. Activity in an unpinned conversation never moves it above a pinned one.\n- Pinned conversations are visibly marked as pinned.\n- Pins persist across sessions.\n- Unpinning returns a conversation to its normal place in the recency order.\n- Conversations saved before this change load as unpinned.\n\n## Design\n\n### Approach\n\nStore the pinned state in `conversationStore` so it persists with the conversation list. Express the ordering in the single sort comparator from TEAM-330, comparing pinned state first and recency second, rather than adding a separate sort in `ConversationList`. This work waits on that rework to avoid building the ordering twice.\n\n### Open Questions\n\n- How should pinned conversations be ordered among themselves? The proposed default is recency, matching the rest of the list. Ordering by pin time or by manual arrangement would need more stored state, and manual arrangement would also need a reordering control.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts` holds the ordered conversation list and persists it\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order\n- TEAM-330 (in progress) reworks sidebar ordering into a single sort comparator\n</issue>\n\nI marked TEAM-330 as blocking this issue because both change how the sidebar is ordered. If pinning has to ship first, change it to `related`. The sidebar files weren't in the working directory, so the code notes rely only on your descriptions.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"How should pinned conversations be ordered among themselves? The proposed default is recency...\", is a product choice the author could settle while refining the issue, since a default is already proposed. It needs no cross-cutting investigation such as a performance study or a decision other teams depend on."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - https://linear.app/issue/TEAM-330\n---\n\nThe sidebar orders conversations by recency, so one that a user cares about moves down the list as other conversations become active. Users need to pin conversations to the top of the sidebar, where they stay reachable across sessions.\n\n## Requirements\n\n- Users can pin and unpin a conversation.\n- Pinned conversations appear above all unpinned ones, whatever their recent activity.\n- Pinned conversations are ordered by recency among themselves, as are unpinned ones.\n- Unpinning a conversation returns it to its normal recency position.\n- Pins persist across sessions.\n- Previously saved conversations with no pin state load as unpinned.\n\n### Out of Scope\n\n- Manually reordering pinned conversations\n\n## Design\n\n### Approach\n\nStore the pin state in `conversationStore` and persist it with the conversation list. Add pinned status as the first key in the sort comparator from [TEAM-330](https://linear.app/issue/TEAM-330), with recency as the next key. This work waits on that rework so that pinning doesn't add a second ordering path in `ConversationList`.\n\n### Open Questions\n\n- Where does the pin and unpin control live (context menu, hover button, or both)?\n- Is there a limit on the number of pinned conversations? The requirements above assume none.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it; pin state belongs here\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order; needs the pinned-first order and the pin control\n\n### Prior Art\n\n- TEAM-330 (in progress) reworks sidebar ordering into a single sort comparator. Extend that comparator.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Both open questions are decisions the author could have settled while refining, and neither needs an investigation with cross-cutting consequences: \"Where does the pin and unpin control live (context menu, hover button, or both)?\" is a UI placement detail, and \"Is there a limit on the number of pinned conversations? The requirements above assume none.\" is a product choice the author could simply make."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep a conversation they care about within reach: the sidebar orders by recency, so it moves down as other conversations become active. Let users pin conversations so they stay at the top, above the recency-ordered list, across sessions.\n\n## Goal\n\nUsers can keep chosen conversations in a fixed, easy-to-find area at the top of the sidebar, however recently those conversations were active.\n\n## Requirements\n\n- Users can pin and unpin a conversation from the sidebar.\n- Pinned conversations sort above all unpinned ones. New activity in an unpinned conversation never moves it above a pinned one.\n- Pinned conversations are visibly distinct from unpinned ones.\n- Pin state survives reloads and new sessions.\n- Unpinning returns a conversation to its normal recency position.\n- Conversations saved before this change load as unpinned.\n\n## Design\n\n### Approach\n\n`conversationStore` persists pin state along with the conversation list. Pinned status becomes the first key in the single sort comparator from TEAM-330, followed by recency. This is why that work comes first: adding a separate pinned-first sort to the current ordering would have to be redone once the comparator lands.\n\n### Open Questions\n\n- **Order among pinned conversations:** the proposed default is recency, which needs no extra stored data. Ordering by pin time or by hand would require storing more than a pinned flag.\n- **Meaning of \"across sessions\":** the proposed default is to persist pins wherever `conversationStore` already persists the list. If pins must also follow a user to other devices and that storage is local only, the scope grows to include syncing.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it; pin state and pin/unpin actions belong here\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order; needs the pin/unpin control and the pinned indicator\n\n### Prior Art\n\n- TEAM-330 (in progress) reworks sidebar ordering into a single sort comparator. Extend that comparator rather than sorting again in `ConversationList`.\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Requirements list passes: each item is one short, parallel requirement, such as \"Pin state survives reloads and new sessions.\" and \"Conversations saved before this change load as unpinned.\" The Open Questions items run to two sentences, but each covers one distinct question with the same structure (label, proposed default, then the tradeoff), for example \"**Order among pinned conversations:** the proposed default is recency...\" None repeats another item or the surrounding prose."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep a conversation they care about within reach: the sidebar orders by recency, so it moves down as other conversations become active. Let users pin conversations so they stay at the top, above the recency-ordered list, across sessions.\n\n## Goal\n\nUsers can keep chosen conversations in a fixed, easy-to-find area at the top of the sidebar, however recently those conversations were active.\n\n## Requirements\n\n- Users can pin and unpin a conversation from the sidebar.\n- Pinned conversations sort above all unpinned ones. New activity in an unpinned conversation never moves it above a pinned one.\n- Pinned conversations are visibly distinct from unpinned ones.\n- Pin state survives reloads and new sessions.\n- Unpinning returns a conversation to its normal recency position.\n- Conversations saved before this change load as unpinned.\n\n## Design\n\n### Approach\n\n`conversationStore` persists pin state along with the conversation list. Pinned status becomes the first key in the single sort comparator from TEAM-330, followed by recency. This is why that work comes first: adding a separate pinned-first sort to the current ordering would have to be redone once the comparator lands.\n\n### Open Questions\n\n- **Order among pinned conversations:** the proposed default is recency, which needs no extra stored data. Ordering by pin time or by hand would require storing more than a pinned flag.\n- **Meaning of \"across sessions\":** the proposed default is to persist pins wherever `conversationStore` already persists the list. If pins must also follow a user to other devices and that storage is local only, the scope grows to include syncing.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it; pin state and pin/unpin actions belong here\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order; needs the pin/unpin control and the pinned indicator\n\n### Prior Art\n\n- TEAM-330 (in progress) reworks sidebar ordering into a single sort comparator. Extend that comparator rather than sorting again in `ConversationList`.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Both open questions could have been settled while refining. \"Order among pinned conversations: the proposed default is recency\" is a small sort-order detail that already has a default. \"If ... that storage is local only, the scope grows\" depends on a fact you can check by reading `conversationStore`. Neither is framed as a check for the assignee or needs an investigation with cross-cutting consequences."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. Product analytics should show how often people copy a link, and how often a chat or document is opened from a list versus directly from a link.\n\n## Requirements\n\n| Event | Change | Fires when | Properties |\n|-------|--------|------------|------------|\n| `link_copied` | New | A Copy link button writes to the clipboard successfully | `resource`, `id`, `source` |\n| `document_opened` | Adds two properties | A document card is clicked, as today | `id`, `type`, `access` (new), `list` (new) |\n| `chat_opened` | New | A chat card link is clicked | `id`, `access`, `list` |\n\nProperty values:\n\n- `resource`: `chat` or `document`\n- `source`: `share_dialog` (share dialog footer) or `viewer_banner` (read-only viewer banner)\n- `access`: `owner`, `shared`, or `org`\n- `list`: `mine` or `organization`; for documents, taken from the grid's `organizationView` prop\n\nA failed clipboard write emits no `link_copied`. `copyLink` currently swallows errors and returns nothing, so it needs to return whether the write succeeded.\n\nClicking Share or Delete in a chat card's menu does not emit `chat_opened`.\n\n### Direct-Link Visits\n\nDirect-link visits are derived from existing data, with no new client event. A server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and item `id` precedes it within 5 minutes.\n\nServer read events carry no client session, so the join uses user, `id`, and time. The count is therefore an approximation: any read without a matching card click in that window counts as direct, however the user got there.\n\n## Open Questions\n\n- Where does a chat card get its `list` value? The document grid has `organizationView`, but no equivalent has been identified for chats.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `lib/clipboard.ts`: `copyLink` writes to the clipboard and swallows errors; make it return success or failure\n- `components/share/ShareDialog.tsx`: footer Copy link button calls `copyLink`; emit `link_copied` with `source: \"share_dialog\"` on success\n- `components/viewer/ReadOnlyBanner.tsx`: banner Copy link button calls `copyLink`; emit `link_copied` with `source: \"viewer_banner\"` on success\n- `components/document/list/Grid.tsx`: emits `document_opened` on card click and has the `organizationView` prop\n- `components/chat/ChatCard.tsx`: card link (emit `chat_opened`) plus a menu with Share and Delete (no event)\n- `lib/events.ts`: `useEvents().track` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue's only open question, \"Where does a chat card get its `list` value? The document grid has `organizationView`, but no equivalent has been identified for chats.\", is an implementation detail that reading the chat list code would answer. It doesn't need a real investigation with consequences beyond this change, and the issue doesn't frame it as a check for the assignee to run."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. Add product analytics events that show how often people copy a link, and how often a shared item is opened from a list versus directly from a link.\n\n## Requirements\n\n### Link Copies\n\n- `link_copied` fires from both Copy link buttons, with `resource` (`\"chat\"` or `\"document\"`), `id` and `source`:\n\n  | Button | `source` |\n  |--------|----------|\n  | Share dialog footer | `\"share_dialog\"` |\n  | Read-only viewer banner | `\"viewer_banner\"` |\n\n- The event fires only after a successful clipboard write. `copyLink` returns nothing today and needs to report whether the write succeeded.\n\n### List Opens\n\n| Event | Fires on | Properties |\n|-------|----------|------------|\n| `document_opened` (existing) | Document card click | `id` and `type` (unchanged), plus `access` and `list` |\n| `chat_opened` (new) | Chat card link click | `id`, `access`, `list` |\n\n- `access` is `\"owner\"`, `\"shared\"` or `\"org\"`.\n- `list` is `\"mine\"` or `\"organization\"`. For documents, it comes from the grid's `organizationView` prop.\n- The Share and Delete menu items on a chat card don't fire `chat_opened`.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and `id` precedes it within 5 minutes. Server read events carry no client session, so the join uses user, `id` and time.\n\nThis is an approximation. These reads also count as direct-link visits:\n\n- A reload or return more than 5 minutes after the card click\n- Navigation from anywhere in the app that emits neither open event\n- A chat opened by middle-clicking its card link, which doesn't trigger a click event\n\n### Open Questions\n\n- Which `access` value applies when an item is both shared with the user and visible to their organization?\n- How are direct-link visits limited to shared items? `access` is set on the open events, which these visits lack, so the comparison needs it from another source, such as the server read event or the item's sharing record.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `copyLink` in `lib/clipboard.ts` writes to the clipboard, swallows errors and returns nothing; return the success result\n- `components/share/ShareDialog.tsx`: footer Copy link button calls `copyLink`\n- `components/viewer/ReadOnlyBanner.tsx`: banner Copy link button calls `copyLink`\n- `components/document/list/Grid.tsx`: emits `document_opened` on card click; has the `organizationView` prop\n- `components/chat/ChatCard.tsx`: card link, plus a menu with Share and Delete; emit `chat_opened` from the link only. `list` needs a value from the chat list, the counterpart of `organizationView`\n- `useEvents().track` in `lib/events.ts` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Open Questions bullet \"`access` is set on the open events, which these visits lack, so the comparison needs it from another source, such as the server read event or the item's sharing record\" is a long multi-clause explanation, not a short fragment. The Link Copies bullet also packs two sentences covering two points, so the lists don't consistently carry concise substance."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. Add product analytics events that show how often people copy a link, and how often a shared item is opened from a list versus directly from a link.\n\n## Requirements\n\n### Link Copies\n\n- `link_copied` fires from both Copy link buttons, with `resource` (`\"chat\"` or `\"document\"`), `id` and `source`:\n\n  | Button | `source` |\n  |--------|----------|\n  | Share dialog footer | `\"share_dialog\"` |\n  | Read-only viewer banner | `\"viewer_banner\"` |\n\n- The event fires only after a successful clipboard write. `copyLink` returns nothing today and needs to report whether the write succeeded.\n\n### List Opens\n\n| Event | Fires on | Properties |\n|-------|----------|------------|\n| `document_opened` (existing) | Document card click | `id` and `type` (unchanged), plus `access` and `list` |\n| `chat_opened` (new) | Chat card link click | `id`, `access`, `list` |\n\n- `access` is `\"owner\"`, `\"shared\"` or `\"org\"`.\n- `list` is `\"mine\"` or `\"organization\"`. For documents, it comes from the grid's `organizationView` prop.\n- The Share and Delete menu items on a chat card don't fire `chat_opened`.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and `id` precedes it within 5 minutes. Server read events carry no client session, so the join uses user, `id` and time.\n\nThis is an approximation. These reads also count as direct-link visits:\n\n- A reload or return more than 5 minutes after the card click\n- Navigation from anywhere in the app that emits neither open event\n- A chat opened by middle-clicking its card link, which doesn't trigger a click event\n\n### Open Questions\n\n- Which `access` value applies when an item is both shared with the user and visible to their organization?\n- How are direct-link visits limited to shared items? `access` is set on the open events, which these visits lack, so the comparison needs it from another source, such as the server read event or the item's sharing record.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `copyLink` in `lib/clipboard.ts` writes to the clipboard, swallows errors and returns nothing; return the success result\n- `components/share/ShareDialog.tsx`: footer Copy link button calls `copyLink`\n- `components/viewer/ReadOnlyBanner.tsx`: banner Copy link button calls `copyLink`\n- `components/document/list/Grid.tsx`: emits `document_opened` on card click; has the `organizationView` prop\n- `components/chat/ChatCard.tsx`: card link, plus a menu with Share and Delete; emit `chat_opened` from the link only. `list` needs a value from the chat list, the counterpart of `organizationView`\n- `useEvents().track` in `lib/events.ts` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves open \"Which `access` value applies when an item is both shared with the user and visible to their organization?\", a definition the author could have settled while refining. It also asks whether `access` should come \"from another source, such as the server read event or the item's sharing record\", which reading the code could settle. Neither needs a cross-cutting investigation."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nWe shipped link sharing but can't tell how shared links get used. Add product analytics events that measure how often people copy a link, and how often a shared item is opened from a list versus directly from a link.\n\n## Requirements\n\n| Event | Fires when | Properties |\n|-------|------------|------------|\n| `link_copied` (new) | A clipboard write from either Copy link button succeeds | `resource` (`\"chat\"` or `\"document\"`), `id`, `source` (`\"share_dialog\"` or `\"viewer_banner\"`) |\n| `document_opened` (existing) | A document card is clicked, as today | Keeps `id` and `type`; adds `access` and `list` |\n| `chat_opened` (new) | A chat card link is clicked | `id`, `access`, `list` |\n\n- `access` is `\"owner\"`, `\"shared\"`, or `\"org\"`.\n- `list` is `\"mine\"` or `\"organization\"`. For documents, it comes from the grid's `organizationView` prop.\n- `source` is `\"share_dialog\"` for the share dialog footer button and `\"viewer_banner\"` for the read-only viewer banner button.\n- A failed clipboard write does not emit `link_copied`. `copyLink` currently swallows errors and returns nothing, so it needs to return whether the write succeeded.\n- The Share and Delete menu items on a chat card do not emit `chat_opened`.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and `id` precedes it within 5 minutes. Server read events carry no client session, so the join uses user, `id`, and time.\n\nThis makes \"direct link\" an inference: any read without a matching click counts, including a reload more than 5 minutes after the click or a middle-click from a list into a new tab.\n\n## Open Questions\n\n- The direct-link rule has no shared-item filter, so it also counts owners reading their own unshared items. How should the comparison be limited to shared items?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `lib/clipboard.ts`: `copyLink` writes to the clipboard, swallows errors, returns nothing; change it to return success\n- `components/share/ShareDialog.tsx`: footer Copy link button calls `copyLink`; emit `link_copied` with `source: \"share_dialog\"`\n- `components/viewer/ReadOnlyBanner.tsx`: banner Copy link button calls `copyLink`; emit `link_copied` with `source: \"viewer_banner\"`\n- `components/document/list/Grid.tsx`: emits `document_opened` on card click; has the `organizationView` prop for `list`\n- `components/chat/ChatCard.tsx`: card link (emit `chat_opened` here), plus a menu with Share and Delete\n- `lib/events.ts`: `useEvents().track` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The bullets are short, parallel rules that each make one distinct point and don't repeat the table, e.g. \"`access` is `\"owner\"`, `\"shared\"`, or `\"org\"`.\" The longest item (\"A failed clipboard write does not emit `link_copied`...\") stays on one point rather than being a chopped-up paragraph."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nWe shipped link sharing but can't tell how shared links get used. Add product analytics events that measure how often people copy a link, and how often a shared item is opened from a list versus directly from a link.\n\n## Requirements\n\n| Event | Fires when | Properties |\n|-------|------------|------------|\n| `link_copied` (new) | A clipboard write from either Copy link button succeeds | `resource` (`\"chat\"` or `\"document\"`), `id`, `source` (`\"share_dialog\"` or `\"viewer_banner\"`) |\n| `document_opened` (existing) | A document card is clicked, as today | Keeps `id` and `type`; adds `access` and `list` |\n| `chat_opened` (new) | A chat card link is clicked | `id`, `access`, `list` |\n\n- `access` is `\"owner\"`, `\"shared\"`, or `\"org\"`.\n- `list` is `\"mine\"` or `\"organization\"`. For documents, it comes from the grid's `organizationView` prop.\n- `source` is `\"share_dialog\"` for the share dialog footer button and `\"viewer_banner\"` for the read-only viewer banner button.\n- A failed clipboard write does not emit `link_copied`. `copyLink` currently swallows errors and returns nothing, so it needs to return whether the write succeeded.\n- The Share and Delete menu items on a chat card do not emit `chat_opened`.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and `id` precedes it within 5 minutes. Server read events carry no client session, so the join uses user, `id`, and time.\n\nThis makes \"direct link\" an inference: any read without a matching click counts, including a reload more than 5 minutes after the click or a middle-click from a list into a new tab.\n\n## Open Questions\n\n- The direct-link rule has no shared-item filter, so it also counts owners reading their own unshared items. How should the comparison be limited to shared items?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `lib/clipboard.ts`: `copyLink` writes to the clipboard, swallows errors, returns nothing; change it to return success\n- `components/share/ShareDialog.tsx`: footer Copy link button calls `copyLink`; emit `link_copied` with `source: \"share_dialog\"`\n- `components/viewer/ReadOnlyBanner.tsx`: banner Copy link button calls `copyLink`; emit `link_copied` with `source: \"viewer_banner\"`\n- `components/document/list/Grid.tsx`: emits `document_opened` on card click; has the `organizationView` prop for `list`\n- `components/chat/ChatCard.tsx`: card link (emit `chat_opened` here), plus a menu with Share and Delete\n- `lib/events.ts`: `useEvents().track` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"The direct-link rule has no shared-item filter, so it also counts owners reading their own unshared items. How should the comparison be limited to shared items?\", is an analytics definition the author could have settled while refining. It needs no cross-cutting investigation, and the issue doesn't frame it as a check for the assignee to run."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly and skip the NDJSON transform in nightly ingest\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest pipeline spends most of its time on the largest tenants converting the vendor's gzipped CSV exports to gzipped NDJSON before loading. The conversion adds no type information, because `read_csv_page` yields every value as a string and `json.dumps` writes strings back out. The warehouse loader already accepts CSV with a header row, so bulk-export objects can be loaded without the transform.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform takes 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without the conversion, Acme's projected wall clock is about 1.5 hours, assuming CSV loads no slower than NDJSON.\n\nThe transform's share of wall clock tracks record volume rather than object count:\n\n| Tenant | Transform share of wall clock |\n|---|---|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** (267 objects, 57.9 GB, 99.5% of bytes): load the gzipped CSV directly.\n- **REST objects** (1,540 objects, 0.3 GB): no change. They arrive as JSON and keep their current path.\n\nThe load format changes for bulk-export objects, but the rows stored in the warehouse must stay the same.\n\n## Approach\n\nChoose the path by `ObjectSpec.method`. `\"bulk\"` objects skip `convert_page` and load with the warehouse's [`COPY` CSV options](https://docs.example-warehouse.com/sql/copy#csv-format) (`FORMAT csv HEADER`). `\"rest\"` objects continue through `load_ndjson`.\n\nTwo differences between the formats can change the stored data:\n\n- **Empty values:** the NDJSON path writes them as `\"\"`. The CSV load must not turn them into `NULL`.\n- **Column mapping:** NDJSON identifies values by key. Confirm whether `COPY` matches CSV header names to columns or only skips the header row and loads by position.\n\n## Validation\n\n- Use the docker compose stack in `dev/`, which runs the loader against a local warehouse, to exercise both the bulk and REST paths.\n- Load the same bulk export through the old and new paths and compare row counts and values, including empty values and quoted fields containing delimiters or newlines.\n- Compare per-GB transform and load rates against the current baseline. Staging is about 1000x smaller than Acme, so its before/after wall clock does not predict Acme's.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ingest/transform.py`: `convert_page` reads with `read_csv_page` and writes NDJSON with `json.dumps`; bulk objects bypass it\n- `ingest/loader.py`: `load_ndjson` is the NDJSON load; the warehouse `COPY` also takes `FORMAT csv HEADER`\n- `ingest/objects.py`: `ObjectSpec.method` is `\"bulk\"` or `\"rest\"`\n\n### Verification\n\n- `dev/`: docker compose stack running the loader against a local warehouse\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Validation criterion \"Use the docker compose stack in `dev/`, which runs the loader against a local warehouse, to exercise both the bulk and REST paths\" only points to a local environment. It names no result to observe, so a reviewer can't tell from it whether the work is done. The old-vs-new row comparison criterion is concrete, but one failing criterion fails the issue."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly and skip the NDJSON transform in nightly ingest\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest pipeline spends most of its time on the largest tenants converting the vendor's gzipped CSV exports to gzipped NDJSON before loading. The conversion adds no type information, because `read_csv_page` yields every value as a string and `json.dumps` writes strings back out. The warehouse loader already accepts CSV with a header row, so bulk-export objects can be loaded without the transform.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform takes 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without the conversion, Acme's projected wall clock is about 1.5 hours, assuming CSV loads no slower than NDJSON.\n\nThe transform's share of wall clock tracks record volume rather than object count:\n\n| Tenant | Transform share of wall clock |\n|---|---|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** (267 objects, 57.9 GB, 99.5% of bytes): load the gzipped CSV directly.\n- **REST objects** (1,540 objects, 0.3 GB): no change. They arrive as JSON and keep their current path.\n\nThe load format changes for bulk-export objects, but the rows stored in the warehouse must stay the same.\n\n## Approach\n\nChoose the path by `ObjectSpec.method`. `\"bulk\"` objects skip `convert_page` and load with the warehouse's [`COPY` CSV options](https://docs.example-warehouse.com/sql/copy#csv-format) (`FORMAT csv HEADER`). `\"rest\"` objects continue through `load_ndjson`.\n\nTwo differences between the formats can change the stored data:\n\n- **Empty values:** the NDJSON path writes them as `\"\"`. The CSV load must not turn them into `NULL`.\n- **Column mapping:** NDJSON identifies values by key. Confirm whether `COPY` matches CSV header names to columns or only skips the header row and loads by position.\n\n## Validation\n\n- Use the docker compose stack in `dev/`, which runs the loader against a local warehouse, to exercise both the bulk and REST paths.\n- Load the same bulk export through the old and new paths and compare row counts and values, including empty values and quoted fields containing delimiters or newlines.\n- Compare per-GB transform and load rates against the current baseline. Staging is about 1000x smaller than Acme, so its before/after wall clock does not predict Acme's.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ingest/transform.py`: `convert_page` reads with `read_csv_page` and writes NDJSON with `json.dumps`; bulk objects bypass it\n- `ingest/loader.py`: `load_ndjson` is the NDJSON load; the warehouse `COPY` also takes `FORMAT csv HEADER`\n- `ingest/objects.py`: `ObjectSpec.method` is `\"bulk\"` or `\"rest\"`\n\n### Verification\n\n- `dev/`: docker compose stack running the loader against a local warehouse\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one distinct point, and items within each list are parallel. Scope uses labeled fragments (\"**REST objects** (1,540 objects, 0.3 GB): no change.\"). The format differences use \"label: fact + required action\". Validation uses imperatives (\"Load the same bulk export through the old and new paths and compare row counts and values…\"). No item restates another or the surrounding prose. The third Validation item's staging caveat is the closest call, but it qualifies that item's single point rather than adding a chopped-up paragraph."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 1,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly into the warehouse, skipping NDJSON conversion\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest pipeline spends most of its time on large tenants converting the vendor's gzipped CSV exports into gzipped NDJSON. The conversion adds no type information, because `read_csv_page` yields every value as a string and `json.dumps` writes strings back out. The warehouse loader already accepts [CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format), so bulk-export objects can be loaded as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform used 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without the conversion, Acme's projected wall clock is about 1.5 hours.\n\nThe transform's share of wall clock tracks record volume rather than object count:\n\n| Tenant | Transform share |\n|---|---|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** skip the transform and load as gzipped CSV. In Acme's run these are 267 objects holding 57.9 GB, or 99.5% of bytes.\n- **REST objects** (1,540 objects, 0.3 GB) arrive as JSON and keep their current path.\n- **Loaded data** stays the same. The change is to the load format only.\n\n## Validation\n\nRun both paths locally with the docker compose stack in `dev/`, which runs the loader against a local warehouse. Load the same bulk export through the NDJSON and CSV paths and confirm the resulting rows match, paying attention to:\n\n- **Empty values:** an empty field reaches the warehouse as `\"\"` through NDJSON. CSV loading must not turn it into NULL.\n- **Column mapping:** NDJSON matches values to columns by key. The CSV load must put each value in the same column, including when the file's column order differs from the table's.\n- **Quoting:** values containing delimiters, quotes, or newlines load unchanged.\n\nFor performance, compare per-GB transform and load rates on staging against the current baseline. The staging tenant is about 1000x smaller than Acme, so its before/after wall clock won't predict Acme's.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ingest/objects.py`: `ObjectSpec.method` is `\"bulk\"` or `\"rest\"`; use it to choose the path\n- `ingest/transform.py`: `convert_page` reads with `read_csv_page` and writes NDJSON with `json.dumps`; bulk objects bypass this\n- `ingest/loader.py`: `load_ndjson` is the current load; the warehouse COPY also takes `FORMAT csv HEADER`\n\n### Verification\n\n- `dev/` docker compose stack runs the loader against a local warehouse and covers both paths\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Validation criteria are concrete checks with results to observe, and they go beyond the requirements: \"Load the same bulk export through the NDJSON and CSV paths and confirm the resulting rows match\". They also cover empty fields (\"CSV loading must not turn it into NULL\"), column order that differs from the table's, and quoting. The per-GB rate comparison on staging names an action and something to observe, though it sets no target."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly into the warehouse, skipping NDJSON conversion\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest pipeline spends most of its time on large tenants converting the vendor's gzipped CSV exports into gzipped NDJSON. The conversion adds no type information, because `read_csv_page` yields every value as a string and `json.dumps` writes strings back out. The warehouse loader already accepts [CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format), so bulk-export objects can be loaded as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform used 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without the conversion, Acme's projected wall clock is about 1.5 hours.\n\nThe transform's share of wall clock tracks record volume rather than object count:\n\n| Tenant | Transform share |\n|---|---|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** skip the transform and load as gzipped CSV. In Acme's run these are 267 objects holding 57.9 GB, or 99.5% of bytes.\n- **REST objects** (1,540 objects, 0.3 GB) arrive as JSON and keep their current path.\n- **Loaded data** stays the same. The change is to the load format only.\n\n## Validation\n\nRun both paths locally with the docker compose stack in `dev/`, which runs the loader against a local warehouse. Load the same bulk export through the NDJSON and CSV paths and confirm the resulting rows match, paying attention to:\n\n- **Empty values:** an empty field reaches the warehouse as `\"\"` through NDJSON. CSV loading must not turn it into NULL.\n- **Column mapping:** NDJSON matches values to columns by key. The CSV load must put each value in the same column, including when the file's column order differs from the table's.\n- **Quoting:** values containing delimiters, quotes, or newlines load unchanged.\n\nFor performance, compare per-GB transform and load rates on staging against the current baseline. The staging tenant is about 1000x smaller than Acme, so its before/after wall clock won't predict Acme's.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `ingest/objects.py`: `ObjectSpec.method` is `\"bulk\"` or `\"rest\"`; use it to choose the path\n- `ingest/transform.py`: `convert_page` reads with `read_csv_page` and writes NDJSON with `json.dumps`; bulk objects bypass this\n- `ingest/loader.py`: `load_ndjson` is the current load; the warehouse COPY also takes `FORMAT csv HEADER`\n\n### Verification\n\n- `dev/` docker compose stack runs the loader against a local warehouse and covers both paths\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The issue passes. Each list item makes one distinct point in a short sentence or two, and the items are parallel labeled entries, such as \"**Quoting:** values containing delimiters, quotes, or newlines load unchanged.\" and \"**REST objects** (1,540 objects, 0.3 GB) arrive as JSON and keep their current path.\" No item repeats another item or the surrounding prose, and none reads like a paragraph cut into bullets."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly and skip the NDJSON transform\ntype: refactor\nlabels: [performance]\n---\n\nThe nightly ingest pipeline spends most of its time on large tenants converting the vendor's gzipped CSV exports into gzipped NDJSON. The conversion adds no type information, since every value is read and written back as a string. The warehouse loader already accepts CSV with a header row, so bulk-export objects can be loaded as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform takes 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB to 70.4 GB. Without it, Acme's projected wall clock is about 1.5 hours.\n\nThe gain varies by tenant and tracks record volume rather than object count:\n\n| Tenant | Transform share of wall clock |\n|--------|-------------------------------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** skip the transform and load as gzipped CSV using the warehouse's [`COPY` CSV options](https://docs.example-warehouse.com/sql/copy#csv-format). For Acme, this is 267 objects holding 57.9 GB (99.5% of bytes).\n- **REST objects** (1,540 objects, 0.3 GB for Acme) already arrive as JSON and keep their current path.\n- **Loaded data** stays the same: a bulk object produces the same rows through the CSV path as through the NDJSON path.\n\n## Validation\n\nBoth paths run locally against the docker compose stack in `dev/`, which runs the loader against a local warehouse. Load the same bulk objects through each and compare the resulting rows, covering the cases where CSV and JSON parsing can differ:\n\n- Empty fields, which must keep the current `NULL` or empty-string result\n- Quoted delimiters, quotes and newlines inside values\n- Non-ASCII text\n- Column mapping when the header order differs from the table's column order\n\nThe staging tenant is about 1000x smaller than Acme, so its before-and-after wall clock does not predict Acme's. Compare per-GB transform and load rates against the current baseline instead. The 1.5-hour projection also depends on CSV loading no slower than NDJSON, which the load rate shows.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py` reads with `read_csv_page`, which yields every value as a string, and writes NDJSON with `json.dumps`\n- `load_ndjson` in `ingest/loader.py` is the current load path; the warehouse `COPY` also takes `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py` is `\"bulk\"` or `\"rest\"`; use it to choose the path\n\n### Verification\n\n- `dev/` docker compose stack: runs the loader against a local warehouse, for both the CSV and NDJSON paths\n</issue>\n\nI added the parsing and column-order checks under Validation, along with the note that the 1.5-hour projection depends on CSV load speed. Your notes call the 58.2 GB \"CSV\", but it equals the bulk and REST bytes combined, and REST objects arrive as JSON. The issue therefore calls it the payload; check that figure if the CSV-only size matters.",
+    "rejudged": {
+      "passed": true,
+      "reason": "Both lists make one point per item and have parallel items. The Scope list has one item per object category, e.g. \"**REST objects** (1,540 objects, 0.3 GB for Acme) already arrive as JSON and keep their current path.\" The Validation list uses short fragments such as \"Non-ASCII text\". No item repeats another item or the surrounding prose, and neither list is paragraphs chopped into bullets."
+    }
+  },
+  {
+    "case": "spike-ndjson-contract",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Measure whether consolidating CRM metadata files speeds up warehouse reads\ntype: spike\nlabels: [performance]\n---\n\nThe CRM connector writes object metadata (describe output, field definitions, picklists) as thousands of tiny JSON files, one per object. The warehouse spends most of its metadata read time opening them, with about 9,000 files on the largest tenant. We haven't measured how much a consolidated format would save, so measure that before committing to a change.\n\n## Question\n\nDoes consolidating the metadata files save enough read time to justify the change, and if so, which option should we build?\n\n| Preference | Option | Consideration |\n|---|---|---|\n| 1 | The connector writes one NDJSON file per metadata table | Can stream and needs no schema up front. The connector release has to be coordinated with the reader change. |\n| 2 | The warehouse merges the small files on read with a glob and a union | The reader already globs the files, and merging at read time still opens each one. This needs to show a saving over the current read. |\n| 3 | A compaction job runs between the connector and the warehouse | Adds a job to run between the two. |\n| 4 | The connector writes Parquet | Unlike NDJSON, needs a schema up front. |\n\nWe own both the connector and the warehouse reader, so none of these depends on an upstream party.\n\n## Approach\n\n- Time the current `read_json` over `metadata/**/*.json` on the largest tenant's data, separating file-open time from the rest.\n- Concatenate the same data into one NDJSON file per metadata table with a throwaway script, and time the read again. This tests the preferred option without changing the connector.\n- Run both reads against the same kind of storage as production, since the cost of opening files depends on it.\n\n## Deliverable\n\nA recommendation to build one of the options or leave the files as they are, with the before and after timings. If the answer is to build, include a follow-up issue that covers the release order for the connector and reader.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `MetadataWriter.write_object` in `connector/metadata/writer.py` writes one JSON file per object\n- `warehouse/metadata/reader.sql` reads metadata with `read_json` over `metadata/**/*.json`\n</issue>\n\nI filed this as a spike because the savings are unmeasured. Your option ranking is kept, but I'd question option 3 being second: merging on read doesn't by itself reduce the number of files opened. I didn't set a timebox or priority, since your notes give neither.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list is the three-item Approach list. The items are parallel imperative steps, each making one distinct point. Item 3, \"Run both reads against the same kind of storage as production, since the cost of opening files depends on it.\", adds only a brief reason, not a chain of clauses."
+    }
+  },
+  {
+    "case": "spike-ndjson-contract",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Measure whether consolidating CRM metadata files speeds up warehouse reads\ntype: spike\nlabels: [performance]\n---\n\nThe CRM connector writes object metadata (describe output, field definitions, picklists) as one small JSON file per object, which comes to about 9,000 files on the largest tenant. The warehouse reader spends most of its read time opening them. We haven't measured how much a consolidated format would save.\n\n## Question\n\nDoes consolidating the metadata files cut warehouse read time enough to justify the change? The preferred candidate is one NDJSON file per metadata table, written by the connector.\n\nWe own both the connector and the warehouse reader, so no upstream negotiation is needed. A change to the file layout does require coordinating the connector release with the reader change.\n\n## Options\n\nIn order of preference:\n\n1. **NDJSON from the connector:** one file per metadata table. It can be written as a stream and needs no schema up front.\n2. **Merge on read in the warehouse:** combine the small files with a glob and a union. The reader already reads through a glob, and this approach still opens every file, so it isn't expected to reduce the time spent opening them.\n3. **Compaction job:** consolidate the files between the connector and the warehouse.\n4. **Parquet from the connector.**\n\n## Approach\n\n- Time the current `read_json` over `metadata/**/*.json` using the largest tenant's files.\n- Convert the same files into one NDJSON file per metadata table with a throwaway script, then time reading those.\n- Run both on the same kind of storage and compute as production, under the same caching conditions, since these affect the cost of opening files.\n\n## Deliverable\n\n- Read times before and after consolidation, and the difference as absolute time and as a percentage.\n- A recommendation to proceed or to leave the layout as it is.\n- If proceeding, a follow-up issue for the change, including the release order for the connector and reader.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `MetadataWriter.write_object` in `connector/metadata/writer.py` writes one JSON file per object\n- `warehouse/metadata/reader.sql` runs `read_json` over `metadata/**/*.json`\n- The current glob won't match files with an `.ndjson` extension. If consolidated files use `.json` under `metadata/` while per-object files remain, the glob reads both and can duplicate rows.\n</issue>\n\nI framed this as a measurement spike rather than a build task because the savings are unmeasured.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several list items are multi-clause sentences that make more than one point. Options item 2 reads \"combine the small files with a glob and a union. The reader already reads through a glob, and this approach still opens every file, so it isn't expected to reduce the time spent opening them.\" That packs a method, a fact and a prediction into one bullet, which is a paragraph chopped into a bullet. Items are also not parallel, since item 4 is a bare \"Parquet from the connector.\""
+    }
+  },
+  {
+    "case": "spike-ndjson-contract",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Measure whether consolidating CRM metadata files speeds up warehouse reads\ntype: spike\nlabels: [performance, metadata]\n---\n\nThe CRM connector writes object metadata (describe output, field definitions, picklists) as thousands of small JSON files, one per object. The warehouse reads them with `read_json` over `metadata/**/*.json`, about 9,000 files on the largest tenant, and spends most of its read time opening them. We haven't measured how much a consolidated format would save.\n\n## Question\n\nDoes consolidating the metadata save enough read time to justify the change, and if so, which option should we build?\n\n## Options\n\nListed in current order of preference. NDJSON ranks first because it can be written as a stream and needs no schema up front.\n\n1. **NDJSON from the connector:** write one file per metadata table, streaming.\n2. **Merge on read:** the warehouse combines the small files with a glob and a union. The reader already globs these files, so this option needs to show how it would reduce file opens.\n3. **Compaction job:** a separate step between the connector and the warehouse consolidates the files.\n4. **Parquet from the connector:** requires a schema up front.\n\nWe own both the connector and the warehouse reader, so no option depends on an upstream team. Changing the format or layout the reader consumes means coordinating the connector release with the reader change.\n\n## Approach\n\n- Time the current read on the largest tenant's metadata and record how much of it goes to opening files. Use the same kind of storage the warehouse reads in production, since that affects the cost of each open.\n- Convert a copy of the same files into one NDJSON file per metadata table with a throwaway script, then time the equivalent read. This measures the read-side savings without changing the connector.\n- If opening files turns out to be a small share of read time, or the consolidated read is not meaningfully faster, stop and recommend keeping the current layout.\n\n## Deliverable\n\nA recommendation to keep the current layout or adopt one of the options, with the before and after timings. If it recommends a change, also file a follow-up issue that covers the implementation and the release order for the connector and reader.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `MetadataWriter.write_object` in `connector/metadata/writer.py` writes one JSON file per object\n- `warehouse/metadata/reader.sql` runs `read_json` over `metadata/**/*.json`\n</issue>\n\nI framed this as a spike because the savings are unmeasured. The notes gave no timebox or minimum speedup that would justify the change, so I left both out; add them if you want a firmer stopping rule.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Approach list is made of short paragraphs split into bullets, each with two multi-clause sentences. One example: \"Time the current read on the largest tenant's metadata and record how much of it goes to opening files. Use the same kind of storage the warehouse reads in production, since that affects the cost of each open.\" Options item 2 likewise runs to two sentences with an added caveat."
+    }
+  },
+  {
+    "case": "spike-workspace",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The measurements, the decision threshold and the end-of-week fallback are my proposals; your description didn't specify them.\n\n<issue>\n---\ntitle: Decide between file-backed and in-memory per-chat database state\ntype: spike\nlabels: [database, performance]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-970\n---\n\nWe need to decide how to hold per-chat database state. Today `connect_loaded` opens a fresh in-memory database for every request. The alternative is a file-backed workspace for each chat, stored in object storage. This is an investigation, and building the file-backed option for production depends on its outcome.\n\n## Question\n\nShould per-chat database state be file-backed in object storage, or stay in memory and be rebuilt on each request?\n\n## Approach\n\nBuild a throwaway prototype of the file-backed workspace and benchmark it against the current `connect_loaded` path in a real environment, using real object storage.\n\n- Agree what result would justify moving to file-backed state before running the benchmarks.\n- Measure end-to-end request latency for both options across small, typical and large chat states.\n- Break out the setup and persistence costs: loading data into memory, and downloading, opening and uploading the file.\n- Separate the first request in a chat from follow-ups, especially if the prototype reuses a local copy of the file.\n- Check what happens when two requests for the same chat write at once, or an upload fails. The recommendation needs to cover the cost of handling both.\n\n## Deliverable\n\n- A recommendation for one of the two options, with its reasoning.\n- The benchmark numbers behind it, including the environment and chat state sizes used.\n- A follow-up implementation issue if the recommendation is to go ahead with file-backed state.\n\n## Timebox\n\nAbout a week. If the results are still inconclusive by then, report the numbers collected, what remains unknown and what it would take to find out.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-22.\n\n### Related Code\n\n- `connect_loaded` in `agent/db/connection.py` opens a fresh in-memory database per request; it is the baseline for the benchmark\n- `agent/db/workspace.py` does not exist yet; it is the intended home of the file-backed workspace\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one distinct point in parallel form: imperative verbs in Approach (\"Measure end-to-end request latency…\", \"Separate the first request…\") and noun phrases in Deliverable (\"The benchmark numbers behind it…\"). No item repeats another item or the prose around it. The longest item (\"Check what happens when two requests… The recommendation needs to cover the cost of handling both.\") still covers only one point, so it isn't a paragraph chopped into bullets."
+    }
+  }
+]

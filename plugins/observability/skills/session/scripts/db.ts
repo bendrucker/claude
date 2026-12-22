@@ -717,18 +717,6 @@ export async function ensureIndex(
     lap("import");
   }
 
-  // An imported host's telemetry sits beside its projects/ as `local`'s does, so a pulled
-  // cloud session's mod events index under that host.
-  let telemetryChanged = 0;
-  for (const entry of hosts) {
-    // oxlint-disable-next-line no-await-in-loop -- one DuckDB connection serves the refresh.
-    telemetryChanged += await ensureTelemetry(db, entry.root, entry.host);
-  }
-  if (options.profilesDir !== undefined) {
-    telemetryChanged += await ensureProfiles(db, options.profilesDir);
-  }
-  lap("telemetry");
-
   // A stale views_hash, a re-derived raw, or a missing table rebuilds content_items in
   // full. Otherwise only the sessions the imports touched are rebuilt. The one path that
   // clears no fingerprint is an INDEX_VERSION bump against an empty corpus, which drops
@@ -751,8 +739,28 @@ export async function ensureIndex(
   lap("views");
 
   // Without an explicit CHECKPOINT the blocks freed by DELETE+INSERT and the
-  // content_items rebuild are never reused and the file grows on every import.
-  if (wrote || viewsChanged || telemetryChanged > 0) {
+  // content_items rebuild are never reused and the file grows on every import. It runs
+  // before telemetry so the restored views_hash reaches the file while telemetry, the
+  // slowest phase, runs: a reader of the file alone would otherwise see the index as
+  // mid-rebuild for the whole phase, and the lake publish refuses that.
+  if (wrote || viewsChanged) {
+    await db.run("CHECKPOINT");
+  }
+  lap("checkpoint");
+
+  // An imported host's telemetry sits beside its projects/ as `local`'s does, so a pulled
+  // cloud session's mod events index under that host.
+  let telemetryChanged = 0;
+  for (const entry of hosts) {
+    // oxlint-disable-next-line no-await-in-loop -- one DuckDB connection serves the refresh.
+    telemetryChanged += await ensureTelemetry(db, entry.root, entry.host);
+  }
+  if (options.profilesDir !== undefined) {
+    telemetryChanged += await ensureProfiles(db, options.profilesDir);
+  }
+  lap("telemetry");
+
+  if (telemetryChanged > 0) {
     await db.run("CHECKPOINT");
   }
   lap("checkpoint");

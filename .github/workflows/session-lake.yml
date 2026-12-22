@@ -57,10 +57,21 @@ jobs:
       - name: Publish
         # bash, not the default shell, so pipefail fails the step when publish does.
         # publish prints {files, sessions, rebuilt} to stderr.
+        # The Studio's refresh can be mid-run, which publish refuses before writing
+        # anything, so that one refusal waits for the refresh and tries again.
         shell: bash
         run: |
           start=$(date +%s)
-          bun "$SCRIPTS/lake.ts" publish --state-dir "$RUNNER_TEMP/lake" 2>&1 | tee "$RUNNER_TEMP/publish.log"
+          for attempt in 1 2 3 4; do
+            if bun "$SCRIPTS/lake.ts" publish --state-dir "$RUNNER_TEMP/lake" 2>&1 | tee "$RUNNER_TEMP/publish.log"; then
+              break
+            fi
+            if [ "$attempt" -eq 4 ] || ! grep -q 'mid-rebuild' "$RUNNER_TEMP/publish.log"; then
+              exit 1
+            fi
+            echo "::warning::The index is mid-refresh, retrying in 10 minutes (attempt $attempt)"
+            sleep 600
+          done
           echo "session-lake publish: $(grep '^{' "$RUNNER_TEMP/publish.log") in $(( $(date +%s) - start ))s" >> "$GITHUB_STEP_SUMMARY"
       - name: Checkpoint
         if: github.event.schedule == '30 10 * * 0' || inputs.checkpoint

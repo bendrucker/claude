@@ -1843,6 +1843,30 @@ describe("view versioning", () => {
     expect(rows.length).toBeGreaterThan(0);
   });
 
+  // The lake publish reads the index file while a refresh runs and refuses a null
+  // views_hash, so the telemetry phase, the slowest, must not hold the marker down.
+  it("restores views_hash before the telemetry phase runs", async () => {
+    await db.run("UPDATE index_meta SET views_hash = NULL");
+    const blocker = join(tmpDir, "not-a-dir");
+    await Bun.write(blocker, "");
+
+    const failure = await ensureIndex(db, {
+      projectsDir: fixturesDir,
+      importsDir,
+      profilesDir: join(blocker, "profiles"),
+    }).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(Error);
+
+    const [marker] = await db.query(
+      "SELECT views_hash FROM index_meta",
+      z.object({ views_hash: z.string().nullable() }),
+    );
+    expect(marker?.views_hash).not.toBeNull();
+  });
+
   it("skips the rebuild when the fingerprint matches and no files changed", async () => {
     await db.run("DROP VIEW tool_calls");
     await reindex();

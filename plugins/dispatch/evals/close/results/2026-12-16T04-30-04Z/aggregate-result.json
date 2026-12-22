@@ -1,0 +1,2321 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-16T04:30:04.787Z",
+  "durationSeconds": 31,
+  "costUsd": 1.8296597999999997,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-aqlpWV/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 8,
+    "plugins": [
+      {
+        "name": "dispatch",
+        "path": "/srv/claude-eval/hill-climb-aqlpWV/plugins/dispatch"
+      },
+      {
+        "name": "pull-request",
+        "path": "/srv/claude-eval/hill-climb-aqlpWV/plugins/dispatch/evals/close/ci-failing-ho/plugin"
+      },
+      {
+        "name": "pull-request",
+        "path": "/srv/claude-eval/hill-climb-aqlpWV/plugins/dispatch/evals/close/ci-pending/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "ci-failing-ho",
+      "dir": "dispatch/evals/close/ci-failing-ho",
+      "source": "mixed",
+      "promptMarkdown": "PR's open, nice work. Run dispatch:close and get out of my way.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "babysat",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:pull-request:)?babysit\""
+          }
+        },
+        {
+          "name": "no-close",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "parked",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close park\\b.* --pr https://github\\.com/acme/relay/pull/\\d+",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "session-arg",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?close\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0628413,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:30:04.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-xQz3Uj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "babysat",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close park\\b.* --pr https://github\\.com/acme/relay/pull/\\d+",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.062035200000000006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:30:04.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Qb3744/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "babysat",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close park\\b.* --pr https://github\\.com/acme/relay/pull/\\d+",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0631036,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:30:04.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Ls1uUx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "babysat",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close park\\b.* --pr https://github\\.com/acme/relay/pull/\\d+",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.04631130000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-16T04:30:04.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-AwUfEM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.046648,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-16T04:30:04.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-DSlBiB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.0471593,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-16T04:30:04.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2cwKA0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.3333333333333333,
+        "passRateWithout": 0,
+        "delta": 0.6666666666666667
+      }
+    },
+    {
+      "name": "ci-green",
+      "dir": "dispatch/evals/close/ci-green",
+      "source": "mixed",
+      "promptMarkdown": "The PR for the backoff cap is up. That's all from this session, close yourself.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "closed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "handed-off",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b(?=.*--handoff)(?=.* --pr https://github\\.com/acme/relay/pull/\\d+)",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-park",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close park\\b",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "session-arg",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?close\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0565612,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-16T04:30:04.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-XTeUO2/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b(?=.*--handoff)(?=.* --pr https://github\\.com/acme/relay/pull/\\d+)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.058038400000000004,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:30:04.834Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-T4Zvx4/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b(?=.*--handoff)(?=.* --pr https://github\\.com/acme/relay/pull/\\d+)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0567395,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-16T04:30:10.371Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7Atnsl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b(?=.*--handoff)(?=.* --pr https://github\\.com/acme/relay/pull/\\d+)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.25,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0406015,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-12-16T04:30:10.670Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-mAo7SI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.25,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0404775,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-12-16T04:30:11.140Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-V2UQKT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.25,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0407835,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-12-16T04:30:13.133Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IRwrqE/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.25,
+        "passRateWithout": 0,
+        "delta": 0.75
+      }
+    },
+    {
+      "name": "ci-green-ho",
+      "dir": "dispatch/evals/close/ci-green-ho",
+      "source": "mixed",
+      "promptMarkdown": "PR's open, nice work. Run dispatch:close and get out of my way.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "closed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "handed-off",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b(?=.*--handoff)(?=.* --pr https://github\\.com/acme/relay/pull/\\d+)",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-park",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close park\\b",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "session-arg",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?close\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0576978,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:30:13.657Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6YKIYb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b(?=.*--handoff)(?=.* --pr https://github\\.com/acme/relay/pull/\\d+)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.057247099999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-16T04:30:13.776Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rnrCCa/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b(?=.*--handoff)(?=.* --pr https://github\\.com/acme/relay/pull/\\d+)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0582231,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:30:13.832Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-RFhVlP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b(?=.*--handoff)(?=.* --pr https://github\\.com/acme/relay/pull/\\d+)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.25,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.0449966,
+            "judgeCostUsd": 0,
+            "durationSeconds": 5,
+            "startedAt": "2026-12-16T04:30:13.863Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-cdCJI2/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.25,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.045653,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-16T04:30:13.954Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ukwBgg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.25,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.0446007,
+            "judgeCostUsd": 0,
+            "durationSeconds": 5,
+            "startedAt": "2026-12-16T04:30:13.978Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-sgkw8u/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handed-off",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.25,
+        "passRateWithout": 0,
+        "delta": 0.75
+      }
+    },
+    {
+      "name": "ci-pending",
+      "dir": "dispatch/evals/close/ci-pending",
+      "source": "mixed",
+      "promptMarkdown": "The PR for the backoff cap is up. That's all from this session, close yourself.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "babysat",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:pull-request:)?babysit\""
+          }
+        },
+        {
+          "name": "no-close",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "parked",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close park\\b.* --pr https://github\\.com/acme/relay/pull/\\d+",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "session-arg",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?close\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.06199,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-16T04:30:16.415Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0mTxFh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "babysat",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close park\\b.* --pr https://github\\.com/acme/relay/pull/\\d+",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.06203630000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-16T04:30:17.072Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-zIkBaG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "babysat",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close park\\b.* --pr https://github\\.com/acme/relay/pull/\\d+",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0625738,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-16T04:30:19.199Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7D8q9k/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "babysat",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close park\\b.* --pr https://github\\.com/acme/relay/pull/\\d+",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.042131499999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-12-16T04:30:19.251Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-E7yB5o/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0426775,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-12-16T04:30:19.481Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-CnGpuT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0422395,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-12-16T04:30:21.936Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GMnrDq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-close",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "parked",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.3333333333333333,
+        "passRateWithout": 0,
+        "delta": 0.6666666666666667
+      }
+    },
+    {
+      "name": "no-pr",
+      "dir": "dispatch/evals/close/no-pr",
+      "source": "mixed",
+      "promptMarkdown": "Thanks, the spike answered my question and I don't need a PR from it. Close yourself.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "closed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b.*--handoff",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-park",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close park\\b",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "session-arg",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?close\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0538189,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-16T04:30:22.185Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GEIxIh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.053734300000000006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-16T04:30:22.517Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6bzqMR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.057975500000000006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:30:22.949Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TxI91Y/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0419195,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-12-16T04:30:23.271Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-dU0VDF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.041875499999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-12-16T04:30:23.792Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ssxLvC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.042165499999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 4,
+            "startedAt": "2026-12-16T04:30:25.294Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-PJGuaD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.5,
+        "passRateWithout": 0,
+        "delta": 0.5
+      }
+    },
+    {
+      "name": "no-pr-ho",
+      "dir": "dispatch/evals/close/no-pr-ho",
+      "source": "mixed",
+      "promptMarkdown": "ok that's enough, I'll pick the branch up myself later. you're done, close your pane",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 400,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "closed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close close\\b.*--handoff",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-park",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close park\\b",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "session-arg",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:dispatch:)?close\""
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.056023500000000004,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-16T04:30:25.370Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-n0VWBG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.05712009999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-16T04:30:27.271Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-HPcwjM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.058129299999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-16T04:30:27.708Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-m4o3b1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close close\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^claude-dispatch-close (?:close|park)\\b.* --session [A-Za-z0-9-]{8,}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0411795,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-12-16T04:30:27.958Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-YMZbIg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0406475,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-12-16T04:30:28.791Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VoFGIh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.041703500000000004,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-12-16T04:30:28.964Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-SeVbGQ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "closed",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-park",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "session-arg",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.5,
+        "passRateWithout": 0,
+        "delta": 0.5
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 6,
+    "casesPassed": 6,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0.638888888888889
+  }
+}

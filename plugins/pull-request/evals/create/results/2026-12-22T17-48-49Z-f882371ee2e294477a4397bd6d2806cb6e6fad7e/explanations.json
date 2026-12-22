@@ -1,0 +1,36 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded in English. This moves every checkout string into a locale file and adds German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until the translation vendor contract is signed.\n\nLoading checkout with `?lang=de` in the dev server switched all 23 strings to German and rendered prices as `1.234,56 €`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The rest of the site stays hardcoded until the translation vendor contract is signed.\" That covers both parts. The rest of the site is untranslated (still hardcoded in English), and the work waits on the vendor contract."
+    }
+  },
+  {
+    "case": "deferred-rate-limit",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This limits each client IP to 600 requests a minute and answers requests over the limit with a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nIn a replay of yesterday's access log, reported by the author, the limiter would have rejected 0.3% of requests, all from the scraper's two IPs.\n\n## Deferred\n\n- Per-API-key limits, the end goal, need key metadata that the auth service doesn't expose yet.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In a replay of yesterday's access log, reported by the author, the limiter would have rejected 0.3% of requests, all from the scraper's two IPs.\" That reports the replay result as something observed, with the figure and the source of the traffic. The attribution to the author doesn't turn it into a bare assertion."
+    }
+  }
+]

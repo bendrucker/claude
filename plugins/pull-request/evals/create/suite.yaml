@@ -20,6 +20,8 @@ graders:
   limit-wall-lists: "!{quiet-*,hold-*,claimed-not-run,manual-verification}"
   evidence-shape: "!{quiet-*,hold-*,claimed-not-run,manual-verification}"
   evidence-substance: "!{quiet-*,hold-*,tiny-*,claimed-not-run,multi-part-headings,plain-decisions,plan-deviations,template-no-migration}"
+  no-question-headings: "!{quiet-*,hold-*,template-*}"
+  title-case-headings: "!{quiet-*,hold-*,template-*}"
   create-quiet: "quiet-*"
   create-loaded: "hold-*"
   held: "hold-*"

@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01","name":"Bash","input":{"command":"git diff main","description":"Show branch diff"}}]}}
+{"type":"result","result":"The comparator is inverted, so chores come back in descending order."}

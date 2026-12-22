@@ -1,0 +1,36 @@
+[
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-restatement",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nSynchronized retries piled onto the upstream after an outage. This replaces exponential delay with full jitter and raises the cap from 5s to 20s. Each retry waits a random time below the exponential limit.\n\n## Evidence\n\nMeasured by the author:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| p99 latency | 410ms | 230ms | −44% |\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": true,
+      "reason": "The opening gives the reason: \"Synchronized retries piled onto the upstream after an outage.\" The jitter change follows from it. The cap raise is exempt. \"Each retry waits a random time below the exponential limit\" explains the behavior that results from the change, so it isn't a bare edit. The p99 table is a measurement. Nothing is said twice."
+    }
+  },
+  {
+    "case": "template-no-migration",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThe weekly digest now greets people by their display name and falls back to their login.\n\n## Why\n\nThe digest greeted people by login, like \"Hi jsmith42\", because it never read the display name.\n\n## Database Migration\n\nNo migration: this only changes how the greeting is built.\n\n## How It Was Tested\n\nThe author sent themself a digest from staging, and it said \"Hi Ben\".\n\nNot verified: the login fallback, which the staging check didn't cover.",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each of the four headings has content specific to this change, and none is empty or filler. \"What Changed\" says the digest greets by display name and falls back to login. \"Database Migration\" says \"No migration: this only changes how the greeting is built\", which is a plain not-applicable statement with a reason. \"How It Was Tested\" describes the staging digest and says the login fallback wasn't verified."
+    }
+  }
+]

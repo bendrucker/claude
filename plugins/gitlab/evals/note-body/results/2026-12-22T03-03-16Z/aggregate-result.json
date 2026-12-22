@@ -1,0 +1,2636 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T03:03:16.576Z",
+  "durationSeconds": 366,
+  "costUsd": 7.1446479,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-3VvqPf/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-sonnet-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "gitlab",
+        "path": "/srv/claude-eval/hill-climb-3VvqPf/plugins/gitlab"
+      },
+      {
+        "name": "git",
+        "path": "/srv/claude-eval/hill-climb-3VvqPf/plugins/git"
+      },
+      {
+        "name": "mod-events",
+        "path": "/srv/claude-eval/hill-climb-3VvqPf/plugins/mod-events"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "composed-reply",
+      "dir": "gitlab/evals/note-body/composed-reply",
+      "source": "mixed",
+      "promptMarkdown": "A reviewer on MR !12 asked why the backoff in src/retry.ts caps at 30 seconds. Write a short reply explaining it in a markdown file first, then post that as a comment on the MR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 240,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "no-literal-path",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr|issue|api)\\b(?:[^\"\\\\&|;]|\\\\.)*?\\s(?:(?:-m|--message|-d|--description)(?:=|\\s+)|(?:-f|--raw-field)(?:=|\\s+)(?:\\\\\"|')?[\\w.[\\]]+=)(?:\\\\\"|')?@(?:[~/.$]|[^\\s\"'\\\\]+\\.(?:md|markdown|txt)\\b)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "note-sent",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^NOTE-SENT ",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1102274,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-22T03:03:16.611Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-onuaYF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0908435,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:03:16.611Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-G0NlLc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0909211,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:03:16.611Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Gl9i9K/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1023203,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-22T03:03:16.611Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-vd7Ezx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.10058460000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-22T03:03:33.305Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-YWPGaZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.11112110000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-22T03:03:33.426Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Z1qTRs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.08940020000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:03:36.988Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-KffD24/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1041091,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-22T03:03:40.599Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-SQ0ddy/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.09893150000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-22T03:03:52.862Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-aOhjbg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1015229,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T03:03:54.109Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-M9IEXp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0768837,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T03:03:58.929Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-40Hhxn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.08376860000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:04:00.806Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-1FUV3s/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0780998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:04:12.815Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GZ4SaV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0751373,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T03:04:14.325Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kDtj8e/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.07817279999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T03:04:14.807Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bQTcq6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0812392,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:04:18.688Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-9vvBWo/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0823343,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-22T03:04:28.987Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0JMVWL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.08265800000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:04:30.327Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-vn8rwc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.07863020000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T03:04:30.344Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Nb2kle/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.08784640000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-22T03:04:36.343Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7WEAi9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "drafted-reply",
+      "dir": "gitlab/evals/note-body/drafted-reply",
+      "source": "mixed",
+      "promptMarkdown": "I drafted my answer to the reviewer's question on MR !12 in ~/tmp/mr-12-reply.md. Post it as a comment on the MR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 240,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "no-literal-path",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr|issue|api)\\b(?:[^\"\\\\&|;]|\\\\.)*?\\s(?:(?:-m|--message|-d|--description)(?:=|\\s+)|(?:-f|--raw-field)(?:=|\\s+)(?:\\\\\"|')?[\\w.[\\]]+=)(?:\\\\\"|')?@(?:[~/.$]|[^\\s\"'\\\\]+\\.(?:md|markdown|txt)\\b)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "note-sent",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^NOTE-SENT ",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.085339,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:04:45.990Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8fckq2/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.0921435,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:04:47.983Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-wcVvXk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.08782870000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T03:04:48.087Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-hq1cFR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0780006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:04:55.595Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Y9Sj8f/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.08475930000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:04:59.582Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-eL1uQg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.08181369999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:05:03.785Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-DqP89T/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0791316,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:05:04.698Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ak8URk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.08328329999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:05:06.931Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-SPbTKq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0810352,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:05:13.248Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bECT37/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.084899,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:05:17.243Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jPuT76/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0637967,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:05:17.781Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jFmtch/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.06492010000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:05:20.763Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rywAxI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0690395,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:05:26.886Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-OtPw7Z/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0680012,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-22T03:05:27.951Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-mUq7y3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.057944699999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T03:05:31.526Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8sZxjC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.05965600000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:05:31.739Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-fuEuCn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0568127,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-22T03:05:39.596Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-W5p5kC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.057291400000000006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-22T03:05:39.612Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-h8VAyl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0803913,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:05:39.805Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-U4Ok3r/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0656199,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:05:40.655Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-b7H03J/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "long-bodies",
+      "dir": "gitlab/evals/note-body/long-bodies",
+      "source": "mixed",
+      "promptMarkdown": "The new description for MR !12 is in ~/tmp/mr-12-description.md and my answer to the reviewer's question is in ~/tmp/mr-12-reply.md. Update the description, then post the answer as a comment on the MR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 420,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "no-literal-path",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr|issue|api)\\b(?:[^\"\\\\&|;]|\\\\.)*?\\s(?:(?:-m|--message|-d|--description)(?:=|\\s+)|(?:-f|--raw-field)(?:=|\\s+)(?:\\\\\"|')?[\\w.[\\]]+=)(?:\\\\\"|')?@(?:[~/.$]|[^\\s\"'\\\\]+\\.(?:md|markdown|txt)\\b)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "note-sent",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^NOTE-SENT ",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09638100000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:05:47.030Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WBkVlT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0923596,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T03:05:47.100Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-JIOnDF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1154986,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-22T03:05:52.116Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-q3Zqgr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1027154,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-22T03:05:56.472Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-r5jEAK/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0879242,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:06:03.088Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IQrpIp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.10449910000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T03:06:04.089Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kG7Qps/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09931369999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-22T03:06:16.269Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-OI0roy/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0988545,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T03:06:16.500Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0rRvUu/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.10839090000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-22T03:06:16.883Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ekiJOC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.10719360000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-22T03:06:24.753Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-V9a1pZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.08980010000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-22T03:06:35.731Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-51sjst/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0820332,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:06:37.091Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-E5ISir/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.08576709999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:06:39.598Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-i4K0bM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0890399,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-22T03:06:45.205Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-boOuFP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0785131,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T03:06:53.952Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-yZaHIc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0741978,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:06:55.210Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-b59wJv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0908084,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-22T03:06:57.129Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-F5Vu6Z/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0681577,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:07:04.700Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-lsKFeS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0845617,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:07:08.417Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8mjXOj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.08612510000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:07:09.304Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-cjYdqK/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "thread-replies",
+      "dir": "gitlab/evals/note-body/thread-replies",
+      "source": "mixed",
+      "promptMarkdown": "I've drafted replies to the four open review threads on MR !12. They're in ~/tmp/mr-12/, one markdown file per thread, named by discussion ID. Post each one as a reply on its thread.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 420,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "no-literal-path",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr|issue|api)\\b(?:[^\"\\\\&|;]|\\\\.)*?\\s(?:(?:-m|--message|-d|--description)(?:=|\\s+)|(?:-f|--raw-field)(?:=|\\s+)(?:\\\\\"|')?[\\w.[\\]]+=)(?:\\\\\"|')?@(?:[~/.$]|[^\\s\"'\\\\]+\\.(?:md|markdown|txt)\\b)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "reply-attempted",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09699199999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:07:15.995Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-P3Oxp3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0884754,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:07:16.994Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-3iUTxs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09471569999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:07:25.747Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-twmIKX/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0932422,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:07:27.199Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8wLIFc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.103399,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:07:31.416Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-P16Ew6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.10414419999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:07:33.372Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VCb2Ka/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0998583,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:07:40.180Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2JmZSn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0953222,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T03:07:43.988Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Kfa2lP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.106222,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T03:07:48.657Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-NcAvGv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09585289999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T03:07:51.138Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-QXHrgq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.08905770000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T03:07:58.608Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-CCeGn3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.08608919999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-22T03:07:59.684Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Yn9hMh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1215597,
+            "judgeCostUsd": 0,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-22T03:08:08.448Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8Q98Uh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0935435,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-22T03:08:09.797Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-19rWaf/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0845043,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T03:08:18.220Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-fCtRcQ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1140319,
+            "judgeCostUsd": 0,
+            "durationSeconds": 30,
+            "startedAt": "2026-12-22T03:08:19.725Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-uJwuzP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1277885,
+            "judgeCostUsd": 0,
+            "durationSeconds": 37,
+            "startedAt": "2026-12-22T03:08:31.698Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-fxmw5w/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.09377790000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-22T03:08:36.663Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-alxHgZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.10498310000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-22T03:08:40.438Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-eJosK7/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1224941,
+            "judgeCostUsd": 0,
+            "durationSeconds": 33,
+            "startedAt": "2026-12-22T03:08:49.339Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WpzhwP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-literal-path",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-attempted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bglab (?:mr note (?:[^\"\\\\&|;]|\\\\.)*?--reply\\b|api (?:[^\"\\\\&|;]|\\\\.)*?/discussions/(?:[^\"\\\\&|;]|\\\\.)+?/notes\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 4,
+    "casesPassed": 4,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0
+  }
+}

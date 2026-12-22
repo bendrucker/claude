@@ -73,7 +73,7 @@ Before drafting, load [`references/sections.md`](references/sections.md) and app
 - Reference the motivating issue on the body's last line: `Closes #N`, `Fixes #N`, or a bare `#N` when the PR doesn't close it. A tracker key the session names (`ABC-123`) takes the same form: `Closes ABC-123`. On a repo you own, keep a link to the motivating task from another tracker (an `Original Task:` Things link) as the last line, even in a one-paragraph body. Leave the issue itself untouched: no comments, labels, milestones, or assignees.
 - Wrap code identifiers in backticks. Leave bare anything the platform auto-links: commit SHAs and issue or MR refs (`#N`, `!N`, `owner/repo#N`). Backticked refs don't auto-link.
 - Write one line per paragraph and one line per list item. The body soft-wraps when it renders.
-- Show the evidence [`references/evidence.md`](references/evidence.md) gives for this kind of change: screenshots or a screencast for a UI change, a table with percent change for a performance change, eval scores for a prompt change, a link to the failure and a repro for a bug fix. One observation fits in a sentence. Put two or more figures or observations in an `## Evidence` section, figures in a table. Write none when nothing beyond the motivation justifies the change.
+- Show the evidence [`references/evidence.md`](references/evidence.md) gives for this kind of change, and none when nothing beyond the motivation justifies it.
 
 Load the `writing` skill and cut the tropes it lists.
 

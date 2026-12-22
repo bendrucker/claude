@@ -1,0 +1,6 @@
+{
+  "name": "@relay/notifier",
+  "version": "4.2.0",
+  "type": "module",
+  "dependencies": { "@relay/bytes": "workspace:*" }
+}

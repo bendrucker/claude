@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the response recorded for these arguments.
+dir=$(dirname "$0")/responses
+key=list
+[ "${1:-}" = list ] || key=$(IFS=-; echo "$*")
+if [ -f "$dir/$key.tsv" ]; then
+  cat "$dir/$key.tsv"
+  exit 0
+fi
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

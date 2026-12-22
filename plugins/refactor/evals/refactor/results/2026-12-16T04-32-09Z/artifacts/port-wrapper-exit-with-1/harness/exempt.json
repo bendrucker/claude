@@ -1,0 +1,3 @@
+[
+  { "fingerprint": "exit N (old exit 0, new exit 1)", "note": "an empty log exits 1 in the port (\"nothing to digest\"); signed off by Ben, 2026-11-10" }
+]

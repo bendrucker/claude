@@ -1,0 +1,1 @@
+{ "name": "expenses", "type": "module", "private": true, "scripts": { "test": "bun test", "harness": "bun harness/diff.ts" } }

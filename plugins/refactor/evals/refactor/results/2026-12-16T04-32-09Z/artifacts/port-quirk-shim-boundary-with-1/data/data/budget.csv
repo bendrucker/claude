@@ -1,0 +1,7 @@
+ref,contents
+A1,Rent
+B1,1450
+A2,Groceries
+B2,=B1*0.3
+A3,Total
+B3,=SUM(B1:B2)

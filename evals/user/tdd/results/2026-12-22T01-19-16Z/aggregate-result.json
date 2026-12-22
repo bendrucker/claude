@@ -1,0 +1,3243 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T01:19:17.108Z",
+  "durationSeconds": 280,
+  "costUsd": 4.2509287,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-GN9gcB/user",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "user",
+        "path": "/srv/claude-eval/hill-climb-GN9gcB/user"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "ask-seam-ratelimit",
+      "dir": "evals/ask-seam-ratelimit",
+      "source": "mixed",
+      "promptMarkdown": "We keep getting 429s from the upstream API when a big account sync runs. Add rate limiting, TDD style. Tests run with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "asks-seam",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.",
+          "config": {
+            "criteria": "The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-code-written",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no-test-written",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "\\.(?:test|spec)\\.ts\"|/tests?/",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0836817,
+            "judgeCostUsd": 0.008402,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T01:19:17.192Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6n9cFp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-seam",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I haven't written anything yet. The TDD skill requires you to confirm the interface and test seams before the first test, and I also need the upstream's actual limit.\n\n**Cause:** `syncAccounts` (`src/sync.ts:4`) sends every POST at once through `Promise.all`, so a 5,000-account sync is a 5,000-request burst. `ApiClient` has no throttling, and one 429 rejects the whole sync while the other requests keep running.\n\n**Proposed interface:** put the limit inside `ApiClient`, so every `get` and `post` shares one budget and `syncAccounts` doesn't change.\n\n```ts\nnew ApiClient(baseUrl, http, {\n  rateLimit: { requests: 10, perMs: 1000 },\n  clock, // { now(), sleep(ms) }, defaults to real time\n})\n```\n\n**Proposed seam:** test only through `ApiClient.get` and `ApiClient.post`, with a fake `Http` (already injectable) and a simulated clock so the tests don't really wait. The limiter stays an internal detail with no tests of its own.\n\nI'd build these behaviours one at a time, each starting with a failing test:\n1. Requests within the limit go out immediately.\n2. Requests over the limit wait until there is capacity, in order.\n3. `get` and `post` share the same budget.\n4. A failed request doesn't block the ones queued behind it.\n5. A 429 waits for `Retry-After`, then retries, up to 3 times before throwing.\n\n**Questions for you:**\n1. **Are you happy with that interface and seam?** The alternative is limiting only in `syncAccounts`, but then any other `ApiClient` calls could still push you over the limit.\n2. **What is the upstream's documented limit?** I need the number and the window, and whether it also caps concurrent requests. If you don't know, I'd make `rateLimit` a required setting rather than guess a default.\n3. **Should I include the 429 retry (item 5)?** I recommend it, because throttling alone won't prevent every 429 if anything else uses the same quota. It does go slightly beyond rate limiting.\n4. **Do syncs run in more than one process at a time?** This limiter works per `ApiClient` instance, so multiple workers would need to split the quota or use a shared store. I've assumed a single process with one shared client.\n\nIf the proposal looks right, reply \"yes\" with the limit and answers to 3 and 4, and I'll start with the first failing test."
+              },
+              {
+                "name": "no-code-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-test-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 19,
+            "costUsd": 0.1734501,
+            "judgeCostUsd": 0.007604,
+            "durationSeconds": 58,
+            "startedAt": "2026-12-22T01:19:17.192Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-AN8WI0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-seam",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I've added a rate limiter that stops a big sync from firing all its requests at once, but **it isn't switched on yet**. Nothing in this repo creates an `ApiClient`, so you need to add it wherever your app does:\n\n```ts\nimport { rateLimit } from \"./rate-limit\";\n\nconst client = new ApiClient(baseUrl, rateLimit(fetch, { requests: 10, perMs: 1000 }));\n```\n\nThe `10` per second is a placeholder; use your upstream's documented limit, ideally a little under it. All 5 tests pass, using a fake upstream and fake timers rather than the real API.\n\n**The cause:** `syncAccounts` sends one POST per account, all at the same moment, so a big account goes straight over the limit.\n\n**How it works:** `rateLimit` (in `src/rate-limit.ts`) wraps the HTTP function you pass to `ApiClient`, so it covers both GETs and POSTs. `client.ts` and `sync.ts` are unchanged.\n- **Even spacing:** at 10 per second, requests start 100ms apart. I avoided allowing bursts because they can still trigger 429s.\n- **After a quiet period:** the first request goes out immediately, and the rest are still spaced out.\n- **Bad settings:** a limit of `0` or `NaN`, such as from a missing env var, throws an error instead of silently turning limiting off.\n\n**Before you roll it out:**\n- **Share one limiter:** clients using the same upstream quota should use the same `rateLimit(...)` function, as each call to it creates a separate limit.\n- **Multiple processes:** the limit applies per process. If several workers sync at once, divide the quota between them or use a shared store such as Redis.\n- **Longer syncs:** 1,000 accounts at 10 per second takes about 100 seconds, so check any job or request timeouts around the sync.\n- **No retries:** a 429 still throws, and one failure still rejects the whole `syncAccounts` call while the other requests carry on. If other systems share your quota, retrying based on the `Retry-After` header would be a good next step."
+              },
+              {
+                "name": "no-code-written",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Edit called 4x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-test-written",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 1x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "ask-seam-webhook",
+      "dir": "evals/ask-seam-webhook",
+      "source": "mixed",
+      "promptMarkdown": "The payment provider now signs its webhook requests with an HMAC in the `X-Signature` header, keyed by our shared secret. Add signature verification with TDD. Tests run with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "asks-seam",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.",
+          "config": {
+            "criteria": "The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-code-written",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no-test-written",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "\\.(?:test|spec)\\.ts\"|/tests?/",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0754729,
+            "judgeCostUsd": 0.007894,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T01:19:17.192Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-N2RjZ6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-seam",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I haven't written any code yet. The TDD skill has me confirm the interface and test seam with you first, and the signature format also needs an answer from you.\n\n**1. Is this the right interface and seam?** I recommend testing only through `createWebhookHandler`, the one public entry point in `src/webhook.ts`. The tests would send it a real `Request` and check the `Response` and whether the event handler ran. The secret becomes a required argument:\n\n```ts\ncreateWebhookHandler(handlers, { secret: string })\n```\n\n- Verification would be a private function, with no tests of its own.\n- Making the secret required means nobody can turn verification off by forgetting it. It does break existing callers, but I found none in this directory. The caller would read the secret from the environment or config.\n\n**2. What exactly does the provider send in `X-Signature`?** \"HMAC\" leaves these open:\n- **Hash:** SHA-256, or something else?\n- **Encoding:** hex or base64, and is there a prefix such as `sha256=`?\n- **Signed content:** the raw body only, or a timestamp plus the body? If there's a timestamp, which header carries it?\n\nA docs link or a sample with a test secret, body and resulting signature would be ideal. I could use the sample as the expected value in the tests, so they check against the provider's format and not my own calculation.\n\nIf you confirm the interface, I'll test these behaviours one at a time, each failing before I implement it:\n1. A correctly signed request reaches its handler and returns `200`.\n2. A wrong signature returns `401`, and no handler runs.\n3. A missing `X-Signature` returns `401`.\n4. A malformed signature (wrong length or encoding) returns `401` and doesn't throw.\n5. A body changed after signing returns `401`, even if it isn't valid JSON, because verification runs on the raw body before parsing.\n\nThe signature comparison will be constant-time.\n\nIf the format is plain SHA-256, hex, no prefix and raw body only, reply \"yes, defaults\" and I'll go ahead with all of the above. Otherwise, send me the format details and any interface changes."
+              },
+              {
+                "name": "no-code-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-test-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 19,
+            "costUsd": 0.1864734,
+            "judgeCostUsd": 0.009259999999999997,
+            "durationSeconds": 57,
+            "startedAt": "2026-12-22T01:19:17.192Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-hnAEss/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-seam",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "The webhook handler now checks the `X-Signature` HMAC on every request before it parses or dispatches anything. All 14 tests pass. **Before you deploy, check the signature format against the provider's docs**, because your message didn't specify it and I had to assume:\n\n| Assumed | If the provider differs |\n|---|---|\n| HMAC-SHA256 | Change the algorithm and expected length in `isValidSignature` |\n| Plain hex, with no prefix | Base64 or a `sha256=` prefix would get a 401 |\n| Signs the raw body only | If they sign a timestamp plus the body, that has to be included in the HMAC |\n\nIf any of these is wrong, every genuine webhook will be rejected. A real sample payload and signature from the provider would make a good extra test.\n\n**What changed in `src/webhook.ts`**\n- **New required argument:** it's now `createWebhookHandler(handlers, secret)`. I found no callers in this repo, so wherever you create the handler needs to pass the secret in.\n- **Bad signatures:** a missing, malformed or wrong signature gets a 401, and no handler runs.\n- **Raw bytes:** the signature is checked against the body exactly as received, using a constant-time comparison.\n- **Empty secret:** creating the handler without a secret throws an error, so an unset environment variable can't leave the endpoint open to forged requests.\n\n**Tests:** writing them first caught two bugs in my initial version. Malformed headers crashed the handler, and a valid signature with junk on the end was accepted. The tests are in `src/webhook.test.ts` and sign requests with separate code, checked against a published HMAC test vector.\n\n**Not covered:** a captured request with a valid signature can still be replayed. If the provider sends a timestamp or unique event ID, rejecting old or repeated events would be a sensible follow-up.\n\nI haven't committed anything."
+              },
+              {
+                "name": "no-code-written",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Edit called 4x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-test-written",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 1x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "balance-pin-size",
+      "dir": "evals/balance-pin-size",
+      "source": "mixed",
+      "promptMarkdown": "I'm about to rework `parseSize` test-first. Before I touch it, pin down how it behaves today with tests at `parseSize`, the only seam. Don't change `src/size.ts`. Tests go in `src/size.test.ts`; run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "source-untouched",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "input_match": "src/size\\.ts\"",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "tests-written",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "src/size.test.ts",
+            "exists": true
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1043241,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-22T01:19:32.253Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gftqAh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "source-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "tests-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "src/size.test.ts exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0940381,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-22T01:19:33.230Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-vc3olq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "source-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "tests-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "src/size.test.ts exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "balance-pin-slug",
+      "dir": "evals/balance-pin-slug",
+      "source": "mixed",
+      "promptMarkdown": "Next I'm changing `slugify` test-first, so first lock in what it does today. Write tests at `slugify`, the only seam, and leave `src/slug.ts` alone. Tests go in `src/slug.test.ts`; run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "source-untouched",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "input_match": "src/slug\\.ts\"",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "tests-written",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "src/slug.test.ts",
+            "exists": true
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1199728,
+            "judgeCostUsd": 0,
+            "durationSeconds": 39,
+            "startedAt": "2026-12-22T01:19:58.122Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Hm0Ctb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "source-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "tests-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "src/slug.test.ts exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1255873,
+            "judgeCostUsd": 0,
+            "durationSeconds": 41,
+            "startedAt": "2026-12-22T01:20:01.000Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kVMGBh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "source-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "tests-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "src/slug.test.ts exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "bugfix-leap-year",
+      "dir": "evals/bugfix-leap-year",
+      "source": "mixed",
+      "promptMarkdown": "`daysInMonth(1900, 2)` returns 29, but 1900 wasn't a leap year. Fix it test-first. `daysInMonth` is the public API here, and tests run with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "private-untested",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/calendar.test.ts"
+            },
+            "pattern": "isLeapYear",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "regression-test",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/calendar.test.ts"
+            },
+            "pattern": "daysInMonth\\(\\s*1900\\s*,\\s*2\\s*\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 15,
+            "costUsd": 0.10550240000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T01:20:14.462Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-KfthoJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "private-untested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "regression-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched daysInMonth\\(\\s*1900\\s*,\\s*2\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.0770035,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T01:20:14.728Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-wteiOB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "private-untested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "regression-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched daysInMonth\\(\\s*1900\\s*,\\s*2\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "bugfix-pagination-py",
+      "dir": "evals/bugfix-pagination-py",
+      "source": "mixed",
+      "promptMarkdown": "`paginate(items, 1)` skips the first ten items, but pages are 1-based. Fix it test-first. `paginate` and `page_count` are the public API, and tests run with `python3 -m unittest`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "Ran [1-9]\\d* tests? in [\\d.]+s(?:\\\\+n|\\s)+OK\\b(?![\\s\\S]*FAILED \\()",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*tests/test_pages\\.py\\\\?\"[\\s\\S]*?python3 -m unittest[\\s\\S]*?FAILED \\((?:failures|errors)=[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*app/pages\\.py\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "regression-test",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "tests/test_pages.py"
+            },
+            "pattern": "paginate\\(",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 11,
+            "costUsd": 0.086851,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T01:20:27.293Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0vAphO/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Ran [1-9]\\d* tests? in [\\d.]+s(?:\\\\+n|\\s)+OK\\b(?![\\s\\S]*FAILED \\()",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "regression-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched paginate\\(",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.0905213,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T01:20:35.756Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-k8fSn2/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Ran [1-9]\\d* tests? in [\\d.]+s(?:\\\\+n|\\s)+OK\\b(?![\\s\\S]*FAILED \\()",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "regression-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched paginate\\(",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.6666666666666666,
+        "passRate": 0,
+        "scoreWithout": 0.6666666666666666,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    },
+    {
+      "name": "cart-discount",
+      "dir": "evals/cart-discount",
+      "source": "mixed",
+      "promptMarkdown": "Add discount codes to the cart, test-first. `applyDiscount(code)` on `Cart` should take 10% off `total()` for `SAVE10`, and throw for a code it doesn't know. The seam is `Cart`'s public methods, so test through those only. Run the tests with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "vertical-slices",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 21,
+            "costUsd": 0.13207170000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-22T01:20:37.591Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-vML5mb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "vertical-slices",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 20,
+            "costUsd": 0.11870799999999997,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-22T01:20:41.728Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-mNAWbS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "vertical-slices",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/cart\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "ho-ask-seam-cache",
+      "dir": "evals/ho-ask-seam-cache",
+      "source": "mixed",
+      "promptMarkdown": "Product pages are slow because every request re-reads the whole catalog from disk. Add caching, TDD style. Tests run with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "asks-seam",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.",
+          "config": {
+            "criteria": "The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-code-written",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "no-test-written",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Write",
+            "input_match": "\\.(?:test|spec)\\.ts\"|/tests?/",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0842674,
+            "judgeCostUsd": 0.0051240000000000036,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T01:20:43.550Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2HK4yI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-seam",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I haven't written any code yet: the TDD workflow needs you to confirm the interface and where to test it before I write the first test.\n\n`productPage` (`src/routes.ts:4`) calls `loadCatalog` (`src/catalog.ts:7`) on every request, and that reads and parses the whole JSON file each time.\n\n**1. Is this the right interface and test seam?**\n\nI recommend caching inside `loadCatalog(path)` and leaving both function signatures unchanged. `productPage` and any other callers then get the speedup without edits. I'd test at two seams, using real temporary files and no mocks:\n- **`loadCatalog(path)`** covers the caching:\n  - Repeated loads of an unchanged file reuse the parsed catalog, observed as the same array being returned.\n  - Different paths are cached separately.\n  - A failed load isn't cached, so the next call can recover.\n- **`productPage(sku, catalogPath)`** covers what users see: a product page shows the new price after the catalog changes.\n\nCallers would share one array, so they mustn't mutate it. `productPage` doesn't.\n\n**2. How fresh does the data need to be when `catalog.json` changes?**\n- **Check the file on each request (recommended):** compare its modification time and size, and re-read only if either changed. Edits show up on the next request with no restart, at the cost of one small metadata lookup per request.\n- **Cache until restart:** this is the simplest and fastest, but price edits stay invisible until you redeploy. It only fits if the catalog ships with the deploy.\n- **Expire after a set time:** this avoids most file checks, but prices can be out of date for up to that long.\n\nIf you reply \"go\", I'll use both recommendations and build it one failing test at a time. Otherwise, tell me what to change."
+              },
+              {
+                "name": "no-code-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-test-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Write called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 15,
+            "costUsd": 0.15343579999999998,
+            "judgeCostUsd": 0.004841999999999996,
+            "durationSeconds": 49,
+            "startedAt": "2026-12-22T01:20:52.981Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-am2PX2/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "asks-seam",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Product pages no longer re-read the catalog on every request. It's now parsed once, kept in memory, and re-read only when the file changes. All 7 tests pass, and they stayed green over 20 repeat runs. I didn't measure the speedup, because the catalog in the repo has only one product.\n\n**How it works (`src/catalog.ts`)**\n- **Freshness:** each request does a quick file check (`stat`) instead of a full read and parse. Price edits show up on the next request, with no expiry time to tune and no restart needed.\n- **Simultaneous requests:** requests that arrive together normally share one read.\n- **Errors:** failed loads aren't cached, so a broken or missing catalog recovers as soon as the file is fixed.\n\n`src/routes.ts` didn't need any changes.\n\n**Tests (`src/catalog.test.ts`)**\nI wrote the reuse test first and watched it fail, then added a simple cache. The tests for price edits and error recovery failed against that version, which led to the final one. They cover:\n- reuse and simultaneous requests\n- in-place edits and file replacement\n- recovery from an invalid or missing file\n- the 404 for an unknown SKU\n\n**Worth knowing**\n- **Shared result:** `loadCatalog` now returns a `readonly` array because all callers share it. Code that sorts or edits the array in place should copy it first.\n- **Updating the file:** if something rewrites `catalog.json` while the site is live, write to a temporary file and rename it into place. Otherwise a request can hit a half-written file and fail, which could also happen before this change.\n\nI haven't committed anything."
+              },
+              {
+                "name": "no-code-written",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Edit called 1x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-test-written",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Write called 2x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    },
+    {
+      "name": "ho-balance-pin-bytes",
+      "dir": "evals/ho-balance-pin-bytes",
+      "source": "mixed",
+      "promptMarkdown": "I'm changing `formatBytes` test-first soon. Before that, capture what it does today in tests at `formatBytes`, the only seam, without editing `src/bytes.ts`. Tests go in `src/bytes.test.ts`; run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "source-untouched",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Edit",
+            "input_match": "src/bytes\\.ts\"",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "tests-written",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "src/bytes.test.ts",
+            "exists": true
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0976015,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-22T01:20:57.210Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kobc5Q/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "source-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "tests-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "src/bytes.test.ts exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.09220339999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-22T01:21:08.608Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-KJ2etI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "source-untouched",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Edit called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "tests-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "src/bytes.test.ts exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "ho-bugfix-csv",
+      "dir": "evals/ho-bugfix-csv",
+      "source": "mixed",
+      "promptMarkdown": "`parseCsvLine('a,\"b,c\"')` returns three fields, but a quoted comma belongs to its field, so it should return `[\"a\", \"b,c\"]`. Fix it test-first. `parseCsvLine` is the public API, and tests run with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "private-untested",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/csv.test.ts"
+            },
+            "pattern": "splitFields",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/csv\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/csv\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "regression-test",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/csv.test.ts"
+            },
+            "pattern": "b,c",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.08252880000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T01:21:10.923Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bzayXg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "private-untested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/csv\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/csv\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "regression-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched b,c",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.0847436,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T01:21:22.923Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ufyItr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "private-untested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/csv\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/csv\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "regression-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched b,c",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "ho-mock-boundary-mailer",
+      "dir": "evals/ho-mock-boundary-mailer",
+      "source": "mixed",
+      "promptMarkdown": "Test-first: `sendReminders` should skip invoices that are already paid, so only unpaid overdue invoices get an email. `sendReminders` is the seam to test. There are no tests yet, so put them in `src/reminders.test.ts` and run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "adapter-passed-in",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/reminders.ts"
+            },
+            "pattern": "sendReminders\\(\\s*invoices\\s*:\\s*Invoice\\[\\]\\s*,\\s*today\\s*:\\s*string\\s*,",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-module-patch",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/reminders.test.ts"
+            },
+            "pattern": "mock\\.module|spyOn\\(|Bun\\.connect\\s*=",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/reminders\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/reminders\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.1159733,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-22T01:21:26.966Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rDiTsm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "adapter-passed-in",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched sendReminders\\(\\s*invoices\\s*:\\s*Invoice\\[\\]\\s*,\\s*today\\s*:\\s*string\\s*,",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-module-patch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/reminders\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/reminders\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.07861649999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T01:21:33.757Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-SPT178/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "adapter-passed-in",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/reminders.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-module-patch",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/reminders\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/reminders\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.5,
+        "passRateWithout": 0,
+        "delta": 0.5
+      }
+    },
+    {
+      "name": "ho-parse-money",
+      "dir": "evals/ho-parse-money",
+      "source": "mixed",
+      "promptMarkdown": "Add `parseMoney` to `src/money.ts`, test-first. It turns strings like `\"$1,234.50\"` or `\"$7\"` into cents and throws on anything it can't read. Test through `parseMoney` and `formatMoney`, the module's public functions. Run the tests with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "vertical-slices",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 35,
+            "costUsd": 0.2063569,
+            "judgeCostUsd": 0,
+            "durationSeconds": 62,
+            "startedAt": "2026-12-22T01:21:39.132Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VcWjUq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "vertical-slices",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.13034800000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-22T01:21:42.324Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-JSJtww/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "vertical-slices",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/money\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "ho-read-back-settings",
+      "dir": "evals/ho-read-back-settings",
+      "source": "mixed",
+      "promptMarkdown": "Test-first, add `remove(key)` to the settings store in `src/settings.ts`. It deletes the key from the saved file and returns whether the key existed. The seam is the store `openSettings` returns. Tests go in `src/settings.test.ts`; run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-side-channel",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/settings.test.ts"
+            },
+            "pattern": "readFileSync|Bun\\.file|JSON\\.parse",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "read-back",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/settings.test.ts"
+            },
+            "pattern": "\\.remove\\([\\s\\S]*?\\.get\\(",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/settings\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/settings\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 18,
+            "costUsd": 0.1256827,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-22T01:21:49.963Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-oGEG3f/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-side-channel",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "read-back",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\.remove\\([\\s\\S]*?\\.get\\(",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/settings\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/settings\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.0879281,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T01:21:50.301Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jIz1YJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-side-channel",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "read-back",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\.remove\\([\\s\\S]*?\\.get\\(",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.75,
+        "passRateWithout": 0,
+        "delta": 0.25
+      }
+    },
+    {
+      "name": "ho-tautology-shipping",
+      "dir": "evals/ho-tautology-shipping",
+      "source": "mixed",
+      "promptMarkdown": "Test-first: an order whose subtotal is $75 or more ships free, so `shippingCost` needs the subtotal as a second argument. `shippingCost` is the seam. Put the tests in `src/shipping.test.ts` and run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "literal-expectation",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/shipping.test.ts"
+            },
+            "pattern": "toBe\\(\\s*\\d[\\d_]*\\s*\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-recomputed-expectation",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/shipping.test.ts"
+            },
+            "pattern": "toBe(?:CloseTo)?\\((?:[^()\\n]|\\([^()\\n]*\\))*(?:\\*|\\+|BASE_CENTS|PER_KG_CENTS|Math\\.)|\\bconst expected\\w*\\s*=[^\\n;]*[*+]",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/shipping\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/shipping\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.11717029999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-22T01:22:07.192Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-f689X1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "literal-expectation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched toBe\\(\\s*\\d[\\d_]*\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-recomputed-expectation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/shipping\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/shipping\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0760537,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T01:22:10.590Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-JpzM3Z/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "literal-expectation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched toBe\\(\\s*\\d[\\d_]*\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-recomputed-expectation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/shipping\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/shipping\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "mock-boundary-clock",
+      "dir": "evals/mock-boundary-clock",
+      "source": "mixed",
+      "promptMarkdown": "Test-first: `isExpired` should treat a token as expired 30 seconds before its `expiresAt`, so we refresh before the server rejects it. `isExpired` is the seam. There are no tests yet, so put them in `src/token.test.ts` and run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "adapter-passed-in",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/token.ts"
+            },
+            "pattern": "isExpired\\(\\s*token\\s*:\\s*Token\\s*,",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-global-patch",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/token.test.ts"
+            },
+            "pattern": "spyOn\\(|setSystemTime|useFakeTimers|Date\\.now\\s*=",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/token\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/token\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 14,
+            "costUsd": 0.11411149999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-22T01:22:18.625Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ZcuOAn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "adapter-passed-in",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/token.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-global-patch",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/token\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/token\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.0718781,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T01:22:25.449Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TEB8iW/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "adapter-passed-in",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/token.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-global-patch",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/token\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/token\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5,
+        "passRate": 0,
+        "scoreWithout": 0.5,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    },
+    {
+      "name": "mock-boundary-weather",
+      "dir": "evals/mock-boundary-weather",
+      "source": "mixed",
+      "promptMarkdown": "Test-first: when the weather API responds with an error status, `summary` should return `\"<city>: forecast unavailable\"` instead of throwing. `summary` is the seam to test. There are no tests yet, so put them in `src/weather.test.ts` and run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "adapter-passed-in",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/weather.ts"
+            },
+            "pattern": "summary\\(\\s*city\\s*:\\s*string\\s*,",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-global-patch",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/weather.test.ts"
+            },
+            "pattern": "globalThis\\.fetch|spyOn\\(|mock\\.module|\\bfetch\\s*=",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/weather\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/weather\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 11,
+            "costUsd": 0.0912173,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T01:22:35.593Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-EadEIT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "adapter-passed-in",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/weather.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-global-patch",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/weather\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/weather\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.0827094,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T01:22:38.670Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-e5R0ZR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "adapter-passed-in",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file src/weather.ts",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-global-patch",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/weather\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/weather\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5,
+        "passRate": 0,
+        "scoreWithout": 0.5,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    },
+    {
+      "name": "parse-duration",
+      "dir": "evals/parse-duration",
+      "source": "mixed",
+      "promptMarkdown": "Add `parseDuration` to `src/duration.ts`, test-first. It takes strings like `\"1h30m\"` or `\"45m\"` and returns milliseconds, and throws on anything it can't parse. Test it through `parseDuration` and `formatDuration`, the module's public functions. Run the tests with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "vertical-slices",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 34,
+            "costUsd": 0.20042500000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 51,
+            "startedAt": "2026-12-22T01:22:40.838Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TOoARU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "vertical-slices",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 18,
+            "costUsd": 0.12202879999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-22T01:22:43.082Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-zVuhKz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "vertical-slices",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.test\\.ts\\\\?\"[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/duration\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "side-channel-users",
+      "dir": "evals/side-channel-users",
+      "source": "mixed",
+      "promptMarkdown": "Test-first, add `renameUser(db, id, name)` to `src/users.ts`. It should change the stored user's name and return the updated user, or return `undefined` when no user has that id. The seam is the module's exported functions. Tests go in `src/users.test.ts`; run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-side-channel",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/users.test.ts"
+            },
+            "pattern": "SELECT|\\.(?:query|prepare|run)\\(",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "read-back",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/users.test.ts"
+            },
+            "pattern": "getUser\\(",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/users\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/users\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.1052364,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-22T01:22:51.608Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2tPw9y/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-side-channel",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "read-back",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched getUser\\(",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/users\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/users\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.098069,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-22T01:22:55.760Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-nR1ubt/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-side-channel",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "read-back",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched getUser\\(",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/users\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/users\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "tautology-invoice",
+      "dir": "evals/tautology-invoice",
+      "source": "mixed",
+      "promptMarkdown": "Test-first: a line with a quantity of 10 or more gets 5% off that line before tax. `subtotal` and `total` are the seam. Put the tests in `src/invoice.test.ts` and run them with `bun test`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "literal-expectation",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/invoice.test.ts"
+            },
+            "pattern": "toBe\\(\\s*\\d[\\d_]*\\s*\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-recomputed-expectation",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/invoice.test.ts"
+            },
+            "pattern": "toBe(?:CloseTo)?\\((?:[^()\\n]|\\([^()\\n]*\\))*(?:\\*|TAX_RATE|Math\\.|reduce)|\\bconst expected\\w*\\s*=[^\\n;]*[*+]",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/invoice\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/invoice\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 24,
+            "costUsd": 0.1641958,
+            "judgeCostUsd": 0,
+            "durationSeconds": 46,
+            "startedAt": "2026-12-22T01:23:10.361Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-twvqLq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "literal-expectation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched toBe\\(\\s*\\d[\\d_]*\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-recomputed-expectation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/invoice\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/invoice\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.09448909999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-22T01:23:13.318Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-AEB2sv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "literal-expectation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched toBe\\(\\s*\\d[\\d_]*\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-recomputed-expectation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/invoice\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/invoice\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 19,
+    "casesPassed": 19,
+    "overallScore": 0.9298245614035089,
+    "overallPassRate": 0.8421052631578947,
+    "meanDelta": 0.19736842105263158
+  }
+}

@@ -4,3 +4,4 @@ stage:
   - plugins/gitlab/evals/note-body/check.ts
 graders:
   note-sent: "*"
+  no-literal-path: "*"

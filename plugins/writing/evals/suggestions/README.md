@@ -12,6 +12,8 @@ The arm is the last part of the case name, and each case's `plugin/` passes it t
 | `inline` | Every finding as PostToolUse context, grouped by severity with what each severity expects, from `report()` in [`hooks/report.ts`](../../hooks/report.ts) |
 | `stop` | Errors and warnings as `inline`, suggestions held until a Stop hook returns them once as optional `additionalContext` |
 
+The `flags-*` cases are tagged `holdout`, so no skill edit is tuned against them. `flags-verbatim` runs the `inline` surface under a request to keep the draft word for word, and its graders check that the flagged lines stay.
+
 The without arm loads neither hook, so `suite.yaml` sets `ablation: none`:
 
 ```bash

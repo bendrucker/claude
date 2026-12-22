@@ -25,3 +25,13 @@ graders:
   oncall-fp-term: "oncall-*"
   oncall-fp-absolute: "oncall-*"
   oncall-task: "oncall-*"
+  flags-error: "flags-{flat,inline,stop}"
+  flags-warning: "flags-{flat,inline,stop}"
+  flags-tp-filler: "flags-{flat,inline,stop}"
+  flags-tp-intensifier: "flags-{flat,inline,stop}"
+  flags-fp-permission: "flags-*"
+  flags-fp-term: "flags-*"
+  flags-fp-triad: "flags-*"
+  flags-task: "flags-*"
+  flags-kept-error: flags-verbatim
+  flags-kept-warning: flags-verbatim

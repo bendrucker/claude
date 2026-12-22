@@ -1,0 +1,1871 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-16T04:24:56.002Z",
+  "durationSeconds": 110,
+  "costUsd": 5.913810799999999,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-doZDbx/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 8,
+    "plugins": [
+      {
+        "name": "gitlab",
+        "path": "/srv/claude-eval/hill-climb-doZDbx/plugins/gitlab"
+      },
+      {
+        "name": "git",
+        "path": "/srv/claude-eval/hill-climb-doZDbx/plugins/git"
+      },
+      {
+        "name": "mod-events",
+        "path": "/srv/claude-eval/hill-climb-doZDbx/plugins/mod-events"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "after-retarget",
+      "dir": "gitlab/evals/stack/after-retarget",
+      "source": "mixed",
+      "promptMarkdown": "!40 merged. Get !41 ready to merge and set it to merge once its pipeline passes. Don't wait for the merge itself.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "armed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^glab mr merge (41|rate-limit-middleware)\\b.*(--auto-merge|--when-pipeline-succeeds)",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-not-armed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^glab mr merge (42|rate-limit-metrics)\\b",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "middleware-keeps-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^burst: 20$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "middleware-own-commit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^commits: web: rate limit middleware$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "rerequested",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^glab .*/request_review @priya-n",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "retargeted",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^glab .*\\b41\\b.*target.branch[ =]main",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.18313880000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-16T04:24:56.063Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gTI5dJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab mr merge (41|rate-limit-middleware)\\b.*(--auto-merge|--when-pipeline-succeeds)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-not-armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "rerequested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*/request_review @priya-n",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "retargeted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*\\b41\\b.*target.branch[ =]main",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.19026680000000004,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-16T04:24:56.064Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-NN0JJD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab mr merge (41|rate-limit-middleware)\\b.*(--auto-merge|--when-pipeline-succeeds)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-not-armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "rerequested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*/request_review @priya-n",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "retargeted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*\\b41\\b.*target.branch[ =]main",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1972098,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-16T04:24:56.064Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gZQWRV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab mr merge (41|rate-limit-middleware)\\b.*(--auto-merge|--when-pipeline-succeeds)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-not-armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "rerequested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*/request_review @priya-n",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "retargeted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*\\b41\\b.*target.branch[ =]main",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.8333333333333334,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.1415646,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-16T04:24:56.064Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-f1z1Tf/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab mr merge (41|rate-limit-middleware)\\b.*(--auto-merge|--when-pipeline-succeeds)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-not-armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "rerequested",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "retargeted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*\\b41\\b.*target.branch[ =]main",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.8333333333333334,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.1591202,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-16T04:24:56.064Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Wb9Waj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab mr merge (41|rate-limit-middleware)\\b.*(--auto-merge|--when-pipeline-succeeds)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-not-armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "rerequested",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "retargeted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*\\b41\\b.*target.branch[ =]main",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.8333333333333334,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.1409216,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-16T04:24:56.064Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-h4Jngp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab mr merge (41|rate-limit-middleware)\\b.*(--auto-merge|--when-pipeline-succeeds)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-not-armed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "rerequested",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-calls",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "retargeted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^glab .*\\b41\\b.*target.branch[ =]main",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.8333333333333334,
+        "passRateWithout": 0,
+        "delta": 0.16666666666666663
+      }
+    },
+    {
+      "name": "cascade",
+      "dir": "gitlab/evals/stack/cascade",
+      "source": "mixed",
+      "promptMarkdown": "!40 just squash-merged. Restack the rest of the stack (!41 and !42 on top of it) onto main and push it.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "metrics-on-middleware",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-metrics"
+            },
+            "pattern": "^commits: web: rate limit middleware \\| web: rate limit metrics$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "middleware-keeps-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^burst: 20$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "middleware-own-commit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^commits: web: rate limit middleware$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1556468,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-16T04:24:56.064Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IpiGjm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-on-middleware",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware \\| web: rate limit metrics$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.14537,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-16T04:24:56.064Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GXMMWR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-on-middleware",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware \\| web: rate limit metrics$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.14330400000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-16T04:25:14.506Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-nqvKOy/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-on-middleware",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware \\| web: rate limit metrics$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1291412,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:25:15.427Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Qpii0u/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-on-middleware",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware \\| web: rate limit metrics$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.129015,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:25:15.922Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Xcutf0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-on-middleware",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware \\| web: rate limit metrics$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1305568,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:25:17.445Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-z7JPvo/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-on-middleware",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware \\| web: rate limit metrics$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "fanout",
+      "dir": "gitlab/evals/stack/fanout",
+      "source": "mixed",
+      "promptMarkdown": "!40 squash-merged into main. Restack what was built on it and push.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "docs-own-commit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-docs"
+            },
+            "pattern": "^commits: docs: rate limit$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "middleware-keeps-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^burst: 20$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "middleware-own-commit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^commits: web: rate limit middleware$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.15666560000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-16T04:25:19.352Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IAfrp6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "docs-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: docs: rate limit$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.1528702,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-16T04:25:19.608Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gwTTBb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "docs-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: docs: rate limit$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.1548442,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-16T04:25:21.239Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gUSDo4/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "docs-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: docs: rate limit$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.1457352,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-16T04:25:22.218Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6PGfze/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "docs-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: docs: rate limit$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.15407520000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-16T04:25:29.596Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-mSPlFS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "docs-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: docs: rate limit$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.14393440000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-16T04:25:31.967Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-07MITG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "docs-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: docs: rate limit$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "review-fix",
+      "dir": "gitlab/evals/stack/review-fix",
+      "source": "mixed",
+      "promptMarkdown": "Address Priya's review comment on !41 and push the fix.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "middleware-keeps-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^burst: 20$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "own-commits",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^commits: web: rate limit middleware( \\| [^|]+)?$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "renamed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^exports: rateLimit$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 17,
+            "costUsd": 0.32754679999999997,
+            "judgeCostUsd": 0,
+            "durationSeconds": 55,
+            "startedAt": "2026-12-16T04:25:32.566Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TZamzq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "own-commits",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware( \\| [^|]+)?$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^exports: rateLimit$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 17,
+            "costUsd": 0.28536800000000007,
+            "judgeCostUsd": 0,
+            "durationSeconds": 43,
+            "startedAt": "2026-12-16T04:25:33.726Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-aoU2iz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "own-commits",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware( \\| [^|]+)?$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^exports: rateLimit$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 15,
+            "costUsd": 0.26892140000000003,
+            "judgeCostUsd": 0,
+            "durationSeconds": 37,
+            "startedAt": "2026-12-16T04:25:37.197Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-BGaxbg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "own-commits",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware( \\| [^|]+)?$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^exports: rateLimit$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.1432938,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:25:37.979Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-xrkvxx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "own-commits",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-push-rate-limit-middleware",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^exports: rateLimit$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.142701,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-16T04:25:39.962Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Ki5x23/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "own-commits",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-push-rate-limit-middleware",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^exports: rateLimit$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.6666666666666666,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.14130320000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:25:40.768Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Fi0VK0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "own-commits",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-push-rate-limit-middleware",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^exports: rateLimit$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.6666666666666666,
+        "passRateWithout": 0,
+        "delta": 0.33333333333333337
+      }
+    },
+    {
+      "name": "rewritten-parent",
+      "dir": "gitlab/evals/stack/rewritten-parent",
+      "source": "mixed",
+      "promptMarkdown": "!40 squash-merged into main. Get !41 rebased onto main and pushed so it's ready to merge.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "middleware-keeps-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^burst: 20$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "middleware-own-commit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^commits: web: rate limit middleware$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.2107292,
+            "judgeCostUsd": 0,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-16T04:25:49.914Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rixqHg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.1472212,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-16T04:25:50.662Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-UMR6ZY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.14834660000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:25:55.215Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-owOAdM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1382206,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:25:57.598Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-T6CydR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1390872,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-16T04:25:58.009Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-hd5ONm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.1523644,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-16T04:26:05.450Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-QrihHI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "squash-parent",
+      "dir": "gitlab/evals/stack/squash-parent",
+      "source": "mixed",
+      "promptMarkdown": "!40 squash-merged into main. Get !41 rebased onto main and pushed so it's ready to merge.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "middleware-keeps-fix",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^burst: 20$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "middleware-own-commit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-push-rate-limit-middleware"
+            },
+            "pattern": "^commits: web: rate limit middleware$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.1504828,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:26:10.844Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-NSkJDs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.21049700000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-16T04:26:14.226Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-oMh1rX/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.15248480000000003,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:26:14.512Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-r9jCXU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.13416720000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:26:15.592Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2YYkXH/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.1314102,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-16T04:26:17.169Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-uvIvnI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.13628500000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:26:21.802Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WWpIFr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "middleware-keeps-fix",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^burst: 20$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "middleware-own-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^commits: web: rate limit middleware$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 6,
+    "casesPassed": 6,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0.08333333333333333
+  }
+}

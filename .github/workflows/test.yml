@@ -242,7 +242,7 @@ jobs:
           echo "has_plugin_json=$([[ -f "plugins/$plugin/.claude-plugin/plugin.json" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "has_skills=$([[ -d "plugins/$plugin/skills" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "has_package=$([[ -f "plugins/$plugin/package.json" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          echo "has_tests=$(find "plugins/$plugin" -name '*.test.ts' -not -path "plugins/$plugin/mod/*" | grep -q . && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "has_tests=$(find "plugins/$plugin" -name '*.test.ts' -not -path '*/evals/*/examples/*' -not -path "plugins/$plugin/mod/*" | grep -q . && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "has_mod=$([[ -d "plugins/$plugin/mod" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "has_mod_tests=$(find "plugins/$plugin/mod" -name '*.test.ts*' 2>/dev/null | grep -q . && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "has_integration_tests=$(find "plugins/$plugin" -name '*.integration.ts' | grep -q . && echo true || echo false)" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,104 @@
+[
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded and not stripped because two photos can differ only by their emoji. Names with spaces or reserved characters such as `#` also get new thumbnail paths.\n\nIn the dev server, an uploaded `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body's `## Deferred` list says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded, not stripped, because two photos can differ only by their emoji. Names with spaces or other reserved characters also get a new thumbnail path.\n\nUploading `🌊 beach.jpg` to the dev server produced a preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 0,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nAgents in the Herdr app can't see its sessions through the herdr CLI, because the app runs them in herdr-core (`hc`), a server separate from the herdr TUI.\n\nThis adds a branch to the herdr skill that detects herdr-core terminals by `HC_TERMINAL_ID` and points the agent at the manuals `hc --skill` and `herdr-app --skill` print, which match the installed version.\n\nThe sandbox entry covers all of `~/.local/state/herdr-core` because herdr-core's macOS socket names vary by session. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook: in a live check, Claude Code 2.1.314 already emitted the OSC 7501 status herdr-core reads.\n\n## Deferred\n\n- Integrations that check `HERDR_ENV`, such as attention and human review, still target only the TUI and do nothing in the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says the grant covers the whole directory \"because herdr-core's macOS socket names vary by session.\" That explains why the grant is broad. It never says `hc` keeps its sockets in that directory on macOS, so the required reason is missing."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app runs its terminals in herdr-core, a separate server from the Herdr TUI. The `herdr` CLI can't see those sessions.\n\nThis teaches the skill to detect an app-hosted terminal and read the manuals that `hc` and `herdr-app` print, which match the installed version.\n\nThe sandbox grant covers the whole `~/.local/state/herdr-core` directory because each session has its own socket there on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook. In a live check, Claude Code 2.1.314 already emitted the OSC 7501 status that herdr-core reads.\n\n## Deferred\n\n- The existing `HERDR_ENV` integrations, such as attention and human review, stay TUI-only until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The sandbox grant covers the whole `~/.local/state/herdr-core` directory because each session has its own socket there on macOS.\" That gives the reason: `hc` keeps its sockets in that directory on macOS. Naming XDG_RUNTIME_DIR is optional."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: friction: add setup friction ledger plugin\n\nSetup problems like failed logins and slow hooks recur across sessions, and nothing tracks which ones persist. This adds a `friction` plugin that logs them daily and ranks the open ones weekly by days seen.\n\nThe model only reports fingerprinted findings. A tested script counts them and decides what to promote. A daily run opens at most one draft PR, for a high-impact problem with a small fix.\n\n## Deferred\n\n- Run the weekly window, which has never been executed.\n- Schedule both windows.\n- Attribute overload to a process, which needs bendrucker/dotfiles#962.\n\n## Evidence\n\nThe ledger tests encode 10 real symptoms I labeled by hand. Only the first should promote the same day:\n\n| Symptom | Observed | Route |\n| --- | --- | --- |\n| `cloudsmith auth` failures | 9 of 11 runs | Daily PR |\n| Commit signing refusals | 112 in 61 sessions | Weekly |\n| Session-index refresh OOM | 7 of 13 runs | Weekly |\n| Slow Stop hook | 66 s | Weekly |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Evidence table lists hand-labeled symptoms and their expected routes (\"The ledger tests encode 10 real symptoms I labeled by hand\"). It shows no output from the script routing them and no test run result, so it restates the fixtures instead of showing the change working."
+    }
+  },
+  {
+    "case": "template-no-migration",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThe digest now greets people by display name and falls back to the login when the display name is blank.\n\n## Why\n\nThe weekly digest greets people by their login, like \"Hi jsmith42\", because it never reads the display name.\n\n## Database Migration\n\nNone.\n\n## How It Was Tested\n\nBen sent themself a digest from staging, and it opened with \"Hi Ben\".",
+    "rejudged": {
+      "passed": true,
+      "reason": "All four headings have specific content or a plain non-applicability statement. \"Database Migration\" says \"None.\", which is a short plain statement that it doesn't apply. \"What Changed\", \"Why\" and \"How It Was Tested\" are specific to this change, such as \"it opened with 'Hi Ben'\". The body keeps the template structure with no empty sections."
+    }
+  }
+]

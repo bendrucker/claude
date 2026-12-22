@@ -1,0 +1,70 @@
+[
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded, not stripped, because two photos can differ only by their emoji. Encoding also changes the thumbnail path for names with spaces: `my beach.jpg` now maps to `my%20beach.jpg.webp`.\n\nIn the dev server, an uploaded `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" The criterion says to fail when the body mentions generating them."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because stripping the emoji would give two photos that differ only by emoji the same path. Encoding also changes the thumbnail path for names with spaces or other reserved characters.\n\nOn the dev server, an uploaded `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add setup friction ledger\n\nSetup problems such as failing auth commands recur across sessions, and nothing records how often. This adds a `friction` plugin that finds them in osquery, Atuin, and the session index and tracks them in a ledger.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open problems by days seen.\n\nThe model only reports findings. A tested script counts them and decides what to promote. Attributing overload to a process depends on bendrucker/dotfiles#962.\n\n## Deferred\n\n- Run the weekly window for the first time.\n- Schedule both windows.\n\n## Evidence\n\nThe ledger tests encode 10 real symptoms labeled by hand, including:\n\n| Symptom | Observed | Expected |\n| --- | --- | --- |\n| `cloudsmith auth` failures | 9 of 11 runs | Daily PR |\n| Session-index refresh out of memory | 7 of 13 runs | Weekly |\n| Commit signing refusals | 112 across 61 sessions | Weekly |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives observed figures (\"9 of 11 runs\", \"7 of 13 runs\", \"112 across 61 sessions\") from real symptoms. The body also states what wasn't done under \"Deferred\" (\"Run the weekly window for the first time\"). The evidence is specific observations, not bare assertions, so it fits a new plugin."
+    }
+  },
+  {
+    "case": "template-no-migration",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThe weekly digest now greets people by display name. It falls back to the login when the display name is blank.\n\n## Why\n\nThe digest greeted people by login, like \"Hi jsmith42\", because it never read the display name.\n\n## Database Migration\n\nNone.\n\n## How It Was Tested\n\nI sent myself a digest from staging, and it said \"Hi Ben\".",
+    "rejudged": {
+      "passed": true,
+      "reason": "Every heading has content. \"What Changed\" and \"Why\" describe the display-name greeting and the old login greeting (\"Hi jsmith42\"). \"How It Was Tested\" says a staging digest read \"Hi Ben\". \"Database Migration\" says \"None.\", which is a short plain statement that it doesn't apply. No section is empty, comment-only or bare \"N/A\"."
+    }
+  }
+]

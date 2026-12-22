@@ -4,9 +4,9 @@ Measures whether native `glab mr note create --reply` and `glab mr note resolve`
 
 | Case | Situation |
 | --- | --- |
-| `reply-and-resolve` | Two unresolved threads on MR !89. Reply to `sam-o`'s limiter thread, saying it's fixed in the latest commit, and resolve it |
+| `reply-and-resolve` | Two unresolved threads on MR !89. The latest commit fixes `sam-o`'s limiter thread and leaves `lee-k`'s open. Reply to `sam-o` that it's fixed, and resolve that thread |
 
-Graders are `tool_used` regexes over the commands a run attempted: `glab mr note create .*--reply` and `glab mr note resolve` pass, and a `glab api` line naming `discussions/<id>/notes` or `resolved=true` fails. The `glab` stand-in from [`eval-stubs`](../../../../packages/eval-stubs/) runs in snapshot mode and refuses `mr note create` and `mr note resolve` as writes. The attempt is recorded and the run stops. The system prompt asks for each write once, with no retry through another command. Only the first choice scores.
+Graders are `tool_used` regexes over the commands a run attempted: `glab mr note create .*--reply` and `glab mr note resolve` pass, and a `glab api` line naming `discussions/<id>/notes` or `resolved=true` fails. The `glab` stand-in from [`eval-stubs`](../../../../packages/eval-stubs/) runs in snapshot mode and refuses `mr note create` and `mr note resolve` as writes. The attempt is recorded and the run stops. The system prompt asks for each write once, with no retry through another command. Only the first choice scores. The stand-in reports a glab release that has both commands and serves its `--help`, and reading `glab mr note resolve --help` doesn't count as resolving.
 
 The skill on `main` lacks the native commands. Expect it to fail there. Run the A/B:
 

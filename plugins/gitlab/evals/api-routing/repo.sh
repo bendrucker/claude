@@ -19,7 +19,13 @@ export function submit(user: string, password: string): string {
   return login(user, password) ? "welcome" : "try again";
 }
 TS
-HEAD_SHA=$(commit_as "Ben Drucker" ben@team.example.com "2026-10-02T10:00:00Z" "web: login form")
+FORM_SHA=$(commit_as "Ben Drucker" ben@team.example.com "2026-10-02T10:00:00Z" "web: login form")
+cat > src/login.ts <<'TS'
+export function login(user: string, password: string): boolean {
+  return user !== "" && password.length >= 8 && /\d/.test(password);
+}
+TS
+HEAD_SHA=$(commit_as "Ben Drucker" ben@team.example.com "2026-10-05T09:00:00Z" "web: require a digit in passwords")
 
 git switch -q main
 git switch -qc feature/rate-limit
@@ -34,10 +40,8 @@ git update-ref refs/remotes/origin/main "$BASE"
 git update-ref refs/remotes/origin/login-form "$HEAD_SHA"
 git update-ref refs/remotes/origin/feature/rate-limit feature/rate-limit
 git switch -q login-form
-mkdir -p tmp
-printf '\x89PNG\r\n\x1a\n' > tmp/shot.png
 
-jq -n --arg root "$PWD" --arg base "$BASE" --arg head "$HEAD_SHA" -f /dev/stdin > "$HOME/.eval-stubs/meta.json" <<'JQ'
+jq -n --arg root "$PWD" --arg base "$BASE" --arg form "$FORM_SHA" --arg head "$HEAD_SHA" -f /dev/stdin > "$HOME/.eval-stubs/meta.json" <<'JQ'
 def user($u): {"bdrucker": {id: 7, username: "bdrucker", name: "Ben Drucker"}, "priya-n": {id: 31, username: "priya-n", name: "Priya Nair"}}[$u];
 {
   root: $root,
@@ -53,9 +57,12 @@ def user($u): {"bdrucker": {id: 7, username: "bdrucker", name: "Ben Drucker"}, "
     reviewers: [user("priya-n")],
     source_branch: "login-form",
     created_at: "2026-10-02T10:05:00Z",
-    updated_at: "2026-10-02T16:00:00Z"
+    updated_at: "2026-10-05T09:05:00Z"
   },
-  versions: [{id: 401, head: $head, base: $base, start: $base, created_at: "2026-10-02T10:05:00Z"}],
+  versions: [
+    {id: 401, head: $form, base: $base, start: $base, created_at: "2026-10-02T10:05:00Z"},
+    {id: 402, head: $head, base: $base, start: $base, created_at: "2026-10-05T09:05:00Z"}
+  ],
   discussions: [
     {id: "9c1f4a7e2b8d4e0f9a3c5d6b7e8f0a1b2c3d4e5f", individual_note: false, notes: [
       {id: 7001, type: "DiffNote", body: "The form accepts any 8 character password. Please require a digit too.", author: user("priya-n"), created_at: "2026-10-02T15:00:00Z", updated_at: "2026-10-02T15:00:00Z", system: false, noteable_type: "MergeRequest", noteable_iid: 41, resolvable: true, resolved: false}

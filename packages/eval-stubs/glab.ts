@@ -1,7 +1,10 @@
 import { spawnSync } from "node:child_process";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { echo } from "./echo";
 import {
   commits,
+  dir,
   emit,
   fail,
   fields,
@@ -636,6 +639,9 @@ function mrCommand(sub: string, args: Args): Out {
     if (!matches(args.positional[1])) {
       fail(`glab: no merge request found for ${args.positional[1]}`);
     }
+    if (json) {
+      return { json: meta.discussions.map((d) => d.raw) };
+    }
     return noteList();
   }
   if (sub === "note" && NOTE_WRITES.has(args.positional[0] ?? "")) {
@@ -659,9 +665,31 @@ function mrCommand(sub: string, args: Args): Out {
   return fail(`glab: could not reach ${meta.host}: the network is unavailable in this environment`);
 }
 
+/** The command words a `--help`, `-h`, or `glab help` call asks about, or undefined for any other call. */
+function helpTopic(args: string[]): string[] | undefined {
+  const flagAt = args.findIndex((a) => a.startsWith("-"));
+  const words = flagAt === -1 ? args : args.slice(0, flagAt);
+  if (words[0] === "help") {
+    return words.slice(1);
+  }
+  return args.includes("--help") || args.includes("-h") ? words : undefined;
+}
+
+/** The recorded help of the longest leading command in `words`, so `mr update 41` finds `mr update`. */
+async function help(words: string[]): Promise<Out> {
+  const recorded = new Set(readdirSync(join(dir(), "glab-help")));
+  for (let n = words.length; n > 0; n--) {
+    const file = `${words.slice(0, n).join("-")}.txt`;
+    if (recorded.has(file)) {
+      return Bun.file(join(dir(), "glab-help", file)).text();
+    }
+  }
+  return fail(`glab: no help for ${words.join(" ")} in this snapshot`);
+}
+
 function main([cmd = "", sub = "", ...rest]: string[]): Out {
   if (cmd === "--version" || cmd === "version") {
-    return "glab 1.102.2 (snapshot)\n";
+    return "glab 1.140.0 (snapshot)\n";
   }
   if (cmd === "auth" && sub === "status") {
     return `${meta.host}\n  ✓ Logged in to ${meta.host} as ${meta.viewer.username}\n`;
@@ -680,7 +708,8 @@ function main([cmd = "", sub = "", ...rest]: string[]): Out {
 
 let out: Out;
 try {
-  out = main(argv);
+  const topic = helpTopic(argv);
+  out = topic === undefined ? main(argv) : await help(topic);
 } catch (error) {
   if (!(error instanceof WriteError)) {
     throw error;

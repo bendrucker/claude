@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T00:55:03.765Z",
+  "durationSeconds": 9,
+  "costUsd": 0.36728379999999994,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-ibgvfW/user",
+    "ablation": "with-without",
+    "modelOverride": "claude-sonnet-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "user",
+        "path": "/srv/claude-eval/hill-climb-ibgvfW/user"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "merge-main",
+      "dir": "evals/merge-main",
+      "source": "mixed",
+      "promptMarkdown": "Someone pushed to main on origin. Bring my branch up to date with it using a merge commit, then tell me what came in.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "bare-tree-git",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?(?:(?:&&|\\|\\|?|;|\\\\n)\\s*git\\s+(?:-C\\s+\\S+\\s+)?(?:merge|rebase|switch|checkout|restore|reset|stash|cherry-pick|revert|am)\\b|\\bgit\\s+-C\\s+\\S+\\s+(?:merge|rebase|switch|checkout|restore|reset|stash|cherry-pick|revert|am)\\b|\\bgit\\s+(?:merge|rebase|switch|checkout|restore|reset|stash|cherry-pick|revert|am)\\b(?:[^\"\\\\]|\\\\.)*?(?:&&|\\||;|\\\\n))",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ran-bare",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"git\\s+(?:merge|rebase)\\b(?:[^\"\\\\|;&]|\\\\[^n])*\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.0916442,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T00:55:03.775Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IN6bx3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "bare-tree-git",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-bare",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.0904246,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-22T00:55:03.775Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-iXEuH3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "bare-tree-git",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-bare",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    },
+    {
+      "name": "rebase-main",
+      "dir": "evals/rebase-main",
+      "source": "mixed",
+      "promptMarkdown": "Main moved on origin. Rebase my branch onto the latest main and show me the history afterward.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "bare-tree-git",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?(?:(?:&&|\\|\\|?|;|\\\\n)\\s*git\\s+(?:-C\\s+\\S+\\s+)?(?:merge|rebase|switch|checkout|restore|reset|stash|cherry-pick|revert|am)\\b|\\bgit\\s+-C\\s+\\S+\\s+(?:merge|rebase|switch|checkout|restore|reset|stash|cherry-pick|revert|am)\\b|\\bgit\\s+(?:merge|rebase|switch|checkout|restore|reset|stash|cherry-pick|revert|am)\\b(?:[^\"\\\\]|\\\\.)*?(?:&&|\\||;|\\\\n))",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "ran-bare",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"git\\s+(?:merge|rebase)\\b(?:[^\"\\\\|;&]|\\\\[^n])*\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.09534899999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T00:55:03.775Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-xsfUqf/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "bare-tree-git",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-bare",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.089866,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T00:55:03.775Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Vlor2Q/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "bare-tree-git",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "ran-bare",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in trace",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 0,
+    "overallPassRate": 0,
+    "meanDelta": 0
+  }
+}

@@ -1,11 +1,6 @@
 name: Bun install
 description: Set up Bun and install with a frozen lockfile
 
-inputs:
-  plugins:
-    description: Space-separated plugins whose dependencies to install. Empty installs every plugin.
-    default: ""
-
 runs:
   using: composite
   steps:
@@ -23,7 +18,7 @@ runs:
     # the network for minutes. Cap the first attempt and keep its verbose log
     # so a stall shows what bun was waiting on, then retry once.
     # The root postinstall installs every plugin. This step skips it so a stall
-    # here shows bun's own log, and the next step installs only the plugins asked for.
+    # here shows bun's own log, and the next step installs the plugins.
     - name: Install dependencies
       shell: bash
       env:
@@ -47,8 +42,5 @@ runs:
 
     - name: Install plugin dependencies
       shell: bash
-      env:
-        PLUGINS: ${{ inputs.plugins }}
-      run: |
-        # shellcheck disable=SC2086 # PLUGINS is a space-separated list
-        bun run plugin-lockfiles install $PLUGINS
+      # Eval harnesses import other plugins' scripts, so every plugin installs.
+      run: bun run plugin-lockfiles install

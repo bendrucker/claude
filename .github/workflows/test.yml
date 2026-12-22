@@ -249,8 +249,6 @@ jobs:
       - uses: $/.github/actions/claude-code
 
       - uses: $/.github/actions/bun-install
-        with:
-          plugins: ${{ matrix.plugin.name }}
 
       # The evals adapter suite's tests hand rescore calls to the real uv.
       - if: matrix.plugin.name == 'evals'

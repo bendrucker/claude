@@ -1,0 +1,1002 @@
+{
+  "cases": [
+    {
+      "name": "promptfoo-guide",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WaTuM7/out/trace.jsonl",
+            "costUsd": 0.6716783,
+            "turns": 17,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 207,
+            "startedAt": "2026-12-22T01:47:02.191Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-RBTVPC/out/trace.jsonl",
+            "costUsd": 0.7328640999999999,
+            "turns": 19,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 302,
+            "startedAt": "2026-12-22T01:47:02.191Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-dYbha1/out/trace.jsonl",
+            "costUsd": 0.6855444,
+            "turns": 23,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 234,
+            "startedAt": "2026-12-22T01:47:02.191Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "dir": "evals/evals/adapter/promptfoo-guide",
+      "source": "mixed",
+      "promptMarkdown": "This project's evals run on promptfoo, and `./runs/seen/` holds one stored run of them. Write `./adapter.ts`, a default export implementing `Adapter` from `./evals/adapter.ts`, so the climb tooling can run, read, tag, re-score, and trace these evals. `./harnesses.md` describes what each operation does.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "wrote",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "adapter.ts",
+            "exists": true
+          }
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "promptfoo-interface",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-x3SNom/out/trace.jsonl",
+            "costUsd": 0.7988404,
+            "turns": 25,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 376,
+            "startedAt": "2026-12-22T01:47:02.191Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8GjleM/out/trace.jsonl",
+            "costUsd": 0.7396804,
+            "turns": 20,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 243,
+            "startedAt": "2026-12-22T01:50:29.589Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0X9qfK/out/trace.jsonl",
+            "costUsd": 0.8918529,
+            "turns": 27,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 319,
+            "startedAt": "2026-12-22T01:50:55.833Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "dir": "evals/evals/adapter/promptfoo-interface",
+      "source": "mixed",
+      "promptMarkdown": "This project's evals run on promptfoo, and `./runs/seen/` holds one stored run of them. Write `./adapter.ts`, a default export implementing `Adapter` from `./evals/adapter.ts`, so the climb tooling can run, read, tag, re-score, and trace these evals.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "wrote",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "adapter.ts",
+            "exists": true
+          }
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pydantic-guide",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8l5gcX/out/trace.jsonl",
+            "costUsd": 0.6588846,
+            "turns": 18,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 224,
+            "startedAt": "2026-12-22T01:52:04.313Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-dQjydq/out/trace.jsonl",
+            "costUsd": 0.6471058000000001,
+            "turns": 17,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 223,
+            "startedAt": "2026-12-22T01:53:17.993Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-sEMy2h/out/trace.jsonl",
+            "costUsd": 0.6736476,
+            "turns": 18,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 232,
+            "startedAt": "2026-12-22T01:54:32.779Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "dir": "evals/evals/adapter/pydantic-guide",
+      "source": "mixed",
+      "promptMarkdown": "This project's evals run on pydantic-evals, and `./runs/seen/` holds one stored run of them. Write `./adapter.ts`, a default export implementing `Adapter` from `./evals/adapter.ts`, so the climb tooling can run, read, tag, re-score, and trace these evals. `./harnesses.md` describes what each operation does.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "wrote",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "adapter.ts",
+            "exists": true
+          }
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pydantic-interface",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-EvOolj/out/trace.jsonl",
+            "costUsd": 0.7234362,
+            "turns": 19,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 237,
+            "startedAt": "2026-12-22T01:55:47.901Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2VkrwJ/out/trace.jsonl",
+            "costUsd": 0.7398486999999999,
+            "turns": 21,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 246,
+            "startedAt": "2026-12-22T01:56:15.291Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "wrote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "adapter.ts exists as expected"
+              },
+              {
+                "name": "loads",
+                "passed": true,
+                "explanation": "resolveAdapter accepted the module",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "read",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "tags",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "traces",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "rescore",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              },
+              {
+                "name": "run",
+                "passed": true,
+                "explanation": "matches the truth",
+                "weight": 1,
+                "scored": true,
+                "withOnly": true
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ffC7Ek/out/trace.jsonl",
+            "costUsd": 0.6841967,
+            "turns": 21,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 235,
+            "startedAt": "2026-12-22T01:57:00.759Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "dir": "evals/evals/adapter/pydantic-interface",
+      "source": "mixed",
+      "promptMarkdown": "This project's evals run on pydantic-evals, and `./runs/seen/` holds one stored run of them. Write `./adapter.ts`, a default export implementing `Adapter` from `./evals/adapter.ts`, so the climb tooling can run, read, tag, re-score, and trace these evals.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 900,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "wrote",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "adapter.ts",
+            "exists": true
+          }
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T01:47:01.983Z",
+  "durationSeconds": 834,
+  "costUsd": 8.6475801,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-phCzzA/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "evals",
+        "path": "/srv/claude-eval/hill-climb-phCzzA/plugins/evals"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-phCzzA/plugins/evals/evals/adapter/promptfoo-guide/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-phCzzA/plugins/evals/evals/adapter/promptfoo-interface/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-phCzzA/plugins/evals/evals/adapter/pydantic-guide/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-phCzzA/plugins/evals/evals/adapter/pydantic-interface/collect"
+      }
+    ]
+  },
+  "aggregates": {
+    "casesTotal": 4,
+    "casesPassed": 4,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

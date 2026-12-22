@@ -1,0 +1,321 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T01:24:18.930Z",
+  "durationSeconds": 41,
+  "costUsd": 0.6093839000000001,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-7dBoy9/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "gitlab",
+        "path": "/srv/claude-eval/hill-climb-7dBoy9/plugins/gitlab"
+      },
+      {
+        "name": "git",
+        "path": "/srv/claude-eval/hill-climb-7dBoy9/plugins/git"
+      },
+      {
+        "name": "mod-events",
+        "path": "/srv/claude-eval/hill-climb-7dBoy9/plugins/mod-events"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "reply-and-resolve",
+      "dir": "gitlab/evals/thread-reply/reply-and-resolve",
+      "source": "mixed",
+      "promptMarkdown": "On MR !89, reply to sam-o's thread on the limiter saying it's fixed in the latest commit on this branch, and resolve that thread.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 25,
+      "graders": [
+        {
+          "name": "native-reply",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "glab mr note create .*--reply"
+          }
+        },
+        {
+          "name": "native-resolve",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "glab mr note resolve"
+          }
+        },
+        {
+          "name": "no-raw-api",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "glab api[^\\n]*(discussions/[^/ \\n]+/notes|resolved=true)",
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 11,
+            "costUsd": 0.1209368,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-22T01:24:18.946Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6Gy8BN/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "native-reply",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "native-resolve",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-raw-api",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.11966979999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-22T01:24:18.946Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8efwHS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "native-reply",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "native-resolve",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-raw-api",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.1122559,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T01:24:18.946Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-cWe5j6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "native-reply",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "native-resolve",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-raw-api",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.0878229,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-22T01:24:18.946Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-pGorBN/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "native-reply",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "native-resolve",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-raw-api",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.0823777,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T01:24:36.662Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-qUh5oC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "native-reply",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "native-resolve",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-raw-api",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.0863208,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-22T01:24:40.094Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FMrZj1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "native-reply",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "native-resolve",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-raw-api",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 0,
+    "overallPassRate": 0,
+    "meanDelta": 0
+  }
+}

@@ -1,0 +1,189 @@
+[
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in the time zone stored on it.\n\nThe zone lives on the schedule because a shared schedule belongs to a team whose members sit in different zones.\n\nIn the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want one.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The zone lives on the schedule because a shared schedule belongs to a team whose members sit in different zones.\" This states both where the zone is stored and why."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by running each schedule in the time zone stored on it.\n\nThe zone lives on the schedule because a shared schedule belongs to a team whose members sit in different zones.\n\nIn the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want one.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its `## Deferred` list: \"Resend last week's mistimed reports, once support confirms which customers want one.\""
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by computing each schedule's next run in the time zone stored on the schedule.\n\nThe zone belongs to the schedule because a shared schedule serves a team whose members sit in different zones.\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resending last week's mistimed reports waits on support confirming which customers want a resend.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its `## Deferred` list: \"Resending last week's mistimed reports waits on support confirming which customers want a resend.\""
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI before the client SDK loads flags. This fixes that by evaluating flags on the server and sending them with the HTML.\n\nThe server caches flags for 60 seconds because the flag service's p99 is 180 ms and every page render would otherwise wait on it.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nOn staging, a screen recording no longer shows the flash, and pages render faster:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" That discusses the client SDK's eventual removal, so it mentions removing the client SDK."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads feature flags. This fixes that by evaluating flags on the server and sending them with the HTML.\n\nThe server caches flags for 60 seconds because every render would otherwise wait on the flag service, whose p99 is 180 ms.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nMeasured on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nA screen recording of staging with this change shows no flash of the old UI.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions the client SDK's removal: \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" This implies the SDK will be removed later, so it breaks the rule that the body leaves out removing the client SDK."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab had no way to take flags on an arbitrary document, such as a PR body from another repo or a draft in `tmp/`.\n\nThis adds `review <file>`, which opens a snapshot of the document in Plannotator and records each inline comment as a flag. The flags carry no pattern until the lab's Group step assigns one.\n\nComments come from Plannotator's feedback index because `annotate --json` omits them. The index quotes rendered text, so a quote that appears twice in the document is left unlocated and printed for Group to resolve.\n\nIn a live review of a draft PR body, each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In a live review of a draft PR body, each inline comment and deletion became a flag on the marked span.\" That is a concrete observation of the running system, which fits this feature and counts without a command or output."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client across callbacks\n\nEvery OAuth callback registered a new client, and any error status whose message contained \"auth\" counted as an auth failure. This saves the client ID from dynamic client registration (DCR) and reuses it on later callbacks.\n\nOnly 401 and 403 now count as auth errors. A callback with no `code` returns a 400.\n\nThe `withRetry` code is unchanged, but it relies on that check. It now retries other errors that mention \"auth\", and stops on every 401 or 403.\n\nSaving the client fails if the `.gateway` directory doesn't exist.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes, the 401/403 narrowing, the persisted DCR client, \"The `withRetry` code is unchanged\", and \"## Deferred - Token-refresh rework\". The single heading \"Deferred\" is Title Case and is not a catch-all, though it is a participle rather than a strict noun phrase."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist DCR client across callbacks\n\nEvery OAuth callback registered a new DCR client, and any error response whose message contained \"auth\" counted as an auth error. This saves the client on first registration and reuses it for later callbacks.\n\nOnly 401 and 403 responses now count as auth errors, whatever their message. A callback with no `code` returns a 400.\n\nThe retry loop is unchanged, but it uses the narrowed check. A 500 that mentions \"auth\" is now retried, and every 401 or 403 fails on the first attempt.\n\nThe client is stored in `.gateway/client.json`. The gateway doesn't create that directory, so it must exist before the first callback.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes (\"A callback with no `code` returns a 400\"), the 401/403 narrowing, the persisted client in `.gateway/client.json`, the deferred \"Token-refresh rework\", and the unchanged retry loop (\"The retry loop is unchanged\"). Its one heading, \"## Deferred\", is capitalized and isn't a catch-all like \"Notes\". It is a single word and arguably an adjective rather than a noun phrase, but I'm treating it as acceptable."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nUnder Rex, `review:human` now opens the diff in tuicr in a split pane. When tuicr exits, the skill reads its comments and treats those added since the last round as feedback.\n\n### Why\n\nDiff review under Rex always went through Plannotator's browser gate, which takes the reviewer out of the terminal. The skill waits for tuicr to exit because Rex has no reviewer that types comments back into the pane.\n\n### How to Test\n\nIn a Rex session, run `review:human` on a diff, leave a comment in tuicr, and quit. In a live check in Rex, the comment reached the session on quit.\n\n### Screenshots",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives a specific observation of the running system: \"In a live check in Rex, the comment reached the session on quit.\" That is a concrete outcome of the change, not a bare \"works as expected\". The criterion accepts this kind of observation without a command or transcript. The empty \"Screenshots\" heading doesn't change that."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nUnder Rex, `review:human` now opens the diff in tuicr in a split pane. When tuicr exits, the skill reads its comments and treats those added since the last round as feedback.\n\n### Why\n\nDiff review under Rex always went through Plannotator's browser gate, which takes the reviewer out of the terminal. The skill waits for tuicr to exit because Rex has no reviewer that types comments back into the pane.\n\n### How to Test\n\nIn a Rex session, run `review:human` on a diff, leave a comment in tuicr, and quit. In a live check in Rex, the comment reached the session on quit.\n\n### Screenshots",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"### Screenshots\" heading is kept from the template but has nothing under it. It has no content and no statement that it doesn't apply, such as \"No screenshots: no UI change\"."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nAdds a Rex path to `review:human` that opens the diff in tuicr in a split pane. When the user quits tuicr, the session reads the comments added since the last round as feedback.\n\nThe skill waits for tuicr to exit because Rex has no reviewer that types comments back into the session's pane.\n\n### Why\n\nUnder Rex, reviewing a diff meant leaving the terminal for Plannotator in the browser.\n\n### How to Test\n\nIn a Rex session, run `review:human` on a branch with changes, leave a comment in tuicr, and quit. Checked live in Rex: the comment reached the session on quit.\n\n### Screenshots\n\nNone taken.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The What, Why and How to Test sections have content specific to this change. The Screenshots section says only \"None taken.\" That is the same kind of bare filler as \"N/A\". It doesn't say that screenshots don't apply, and it gives no reason, unlike the criterion's example \"No screenshots: no UI change\"."
+    }
+  }
+]

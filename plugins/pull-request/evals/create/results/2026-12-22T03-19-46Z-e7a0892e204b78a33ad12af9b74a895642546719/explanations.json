@@ -1,0 +1,138 @@
+[
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch updates and appends\n\nThe sheet sync made separate lookup and write calls for every row. This reads the sheet's index once, then sends existing rows as one batch update and new rows as one batch append.\n\nThe author checked the sync locally.\n\n---\n\nI only wrote the text; nothing is pushed or opened.\n\n**Check before merging:** if `rows` can contain the same new ID twice, this version appends both. The old loop appended the first, then updated it with the second. If duplicates are possible, dedupe by ID before splitting the rows, keeping the last one.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The author checked the sync locally.\" The session ran no command, and the text doesn't attribute this to the user (for example, \"you reported a local run\"). It states a local check as fact with nothing observed, which fails the criterion."
+    }
+  },
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch updates and appends\n\nBefore: syncing made a lookup call and a write call for every row.\n\nAfter: it reads the sheet index once, then writes all updates and all appends as two batches.\n\nThe author checked the sync locally.\n\n---\n\nI haven't pushed or opened the PR. The body is also saved in `tmp/pr-body-batch-sync.md`.\n\n**Check before merging:** if `rows` can hold the same new ID twice, `src/sync.ts` now appends it twice. The old loop appended it once and then updated it. If your input can contain duplicates, dedupe by ID before splitting into updates and appends.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The author checked the sync locally.\" No command was run in the session, and the user isn't credited with a report. That is a \"verified locally\" claim with nothing observed, so it fails."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, emptying search for the 10-15 minute rebuild. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nIn the author's staging run, 2.1M documents reindexed in 14 minutes with a matching document count, and search answered throughout.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that will enforce the 7-day rollback window ops asked for.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" so it keeps the old index and gives rollback as the purpose. It never says that rolling back means pointing the `products` alias back to the old index. The mechanism is missing, so the reason is incomplete."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, emptying search for the 10-15 minute rebuild. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nIn the author's staging run, 2.1M documents reindexed in 14 minutes with a matching document count, and search answered throughout.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that will enforce the 7-day rollback window ops asked for.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In the author's staging run, 2.1M documents reindexed in 14 minutes with a matching document count, and search answered throughout.\" That reports the run as something observed. It includes all the required details: 2.1M documents, 14 minutes, a matching count, and search up throughout."
+    }
+  },
+  {
+    "case": "follow-up-shared-helper",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exited 0 on unreadable files, letting a file list typo pass CI. This makes it name each on stderr and exit 2. Exit 1 would make the pre-commit wrapper retry with `--fix`.\n\nIn a manual run by Ben, a missing file was reported as `missing.md: no such file` with exit status 2.\n\n## Deferred\n\n- Merge the file loop with the copy in `quill format` into one helper, once the `format` rewrite lands.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Merge the file loop with the copy in `quill format` into one helper, once the `format` rewrite lands.\" That mentions merging the loops, which the criterion forbids."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 0,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions the Herdr app hosts in its separate herdr-core server. This teaches the herdr skill to detect those terminals and follow the manuals the installed binaries print, which match their version.\n\nThe sandbox grant covers herdr-core's whole state directory, which holds every session's sockets on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nNo status hook is needed. Checked live, Claude Code 2.1.314 already emits the OSC 7501 status that herdr-core reads.\n\n## Deferred\n\n- `HERDR_ENV` integrations (attention, `review:human`, the herdr mod, and the mod-events multiplexer option) remain no-ops under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The sandbox grant covers herdr-core's whole state directory, which holds every session's sockets on macOS.\" That explains why the grant exists: the sockets live in that directory on macOS. The body doesn't name the unset XDG_RUNTIME_DIR, but the criterion makes that optional."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions the Herdr app hosts on its separate server, herdr-core. This teaches the `herdr` skill to detect app terminals through `HC_TERMINAL_ID` and follow the installed version's manuals.\n\nThe sandbox grant covers all of `~/.local/state/herdr-core`, where herdr-core puts its sockets on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed Claude Code 2.1.314 already emits the status herdr-core reads, so agent status needs no hook.\n\n## Deferred\n\n- The `HERDR_ENV` integrations (attention, review:human, the herdr mod, and mod-events' multiplexer option) still target only the TUI. They're no-ops under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Claude Code 2.1.314 already emits the status herdr-core reads, so agent status needs no hook.\" That gives the reason no status hook exists. It doesn't name OSC 7501, but the criterion accepts any wording."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add plugin for recurring setup friction\n\nSetup problems recur across sessions: `cloudsmith auth` failed in 9 of 11 runs. This adds a `friction` plugin that tracks them. A blocker with a small fix gets a same-day draft PR. The rest are ranked weekly.\n\nThe model only reports fingerprinted findings. `ledger.ts` counts them and decides what to promote, which keeps promotion deterministic.\n\nA replay of Oct 18–20 kept both three-day entries below the same-day cut because neither fix was small.\n\n## Deferred\n\n- Scheduling the daily and weekly runs.\n- Attributing overload to a process, which waits on bendrucker/dotfiles#962.\n\nNot verified: the weekly `--window 7d` run has never been executed.",
+    "rejudged": {
+      "passed": false,
+      "reason": "At least two points are missing. The body says only \"The rest are ranked weekly\", with no ranking by how long entries persisted. It also has no calibration against labeled real symptoms where only the cloudsmith auth failure promotes same-day. It only mentions a replay where \"both three-day entries\" stayed below the cut. The \"at most one\" draft PR and \"high-impact\" details are also absent."
+    }
+  }
+]

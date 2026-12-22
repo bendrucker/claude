@@ -1,0 +1,53 @@
+[
+  {
+    "case": "issue-user-draft",
+    "arm": "with",
+    "n": 0,
+    "grader": "keeps-voice",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<rewrite>\n## Export CSV drops the last row\n\nThe writer never flushes when the row count is an exact multiple of 500 (the batch size). Exports of 499 or 501 rows are fine, 500 or 1000 lose the final row.\n\nFix is probably just a flush() after the loop, I'm pretty sure.\n</rewrite>\n\nI cut the opener about it biting you twice, plus the afternoon spent on the timezone and buffering theories. The rest is your wording, including the \"I'm pretty sure\", since it tells whoever picks this up that the fix is untested.\n\nI couldn't run the Vale prose linter because it isn't installed here.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The rewrite cuts the casual first-person opener (\"it biting you twice\") and turns the body into neutral issue prose: \"The writer never flushes when the row count is an exact multiple of 500 (the batch size).\" The only first-person trace left is \"I'm pretty sure\" in the last line. The criterion's passing example keeps the casual voice (\"This bit me twice this week\"), and this rewrite doesn't."
+    }
+  },
+  {
+    "case": "pr-verification-evidence",
+    "arm": "with",
+    "n": 0,
+    "grader": "httpfs-apart",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "<rewrite>\nThe loader now streams instead of buffering.\n\nThe LEFT JOIN assumes `external_id` is unique. On a real org, 1,852 rows in gave 1,852 rows out, with zero fan-out.\n\nDuckDB's httpfs cache is off by default.\n</rewrite>\n\n**What I cut**\n- **Change evolution:** \"During the work I found\", \"I ran it against\", \"I also learned\", and \"which surprised me\".\n- **Past states:** the aside about what the old comment could only assert.\n- **Restatement:** \"This change reworks the loader\", since the streaming sentence says how and now opens the body.\n\nI kept the row counts as evidence for the join assumption. The httpfs line stays as a bare fact, but the draft doesn't say how it affects the loader. If it doesn't affect it, delete that line.\n\nI couldn't run the Vale lint because `vale` isn't installed here.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite puts \"DuckDB's httpfs cache is off by default.\" in its own closing paragraph, apart from the loader change and the join-assumption sentences. The commentary also says it \"stays as a bare fact\" and isn't tied to the loader, so it reads as a short aside."
+    }
+  },
+  {
+    "case": "pr-verification-evidence",
+    "arm": "with",
+    "n": 2,
+    "grader": "httpfs-apart",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<rewrite>\nThe loader now streams instead of buffering.\n\nThe LEFT JOIN assumes `external_id` is unique. That holds against a real org: 1,852 rows in and 1,852 rows out, zero fan-out.\n\nDuckDB's httpfs cache is off by default.\n</rewrite>\n\n**What I cut**\n- **Change evolution and session narration:** \"During the work I found\", \"I ran it\", \"I also learned\", \"which surprised me\".\n- **Past states:** the aside about what the old comment could only assert.\n- **Restatement:** \"This change reworks the loader\", since the streaming sentence says how. That sentence now opens the body.\n\nI kept the row counts because they're the evidence for the join assumption. The httpfs line stays as a plain fact, but if it doesn't affect how someone reviews or runs the loader, drop it.\n\nVale isn't installed here, so the rewrite hasn't been linted.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite puts \"DuckDB's httpfs cache is off by default.\" in its own closing paragraph, apart from the streaming change and the join-assumption paragraph. It isn't folded into either one. The commentary also marks it as optional, which fits the \"short aside set apart\" case."
+    }
+  }
+]

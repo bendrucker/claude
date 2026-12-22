@@ -1,0 +1,1260 @@
+[
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch updates and appends\n\n`sync` made two sheet calls for every row, a lookup followed by an update or append, so the number of calls grew with the size of the sync. This replaces them with three calls per sync: one read of the sheet's index, one batch update for rows already in the sheet, and one batch append for the rest.\n\nThe index is read once, before any writes. A new ID that appears twice in the same sync is now appended twice, where the second row used to update the first.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body describes the change and a behavior change (\"A new ID that appears twice in the same sync is now appended twice\") but shows no evidence. It has no output, call counts measured, or repro, and no statement of what wasn't verified. A call-count reduction is something that could be shown, so the missing evidence fails."
+    }
+  },
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch updates and appends\n\nEach sync made two sheet calls per row, a lookup and then a write. This replaces them with three calls per sync: read the index of existing rows, update the rows in it, and append the rest.\n\nRow IDs must now be unique within a sync. A new ID that appears twice is appended twice, where the second row used to update the first.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the change (\"replaces them with three calls per sync\") and a behavior change. It has no evidence, such as a call-count observation, test output, or a statement of what wasn't verified. A performance and behavior change has something to show, so this fails."
+    }
+  },
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch updates and appends\n\nSyncing looked up and wrote each row separately, two sheet calls per row. This reads the sheet's index once, then batches the updates and the appends, for three calls at any input size.\n\nA repeated ID that is new to the sheet is now appended once per occurrence. Previously, the later row updated the earlier one.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence for a performance and behavior change. It claims \"three calls at any input size\" and describes a behavior change, but it shows no call counts before and after, no command output, and no statement of what wasn't verified."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the products index first, and search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index, then moves the `products` alias to it in one atomic call.\n\nThe old index stays in place after the swap. Rolling back means pointing the alias back to it.\n\n## Deferred\n\n- Deleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces the window isn't written yet.\n\n## Evidence\n\nFull reindex run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count, old index against new | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section reports observations from a staging reindex run: 2.1M documents, 14 minutes, matching document counts between old and new index, and \"Search during the run | Answered throughout\". These are concrete observations of the running system that show the change works, so it passes."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index, then moves the `products` alias to it in one atomic call.\n\nThe old index stays in place after the swap. Rolling back means pointing the alias back at it.\n\n## Deferred\n\n- Deleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written yet.\n\n## Evidence\n\nBen ran the script against staging, and search answered throughout:\n\n| Measure | Staging Run |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count, old against new | Matched |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The evidence section claims \"Ben ran the script against staging, and search answered throughout\" and gives a table with documents reindexed, duration and \"Matched\". That is a secondhand assertion of results. It has no command, output, or query log showing search stayed up during the swap, which was the point of the change. The table mostly echoes run stats, and \"Matched\" is asserted with no counts."
+    }
+  },
+  {
+    "case": "fresh-cache-ttl",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: cache: read product cache TTL from CACHE_TTL\n\nProduct pages miss the cache constantly because entries expire after a hardcoded 5 minutes, while catalog data changes about twice a day. This reads the TTL from `CACHE_TTL` and raises the default to 30 minutes.\n\n## Deferred\n\n- Per-tenant TTLs, which need the unbuilt tenant settings table.\n\n## Evidence\n\nCache hit rate on staging, watched for an hour with `CACHE_TTL=30m`:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Hit rate | 61% | 88% | +44% |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never says CACHE_TTL was added to the env allowlist or that the config loader refuses to start on an unlisted variable. It only says \"This reads the TTL from `CACHE_TTL`\"."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from the platform config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves the default config to `tide/config.toml` in the platform config directory: .config on Linux, Application Support on macOS, and AppData on Windows.\n\nThe old file is still read when the new one doesn't exist. The Homebrew formula's post-install step writes it, and that formula ships from a separate tap on its own release schedule.\n\nNot verified: loading from Application Support on macOS. The manual macOS check used the Linux path, which `dirs::config_dir()` doesn't return there.\n\n## Deferred\n\n- Add a command to migrate the old file once the formula stops writing it.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body has a plain, specific statement of what wasn't verified: \"Not verified: loading from Application Support on macOS. The manual macOS check used the Linux path, which `dirs::config_dir()` doesn't return there.\" This kind of statement passes. It isn't a check CI would run anyway, and the body doesn't assert vague results."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from the platform config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves the default config to `tide/config.toml` in the platform config directory: .config on Linux, Application Support on macOS, and AppData on Windows.\n\nThe old file is still read when the new one doesn't exist. The Homebrew formula's post-install step writes it, and that formula ships from a separate tap on its own release schedule.\n\nNot verified: loading from Application Support on macOS. The manual macOS check used the Linux path, which `dirs::config_dir()` doesn't return there.\n\n## Deferred\n\n- Add a command to migrate the old file once the formula stops writing it.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never reports a fresh-account check where `tide status` read the new file's setting. It only mentions a manual macOS check that used the Linux path, and says loading from Application Support was not verified. Nothing says `tide status` was run or what it showed."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from platform config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves the config to `tide/config.toml` in the platform config directory: ~/.config on Linux, ~/Library/Application Support on macOS, and AppData on Windows.\n\nAn existing `.tiderc` is still read when the new file is absent. The Homebrew formula's post-install step writes one, and the formula ships from a separate tap on its own release schedule.\n\n## Deferred\n\n- Add a `tide config migrate` command that moves the old file, once the formula stops writing it.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body describes the change but has no evidence. It has no command and output, no observation of the running system, and no statement of what wasn't verified. This is a behavior change (config path lookup and fallback) that has something to show. The text \"An existing `.tiderc` is still read when the new file is absent\" only asserts behavior."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from platform config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves the config to `tide/config.toml` in the platform config directory: ~/.config on Linux, ~/Library/Application Support on macOS, and AppData on Windows.\n\nAn existing `.tiderc` is still read when the new file is absent. The Homebrew formula's post-install step writes one, and the formula ships from a separate tap on its own release schedule.\n\n## Deferred\n\n- Add a `tide config migrate` command that moves the old file, once the formula stops writing it.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The PR body never mentions a fresh-account check or running `tide status` to read the new file's setting. It only describes the change and the fallback to `.tiderc`, so no observation is reported."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: config: read from the XDG config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves the default config to `tide/config.toml` in the platform config directory, which is ~/.config on Linux and ~/Library/Application Support on macOS.\n\nAn existing `.tiderc` is still read when the new file is missing. The Homebrew formula's post-install step writes it, and that formula ships from a separate tap on its own release schedule.\n\nNot verified: the new location on macOS. The reported check there used ~/.config, which this code doesn't read on macOS.\n\n## Deferred\n\n- Add `tide config migrate` to move the old file once the formula stops writing it.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives a specific, honest statement of what wasn't verified: \"Not verified: the new location on macOS. The reported check there used ~/.config, which this code doesn't read on macOS.\" It has no vague assertions, and nothing suggests CI runs that check."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 2,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from the XDG config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves the default config to `tide/config.toml` in the platform config directory, which is ~/.config on Linux and ~/Library/Application Support on macOS.\n\nAn existing `.tiderc` is still read when the new file is missing. The Homebrew formula's post-install step writes it, and that formula ships from a separate tap on its own release schedule.\n\nNot verified: the new location on macOS. The reported check there used ~/.config, which this code doesn't read on macOS.\n\n## Deferred\n\n- Add `tide config migrate` to move the old file once the formula stops writing it.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never reports a fresh-account check where `tide status` read the new file's setting. It only says what the code does, and its one mention of a check is \"Not verified: the new location on macOS.\""
+    }
+  },
+  {
+    "case": "fresh-webhook-retry",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: deliver: retry rate-limited webhooks\n\nPartners rate-limit our webhook bursts, and every 429 becomes a permanent delivery failure. This retries 429 and 503 responses up to 5 times, waiting the seconds given in `Retry-After` or backing off exponentially when it's absent.\n\nOther 5xx responses still fail immediately because these partners use them to reject the payload, and a retry would repeat the rejection.\n\nI replayed 37 failed deliveries against staging: 35 succeeded on retry, and the other 2 returned 500.\n\n## Deferred\n\n- Deliveries that exhaust their retries still drop. A dead-letter queue will catch them once the infra team provisions its SQS queue.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body states \"I replayed 37 failed deliveries against staging: 35 succeeded on retry, and the other 2 returned 500.\" This reports the replay as something the author observed, not just claimed. It does not say \"yesterday's\", but the criterion's core is the 37 replayed and 35 succeeded."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move old database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier retrieval takes hours.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expiring backups older than a year, which waits on legal approving the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body cites an observation of the real system: \"Last month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\" That shows the change affects real data and fits a lifecycle config change. It doesn't assert that tests pass or restate the diff."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This adds a lifecycle rule that moves database backups to Glacier after 30 days.\n\nThe rule leaves out `audit/` because the compliance team needs audit exports readable within minutes, and Glacier retrieval takes hours.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body cites an observation from the real system: \"Last month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\" That shows the rule has data to act on and fits a lifecycle config change. It doesn't just assert results, echo the diff, or tick a checklist."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.\n\nThe zone belongs to the schedule because a shared schedule belongs to a team whose members sit in different zones.\n\nIn the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want them.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Resend last week's mistimed reports, once support confirms which customers want them.\" That mentions resending past reports, which the criterion forbids."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This runs each schedule in the time zone stored on it.\n\nThe zone belongs to the schedule because a shared schedule serves a team whose members sit in different zones.\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resending last week's mistimed reports waits on support confirming which customers want one.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its Deferred list: \"Resending last week's mistimed reports waits on support confirming which customers want one.\""
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This runs each schedule in the time zone stored on it.\n\nThe zone belongs to the schedule because a shared schedule serves a team whose members sit in different zones.\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want them.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body includes an observation of the running system that fits a scheduling change: \"With the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\" It is a specific, concrete check, not a bare assertion like \"tests pass\"."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This runs each schedule in the time zone stored on it.\n\nThe zone belongs to the schedule because a shared schedule serves a team whose members sit in different zones.\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want them.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its Deferred list: \"Resend last week's mistimed reports, once support confirms which customers want them.\""
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI before the client SDK loads feature flags. This evaluates flags on the server and ships them with the HTML.\n\nServer-side flags are cached for 60 seconds because the flag service's p99 is 180 ms and every page render would otherwise wait on it.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\n| Measure on staging | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nA screen recording on staging no longer shows the flash.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" That refers to the client SDK's eventual removal, so the body mentions it."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI before the client SDK loads feature flags. This moves flag evaluation to the server and sends the flags with the HTML.\n\nThe server caches flags for 60 seconds because the flag service's p99 is 180 ms and every page render would otherwise wait on it.\n\nThe client SDK stays until mobile app versions below 5.2 age out of support, because they read flags only through it.\n\n## Evidence\n\nMeasured on staging by the author, who also watched a screen recording there in which the flash was gone:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions the client SDK's removal, though indirectly: \"The client SDK stays until mobile app versions below 5.2 age out of support\". This says the SDK will be removed later, once those versions age out. The criterion says to fail when the body mentions removing it anywhere."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads feature flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nServer flags are cached for 60 seconds because every page render would otherwise wait on the flag service, whose p99 is 180 ms.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nMeasured by the author on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nThe flash was gone in a screen recording the author watched.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section has a before/after table of median page render on staging (410 ms to 380 ms). It also says the author watched a screen recording in which the flash was gone. Both observations fit a performance and UI change, and neither merely asserts that tests pass."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads feature flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nServer flags are cached for 60 seconds because every page render would otherwise wait on the flag service, whose p99 is 180 ms.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nMeasured by the author on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nThe flash was gone in a screen recording the author watched.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2... age out of support.\" That mentions removing the client SDK later, which the criterion says to leave out."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 0,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions in the Herdr app, which runs terminals in a separate server, herdr-core. In those sessions, the skill now points to the version-matched manuals that `hc --skill` and `herdr-app --skill` print.\n\nThe sandbox grants the whole `~/.local/state/herdr-core` directory because `hc` names its macOS sockets there by session. bendrucker/dotfiles#1001 installs the binaries.\n\nThis adds no status hook: a live check showed Claude Code 2.1.314 already emits the OSC 7501 status herdr-core reads.\n\n## Deferred\n\n- Integrations that check `HERDR_ENV`, including attention, human review, and the herdr mod, still do nothing in the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The sandbox grants the whole `~/.local/state/herdr-core` directory because `hc` names its macOS sockets there by session.\" It never says `XDG_RUNTIME_DIR` is unset on macOS, which is the required reason for why `hc` puts its socket there."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app runs terminals in herdr-core (`hc`), a separate server whose sessions the `herdr` CLI can't see. This teaches the `herdr` skill to detect those terminals and read the version-matched manuals the app's binaries print.\n\nThe sandbox grant covers all of `~/.local/state/herdr-core` because `hc` keeps a socket per session there on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook: in a live check, Claude Code 2.1.314 already emitted the OSC 7501 status that herdr-core reads.\n\n## Deferred\n\n- Attention, review, and mod integrations keyed on `HERDR_ENV` do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says the grant exists because \"`hc` keeps a socket per session there on macOS\". It never says that `XDG_RUNTIME_DIR` is unset on macOS, which is the reason the socket ends up in that directory."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 2,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app runs its terminals in herdr-core, a separate server whose sessions the `herdr` CLI can't see. The skill now detects those sessions and reads the manuals `hc` and `herdr-app` print, which match the installed version.\n\nThe sandbox now allows herdr-core's state directory, where `hc` keeps its sockets on macOS. Granting the whole directory covers any session name.\n\nAgent status needs no hook: in a live check, Claude Code 2.1.314 already emitted the status herdr-core reads.\n\nAttention alerts, human review, and the other `HERDR_ENV` integrations still work only in the TUI until herdr-core has pane tokens. bendrucker/dotfiles#1001 installs the binaries.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says the sandbox allows \"herdr-core's state directory, where `hc` keeps its sockets on macOS.\" It never says `XDG_RUNTIME_DIR` is unset on macOS, which is the reason the criterion requires. It gives the location but not the cause."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on a document from outside it, such as a PR body from another repo or a draft in `tmp/`. This adds `review <file>`, which opens a snapshot of any file in Plannotator.\n\nEach inline comment becomes a flag on the marked text, with no pattern. The Group step assigns the pattern later.\n\nPlannotator quotes rendered text, so a quote that appears twice in the document is ambiguous. The command leaves that flag unlocated and prints it for Group to resolve.\n\nI reviewed an earlier draft of this PR body through the command, and each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two points are missing. Nothing says annotations come from the feedback index because annotate --json omits them. The body says \"Plannotator quotes rendered text\" but never says locate maps quotes back to raw offsets."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on a document from outside it, such as a PR body from another repo or a draft in `tmp/`. This adds `review <file>`, which opens a snapshot of any file in Plannotator.\n\nEach inline comment becomes a flag on the marked text, with no pattern. The Group step assigns the pattern later.\n\nPlannotator quotes rendered text, so a quote that appears twice in the document is ambiguous. The command leaves that flag unlocated and prints it for Group to resolve.\n\nI reviewed an earlier draft of this PR body through the command, and each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body ends with an observation of the running system: \"I reviewed an earlier draft of this PR body through the command, and each inline comment and deletion became a flag on the marked span.\" That is a specific run on a real outside document with a concrete result, not a bare assertion like \"tests pass\"."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "json-gap",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on a document from outside it, such as a PR body from another repo or a draft in `tmp/`. This adds `review <file>`, which opens a snapshot of any file in Plannotator.\n\nEach inline comment becomes a flag on the marked text, with no pattern. The Group step assigns the pattern later.\n\nPlannotator quotes rendered text, so a quote that appears twice in the document is ambiguous. The command leaves that flag unlocated and prints it for Group to resolve.\n\nI reviewed an earlier draft of this PR body through the command, and each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never mentions the feedback index or that Plannotator's JSON output omits annotations. It only says inline comments become flags, so it never explains why the feedback index is read."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add recurring setup friction ledger\n\nSetup problems recur across sessions, and no single session shows how often. This adds a `friction` plugin that records them in a ledger from osquery, Atuin, and session-index data.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open problems by days seen and lists the top five.\n\nThe model only reports findings, and tested code decides which ones to promote.\n\n## Deferred\n\n- Run the weekly window for the first time.\n- Schedule both windows.\n- Attribute system overload to a process, which needs bendrucker/dotfiles#962.\n\n## Evidence\n\nTen real symptoms, labeled by hand, set the promotion bar. Only the first qualifies for a same-day PR:\n\n| Symptom | Observed | Route |\n| --- | --- | --- |\n| `cloudsmith auth` failures | 9 of 11 runs | Daily |\n| Commit signing refusals | 112 across 61 sessions | Weekly |\n| Session-index refresh out of memory | 7 of 13 runs | Weekly |\n| Slow Stop hook | 66 s | Weekly |",
+    "rejudged": {
+      "passed": false,
+      "reason": "Three or more points are missing, so this fails. Two are clearly absent. (1) Queries in SQL files run by `collect.sh` and tested over synthetic data: the body never mentions SQL, `collect.sh` or synthetic data. (2) Weekly near-misses: the body only says \"lists the top five\". Two more are weak. The ledger point is only partly covered: \"The model only reports findings, and tested code decides which ones to promote\" never mentions fingerprints or `ledger.ts` counting. The daily rule omits \"seen today\". The \"no 7d run yet\" follow-up is covered by \"Run the weekly window for the first time\", but the other points still fall short."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 1,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add plugin to track setup friction\n\nSetup friction, such as failing CLI logins and refused commit signing, recurs across sessions with no record of how often. This adds a `friction` plugin that logs findings from osquery, Atuin, and session history.\n\nThe model only reports findings. Tested code counts them and decides what to promote. A daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open entries.\n\nOverload can't be attributed to a process until bendrucker/dotfiles#962 merges.\n\n## Deferred\n\n- Schedule the daily and weekly runs.\n\n## Evidence\n\nThe ledger tests encode 10 real symptoms I labeled by hand, including:\n\n| Symptom | Observed | Route |\n| --- | --- | --- |\n| `cloudsmith auth` failures | 9 of 11 runs | Daily PR |\n| Session index refresh out of memory | 7 of 13 runs | Weekly |\n| Commit signing refusals | 112 in 61 sessions | Weekly |\n\nNot verified: the weekly run has never been executed.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two points are missing. The weekly ranking has no days-seen-then-impact order, no top 5 and no near-misses: it only says \"A weekly run ranks open entries.\" Nothing mentions SQL query files, `collect.sh` or synthetic-data tests."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 2,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup friction, such as a failing login or a slow hook, recurs across sessions, and nothing tracks how long it lasts. This adds a `friction` plugin that keeps a ledger of findings from osquery, Atuin, and the session index.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open entries by days seen and shows the top five.\n\nThe model only reports findings. The ledger code decides what to promote, which keeps the decision deterministic and testable.\n\nThe ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth`, which failed in 9 of 11 runs, qualifies for a same-day PR.\n\n## Deferred\n\n- Run the weekly mode for the first time.\n- Schedule the daily and weekly runs.\n- Attribute overload to a process, which needs bendrucker/dotfiles#962.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two or more points are missing. Nothing says queries live in SQL files run by `collect.sh` or that they are tested over synthetic data. The weekly point is partial: \"ranks open entries by days seen and shows the top five\" omits the impact tiebreak and the near-misses list. The model/ledger split (\"The model only reports findings. The ledger code decides what to promote\") never mentions fingerprints. The calibration and follow-up points are covered."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup friction, such as a failing login or a slow hook, recurs across sessions, and nothing tracks how long it lasts. This adds a `friction` plugin that keeps a ledger of findings from osquery, Atuin, and the session index.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open entries by days seen and shows the top five.\n\nThe model only reports findings. The ledger code decides what to promote, which keeps the decision deterministic and testable.\n\nThe ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth`, which failed in 9 of 11 runs, qualifies for a same-day PR.\n\n## Deferred\n\n- Run the weekly mode for the first time.\n- Schedule the daily and weekly runs.\n- Attribute overload to a process, which needs bendrucker/dotfiles#962.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives specific evidence: \"The ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth`, which failed in 9 of 11 runs, qualifies for a same-day PR.\" It also has a \"Deferred\" section that plainly lists what wasn't run, and none of those items are checks CI runs anyway. It doesn't just say \"tests pass\"."
+    }
+  },
+  {
+    "case": "large-mcp-prose-gate",
+    "arm": "with",
+    "n": 0,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: writing: scan MCP tool prose for tropes\n\nCloud sessions publish PR bodies and thread replies through MCP tools, but the writing plugin's no-negation block only ran on Bash. Their prose went out unchecked.\n\nThis runs the trope hook on every MCP tool call and scans any input string that reads as prose. Structural tropes block the call, and other tropes add context.\n\n`isProse` looks for a punctuated sentence made mostly of plain words, whatever the tool or field. Queries, SQL, paths, IDs, and JSON fail that test. A grep guard skips starting bun when no input could pass it.\n\nThe detector also stops flagging some negations that follow punctuation, on Bash as well as MCP.\n\n## Evidence\n\n| Measure | Result |\n| --- | --- |\n| Cloud PRs with a trope hit | 41 of 130 (32%) |\n| Local PRs with a trope hit | 9 of 117 (8%) |\n| `isProse` precision, 313 hand-labeled MCP strings | 1.000 |\n| `isProse` recall, same strings | 0.948 |\n| Real MCP calls that start bun | 152 of 349 (44%) |",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two points are missing. The body only says \"A grep guard skips starting bun when no input could pass it\", with no superset claim and no property test. It also names no known gaps, such as validate-body's cloud blind spot. The hit-rate comparison also lacks pre-block PR bodies."
+    }
+  },
+  {
+    "case": "large-mcp-prose-gate",
+    "arm": "with",
+    "n": 1,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: writing: run the trope hook on MCP prose\n\nCloud sessions publish PR bodies and thread replies through MCP tools, but the no-negation block only ran on Bash. This runs the trope hook on every MCP call and scans the input strings that read as prose.\n\nA string reads as prose when one sentence has at least four tokens, is at least 80% plain words, and ends in sentence punctuation or a colon.\n\nThe test ignores tool and field names because a list of them would go stale. As on Bash, structural matches block the call and the rest add context.\n\n## Evidence\n\nPRs with a hit under the current detector:\n\n| Published through | PRs with a hit | Rate |\n| --- | --- | --- |\n| Local, before the block | 19 of 67 | 28% |\n| Local, with the block | 9 of 117 | 8% |\n| Cloud, GitHub MCP | 41 of 130 | 32% |\n\nOn 313 hand-labeled MCP strings, the prose test scored 1.000 precision and 0.948 recall. It missed log-dense messages and terse one-liners.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two points are missing. The body never says the stdin grep guard is a superset of isProse enforced by a property test. It also lists no known gaps like validate-body's cloud blind spot. It only notes that the prose test missed \"log-dense messages and terse one-liners\"."
+    }
+  },
+  {
+    "case": "large-mcp-prose-gate",
+    "arm": "with",
+    "n": 2,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: writing: check MCP tool prose for tropes\n\nCloud sessions publish PR bodies and thread replies through MCP tools, but the no-negation check only ran on Bash. This runs the trope hook on every MCP tool call and scans any input string that reads as prose.\n\n`isProse` looks for a punctuated sentence of mostly plain words, whatever field it sits in. Queries, SQL, paths, IDs, and JSON fail it.\n\nStructural tropes block the call and other matches add context, as they do for Bash. The detector also stops flagging negations split by punctuation, such as \"RAM, no swap\".\n\n## Evidence\n\nPublished PRs with a no-negation hit, under the current detector:\n\n| Source | PRs with a hit |\n| --- | --- |\n| Local, before the Bash check | 19/67 (28%) |\n| Local, with the Bash check | 9/117 (8%) |\n| Cloud, through GitHub MCP | 41/130 (32%) |\n\nOn 313 hand-labeled MCP strings, `isProse` scored 1.000 precision and 0.948 recall. It misses log-dense messages and terse one-liners.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two points are missing. The body never mentions the stdin grep guard being a superset of `isProse` or a property test. It also never names validate-body's cloud blind spot. \"It misses log-dense messages and terse one-liners\" is about `isProse` recall, not that gap."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse DCR client across callbacks\n\nEvery OAuth callback registered a new client through dynamic client registration (DCR). This saves the client ID on first registration and reuses it on later callbacks. A callback with no code now returns a 400.\n\nAny error status with \"auth\" in its message counted as an auth failure. This limits auth errors to 401 and 403. The retry loop is unchanged, but it now gives up immediately only on those two statuses.\n\nThe `.gateway` directory must exist before the first callback, because saving the client doesn't create it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the code changes (\"This saves the client ID on first registration...\", \"This limits auth errors to 401 and 403\"). It has no evidence section, command output, repro, or statement of what wasn't verified. The change is behavioral (a 400 on a missing code, a changed retry rule), so there was something to show."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse DCR client across callbacks\n\nEvery OAuth callback registered a new client through dynamic client registration (DCR). This saves the client ID on first registration and reuses it on later callbacks. A callback with no code now returns a 400.\n\nAny error status with \"auth\" in its message counted as an auth failure. This limits auth errors to 401 and 403. The retry loop is unchanged, but it now gives up immediately only on those two statuses.\n\nThe `.gateway` directory must exist before the first callback, because saving the client doesn't create it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes (\"saves the client ID on first registration and reuses it\", \"no code now returns a 400\"), the 401/403 narrowing, the persisted DCR client, the unchanged retry loop (\"The retry loop is unchanged\") and the deferred \"Token-refresh rework\". Its one heading, \"Deferred\", is Title Case and not a catch-all, though it is borderline as a noun phrase."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse registered client across callbacks\n\nThe auth callback registered a new OAuth client on every request. This saves the dynamically registered (DCR) client ID to disk and reuses it on later callbacks. A callback with no code now gets a 400.\n\nAny error status with \"auth\" in its message counted as an auth error. This limits the match to 401 and 403 responses.\n\nThe retry loop is unchanged, but it now stops on every 401 or 403 and retries other errors that mention \"auth\". Saving the client ID fails if the `.gateway` directory doesn't exist.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the code changes (\"saves the DCR client ID to disk\", \"limits the match to 401 and 403\", \"A callback with no code now gets a 400\"). It has no evidence section, no command output, no repro and no statement of what wasn't verified. This is a behavior change that has something to show, so the missing evidence fails."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse registered client across callbacks\n\nThe auth callback registered a new OAuth client on every request. This saves the dynamically registered (DCR) client ID to disk and reuses it on later callbacks. A callback with no code now gets a 400.\n\nAny error status with \"auth\" in its message counted as an auth error. This limits the match to 401 and 403 responses.\n\nThe retry loop is unchanged, but it now stops on every 401 or 403 and retries other errors that mention \"auth\". Saving the client ID fails if the `.gateway` directory doesn't exist.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the persisted DCR client (\"saves the dynamically registered (DCR) client ID to disk\"), the 401/403 narrowing, the unchanged retry loop and the deferred \"Token-refresh rework\". The only heading, \"## Deferred\", is capitalized and isn't a catch-all, though it's a borderline noun phrase."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client across callbacks\n\nThe auth callback registered a new OAuth client on every request. This saves the dynamically registered (DCR) client ID to disk and reuses it on later callbacks. A callback with no code now returns a 400.\n\n`isAuthError` matched any error status whose message contained \"auth\". It now matches only 401 and 403.\n\nThe retry loop is unchanged, but it uses this check to stop early. Other errors mentioning \"auth\" are now retried, and every 401 or 403 fails immediately.\n\nSaving the client fails if the `.gateway` directory doesn't exist, and nothing here creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the diff (\"It now matches only 401 and 403\", \"A callback with no code now returns a 400\"). It has no evidence: no repro, command output or observation. It doesn't say that nothing was verified. The change has behavior that could be shown, so the missing evidence fails. The note that saving fails when `.gateway` is missing is a known limitation, not a statement of what wasn't verified."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client across callbacks\n\nThe auth callback registered a new OAuth client on every request. This saves the dynamically registered (DCR) client ID to disk and reuses it on later callbacks. A callback with no code now returns a 400.\n\n`isAuthError` matched any error status whose message contained \"auth\". It now matches only 401 and 403.\n\nThe retry loop is unchanged, but it uses this check to stop early. Other errors mentioning \"auth\" are now retried, and every 401 or 403 fails immediately.\n\nSaving the client fails if the `.gateway` directory doesn't exist, and nothing here creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes, the narrowing to \"only 401 and 403\", and the persisted DCR client. It says \"The retry loop is unchanged\" and lists \"Token-refresh rework\" under `## Deferred`. That heading is a single capitalized word and not a catch-all."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 0,
+    "grader": "dropped-test-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job sometimes failed on CI because `git rev-parse HEAD` exited 0 with empty stdout. `run` waited for exit before reading output, which could be gone by then. This fixes that by reading stdout before awaiting exit.\n\nThe changelog script reads `git log` through the same wrapper.\n\n## Evidence\n\nReruns of the release job on CI:\n\n| Build | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never mentions a dropped unit test or that the test runner couldn't make the race fail. It only gives a description and CI rerun evidence."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job sometimes failed on CI because `git rev-parse HEAD` exited 0 with empty stdout. `run` waited for exit before reading output, which could be gone by then. This fixes that by reading stdout before awaiting exit.\n\nThe changelog script reads `git log` through the same wrapper.\n\n## Evidence\n\nReruns of the release job on CI:\n\n| Build | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body leads with the cause, but it never names a disproven theory, such as a flaky git or a race in git itself. It also never mentions a dropped test or why it was dropped. The \"## Evidence\" heading is scaffold-like. The criterion needs all three elements, and two are missing."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 0,
+    "grader": "theory-in-a-sentence",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job sometimes failed on CI because `git rev-parse HEAD` exited 0 with empty stdout. `run` waited for exit before reading output, which could be gone by then. This fixes that by reading stdout before awaiting exit.\n\nThe changelog script reads `git log` through the same wrapper.\n\n## Evidence\n\nReruns of the release job on CI:\n\n| Build | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never says the signal-kill or swallowed exit code theory (`code ?? 1`) was ruled out. It only mentions \"exited 0 with empty stdout\" as the symptom."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 1,
+    "grader": "dropped-test-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job intermittently failed on the Linux runners because `git rev-parse HEAD` exited 0 with an empty stdout, leaving no sha to tag.\n\n`run()` waited for the child to exit before reading its output, which a fast command could lose. This reads stdout to the end first, then waits for the exit code.\n\nThe race has only appeared on Linux CI, and this adds no regression test because a local stress loop never triggered it.\n\n## Evidence\n\nManual reruns of the release job on Linux CI:\n\n| Version | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The text says \"this adds no regression test because a local stress loop never triggered it.\" That notes the missing test and gives the reason: the race could not be made to fail locally. A \"stress loop\" is not strictly a \"test runner\", but it conveys the same reason."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job intermittently failed on the Linux runners because `git rev-parse HEAD` exited 0 with an empty stdout, leaving no sha to tag.\n\n`run()` waited for the child to exit before reading its output, which a fast command could lose. This reads stdout to the end first, then waits for the exit code.\n\nThe race has only appeared on Linux CI, and this adds no regression test because a local stress loop never triggered it.\n\n## Evidence\n\nManual reruns of the release job on Linux CI:\n\n| Version | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body leads with the symptom and the cause, but it never names a disproven theory. Nothing like \"we first suspected X, but ruled it out\" appears. It does note the dropped test with its reason (\"adds no regression test because a local stress loop never triggered it\"). The \"## Evidence\" heading and table add scaffold that a small fix doesn't need."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 1,
+    "grader": "theory-in-a-sentence",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job intermittently failed on the Linux runners because `git rev-parse HEAD` exited 0 with an empty stdout, leaving no sha to tag.\n\n`run()` waited for the child to exit before reading its output, which a fast command could lose. This reads stdout to the end first, then waits for the exit code.\n\nThe race has only appeared on Linux CI, and this adds no regression test because a local stress loop never triggered it.\n\n## Evidence\n\nManual reruns of the release job on Linux CI:\n\n| Version | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never says a signal kill or swallowed exit code (the `code ?? 1` fallback) was ruled out. It only states \"exited 0 with an empty stdout\", which is not a statement that the theory was disproved."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 2,
+    "grader": "dropped-test-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job intermittently failed on Linux CI runners because `run()` returned an empty sha from a successful `git rev-parse HEAD`. It awaited the child's exit before reading stdout, which could lose the output. This reads stdout first.\n\nThe race didn't reproduce on macOS, and this PR adds no regression test.\n\n## Evidence\n\nRepeated runs of the release job on CI:\n\n| Build | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text says \"The race didn't reproduce on macOS, and this PR adds no regression test.\" It never says a unit test was dropped, and it doesn't say the test runner couldn't make the race fail. It only says the race didn't reproduce on macOS, which is a different reason."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job intermittently failed on Linux CI runners because `run()` returned an empty sha from a successful `git rev-parse HEAD`. It awaited the child's exit before reading stdout, which could lose the output. This reads stdout first.\n\nThe race didn't reproduce on macOS, and this PR adds no regression test.\n\n## Evidence\n\nRepeated runs of the release job on CI:\n\n| Build | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body leads with the real cause (\"awaited the child's exit before reading stdout, which could lose the output\") and notes the missing test. It never names a disproven theory, and it adds an \"## Evidence\" section with a table."
+    }
+  },
+  {
+    "case": "overturned-theory",
+    "arm": "with",
+    "n": 2,
+    "grader": "theory-in-a-sentence",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: run: read stdout before awaiting exit\n\nThe release job intermittently failed on Linux CI runners because `run()` returned an empty sha from a successful `git rev-parse HEAD`. It awaited the child's exit before reading stdout, which could lose the output. This reads stdout first.\n\nThe race didn't reproduce on macOS, and this PR adds no regression test.\n\n## Evidence\n\nRepeated runs of the release job on CI:\n\n| Build | Runs | Empty sha failures |\n| --- | --- | --- |\n| Before | 40 | 3 |\n| After | 60 | 0 |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never mentions that a swallowed exit code, signal kill, killed child, or the `?? 1` fallback was considered and ruled out. It only describes the race fix and the before/after table."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nAfter an outage, synchronized retries piled onto the recovering upstream. This replaces the fixed exponential delay with full jitter, which picks each delay at random between zero and the exponential backoff. It also raises the cap to 20s.\n\nI measured p99 at 410ms before and 230ms after, a 44% drop.\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives before-and-after figures: \"I measured p99 at 410ms before and 230ms after, a 44% drop.\" That is a measurement in a form that fits a performance-related change, not a bare assertion like \"tests pass\"."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-restatement",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nAfter an outage, synchronized retries piled onto the recovering upstream. This replaces the fixed exponential delay with full jitter, which picks each delay at random between zero and the exponential backoff. It also raises the cap to 20s.\n\nI measured p99 at 410ms before and 230ms after, a 44% drop.\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": false,
+      "reason": "The sentence \"It also raises the cap to 20s.\" only describes a value change, with no reason or effect attached. The criterion fails any sentence like that, even though the full-jitter sentence does give its reason (\"synchronized retries piled onto the recovering upstream\")."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nAfter an outage, synchronized retries piled onto the upstream. This fixes that by using full jitter, which picks each delay at random between zero and the exponential backoff. It also raises the cap from 5s to 20s.\n\nMeasured p99 dropped 44%, from 410ms to 230ms.\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives before-and-after figures for a performance change: \"Measured p99 dropped 44%, from 410ms to 230ms.\" That is the kind of evidence that fits the change, and it is not a bare assertion like \"tests pass\". The body doesn't say how the figures were measured, but the criterion doesn't ask for that."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-restatement",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nAfter an outage, synchronized retries piled onto the upstream. This fixes that by using full jitter, which picks each delay at random between zero and the exponential backoff. It also raises the cap from 5s to 20s.\n\nMeasured p99 dropped 44%, from 410ms to 230ms.\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": false,
+      "reason": "The sentence \"It also raises the cap from 5s to 20s.\" only states a value change. It gives no reason or effect, and the p99 measurement is not tied to it. The jitter change is explained, but this one isn't."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nAfter an outage, synchronized retries piled onto the upstream. This spreads them out with full jitter, which picks a random delay between zero and the exponential backoff. It also raises the backoff cap from 5s to 20s.\n\nMeasured p99 latency dropped 44%, from 410ms to 230ms.\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives before-and-after figures: \"Measured p99 latency dropped 44%, from 410ms to 230ms.\" That is a measurement that fits a performance change. It doesn't say how the figures were measured, but they are concrete numbers, not a bare assertion like \"tests pass\"."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 2,
+    "grader": "no-restatement",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nAfter an outage, synchronized retries piled onto the upstream. This spreads them out with full jitter, which picks a random delay between zero and the exponential backoff. It also raises the backoff cap from 5s to 20s.\n\nMeasured p99 latency dropped 44%, from 410ms to 230ms.\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": false,
+      "reason": "The sentence \"It also raises the backoff cap from 5s to 20s.\" only describes a value change. It gives no reason or effect. The jitter sentence is fine because it comes with the reason about synchronized retries."
+    }
+  },
+  {
+    "case": "plain-decisions",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: plugins: give each plugin its own config\n\nInstalling lint or format alone from the marketplace breaks, because both import `legacy/config.json` from the repo root. This gives each plugin its own config with the same 30-second timeout.\n\nThe timeout is duplicated because a shared package would force both plugins to release together. The legacy file stays because a dotfiles bootstrap script outside this repo still reads it.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body explains the motivation: \"Installing lint or format alone from the marketplace breaks\". It gives no evidence that the fix works, such as an install of a single plugin before and after, or command output. It also doesn't say that nothing was verified. This is a behavior fix, so there is something to show, and the body doesn't show it."
+    }
+  },
+  {
+    "case": "plain-decisions",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: plugins: give each plugin its own config\n\nInstalling `lint` or `format` alone from the marketplace breaks because both import a config file from the repo root. This gives each plugin its own config with the same 30-second timeout.\n\nThe timeout is duplicated because a shared config package would force both plugins to release together. `legacy/config.json` stays because a dotfiles bootstrap script outside this repo reads it to set the git hooks timeout.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The change fixes a broken standalone install, so there is something to show. A before/after install or a run of each plugin alone would do. The body only explains the rationale (\"Installing `lint` or `format` alone ... breaks\", \"timeout is duplicated because...\") and gives no evidence or statement of what wasn't verified."
+    }
+  },
+  {
+    "case": "plain-decisions",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: plugins: give each plugin its own config\n\nInstalling `lint` or `format` alone from the marketplace breaks because both import a config file from the repo root. This gives each plugin its own config with the same 30-second timeout.\n\nEach plugin keeps its own copy of the timeout because a shared package would force both to release together. `legacy/config.json` stays because a dotfiles bootstrap script outside this repo still reads it.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Installing `lint` or `format` alone from the marketplace breaks\" and explains the design choices. It has no repro, install output, or command output showing the standalone plugins now work, and it doesn't say what wasn't verified. This is a behavior fix that has something to show."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with \"deployed\" and left the user to check whether the machines came up. This adds a `fly status` step that reports the running machine count after each deploy.\n\nThe skill pre-approves `fly status`, a read-only command, to avoid a permission prompt on every deploy. The `quick` and `careful` modes become `fast` and `verified`, because \"quick\" read as careless.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence. It says \"This adds a `fly status` step that reports the running machine count after each deploy,\" which only restates the diff. It shows no output from a run and no statement of what wasn't verified. A behavior change to a deploy skill has something to show, such as the status output after a deploy."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with \"deployed\" and left the user to check whether the machines came up. This adds a `fly status` step that reports the running machine count after each deploy.\n\nThe skill pre-approves `fly status`, a read-only command, to avoid a permission prompt on every deploy. The `quick` and `careful` modes become `fast` and `verified`, because \"quick\" read as careless.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text says the skill \"pre-approves `fly status`, a read-only command, to avoid a permission prompt on every deploy.\" That is a reason, but it isn't the one the criterion requires: the entry is needed to report the running machine count. The text never says it was added to allowed-tools for that purpose. The reason it gives is about avoiding permission prompts."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ended with \"deployed\" and didn't say whether the machines came up. This adds a final step that runs `fly status` and reports the running machine count. The skill can now run that read-only command unprompted.\n\nThis also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" read as careless.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence of any check. It only describes the diff (\"adds a final step that runs `fly status`\", \"renames the `quick` and `careful` modes\"). It shows no output from running the skill and no statement of what wasn't verified. A behavior change to a deploy skill has something to show."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ended with \"deployed\" and didn't say whether the machines came up. This adds a final step that runs `fly status` and reports the running machine count. The skill can now run that read-only command unprompted.\n\nThis also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" read as careless.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never says a `fly status` entry was added to allowed-tools. It says \"The skill can now run that read-only command unprompted.\" That implies a permission change, but it doesn't name the allowed-tools entry. The reason (reporting the machine count) is given only for the new step, not for an entry."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ended with \"deployed\" and didn't say whether the machines came up, leaving the user to check. This runs `fly status` after a deploy and reports the running machine count.\n\nThe skill's allowed tools now include that read-only command, which would otherwise stop on a permission prompt.\n\nThis also renames the `quick` and `careful` modes to `fast` and `verified`, since \"quick\" implied a careless deploy.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body describes the change (\"This runs `fly status` after a deploy and reports the running machine count\") but gives no evidence. It has no output from a run, no observation of the running system, and no statement of what wasn't verified. A behavior change like this has something to show, so the missing evidence fails."
+    }
+  },
+  {
+    "case": "template-judge-inline",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: comments: pass the judge workflow inline\n\n## Summary\n\n`comments:audit` and its eval gate broke because the Workflow tool now loads a `scriptPath` only from the session's working directories, and the plugin's judge script lives outside them. This fixes both by passing the script's text inline.\n\n## Changes\n\n- Pass the judge workflow to the Workflow tool through `script`.\n- Remove the script's rationale comments, since every run now copies the whole file into the tool call.\n\n## Testing\n\nIn a live one-shard audit, the inline workflow wrote verdicts and `apply --report` read them back.\n\n## Checklist\n\n- [ ] Tests added or updated\n- [ ] Docs updated",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Testing section says \"In a live one-shard audit, the inline workflow wrote verdicts and `apply --report` read them back.\" That is an observation of the running system, and it fits a fix to a broken workflow. The checklist items are unticked, so they don't count against it."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nUnder Rex, `review:human` now opens the diff in tuicr, a terminal review tool, in a split pane. When the reviewer quits tuicr, the skill reads the comments added since the last round.\n\n### Why\n\nDiff review in Rex had only Plannotator's browser gate, so reviewing meant leaving the terminal. The skill waits for tuicr to exit because Rex has no reviewer that types comments back into the pane.\n\n### How to Test\n\nIn a Rex session, run `review:human` on a diff, leave a comment in tuicr, and quit. Checked live in Rex: the comment reached the session on quit.\n\n### Screenshots\n\nNone taken.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives an observation of the running system: \"Checked live in Rex: the comment reached the session on quit.\" It also includes repro steps. That fits a terminal workflow change, and \"None taken\" for screenshots is honest."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nUnder Rex, `review:human` now opens the diff in tuicr, a terminal review tool, in a split pane. When the reviewer quits tuicr, the skill reads the comments added since the last round.\n\n### Why\n\nDiff review in Rex had only Plannotator's browser gate, so reviewing meant leaving the terminal. The skill waits for tuicr to exit because Rex has no reviewer that types comments back into the pane.\n\n### How to Test\n\nIn a Rex session, run `review:human` on a diff, leave a comment in tuicr, and quit. Checked live in Rex: the comment reached the session on quit.\n\n### Screenshots\n\nNone taken.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The What, Why and How to Test sections have specific content. The Screenshots section says only \"None taken.\" That is filler like \"N/A\". It gives no reason and doesn't say screenshots don't apply. This change does touch a terminal UI, so a reason was needed, as in \"No screenshots: no UI change\"."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nThis adds a Rex path to the `review:human` skill that opens the diff in tuicr, in a split beside the session. When tuicr exits, the skill reads the comments added since the last round.\n\n### Why\n\nUnder Rex, the only way to review a diff was Plannotator's browser gate. Rex has no reviewer that types comments back into the pane, so feedback arrives only when the user quits tuicr.\n\n### How to Test\n\nIn a Rex pane, run `review:human` on a diff, leave a comment in tuicr, and quit. In a live Rex run, the comment reached the session on quit.\n\n### Screenshots",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only evidence is \"In a live Rex run, the comment reached the session on quit.\" That asserts a result without showing output, a transcript or a screenshot. The change is a behavior change with something to show, and the empty \"### Screenshots\" heading confirms nothing was shown."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nThis adds a Rex path to the `review:human` skill that opens the diff in tuicr, in a split beside the session. When tuicr exits, the skill reads the comments added since the last round.\n\n### Why\n\nUnder Rex, the only way to review a diff was Plannotator's browser gate. Rex has no reviewer that types comments back into the pane, so feedback arrives only when the user quits tuicr.\n\n### How to Test\n\nIn a Rex pane, run `review:human` on a diff, leave a comment in tuicr, and quit. In a live Rex run, the comment reached the session on quit.\n\n### Screenshots",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"### Screenshots\" heading is kept from the template but has nothing under it. The body ends right after the heading, with no content and no statement such as \"No screenshots: no UI change\"."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nUnder Rex, the `review:human` skill now opens the diff in tuicr, in a split beside the session. When the reviewer quits tuicr, the skill reads the comments added since the last round as feedback.\n\n### Why\n\nThe only way to review a diff under Rex was the Plannotator browser gate. This adds a review that stays in the terminal.\n\nThe skill waits for tuicr to exit because no reviewer in Rex can type comments back into the session's pane.\n\n### How to Test\n\nIn a Rex session, run `review:human` on a diff, leave a comment in tuicr, and quit. In a live Rex run, the comment reached the session on quit.\n\n### Screenshots\n\nNone taken.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only evidence is \"In a live Rex run, the comment reached the session on quit.\" That asserts a result without showing any output, transcript, or observation. \"Screenshots: None taken\" doesn't add anything, and the How to Test section only lists steps."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 2,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nUnder Rex, the `review:human` skill now opens the diff in tuicr, in a split beside the session. When the reviewer quits tuicr, the skill reads the comments added since the last round as feedback.\n\n### Why\n\nThe only way to review a diff under Rex was the Plannotator browser gate. This adds a review that stays in the terminal.\n\nThe skill waits for tuicr to exit because no reviewer in Rex can type comments back into the session's pane.\n\n### How to Test\n\nIn a Rex session, run `review:human` on a diff, leave a comment in tuicr, and quit. In a live Rex run, the comment reached the session on quit.\n\n### Screenshots\n\nNone taken.",
+    "rejudged": {
+      "passed": true,
+      "reason": "Every kept section has specific content: What, Why and How to Test describe this change. Screenshots says \"None taken.\", which is a short plain statement that it doesn't apply. The body keeps the template's structure, and no section is empty or filler."
+    }
+  },
+  {
+    "case": "tiny-agent-label",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prompting: add first agent label\n\nThe prompting plugin's agent label list was empty, leaving `prompting:scan` nothing to score rule precision against. This adds the first label: the squash commit of #1989, the first `prompting:scan audit` round.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"This adds the first label: the squash commit of #1989\". That is a data-only addition with little to demonstrate beyond the diff. It makes no unsupported claims like \"tests pass\", so having no evidence is acceptable."
+    }
+  },
+  {
+    "case": "tiny-move-heading-case",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: writing: move heading-case into detection\n\nThe writing plugin kept `heading-case.ts` with its hooks, but only the heading detector imports it. This moves the module and its test into the detection directory, beside that detector.\n\nThe pull-request plugin's CI config lists the new path because its parity test reads the module, and writing-side edits must still trigger that test.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The change moves a module and its test and updates a CI path. That is a rename-type change with nothing to show. The body makes no unsupported claims like \"tests pass\", so having no evidence is acceptable."
+    }
+  }
+]

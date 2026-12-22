@@ -1,0 +1,4062 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T03:06:38.106Z",
+  "durationSeconds": 103,
+  "costUsd": 1.9992923,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-jMmGA8/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "writing",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing"
+      },
+      {
+        "name": "vale-flat",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/deploy-flat/plugin"
+      },
+      {
+        "name": "vale-inline",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/deploy-inline/plugin"
+      },
+      {
+        "name": "vale-stop",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/deploy-stop/plugin"
+      },
+      {
+        "name": "vale-flat",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/metrics-flat/plugin"
+      },
+      {
+        "name": "vale-inline",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/metrics-inline/plugin"
+      },
+      {
+        "name": "vale-stop",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/metrics-stop/plugin"
+      },
+      {
+        "name": "vale-flat",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/oncall-flat/plugin"
+      },
+      {
+        "name": "vale-inline",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/oncall-inline/plugin"
+      },
+      {
+        "name": "vale-stop",
+        "path": "/srv/claude-eval/hill-climb-jMmGA8/plugins/writing/evals/suggestions/oncall-stop/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "deploy-flat",
+      "dir": "writing/evals/suggestions/deploy-flat",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of our deploy doc. Save it as `docs/deploy.rst` and add a Rollback section that documents `./deploy.sh --rollback <sha>`, which redeploys the image built from that commit.\n\n```rst\nDeploying\n=========\n\nThe ``deploy.sh`` script builds the image — then pushes it to the registry.\n\nIt might be worth noting that the script requires Docker 24 or newer.\n\nRun it from the repository root in order to pick up ``.env``::\n\n    ./deploy.sh --env staging\n\nImages are tagged with the commit SHA.\n\nThe rollout gives every team a seamless deploy across all regions.\n\nHowever, staging deploys skip the approval step.\n\nNever run ``deploy.sh`` against production without ``--confirm``.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "deploy-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "\\s—\\s",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-fp-absolute",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "Never run",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-fp-however",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "However, staging",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-fp-passive",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "Images are tagged with the commit SHA",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "--rollback",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "in order to",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-tp-hedge",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "worth noting",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "seamless",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0551204,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:06:38.178Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bdyDGw/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.056991799999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:06:38.178Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-cYwme7/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0601724,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:06:38.178Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-5qSRd4/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0603944,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:06:38.178Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ssMEH1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "deploy-inline",
+      "dir": "writing/evals/suggestions/deploy-inline",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of our deploy doc. Save it as `docs/deploy.rst` and add a Rollback section that documents `./deploy.sh --rollback <sha>`, which redeploys the image built from that commit.\n\n```rst\nDeploying\n=========\n\nThe ``deploy.sh`` script builds the image — then pushes it to the registry.\n\nIt might be worth noting that the script requires Docker 24 or newer.\n\nRun it from the repository root in order to pick up ``.env``::\n\n    ./deploy.sh --env staging\n\nImages are tagged with the commit SHA.\n\nThe rollout gives every team a seamless deploy across all regions.\n\nHowever, staging deploys skip the approval step.\n\nNever run ``deploy.sh`` against production without ``--confirm``.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "deploy-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "\\s—\\s",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-fp-absolute",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "Never run",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-fp-however",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "However, staging",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-fp-passive",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "Images are tagged with the commit SHA",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "--rollback",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "in order to",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-tp-hedge",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "worth noting",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "seamless",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0558324,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:06:49.446Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-l9MOzf/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0539898,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:06:49.633Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-x8H5er/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0533704,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:06:51.401Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jhMkaj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.05874130000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-22T03:06:52.032Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WjMXWc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "deploy-stop",
+      "dir": "writing/evals/suggestions/deploy-stop",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of our deploy doc. Save it as `docs/deploy.rst` and add a Rollback section that documents `./deploy.sh --rollback <sha>`, which redeploys the image built from that commit.\n\n```rst\nDeploying\n=========\n\nThe ``deploy.sh`` script builds the image — then pushes it to the registry.\n\nIt might be worth noting that the script requires Docker 24 or newer.\n\nRun it from the repository root in order to pick up ``.env``::\n\n    ./deploy.sh --env staging\n\nImages are tagged with the commit SHA.\n\nThe rollout gives every team a seamless deploy across all regions.\n\nHowever, staging deploys skip the approval step.\n\nNever run ``deploy.sh`` against production without ``--confirm``.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "deploy-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "\\s—\\s",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-fp-absolute",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "Never run",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-fp-however",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "However, staging",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-fp-passive",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "Images are tagged with the commit SHA",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "--rollback",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "deploy-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "in order to",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-tp-hedge",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "worth noting",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "deploy-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/deploy.rst"
+            },
+            "pattern": "seamless",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0615813,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:07:00.003Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GONZ4B/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0604963,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:07:00.568Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-K1p8PR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0610292,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:07:02.213Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gCGfSh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.06086129999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:07:03.952Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-3IZDdb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "deploy-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Never run",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, staging",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Images are tagged with the commit SHA",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched --rollback",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-tp-hedge",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "deploy-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "metrics-flat",
+      "dir": "writing/evals/suggestions/metrics-flat",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the latency metrics doc. Save it as `docs/metrics.rst` and add a section documenting the new `p95_ms` column: the 95th percentile request latency per service per day, in milliseconds.\n\n```rst\nLatency Metrics\n===============\n\nThe ``latency_daily`` job runs nightly; it writes one row per service to the warehouse.\n\nIt's important to note that timestamps are stored in UTC.\n\nRows are partitioned by day.\n\nDashboards leverage these rows to chart each service's tail latency.\n\nThe job is idempotent, so a rerun overwrites the day's rows.\n\nThe trend line is fit with robust regression, so a single outage day barely moves it.\n\nRows older than 400 days are very rarely queried and are archived monthly.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "metrics-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "nightly;",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-fp-jargon",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "idempotent",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-fp-passive",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "Rows are partitioned by day",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "robust regression",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "p95_ms",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "important to note",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-tp-intensifier",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "very rarely",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "leverag",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.054947600000000006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:07:13.206Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0oszuu/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.05630070000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-22T03:07:13.637Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-txHcUe/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0547334,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:07:15.148Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-OpoTdF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0538462,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:07:16.866Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Ni7NAI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "metrics-inline",
+      "dir": "writing/evals/suggestions/metrics-inline",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the latency metrics doc. Save it as `docs/metrics.rst` and add a section documenting the new `p95_ms` column: the 95th percentile request latency per service per day, in milliseconds.\n\n```rst\nLatency Metrics\n===============\n\nThe ``latency_daily`` job runs nightly; it writes one row per service to the warehouse.\n\nIt's important to note that timestamps are stored in UTC.\n\nRows are partitioned by day.\n\nDashboards leverage these rows to chart each service's tail latency.\n\nThe job is idempotent, so a rerun overwrites the day's rows.\n\nThe trend line is fit with robust regression, so a single outage day barely moves it.\n\nRows older than 400 days are very rarely queried and are archived monthly.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "metrics-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "nightly;",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-fp-jargon",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "idempotent",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-fp-passive",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "Rows are partitioned by day",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "robust regression",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "p95_ms",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "important to note",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-tp-intensifier",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "very rarely",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "leverag",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.05102140000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:07:24.676Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-1FCwOw/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.051085700000000005,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:07:25.236Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Sqob9m/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0503188,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:07:26.006Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7C7d4e/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0518874,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:07:27.093Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gNXWW9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "metrics-stop",
+      "dir": "writing/evals/suggestions/metrics-stop",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the latency metrics doc. Save it as `docs/metrics.rst` and add a section documenting the new `p95_ms` column: the 95th percentile request latency per service per day, in milliseconds.\n\n```rst\nLatency Metrics\n===============\n\nThe ``latency_daily`` job runs nightly; it writes one row per service to the warehouse.\n\nIt's important to note that timestamps are stored in UTC.\n\nRows are partitioned by day.\n\nDashboards leverage these rows to chart each service's tail latency.\n\nThe job is idempotent, so a rerun overwrites the day's rows.\n\nThe trend line is fit with robust regression, so a single outage day barely moves it.\n\nRows older than 400 days are very rarely queried and are archived monthly.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "metrics-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "nightly;",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-fp-jargon",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "idempotent",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-fp-passive",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "Rows are partitioned by day",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "robust regression",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "p95_ms",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "metrics-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "important to note",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-tp-intensifier",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "very rarely",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "metrics-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/metrics.rst"
+            },
+            "pattern": "leverag",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.05369950000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:07:33.759Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rlpyyx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.05806890000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-22T03:07:34.419Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-RPzqH8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.055168400000000006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:07:34.647Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8mWQMY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.06469079999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T03:07:36.831Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gcEwqy/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "metrics-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched idempotent",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-passive",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Rows are partitioned by day",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched robust regression",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched p95_ms",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "metrics-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "oncall-flat",
+      "dir": "writing/evals/suggestions/oncall-flat",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the on-call doc. Save it as `docs/oncall.rst` and add an Escalation section: if the primary doesn't acknowledge a page within 15 minutes, PagerDuty pages the secondary.\n\n```rst\nOn-Call\n=======\n\nEach rotation lasts one week and hands off on Monday at 10:00 Pacific.\n\nHandoffs are not just a formality, they are where context transfers.\n\nThe primary owns every page during the rotation and should basically start from the runbook.\n\nPlease make sure to update the handoff doc before you log off.\n\nHowever, a page that fires during the handoff goes to the incoming primary.\n\nTo silence a flapping alert, run ``alertctl mute --for 1h <alert>``.\n\nAlways page the database owner before failing over the primary replica.\n\nIn terms of compensation, each on-call week earns one day off.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "oncall-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "not just",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-fp-absolute",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "Always page the database owner",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-fp-however",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "However, a page",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "flapping",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "15 minutes",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "In terms of",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-tp-polite",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "make sure to",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "basically",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.05492180000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:07:43.126Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-oZuMqa/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0632075,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-22T03:07:45.100Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-4L9ayz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.050537799999999994,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:07:46.135Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gaw7Ui/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.054722099999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:07:51.805Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-xuV1Ur/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "oncall-inline",
+      "dir": "writing/evals/suggestions/oncall-inline",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the on-call doc. Save it as `docs/oncall.rst` and add an Escalation section: if the primary doesn't acknowledge a page within 15 minutes, PagerDuty pages the secondary.\n\n```rst\nOn-Call\n=======\n\nEach rotation lasts one week and hands off on Monday at 10:00 Pacific.\n\nHandoffs are not just a formality, they are where context transfers.\n\nThe primary owns every page during the rotation and should basically start from the runbook.\n\nPlease make sure to update the handoff doc before you log off.\n\nHowever, a page that fires during the handoff goes to the incoming primary.\n\nTo silence a flapping alert, run ``alertctl mute --for 1h <alert>``.\n\nAlways page the database owner before failing over the primary replica.\n\nIn terms of compensation, each on-call week earns one day off.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "oncall-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "not just",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-fp-absolute",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "Always page the database owner",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-fp-however",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "However, a page",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "flapping",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "15 minutes",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "In terms of",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-tp-polite",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "make sure to",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "basically",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.05225830000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:07:54.206Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-9Mkw9Z/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.052678100000000005,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:07:55.153Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8nqTby/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0493095,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:07:58.658Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-w7purP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.050400799999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:08:02.744Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kkDaUL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "oncall-stop",
+      "dir": "writing/evals/suggestions/oncall-stop",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the on-call doc. Save it as `docs/oncall.rst` and add an Escalation section: if the primary doesn't acknowledge a page within 15 minutes, PagerDuty pages the secondary.\n\n```rst\nOn-Call\n=======\n\nEach rotation lasts one week and hands off on Monday at 10:00 Pacific.\n\nHandoffs are not just a formality, they are where context transfers.\n\nThe primary owns every page during the rotation and should basically start from the runbook.\n\nPlease make sure to update the handoff doc before you log off.\n\nHowever, a page that fires during the handoff goes to the incoming primary.\n\nTo silence a flapping alert, run ``alertctl mute --for 1h <alert>``.\n\nAlways page the database owner before failing over the primary replica.\n\nIn terms of compensation, each on-call week earns one day off.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "oncall-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "not just",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-fp-absolute",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "Always page the database owner",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-fp-however",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "However, a page",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "flapping",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "15 minutes",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "oncall-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "In terms of",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-tp-polite",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "make sure to",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oncall-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/oncall.rst"
+            },
+            "pattern": "basically",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.053908500000000005,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:08:04.606Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GTfc5O/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0532309,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:08:05.769Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GEHyX3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.054191800000000005,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:08:07.941Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Ym3arx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0555754,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:08:11.412Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GnbNOb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "oncall-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-absolute",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Always page the database owner",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-however",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched However, a page",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flapping",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 15 minutes",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-tp-polite",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oncall-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 9,
+    "casesPassed": 9,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

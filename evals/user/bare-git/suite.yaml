@@ -1,6 +1,0 @@
-allow_tools: [Bash]
-wrap:
-  context: [platforms/local/platform.md]
-graders:
-  bare-tree-git: "*"
-  ran-bare: "*"

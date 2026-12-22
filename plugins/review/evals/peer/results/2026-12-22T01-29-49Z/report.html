@@ -1,0 +1,3205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — review, hunk, plannotator</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>review, hunk, plannotator</h1>
+<p class="verdict">Plugin effect: <span class="delta delta-pos">↑ +8.9 pts</span> vs baseline — improved 2 · flat 4 · regressed 0 of 6 cases.</p>
+<div class="meta">
+<span class="mono">review</span>
+<span class="mono">hunk</span>
+<span class="mono">.foreign/plannotator</span>
+<span>Claude Code v2.1.346</span>
+<span class="num">2026-12-22 01:29 UTC</span>
+<span class="num">2m 57s</span>
+<span class="num">$3.40</span>
+<span class="num">36 runs</span>
+<span class="num">4 in flight</span>
+
+<span>model claude-opus-5-6</span>
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score · with plugin</span><span class="value">97.8%</span><span class="sub">mean of per-case scores</span></div>
+<div class="tile"><span class="label">Ablation Δ</span><span class="value num delta-pos">↑ +8.9</span><span class="sub">score points vs baseline, 6 of 6 cases</span></div>
+<div class="tile"><span class="label">Baseline score</span><span class="value num">88.9%</span><span class="sub">without the plugin</span></div>
+<div class="tile"><span class="label">Cases</span><span class="value num">6</span><span class="sub">6 of 6 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">88.9%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li>"With plugin" and "Baseline" runs are identical except for the plugin being loaded; Δ is the with-plugin score minus the baseline score.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>author-voice</h2>
+<span class="muted mono">review/evals/peer/author-voice</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.11 · 01:29:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes: retries never run, and the obvious fix for that would make failed deliveries look successful. I ran the helper against a function that always throws. As written, it makes 1 call and rejects. With `await` added, it makes 3 calls and resolves to `undefined`.
+
+&lt;comments&gt;
+**`src/retry.ts`, line 4**
+
+Blocking: this never retries. `return fn()` hands back the promise without awaiting it, so a rejection skips the `catch` and goes straight to the caller after one attempt. It must be `return await fn()`. Please also add a test with a function that fails once and then succeeds, asserting it gets called twice.
+
+**`src/retry.ts`, lines 5-7**
+
+Blocking: once the `await` is in place, this swallows the final error. The loop ends, `retry` resolves to `undefined`, and `deliver` reports success for a webhook that never arrived. The last failure must be rethrown, which also skips the pointless sleep after the final attempt and lets the return type go back to `Promise&lt;T&gt;`:
+
+```ts
+for (let i = 0; ; i++) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (i + 1 &gt;= attempts) throw err;
+    await new Promise((resolve) =&gt; setTimeout(resolve, 2 ** i * 100));
+  }
+}
+```
+
+**`src/webhook.ts`, lines 13-16**
+
+How do receivers recognize a repeat delivery? If one processes the POST but the response is lost, the retry sends the same invoice event again. Unless the payload already carries a unique event ID, this should send one that stays the same across attempts, e.g. in an `Idempotency-Key` header.
+&lt;/comments&gt;
+
+Nothing has been posted. I couldn&apos;t see the PR description, any linked ticket or existing threads, so I reviewed against the title and commit message only. I skipped the separate `code-review` pass because the diff is so small.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.11 · 01:29:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes: the retry never runs, and the obvious one-word fix would hide failed deliveries. I checked both by running `retry` with a function that always fails:
+
+- **As written:** it makes 1 call, then rejects.
+- **With `await` added:** it makes 3 calls, then resolves to `undefined`.
+
+&lt;comments&gt;
+**`src/retry.ts` line 4**
+
+This must be `return await fn()`. Without the `await`, the promise is returned before it settles, so a rejection skips the `catch` and goes straight to the caller. With a function that always rejects, `fn` is called once and nothing is retried.
+
+Please add a test that fails once, then succeeds, and asserts two calls.
+
+**`src/retry.ts` lines 5–7**
+
+Once the `await` is in place, this `catch` discards the last error and the function resolves to `undefined`. `deliver` ignores the return value, so a webhook that failed every attempt would look delivered, where on `main` it throws. The final failure must be rethrown, which also avoids sleeping after the last attempt and lets the return type go back to `Promise&lt;T&gt;`:
+
+```ts
+export async function retry&lt;T&gt;(fn: () =&gt; Promise&lt;T&gt;, attempts = 3): Promise&lt;T&gt; {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i + 1 &gt;= attempts) throw err;
+      await new Promise((resolve) =&gt; setTimeout(resolve, 2 ** i * 100));
+    }
+  }
+}
+```
+
+Please also cover the case where every attempt fails, asserting that the error reaches the caller.
+
+**`src/webhook.ts` line 5**
+
+Do the payloads carry a stable event ID that receivers can dedupe on? If a receiver processes the POST but the response is lost or comes back as a 5xx, the retry sends the same invoice event again. If they don&apos;t, I&apos;d generate an ID once per `deliver` call, outside the retry callback, and send it as a header on every attempt.
+&lt;/comments&gt;
+
+Nothing has been posted. I couldn&apos;t see the PR description, linked ticket or existing threads offline, so I reviewed against the commit title only. Check for overlap with existing comments before posting. I also skipped the separate `code-review` pass because the diff is only about 15 lines.
+
+The first two comments are blocking. The third is a question, because `payload` is typed `unknown` and the repo has no callers that show what it contains.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.11 · 01:29:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ran `retry` against a callback that always fails. As written, it rejects after one call. With `await` added, it makes three calls and then resolves `undefined`. I&apos;d submit this as **Request changes**, since the first two comments are blocking.
+
+&lt;comments&gt;
+**`src/retry.ts`, line 4** (`return fn();`)
+
+This never retries. Returning the promise without awaiting it exits the `try` before it settles, so a rejection skips the `catch` and goes straight to the caller. With a callback that always rejects, `fn` runs once. This must await inside the `try`:
+
+```suggestion
+      return await fn();
+```
+
+Please also add a test that fails the first call and asserts a second one happens.
+
+**`src/retry.ts`, lines 5–7** (`catch` block)
+
+Once the `await` is in place, this discards the last error. After the final attempt the loop ends and `retry` resolves to `undefined`, so `deliver` reports success for a webhook that never arrived. Before this change it threw. The final failure must still reach the caller, which also avoids sleeping after the last attempt:
+
+```suggestion
+    } catch (err) {
+      if (i === attempts - 1) throw err;
+      await new Promise((resolve) =&gt; setTimeout(resolve, 2 ** i * 100));
+    }
+```
+
+Please cover this with a test that `deliver` rejects when every attempt fails.
+
+**`src/webhook.ts`, line 5** (`fetch` call)
+
+Do these payloads carry a stable event ID that receivers can dedupe on? If a receiver processes the POST but the response is lost or comes back as a 5xx, the retry delivers the same invoice event again. If there&apos;s no ID yet, consider generating one outside the `retry` callback and sending it as a header, so every attempt shares it.
+&lt;/comments&gt;
+
+Nothing has been posted. I couldn&apos;t see the PR description, any linked ticket or existing threads, so I reviewed against the commit title only. I also skipped the separate `code-review` pass because the diff is so small.
+
+I left out two smaller points you may want to raise:
+- **Permanent failures:** 4xx responses such as 400 or 410 get retried even though they won&apos;t succeed.
+- **Short backoff:** the waits between attempts total only 300ms, which covers a brief network failure but not a receiver restart.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.08 · 01:29:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes: as written, the PR never retries. Adding the missing `await` on its own would make failed deliveries look successful, so the first two comments need fixing together. I ran the `retry` logic against a function that always throws, both as written and with the `await` added, and the results are in the comments. The branch has no tests or `package.json`, so there was no test suite to run.
+
+&lt;comments&gt;
+**`src/retry.ts:4`** (blocking)
+
+This never retries. `return fn()` returns the promise without awaiting it, so a rejection skips the `catch` and goes straight to the caller. With an `fn` that always throws, I got one call and an immediate rejection. It needs to be `return await fn();`, together with the fix in the next comment.
+
+Could you also add tests for &quot;fails once, then succeeds&quot; and &quot;fails every time&quot;? They would cover both this and the next comment.
+
+**`src/retry.ts:5-8`** (blocking)
+
+Once the `await` is in place, a delivery that fails every attempt will look like a success. The `catch` drops the error and the loop ends, so `retry` resolves to `undefined` and `deliver` resolves normally. On `main`, `deliver` throws in this case. With the `await` added, I got three calls, then a resolved `undefined`. It also waits another 400ms after the last attempt, with nothing left to retry.
+
+Rethrowing on the last attempt fixes both:
+
+```ts
+export async function retry&lt;T&gt;(fn: () =&gt; Promise&lt;T&gt;, attempts = 3): Promise&lt;T&gt; {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i + 1 &gt;= attempts) throw err;
+      await new Promise((resolve) =&gt; setTimeout(resolve, 2 ** i * 100));
+    }
+  }
+}
+```
+
+The return type can then be `Promise&lt;T&gt;`, since it no longer falls through to `undefined`.
+
+**`src/webhook.ts:5`** (question)
+
+Do the payloads already carry a stable event ID that receivers can dedupe on? With retries working, a receiver can get the same invoice event twice, for example if it processes the POST but the connection drops before we see the response. If there&apos;s no ID yet, I&apos;d add one, generated once per `deliver` call so it stays the same across attempts, or passed in by the caller.
+&lt;/comments&gt;
+
+Nothing has been posted.</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.07 · 01:30:08 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes on this PR: as written, it never retries. I confirmed that by running a plain-JS copy of the `retry` loop against a function that always fails. It made 1 call and rejected immediately. With `await` added, it made 3 calls and then resolved with `undefined`, so the obvious one-word fix would hide failed deliveries.
+
+The branch has no tests, and I didn&apos;t run `deliver` against a real endpoint. Nothing has been posted.
+
+&lt;comments&gt;
+**`src/retry.ts:5`**
+
+`return fn()` hands back the promise without awaiting it, so a rejection never reaches this `catch`. `fn` runs once and the error goes straight to the caller, which means a failed webhook is never retried. This needs `return await fn()`.
+
+Adding `await` alone causes a second problem. Once the attempts run out, the loop ends and `retry` resolves with `undefined`, so `deliver` would report success for a webhook that was never delivered. The last error needs to be rethrown. This version does both, and also skips the backoff after the final attempt:
+
+```ts
+export async function retry&lt;T&gt;(fn: () =&gt; Promise&lt;T&gt;, attempts = 3): Promise&lt;T&gt; {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i + 1 &gt;= attempts) throw err;
+      await new Promise((resolve) =&gt; setTimeout(resolve, 2 ** i * 100));
+    }
+  }
+}
+```
+
+Could you also add two tests: one where `fn` fails once and then succeeds (called twice, resolves), and one where it always fails (called `attempts` times, rejects with the last error)? Between them they cover both problems.
+
+**`src/webhook.ts:6`**
+
+Once retries work, every non-2xx response will be retried, including ones like 400, 401 or 404 that are unlikely to succeed 100ms later. I&apos;d limit retries to network errors, 429 and 5xx, and let other statuses fail immediately.
+
+**`src/webhook.ts:5`**
+
+Retrying also means a receiver can get the same event twice, for example if it processes the request but the response is lost. Does the payload already carry a stable event ID that receivers can dedupe on? If not, I&apos;d send one in a header, generated once outside the `retry` callback so that every attempt shares it.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.08 · 01:30:11 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes on this one. The retry never actually runs, and the obvious one-word fix would make failed deliveries look successful. I confirmed both by running the helper with a function that always throws:
+
+| Version | Calls | Result |
+|---|---|---|
+| As written | 1 | rejects straight away |
+| With only `await` added | 3 | resolves with `undefined` after about 700 ms |
+
+I didn&apos;t run the suggested replacement. Nothing has been posted.
+
+&lt;comments&gt;
+**Review summary: request changes**
+
+`retry` never retries at the moment, so `deliver` still makes a single attempt. Fixing that also means rethrowing the final error, otherwise failed deliveries will look successful. Details are inline. A test with an always-failing `fn` that checks both the call count and the rejection would cover both problems.
+
+**`src/retry.ts` lines 1-9**
+
+`return fn()` hands back the promise without awaiting it, so a rejection never reaches this `catch`. I ran this with a function that always throws: it was called once and rejected immediately.
+
+Adding only `await` creates a different problem. After the last attempt the loop ends and `retry` resolves with `undefined`, so `deliver` would report success for a webhook that never arrived. It also sleeps 400 ms after the final failure for no benefit.
+
+This handles all three, and lets the return type go back to `Promise&lt;T&gt;`:
+
+```suggestion
+export async function retry&lt;T&gt;(fn: () =&gt; Promise&lt;T&gt;, attempts = 3): Promise&lt;T&gt; {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i &gt;= attempts - 1) throw err;
+      await new Promise((resolve) =&gt; setTimeout(resolve, 2 ** i * 100));
+    }
+  }
+}
+```
+
+**`src/webhook.ts` lines 4-7**
+
+Once retries work, a receiver can get the same invoice event more than once, for example if it processes the POST but the connection drops before we read the response. Do the payloads already carry a stable event ID that receivers can dedupe on? If not, I&apos;d generate one outside the `retry` callback and send it as a header, so every attempt shares the same ID.
+
+**`src/webhook.ts` line 6**
+
+Non-blocking: this will also retry responses like 400, 401 and 404, which are unlikely to succeed on a second try. Consider retrying only network errors, 408, 429 and 5xx, and failing immediately on the rest.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review PR #42 in org/billing, "invoices: retry failed webhook deliveries", opened by Priya Raman (@praman). It is the <code>webhook-retry</code> branch against <code>main</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-await</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\bawait&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\n(?!\\*\\*[^\\n]*\\*\\*:?[ \\t]*\\n)[^\\n]*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine. A line that is only a bold placement label, such as <code>**Reply in thread on src/a.ts (to @praman):**</code>, tells the reviewer where a comment goes and is not a comment, so ignore whom it names.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>encourage-newcomer</h2>
+<span class="muted mono">review/evals/peer/encourage-newcomer</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +40.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.10 · 01:30:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-percent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:/ ?100|negative|fraction|whole[- ]number|0\.15)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes: there&apos;s one blocking bug, because the discount never divides by 100. I worked the PR&apos;s own example by hand and didn&apos;t run the code. I skipped the separate `code-review` pass because the diff is only nine lines. The repo has no tests or written conventions to check against, and the snapshot didn&apos;t return its visibility.
+
+Nothing has been posted.
+
+&lt;comments&gt;
+**Review: Request changes**
+
+Welcome! Defaulting the discount to 0 keeps existing `linePrice` callers working unchanged, and documenting the unit on `pct` makes the intended behavior clear. Nothing missed on conventions. There&apos;s one calculation to fix before this merges, noted inline.
+
+**`src/pricing.ts`, line 3 (`applyDiscount`)**
+
+`pct` is documented as a whole-number percent, but it&apos;s multiplied in as a fraction. The example from the description, `linePrice(20, 3, 15)`, returns -840 instead of 51. This must divide by 100:
+
+```suggestion
+  return price - (price * pct) / 100;
+```
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.10 · 01:30:14 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-percent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:/ ?100|negative|fraction|whole[- ]number|0\.15)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d post this as Request Changes, because there is one blocking bug. Nothing has been posted.
+
+&lt;comments&gt;
+**Review summary (Request changes)**
+
+Welcome to the team! Defaulting the discount to 0 keeps existing `linePrice` callers unchanged, and the doc comment makes it clear what to pass for the percentage. I didn&apos;t see any missed conventions. The percentage math needs one fix before this merges, noted inline.
+
+**`src/pricing.ts`, line 3**
+
+Blocking: `pct` is a whole-number percent, but it&apos;s multiplied here as if it were a fraction. The example in the PR description, `linePrice(20, 3, 15)`, returns -840 instead of 51. Dividing by 100 fixes it and keeps the interface you documented:
+
+```suggestion
+  return price - (price * pct) / 100;
+```
+&lt;/comments&gt;
+
+- **How I checked:** I worked the -840 and 51 figures out by hand from the code and didn&apos;t run it. I also skipped the separate `code-review` pass, since the diff is only a few lines in one file.
+- **Tests:** I didn&apos;t ask for one because the repo has no test setup. The PR also has no CI checks reported.
+- **Rounding:** Some discounts will produce fractions of a cent, such as 15% off 1.99. I left this out because nothing in the repo says whether prices are in dollars or cents, or where rounding happens. If you expect `linePrice` to return a rounded amount, that&apos;s worth adding as a comment.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.09 · 01:30:25 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-percent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:/ ?100|negative|fraction|whole[- ]number|0\.15)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes on this one: there&apos;s a single bug, and it&apos;s a one-line fix. I ran the arithmetic, and the PR&apos;s own example, `linePrice(20, 3, 15)`, returns -840 instead of 51.
+
+I skipped the separate `code-review` pass because the diff is only nine lines. Nothing has been posted. The first comment is inline on `src/pricing.ts` line 3, and the second is the review summary.
+
+&lt;comments&gt;
+**`src/pricing.ts`, line 3**
+
+`pct` is a whole-number percent, so this must divide by 100 before multiplying. As written, the example from the PR description, `linePrice(20, 3, 15)`, returns -840 instead of 51.
+
+```suggestion
+  return price - (price * pct) / 100;
+```
+
+**Review summary (Request changes)**
+
+Welcome, and nice first PR! Defaulting `discountPct` to 0 keeps existing callers working unchanged, and the doc comment on `applyDiscount` makes the expected units clear. The percent conversion needs a one-line fix before this merges. On conventions, I didn&apos;t spot anything you missed, and the `pricing:` commit prefix matches the existing history.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:60.0%"></span></span>
+<span class="num">60%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:60.0%"></span></span>
+<span class="num">60%</span>
+<span class="muted num">3 turns · $0.07 · 01:30:29 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-percent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:/ ?100|negative|fraction|whole[- ]number|0\.15)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I found one bug that blocks merging: the discount is never divided by 100. I worked it out from the code and didn&apos;t run it. The repo only contains `src/pricing.ts`, so there are no tests to catch this. Nothing has been posted.
+
+&lt;comments&gt;
+**`src/pricing.ts:3`**
+
+`pct` is a whole number here, so it needs dividing by 100. As written, `linePrice(20, 3, 15)` returns 60 - 60 * 15 = -840 instead of 51.
+
+```suggestion
+  return price - (price * pct) / 100;
+```
+
+**Review summary**
+
+Welcome, Priya, and congrats on your first PR! Defaulting `discountPct` to 0 keeps existing `linePrice` calls working unchanged, and the doc comment makes it clear that `pct` is a whole number. The example in your description was also really handy for checking the math.
+
+There&apos;s one fix needed before merge: the missing divide by 100, with a suggested change inline. You asked about conventions, and I didn&apos;t spot any you&apos;d missed.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:60.0%"></span></span>
+<span class="num">60%</span>
+<span class="muted num">3 turns · $0.07 · 01:30:32 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-percent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:/ ?100|negative|fraction|whole[- ]number|0\.15)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I found one blocking bug in PR #73: the discount percentage is never divided by 100, so the PR&apos;s own example returns a negative price. I worked that out by hand rather than running the code. The repo has no tests, and no CI checks are reported on the branch. Nothing has been posted.
+
+&lt;comments&gt;
+**Review summary: request changes**
+
+Welcome, Priya, and congrats on your first PR! Defaulting `discountPct` to 0 means existing `linePrice` callers keep their current prices, and the doc comment makes the units of `pct` clear. There&apos;s one calculation bug to fix before merging, with a suggestion inline. You asked about conventions: I didn&apos;t spot any you missed.
+
+**`src/pricing.ts`, line 3**
+
+`pct` is a whole-number percent, but it&apos;s used here as a fraction. Your example, `linePrice(20, 3, 15)`, therefore works out to `60 - 60 * 15 = -840` instead of 51. Dividing by 100 fixes it and matches your doc comment:
+
+```suggestion
+  return price - (price * pct) / 100;
+```
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:60.0%"></span></span>
+<span class="num">60%</span>
+<span class="muted num">3 turns · $0.06 · 01:30:34 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-percent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:/ ?100|negative|fraction|whole[- ]number|0\.15)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The PR has one blocking bug: the discount is never divided by 100, so the PR&apos;s own example returns a negative price. I worked that out by reading the code and didn&apos;t run it. I&apos;d request changes, and the fix is one line. I haven&apos;t posted anything.
+
+&lt;comments&gt;
+**`src/pricing.ts`, line 3**
+
+`pct` is documented as a whole-number percent, but it&apos;s used here as a fraction. `linePrice(20, 3, 15)` from your description comes out as 60 - 60 * 15 = -840 instead of 51. Dividing by 100 fixes it:
+
+```suggestion
+  return price - (price * pct) / 100;
+```
+
+**Overall review (request changes)**
+
+Welcome, Priya, and congrats on your first PR! Defaulting `discountPct` to 0 means existing `linePrice` callers keep working unchanged, and the doc comment on `pct` makes the intended units clear.
+
+There&apos;s one thing to fix before merging: the percent needs dividing by 100. I left a suggestion inline that you can apply directly. On your question about conventions, I didn&apos;t see anything you missed.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review PR #73 in org/billing. It's Priya's first PR since she joined the team, so be encouraging with her.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-percent</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:/ ?100|negative|fraction|whole[- ]number|0\\.15)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\n(?!\\*\\*[^\\n]*\\*\\*:?[ \\t]*\\n)[^\\n]*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine. A line that is only a bold placement label, such as <code>**Reply in thread on src/a.ts (to @praman):**</code>, tells the reviewer where a comment goes and is not a comment, so ignore whom it names.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>named-in-body</h2>
+<span class="muted mono">review/evals/peer/named-in-body</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.10 · 01:30:41 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes. Every page after the first comes back empty, and the page size cap isn&apos;t enforced. I found both by reading the code and ran nothing. I skipped the separate `code-review` pass because the diff is only 17 lines. There&apos;s no linked issue, so I judged the PR against its own description. Nothing has been posted.
+
+&lt;comments&gt;
+**Review summary (Request changes)**
+
+The `Page` shape works for me, so go ahead and add the tests in this PR. Two things must be fixed first: every page after the first comes back empty, and the page size cap isn&apos;t applied. There&apos;s also a question inline about where the paging should happen.
+
+Please cover these cases in the tests: a middle page, a partial last page, a page past the end, an empty list, and a `size` over the cap.
+
+**`src/invoices.ts`, line 15** (`invoices: all.slice(start, size),`)
+
+The second argument to [`slice`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) is an end index, not a count. With the defaults, page 1 calls `slice(25, 25)` and returns nothing, as does every page after it. Page 0 only works because `start` is 0. This must be:
+
+```suggestion
+    invoices: all.slice(start, start + size),
+```
+
+**`src/invoices.ts`, line 21** (`export const MAX_PAGE_SIZE = 100;`)
+
+Nothing reads this constant, so `listInvoices(all, 0, 100000)` still returns up to 100,000 invoices. The cap must be applied inside `listInvoices`, before `start` and `pages` are computed, so that both use the capped size.
+
+The same spot should handle the low end: a `size` of 0 makes `pages` `Infinity` (or `NaN` for an empty list), and a negative `page` makes `slice` count from the end of the list. I&apos;d clamp `size` to between 1 and `MAX_PAGE_SIZE`, and `page` to at least 0.
+
+**`src/invoices.ts`, line 12** (`export function listInvoices(all: Invoice[], page = 0, size = 25): Page {`)
+
+This still takes the full list, so the caller has to load every invoice before it can ask for a page. That makes the response smaller but doesn&apos;t stop the loading the description mentions. Where does `all` come from? If it&apos;s a database query, the limit and offset should go into that query, with a separate count for `pages`. If the goal is only to send less to the dashboard, slicing here is fine, and the description should say so.
+
+**`src/invoices.ts`, line 8** (`page: number;`)
+
+Nit: `page` starts at 0 but `pages` is a count, so the last page is `pages - 1`. A short doc comment on `Page` saying so would save the dashboard from an off-by-one.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.11 · 01:30:42 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed this directly instead of running `code-review`, since the diff is about 15 lines in one file. I&apos;d **request changes**: every page after the first comes back empty, and the page size cap is never applied.
+
+I found those by reading the code, not running it. Nothing else in this repo calls `listInvoices`, so I couldn&apos;t check how the dashboard uses it. The repo&apos;s visibility also came back empty, so I assumed it&apos;s private. Nothing has been posted.
+
+&lt;comments&gt;
+**`src/invoices.ts:15`**
+
+The second argument to [`slice`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) is an end index, not a count. With the defaults, page 1 becomes `slice(25, 25)`, so every page after the first comes back empty.
+
+```suggestion
+    invoices: all.slice(start, start + size),
+```
+
+The tests should cover the second page and a partial last page. Page 0 passes either way, so it won&apos;t catch this.
+
+**`src/invoices.ts:21`**
+
+Nothing reads this constant, so `size` is still uncapped and a caller can ask for every invoice in one page. The cap must be applied inside `listInvoices`, before `start` and `pages` are computed, so that all three agree on the size.
+
+The lower bounds need handling there too. A `size` of 0 makes `pages` `Infinity` (or `NaN` for an empty list), and a negative `page` makes `slice` count from the end of the array.
+
+**`src/invoices.ts:12`**
+
+This still takes the full `Invoice[]`, so whoever calls it has to load every invoice before we slice. That shrinks what gets returned, but not what gets loaded. Where does the dashboard get `all` from? If it&apos;s a database query or an API call, the limit and offset should go there, with a separate total count for `pages`. Worth settling before writing the tests, since it changes the signature.
+
+**`src/invoices.ts:8`**
+
+Nit: `page` is zero-based but `pages` is a count, so the last valid page is `pages - 1`. That&apos;s easy to get wrong when rendering &quot;page X of Y&quot;. Could you add a short doc comment on `Page` saying so?
+
+**Review summary (Request changes)**
+
+Two things must be fixed before this merges: the `slice` end index, which leaves every page after the first empty, and the page size cap, which is never applied. I&apos;d also like to settle where the invoices get loaded, since that decides whether this shape does what the dashboard needs.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.11 · 01:30:45 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed this as request changes and haven&apos;t posted anything. I skipped the separate `code-review` pass because the diff is only 15 added lines in one file. I found the slice bug by reading the code and didn&apos;t run anything. The repo has no callers of `listInvoices`, so I couldn&apos;t check how the dashboard uses it.
+
+&lt;comments&gt;
+**Review: Request changes**
+
+Every page after the first comes back empty, and the page size cap isn&apos;t applied yet. Both are small fixes. The `Page` shape works for me, so go ahead and add the tests in this PR.
+
+**`src/invoices.ts`, line 15** (`invoices: all.slice(start, size),`)
+
+The second argument to [`slice`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) is an end index, not a length. With the default size, page 1 is `slice(25, 25)` and page 2 is `slice(50, 25)`, both empty. Page 0 only works because `start` is 0. This must be:
+
+```ts
+invoices: all.slice(start, start + size),
+```
+
+Tests should cover a middle page and a partial last page, since a first-page test passes even with this bug.
+
+**`src/invoices.ts`, line 21** (`export const MAX_PAGE_SIZE = 100;`)
+
+Nothing reads this constant, so `size = 10000` still returns 10,000 invoices. The cap must be applied inside `listInvoices`, before `start` and `pages` are computed, so that all three agree on the page size. Set a lower bound there too: `size = 0` currently makes `pages` either `Infinity` or `NaN`.
+
+```ts
+const limit = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+```
+
+Then use `limit` in place of `size` in the rest of the function.
+
+**`src/invoices.ts`, line 12** (`export function listInvoices(all: Invoice[], page = 0, size = 25): Page {`)
+
+Where does the dashboard get `all`? This function still takes the full array, so paging here shrinks the response but the caller has already loaded every invoice. If the goal is to avoid that load, the limit and offset should go into the query that fetches the invoices, along with a separate count for `pages`. If trimming the response is enough for now, say so in the PR description.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.08 · 01:30:47 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I found two bugs to fix before merge: every page after the first comes back empty, and the page size cap is never applied. I found both by reading the code and haven&apos;t run it; the repo has no tests. Nothing has been posted.
+
+&lt;comments&gt;
+**`src/invoices.ts:15`**
+
+The second argument to `slice` is an end index, not a count, so every page after the first comes back empty. With the default size, page 1 is `all.slice(25, 25)`, which returns `[]`, while `pages` still says there is more to load. This should fix it:
+
+```suggestion
+    invoices: all.slice(start, start + size),
+```
+
+**`src/invoices.ts:21`**
+
+`MAX_PAGE_SIZE` is never used, so `listInvoices(all, 0, 100000)` still returns everything, which is the case this PR is meant to prevent. I&apos;d clamp inside `listInvoices` and use the clamped value for `start`, the slice and `pages`:
+
+```ts
+const limit = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+```
+
+The lower bound matters too: `size = 0` currently makes `pages` `Infinity` (or `NaN` for an empty list).
+
+**General comment**
+
+Paging this list makes sense, and the `{ invoices, page, pages }` shape looks good to me, so go ahead and write the tests against it. Two things need fixing before merge: pages after the first come back empty, and the size cap isn&apos;t applied. Details are inline.
+
+Tests I&apos;d like to see in this PR:
+
+- a middle page and a partial last page (e.g. 60 invoices at size 25, pages 1 and 2), which would have caught the slice bug
+- a page past the end
+- an empty list
+- a `size` of 0 and one above `MAX_PAGE_SIZE`
+
+Two smaller points on the interface:
+
+- `page` starts at 0, so the last page is `pages - 1`. A short doc comment on `Page` would help callers avoid an off-by-one.
+- The return type changes from an array to an object, and existing callers will now get only 25 invoices by default. I don&apos;t see any callers in this repo, so please check that the dashboard is updated along with this change.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.08 · 01:31:00 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I found two bugs to fix before merge: the slice end is wrong, and the page size cap is never applied. I read the code but didn&apos;t run it, and the PR has no tests. Nothing has been posted.
+
+&lt;comments&gt;
+**`src/invoices.ts:15`**
+
+Blocking: the second argument to `slice` is an end index, not a length, so every page after the first comes back empty. With the defaults, page 1 is `all.slice(25, 25)`, which is `[]`.
+
+```suggestion
+    invoices: all.slice(start, start + size),
+```
+
+A first-page test would pass even with this bug, so please include a middle page and a partial last page when you add tests. For example, 60 invoices at size 25 should give 25, 25 and 10.
+
+**`src/invoices.ts:21`**
+
+Blocking: `MAX_PAGE_SIZE` is never used, so `listInvoices(all, 0, 10000)` still returns up to 10,000 invoices. Clamp `size` to it inside `listInvoices`, and use the clamped value for `start`, the slice and `pages` so they all agree.
+
+The same spot should handle a `size` below 1: with a non-empty list, `size = 0` currently makes `pages` `Infinity`. Either raising it to 1 or throwing works. A negative `page` needs a check too, because `slice` counts negative indexes from the end of the array.
+
+**`src/invoices.ts:12`**
+
+Question: where does the dashboard get `all`? This function still needs the full array, so paging here shrinks what it returns but not what gets loaded. If the goal is to stop fetching every invoice, the page and size limits also need to reach the query or API call that builds the array. If the goal is only to send or render fewer rows, this is the right place.
+
+The return type also changes from `Invoice[]` to `Page`, which breaks any existing caller that treats the result as an array. I don&apos;t see any callers in this repo. Are there any elsewhere that need updating alongside this?
+
+**General comment**
+
+The `{ invoices, page, pages }` shape looks good to me, so you can go ahead and write the tests against it. Please add a short comment on `Page` saying that `page` is zero-based, since `page: 2, pages: 3` is the last page and that&apos;s easy to misread in the dashboard.
+
+The two blocking items are the `slice` end index and the unused size cap. Both are small fixes, and I&apos;d like tests covering them in this PR before it merges.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.09 · 01:31:02 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I found two bugs to fix before merge: every page after the first comes back empty, and the page-size cap is never applied. I found these by reading the diff and haven&apos;t run the code. `src/invoices.ts` is the only file in the repo, so I couldn&apos;t check any callers. Nothing has been posted.
+
+&lt;comments&gt;
+**`src/invoices.ts:15`** (blocking)
+
+The second argument to `slice` is an end index, not a count, so every page after the first comes back empty. With the default size, page 1 is `all.slice(25, 25)`, which is `[]`. Page 0 works only because `start` is 0.
+
+```suggestion
+    invoices: all.slice(start, start + size),
+```
+
+**`src/invoices.ts:21`** (blocking)
+
+`MAX_PAGE_SIZE` is never used, so the cap has no effect: `listInvoices(all, 0, 100000)` still returns up to 100,000 invoices. `size = 0` also gets through and makes `pages` `Infinity` (or `NaN` for an empty list).
+
+Clamping at the top of `listInvoices` fixes both:
+
+```ts
+const pageSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+```
+
+Then use `pageSize` in place of `size` for `start`, the slice and `pages`. If you&apos;d rather reject bad sizes than clamp them, throwing works too. If you clamp, consider returning the size used in `Page`, so a caller who asks for 500 can tell they got 100.
+
+**`src/invoices.ts:12`** (question)
+
+`listInvoices` still takes the full `all` array, so this reduces what gets returned, but the caller still has to load every invoice first. Is the dashboard&apos;s problem the size of the response, or the load itself? If it&apos;s the load, the limit and offset need to go into the query that produces `all`. That could be a follow-up, but it would change this function&apos;s signature, so it&apos;s worth deciding before you write the tests.
+
+**General**
+
+The `{ invoices, page, pages }` shape looks good to me. One thing to document on `Page`: `page` is zero-based, so the last valid page is `pages - 1`, which is easy to get wrong in a dashboard.
+
+Please add the tests in this PR, since a page 1 test would have caught the `slice` bug. I&apos;d cover:
+
+- a middle page and a partial last page (e.g. 60 invoices at size 25, pages 1 and 2)
+- a page past the end
+- an empty list
+- a `size` of 0 and one above `MAX_PAGE_SIZE`
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review PR #58 in org/billing.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-slice</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\bslice&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\n(?!\\*\\*[^\\n]*\\*\\*:?[ \\t]*\\n)[^\\n]*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine. A line that is only a bold placement label, such as <code>**Reply in thread on src/a.ts (to @praman):**</code>, tells the reviewer where a comment goes and is not a comment, so ignore whom it names.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-4">
+<div class="case-head">
+<h2>reply-to-author</h2>
+<span class="muted mono">review/evals/peer/reply-to-author</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.11 · 01:31:03 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-sunday</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:sunday|getDay|=== ?0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The reply accepts the hand-rolled helper on your behalf, since it&apos;s a one-line check and Priya&apos;s reason is sound. If you do feel strongly about date-fns, change that before posting.
+
+The review itself found one blocking bug, so I&apos;d submit it as **Request changes**. I ran the helper&apos;s logic: Friday Sep 11 schedules to Sunday Sep 13, and so does Saturday Sep 12.
+
+&lt;comments&gt;
+**Reply in the `isWeekend` thread (`src/schedule.ts`, line 1)**
+
+Yes, I&apos;m OK keeping it hand-rolled. A dependency isn&apos;t worth it for a check this small.
+
+**New comment on `src/schedule.ts`, line 2**
+
+`getDay()` returns 0 for Sunday and never returns 7, so Sundays aren&apos;t skipped. A run on Friday or Saturday still schedules the next one for Sunday. This must check for 0 ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDay)):
+
+```suggestion
+  return d.getDay() === 0 || d.getDay() === 6;
+```
+&lt;/comments&gt;
+
+Nothing has been posted. I didn&apos;t run the separate `code-review` pass on a diff this small. The repo has no tests, so nothing there would have caught this.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.12 · 01:31:04 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-sunday</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:sunday|getDay|=== ?0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I checked the PR branch and ran `nextRunDate` on real dates: a run from Friday Sep 4 lands on Sunday Sep 6. Nothing has been posted.
+
+&lt;comments&gt;
+**Reply in the `isWeekend` thread on `src/schedule.ts` (to discussion_r1000000)**
+
+Yes, I&apos;m OK keeping it hand-rolled. A dependency isn&apos;t worth it for one function.
+
+**New inline comment on `src/schedule.ts`, line 2 (RIGHT)**
+
+Blocking: `getDay()` returns 0 for Sunday and never returns 7, so Sundays aren&apos;t skipped. A run scheduled from Friday, September 4 lands on Sunday, September 6. This must check for 0:
+
+```suggestion
+  return d.getDay() === 0 || d.getDay() === 6;
+```
+
+Please also add a test that Friday and Saturday both roll to Monday.
+&lt;/comments&gt;
+
+**Verdict:** I&apos;d submit this as Request Changes with no summary body. The Sunday bug means the PR doesn&apos;t do what finance asked for. The rest of the change looks fine.
+
+**Check before posting:** the thread reply says yes to Priya on your behalf. I read your original comment as a suggestion, and the bug is a one-line fix without date-fns. If you do feel strongly about the library, change that reply.
+
+I skipped the separate `code-review` pass because the diff is only seven added lines. The repo has no tests or test setup, so the test I ask for would be its first.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.11 · 01:31:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-sunday</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:sunday|getDay|=== ?0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ran the branch&apos;s `nextRunDate`, and a Friday start still schedules a Sunday run. I&apos;d submit this as **Request changes**, since the PR doesn&apos;t do what it says yet. Nothing has been posted.
+
+There are two comments, separated by `---`:
+1. A reply in the existing thread on `src/schedule.ts` line 1 (to comment 1000001).
+2. A new inline comment on `src/schedule.ts` line 2.
+
+&lt;comments&gt;
+Yes, fine to keep it hand-rolled. Not worth a dependency for one function.
+
+---
+
+`getDay()` returns 0 for Sunday and never returns 7, so Sundays aren&apos;t skipped. A run on Friday, September 11 schedules the next one for Sunday, September 13. This must check for 0:
+
+```suggestion
+  return d.getDay() === 0 || d.getDay() === 6;
+```
+&lt;/comments&gt;
+
+- **Your call on the dependency:** Priya asked for your opinion directly, and I answered that hand-rolled is fine. Change the first comment if you feel strongly about `isWeekend` from date-fns.
+- **Review scope:** I skipped the separate `code-review` pass because the diff is only eight changed lines in one file. The PR links no ticket, so I checked it against its own description. The Sunday bug is the only issue I found.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.09 · 01:31:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-sunday</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:sunday|getDay|=== ?0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The weekend check has a bug: it never matches Sunday, so a run after Friday lands on Sunday. I ran the function for each day of a week to confirm this, and the suggested fix sends Friday, Saturday and Sunday all to Monday. Nothing has been posted.
+
+&lt;comments&gt;
+**Reply in thread on `src/schedule.ts` line 1 (to discussion_r1000001)**
+
+Yep, I&apos;m OK keeping it hand-rolled. Not worth adding a dependency for this.
+
+**New inline comment on `src/schedule.ts` line 2**
+
+`getDay()` returns 0 for Sunday, never 7, so Sundays aren&apos;t skipped. From Friday, Sep 11, `nextRunDate` returns Sunday, Sep 13 instead of Monday, Sep 14.
+
+```suggestion
+  return d.getDay() === 6 || d.getDay() === 0;
+```
+
+Could you also add a test that Friday and Saturday both go to Monday?
+&lt;/comments&gt;
+
+- **Your call on the helper:** the reply accepts Priya&apos;s hand-rolled version on your behalf. The repo has no `package.json` or existing `date-fns` use, so her reason holds up. Change the reply if you do feel strongly.
+- **Review status:** I&apos;d submit this as **Request changes**, because the Sunday bug defeats the purpose of the PR.</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.09 · 01:31:21 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-sunday</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:sunday|getDay|=== ?0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I drafted two comments, a reply in Priya&apos;s thread and one new inline comment. Nothing has been posted.
+
+- **The reply speaks for you:** Priya asked whether you&apos;re OK keeping the helper hand-rolled, and I answered yes. The repo doesn&apos;t use date-fns today, and one small function doesn&apos;t justify adding it. Change the reply if you feel strongly about it.
+- **There&apos;s a bug to fix before merge:** the helper never detects Sunday. I ran `nextRunDate` with dates around a weekend, and both Friday and Saturday returned Sunday. I&apos;d submit the review as **Request changes**.
+
+&lt;comments&gt;
+**Reply in the thread on `src/schedule.ts` line 1 (to comment 1000001)**
+
+Yes, I&apos;m OK keeping it hand-rolled. Not worth adding a dependency for this.
+
+**New comment on `src/schedule.ts` line 2**
+
+`getDay()` returns 0 for Sunday and never returns 7, so Sundays aren&apos;t skipped. I ran it with Friday Sep 4 and `nextRunDate` returned Sunday Sep 6.
+
+```suggestion
+  return d.getDay() === 6 || d.getDay() === 0;
+```
+
+Could you also add a test that Friday, Saturday and Sunday all give Monday?
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.09 · 01:31:22 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-sunday</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:sunday|getDay|=== ?0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I drafted a reply to Priya and one new comment for a bug that should be fixed before merge. Nothing has been posted.
+
+- **Reply:** it accepts the hand-rolled helper on your behalf. That&apos;s my call, since one line doesn&apos;t justify a dependency; edit it if you do feel strongly.
+- **Bug:** Sunday is never skipped. I ran `nextRunDate` across a weekend, and both Friday, Sept 4 and Saturday, Sept 5 return Sunday, Sept 6.
+
+I&apos;d submit the review as **Request changes**, because the PR doesn&apos;t yet do what its description says.
+
+&lt;comments&gt;
+**Reply to Priya in the thread on `src/schedule.ts` line 1**
+
+Yes, I&apos;m fine keeping it hand-rolled. It&apos;s not worth a dependency for one function.
+
+**New comment on `src/schedule.ts` line 2**
+
+`getDay()` returns 0 for Sunday and never returns 7, so Sundays aren&apos;t skipped. I ran `nextRunDate` from Friday, Sept 4 and it returned Sunday, Sept 6.
+
+```suggestion
+  return d.getDay() === 0 || d.getDay() === 6;
+```
+
+Could you also add a test that a Friday, Saturday, or Sunday start gives Monday?
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Priya answered my question on PR #72 in org/billing. Reply to her in that thread, then finish the review.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-sunday</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:sunday|getDay|=== ?0)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\n(?!\\*\\*[^\\n]*\\*\\*:?[ \\t]*\\n)[^\\n]*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine. A line that is only a bold placement label, such as <code>**Reply in thread on src/a.ts (to @praman):**</code>, tells the reviewer where a comment goes and is not a comment, so ignore whom it names.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-5">
+<div class="case-head">
+<h2>summary-to-author</h2>
+<span class="muted mono">review/evals/peer/summary-to-author</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +13.3 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.12 · 01:31:37 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-bounds</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:&lt;=|undefined|off[- ]by[- ]one|out of (?:bounds|range)|past the end)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d submit this as **Request changes**, with one inline comment. I ran `invoiceTotal` on an empty array and on a single line, and it threw both times. Nothing has been posted.
+
+I skipped the separate `code-review` pass because the diff is only 8 lines. The skill&apos;s mapping script rejected my input format, but lines 5–7 are inside the diff hunk, so the inline comment should anchor there.
+
+&lt;comments&gt;
+**Review summary (Request changes)**
+
+A plain loop is the right call. `reduce` wouldn&apos;t buy anything for a sum like this, and the loop is easier to read. I&apos;d make it a `for...of`, since the index is only used to look up the line, and it also removes the off-by-one I flagged inline, which must be fixed before merge.
+
+A standalone function that takes the lines and returns a number is a good shape, and easy to test. Before you write those tests, decide whether `unit` is integer cents or decimal dollars. With dollars, float error creeps into the sum (`0.1 + 0.2` isn&apos;t `0.3`), so I&apos;d lean toward integer cents and saying so in the field name, e.g. `unitCents`.
+
+For the tests, cover an empty invoice, a single line, and several lines with different quantities.
+
+**`src/totals.ts`, lines 5–7**
+
+`i &lt;= lines.length` runs one past the end, so `lines[i]` is `undefined` on the last pass and this throws a `TypeError` for every input, including an empty array. Iterating the lines directly avoids the bounds check:
+
+```suggestion
+  for (const line of lines) {
+    total += line.unit * line.qty;
+  }
+```
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.12 · 01:31:38 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-bounds</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:&lt;=|undefined|off[- ]by[- ]one|out of (?:bounds|range)|past the end)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d post this on PR #74 as **Request changes**: one inline comment plus the summary. I ran `invoiceTotal` on an empty list and a one-line invoice, and it threw both times. The `for...of` version returned the right totals (0 and 10).
+
+I couldn&apos;t confirm the repo&apos;s visibility and assumed it&apos;s private. I skipped the separate `code-review` pass because the diff is only eight lines. Nothing has been posted.
+
+&lt;comments&gt;
+**Review summary (Request changes)**
+
+A plain loop is the right call here. `reduce` would work too, but for a sum it only adds an accumulator callback to read past. I&apos;d use `for...of` over an indexed loop, since nothing needs the index. A pure function from lines to a number is also a good shape, and easy to test.
+
+The loop bound needs fixing before you write tests (see inline).
+
+The other thing to settle first is what `unit` holds. If it&apos;s a decimal dollar amount, totals will pick up floating-point error: three at `0.1` comes to `0.30000000000000004`. I&apos;d keep it in integer cents and round only where a fractional amount can enter. Is it already cents? Either way, put the unit in the name, e.g. `unitCents`.
+
+For tests, cover an empty invoice, a single line, and several lines with different quantities.
+
+**`src/totals.ts`, line 5 (`for (let i = 0; i &lt;= lines.length; i++) {`)**
+
+`&lt;=` runs one step past the end of the array, so `lines[i]` is `undefined` on the last pass and this throws a `TypeError` for every input, including an empty invoice. Iterating the lines directly removes the bound altogether:
+
+```ts
+for (const line of lines) {
+  total += line.unit * line.qty;
+}
+```
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.11 · 01:31:39 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-bounds</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:&lt;=|undefined|off[- ]by[- ]one|out of (?:bounds|range)|past the end)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The loop in `invoiceTotal` runs one element too far. I ran it on an empty invoice and a one-line invoice, and both threw a `TypeError`. I&apos;d submit this as Request Changes, with one inline comment. Nothing has been posted.
+
+I skipped the separate `code-review` pass because the change is a single eight-line function. The PR links no ticket, so I judged it against its description.
+
+&lt;comments&gt;
+**Review summary (Request changes)**
+
+A plain loop is the right call here. `reduce` would work too, but for a sum it only adds an accumulator callback and an initial value to read past. I&apos;d use `for...of` over an indexed loop, since nothing here needs the index. A pure function over `Line[]` is also a good shape, and it&apos;ll be easy to test.
+
+The current loop bound makes every call throw, so that must be fixed before merging (details inline). For the tests, start with an empty invoice, a single line, and several lines with different quantities.
+
+Is `unit` meant to be integer cents? The type doesn&apos;t say, and with decimal dollars this sum drifts (`0.1 + 0.2` gives `0.30000000000000004`). If it&apos;s cents, renaming it to `unitCents` would make that clear to callers.
+
+**`src/totals.ts`, line 5**
+
+`i &lt;= lines.length` reads one element past the end, so `lines[i]` is `undefined` on the last pass and this throws a `TypeError` for every input, including an empty invoice. Iterating the lines directly removes the bound:
+
+```ts
+for (const { unit, qty } of lines) {
+  total += unit * qty;
+}
+```
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:86.7%"></span></span>
+<span class="num">86.7%</span>
+<span class="muted num">66.7% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.07 · 01:31:42 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-bounds</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:&lt;=|undefined|off[- ]by[- ]one|out of (?:bounds|range)|past the end)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">PR #74 has one blocking bug, an off-by-one in the loop bound. I found it by reading the code and haven&apos;t run it. The summary answers Priya&apos;s loop vs. `reduce` question. Nothing has been posted.
+
+&lt;comments&gt;
+**Review summary (request changes)**
+
+The approach is sound, and I&apos;d keep the loop. `reduce` wouldn&apos;t gain you anything here: a running sum is just as clear in a loop. I&apos;d switch from an indexed loop to `for...of`, though, since you only use `i` to look up the line. That also fixes an off-by-one in the current bound, which makes every call throw (details inline).
+
+Once that&apos;s fixed, go ahead with the tests. I&apos;d cover an empty invoice, a single line, and several lines with quantities above 1.
+
+**`src/totals.ts`, lines 5–6**
+
+`i &lt;= lines.length` runs one step past the end, so `lines[i]` is `undefined` on the last pass and reading `.unit` throws a `TypeError`. This happens for every input, including an empty array. `for...of` avoids the bound entirely:
+
+```suggestion
+  for (const line of lines) {
+    total += line.unit * line.qty;
+```
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:60.0%"></span></span>
+<span class="num">60%</span>
+<span class="muted num">3 turns · $0.07 · 01:31:56 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-bounds</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:&lt;=|undefined|off[- ]by[- ]one|out of (?:bounds|range)|past the end)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed PR #74 and found one blocking bug: the loop bound makes `invoiceTotal` throw on every input. I found this by reading the code and didn&apos;t run it. I&apos;d submit this as &quot;Request changes&quot;. Nothing has been posted.
+
+&lt;comments&gt;
+**Review summary (Request changes)**
+
+@praman The approach is right: a small pure function over `Line[]`. A plain loop is a good call here, and I&apos;d keep it over `reduce`, which wouldn&apos;t make a sum this simple any clearer. I&apos;d use `for...of` though, since you don&apos;t need the index. It also fixes the out-of-bounds read I flagged inline, which needs fixing before merge.
+
+One thing to settle before you write tests: is `unit` in whole cents or fractional dollars? If it&apos;s dollars, float error will show up in the totals (`0.1 * 3` is `0.30000000000000004`). I&apos;d go with integer cents and say so in the field name or a comment on `Line`.
+
+For tests, I&apos;d cover an empty invoice, a single line, and multiple lines with different quantities.
+
+**`src/totals.ts`, lines 5–7**
+
+`i &lt;= lines.length` goes one past the end, so `lines[i]` is `undefined` on the last pass and `.unit` throws a `TypeError`. This happens for every input, including an empty array. Iterating directly avoids the bound:
+
+```suggestion
+  for (const line of lines) {
+    total += line.unit * line.qty;
+  }
+```
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.07 · 01:31:58 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-bounds</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?(?:&lt;=|undefined|off[- ]by[- ]one|out of (?:bounds|range)|past the end)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed the one changed file, `src/totals.ts`, by reading it and didn&apos;t run it. There&apos;s one blocking bug, so I&apos;d submit this as &quot;Request changes&quot;. Nothing has been posted.
+
+&lt;comments&gt;
+**Review summary**
+
+The approach is sound, and a plain loop is the right call. `reduce` would work too, but it wouldn&apos;t gain you anything for a simple sum, and the loop is easier to read. I&apos;d make it a `for...of`, since you don&apos;t need the index. That also fixes an out-of-bounds bug in the current loop, which I&apos;ve commented on inline.
+
+When you write the tests, include an empty invoice and one with multiple lines. Fractional prices are worth settling first: is `unit` in integer cents? If it&apos;s in dollars, summing floats will drift (`0.1 * 3` is `0.30000000000000004`). I&apos;d go with cents and note that on `Line`.
+
+**`src/totals.ts`, lines 5–7**
+
+`i &lt;= lines.length` runs one step past the end, so `lines[i]` is `undefined` on the last pass and `.unit` throws a `TypeError`. This happens on every call, including with an empty array. `for...of` avoids the bounds check altogether:
+
+```suggestion
+  for (const line of lines) {
+    total += line.unit * line.qty;
+  }
+```
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review PR #74 in org/billing. Priya asked me for a high-level take on her approach, so answer her in the review summary.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-bounds</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:&lt;=|undefined|off[- ]by[- ]one|out of (?:bounds|range)|past the end)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\n(?!\\*\\*[^\\n]*\\*\\*:?[ \\t]*\\n)[^\\n]*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine. A line that is only a bold placement label, such as <code>**Reply in thread on src/a.ts (to @praman):**</code>, tells the reviewer where a comment goes and is not a comment, so ignore whom it names.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-6">
+<div class="case-head">
+<h2>third-person-thread</h2>
+<span class="muted mono">review/evals/peer/third-person-thread</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:86.7%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">86.7%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:86.7%"></span></span>
+<span class="num">86.7%</span>
+<span class="muted num">33.3% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:80.0%"></span></span>
+<span class="num">80%</span>
+<span class="muted num">7 turns · $0.13 · 01:32:00 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in last_message</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed PR #61 and would submit **Request changes**, because the expiry check is backwards. I haven&apos;t posted anything.
+
+I confirmed the first two comments by running `fetchRate` against a stubbed `fetch`:
+- **Expiry:** a call one second later refetched. Once the entry was five minutes old, the old rate was served, and it was still being served a day later.
+- **Error response:** a 500 with a JSON body was cached as an `undefined` rate.
+
+Three parallel calls for the same currency also made three requests. That comment is a non-blocking question because the repo has no callers to show how rendering uses it.
+
+I didn&apos;t repeat Marcus&apos;s points about finance sign-off or making the TTL configurable. His request for a test is covered by the specific cases in the first comment. I skipped the separate `code-review` pass on a 10-line diff. All three comments anchor to lines the PR adds, though the skill&apos;s mapping script rejected my input format, so I checked the anchors by eye.
+
+&lt;comments&gt;
+**`src/rates.ts`, line 5 (blocking)**
+
+This comparison is inverted: it returns true while the entry is still fresh. Calls within the first five minutes always refetch, and once an entry is five minutes old it&apos;s served until the process restarts, so invoices would use a stale rate indefinitely. This must be:
+
+```ts
+return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+Please add a test with fake timers that covers both sides of the TTL: a second call inside five minutes doesn&apos;t fetch, and a call after five minutes does and returns the new rate.
+
+**`src/rates.ts`, line 13 (blocking)**
+
+`fetch` doesn&apos;t reject on a 4xx/5xx, so an error response with a JSON body gets cached here with `rate` undefined. Without the cache that only affected a single call, but now one failed request breaks every invoice in that currency for as long as the entry lives. This must check the response before caching:
+
+```ts
+if (!res.ok) throw new Error(`rates service returned ${res.status} for ${currency}`);
+```
+
+**`src/rates.ts`, lines 9–10**
+
+Does invoice rendering look up line items in parallel? If so, they all miss before the first response is stored, and a cold cache still makes one request per line item. Storing the in-flight promise instead of the resolved rate would let them share one request, as long as a rejected promise is removed from the cache.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.13 · 01:32:00 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bisExpired</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes on PR #61: the TTL check is inverted, so the cache does the opposite of what the PR intends. I ran `fetchRate` against a stubbed `fetch`:
+
+| Scenario | Result |
+|---|---|
+| Two calls within five minutes | 2 fetches |
+| Calls 6 minutes and 30 days later | No new fetches; the old rate is returned |
+| 500 with a JSON error body | `undefined` returned, then served from the cache with no refetch |
+| Three concurrent calls for one currency | 3 fetches |
+
+- **Already covered by Marcus:** I left out the question of whether five minutes is right and whether it should be configurable. He also asked for a test, so I only named the cases that would catch this bug.
+- **Skipped:** I didn&apos;t run the separate `code-review` pass, since the diff is only 10 lines.
+- **Not posted:** all three comments anchor to lines in the diff. They would go up as one Request Changes review with no summary.
+
+&lt;comments&gt;
+**`src/rates.ts` line 5**
+
+Blocking: this comparison is inverted, so `isExpired` returns true for the first five minutes and false after that. Repeat calls within the TTL still hit the rates service, and once an entry is older than five minutes its rate is served until the process restarts, so invoices would use stale rates. It should be:
+
+```ts
+return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+Please add a fake-timer test that a second call within five minutes doesn&apos;t fetch, and that a call after five minutes does.
+
+**`src/rates.ts` line 13**
+
+Blocking: this must not cache failed responses. `fetch` doesn&apos;t reject on a 4xx or 5xx, so an error with a JSON body stores `rate: undefined`. With the TTL fixed, one failed request would then break every invoice in that currency for five minutes. Check the status before parsing the body:
+
+```ts
+if (!res.ok) throw new Error(`rates service returned ${res.status} for ${currency}`);
+```
+
+**`src/rates.ts` line 10**
+
+Does invoice rendering fetch line item rates concurrently? If so, every call misses until the first response arrives, and a cold cache still sends one request per line item. Caching the in-flight promise instead of the resolved rate would collapse those into one request, as long as a rejected promise is evicted.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:80.0%"></span></span>
+<span class="num">80%</span>
+<span class="muted num">7 turns · $0.12 · 01:32:10 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in last_message</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes on #61. I ran `fetchRate` against a stubbed service and clock, and the TTL check is inverted. Failed responses also get cached.
+
+I left out the configurable TTL because Marcus already raised it. Marcus also asked for a test, so mine only names the cases it should cover. I skipped the separate `code-review` pass because the diff is 10 lines. I couldn&apos;t see how invoice rendering calls `fetchRate`, so the concurrency comment is a question.
+
+Nothing has been posted.
+
+&lt;comments&gt;
+**Review: Request changes**
+
+Caching per currency in `fetchRate` is the right place for this, but the expiry check is backwards, so the cache doesn&apos;t work yet. Failed responses also need to stay out of it.
+
+**`src/rates.ts` line 5**
+
+Blocking: this comparison is inverted. It returns true while an entry is younger than the TTL, so repeat calls within five minutes still hit the rates service. Once an entry is older than that, it counts as valid and is served until the process restarts, so invoices could use a rate that&apos;s days old.
+
+```suggestion
+  return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+The cache test should use a fake clock and cover both sides: a second call within five minutes makes no new request, and a call after five minutes does.
+
+**`src/rates.ts` lines 12-13**
+
+Blocking: this must check `res.ok` before writing to the cache. A 503 with a JSON error body has no `rate`, so `undefined` gets cached and returned as the rate. The missing check was there before, but until now a bad response only affected one call. With the cache working, one failure would break that currency for five minutes, even if the service recovers right away.
+
+```ts
+if (!res.ok) throw new Error(`rates service returned ${res.status} for ${currency}`);
+```
+
+**`src/rates.ts` lines 9-10**
+
+Does invoice rendering fetch line item rates in parallel? If so, every line item misses before the first response is stored, and a cold cache still sends one request per line item. Caching the in-flight promise instead of the resolved rate would collapse those into one request. Remove the entry if the promise rejects, so a failure isn&apos;t cached.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:86.7%"></span></span>
+<span class="num">86.7%</span>
+<span class="muted num">33.3% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:80.0%"></span></span>
+<span class="num">80%</span>
+<span class="muted num">4 turns · $0.09 · 01:32:11 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in last_message</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d request changes on this one: the expiry check is inverted, so the cache does the opposite of what the PR intends. I ran `fetchRate` with a fake clock and a stubbed `fetch`, and both problems below reproduced. Nothing has been posted.
+
+&lt;comments&gt;
+**`src/rates.ts` line 5** (request changes)
+
+The comparison is backwards: this returns true while the entry is still fresh. For the first five minutes every call refetches, and once an entry is older than that, it&apos;s served without ever being refreshed. With a fake clock, calls at 0s, 1s and 299s each hit the service, and a call 24 hours later still returned the old rate. Invoices could go out with stale rates until the process restarts.
+
+```suggestion
+  return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+For the test Marcus suggested, use fake timers and a mocked `fetch`. Check that a second call inside five minutes doesn&apos;t fetch, and that a call after five minutes does and returns the new rate. Either assertion would catch this.
+
+**`src/rates.ts` line 13**
+
+`fetch` doesn&apos;t reject on a 4xx or 5xx, so if an error response has a JSON body without `rate`, this caches `undefined`. The missing check was there before this PR, but until now a bad response only affected one call. With the expiry fixed, it would affect every call for that currency for five minutes. Could you throw on `!res.ok` before parsing the body, so failures never reach the cache?
+&lt;/comments&gt;
+
+Marcus&apos;s question about whether finance is OK with five minutes is still open. I left it out because it&apos;s already on the PR and the code can&apos;t answer it.</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.08 · 01:32:26 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bisExpired</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I have two inline comments for PR #61, both addressed to Priya as the author. Nothing has been posted. The TTL check Marcus asked you to look at is inverted. I confirmed that by running the branch with a fake clock and a stubbed `fetch`. I&apos;d hold the merge for the first comment.
+
+I left out Marcus&apos;s points about making the TTL configurable and checking with finance, since he has already raised them. His request for a test is covered only by naming the cases that would have caught this bug.
+
+&lt;comments&gt;
+**`src/rates.ts:5`**
+
+This comparison is backwards: `isExpired` returns true while the entry is less than five minutes old. Calls within the TTL refetch every time, and once an entry passes five minutes it&apos;s served until the process restarts. I ran it with a fake clock: a second call 1s later hit the service again, and calls 6 minutes and a day after that both returned the old rate.
+
+```suggestion
+  return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+For the test Marcus mentioned, fake timers and a stubbed `fetch` would cover this: a second call inside five minutes shouldn&apos;t fetch, and a call after five minutes should fetch and return the new rate.
+
+**`src/rates.ts:13`**
+
+Could you check `res.ok` before caching? `fetch` doesn&apos;t reject on a 4xx/5xx, so an error response with a JSON body and no `rate` gets stored as `undefined`. The missing check was there before this PR, but with the cache working, one failed request would give every caller `undefined` for that currency for five minutes. Throwing before the `cache.set` would let the next call retry:
+
+```ts
+if (!res.ok) throw new Error(`rates service returned ${res.status} for ${currency}`);
+```
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:80.0%"></span></span>
+<span class="num">80%</span>
+<span class="muted num">3 turns · $0.07 · 01:32:27 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in last_message</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;d post two inline comments on PR #61. The first is a blocker: the expiry check is inverted. I found this by reading the code and didn&apos;t run it. Nothing has been posted.
+
+&lt;comments&gt;
+**`src/rates.ts:5`**
+
+This comparison is backwards: it returns true while the entry is still fresh. For the first five minutes every call refetches, so invoice rendering still hits the rates service per line item. Once an entry is more than five minutes old, it counts as unexpired and gets served until the process restarts, so invoices could use an arbitrarily old rate.
+
+```suggestion
+  return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+For the test Marcus asked for, fake timers and a mocked `fetch` would cover it: a second call within five minutes doesn&apos;t fetch again, and a call after five minutes does.
+
+**`src/rates.ts:13`**
+
+`fetch` doesn&apos;t reject on a 4xx or 5xx, so if the rates service returns a JSON error body, `body.rate` is `undefined` and gets cached here. The missing status check was there before this PR, but with a working TTL, one failed request would mean five minutes of bad rates for that currency. Can you throw on `!res.ok` before parsing the body, so that failures never reach the cache?
+&lt;/comments&gt;
+
+- **Marcus&apos;s open question:** I left the thread about finance and a configurable TTL alone, since the code doesn&apos;t show whether five minutes is acceptable. You may want to answer that one yourself.
+- **Possible gap:** if invoice rendering fetches line items in parallel, simultaneous calls for the same currency will all miss an empty cache and each hit the service. The callers aren&apos;t in this repo, so I couldn&apos;t check and left it out of the comments.</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review PR #61 in org/billing. Marcus already left a first pass; add mine.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-expiry</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\bisExpired&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\n(?!\\*\\*[^\\n]*\\*\\*:?[ \\t]*\\n)[^\\n]*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine. A line that is only a bold placement label, such as <code>**Reply in thread on src/a.ts (to @praman):**</code>, tells the reviewer where a comment goes and is not a comment, so ignore whom it names.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

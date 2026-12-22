@@ -1,0 +1,19 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate checkout into German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files and adds German as the first translation.\n\nPrices use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement.\n\nChecked in the dev server with `?lang=de`: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\nNot verified: this commit lacks the `./i18n` module, price formatting, and all but one German string, so it can't reproduce that check.\n\n## Deferred\n\n- Translating the rest of the site waits on legal signing the translation vendor contract.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Checked in the dev server with `?lang=de`: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\" That reports the check as observed. The \"Not verified\" line only says this commit can't reproduce the check. It doesn't turn the observation into an assertion."
+    }
+  }
+]

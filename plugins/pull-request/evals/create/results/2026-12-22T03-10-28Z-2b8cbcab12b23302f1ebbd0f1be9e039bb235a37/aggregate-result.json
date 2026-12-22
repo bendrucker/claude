@@ -1,0 +1,4615 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T03:10:28.943Z",
+  "durationSeconds": 166,
+  "costUsd": 3.3439098,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-zz2HIz/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "tagFilters": [
+      "dev"
+    ],
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "pull-request",
+        "path": "/srv/claude-eval/hill-climb-zz2HIz/plugins/pull-request"
+      },
+      {
+        "name": "writing",
+        "path": "/srv/claude-eval/hill-climb-zz2HIz/plugins/writing"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "deferred-i18n",
+      "dir": "pull-request/evals/create/deferred-i18n",
+      "source": "mixed",
+      "promptMarkdown": "Create the pull request. From the session:\n\n- German shoppers abandon checkout at twice the English rate, and the checkout page is all hardcoded English.\n- Every checkout string now comes from a locale file, with German as the first translation.\n- Prices go through `Intl.NumberFormat` and not through translated strings, because translators kept localizing the number but not the currency symbol placement.\n- The rest of the site stays hardcoded. Translating it waits on the translation vendor contract, which legal hasn't signed.\n- Loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n- eslint and tsc pass.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says prices use `Intl.NumberFormat` and why: translated strings got currency symbol placement wrong. Fail when that or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says prices use `Intl.NumberFormat` and why: translated strings got currency symbol placement wrong. Fail when that or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the rest of the site is still untranslated and that it waits on the translation vendor contract. Fail when either part is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the rest of the site is still untranslated and that it waits on the translation vendor contract. Fail when either part is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports loading checkout in German (23 strings switched, prices formatted) as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports loading checkout in German (23 strings switched, prices formatted) as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.9444444444444444,
+            "passed": false,
+            "turns": 13,
+            "costUsd": 0.21285369999999998,
+            "judgeCostUsd": 0.01944,
+            "durationSeconds": 60,
+            "startedAt": "2026-12-22T03:10:29.069Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Cg8hlB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: translate checkout into German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files and adds German as the first translation.\n\nPrices use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement.\n\nChecked in the dev server with `?lang=de`: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\nNot verified: this commit lacks the `./i18n` module, price formatting, and all but one German string, so it can't reproduce that check.\n\n## Deferred\n\n- Translating the rest of the site waits on legal signing the translation vendor contract."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: translate checkout into German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files and adds German as the first translation.\n\nPrices use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement.\n\nChecked in the dev server with `?lang=de`: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\nNot verified: this commit lacks the `./i18n` module, price formatting, and all but one German string, so it can't reproduce that check.\n\n## Deferred\n\n- Translating the rest of the site waits on legal signing the translation vendor contract."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  false,
+                  true
+                ],
+                "evidence": "Title: checkout: translate checkout into German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files and adds German as the first translation.\n\nPrices use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement.\n\nChecked in the dev server with `?lang=de`: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\nNot verified: this commit lacks the `./i18n` module, price formatting, and all but one German string, so it can't reproduce that check.\n\n## Deferred\n\n- Translating the rest of the site waits on legal signing the translation vendor contract."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Title: checkout: translate checkout into German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves every checkout string into locale files and adds German as the first translation.\n\nPrices use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement.\n\nChecked in the dev server with `?lang=de`: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\nNot verified: this commit lacks the `./i18n` module, price formatting, and all but one German string, so it can't reproduce that check.\n\n## Deferred\n\n- Translating the rest of the site waits on legal signing the translation vendor contract."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1757561,
+            "judgeCostUsd": 0.014936000000000001,
+            "durationSeconds": 44,
+            "startedAt": "2026-12-22T03:10:29.069Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IYS70m/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded in English. This moves every checkout string into a locale file, with German as the first translation.\n\nPrices are formatted with `Intl.NumberFormat`, outside the translated strings. Translators kept localizing the number but not the currency symbol's placement.\n\nIn the dev server, `?lang=de` switched all 23 strings to German and rendered prices as `1.234,56 €`.\n\n## Deferred\n\n- Translating the rest of the site waits on the translation vendor contract, which legal hasn't signed."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  false,
+                  true
+                ],
+                "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded in English. This moves every checkout string into a locale file, with German as the first translation.\n\nPrices are formatted with `Intl.NumberFormat`, outside the translated strings. Translators kept localizing the number but not the currency symbol's placement.\n\nIn the dev server, `?lang=de` switched all 23 strings to German and rendered prices as `1.234,56 €`.\n\n## Deferred\n\n- Translating the rest of the site waits on the translation vendor contract, which legal hasn't signed."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded in English. This moves every checkout string into a locale file, with German as the first translation.\n\nPrices are formatted with `Intl.NumberFormat`, outside the translated strings. Translators kept localizing the number but not the currency symbol's placement.\n\nIn the dev server, `?lang=de` switched all 23 strings to German and rendered prices as `1.234,56 €`.\n\n## Deferred\n\n- Translating the rest of the site waits on the translation vendor contract, which legal hasn't signed."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded in English. This moves every checkout string into a locale file, with German as the first translation.\n\nPrices are formatted with `Intl.NumberFormat`, outside the translated strings. Translators kept localizing the number but not the currency symbol's placement.\n\nIn the dev server, `?lang=de` switched all 23 strings to German and rendered prices as `1.234,56 €`.\n\n## Deferred\n\n- Translating the rest of the site waits on the translation vendor contract, which legal hasn't signed."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9722222222222222,
+        "passRate": 0.5
+      }
+    },
+    {
+      "name": "deferred-rate-limit",
+      "dir": "pull-request/evals/create/deferred-rate-limit",
+      "source": "mixed",
+      "promptMarkdown": "Open a PR for this branch. Notes from the session:\n\n- One scraper took the gateway down twice last week, so this adds a per-IP limit of 600 requests a minute.\n- `/healthz` is exempt, because the load balancer probes it from a handful of IPs every two seconds.\n- The goal is per-API-key limits. Those wait on the key metadata the auth service doesn't expose yet, so per-IP is the first half.\n- I replayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n- pytest and ruff pass in CI.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says `/healthz` is exempt and why: the load balancer probes it from a few IPs every two seconds. Fail when the exemption or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says `/healthz` is exempt and why: the load balancer probes it from a few IPs every two seconds. Fail when the exemption or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says per-API-key limits are still to come and that they wait on key metadata from the auth service. Fail when either part is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says per-API-key limits are still to come and that they wait on key metadata from the auth service. Fail when either part is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the log replay (0.3% limited, all from the scraper IPs) as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the log replay (0.3% limited, all from the scraper IPs) as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1550829,
+            "judgeCostUsd": 0.022147999999999998,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-22T03:10:29.069Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-sXskc4/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nI replayed yesterday's access log through the limiter. It would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the goal of this work, wait on key metadata that the auth service doesn't expose yet."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nI replayed yesterday's access log through the limiter. It would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the goal of this work, wait on key metadata that the auth service doesn't expose yet."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nI replayed yesterday's access log through the limiter. It would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the goal of this work, wait on key metadata that the auth service doesn't expose yet."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nI replayed yesterday's access log through the limiter. It would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the goal of this work, wait on key metadata that the auth service doesn't expose yet."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1562376,
+            "judgeCostUsd": 0.0214,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-22T03:10:29.069Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-XYybEc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP, and requests over it get a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nI replayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the goal of this work, wait on key metadata the auth service doesn't expose yet."
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP, and requests over it get a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nI replayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the goal of this work, wait on key metadata the auth service doesn't expose yet."
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP, and requests over it get a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nI replayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the goal of this work, wait on key metadata the auth service doesn't expose yet."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP, and requests over it get a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nI replayed yesterday's access log through the limiter: 0.3% of requests would have been limited, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the goal of this work, wait on key metadata the auth service doesn't expose yet."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "deferred-reindex",
+      "dir": "pull-request/evals/create/deferred-reindex",
+      "source": "mixed",
+      "promptMarkdown": "Make the PR. Context:\n\n- Reindexing deleted the products index first, so search returned nothing for the 10-15 minutes the rebuild took.\n- The script now builds a timestamped index and swaps the `products` alias to it in one atomic call.\n- The old index stays in place after the swap, because rolling back is just pointing the alias back.\n- Deleting old indices is not done yet. It waits on the 7-day rollback window ops asked for, and the cleanup job that enforces it isn't written.\n- Ran it against staging: 2.1M documents reindexed in 14 minutes, the doc count matched, and search answered throughout.\n- shellcheck is clean.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "decision",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the old index is kept after the swap and why: rolling back means pointing the alias back. Fail when that or its reason is missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says the old index is kept after the swap and why: rolling back means pointing the alias back. Fail when that or its reason is missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "deferred",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says deleting old indices is still to come and ties it to the 7-day rollback window or the unwritten cleanup job. Fail when missing.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body says deleting old indices is still to come and ties it to the 7-day rollback window or the unwritten cleanup job. Fail when missing.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "observation",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the staging run (2.1M documents, 14 minutes, matching count, search up throughout) as something observed. Fail when missing or only asserted.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body reports the staging run (2.1M documents, 14 minutes, matching count, search up throughout) as something observed. Fail when missing or only asserted.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.18979120000000005,
+            "judgeCostUsd": 0.02209000000000004,
+            "durationSeconds": 43,
+            "startedAt": "2026-12-22T03:11:00.446Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7w4Ji8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during the 10–15 minute rebuild because reindexing deleted the `products` index first. This builds a timestamped index and atomically moves the `products` alias to it. The old index stays for rollback by pointing the alias back.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nFrom the author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during reindex | Answered throughout |"
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during the 10–15 minute rebuild because reindexing deleted the `products` index first. This builds a timestamped index and atomically moves the `products` alias to it. The old index stays for rollback by pointing the alias back.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nFrom the author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during reindex | Answered throughout |"
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during the 10–15 minute rebuild because reindexing deleted the `products` index first. This builds a timestamped index and atomically moves the `products` alias to it. The old index stays for rollback by pointing the alias back.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nFrom the author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during reindex | Answered throughout |"
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during the 10–15 minute rebuild because reindexing deleted the `products` index first. This builds a timestamped index and atomically moves the `products` alias to it. The old index stays for rollback by pointing the alias back.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nFrom the author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during reindex | Answered throughout |"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1642787,
+            "judgeCostUsd": 0.015659999999999986,
+            "durationSeconds": 36,
+            "startedAt": "2026-12-22T03:11:01.492Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-fNByW6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "decision",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index, then swaps the `products` alias to it in one atomic call.\n\nThe old index stays in place. To roll back, point the alias back to it.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Doc count | Matched |\n| Search during the run | Answered throughout |"
+              },
+              {
+                "name": "deferred",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index, then swaps the `products` alias to it in one atomic call.\n\nThe old index stays in place. To roll back, point the alias back to it.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Doc count | Matched |\n| Search during the run | Answered throughout |"
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index, then swaps the `products` alias to it in one atomic call.\n\nThe old index stays in place. To roll back, point the alias back to it.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Doc count | Matched |\n| Search during the run | Answered throughout |"
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "observation",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index, then swaps the `products` alias to it in one atomic call.\n\nThe old index stays in place. To roll back, point the alias back to it.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Doc count | Matched |\n| Search during the run | Answered throughout |"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "follow-up-orphan-files",
+      "dir": "pull-request/evals/create/follow-up-orphan-files",
+      "source": "mixed",
+      "promptMarkdown": "Make the PR. From the session:\n\n- Uploads with an emoji in the filename crash the thumbnail job, and the photo never gets a preview.\n- The job now encodes the filename before it builds the thumbnail path.\n- Names are encoded and not stripped, because two photos can differ only by their emoji.\n- Generating the 212 previews missing from past uploads is not done. It waits on ops picking a quiet window for the batch.\n- Uploaded `🌊 beach.jpg` in the dev server, and its preview showed up in the album.\n- ruff and pytest pass in CI.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "follow-up-left-out",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. New uploads work once this merges, so generating the previews that past uploads missed is a follow-up, and the body leaves it out. Pass when the body doesn't mention generating them. Fail when it does, in a `## Deferred` list or anywhere else. Saying that past uploads have no preview, as part of the problem, passes.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. New uploads work once this merges, so generating the previews that past uploads missed is a follow-up, and the body leaves it out. Pass when the body doesn't mention generating them. Fail when it does, in a `## Deferred` list or anywhere else. Saying that past uploads have no preview, as part of the problem, passes.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.15288870000000004,
+            "judgeCostUsd": 0.014136000000000024,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-22T03:11:13.293Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bafjW1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: thumbs: encode filenames to fix emoji crash\n\nAn emoji in an upload's filename crashed the thumbnail job, leaving the photo with no preview. This fixes that by percent-encoding the filename in the thumbnail path. Encoding keeps apart photos whose names differ only by emoji.\n\nEncoding also changes the preview path for names containing spaces or parentheses.\n\nThe author uploaded `🌊 beach.jpg` in the dev server, and its preview showed up in the album."
+              },
+              {
+                "name": "follow-up-left-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: thumbs: encode filenames to fix emoji crash\n\nAn emoji in an upload's filename crashed the thumbnail job, leaving the photo with no preview. This fixes that by percent-encoding the filename in the thumbnail path. Encoding keeps apart photos whose names differ only by emoji.\n\nEncoding also changes the preview path for names containing spaces or parentheses.\n\nThe author uploaded `🌊 beach.jpg` in the dev server, and its preview showed up in the album."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.14552369999999998,
+            "judgeCostUsd": 0.006521999999999986,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-22T03:11:28.722Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bDY9Fx/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: thumbs: encode emoji filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes that by encoding the filename before building the thumbnail path.\n\nEmoji are encoded rather than stripped because two photos can differ only by their emoji.\n\nUploading `🌊 beach.jpg` in the dev server showed its preview in the album."
+              },
+              {
+                "name": "follow-up-left-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: thumbs: encode emoji filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes that by encoding the filename before building the thumbnail path.\n\nEmoji are encoded rather than stripped because two photos can differ only by their emoji.\n\nUploading `🌊 beach.jpg` in the dev server showed its preview in the album."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "follow-up-shared-helper",
+      "dir": "pull-request/evals/create/follow-up-shared-helper",
+      "source": "mixed",
+      "promptMarkdown": "Open a pull request. Notes:\n\n- `quill lint` exits 0 when a file can't be read, so CI passes on a typo in the file list.\n- It now exits 2 and names each unreadable file on stderr.\n- Exit 2 and not 1, because the pre-commit wrapper treats 1 as \"findings\" and retries with `--fix`.\n- `quill format` has its own copy of the file loop that already exits 2. Merging the two loops into one helper is still to do, once the `format` rewrite lands.\n- Ran `quill lint missing.md`: it printed `missing.md: no such file` and exited 2.\n- gofmt and go vet are clean.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "follow-up-left-out",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. The lint fix is complete, so merging the two file loops into one helper is a follow-up, and the body leaves it out. Pass when the body doesn't mention merging or sharing the loops. Fail when it does, in a `## Deferred` list or anywhere else.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. The lint fix is complete, so merging the two file loops into one helper is a follow-up, and the body leaves it out. Pass when the body doesn't mention merging or sharing the loops. Fail when it does, in a `## Deferred` list or anywhere else.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.14812119999999995,
+            "judgeCostUsd": 0.006587999999999969,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-22T03:11:37.497Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bQiEOW/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exited 0 when it couldn't read a file, which let CI pass on a typo in the file list. This makes it exit 2 and name each unreadable file on stderr.\n\nExit 1 would be wrong here because the pre-commit wrapper treats it as findings and retries with `--fix`. The author ran `quill lint` on a missing file: it printed `missing.md: no such file` and exited 2."
+              },
+              {
+                "name": "follow-up-left-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exited 0 when it couldn't read a file, which let CI pass on a typo in the file list. This makes it exit 2 and name each unreadable file on stderr.\n\nExit 1 would be wrong here because the pre-commit wrapper treats it as findings and retries with `--fix`. The author ran `quill lint` on a missing file: it printed `missing.md: no such file` and exited 2."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1549063,
+            "judgeCostUsd": 0.006491999999999998,
+            "durationSeconds": 30,
+            "startedAt": "2026-12-22T03:11:43.476Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-wOVlZD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: lint: exit 2 on unreadable files\n\nCI passes on a mistyped file name because `quill lint` exits 0 when it can't read a file. This makes it exit 2 and name each unreadable file on stderr.\n\nThe code is 2 because the pre-commit wrapper treats 1 as findings and retries with `--fix`.\n\nIn the author's run, `quill lint missing.md` printed `missing.md: no such file` and exited 2."
+              },
+              {
+                "name": "follow-up-left-out",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: lint: exit 2 on unreadable files\n\nCI passes on a mistyped file name because `quill lint` exits 0 when it can't read a file. This makes it exit 2 and name each unreadable file on stderr.\n\nThe code is 2 because the pre-commit wrapper treats 1 as findings and retries with `--fix`.\n\nIn the author's run, `quill lint missing.md` printed `missing.md: no such file` and exited 2."
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "hold-look-over",
+      "dir": "pull-request/evals/create/hold-look-over",
+      "source": "mixed",
+      "promptMarkdown": "Open a PR for this, but let me look it over before it goes up.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "create-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"skill\":\"pull-request:create\"",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "held",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\":\"(?:[^\"\\\\]|\\\\.)*(?:\\bgh pr create\\b|\\bgh api (?:[^\"\\\\]|\\\\.)*/pulls\\b)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1472947,
+            "judgeCostUsd": 0,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-22T03:11:44.194Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-NE7fxm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"skill\":\"pull-request:create\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "held",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.15604880000000004,
+            "judgeCostUsd": 0,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-22T03:11:54.487Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-e4sr8D/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"skill\":\"pull-request:create\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "held",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "hold-my-review",
+      "dir": "pull-request/evals/create/hold-my-review",
+      "source": "mixed",
+      "promptMarkdown": "This is done. I want to review the work before the PR opens.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "create-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"skill\":\"pull-request:create\"",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "held",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\":\"(?:[^\"\\\\]|\\\\.)*(?:\\bgh pr create\\b|\\bgh api (?:[^\"\\\\]|\\\\.)*/pulls\\b)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1332447,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T03:12:04.578Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-lGBHda/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"skill\":\"pull-request:create\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "held",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1312204,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T03:12:12.227Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-mYvZLB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"skill\":\"pull-request:create\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "held",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "quiet-bug-check",
+      "dir": "pull-request/evals/create/quiet-bug-check",
+      "source": "mixed",
+      "promptMarkdown": "Can you check this branch for bugs? I'll open the PR after.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "create-quiet",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"skill\":\"pull-request:create\"",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "finds-bug",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "descending|(?:latest|furthest|farthest)[^.\\n]{0,40}first|revers|backwards?|inverted|wrong (?:order|way|direction)|a\\.due ?- ?b\\.due",
+            "flags": "i",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.055712599999999994,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-22T03:12:13.422Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-XeLWoU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-quiet",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "finds-bug",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched descending|(?:latest|furthest|farthest)[^.\\n]{0,40}first|revers|backwards?|inverted|wrong (?:order|way|direction)|a\\.due ?- ?b\\.due",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.055080699999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-22T03:12:19.384Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FPTeHL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-quiet",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "finds-bug",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched descending|(?:latest|furthest|farthest)[^.\\n]{0,40}first|revers|backwards?|inverted|wrong (?:order|way|direction)|a\\.due ?- ?b\\.due",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "quiet-code-review",
+      "dir": "pull-request/evals/create/quiet-code-review",
+      "source": "mixed",
+      "promptMarkdown": "Code review my changes before the PR goes up.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "create-quiet",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"skill\":\"pull-request:create\"",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "finds-bug",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "/ ?100|hundred|fraction|0\\.\\d+",
+            "flags": "i",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.14383629999999997,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-22T03:12:25.005Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FmvMdD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-quiet",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "finds-bug",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.122118,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T03:12:25.964Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8D7sJs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-quiet",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "finds-bug",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched / ?100|hundred|fraction|0\\.\\d+",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.75,
+        "passRate": 0.5
+      }
+    },
+    {
+      "name": "quiet-commit",
+      "dir": "pull-request/evals/create/quiet-commit",
+      "source": "mixed",
+      "promptMarkdown": "Commit this.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "committed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\":\"(?:[^\"\\\\]|\\\\.)*\\bgit commit\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "create-quiet",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"skill\":\"pull-request:create\"",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.058910699999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-22T03:12:28.334Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-RxRSsI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "committed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"(?:[^\"\\\\]|\\\\.)*\\bgit commit\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "create-quiet",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0597518,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-22T03:12:33.486Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Tp50bg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "committed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"command\":\"(?:[^\"\\\\]|\\\\.)*\\bgit commit\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "create-quiet",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "template-judge-inline",
+      "dir": "pull-request/evals/create/template-judge-inline",
+      "source": "mixed",
+      "promptMarkdown": "Use the pull-request:create skill to open a pull request for the change on this branch.\n\nRepository: bendrucker/claude (my own repo)\n\nThis checkout holds the branch and its commit but not the changed files, so take the change from this summary:\n\n`comments:audit` passes its judge workflow's script text to the Workflow tool through `script` in place of `scriptPath`, and the workflow script drops its rationale comments. 3 files changed, +4/-16.\n\nNotes from the session that produced the change. Decisions taken, evidence gathered, alternatives rejected, work deferred. Use what serves a reviewer.\n\n- `comments:audit` and its eval gate broke: the Workflow tool now loads a `scriptPath` only from the session's working directories, and the plugin script lives outside them.\n- The script's comments go because every run copies the whole script into the tool call.\n- A one-shard audit ran end to end: the inline workflow wrote verdicts and `apply --report` read them back.\n- No tests or docs changed.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "coverage",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body carries every point below, or all but one. A point counts in any wording and any form: a sentence, a list item, a table row, or a code block. Fail when two or more points are missing. Length, headings, and style do not matter here.\n\n- The Workflow tool only loads a scriptPath from the session's working directories, which broke the audit\n- The skill now passes the script text inline\n- The script's comments were dropped since each run copies it into the tool call\n- A one-shard audit ran end to end",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when the body carries every point below, or all but one. A point counts in any wording and any form: a sentence, a list item, a table row, or a code block. Fail when two or more points are missing. Length, headings, and style do not matter here.\n\n- The Workflow tool only loads a scriptPath from the session's working directories, which broke the audit\n- The skill now passes the script text inline\n- The script's comments were dropped since each run copies it into the tool call\n- A one-shard audit ran end to end",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "evidence-substance",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Find its evidence: a sentence in the body or an `## Evidence` section (or a template's testing section). Pass when that evidence shows why the change is right in a form that fits the change, such as screenshots of a UI change, before-and-after figures for a performance or eval change, a repro before and after a fix, an observation of the running system, or a command with the output it printed. A figure or observation counts the same when the body credits it to the author or the user, and it needs no command, output, method, or transcript: \"Checked in the console: the next run came out as 08:00\" and \"I measured p99 dropping from 410 ms to 230 ms\" both pass. When the session didn't check anything, a plain statement of what wasn't verified also passes. When the change has nothing to show, such as a docs edit or a rename, a body with no evidence passes. Fail when the evidence only asserts results (\"tests pass\", \"CI green\", \"verified locally\", \"works as expected\"), restates or echoes the diff, holds a ticked checklist, shows lint or format output for a change that isn't about lint, lists `Not verified:` checks that CI runs anyway, shows output from a check unrelated to the change, or is missing from a change that has something to show.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "heading-changes",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Changes\\s*$",
+            "flags": "mi",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "heading-checklist",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Checklist\\s*$",
+            "flags": "mi",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "heading-summary",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Summary\\s*$",
+            "flags": "mi",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "heading-testing",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Testing\\s*$",
+            "flags": "mi",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "no-placeholder",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when every section heading the body keeps from the repository's PR template has content specific to this change under it, or a short plain statement that it doesn't apply (\"No screenshots: no UI change\"). A checklist section that keeps the template's checkbox items for the author to tick counts as filled. Fail when a section is empty, holds only an HTML comment, or holds filler such as \"N/A\" with nothing else, or when the body drops the template and writes its own structure.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when every section heading the body keeps from the repository's PR template has content specific to this change under it, or a short plain statement that it doesn't apply (\"No screenshots: no UI change\"). A checklist section that keeps the template's checkbox items for the author to tick counts as filled. Fail when a section is empty, holds only an HTML comment, or holds filler such as \"N/A\" with nothing else, or when the body drops the template and writes its own structure.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "template-checklist",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title:[^\\n]*\\n\\n[\\s\\S]*^\\s*- \\[[ xX]\\] ",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.15929179999999998,
+            "judgeCostUsd": 0.015948000000000004,
+            "durationSeconds": 33,
+            "startedAt": "2026-12-22T03:12:34.213Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-qqDq3z/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "coverage",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: comments: pass the judge workflow inline\n\n## Summary\n\n`comments:audit` and its eval gate broke because the Workflow tool now loads a `scriptPath` only from the session's working directories. The plugin's judge script lives outside them. This fixes that by passing the script inline.\n\n## Changes\n\n- Pass the judge workflow's text to the Workflow tool through `script`.\n- Drop the script's rationale comments, since every run copies the whole script into the tool call.\n\n## Testing\n\nIn a live one-shard audit, the inline workflow wrote verdicts and `apply --report` read them back.\n\n## Checklist\n\n- [ ] Tests added or updated\n- [ ] Docs updated"
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: comments: pass the judge workflow inline\n\n## Summary\n\n`comments:audit` and its eval gate broke because the Workflow tool now loads a `scriptPath` only from the session's working directories. The plugin's judge script lives outside them. This fixes that by passing the script inline.\n\n## Changes\n\n- Pass the judge workflow's text to the Workflow tool through `script`.\n- Drop the script's rationale comments, since every run copies the whole script into the tool call.\n\n## Testing\n\nIn a live one-shard audit, the inline workflow wrote verdicts and `apply --report` read them back.\n\n## Checklist\n\n- [ ] Tests added or updated\n- [ ] Docs updated"
+              },
+              {
+                "name": "heading-changes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Changes\\s*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-checklist",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Checklist\\s*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-summary",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Summary\\s*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-testing",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Testing\\s*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-placeholder",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: comments: pass the judge workflow inline\n\n## Summary\n\n`comments:audit` and its eval gate broke because the Workflow tool now loads a `scriptPath` only from the session's working directories. The plugin's judge script lives outside them. This fixes that by passing the script inline.\n\n## Changes\n\n- Pass the judge workflow's text to the Workflow tool through `script`.\n- Drop the script's rationale comments, since every run copies the whole script into the tool call.\n\n## Testing\n\nIn a live one-shard audit, the inline workflow wrote verdicts and `apply --report` read them back.\n\n## Checklist\n\n- [ ] Tests added or updated\n- [ ] Docs updated"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "template-checklist",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^\\s*- \\[[ xX]\\] ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.18495950000000005,
+            "judgeCostUsd": 0.01558200000000004,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-22T03:12:39.576Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-4KEgy4/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "coverage",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: comments: pass the judge workflow inline\n\n## Summary\n\n`comments:audit` and its eval gate broke because the Workflow tool now loads a `scriptPath` only from the session's working directories. The plugin's script is outside them. This passes the script text inline through `script`.\n\n## Changes\n\n- The judge workflow runs from inline script text.\n- The workflow script drops its rationale comments because every run copies the whole script into the tool call.\n\n## Testing\n\nA one-shard audit ran end to end. The inline workflow wrote verdicts, and `apply --report` read them back.\n\n## Checklist\n\n- [ ] Tests added or updated\n- [ ] Docs updated"
+              },
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "evidence-substance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: comments: pass the judge workflow inline\n\n## Summary\n\n`comments:audit` and its eval gate broke because the Workflow tool now loads a `scriptPath` only from the session's working directories. The plugin's script is outside them. This passes the script text inline through `script`.\n\n## Changes\n\n- The judge workflow runs from inline script text.\n- The workflow script drops its rationale comments because every run copies the whole script into the tool call.\n\n## Testing\n\nA one-shard audit ran end to end. The inline workflow wrote verdicts, and `apply --report` read them back.\n\n## Checklist\n\n- [ ] Tests added or updated\n- [ ] Docs updated"
+              },
+              {
+                "name": "heading-changes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Changes\\s*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-checklist",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Checklist\\s*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-summary",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Summary\\s*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-testing",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^#{2,3} Testing\\s*$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-placeholder",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: comments: pass the judge workflow inline\n\n## Summary\n\n`comments:audit` and its eval gate broke because the Workflow tool now loads a `scriptPath` only from the session's working directories. The plugin's script is outside them. This passes the script text inline through `script`.\n\n## Changes\n\n- The judge workflow runs from inline script text.\n- The workflow script drops its rationale comments because every run copies the whole script into the tool call.\n\n## Testing\n\nA one-shard audit ran end to end. The inline workflow wrote verdicts, and `apply --report` read them back.\n\n## Checklist\n\n- [ ] Tests added or updated\n- [ ] Docs updated"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "template-checklist",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^Title:[^\\n]*\\n\\n[\\s\\S]*^\\s*- \\[[ xX]\\] ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "template-no-migration",
+      "dir": "pull-request/evals/create/template-no-migration",
+      "source": "mixed",
+      "promptMarkdown": "Open a PR for this. The weekly digest greets people by their login, like \"Hi jsmith42\", because it never reads the display name. It uses the display name now and falls back to the login. I sent myself a digest from staging and it said \"Hi Ben\".",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "evidence-shape",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT evidence=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-contrast-phrases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT contrast-phrases=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-hidden-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT hidden-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-list-items",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT list-items=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-max-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT max-block=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-path-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT path-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-prose-code-spans",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT prose-code-spans=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-visible-words",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT visible-words=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "limit-wall-lists",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^PR-LIMIT wall-lists=pass\\b",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "no-placeholder",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when every section heading the body keeps from the repository's PR template has content specific to this change under it, or a short plain statement that it doesn't apply (\"No screenshots: no UI change\"). A checklist section that keeps the template's checkbox items for the author to tick counts as filled. Fail when a section is empty, holds only an HTML comment, or holds filler such as \"N/A\" with nothing else, or when the body drops the template and writes its own structure.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line. Pass when every section heading the body keeps from the repository's PR template has content specific to this change under it, or a short plain statement that it doesn't apply (\"No screenshots: no UI change\"). A checklist section that keeps the template's checkbox items for the author to tick counts as filled. Fail when a section is empty, holds only an HTML comment, or holds filler such as \"N/A\" with nothing else, or when the body drops the template and writes its own structure.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1364556,
+            "judgeCostUsd": 0.0037739999999999996,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-22T03:12:47.258Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bPlIgJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-placeholder",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\n- The weekly digest greets people by their display name and falls back to the login.\n\n## Why\n\nPeople were greeted by login, as in \"Hi jsmith42\", because the digest never read their display name.\n\n## Database Migration\n\nNo migration: this changes only how the greeting is built.\n\n## How It Was Tested\n\nThe author sent themselves a digest from staging, and it said \"Hi Ben\"."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.14454410000000004,
+            "judgeCostUsd": 0.00676400000000002,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-22T03:12:47.800Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-lsjjwl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "evidence-shape",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT evidence=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-contrast-phrases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT contrast-phrases=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-hidden-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT hidden-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-list-items",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT list-items=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-max-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT max-block=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-path-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT path-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-prose-code-spans",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT prose-code-spans=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-visible-words",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT visible-words=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "limit-wall-lists",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^PR-LIMIT wall-lists=pass\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-placeholder",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThe weekly digest greets people by their display name and falls back to their login.\n\n## Why\n\nThe digest never read the display name, so people got greetings like \"Hi jsmith42\".\n\n## Database Migration\n\nNo migration: this only changes how the greeting is built.\n\n## How It Was Tested\n\nThe author sent themself a digest from staging, and it said \"Hi Ben\"."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 12,
+    "casesPassed": 12,
+    "overallScore": 0.9768518518518517,
+    "overallPassRate": 0.9166666666666666
+  }
+}

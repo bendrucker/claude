@@ -1,0 +1,155 @@
+[
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from the XDG config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves the config to `~/.config/tide/config.toml`, or the platform config directory on macOS and Windows. The old file is still read when the new one doesn't exist.\n\nThe fallback stays because the Homebrew formula's post-install step writes the old file, and that formula ships from a separate tap on its own release schedule.\n\nIn a manual check on a fresh Linux account with only the new file present, `tide status` picked up its `region` setting.\n\n## Deferred\n\n- Add a `tide config migrate` command that moves the old file, once the formula stops writing it.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives an observation of the running system: \"In a manual check on a fresh Linux account with only the new file present, `tide status` picked up its `region` setting.\" That fits the change. The criterion says an observation needs no command or output."
+    }
+  },
+  {
+    "case": "fresh-webhook-retry",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deliver: retry rate-limited webhooks\n\nPartners rate-limit our webhook bursts, and every 429 became a permanent delivery failure. This retries a delivery up to 5 times, waiting the seconds given in `Retry-After` or backing off exponentially when the header is missing.\n\nOnly 429 and 503 retry, because these partners use other 5xx responses to reject the payload.\n\nIn a staging replay of 37 failed deliveries from one day, 35 succeeded on retry and the other 2 returned 500.\n\n## Deferred\n\n- Deliveries that exhaust their retries still drop. A dead-letter queue will catch them once the infra team provisions its SQS queue.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In a staging replay of 37 failed deliveries from one day, 35 succeeded on retry and the other 2 returned 500.\" This reports the replay as an observed result, with the 37 and 35 counts, not as an assertion."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move old database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This moves database backups to Glacier after 30 days.\n\nThe `audit/` prefix stays in Standard because the compliance team needs audit exports readable within minutes, and Glacier retrieval takes hours.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expiring backups older than a year waits on legal approving the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives an observation of the running system: \"Last month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\" That is a concrete figure showing the change affects real data. It isn't a bare assertion like \"tests pass\". It also explains why `audit/` is excluded."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI on load because feature flags aren't known until the client SDK fetches them. This moves flag evaluation to the server and ships the results with the HTML.\n\nThe server caches flags for 60 seconds because the flag service's p99 is 180 ms and every page render would otherwise wait on it. A flag change can take up to a minute to reach pages.\n\n## Deferred\n\n- Removing the client SDK waits until mobile app versions below 5.2 age out of support. They read flags only through it.\n\n## Evidence\n\nMeasured on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nThe author watched a staging screen recording of a page load, and the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions removing the client SDK under `## Deferred`: \"Removing the client SDK waits until mobile app versions below 5.2 age out of support.\""
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI on load because feature flags aren't known until the client SDK fetches them. This moves flag evaluation to the server and ships the flags with the HTML.\n\nThe server caches flags for 60 seconds because the flag service's p99 is 180 ms, and every page render would otherwise wait on it. A flag change can therefore take up to a minute to reach new page loads.\n\n## Deferred\n\n- Remove the client SDK once mobile app versions below 5.2 are out of support. Those versions read flags only through it.\n\n## Evidence\n\nMeasured on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nA screen recording of a staging page load no longer shows the flash.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions removing the client SDK in its `## Deferred` list: \"Remove the client SDK once mobile app versions below 5.2 are out of support.\""
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist DCR client across callbacks\n\nThe auth callback registered a new OAuth client on every sign-in, and any error whose message contained \"auth\" counted as an auth failure. This fixes both:\n\n- **Client ID:** the callback saves the client from dynamic client registration (DCR) and reuses it. Saving requires an existing `.gateway/` directory.\n- **Auth errors:** only 401 and 403 match. The retry loop is unchanged, but it now stops on every 401 or 403 and retries other errors that mention \"auth\".\n- **Callback handler:** a request missing its code returns 400.\n\n## Deferred\n\n- Token refresh: the rework is left for a separate change.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The retry loop is unchanged, but it now stops on every 401 or 403 and retries other errors that mention 'auth'.\" That describes a behavior change, so it contradicts the claim that retry behavior is unchanged. The other required topics and the \"Deferred\" heading are fine."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client across callbacks\n\nThe OAuth callback registered a new client on every sign-in, and auth errors were matched by looking for \"auth\" in the message. That missed 401s and 403s with other wording and caught unrelated failures.\n\n- The callback saves its dynamically registered client ID and reuses it on later sign-ins.\n- A callback request with no code now gets a 400 before any client is registered.\n- Only 401 and 403 responses count as auth errors.\n\nThe retry loop is unchanged, but it uses this check: every 401 or 403 now fails immediately, and other errors mentioning \"auth\" are retried.\n\nSaving the client ID requires an existing `.gateway` directory, which this change doesn't create.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes (\"A callback request with no code now gets a 400\"), the 401/403 narrowing, the persisted client ID, and the unchanged retry loop. It also covers the deferred work under \"## Deferred - Token-refresh rework\". The only heading, \"Deferred\", is Title Case and specific, not a catch-all. It is a participle rather than a strict noun phrase, but I'm counting it as acceptable."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ends at \"deployed\", which leaves the user to check whether the machines came up. This adds a final step that runs `fly status` and reports the running machine count.\n\nIt also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" read as careless next to \"careful\". What each mode does is unchanged.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says it adds a step that runs `fly status` and reports the machine count. It never says a `fly status` entry was added to allowed-tools, so the allowed-tools change goes unmentioned."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nThis adds a Rex path to the `review:human` skill. It opens the diff in tuicr in a split, then reads the comments added in that round once the reviewer quits.\n\n### Why\n\nIn a Rex session, the only way to review a diff was Plannotator's browser gate.\n\nRex has no reviewer that types comments back into the pane, so the session receives feedback only when tuicr exits.\n\n### How to Test\n\nIn a Rex session, run `review:human` on a branch with changes, leave a comment in tuicr, and quit. The session should pick up the comment as feedback.\n\nIn a live Rex session, a tuicr comment reached the session on quit.\n\n### Screenshots\n\nNone taken. The change edits only the skill's instructions.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body includes an observation of the running system: \"In a live Rex session, a tuicr comment reached the session on quit.\" The criterion accepts an observation like this without a command or output, and the body credits it to the author. The change edits skill instructions, and the observation fits that kind of change."
+    }
+  }
+]

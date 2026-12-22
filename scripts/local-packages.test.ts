@@ -1,12 +1,13 @@
 import { expect, test } from "bun:test";
-import { localDependencies, localPackages } from "./local-packages";
+import type { z } from "zod";
+import { type DependencyManifest, localDependencies, localPackages } from "./local-packages";
 
 const LOCALS = new Map([
   ["@bendrucker/claude-hooks", "packages/hooks"],
   ["@bendrucker/claude-decode", "packages/decode"],
 ]);
 
-test.each([
+test.each<{ name: string; manifest: z.infer<typeof DependencyManifest>; expected: string[] }>([
   {
     name: "a runtime dependency on a local package",
     manifest: { dependencies: { "@bendrucker/claude-hooks": "0.1.0", zod: "^4.0.0" } },

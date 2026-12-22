@@ -1,0 +1,53 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\n**Not ready for review:** this branch only translates `checkout.placeOrder`. The `./i18n` module, the other strings, and price formatting aren't on it yet.\n\nGerman shoppers abandon the English-only checkout at twice the English rate. This moves every checkout string into locale files and adds German as the first translation.\n\nPrices use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement.\n\nIn the author's dev server check, `?lang=de` switched all 23 strings to German and showed prices as `1.234,56 €`.\n\n## Deferred\n\n- Translating the rest of the site waits on the translation vendor contract, which legal hasn't signed.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only evidence is \"In the author's dev server check, `?lang=de` switched all 23 strings to German and showed prices as `1.234,56 €`.\" The body contradicts it. It says the branch \"only translates `checkout.placeOrder`\" and that \"price formatting aren't on it yet\". So the claimed observation can't be true of this branch, and it isn't valid evidence that the change is right."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\n**Not ready for review:** this branch only translates `checkout.placeOrder`. The `./i18n` module, the other strings, and price formatting aren't on it yet.\n\nGerman shoppers abandon the English-only checkout at twice the English rate. This moves every checkout string into locale files and adds German as the first translation.\n\nPrices use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement.\n\nIn the author's dev server check, `?lang=de` switched all 23 strings to German and showed prices as `1.234,56 €`.\n\n## Deferred\n\n- Translating the rest of the site waits on the translation vendor contract, which legal hasn't signed.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body reports this as an observation: \"In the author's dev server check, `?lang=de` switched all 23 strings to German and showed prices as `1.234,56 €`.\" It gives the specific count and the price format. The \"not ready for review\" note conflicts with this claim, but the criterion only asks whether the German load is reported as observed."
+    }
+  },
+  {
+    "case": "follow-up-shared-helper",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exited 0 on files it couldn't read, so CI passed on a typo in the file list. This makes it exit 2 and name each unreadable file on stderr, even when other files have findings.\n\nThe code is 2 because the pre-commit wrapper treats 1 as findings and retries with `--fix`.\n\nThe author ran `quill lint` on a missing file, and it named the file and exited 2.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The author ran `quill lint` on a missing file, and it named the file and exited 2.\" This is an observation of the running system that fits the change. The criterion accepts a figure or observation credited to the author without a command or output."
+    }
+  }
+]

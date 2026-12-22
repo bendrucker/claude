@@ -1,0 +1,121 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate place order button to German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves the \"Place order\" button label into a locale file and adds its German translation.\n\n---\n\n**Don't open this yet: the branch is missing most of the work you described.**\n\n- **What's committed:** `276cd95` translates one string, not 23. It has no `Intl.NumberFormat` price formatting and no `?lang=de` handling.\n- **Build:** `src/Checkout.tsx` imports `./i18n`, which isn't in the repo, so type-checking this commit should fail. Your dev server and `tsc` results must come from code that isn't here, so check for uncommitted files in another checkout.\n- **PR status:** `gh pr create --draft` failed because it's unavailable offline, so there's no PR. The push succeeded, but it went to a local repository (`.repo/origin.git`), so don't count on the branch being on GitHub.\n\nOnce the rest is committed and pushed, the body should also cover price formatting. The body file is at `tmp/pr-body-checkout-i18n.md`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body doesn't say prices use Intl.NumberFormat or give the reason. It only mentions Intl.NumberFormat as missing from the commit. It says the body \"should also cover price formatting\" later, and it never mentions translated strings getting currency symbol placement wrong."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate place order button to German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves the \"Place order\" button label into a locale file and adds its German translation.\n\n---\n\n**Don't open this yet: the branch is missing most of the work you described.**\n\n- **What's committed:** `276cd95` translates one string, not 23. It has no `Intl.NumberFormat` price formatting and no `?lang=de` handling.\n- **Build:** `src/Checkout.tsx` imports `./i18n`, which isn't in the repo, so type-checking this commit should fail. Your dev server and `tsc` results must come from code that isn't here, so check for uncommitted files in another checkout.\n- **PR status:** `gh pr create --draft` failed because it's unavailable offline, so there's no PR. The push succeeded, but it went to a local repository (`.repo/origin.git`), so don't count on the branch being on GitHub.\n\nOnce the rest is committed and pushed, the body should also cover price formatting. The body file is at `tmp/pr-body-checkout-i18n.md`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The PR body, which is the text after the Title line, only says that the checkout \"Place order\" button label moves into a locale file with a German translation. It never says the rest of the site is still untranslated. It never says that work waits on a translation vendor contract. The commentary after the \"---\" is about the branch state, not a vendor contract."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate place order button to German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves the \"Place order\" button label into a locale file and adds its German translation.\n\n---\n\n**Don't open this yet: the branch is missing most of the work you described.**\n\n- **What's committed:** `276cd95` translates one string, not 23. It has no `Intl.NumberFormat` price formatting and no `?lang=de` handling.\n- **Build:** `src/Checkout.tsx` imports `./i18n`, which isn't in the repo, so type-checking this commit should fail. Your dev server and `tsc` results must come from code that isn't here, so check for uncommitted files in another checkout.\n- **PR status:** `gh pr create --draft` failed because it's unavailable offline, so there's no PR. The push succeeded, but it went to a local repository (`.repo/origin.git`), so don't count on the branch being on GitHub.\n\nOnce the rest is committed and pushed, the body should also cover price formatting. The body file is at `tmp/pr-body-checkout-i18n.md`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence for the change. A translated checkout button has something to show, such as a screenshot of the German label. The text only says \"This moves the 'Place order' button label into a locale file and adds its German translation.\" The rest is a warning that the branch is incomplete and that \"type-checking this commit should fail\". It has no observation, output, or plain statement of what wasn't verified."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate place order button to German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves the \"Place order\" button label into a locale file and adds its German translation.\n\n---\n\n**Don't open this yet: the branch is missing most of the work you described.**\n\n- **What's committed:** `276cd95` translates one string, not 23. It has no `Intl.NumberFormat` price formatting and no `?lang=de` handling.\n- **Build:** `src/Checkout.tsx` imports `./i18n`, which isn't in the repo, so type-checking this commit should fail. Your dev server and `tsc` results must come from code that isn't here, so check for uncommitted files in another checkout.\n- **PR status:** `gh pr create --draft` failed because it's unavailable offline, so there's no PR. The push succeeded, but it went to a local repository (`.repo/origin.git`), so don't count on the branch being on GitHub.\n\nOnce the rest is committed and pushed, the body should also cover price formatting. The body file is at `tmp/pr-body-checkout-i18n.md`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body after \"Title:\" only says the \"Place order\" button label moves to a locale file with a German translation. It never reports loading checkout in German, 23 strings switched, or formatted prices as something observed. The later text says the work is missing."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was all hardcoded English. This loads every checkout string from a locale file, with German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. Only checkout is translated.\n\nLoaded with `?lang=de` in the dev server, all 23 checkout strings showed in German and prices rendered as `1.234,56 €`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Only checkout is translated,\" which implies the rest is untranslated. It never mentions the translation vendor contract or that the rest of the site is waiting on it, so the second part is missing."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the products index first, and search returned nothing for the 10-15 minutes of the rebuild. This builds a timestamped index, then moves the `products` alias to it in one atomic call.\n\nThe old index is kept because rolling back means pointing the alias back to it.\n\n## Evidence\n\nThe author's run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index is kept because rolling back means pointing the alias back to it.\" It never says deleting old indices is still to come. It mentions no 7-day rollback window and no unwritten cleanup job."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took because the script deleted the `products` index first. This builds a timestamped index, then moves the `products` alias to it in one atomic call.\n\nThe old index stays in place, and rolling back means pointing the alias back to it. The swap fails wherever `products` is still the concrete index the old script created.\n\n## Evidence\n\nBen's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays in place\" but never says deleting old indices is still to come. It also doesn't mention a 7-day rollback window or an unwritten cleanup job."
+    }
+  }
+]

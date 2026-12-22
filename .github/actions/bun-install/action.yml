@@ -43,4 +43,6 @@ runs:
     - name: Install plugin dependencies
       shell: bash
       # Eval harnesses import other plugins' scripts, so every plugin installs.
-      run: bun run plugin-lockfiles install
+      # Each dependency on a package under packages/ installs from the checkout,
+      # so a change there fails the plugins that use it before it publishes.
+      run: bun run plugin-lockfiles install --local-packages

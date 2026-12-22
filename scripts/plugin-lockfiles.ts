@@ -7,6 +7,7 @@ import { z } from "zod";
 import { decodeFile } from "../packages/decode/index";
 import { loadPlugins } from "../packages/marketplace/index";
 import { readTracked, runCheck, tracked } from "./check";
+import { localDependencies, localPackages } from "./local-packages";
 
 /**
  * Lockfile names Claude Code accepts, in the order it checks them.
@@ -307,25 +308,42 @@ async function install(
   plugin: PluginPackage,
   lockfile: string,
   force: boolean,
+  locals: string[],
 ): Promise<string | null> {
   // npm ci deletes and re-extracts node_modules on every run, so a stamp of the
   // lockfile it installed keeps a repeat `bun install` from paying for that.
   const lock = await Bun.file(join(plugin.dir, lockfile)).text();
   const digest = new Bun.CryptoHasher("sha256").update(lock).digest("hex");
   const stamp = Bun.file(join(plugin.dir, "node_modules", INSTALL_STAMP));
-  if (!force && (await stamp.exists()) && (await stamp.text()) === digest) {
+  if (!force && locals.length === 0 && (await stamp.exists()) && (await stamp.text()) === digest) {
     return null;
   }
-  const proc = Bun.spawn(
-    ["npm", "ci", "--include=dev", "--ignore-scripts", "--no-audit", "--no-fund"],
-    { cwd: plugin.dir, stdout: "pipe", stderr: "pipe" },
-  );
-  const [code, stderr] = await Promise.all([proc.exited, new Response(proc.stderr).text()]);
-  if (code !== 0) {
-    return `${plugin.name}: npm ci exited ${code}\n${stderr.trim()}`;
+  const flags = ["--include=dev", "--ignore-scripts", "--no-audit", "--no-fund"];
+  const ci = await npm(plugin, ["ci", ...flags]);
+  if (ci !== null) {
+    return ci;
   }
-  await Bun.write(stamp, digest);
-  return null;
+  if (locals.length === 0) {
+    await Bun.write(stamp, digest);
+    return null;
+  }
+  // `--install-links` packs each directory the way `npm publish` would, and
+  // `--no-save` leaves package.json and the lockfile as Renovate wrote them.
+  // No stamp, so the next plain install puts the published versions back.
+  const root = join(import.meta.dirname, "..");
+  return npm(plugin, [
+    "install",
+    "--no-save",
+    "--install-links",
+    ...flags,
+    ...locals.map((dir) => join(root, dir)),
+  ]);
+}
+
+async function npm(plugin: PluginPackage, args: string[]): Promise<string | null> {
+  const proc = Bun.spawn(["npm", ...args], { cwd: plugin.dir, stdout: "pipe", stderr: "pipe" });
+  const [code, stderr] = await Promise.all([proc.exited, new Response(proc.stderr).text()]);
+  return code === 0 ? null : `${plugin.name}: npm ${args[0]} exited ${code}\n${stderr.trim()}`;
 }
 
 const INSTALL_CONCURRENCY = 6;
@@ -335,6 +353,10 @@ const installCommand = new Command("install")
   .description("Install each plugin's dependencies from its lockfile with npm ci.")
   .argument("[plugins...]")
   .option("--force", "Reinstall plugins whose node_modules already match their lockfile")
+  .option(
+    "--local-packages",
+    "Replace each dependency on a package under packages/ with its checkout, as CI tests it",
+  )
   .action(async (requested, flags) => {
     if (
       process.env.npm_lifecycle_event === "postinstall" &&
@@ -344,19 +366,25 @@ const installCommand = new Command("install")
       return;
     }
     const selected = new Set(requested);
-    const queue: { plugin: PluginPackage; lockfile: string }[] = [];
+    const locals = flags.localPackages === true ? await localPackages() : new Map<string, string>();
+    const queue: { plugin: PluginPackage; lockfile: string; locals: string[] }[] = [];
     for (const plugin of await pluginPackages()) {
       // oxlint-disable-next-line no-await-in-loop -- one stat per plugin, before any install starts.
       const lockfile = await existingLockfile(plugin.dir);
       if ((selected.size === 0 || selected.has(plugin.name)) && lockfile !== null) {
-        queue.push({ plugin, lockfile });
+        queue.push({ plugin, lockfile, locals: localDependencies(plugin.manifest, locals) });
       }
     }
     const failures: string[] = [];
     const worker = async (): Promise<void> => {
       for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
         // oxlint-disable-next-line no-await-in-loop -- each worker installs one plugin at a time.
-        const failure = await install(next.plugin, next.lockfile, flags.force === true);
+        const failure = await install(
+          next.plugin,
+          next.lockfile,
+          flags.force === true,
+          next.locals,
+        );
         if (failure !== null) {
           failures.push(failure);
         }

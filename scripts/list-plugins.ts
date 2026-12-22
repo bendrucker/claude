@@ -2,6 +2,7 @@ import { parseArgs } from "node:util";
 import { z } from "zod";
 import { decodeFile } from "../packages/decode/index";
 import { loadPlugins } from "../packages/marketplace/index";
+import { DependencyManifest, localDependencies, localPackages } from "./local-packages";
 
 const CiConfig = z.looseObject({
   /** One runner, or several to run the plugin's job on each. */
@@ -41,7 +42,22 @@ async function getLocalPlugins(): Promise<{ plugins: Plugin[]; configs: Map<stri
   const configs = new Map(
     await Promise.all(names.map(async (name) => [name, await readCiConfig(name)] as const)),
   );
-  const plugins = names.map((name) => ({ name, paths: configs.get(name)?.paths ?? [] }));
+  // CI tests a plugin against the checkout of each packages/ dependency, so a
+  // change there selects the plugins that depend on it.
+  const locals = await localPackages();
+  const plugins = await Promise.all(
+    names.map(async (name) => {
+      const path = `plugins/${name}/package.json`;
+      const dependencies = (await Bun.file(path).exists())
+        ? localDependencies(await decodeFile(DependencyManifest, path), locals)
+        : [];
+      return {
+        name,
+        paths: [...(configs.get(name)?.paths ?? []), ...dependencies.map((dir) => `${dir}/`)],
+      };
+    }),
+  );
+
   return { plugins, configs };
 }
 

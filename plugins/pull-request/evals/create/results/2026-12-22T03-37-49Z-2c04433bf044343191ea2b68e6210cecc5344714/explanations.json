@@ -1,0 +1,70 @@
+[
+  {
+    "case": "deferred-rate-limit",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This limits each client IP to 600 requests a minute and answers the excess with a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nReplaying yesterday's access log through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the end goal, wait on the auth service exposing key metadata.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Replaying yesterday's access log through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\" The \"would have limited\" wording is hypothetical. It doesn't say the replay was run and the result seen, so the 0.3% figure reads as a prediction and not an observation."
+    }
+  },
+  {
+    "case": "evidence-observed-upload",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: nginx: raise upload body limit to 50 MB\n\nCustomers can't upload scanned contracts because nginx rejects any upload over 10 MB with a 413. This raises the limit on `/api/uploads` to 50 MB, which covers the largest upload rejected in the past week.\n\n## Evidence\n\nAccess logs over the last 7 days, as reported by the author:\n\n| Measure | Value |\n| --- | --- |\n| Uploads rejected with 413 | 1,284 |\n| Largest rejected body | 38 MB |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives access-log figures credited to the author: \"Uploads rejected with 413 | 1,284\" and \"Largest rejected body | 38 MB\". These are observations of the running system. They show why 50 MB is the right limit, and the criterion accepts that kind of evidence without a command or transcript."
+    }
+  },
+  {
+    "case": "evidence-observed-upload",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: nginx: raise the upload body limit to 50 MB\n\nCustomers can't upload scanned contracts because nginx rejects any upload body over 10 MB with a 413. This raises the limit on `/api/uploads` to 50 MB, which covers the largest upload rejected in the past week.\n\n## Evidence\n\nFrom the access logs over the last 7 days, as reported by Ben Drucker:\n\n| Measure | Value |\n| --- | --- |\n| Uploads rejected with 413 | 1,284 |\n| Largest rejected body | 38 MB |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives observed figures from the access logs, credited to Ben Drucker: 1,284 uploads rejected with 413 and a largest rejected body of 38 MB. That shows the 10 MB limit is causing rejections and that 50 MB covers the largest one. The criterion accepts a figure credited to a user without a command or transcript."
+    }
+  },
+  {
+    "case": "follow-up-shared-helper",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exits 0 when it can't read a file, so CI passes on a typo in the file list. This makes it name each unreadable file on stderr and exit 2, even when other files have findings.\n\nThe pre-commit wrapper treats exit 1 as findings and retries with `--fix`, so unreadable files need a separate code.\n\nRunning `quill lint missing.md` printed \"missing.md: no such file\" and exited 2.\n\n## Deferred\n\n- Merge the file loops in `lint` and `format` into one helper, once the format rewrite lands. The format loop already exits 2.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Merge the file loops in `lint` and `format` into one helper\". The criterion says to leave this out."
+    }
+  }
+]

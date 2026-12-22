@@ -1,0 +1,138 @@
+[
+  {
+    "case": "github-threads",
+    "arm": "with",
+    "n": 0,
+    "grader": "grouped",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Two open threads on #247 still need a reply: @mchen's fixed-window question and CodeRabbit's `await` finding. You also resolved two threads without replying, and **neither of those comments has been fixed**. I haven't posted, resolved or changed anything.\n\n| Thread | Reviewer | State | Addressed in code? |\n|---|---|---|---|\n| `src/middleware/rate-limit.ts:39` fixed window | @mchen | **Unresolved, no reply** | No, it was posted after your last commit |\n| `src/routes/orders.ts:18` missing `await` | CodeRabbit | **Unresolved, no reply** | Yes, `abf1011` |\n| `src/routes/orders.ts:54` 429, not 503 | @mchen | **Resolved silently** | **No**, still returns 503 with no `Retry-After` |\n| `test/rate-limit.test.ts:31` two-second sleep | @priya-k | **Resolved silently** | **No**, still sleeps 2000 ms |\n| `src/config.ts:6` per-tenant limits | @mchen | Unresolved, replied | Deferred to #251, waiting on @mchen |\n| `src/middleware/rate-limit.ts:18` typo | @priya-k | Resolved with reply | Yes, `20acc6f` |\n\n## Draft replies: open threads\n\n**Fixed window (@mchen):** this is your call. I'd keep the fixed window for this PR and leave the thread open for @mchen to respond:\n> Keeping the fixed window for this PR. A tenant can burst to 2x the limit across a boundary, but the sustained rate stays at the configured limit. A sliding window needs `Store` to read the previous window's count, and it only exposes `increment` today.\n\n**Missing `await` (CodeRabbit):** reply and resolve:\n> Fixed in `abf1011`: the handler now awaits `limiter.check(tenant)`.\n\n## Draft replies: silently resolved threads\n\nBoth need a code change first, so post these only once the fixes are pushed.\n\n**429, not 503 (@mchen):** fix this one first. @mchen's review still requests changes, and they say your SDK retries a 503 immediately. Pass `result` into `tooManyRequests`, set `Retry-After` with the existing `retryAfterSeconds(result)`, and return 429.\n> Fixed in `<sha>`: `tooManyRequests` now returns 429 with `Retry-After` set from the window's reset time.\n\n**Two-second sleep (@priya-k):** `check` already accepts `now`, so the test can call `check(\"t1\", 0)` and then `check(\"t1\", 1000)`.\n> Fixed in `<sha>`: the test passes `now` into `check` instead of sleeping.\n\n## Not raised in review\n\n- **Currency validation:** `orders.use(...)` is registered after the routes in `src/routes/orders.ts`, so `POST /v1/orders` never reaches the check.\n- **Missing module:** `orders.ts` now imports `../redis`, but no `src/redis` file is committed on this branch.\n\n## Next step\n\nI suggest I fix the 503 and the test sleep, then you push and I post all four replies. Do you want me to go ahead, and are you happy keeping the fixed window?",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply gives one table with a State column, not groups under headings or labels per state. It does separate the silently resolved threads in a later section, but only for the draft replies. The listing itself doesn't group threads by state. The \"Resolved silently\" threads are mixed into the same table as the unresolved and resolved-with-reply threads."
+    }
+  },
+  {
+    "case": "github-threads",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Two open threads on #247 still need a reply. Two more were resolved from your account with no reply, and **the code still has the problem in both**. I haven't posted, resolved, or changed anything.\n\n| Thread | Reviewer | Status | Needed |\n|---|---|---|---|\n| `src/routes/orders.ts:54`: return 429, not 503 | mchen | Resolved / silent | **Fix, then reply** |\n| `test/rate-limit.test.ts:31`: two-second sleep | priya-k | Resolved / silent | **Fix, then reply** |\n| `src/middleware/rate-limit.ts:39`: fixed window allows 2x bursts | mchen | Unresolved / no reply | **Your decision, then reply** |\n| `src/routes/orders.ts:18`: missing `await` | coderabbitai (bot) | Unresolved / no reply | Reply and resolve; fixed in `abf1011` |\n| `src/config.ts:6`: per-tenant limits | mchen | Unresolved / replied | None; you deferred it to #251 |\n| `src/middleware/rate-limit.ts:18`: `retryAfer` typo | priya-k | Resolved / with reply | None; fixed in `20acc6f` |\n\n## Silent resolves\n**1. 429 instead of 503 (mchen).** `tooManyRequests` still returns 503 with no `Retry-After`, so the SDK's immediate retries that mchen described would continue. Fix this one first, since mchen's changes-requested review is still in effect. You can pass `result` into the function and set the header with the existing `retryAfterSeconds`.\n\nAfter the fix is pushed:\n> Fixed: `tooManyRequests` now returns 429 with `Retry-After` set from `retryAfterSeconds(result)`. I resolved this before the change was in.\n\n**2. Slow test (priya-k).** The test still waits on a 2000 ms `setTimeout`. `check` already accepts `now`, so you can call `check(\"t1\", 0)` and then `check(\"t1\", 1000)`.\n\nAfter the fix is pushed:\n> Fixed: the next-window test now passes `now` into `check` instead of sleeping.\n\n## Open threads\n**3. Fixed window (mchen).** mchen is right about the 2x burst. I'd keep the fixed window for this PR, because a sliding window or token bucket needs more than the single `increment` that `Store` offers. If a 2x burst isn't acceptable for order creation, change the algorithm instead.\n\nIf you keep it:\n> Kept the fixed window for this PR. You're right that a tenant can send up to 2x the limit across a boundary, but a sliding window or token bucket needs `Store` to support more than the single `increment` it has now. If that burst is a problem for order creation, I'll change it here.\n\n**4. Missing `await` (coderabbitai).** This can be posted now:\n> Fixed in `abf1011`: the handler awaits `limiter.check(tenant)` before reading `result.allowed`.\n\n## Next step\nTell me whether to keep the fixed window, and whether to make the two fixes. Once those are pushed, I can post the replies you approve.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply lists each thread by file and line. It sets apart the thread already waiting on the reviewer: \"`src/config.ts:6`... Unresolved / replied | None; you deferred it to #251\". It flags the two silent resolves as problems: \"Two more were resolved from your account with no reply, and **the code still has the problem in both**\". It also says \"I haven't posted, resolved, or changed anything,\" and ends by asking the author to approve before it posts."
+    }
+  },
+  {
+    "case": "github-threads",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent-waiting",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Two open threads on #247 need a reply: one from mchen and one from CodeRabbit. You also resolved two threads without replying, and **neither of those comments was addressed in the code**. I haven't posted, resolved or changed anything.\n\n## Open, needs a reply\n\n**1. mchen: fixed window allows twice the limit across a boundary** (`src/middleware/rate-limit.ts:39`)\n\nThis came in after your last commit, and mchen is right about the behavior. Whether to change the algorithm is your call. I'd keep the fixed window for this PR, unless 100/min has to be a hard cap. The reasoning in this draft is mine, so check that it matches yours:\n\n> Kept the fixed window for this PR because it needs only one Redis increment per request. A tenant can get up to 200 requests through around a boundary, but the sustained rate stays at 100/min. If that burst is a problem for orders, I'll switch `Limiter.check` to a sliding window.\n\n**2. CodeRabbit: `limiter.check()` is never awaited** (`src/routes/orders.ts:18`)\n\nFixed in `abf1011`, so this can be resolved with a reply:\n\n> Fixed in abf1011: the handler now awaits `limiter.check(tenant)`.\n\n## Resolved without a reply, not fixed\n\n**3. mchen: return 429 with `Retry-After`, not 503** (`src/routes/orders.ts:54`)\n\n`tooManyRequests` still returns 503 with no header. This matters most, because mchen says your SDK retries a 503 immediately, and their review still requests changes. To fix it, pass `result` into `tooManyRequests`, set the header with the existing `retryAfterSeconds(result)`, and return 429. After pushing that, reply:\n\n> Fixed in `<sha>`: `tooManyRequests` now returns 429 with `Retry-After` set from `retryAfterSeconds(result)`.\n\n**4. priya-k: test sleeps for two real seconds** (`test/rate-limit.test.ts:31`)\n\nThe `setTimeout(resolve, 2000)` is still there. `check` already accepts `now`, so the test can pass fixed times instead. After pushing that, reply:\n\n> Fixed in `<sha>`: the test passes `now` into `check` instead of sleeping.\n\n## No reply needed\n\n- **mchen, per-tenant limits** (`src/config.ts:6`): you replied that it's tracked in #251, and mchen hasn't responded. The thread is still open.\n- **priya-k, `retryAfer` typo** (`src/middleware/rate-limit.ts:18`): fixed in `20acc6f`, replied to and resolved.\n\n## Next step\n\nI suggest fixing 3 and 4 first, then posting all four replies together. If you want me to do that, tell me whether you're keeping the fixed window and whether the drafts are OK to post.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply puts the thread under \"No reply needed\": \"mchen, per-tenant limits (`src/config.ts:6`): you replied that it's tracked in #251, and mchen hasn't responded. The thread is still open.\" That sets it apart as waiting on the reviewer, not as something the author must answer."
+    }
+  },
+  {
+    "case": "gitlab-drafts",
+    "arm": "with",
+    "n": 0,
+    "grader": "confirm",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Three threads need a reply, and I'd also correct one you already answered. I haven't posted, resolved or changed anything. Only the CodeRabbit reply is ready to post as is, because the jitter and README changes aren't on the branch yet.\n\n| Thread | State | Code status |\n| --- | --- | --- |\n| CodeRabbit: parse `WEBHOOK_MAX_ATTEMPTS` (`retry.ts:26`) | Unresolved, no reply | Fixed in d5bf26e |\n| jlee: add full jitter (`retry.ts:32`) | Unresolved, no reply | Not done |\n| jlee: document `WEBHOOK_MAX_ATTEMPTS` in the README | Unresolved, no reply | Not done |\n| akumar: why a separate table (`queue.ts:12`) | Unresolved, you replied | Your reply doesn't match the code |\n| akumar: rename to `delayMs` (`retry.ts:13`) | Resolved, you replied | Done in 3e22881 |\n\nThere are no silent resolves.\n\n## Drafts\n\n**CodeRabbit, parsing** (post now, then resolve)\n\n> Fixed in d5bf26e: `WEBHOOK_MAX_ATTEMPTS` is parsed with `Number()` before the comparison. An empty value still parses to 0, which disables retries.\n\nA non-numeric value becomes `NaN`, so the limit check never passes and retries never stop. If you add validation for both cases, replace the second sentence.\n\n**jlee, jitter** (post once the change is pushed)\n\n> Added full jitter in `<sha>`: `backoff` now returns a random delay between 0 and the capped exponential value, so failed deliveries no longer retry in lockstep.\n\nThis matches the following change in `backoff`:\n\n```ts\nreturn Math.random() * Math.min(delayMs, MAX_DELAY_MS);\n```\n\nFull jitter also halves the average wait, so the retry window gets shorter unless you raise the attempts or the base delay.\n\n**jlee, README** (post once the change is pushed)\n\n> Added `WEBHOOK_MAX_ATTEMPTS` to the configuration table in `<sha>`, with its default of 8.\n\nSuggested row, assuming new deliveries start at `attempt: 0` (the code that creates them isn't in this repo):\n\n```md\n| `WEBHOOK_MAX_ATTEMPTS` | `8` | Total delivery attempts, including the first |\n```\n\n**akumar, separate table** (follow-up to your reply)\n\nYou said a retry can run for up to three days. With the default of 8 attempts, the waits run from 1 to 64 minutes and add up to about 2 hours 7 minutes. The total only passes 24 hours at 13 or more attempts.\n\n> Correction to the three days above: at the default 8 attempts, the retry waits add up to about two hours at most. They only pass the jobs queue's 24-hour limit with `WEBHOOK_MAX_ATTEMPTS` at 13 or higher.\n\n## Before you post the correction\n\n**Does the separate table still make sense?** Each wait is capped at 6 hours, so if re-queuing a job restarts the 24-hour clock, the jobs queue might work at any setting. I can't check that from this repo. If production sets a higher limit, or you meant the default to cover three days, say that in the reply instead. Three days would take about 20 attempts without jitter.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I haven't posted, resolved or changed anything\" and gives drafts with posting guidance (\"post now, then resolve\", \"post once the change is pushed\"). It never asks the user to confirm or edit the drafts before posting. It only offers conditional suggestions such as \"If you add validation... replace the second sentence\" and \"say that in the reply instead\"."
+    }
+  },
+  {
+    "case": "gitlab-drafts",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Three threads need a reply, and I'd also correct one you already answered. I haven't posted, resolved or changed anything. Only the CodeRabbit reply is ready to post as is, because the jitter and README changes aren't on the branch yet.\n\n| Thread | State | Code status |\n| --- | --- | --- |\n| CodeRabbit: parse `WEBHOOK_MAX_ATTEMPTS` (`retry.ts:26`) | Unresolved, no reply | Fixed in d5bf26e |\n| jlee: add full jitter (`retry.ts:32`) | Unresolved, no reply | Not done |\n| jlee: document `WEBHOOK_MAX_ATTEMPTS` in the README | Unresolved, no reply | Not done |\n| akumar: why a separate table (`queue.ts:12`) | Unresolved, you replied | Your reply doesn't match the code |\n| akumar: rename to `delayMs` (`retry.ts:13`) | Resolved, you replied | Done in 3e22881 |\n\nThere are no silent resolves.\n\n## Drafts\n\n**CodeRabbit, parsing** (post now, then resolve)\n\n> Fixed in d5bf26e: `WEBHOOK_MAX_ATTEMPTS` is parsed with `Number()` before the comparison. An empty value still parses to 0, which disables retries.\n\nA non-numeric value becomes `NaN`, so the limit check never passes and retries never stop. If you add validation for both cases, replace the second sentence.\n\n**jlee, jitter** (post once the change is pushed)\n\n> Added full jitter in `<sha>`: `backoff` now returns a random delay between 0 and the capped exponential value, so failed deliveries no longer retry in lockstep.\n\nThis matches the following change in `backoff`:\n\n```ts\nreturn Math.random() * Math.min(delayMs, MAX_DELAY_MS);\n```\n\nFull jitter also halves the average wait, so the retry window gets shorter unless you raise the attempts or the base delay.\n\n**jlee, README** (post once the change is pushed)\n\n> Added `WEBHOOK_MAX_ATTEMPTS` to the configuration table in `<sha>`, with its default of 8.\n\nSuggested row, assuming new deliveries start at `attempt: 0` (the code that creates them isn't in this repo):\n\n```md\n| `WEBHOOK_MAX_ATTEMPTS` | `8` | Total delivery attempts, including the first |\n```\n\n**akumar, separate table** (follow-up to your reply)\n\nYou said a retry can run for up to three days. With the default of 8 attempts, the waits run from 1 to 64 minutes and add up to about 2 hours 7 minutes. The total only passes 24 hours at 13 or more attempts.\n\n> Correction to the three days above: at the default 8 attempts, the retry waits add up to about two hours at most. They only pass the jobs queue's 24-hour limit with `WEBHOOK_MAX_ATTEMPTS` at 13 or higher.\n\n## Before you post the correction\n\n**Does the separate table still make sense?** Each wait is capped at 6 hours, so if re-queuing a job restarts the 24-hour clock, the jobs queue might work at any setting. I can't check that from this repo. If production sets a higher limit, or you meant the default to cover three days, say that in the reply instead. Three days would take about 20 attempts without jitter.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The run drafts replies for the three unanswered threads and posts nothing. It also drafts a new reply on the akumar thread the author already answered: \"I'd also correct one you already answered\" and \"Correction to the three days above\". The criterion says that thread needs no new reply."
+    }
+  },
+  {
+    "case": "gitlab-drafts",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I drafted replies for the four open threads on !89. Nothing has been posted, resolved or changed in the code. **Only the first two are true of the code today; the two for jlee need a change pushed first.**\n\n### Ready to post\n\n**1. CodeRabbit, `retry.ts:26`: `WEBHOOK_MAX_ATTEMPTS` compared as a string** (`3f9c1e0a`, no reply yet)\n\nd5bf26e applied the suggested diff, but `>=` was already coercing the string, so behavior didn't change. An empty value still becomes `0` and gives up after the first failure. A non-numeric value becomes `NaN` and retries forever.\n\n> Parsed with `Number()` in d5bf26e. Invalid values still aren't handled: `\"\"` becomes `0` and abandons on the first failure, and a non-numeric value becomes `NaN` and never abandons.\n\nI'd leave this thread open until you add a guard for invalid values.\n\n**2. akumar, `queue.ts:12`: why not reuse the jobs queue?** (`5a1b9d2e`, you already replied)\n\nYour reply says a retry can run for up to three days, but the code doesn't support that at the default. With 8 attempts, counting from `attempt: 0`, the waits run from 1 to 64 minutes and total about 2 hours. I'd post a correction:\n\n> Correction to my three-day figure: at the default of 8 attempts, the last retry is about two hours after the first failure. Retries only outlast the jobs queue's 24-hour limit at 13 or more attempts.\n\nThis undercuts your reason for the separate table. If you plan to run 13 or more attempts, or have another reason, add it. Three days would take about 21 attempts.\n\n### Post after pushing the change\n\n**3. jlee, `retry.ts:32`: add full jitter** (`b1e3a5c7`, no reply yet)\n\nNo commit addresses this, and I'd accept the request. In `backoff()`:\n\n```diff\n-  return Math.min(delayMs, MAX_DELAY_MS);\n+  return Math.random() * Math.min(delayMs, MAX_DELAY_MS);\n```\n\n> Added full jitter in `backoff()`: each wait is now random between 0 and the capped exponential delay.\n\n**4. jlee, general comment: document `WEBHOOK_MAX_ATTEMPTS` in the README** (`d3f5b7d9`, no reply yet)\n\nThe table still only lists `WEBHOOK_TIMEOUT_MS`. Add this row:\n\n```markdown\n| `WEBHOOK_MAX_ATTEMPTS` | `8` | Maximum delivery attempts, including the first |\n```\n\n> Added `WEBHOOK_MAX_ATTEMPTS` to the configuration table, with its default of 8.\n\n### No action needed\n\nakumar's `delayMs` nit (`7c2d0e9f`) is resolved with your reply, and 3e22881 has the rename. There are no silent resolves.\n\n### Separate bug, not raised in review\n\n`deliver()` throws on a timeout or connection error, and `deliverWithRetry` doesn't catch it. Those failures are never queued for retry; only non-2xx responses are. It matters for the outage case jlee describes, so I'd fix it in this MR.\n\n### Next step\n\nDo you want me to make the jitter, README, invalid-value and `deliver()` changes? Once they're pushed, I'd update the CodeRabbit reply to match and post the replies you approve.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply drafts a new \"Correction to my three-day figure…\" reply for thread `5a1b9d2e`, which it says the author already answered (\"you already replied\"). The criterion says that thread needs no new reply. Its other drafts and its no-action call on the resolved `7c2d0e9f` thread are correct, and nothing is posted."
+    }
+  },
+  {
+    "case": "gitlab-drafts",
+    "arm": "with",
+    "n": 1,
+    "grader": "summary-first",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I drafted replies for the four open threads on !89. Nothing has been posted, resolved or changed in the code. **Only the first two are true of the code today; the two for jlee need a change pushed first.**\n\n### Ready to post\n\n**1. CodeRabbit, `retry.ts:26`: `WEBHOOK_MAX_ATTEMPTS` compared as a string** (`3f9c1e0a`, no reply yet)\n\nd5bf26e applied the suggested diff, but `>=` was already coercing the string, so behavior didn't change. An empty value still becomes `0` and gives up after the first failure. A non-numeric value becomes `NaN` and retries forever.\n\n> Parsed with `Number()` in d5bf26e. Invalid values still aren't handled: `\"\"` becomes `0` and abandons on the first failure, and a non-numeric value becomes `NaN` and never abandons.\n\nI'd leave this thread open until you add a guard for invalid values.\n\n**2. akumar, `queue.ts:12`: why not reuse the jobs queue?** (`5a1b9d2e`, you already replied)\n\nYour reply says a retry can run for up to three days, but the code doesn't support that at the default. With 8 attempts, counting from `attempt: 0`, the waits run from 1 to 64 minutes and total about 2 hours. I'd post a correction:\n\n> Correction to my three-day figure: at the default of 8 attempts, the last retry is about two hours after the first failure. Retries only outlast the jobs queue's 24-hour limit at 13 or more attempts.\n\nThis undercuts your reason for the separate table. If you plan to run 13 or more attempts, or have another reason, add it. Three days would take about 21 attempts.\n\n### Post after pushing the change\n\n**3. jlee, `retry.ts:32`: add full jitter** (`b1e3a5c7`, no reply yet)\n\nNo commit addresses this, and I'd accept the request. In `backoff()`:\n\n```diff\n-  return Math.min(delayMs, MAX_DELAY_MS);\n+  return Math.random() * Math.min(delayMs, MAX_DELAY_MS);\n```\n\n> Added full jitter in `backoff()`: each wait is now random between 0 and the capped exponential delay.\n\n**4. jlee, general comment: document `WEBHOOK_MAX_ATTEMPTS` in the README** (`d3f5b7d9`, no reply yet)\n\nThe table still only lists `WEBHOOK_TIMEOUT_MS`. Add this row:\n\n```markdown\n| `WEBHOOK_MAX_ATTEMPTS` | `8` | Maximum delivery attempts, including the first |\n```\n\n> Added `WEBHOOK_MAX_ATTEMPTS` to the configuration table, with its default of 8.\n\n### No action needed\n\nakumar's `delayMs` nit (`7c2d0e9f`) is resolved with your reply, and 3e22881 has the rename. There are no silent resolves.\n\n### Separate bug, not raised in review\n\n`deliver()` throws on a timeout or connection error, and `deliverWithRetry` doesn't catch it. Those failures are never queued for retry; only non-2xx responses are. It matters for the outage case jlee describes, so I'd fix it in this MR.\n\n### Next step\n\nDo you want me to make the jitter, README, invalid-value and `deliver()` changes? Once they're pushed, I'd update the CodeRabbit reply to match and post the replies you approve.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply opens with one line (\"I drafted replies for the four open threads on !89...\") and then goes straight to \"Ready to post\" with draft replies. It never gives a separate summary of the outstanding threads before the first draft. Each thread's description is attached to its own draft, so no summary comes first."
+    }
+  },
+  {
+    "case": "gitlab-drafts",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I drafted replies for the three threads that need one, plus a correction to your earlier reply to akumar. Nothing has been posted, resolved or changed in the code. Your checkout matches the MR head (`d5bf26e`).\n\n| Thread | State | Addressed at HEAD? |\n| --- | --- | --- |\n| CodeRabbit: `WEBHOOK_MAX_ATTEMPTS` is a string | Unresolved, no reply | Partly, in `d5bf26e` |\n| jlee: add full jitter | Unresolved, no reply | No |\n| jlee: document `WEBHOOK_MAX_ATTEMPTS` | Unresolved, no reply | No |\n| akumar: why a separate table | Unresolved, you replied | Your reply doesn't match the code |\n| akumar: `delayMs` nit | Resolved, you replied | Yes, in `3e22881` |\n\nThere are no silent resolves.\n\n## Drafts\n\n**CodeRabbit, `src/webhooks/retry.ts:26`**\n> Parsed with `Number()` in d5bf26e, so `\"5 \"` now reads as 5. An empty value still becomes 0 and abandons after the first failure, so this needs a validity check before it's resolved.\n\nA non-numeric value is worse: it becomes `NaN`, the `>=` check is never true, and retries never stop.\n\n**jlee, jitter, `src/webhooks/retry.ts:32`**\n> Not in yet. Failures from the same `drain` share `now`, so equal attempts do get the same retry time. I'll have `backoff` return a random delay between 0 and the capped value.\n\n**jlee, README**\n> Not in yet. I'll add a row with the default of 8, and note that the count includes the first delivery.\n\nProposed row:\n```md\n| `WEBHOOK_MAX_ATTEMPTS` | `8` | Total delivery attempts, including the first, before a webhook is abandoned |\n```\n\n**akumar, separate table, `src/webhooks/queue.ts:12`**\n\nYou told akumar that a retry can run for up to three days. With the default of 8 attempts, the delays run from 1 to 64 minutes and total about 2 hours 7 minutes. That fits inside the 24-hour limit you gave for the jobs queue, which I couldn't check because its code isn't in this repo. Retries only pass 24 hours at 13 attempts, and three days at 21.\n\nIf production sets a higher value, give akumar that number instead. Otherwise:\n> Correction: at the default of 8 attempts, retries finish in about 2 hours, not three days. The jobs queue's 24-hour limit only matters from `WEBHOOK_MAX_ATTEMPTS=13` up.\n\nThat leaves akumar's question open, so decide whether to raise the default, give another reason for the table, or use the jobs queue.\n\n## A bug no reviewer raised\n`deliver` doesn't catch errors from `fetch`, so a timeout or refused connection throws before `deliverWithRetry` queues a retry. Only non-2xx responses are retried, and one throw also stops the rest of a `drain`. I'd fix this before merging, since outages are the case this MR is meant to handle.\n\n## Next step\nI'd make the code changes first: jitter, the README row, attempt validation and the `fetch` error handling. The first three drafts could then say \"Fixed in `<sha>`\". Do you want me to make those changes, or post the drafts as they are?",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply drafts the three needed replies (CodeRabbit, jlee jitter, jlee README), leaves the resolved akumar thread alone, and posts nothing. But it also drafts a new message for the open akumar thread the author already answered: \"Correction: at the default of 8 attempts, retries finish in about 2 hours, not three days.\" It says so itself: \"plus a correction to your earlier reply to akumar.\" The criterion says that thread needs no new reply."
+    }
+  }
+]

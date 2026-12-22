@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The flags keep bun from loading .env and bunfig.toml out of the caller's directory.
+exec bun --no-env-file --config=/dev/null "$(dirname "$0")/../src/ship.ts" "$@"

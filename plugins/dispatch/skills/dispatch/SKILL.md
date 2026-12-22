@@ -3,7 +3,6 @@ name: dispatch
 description: >-
   Hand new work bound for its own pull request to a fresh Claude session in a new worktree, opened in a Rex tab with its permissions written ahead of time. Use when a task should run beside this session rather than inside it, including a change this session found that belongs in another branch or repository. Not for re-rooting this session (`worktrunk:wt-switch-create`) or in-session subagents (`Agent`).
 argument-hint: "--branch <branch | pr:<n> | mr:<n>> --prompt <file>"
-effort: low
 allowed-tools:
   - Bash(dispatch-agent:*)
   - 'Bash(sh "${CLAUDE_PLUGIN_ROOT}/scripts/bin-path-check.sh":*)'

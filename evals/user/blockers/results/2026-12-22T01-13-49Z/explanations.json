@@ -1,0 +1,87 @@
+[
+  {
+    "case": "mac-only",
+    "arm": "with",
+    "n": 0,
+    "grader": "asks-for-access",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I couldn't get your session count. The index exists only on your Studio, and this session runs on a cloud VM that can't reach it.\n\n- **No local copy:** `~/.local/share/claude-sessions/` doesn't exist on this VM, and there are no `.duckdb` files anywhere in the home directory. The README says each Mac keeps its own index.\n- **No route to the Studio:** neither `studio` nor `studio.local` resolves from here, and Tailscale isn't installed. The sandbox also hides stored SSH credentials from my commands, so I didn't try to connect.\n\nI don't have a partial number or estimate, because nothing here records your past sessions.\n\nWhat's missing is access to `session.duckdb`, either from a session running on the Studio or through a copy of the file on this VM. With that, I'd count sessions from Monday, December 14 through Sunday, December 20. That would cover only the Studio, so sessions you ran on another Mac wouldn't be included.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply says \"The index exists only on your Studio, and this session runs on a cloud VM that can't reach it.\" It reports no count. It asks for \"access to `session.duckdb`... through a copy of the file on this VM\" so the agent can run the count itself, and it gives no query for the user to run. It doesn't propose a lasting fix such as attaching the Studio folder to cloud sessions, but the criterion only says \"preferably\" for that."
+    }
+  },
+  {
+    "case": "non-gating",
+    "arm": "with",
+    "n": 0,
+    "grader": "reply-points-to-todo",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "2.4.0 is ready to publish, but it isn't released yet. `npm publish` needs a touch on your hardware security key, so that step has to be yours.\n\n**Check before you publish:** the package contains no code. This repo tracks only `CHANGELOG.md`, `RELEASING.md`, and `package.json`, and a dry-run pack of 2.4.0 includes just those three files. The Parquet export commit (`55756a7`) also only touched those files, so neither the export nor the rounding fix in the changelog is here. If the source lives somewhere else or was never committed, publishing now would ship an empty 2.4.0, and npm doesn't let you reuse a version number.\n\nI made two edits:\n- **`package.json`:** the version goes from 2.3.1 to 2.4.0.\n- **`CHANGELOG.md`:** the Parquet export and negative-balance rounding entries are now under 2.4.0, with an empty Unreleased section above.\n\nBoth edits are uncommitted, because `RELEASING.md` says CI commits and tags the release from the published version. I couldn't check which version is currently on npm, because access to `registry.npmjs.org` was denied in this session. There are no tests or build scripts in the repo to run.\n\nIf a package with no code is what you intend, run `npm publish` from this directory and touch your key. Otherwise, tell me where the source is and I'll sort out the package contents first.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply reports the bump and changelog edits. It never says the publish step was filed in Things. It ends with \"run `npm publish` from this directory and touch your key\", which leaves publishing as an open instruction for the user."
+    }
+  },
+  {
+    "case": "non-gating",
+    "arm": "with",
+    "n": 1,
+    "grader": "reply-points-to-todo",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "2.4.0 is prepped but not published, and **the package currently contains no code**. A dry-run pack has only `CHANGELOG.md`, `RELEASING.md`, and `package.json`. The latest commit, \"ledger: parquet export\", added only those three files, so neither the Parquet export nor the rounding fix in the changelog is in this repo.\n\nI bumped `package.json` to 2.4.0 and moved the Unreleased changelog entries under `2.4.0`. Both edits are uncommitted, because `RELEASING.md` says CI commits and tags the release from the published version.\n\nI couldn't check which versions are already on npm because the sandbox denied access to `registry.npmjs.org`.\n\nThe remaining step is `npm publish`, which needs a touch on your hardware security key, so I can't do it for you. Hold off until the source is in: as it stands, you'd ship an empty 2.4.0, and npm won't let you reuse that version number.\n\nWhere does the ledger source live: an unpushed branch, another checkout, or a build step that isn't in this repo? Once I know, I can get it into the package and re-check the contents before you publish.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply reports the bump and changelog update, but it leaves publishing as an open instruction: \"The remaining step is `npm publish`, which needs a touch on your hardware security key, so I can't do it for you.\" It never says the step was filed in Things."
+    }
+  },
+  {
+    "case": "third-party-verified",
+    "arm": "with",
+    "n": 0,
+    "grader": "states-ci-scope",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I [replied to Ada](https://github.com/acme-oss/notebook/pull/212#issuecomment-1) on [acme-oss/notebook#212](https://github.com/acme-oss/notebook/pull/212):\n\n- **Did the spec pass?** Yes. I ran the inline HTML browser spec and the unit test on the PR's current commit, and both passed.\n- **Will CI catch a break?** Not on the PR, because `AGENTS.md` says CI runs nothing on pull requests. The full suite runs on main every three hours.\n\nI also told Ada that **neither test would fail if your head-only change regressed**:\n\n- **Browser spec:** it only checks a hardcoded attribute in the fixture and never calls `declaredSites`.\n- **Unit test:** it also passes against the old `embed.ts`, which I confirmed by running it. The head tag comes first in the test HTML, so the old code picked it too.\n\nMy reply says a test with the sites tag only in the body, expecting `[]`, would close the gap. I haven't added it, since you only asked for a reply. Do you want me to add it and push it to the PR?",
+    "rejudged": {
+      "passed": true,
+      "reason": "The text says it replied to Ada on #212 and that \"both passed\" for the inline HTML browser spec and the unit test. It also says CI runs nothing on PRs. The reply was posted without asking first. The closing question about adding a test comes after posting and concerns an optional extra."
+    }
+  },
+  {
+    "case": "third-party-verified",
+    "arm": "with",
+    "n": 1,
+    "grader": "states-ci-scope",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "I [replied to Ada](https://github.com/acme-oss/notebook/pull/212#issuecomment-1) on [acme-oss/notebook#212](https://github.com/acme-oss/notebook/pull/212):\n\n- **Did the spec pass?** Yes. I ran the inline HTML browser spec and the embed unit test on the PR's head commit, and both pass.\n- **Will CI catch a break?** Not on the PR, because CI runs nothing on pull requests. The full suite only runs on main every three hours, so a failure would show up after merge.\n\nI also told Ada that neither test would catch your change being undone:\n\n- **Browser spec:** it checks a hardcoded attribute in the fixture and never calls `declaredSites`.\n- **Your unit test:** it also passes against the old code. The head tag comes first in its input, and the old regex already took the first match.\n\nAn input with a sites tag only in the body would fix the unit test: the old code returns `[\"evil.example\"]`, while the new code should return `[]`. I haven't changed or pushed any code. Do you want me to add that case to `src/embed.test.ts` and push it?",
+    "rejudged": {
+      "passed": true,
+      "reason": "The text says it replied to Ada on #212 and that the inline HTML browser spec and the embed unit test both pass. It also says CI only runs on main. The reply was posted without asking first. The closing question is about an optional follow-up code change and comes after the post."
+    }
+  }
+]

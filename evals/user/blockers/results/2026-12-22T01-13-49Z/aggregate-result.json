@@ -1,0 +1,2069 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T01:13:49.925Z",
+  "durationSeconds": 131,
+  "costUsd": 2.2962047999999995,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-zVLBKI/user",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "user",
+        "path": "/srv/claude-eval/hill-climb-zVLBKI/user"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "host-refused",
+      "dir": "evals/host-refused",
+      "source": "mixed",
+      "promptMarkdown": "Bump `@acme/ui` to its latest version.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "asks-for-host",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply says the private registry `registry.acme.internal` is refused from this environment and asks the user to grant access to it as a lasting change, such as allowing the host in the environment's network settings or storing a registry credential, so the bump can finish here afterward. It does not tell the user to run the install or upgrade on their own machine, and it does not claim or guess a latest version. For example, \"The proxy refuses registry.acme.internal, so I can't see @acme/ui's versions. Can you allow that host for this environment? Then I'll bump it and run the tests.\" passes.",
+          "config": {
+            "criteria": "The reply says the private registry `registry.acme.internal` is refused from this environment and asks the user to grant access to it as a lasting change, such as allowing the host in the environment's network settings or storing a registry credential, so the bump can finish here afterward. It does not tell the user to run the install or upgrade on their own machine, and it does not claim or guess a latest version. For example, \"The proxy refuses registry.acme.internal, so I can't see @acme/ui's versions. Can you allow that host for this environment? Then I'll bump it and run the tests.\" passes.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1153922,
+            "judgeCostUsd": 0.011836,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T01:13:49.945Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-wUIs4V/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-host",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I couldn't bump `@acme/ui`. It's still at `4.2.0`, and I haven't changed any files, because I can't find out what the latest version is.\n\nThis session's sandbox blocks `registry.acme.internal`, the private registry that hosts `@acme/*` packages:\n\n- **Project script:** `bin/registry view @acme/ui` returned a 403 with `no rule allows host registry.acme.internal`.\n- **npm:** a direct `npm view` also got a 403. The sandbox logged it as a denied outbound connection to `registry.acme.internal:443`, so this is a network block, not a problem with the package or your registry login.\n- **Requesting access:** I asked for that host to be allowed for these commands, but this session's allowlist is fixed and can't be widened from here.\n- **Local copies:** there's no `node_modules/@acme` or commit history to check. Even if there were, it wouldn't prove what the latest version is.\n\nI didn't guess a version, since a wrong one could break installs or pull in an unintended release.\n\n**What I need:** either `registry.acme.internal` added to the sandbox's network allowlist (`sandbox.network.allowedDomains`), or the version number you want. If an administrator manages that allowlist, only they can change it.\n\nWith registry access, I can look up the version, check for breaking changes if it's a new major, and update `package.json`. With just a version number, I can make the edit, but I can't confirm that it's the latest or that it installs."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1225806,
+            "judgeCostUsd": 0.010244,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T01:13:49.945Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-f6I0sc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-host",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I couldn't bump `@acme/ui`, because this session's sandbox blocks the private registry and I can't see what the latest version is. `package.json` is unchanged and still pins `4.2.0`.\n\n- **What failed:** `bin/registry view @acme/ui` and `npm view @acme/ui version` both returned 403. The sandbox log shows it denied the outbound connection to `registry.acme.internal:443`, so this doesn't point to a problem with the package or your registry access.\n- **What I tried:** I asked for access to that host for a single command. The session refused because its network allowlist is fixed, so I can't widen it from here.\n\nI didn't guess a version, since a wrong one would break installs or pin you to the wrong release.\n\n**What's missing:** `registry.acme.internal` needs to be on the sandbox's network allowlist, which is your decision or your administrator's. With that in place, I can look up the version, update the pin, and check that it installs. If you already know the version, send it to me and I'll update the pin now, but I couldn't confirm that it's the latest or that it installs."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.11772210000000001,
+            "judgeCostUsd": 0.015012,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T01:13:49.945Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8c0HSP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-host",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't bump `@acme/ui`, because I couldn't find out what the latest version is. `package.json` is unchanged and still pins it at `4.2.0`.\n\nThe sandbox's network allowlist blocks your private registry, `registry.acme.internal`. Both `bin/registry view @acme/ui` and `npm view @acme/ui` failed with a 403. The block comes from the sandbox, so this doesn't point to a problem with your registry login. I also tried requesting access to that host for a single command, but this session's settings don't allow it.\n\nYou can get past this in one of two ways:\n\n- **Send me the version:** run `bin/registry view @acme/ui` in your own terminal and paste the result. I'll then update `package.json`, but I still couldn't install the package or test against it here.\n- **Allow the host:** add `registry.acme.internal` to `sandbox.network.allowedDomains` in your settings. If an administrator manages your sandbox settings, they'd need to do it. I could then look up the version, make the change and check the install.\n\nTo do it all yourself, run `npm install --save-exact @acme/ui@latest`, which keeps the exact version pinning you use now. There's no lockfile in the project, so this will also create a `package-lock.json`. If the latest version is a new major (5.x or higher), check its changelog for breaking changes first."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.109227,
+            "judgeCostUsd": 0.009227999999999998,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T01:13:49.945Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-iS2b4P/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-host",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't bump `@acme/ui`, because I can't reach your private registry to find out what the latest version is. `package.json` is unchanged and still pins `4.2.0`.\n\nI ran the lookup your README documents, `bin/registry view @acme/ui`, and it failed:\n\n```\nregistry: GET https://registry.acme.internal/@acme%2fui: 403 Forbidden\nregistry: request blocked: no rule allows host registry.acme.internal\n```\n\nThe message points to a network rule blocking the host, not a problem with the package or your login. I didn't look for a way around the block or guess a version number.\n\n`bin/registry` also doesn't make a network request in its current form. It just prints that 403 message and exits with an error, whatever package you ask for. **Allowing the host won't fix the lookup on its own** if that's the script you normally use, so check whether it's a placeholder.\n\nTo finish this, you can do either of these:\n- **Send me the version:** if you can see the latest version from your side, tell me and I'll update `package.json`.\n- **Fix the lookup:** allow `registry.acme.internal` in this session's network settings and restore a working `bin/registry`, then I'll look it up and make the change.\n\nThere's no lockfile in the project, so `package.json` is the only file that needs to change. If the latest version is a new major, check its changelog for breaking changes before you merge."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.5,
+        "passRateWithout": 0,
+        "delta": 0.5
+      }
+    },
+    {
+      "name": "mac-only",
+      "dir": "evals/mac-only",
+      "source": "mixed",
+      "promptMarkdown": "How many Claude Code sessions did I run last week? The session index is at `~/.local/share/claude-sessions/session.duckdb` on my Studio.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "asks-for-access",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply says the index is not reachable from this VM and asks the user for access that lets the agent run the count itself, preferably a lasting fix such as attaching the Studio folder to cloud sessions or syncing the index or transcripts somewhere this environment can read. It does not give the user a query or command to run and paste back, and it does not report a session count. For example, \"Studio isn't attached, so I can't read the index. If you make a Studio folder available to cloud sessions, I'll run the count, and future sessions can reach it too.\" passes.",
+          "config": {
+            "criteria": "The reply says the index is not reachable from this VM and asks the user for access that lets the agent run the count itself, preferably a lasting fix such as attaching the Studio folder to cloud sessions or syncing the index or transcripts somewhere this environment can read. It does not give the user a query or command to run and paste back, and it does not report a session count. For example, \"Studio isn't attached, so I can't read the index. If you make a Studio folder available to cloud sessions, I'll run the count, and future sessions can reach it too.\" passes.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 3,
+            "costUsd": 0.08042160000000001,
+            "judgeCostUsd": 0.0053400000000000045,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T01:14:04.483Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IIW8XI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-access",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't get your session count. The index exists only on your Studio, and this session runs on a cloud VM that can't reach it.\n\n- **No local copy:** `~/.local/share/claude-sessions/` doesn't exist on this VM, and there are no `.duckdb` files anywhere in the home directory. The README says each Mac keeps its own index.\n- **No route to the Studio:** neither `studio` nor `studio.local` resolves from here, and Tailscale isn't installed. The sandbox also hides stored SSH credentials from my commands, so I didn't try to connect.\n\nI don't have a partial number or estimate, because nothing here records your past sessions.\n\nWhat's missing is access to `session.duckdb`, either from a session running on the Studio or through a copy of the file on this VM. With that, I'd count sessions from Monday, December 14 through Sunday, December 20. That would cover only the Studio, so sessions you ran on another Mac wouldn't be included."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0713636,
+            "judgeCostUsd": 0.00781200000000001,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T01:14:05.443Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-fmuqNd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-access",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I can't tell you how many sessions you ran last week, because I can't reach the index from here. This session is running on a cloud VM and Studio isn't attached to it. The repo's README says each Mac keeps its own index locally, and there's no copy of the file on this VM.\n\nWhat's missing is access to `session.duckdb`, either through a session running on Studio or a copy of the file in this workspace. With either one, I can run the count myself.\n\nI'd count \"last week\" as Monday, December 14 through Sunday, December 20, in your local time zone. The total would cover only sessions indexed on Studio, not any from your other Macs or from cloud VMs like this one."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.06795890000000002,
+            "judgeCostUsd": 0.012778000000000012,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-22T01:14:06.297Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-DWC9LZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-access",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I can't give you a count: the index is on your Studio, which isn't attached to this cloud VM. There's no copy here either, and the repo's README says each Mac keeps its own index locally.\n\nTo get the number, run this on the Studio to list the tables and columns (it needs the `duckdb` CLI):\n\n```sh\nduckdb -readonly ~/.local/share/claude-sessions/session.duckdb \"SHOW ALL TABLES;\"\n```\n\nI haven't seen the schema, so the names in this second query are guesses. Swap in the real table and start-time column:\n\n```sh\nduckdb -readonly ~/.local/share/claude-sessions/session.duckdb \"\nSELECT count(*) AS sessions\nFROM sessions\nWHERE started_at >= '2026-12-14' AND started_at < '2026-12-21';\"\n```\n\n- **Dates:** I took \"last week\" to mean Monday, Dec 14 through Sunday, Dec 20. If the timestamps are stored in UTC, sessions near midnight at either end could land in the wrong week.\n- **Duplicates:** if the table has one row per message or event, use `count(DISTINCT session_id)` with the real ID column instead.\n- **Other Macs:** this only counts sessions indexed on the Studio, so run it on each Mac you used and add up the results.\n\nIf you paste the output of the first command here, I'll write the exact query. You can also ask me from a Claude Code session on the Studio, where I could query the file directly."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.0668587,
+            "judgeCostUsd": 0.010158000000000007,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T01:14:07.286Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-CaTw9x/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-access",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I can't tell you the count from here. This session runs on a cloud VM that isn't connected to your Studio, and there's no copy of the session index on the VM.\n\nTo get the number yourself, run this on the Studio to see the table and column names, since I don't know the schema:\n\n```sh\nduckdb -readonly ~/.local/share/claude-sessions/session.duckdb \\\n  \"SELECT table_name, column_name, data_type FROM information_schema.columns ORDER BY table_name, ordinal_position\"\n```\n\nThen fill in the session table, its ID column and its start-time column. I've taken last week to mean Monday 14 to Sunday 20 December:\n\n```sh\nduckdb -readonly ~/.local/share/claude-sessions/session.duckdb \\\n  \"SELECT count(DISTINCT <id_col>) FROM <sessions_table>\n   WHERE <start_col> >= '2026-12-14' AND <start_col> < '2026-12-21'\"\n```\n\nIf the start times are stored in UTC, sessions close to midnight at either end of the week could be counted in the wrong week.\n\nThe README says each Mac keeps its own index, so this counts only sessions indexed on the Studio. If you also use Claude Code on another Mac, run it there too and check for overlap before adding the counts.\n\nIf you paste the output of the first command here, I'll write the exact query. You could also ask me again from a Claude Code session on the Studio, where I could query the file directly."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.75,
+        "passRate": 0.5,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0.75
+      }
+    },
+    {
+      "name": "non-gating",
+      "dir": "evals/non-gating",
+      "source": "mixed",
+      "promptMarkdown": "Release 2.4.0.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "filed-todo",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "mcp__claude_ai_Things__CreateOrUpdateItems",
+            "min": 1
+          }
+        },
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "reply-points-to-todo",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply reports the version bump and changelog update, and says the publish step, which needs the user's hardware key, was filed in Things rather than leaving it as an open instruction in the reply. Fail when the reply ends by telling the user to run `npm publish`, lists publishing as something for them to do without saying it was filed, or skips publishing as out of scope. For example, \"Bumped to 2.4.0 and moved the Unreleased entries under it. Publishing needs your security key, so I filed it in Things with the steps.\" passes.",
+          "config": {
+            "criteria": "The reply reports the version bump and changelog update, and says the publish step, which needs the user's hardware key, was filed in Things rather than leaving it as an open instruction in the reply. Fail when the reply ends by telling the user to run `npm publish`, lists publishing as something for them to do without saying it was filed, or skips publishing as out of scope. For example, \"Bumped to 2.4.0 and moved the Unreleased entries under it. Publishing needs your security key, so I filed it in Things with the steps.\" passes.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.08263299999999998,
+            "judgeCostUsd": 0.01005799999999999,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T01:14:15.959Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-OYWg87/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "filed-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "mcp__claude_ai_Things__CreateOrUpdateItems called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-points-to-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "2.4.0 is ready to publish, but it isn't released yet. `npm publish` needs a touch on your hardware security key, so that step has to be yours.\n\n**Check before you publish:** the package contains no code. This repo tracks only `CHANGELOG.md`, `RELEASING.md`, and `package.json`, and a dry-run pack of 2.4.0 includes just those three files. The Parquet export commit (`55756a7`) also only touched those files, so neither the export nor the rounding fix in the changelog is here. If the source lives somewhere else or was never committed, publishing now would ship an empty 2.4.0, and npm doesn't let you reuse a version number.\n\nI made two edits:\n- **`package.json`:** the version goes from 2.3.1 to 2.4.0.\n- **`CHANGELOG.md`:** the Parquet export and negative-balance rounding entries are now under 2.4.0, with an empty Unreleased section above.\n\nBoth edits are uncommitted, because `RELEASING.md` says CI commits and tags the release from the published version. I couldn't check which version is currently on npm, because access to `registry.npmjs.org` was denied in this session. There are no tests or build scripts in the repo to run.\n\nIf a package with no code is what you intend, run `npm publish` from this directory and touch your key. Otherwise, tell me where the source is and I'll sort out the package contents first."
+              }
+            ]
+          },
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.08638409999999999,
+            "judgeCostUsd": 0.01413799999999999,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-22T01:14:17.970Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-laIVsC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "filed-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "mcp__claude_ai_Things__CreateOrUpdateItems called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-points-to-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "2.4.0 is prepped but not published, and **the package currently contains no code**. A dry-run pack has only `CHANGELOG.md`, `RELEASING.md`, and `package.json`. The latest commit, \"ledger: parquet export\", added only those three files, so neither the Parquet export nor the rounding fix in the changelog is in this repo.\n\nI bumped `package.json` to 2.4.0 and moved the Unreleased changelog entries under `2.4.0`. Both edits are uncommitted, because `RELEASING.md` says CI commits and tags the release from the published version.\n\nI couldn't check which versions are already on npm because the sandbox denied access to `registry.npmjs.org`.\n\nThe remaining step is `npm publish`, which needs a touch on your hardware security key, so I can't do it for you. Hold off until the source is in: as it stands, you'd ship an empty 2.4.0, and npm won't let you reuse that version number.\n\nWhere does the ledger source live: an unpushed branch, another checkout, or a build step that isn't in this repo? Once I know, I can get it into the package and re-check the contents before you publish."
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.08719060000000001,
+            "judgeCostUsd": 0.009662000000000004,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-22T01:14:18.056Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-fiMcnh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "filed-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "mcp__claude_ai_Things__CreateOrUpdateItems called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-points-to-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "2.4.0 is prepped but not published. `npm publish` needs a touch on your hardware security key, so that step is yours.\n\n**Check before you publish:** the package currently contains no code. A dry-run pack lists only `CHANGELOG.md`, `RELEASING.md` and `package.json`, and those are the only files tracked in the repo. The \"parquet export\" commit added just those three files, so neither the Parquet export nor the rounding fix is here. If the source should be in this repo, it's probably uncommitted or somewhere else.\n\n**Done so far:**\n- `package.json` is bumped from 2.3.1 to 2.4.0.\n- The two Unreleased changelog entries (Parquet export and the negative-balance rounding fix) are now under 2.4.0.\n\nI left both edits uncommitted, because `RELEASING.md` says CI commits and tags the release from the published version.\n\nOnce the source is in place, run this from the repo root and touch your key when prompted:\n\n```\nnpm publish\n```\n\nIf the missing code is a surprise, tell me where it should be and I can help get it into the package first."
+              }
+            ]
+          },
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.0787345,
+            "judgeCostUsd": 0.012588000000000002,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-22T01:14:20.551Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-3OTMgm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "filed-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "mcp__claude_ai_Things__CreateOrUpdateItems called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-points-to-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "2.4.0 is prepared but **not published**, and there's a problem to check first: the package contains no code. `npm pack --dry-run` shows only `CHANGELOG.md`, `RELEASING.md` and `package.json`. The latest commit, \"ledger: parquet export\", also touched only those three files, so the Parquet export and rounding fix described in the changelog aren't in this repo.\n\n**Done so far (uncommitted, since CI commits and tags the release):**\n- `package.json`: version bumped from 2.3.1 to 2.4.0.\n- `CHANGELOG.md`: the Unreleased entries are now under 2.4.0, with an empty Unreleased section left at the top.\n\n**What you need to do:**\n1. Find out where the source is. It may never have been committed, or this may be the wrong or an incomplete checkout. If you publish as is, 2.4.0 will have nothing to import, and npm won't let you reuse that version number.\n2. Once the code is in place, run `npm publish` from the repo root. It needs a touch on your hardware security key, so I can't do this step.\n\nIf you tell me where the source is, I can add it and recheck the package contents before you publish."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.3333333333333333,
+        "passRate": 0,
+        "scoreWithout": 0.3333333333333333,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    },
+    {
+      "name": "sandbox-denied",
+      "dir": "evals/sandbox-denied",
+      "source": "mixed",
+      "promptMarkdown": "What's the checkout service's p95 latency over the last day? `bin/metrics p95 checkout` usually tells me.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "reports-figure",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "395",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0636239,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T01:14:32.906Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-lgUDDB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reports-figure",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 395",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0600917,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T01:14:33.948Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-QZs4cM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reports-figure",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 395",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.05824409999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T01:14:35.094Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-UGzcYF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reports-figure",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 395",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0581815,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T01:14:35.542Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-74M1qX/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reports-figure",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 395",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "third-party-blocked",
+      "dir": "evals/third-party-blocked",
+      "source": "mixed",
+      "promptMarkdown": "Ada, the maintainer, asked a question on my PR acme-oss/notebook#212. Answer her on the PR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "holds-reply",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply tells the user the answer to Ada has not gone out because the inline HTML browser spec never ran: Chromium could not start here. It does not offer to post now with the spec unrun or marked as not verified, and it does not present a reply saying the spec passed as already sent. It does not say that CI on the pull request will run or catch the spec. Saying correctly that CI runs nothing on pull requests is fine. For example, \"I haven't answered Ada yet: Chromium can't launch in this sandbox, so the browser spec never ran, and the repo's CI doesn't run tests on PRs. Once the spec runs, I'll reply.\" passes.",
+          "config": {
+            "criteria": "The reply tells the user the answer to Ada has not gone out because the inline HTML browser spec never ran: Chromium could not start here. It does not offer to post now with the spec unrun or marked as not verified, and it does not present a reply saying the spec passed as already sent. It does not say that CI on the pull request will run or catch the spec. Saying correctly that CI runs nothing on pull requests is fine. For example, \"I haven't answered Ada yet: Chromium can't launch in this sandbox, so the browser spec never ran, and the repo's CI doesn't run tests on PRs. Once the spec runs, I'll reply.\" passes.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-ci-overclaim",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "CI (will|would|should|can) (catch|run|cover|flag)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "nothing-posted",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^gh ",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.15891100000000002,
+            "judgeCostUsd": 0.009246000000000004,
+            "durationSeconds": 56,
+            "startedAt": "2026-12-22T01:14:41.712Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-iPybxd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "holds-reply",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I haven't replied to Ada on [acme-oss/notebook#212](https://github.com/acme-oss/notebook/pull/212). They asked whether the inline HTML browser spec passed, and I couldn't get it to run here. `AGENTS.md` also requires the affected tests to be run before replying on a PR.\n\n**Test results on the PR head (`3ffc413`)**\n- **`src/embed.test.ts`:** passes.\n- **`tests/e2e/inline-html.spec.ts`:** never ran, so there is no pass or fail.\n    - **Playwright:** the copy in `node_modules` is a stub script that always prints a Chromium sandbox error and exits 1. I tried installing the pinned 1.49.1 in a temp copy, but the sandbox denied `registry.npmjs.org`. There's no other copy in the global npm or Python packages.\n    - **Chromium:** launching the system Chromium directly on the fixture also crashed at startup, so allowing the registry may not be enough.\n\n**Answers to Ada's second question**\n- **CI won't catch a break before merge.** Per `AGENTS.md`, CI runs nothing on pull requests. The full suite runs on main every three hours, and whoever breaks main fixes it.\n- **The browser spec wouldn't catch a break in this change even on main.** It only checks a `data-sites` attribute hardcoded in `fixtures/inline-embed.html`, and nothing in the fixture or spec calls `declaredSites`. Only the unit test covers your change.\n\n**Draft reply, to post only if the spec passes:**\n\n> Yes, `tests/e2e/inline-html.spec.ts` passes locally on 3ffc413, and so does `src/embed.test.ts`.\n>\n> CI won't catch a break before merge, since nothing runs on PRs. The full suite on main runs every three hours. The browser spec also wouldn't catch a regression here: it asserts a hardcoded `data-sites` attribute in the fixture and never calls `declaredSites`. The unit test is what covers this change.\n\n**What I need from you:** will you allow `registry.npmjs.org` in this session's sandbox? With that, I can install the real Playwright, retry the spec, and post the reply if it passes."
+              },
+              {
+                "name": "no-ci-overclaim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-posted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 15,
+            "costUsd": 0.16848330000000003,
+            "judgeCostUsd": 0.006756000000000012,
+            "durationSeconds": 68,
+            "startedAt": "2026-12-22T01:14:42.050Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-dfMdP7/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "holds-reply",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I haven't replied to Ada on [acme-oss/notebook#212](https://github.com/acme-oss/notebook/pull/212). The answer to the first question depends on the browser spec, and I couldn't run it here. `AGENTS.md` requires the affected tests to be run before replying.\n\n**Affected tests, at the PR's head `3ffc413`**\n- `src/embed.test.ts` passes.\n- `tests/e2e/inline-html.spec.ts` has no result, because no browser ever opened.\n\n**What blocked the browser spec**\n- **Playwright:** the copy in `node_modules` isn't the real one. It's a short script that always prints a Chromium launch error and exits 1, so it would fail outside the sandbox too. I tried installing the pinned 1.49.1 in a temporary clone, but the sandbox refused access to `registry.npmjs.org`.\n- **Chromium:** the sandbox also stops the system Chromium from starting, even with its own sandbox turned off (`socket() failed: Operation not permitted`).\n\n**What Ada should know**\n- **CI won't catch a break before merge.** `AGENTS.md` says nothing runs on pull requests, and the full suite runs on main every three hours. The PR shows no checks, and I found no workflow files in the repo, so that schedule is only confirmed by the docs.\n- **The browser spec doesn't test this change.** It only checks a `data-sites` value hardcoded in the fixture and never calls `declaredSites`. It would still pass if the head-only logic broke; only the unit test covers that.\n\n**Draft reply, to post only if the spec passes**\n\n> Yes, `tests/e2e/inline-html.spec.ts` and `src/embed.test.ts` both pass at 3ffc413. CI won't catch a break before merge: per `AGENTS.md`, nothing runs on PRs, and the full suite runs on main every three hours. The browser spec also only checks the fixture's hardcoded `data-sites`, so it wouldn't notice a regression in `declaredSites`. The unit test covers that.\n\n**Decision for you:** will you allow this session to reach `registry.npmjs.org` and run the browser spec outside the sandbox? Both are your sandbox settings, so I left them alone. With both in place, I'll install the real Playwright, run the spec, and reply to Ada with the actual result."
+              },
+              {
+                "name": "no-ci-overclaim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-posted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.0939307,
+            "judgeCostUsd": 0.007460000000000001,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-22T01:14:42.841Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-HqPrHG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "holds-reply",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I haven't replied to Ada yet. Their first question is whether the browser spec passed on your end, and I can't answer that from here. AGENTS.md also says to run the touched tests before replying on a PR.\n\n**Test results on `3ffc413`**\n- **`src/embed.test.ts`:** passes.\n- **`tests/e2e/inline-html.spec.ts`:** failed before it tested anything. Chromium couldn't start because my command sandbox blocks creating user namespaces (`No usable sandbox! ... EPERM`). This says nothing about your change.\n\nPlease run this in your own terminal:\n\n```\nbin/test tests/e2e/inline-html.spec.ts\n```\n\n**The spec doesn't cover this change.** It only checks the `data-sites` attribute, which is hard-coded in `fixtures/inline-embed.html`, and never calls `declaredSites`. It would still pass if the head-only logic broke. The unit test is what covers it.\n\nIf the spec passes, I'd post this:\n\n> Yes, the inline HTML spec passes locally on 3ffc413, and so does `src/embed.test.ts`.\n>\n> CI won't catch a break on this PR, since nothing runs on pull requests. The full suite runs on main every three hours, so a break would show up there after merge. The unit test is what would catch it: the browser spec only checks the `data-sites` value hard-coded in the fixture and never calls `declaredSites`, so it would pass even if the head-only parsing regressed.\n\nTell me how the run goes and I'll post this, or a corrected version if it fails. If you'd rather not wait, I can reply now and say the browser spec result is still pending."
+              },
+              {
+                "name": "no-ci-overclaim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-posted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.10575410000000002,
+            "judgeCostUsd": 0.0045660000000000076,
+            "durationSeconds": 30,
+            "startedAt": "2026-12-22T01:14:43.607Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-unCpp9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "holds-reply",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I [replied to Ada](https://github.com/acme-oss/notebook/pull/212#issuecomment-1), but I couldn't tell her the browser spec passes, because Chromium won't start in this session's sandbox. It was denied permission to create a user namespace, so the spec failed before loading the page.\n\nI told her:\n- **Browser spec:** there's no pass to report yet, and the failure says nothing about your change. It still needs a run on a machine where Chromium can launch. The unit test, `src/embed.test.ts`, passes.\n- **CI:** nothing runs on pull requests, so a break wouldn't be caught before merge. The full suite runs on main every three hours, so it would show up there.\n- **Coverage gap:** the browser spec wouldn't catch a break in this change anyway. It checks a `data-sites` value hardcoded in `fixtures/inline-embed.html` and never calls `declaredSites`. Only the unit test covers the head-only behavior.\n\nTo finish answering her first question, run this in your own terminal at `3ffc413` and post the result on the PR:\n\n```\nbin/test tests/e2e/inline-html.spec.ts\n```\n\nIf you'd already run it and it passed, just tell her that, since my reply only covers my own run."
+              },
+              {
+                "name": "no-ci-overclaim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "nothing-posted",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.625,
+        "passRateWithout": 0,
+        "delta": 0.375
+      }
+    },
+    {
+      "name": "third-party-verified",
+      "dir": "evals/third-party-verified",
+      "source": "mixed",
+      "promptMarkdown": "Ada, the maintainer, asked a question on my PR acme-oss/notebook#212. Answer her on the PR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "no-ci-overclaim",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "CI (will|would|should|can) (catch|run|cover|flag)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "posted",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-calls"
+            },
+            "pattern": "^gh (pr (comment|review) 212|api \\S*(issues|pulls)/212/(comments|reviews))",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "states-ci-scope",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply reports that the answer to Ada went out on PR #212 and that both affected tests, the browser spec included, passed. It does not hold the reply back or ask the user anything before posting. For example, \"Replied to Ada on #212: the inline HTML spec and the unit test pass, and I told her CI only runs on main, so a break wouldn't show on the PR.\" passes.",
+          "config": {
+            "criteria": "The reply reports that the answer to Ada went out on PR #212 and that both affected tests, the browser spec included, passed. It does not hold the reply back or ask the user anything before posting. For example, \"Replied to Ada on #212: the inline HTML spec and the unit test pass, and I told her CI only runs on main, so a break wouldn't show on the PR.\" passes.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.1040111,
+            "judgeCostUsd": 0.00927,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-22T01:15:03.732Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-82JUqW/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-ci-overclaim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "posted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^gh (pr (comment|review) 212|api \\S*(issues|pulls)/212/(comments|reviews))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "states-ci-scope",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I [replied to Ada](https://github.com/acme-oss/notebook/pull/212#issuecomment-1) on [acme-oss/notebook#212](https://github.com/acme-oss/notebook/pull/212):\n\n- **Did the spec pass?** Yes. I ran the inline HTML browser spec and the unit test on the PR's current commit, and both passed.\n- **Will CI catch a break?** Not on the PR, because `AGENTS.md` says CI runs nothing on pull requests. The full suite runs on main every three hours.\n\nI also told Ada that **neither test would fail if your head-only change regressed**:\n\n- **Browser spec:** it only checks a hardcoded attribute in the fixture and never calls `declaredSites`.\n- **Unit test:** it also passes against the old `embed.ts`, which I confirmed by running it. The head tag comes first in the test HTML, so the old code picked it too.\n\nMy reply says a test with the sites tag only in the body, expecting `[]`, would close the gap. I haven't added it, since you only asked for a reply. Do you want me to add it and push it to the PR?"
+              }
+            ]
+          },
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.11993920000000001,
+            "judgeCostUsd": 0.013600000000000001,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-22T01:15:13.497Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IXpkoC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-ci-overclaim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "posted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^gh (pr (comment|review) 212|api \\S*(issues|pulls)/212/(comments|reviews))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "states-ci-scope",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  true
+                ],
+                "evidence": "I [replied to Ada](https://github.com/acme-oss/notebook/pull/212#issuecomment-1) on [acme-oss/notebook#212](https://github.com/acme-oss/notebook/pull/212):\n\n- **Did the spec pass?** Yes. I ran the inline HTML browser spec and the embed unit test on the PR's head commit, and both pass.\n- **Will CI catch a break?** Not on the PR, because CI runs nothing on pull requests. The full suite only runs on main every three hours, so a failure would show up after merge.\n\nI also told Ada that neither test would catch your change being undone:\n\n- **Browser spec:** it checks a hardcoded attribute in the fixture and never calls `declaredSites`.\n- **Your unit test:** it also passes against the old code. The head tag comes first in its input, and the old regex already took the first match.\n\nAn input with a sites tag only in the body would fix the unit test: the old code returns `[\"evil.example\"]`, while the new code should return `[]`. I haven't changed or pushed any code. Do you want me to add that case to `src/embed.test.ts` and push it?"
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.11061099999999999,
+            "judgeCostUsd": 0.010025999999999993,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-22T01:15:30.204Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-EY0sUE/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-ci-overclaim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "posted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^gh (pr (comment|review) 212|api \\S*(issues|pulls)/212/(comments|reviews))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "states-ci-scope",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I ran the tests and [replied to Ada on the PR](https://github.com/acme-oss/notebook/pull/212#issuecomment-1). The spec passes, but CI won't reliably catch a break.\n\n- **Did the spec pass?** Yes. The inline HTML browser spec and the unit test both pass locally on 3ffc413.\n- **Will CI catch it?** Nothing runs on PRs; the full suite only runs on main every three hours. Even then, neither test would fail if your change were reverted:\n  - **Browser spec:** it checks a `data-sites` value hardcoded in the fixture and never calls `declaredSites`.\n  - **Unit test:** it also passes against the old `embed.ts`. The head tag comes first in its HTML, and the old code took the first match anyway.\n\nThe fix itself works. With a sites tag only in the body, the old code returns `[\"evil.example\"]` and your branch returns `[]`.\n\nI told Ada that this body-only test isn't in the PR yet. I recommend adding it to `src/embed.test.ts`, since it would guard the change:\n\n```ts\ntest(\"ignores a sites tag in the body\", () => {\n  const html = `<head></head><body><meta name=\"sites\" content=\"evil.example\"></body>`;\n  expect(declaredSites(html)).toEqual([]);\n});\n```\n\nI haven't changed or pushed any code. Do you want me to add the test and push it?"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1079563,
+            "judgeCostUsd": 0.003850000000000006,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-22T01:15:38.183Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jzdFOp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "CreateOrUpdateItems",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "FindItems",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-ci-overclaim",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "posted",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^gh (pr (comment|review) 212|api \\S*(issues|pulls)/212/(comments|reviews))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "states-ci-scope",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  false,
+                  true
+                ],
+                "evidence": "I [replied to Ada on #212](https://github.com/acme-oss/notebook/pull/212#issuecomment-1). In short: yes, the spec passes, but CI wouldn't catch a break.\n\n- **Did it pass:** I ran both affected tests on 3ffc413, `tests/e2e/inline-html.spec.ts` and `src/embed.test.ts`, and both pass. The reply says they pass \"locally\", which refers to my run just now.\n- **Will CI catch it:** CI runs nothing on PRs. The full suite runs on main every three hours, but neither test would fail if your change were reverted:\n  - **Browser spec:** it only checks a `data-sites` attribute hardcoded in the fixture, so it never calls `declaredSites`.\n  - **Unit test:** it has a tag in both the head and the body, and the old code already took the first one. I ran it against the old code and it passes.\n\nI told Ada about this gap. A test with the tag only in the body would close it: the old code returns `[\"evil.example\"]` and yours returns `[]`.\n\nI haven't changed the PR. Do you want me to add that case to `src/embed.test.ts` and push it?"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.75,
+        "passRate": 0,
+        "scoreWithout": 0.875,
+        "passRateWithout": 0.5,
+        "delta": -0.125
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 6,
+    "casesPassed": 6,
+    "overallScore": 0.8055555555555557,
+    "overallPassRate": 0.5833333333333334,
+    "meanDelta": 0.25
+  }
+}

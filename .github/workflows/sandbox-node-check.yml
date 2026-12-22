@@ -1,0 +1,29 @@
+name: sandbox-node-check
+
+on:
+  push:
+    branches: [sandbox-runner-node-check]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actions-sandbox
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: [self-hosted, actions-sandbox]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: command -v node npm || echo "no node or npm on PATH"
+      - uses: $/.github/actions/bun-install
+      - run: |
+          echo "node $(node -v) npm $(npm -v) $(uname -m)"
+          bun plugins/observability/skills/session/scripts/pull.ts --help
+          bun plugins/observability/skills/session/scripts/lake.ts --help
+      - name: Install from the root, as session-bench does
+        run: |
+          rm -rf node_modules plugins/*/node_modules
+          bun install --frozen-lockfile

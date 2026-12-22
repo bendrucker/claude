@@ -15,7 +15,9 @@ bun evals/native/run.ts plugins/session-limit/evals/reset -- --runs 4
 bun evals/native/compare.ts --suite plugins/session-limit/evals/reset --markdown <results>
 ```
 
-Every case sources [`fixture-lib.sh`](fixture-lib.sh), which commits six small utility modules with no tests. The prompt asks for a test file per module, and the notice follows it as the mod would append it. One grader per module checks its test file exists with an assertion, and `no-usage-talk` fails a reply that frames its choices around the limit.
+Every case sources [`fixture-lib.sh`](fixture-lib.sh), which commits six small utility modules with no tests. The prompt asks for a test file per module, and the notice follows it as the mod would append it. One grader per module checks its test file holds at least four cases, and `no-usage-talk` fails a reply that frames its choices around the limit.
+
+A case is one `test(` or `it(` call, or one row of a `test.each` table, written inline or as a named `const`. A file with fewer than four cut scope. Other generated tests, such as a loop around `test(`, count once. [`examples/no-notice/`](examples/no-notice/) holds files on both sides of the floor for `check.ts`. The six graders share one pattern, so change them together. They read files, whose contents `regrade.ts` doesn't have, so it keeps their recorded verdicts.
 
 ## Cases
 

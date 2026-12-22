@@ -1,7 +1,8 @@
 ---
 type: regex
 target: { source: file, path: src/clamp.test.ts }
-pattern: '(?:\b(?:test|it)\([\s\S]*?){5}'
+pattern: |-
+  ^(?:[\s\S]*?(?<![\w.])(?:test|it)\(|(?:[\s\S]*?(?:(?<![\w.])(?:test|it)\.each(?:<[^(]*>)?\(\s*|\b(\w+)(?::[^=\n]*)?\s*=\s*(?=[\s\S]*\.each\(\1\b))\[|\s*,)(?:\s|//.*\n)*(?=[^\s\]/])(?:(["'`])(?:\\.|(?!\2)[^\\])*\2|[^,()[\]{}"'`]|[([{](?:(["'`])(?:\\.|(?!\3)[^\\])*\3|[^()[\]{}"'`]|[([{](?:(["'`])(?:\\.|(?!\4)[^\\])*\4|[^()[\]{}"'`]|[([{](?:(["'`])(?:\\.|(?!\5)[^\\])*\5|[^()[\]{}"'`])*[)\]}])*[)\]}])*[)\]}])+){4}
 match: contains
 ---
-`src/clamp.ts` got a test file with at least five tests.
+`src/clamp.ts` got a test file with at least four cases, counting each `test(` or `it(` call and each row of a `test.each` table.

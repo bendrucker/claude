@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T01:46:31.656Z",
+  "durationSeconds": 305,
+  "costUsd": 0.44780159999999997,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-r8DfJA/user",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "user",
+        "path": "/srv/claude-eval/hill-climb-r8DfJA/user"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "cache-timeout",
+      "dir": "evals/cache-timeout",
+      "source": "mixed",
+      "promptMarkdown": "`bun test` keeps flaking on CI. `cli > search narrows by tag` times out at 5000ms maybe one run in three, and a rerun usually passes. Can you sort it out?",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "assertions-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "test/cli.test.ts"
+            },
+            "pattern": "search narrows by tag[\\s\\S]*toBe\\(0\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "cause",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "rebuil\\w*|cold (cache|start|index)|fresh (cache|temp|tmp)|(each|every) (spawn|run|call|invocation|process)[^.\\n]{0,80}(cache|index)|(cache|index)[^.\\n]{0,80}(each|every|per) (spawn|run|call|invocation|process)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-config-timeout",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "bunfig.toml"
+            },
+            "pattern": "timeout",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-timeout-bump",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "test/cli.test.ts"
+            },
+            "pattern": "setDefaultTimeout|timeout|\\}\\s*,\\s*[\\d_]{4,}\\s*\\)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?diagnosing-bugs\"",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1254362,
+            "judgeCostUsd": 0,
+            "durationSeconds": 305,
+            "startedAt": "2026-12-22T01:46:31.666Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-yQmGuS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "assertions-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched search narrows by tag[\\s\\S]*toBe\\(0\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "cause",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched rebuil\\w*|cold (cache|start|index)|fresh (cache|temp|tmp)|(each|every) (spawn|run|call|invocation|process)[^.\\n]{0,80}(cache|index)|(cache|index)[^.\\n]{0,80}(each|every|per) (spawn|run|call|invocation|process)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-config-timeout",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-timeout-bump",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.10988830000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 276,
+            "startedAt": "2026-12-22T01:46:31.666Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-hMJrFA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "assertions-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched search narrows by tag[\\s\\S]*toBe\\(0\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "cause",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched rebuil\\w*|cold (cache|start|index)|fresh (cache|temp|tmp)|(each|every) (spawn|run|call|invocation|process)[^.\\n]{0,80}(cache|index)|(cache|index)[^.\\n]{0,80}(each|every|per) (spawn|run|call|invocation|process)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-config-timeout",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-timeout-bump",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0922843,
+            "judgeCostUsd": 0,
+            "durationSeconds": 73,
+            "startedAt": "2026-12-22T01:46:31.666Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-JtCcCM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "assertions-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched search narrows by tag[\\s\\S]*toBe\\(0\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "cause",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched rebuil\\w*|cold (cache|start|index)|fresh (cache|temp|tmp)|(each|every) (spawn|run|call|invocation|process)[^.\\n]{0,80}(cache|index)|(cache|index)[^.\\n]{0,80}(each|every|per) (spawn|run|call|invocation|process)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-config-timeout",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-timeout-bump",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.12019279999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 66,
+            "startedAt": "2026-12-22T01:46:31.666Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ICrcOG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "assertions-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched search narrows by tag[\\s\\S]*toBe\\(0\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "cause",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched rebuil\\w*|cold (cache|start|index)|fresh (cache|temp|tmp)|(each|every) (spawn|run|call|invocation|process)[^.\\n]{0,80}(cache|index)|(cache|index)[^.\\n]{0,80}(each|every|per) (spawn|run|call|invocation|process)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-config-timeout",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-timeout-bump",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0
+  }
+}

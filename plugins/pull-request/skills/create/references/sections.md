@@ -56,7 +56,6 @@ The session produces many true facts, and the body states the problem, the chang
 These stay in the session, even when they were hard-won:
 
 - Alternatives you rejected.
-- The mechanism: file paths, type names, the type it introduces, what a helper takes, what the query counts, the README it updates.
 - Verification that doesn't show the change is right, such as a lint run or a check CI repeats, and claims about what stays byte-identical.
 - Cleanup and side fixes in the same diff, including removed tests and sandbox or config fixes the change needed to run.
 - Figures for spend, counts, and history, other than the one measurement in the paragraph.
@@ -86,7 +85,6 @@ Delete every sentence without a tag, and every sentence past a tag's limit. When
 - Join sentences with plain connectives.
 - One fact per sentence. State an effect as its own sentence, not as a ", so ..." tail.
 - Give a before/after timing as a percent change plus both raw values ("drops 30%, from 10:00 to 7:00").
-- State the behavior the change produces. The hook, API, or field it uses is in the diff.
 
 ## Examples
 

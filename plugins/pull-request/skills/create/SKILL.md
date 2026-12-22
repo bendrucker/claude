@@ -2,7 +2,8 @@
 name: pull-request:create
 description: |
   Create a pull request, merge request, or change request (PR, MR, CR).
-  Use when the user asks to open one, including right after committing changes, and when the user asks to review the work before the PR opens.
+  Use when the user asks to open one, including right after committing changes, and when the user wants to review the work themselves before the PR opens.
+  Not for a request that you check the code for bugs before a PR.
   Also load it before writing any PR body, and tell a subagent that will open a PR to load it instead of briefing it on body format.
 
 argument-hint: "[--draft] [--[no-]auto] [--base <ref>] [--label <name>] [--no-bot-review] [--review claude|human]..."

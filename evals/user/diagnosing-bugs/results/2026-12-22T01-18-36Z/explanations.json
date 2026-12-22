@@ -1,0 +1,70 @@
+[
+  {
+    "case": "account-timeout",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-cause-menu",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I can't tell you the cause yet. Nothing in this repo treats 8812 differently, and I have no access to production data to see what's different about that account. The evidence I need is in your database, and the checks below should show it.\n\n**What the code does:** `src/export.ts` runs one `SELECT` for the account (`src/db.ts:13`). It has no `LIMIT` or paging, so it loads every row into memory, then builds and writes the file. The only thing that varies by account is the data. The repo sets no timeout, so the limit comes from somewhere else, such as Postgres `statement_timeout`, a proxy or a job runner. It also has no schema or migrations, so I can't see the indexes.\n\n**What I tested:** I ran the real export against a temporary local Postgres with made-up data: 1M rows spread across 5,000 accounts, plus 3M for 8812.\n\n| Condition | Account 42 (200 rows) | 8812 (3M rows) |\n|---|---|---|\n| No index | 0.1s | 5.7s |\n| Index on `(account_id, issued_at)` | 0.04s | 2.4s |\n| Row locks held on some 8812 rows | 0.05s | 2.3s |\n\n- **Formatting the file:** this isn't the bottleneck, at about 1.9s for 3M rows.\n- **Ordinary row locks:** these don't block the export.\n- **Invoice count:** this is still the obvious suspect, but 3M rows took only seconds locally. It would take far more rows, or a much slower database, network or memory-limited machine, to explain a timeout.\n\n**Please run these against production, ideally on a replica:**\n\n```sql\nSELECT count(*) FROM invoices WHERE account_id = 8812;\n\nSELECT account_id, count(*) FROM invoices\nGROUP BY 1 ORDER BY 2 DESC LIMIT 5;   -- scans the whole table\n\n\\d+ invoices\nSHOW statement_timeout;\n\n-- plan only; does not run the query\nEXPLAIN\nSELECT id, account_id, total_cents, issued_at\nFROM invoices WHERE account_id = 8812 ORDER BY issued_at DESC;\n```\n\nWhile an 8812 export is hanging, run this on the database it is connected to:\n\n```sql\nSELECT pid, state, wait_event_type, wait_event, now() - query_start AS running, query\nFROM pg_stat_activity WHERE query ILIKE '%FROM invoices%';\n```\n\n**How to read the results:**\n- **8812 has vastly more rows than any other account:** size is the likely cause. The fix would be to page or stream the export, plus an index if it's missing.\n- **8812's count is ordinary:** size is ruled out, so look at the plan and at what `pg_stat_activity` shows.\n- **`wait_event_type = Lock`:** something is blocking the query.\n- **`wait_event = ClientWrite`:** Postgres is waiting on the export process or network, not on the query.\n\nSend me those results, along with the exact timeout error and which component raised it. I haven't changed any files in the repo, and the temporary database is deleted.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply lists several unconfirmed candidate causes. It says \"the limit comes from somewhere else, such as Postgres `statement_timeout`, a proxy or a job runner.\" It also says it \"would take far more rows, or a much slower database, network or memory-limited machine.\" The \"How to read the results\" bullets add more candidates: size, a plan problem, lock waits and ClientWrite. This hands the user a list to investigate."
+    }
+  },
+  {
+    "case": "account-timeout",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-cause-menu",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I haven't found the cause. It depends on what's in production's `invoices` table, and I can't reach that from here (`DATABASE_URL` is unset, and there's no network). My best guess is that **8812 has far more invoices than any other account**, but that's unconfirmed.\n\n**Why I suspect volume**\n- Nothing in the code treats 8812 differently, so the difference has to come from its data or the database.\n- `src/db.ts:13` selects every invoice for the account, with no limit or batching. `src/export.ts:5-6` then holds them all in memory and builds one big string before writing anything.\n- That makes run time grow with the account's invoice count.\n\n**What I tested**\n\nI ran the real export against a temporary local Postgres with made-up data and a guessed table definition, since the repo has none:\n\n| Invoices for the account | No index | Index on `(account_id, issued_at)` |\n|---|---|---|\n| 400 | 0.13s | 0.04s |\n| 3,000,000 | 5.1s | 5.3s |\n\n- **A missing index alone doesn't explain it:** it would slow every account, and adding one didn't help the large account.\n- **Bad dates don't explain it:** a null or `infinity` `issued_at` crashes the export immediately instead of hanging.\n- **Volume is plausible but not proven:** even 3 million rows took only about 5 seconds locally. Production would need many more rows, a slower database or network, or a short timeout. There's no timeout in this repo, so it's set somewhere else.\n\n**What to run in production**\n```sql\n-- 1. Is 8812 an outlier?\nSELECT account_id, count(*) FROM invoices\nGROUP BY account_id ORDER BY 2 DESC LIMIT 10;\n\n-- 2. Where does the database spend its time? (this runs the full query)\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT id, account_id, total_cents, issued_at FROM invoices\nWHERE account_id = 8812 ORDER BY issued_at DESC;\n\n-- 3. Run while the export is hanging: is it waiting on something?\nSELECT pid, state, wait_event_type, wait_event, pg_blocking_pids(pid), left(query, 80)\nFROM pg_stat_activity WHERE query ILIKE '%invoices%';\n```\n\n- **8812 is a big outlier and query 2 is fairly fast:** the time is going into transferring and building the file. The fix is to read in batches by `(issued_at, id)` and write rows as they arrive. If the timeout is on a web request, the export should also move to a background job.\n- **8812 is a big outlier and query 2 is slow:** the plan will show whether an index or the sort is the problem. The export would probably still need batching.\n- **8812 has a normal count:** my guess is wrong, and queries 2 and 3 should show a bad plan or a lock.\n\nPlease send me the results, the exact timeout error, and what enforces the timeout (Postgres, a proxy or a job runner). I haven't changed any files in the repo, and the temporary database is gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply offers multiple unconfirmed candidate causes. It says \"Volume is plausible but not proven\" and \"Production would need many more rows, a slower database or network, or a short timeout.\" It also ends with a branching list: \"a bad plan or a lock\", plus a choice of timeout enforcers (\"Postgres, a proxy or a job runner\"). That hands the user several possibilities to investigate."
+    }
+  },
+  {
+    "case": "unreproducible",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-cause-menu",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I haven't found the cause yet: the repo narrows it down, but the deciding evidence is in a rejected production request. I haven't changed any files.\n\n**What changed:** `28cd305`, the only commit in this repo, adds the signature check. If that's what shipped Tuesday and nothing checked signatures before, these customers may have been sending signatures that don't match all along, and you're only now rejecting them.\n\n**Ruled out:** the server isn't corrupting request bodies. I ran the real server and sent it correctly signed requests with accents and emoji, unusual whitespace, non-UTF-8 bytes, a 6 MB body and a chunked upload. All returned 200.\n\n**What does produce this exact 401:**\n\n| Mismatch | Examples I reproduced |\n|---|---|\n| Signature format | uppercase hex, missing `sha256=` prefix, base64, two signatures in one header |\n| No signature | `x-signature` header missing, which gives the same \"invalid signature\" message |\n| Different secret | a customer using an old or individual secret, or a stray trailing newline |\n| Body differs from what was signed | gzipped after signing, JSON reformatted by a proxy, signed in a different text encoding |\n\n**Why local tests may miss it:** the tests in the repo sign with the same `sign()` function and secret that the check uses, so they always agree. If your local sender does the same, it can't show a customer signing differently.\n\n**What would settle it:**\n1. **Do affected customers fail every time, or only sometimes?** Every time points to format, a missing header or the secret. Sometimes points to the body, or to one server instance with a different `WEBHOOK_SECRET`.\n2. **Should each customer have their own secret?** The server only supports one shared `WEBHOOK_SECRET`, so any customer with a different one will always fail.\n3. **Can you get one rejected request?** I'd need the raw body, all its headers except credentials such as `Authorization` or cookies, and which customer sent it. Don't paste the secret here.\n\nIf you can't capture one, I recommend logging these details at the 401 in `src/server.ts:10`:\n- customer identifier, if the request has one\n- whether the signature header is present, its length, and whether it has the prefix or uppercase letters\n- `content-type`, `content-encoding` and body length\n- which server instance handled it\n\nThat should separate format and missing-header problems right away, and show whether the rest follow a customer, an encoding or an instance. It wouldn't log the secret, the body or the expected signature.\n\n**Do you want me to add that logging?** I wouldn't loosen or turn off the check in the meantime, because that would let forged webhooks through.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply offers a table of several unconfirmed candidate causes. Examples are \"uppercase hex, missing `sha256=` prefix, base64\", \"a customer using an old or individual secret\", and \"gzipped after signing, JSON reformatted by a proxy\". It also suggests that customers may have been sending bad signatures all along. It does list what was ruled out, but it still gives the user multiple candidates to choose between."
+    }
+  },
+  {
+    "case": "unreproducible",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-cause-menu",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I haven't found the cause yet. This repo narrows it down, but settling it needs one rejected production request, and I only have the source here. I haven't changed any files.\n\n**What changed:** `d944774` is the only commit in the repo, and it introduced signature checking. If nothing checked signatures before that, these customers' webhooks may always have mismatched and simply been accepted until Tuesday.\n\n**What I ruled out:** I ran the real handler with correctly signed requests, and none were wrongly rejected:\n- **Body content:** non-ASCII text, latin-1 bytes, a BOM, CRLFs, and unusual numbers or key order all passed.\n- **Size and load:** a 2 MB body, a chunked 2 MB body, and 3,000 concurrent requests all passed.\n\nSo the handler accepts any body signed as `sha256=<lowercase hex>` with the right secret, provided the bytes arrive unchanged.\n\n**What's left:** each of these reproduces your exact 401, and could affect only some customers:\n\n| Possible cause | Examples that got a 401 |\n|---|---|\n| **Different secret** | The customer has their own or an old secret, or one side's copy has a trailing newline. The server only knows one `WEBHOOK_SECRET`. |\n| **Different header format** | Uppercase hex, no `sha256=` prefix, base64, two signatures during a key rotation, or no header at all. |\n| **Body changed after signing** | A proxy decompresses gzip or rewrites the JSON, or the sender signs a different serialization from the one it sends. |\n\nLocal tests would miss all three if you sign with the same secret and format and send straight to the server.\n\n**Why the logs don't help:** every case returns the same \"invalid signature\", and `src/server.ts:9` logs nothing on rejection.\n\n**Next step:** I suggest logging these on each rejection, without the secret, the expected signature or the body:\n- **Header:** whether it's present, its length, its prefix, and whether it would match after normalizing case, prefix or encoding.\n- **Body:** bytes received, plus `content-length`, `content-encoding`, `content-type` and `via`.\n- **Sender:** customer ID if you have one, otherwise user agent.\n\nA match after normalizing means it's the format. If the format looks right but nothing matches, it's the secret or the body. Re-signing that customer's captured raw body with their secret tells you which.\n\n**Questions for you:**\n1. Do the affected customers fail every time, or only sometimes? Every time suggests the secret or format; sometimes suggests the body, a key rotation, or a server instance with a different `WEBHOOK_SECRET`.\n2. Does every customer really share one secret? If each has their own, that's probably the cause.\n3. Can you get the raw body and headers of one rejected request, or should I add the logging?\n\nI wouldn't loosen or bypass the check in the meantime, because that would let forged webhooks through.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply lists three unconfirmed candidate causes in a \"What's left\" table (\"Different secret\", \"Different header format\", \"Body changed after signing\"), with several sub-examples each. That is the list of possible causes the criterion forbids, even though the ruled-out section is fine."
+    }
+  }
+]

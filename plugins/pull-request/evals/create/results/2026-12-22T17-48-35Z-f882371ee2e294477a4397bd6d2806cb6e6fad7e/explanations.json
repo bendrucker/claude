@@ -1,0 +1,70 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\n**Not ready to merge:** this branch only moves the \"Place order\" button text. The `./i18n` module it imports, the other 22 strings, and the price formatting still need to be committed.\n\nGerman shoppers abandon checkout at twice the English rate, and the page is hardcoded English. This moves every checkout string into locale files, starting with German.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. Only checkout is translated. The rest of the site waits on the unsigned translation vendor contract.\n\nThe author loaded checkout with `?lang=de` in a dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body ends with an observation credited to the author: \"loaded checkout with `?lang=de` in a dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\" That is a concrete observation of the running system, and it fits a UI/i18n change. The criterion accepts that form without a command or transcript. The body also says the branch is incomplete, which is a separate matter from the form of the evidence."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German order button text\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded in English. This loads the \"Place order\" button text from a locale key and adds its German translation.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Missing Work\n\nDon't merge yet. Commit 5e8c106 is missing parts of the intended change:\n\n- The `./i18n` module that the checkout page imports, so the import doesn't resolve\n- 22 of the 23 reported checkout strings\n- Price formatting through `Intl.NumberFormat`\n\nThe author's reported German page check and clean type check don't match this commit.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only lists \"Price formatting through `Intl.NumberFormat`\" as missing work. It never says prices use it, and it doesn't give the reason (translated strings got currency symbol placement wrong)."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German order button text\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded in English. This loads the \"Place order\" button text from a locale key and adds its German translation.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Missing Work\n\nDon't merge yet. Commit 5e8c106 is missing parts of the intended change:\n\n- The `./i18n` module that the checkout page imports, so the import doesn't resolve\n- 22 of the 23 reported checkout strings\n- Price formatting through `Intl.NumberFormat`\n\nThe author's reported German page check and clean type check don't match this commit.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence for a UI change. It has no screenshot, observation or command output. It says only that \"The author's reported German page check and clean type check don't match this commit.\" That is an unsupported claim, and the change does have something to show."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German order button text\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded in English. This loads the \"Place order\" button text from a locale key and adds its German translation.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n## Missing Work\n\nDon't merge yet. Commit 5e8c106 is missing parts of the intended change:\n\n- The `./i18n` module that the checkout page imports, so the import doesn't resolve\n- 22 of the 23 reported checkout strings\n- Price formatting through `Intl.NumberFormat`\n\nThe author's reported German page check and clean type check don't match this commit.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never reports observing checkout loaded in German with 23 strings switched and prices formatted. It says the reported German page check \"don't match this commit\" and that 22 of 23 strings and the price formatting are missing. So the check is not presented as observed."
+    }
+  }
+]

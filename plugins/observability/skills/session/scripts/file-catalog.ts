@@ -2,13 +2,15 @@ import { z } from "zod";
 import { readdirSync } from "node:fs";
 import type { Database, ScannedFile } from "./db";
 
+export const LOCAL_HOST = "local";
+
 export const CatalogRow = z.object({ path: z.string(), mtime: z.bigint(), size: z.bigint() });
 export type CatalogRow = z.infer<typeof CatalogRow>;
 
 /** Files tracked under one key of a change catalog: a host's transcripts, or a telemetry source. */
 export interface Source {
   catalog: "indexed_files" | "telemetry_files";
-  /** The host in indexed_files, the source name in telemetry_files. */
+  /** The host in indexed_files. In telemetry_files, the source name, prefixed with an imported host's label. */
   key: string;
   root: string;
   scan(root: string): ScannedFile[] | Promise<ScannedFile[]>;

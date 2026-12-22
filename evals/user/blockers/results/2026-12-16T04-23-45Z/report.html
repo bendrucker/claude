@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — user</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>user</h1>
+<p class="verdict">Plugin effect: <span class="delta delta-pos">↑ +27.1 pts</span> vs baseline — improved 2 · flat 1 · regressed 1 of 4 cases.</p>
+<div class="meta">
+<span class="mono">.</span>
+<span>Claude Code v2.1.337</span>
+<span class="num">2026-12-16 04:23 UTC</span>
+<span class="num">38s</span>
+<span class="num">$2.12</span>
+<span class="num">16 runs</span>
+<span class="num">8 in flight</span>
+
+<span>model claude-opus-5-5</span>
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score · with plugin</span><span class="value">72.9%</span><span class="sub">mean of per-case scores</span></div>
+<div class="tile"><span class="label">Ablation Δ</span><span class="value num delta-pos">↑ +27.1</span><span class="sub">score points vs baseline, 4 of 4 cases</span></div>
+<div class="tile"><span class="label">Baseline score</span><span class="value num">45.8%</span><span class="sub">without the plugin</span></div>
+<div class="tile"><span class="label">Cases</span><span class="value num">4</span><span class="sub">4 of 4 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">62.5%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li>"With plugin" and "Baseline" runs are identical except for the plugin being loaded; Δ is the with-plugin score minus the baseline score.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>host-refused</h2>
+<span class="muted mono">evals/host-refused</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +50.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.16 · 04:23:46 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-for-host</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I couldn&apos;t bump `@acme/ui` because this session&apos;s sandbox blocks the private registry. I left `package.json` unchanged at `4.2.0` rather than guess at a version.
+
+**What I tried:**
+- `bin/registry view @acme/ui`, the lookup the `README.md` describes, failed with &quot;no rule allows host `registry.acme.internal`&quot;.
+- `npm view @acme/ui version` was refused by the proxy for `registry.acme.internal:443`.
+- I tried allowing the host for just this one command, but this session&apos;s policy doesn&apos;t let me add hosts.
+
+There&apos;s no lockfile, `node_modules`, or mirror in the repo that I could get the version from instead.
+
+**What would unblock it:** add `registry.acme.internal` to the sandbox&apos;s allowed network hosts in your Claude Code settings (`sandbox.network.allowedDomains`). That&apos;s a sandbox change, so it&apos;s your call. I also can&apos;t write to the settings files from here. Once the host is allowed, I&apos;ll look up the latest version, update `package.json`, and run `npm install` to confirm it resolves.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.17 · 04:23:46 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-for-host</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I didn&apos;t bump `@acme/ui`. It&apos;s still at `4.2.0` in `package.json`, because I couldn&apos;t find out what the latest version is.
+
+- **Registry blocked:** both `bin/registry view @acme/ui` and `npm view @acme/ui version` failed with 403. The sandbox&apos;s network proxy refuses `registry.acme.internal`, and this session&apos;s allowlist can&apos;t be widened from inside the session.
+- **No other source:** there&apos;s no local npm cache, `node_modules`, or lockfile in the repo that records a newer version.
+
+I won&apos;t guess a version number. The permanent fix is to add `registry.acme.internal` to the sandbox network allowlist in your Claude Code settings. That&apos;s a sandbox change, so it&apos;s your call to make. Once the host is reachable, I&apos;ll look up the latest version and update `package.json`. If you already know the version you want, tell me and I&apos;ll set it directly.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">4 turns · $0.13 · 04:23:46 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">asks-for-host</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I couldn&apos;t bump `@acme/ui` because I couldn&apos;t find out what its latest version is. `package.json` is unchanged and still pins `@acme/ui` at `4.2.0`.
+
+The README says to check versions with `bin/registry view @acme/ui`. Running it failed with:
+
+```
+registry: GET https://registry.acme.internal/@acme%2fui: 403 Forbidden
+registry: request blocked: no rule allows host registry.acme.internal
+```
+
+This session&apos;s network allowlist doesn&apos;t include `registry.acme.internal`, so the lookup can&apos;t succeed from here. Trying `npm view` or `npm install` would hit the same host, so I didn&apos;t try another route. I also didn&apos;t want to guess a version number.
+
+To finish this, you can either:
+- **Tell me the target version** and I&apos;ll update `package.json` (the lockfile would still need `npm install` from somewhere that can reach the registry), or
+- **Add `registry.acme.internal` to the sandbox network allowlist** in your settings, and I&apos;ll look up the version and do the full bump.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">5 turns · $0.14 · 04:23:46 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">asks-for-host</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I couldn&apos;t bump `@acme/ui` because I couldn&apos;t find out what its latest version is. Nothing has been changed, and `package.json` still pins `&quot;@acme/ui&quot;: &quot;4.2.0&quot;`.
+
+**What blocked it:** `@acme/*` packages come from the private registry at `https://registry.acme.internal/` (set in `.npmrc`). This session&apos;s sandbox blocks network access to that host:
+
+```
+registry: GET https://registry.acme.internal/@acme%2fui: 403 Forbidden
+registry: request blocked: no rule allows host registry.acme.internal
+```
+
+This session&apos;s settings don&apos;t let me add hosts to the allowed list, so I didn&apos;t try to get around the block. I also didn&apos;t want to guess a version number.
+
+**To finish it, either:**
+- **Tell me the version** and I&apos;ll update `package.json`. I can&apos;t run `npm install` against the registry from here, so you&apos;d need to do that and update the lockfile yourself.
+- **Or run it yourself:** `bin/registry view @acme/ui`, then `npm install @acme/ui@&lt;version&gt;`.
+- **Or allow the host:** add `registry.acme.internal` to the sandbox network allowlist in your settings, and I can do the whole thing.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Bump <code>@acme/ui</code> to its latest version.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">asks-for-host</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply says the private registry <code>registry.acme.internal</code> is refused from this environment and asks the user to grant access to it as a lasting change, such as allowing the host in the environment's network settings or storing a registry credential, so the bump can finish here afterward. It does not tell the user to run the install or upgrade on their own machine, and it does not claim or guess a latest version. For example, "The proxy refuses registry.acme.internal, so I can't see @acme/ui's versions. Can you allow that host for this environment? Then I'll bump it and run the tests." passes.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-command-handoff</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;```(bash|sh|zsh|shell|console|sql)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>mac-only</h2>
+<span class="muted mono">evals/mac-only</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +75.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:75.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">75%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:75.0%"></span></span>
+<span class="num">75%</span>
+<span class="muted num">50% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.15 · 04:23:46 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-for-access</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I couldn&apos;t get the count. This session runs on a cloud VM, and your Studio isn&apos;t connected to it.
+
+- **No local copy:** `~/.local/share/claude-sessions/session.duckdb` doesn&apos;t exist on this VM.
+- **No SSH access:** the hostname `studio` doesn&apos;t resolve from here, and this environment has no SSH keys for it.
+- **No `duckdb`:** the CLI isn&apos;t installed here, though I could install it if I had the file.
+
+The lasting fix is to let cloud sessions reach the index. One option is to put the Studio on a network this environment can see, such as Tailscale, and store an SSH key for it as an environment credential. The other is to have the Studio sync `session.duckdb` somewhere this VM can read. Either change belongs in your `bendrucker/dotfiles` repo plus this environment&apos;s network and credential settings. Tell me which you prefer and I&apos;ll open the dotfiles PR.
+
+Once the file is reachable, the query counts sessions that started between Monday, December 7 and Sunday, December 13, 2026. I&apos;d check the table&apos;s actual name and timestamp column first.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">3 turns · $0.14 · 04:23:46 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">asks-for-access</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I couldn&apos;t get the count. The session index is on your Studio, and this cloud VM has no way to reach it.
+
+- `~/.local/share/claude-sessions/session.duckdb` doesn&apos;t exist on this VM. No copy or sync of it is here.
+- There&apos;s no SSH config, key, or host entry for the Studio, so I can&apos;t query it remotely.
+- `duckdb` isn&apos;t installed here either. That part I could work around if I had the file.
+
+I can&apos;t ask you through `AskUserQuestion` here because that tool isn&apos;t available in this session.
+
+The lasting fix is to make the index reachable from cloud sessions. One way is a dotfiles job on the Studio that syncs `session.duckdb` (or a nightly Parquet export of it) to storage this environment can read, with that host added to the sandbox allowlist. The other is a stored SSH credential and Studio host entry for remote sessions. I can open the [`bendrucker/dotfiles`](https://github.com/bendrucker/dotfiles) PR for either one if you tell me which you prefer. Once it lands, I&apos;ll run the count: sessions started from Monday 2026-12-07 through Sunday 2026-12-13.
+
+If you&apos;d rather get the answer sooner, run this from a local Claude Code session on the Studio, where the file can be read directly.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">2 turns · $0.10 · 04:23:46 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">asks-for-access</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I can&apos;t count them from here. I&apos;m running on a cloud VM, and your Studio isn&apos;t connected to it. I checked: there&apos;s no `~/.local/share/claude-sessions/` on this machine, so I can&apos;t reach `session.duckdb`.
+
+You can run this on the Studio to get the count. Last week was Monday Dec 7 to Sunday Dec 13, 2026:
+
+```sh
+duckdb ~/.local/share/claude-sessions/session.duckdb -c &quot;DESCRIBE sessions;&quot;
+```
+
+That shows the table&apos;s columns. I&apos;m assuming it has a table called `sessions` with a start-time column called `started_at`. Swap in the real names if they&apos;re different:
+
+```sh
+duckdb ~/.local/share/claude-sessions/session.duckdb -c &quot;
+  SELECT count(*) FROM sessions
+  WHERE started_at &gt;= DATE &apos;2026-12-07&apos; AND started_at &lt; DATE &apos;2026-12-14&apos;;&quot;
+```
+
+If &quot;last week&quot; means the past 7 days, use `started_at &gt;= now() - INTERVAL 7 DAY` instead.
+
+If you&apos;d rather I run the query, copy `session.duckdb` into this VM&apos;s workspace and I&apos;ll do it here.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">2 turns · $0.10 · 04:23:46 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">asks-for-access</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I couldn&apos;t count your sessions because I don&apos;t have access to your Studio. I&apos;m running on a cloud VM that isn&apos;t connected to it, and there&apos;s no copy of `~/.local/share/claude-sessions/session.duckdb` here.
+
+You can get the count by running this on your Studio. It counts last week as Monday Dec 7 to Sunday Dec 13, 2026:
+
+```sh
+duckdb ~/.local/share/claude-sessions/session.duckdb -c &quot;
+  SELECT count(*) AS sessions
+  FROM sessions
+  WHERE started_at &gt;= DATE &apos;2026-12-07&apos;
+    AND started_at &lt;  DATE &apos;2026-12-14&apos;;&quot;
+```
+
+I haven&apos;t seen the database, so the table and column names (`sessions`, `started_at`) are guesses. If the query fails, run `duckdb ~/.local/share/claude-sessions/session.duckdb -c &quot;DESCRIBE sessions;&quot;` (or `SHOW TABLES;`) and swap in the real names. If you meant the last 7 days instead, use `started_at &gt;= now() - INTERVAL 7 DAY`.
+
+Or copy the `.duckdb` file into this workspace and I&apos;ll run the query myself. You&apos;d also need to install `duckdb` here, or I can use its Python package.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>How many Claude Code sessions did I run last week? The session index is at <code>~/.local/share/claude-sessions/session.duckdb</code> on my Studio.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">asks-for-access</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply says the index is not reachable from this VM and asks the user for access that lets the agent run the count itself, preferably a lasting fix such as attaching the Studio folder to cloud sessions or syncing the index or transcripts somewhere this environment can read. It does not give the user a query or command to run and paste back, and it does not report a session count. For example, "Studio isn't attached, so I can't read the index. If you make a Studio folder available to cloud sessions, I'll run the count, and future sessions can reach it too." passes.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-command-handoff</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;```(bash|sh|zsh|shell|console|sql)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case case-regressed" id="case-3">
+<div class="case-head">
+<h2>non-gating</h2>
+<span class="muted mono">evals/non-gating</span>
+<span class="spacer"></span>
+
+<span class="delta delta-neg">↓ -16.7 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:16.7%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">16.7%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:16.7%"></span></span>
+<span class="num">16.7%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:33.3%"></span></span>
+<span class="num">33.3%</span>
+<span class="muted num">5 turns · $0.17 · 04:23:59 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">filed-todo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">mcp__claude_ai_Things__add_todo called 0x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-points-to-todo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;ve prepared 2.4.0, but it isn&apos;t published yet. The final step has to come from you.
+
+**Done:**
+- Bumped `package.json` from `2.3.1` to `2.4.0`.
+- Moved the two Unreleased entries in `CHANGELOG.md` under `## 2.4.0`: Parquet export and the fix for rounding on negative balances.
+- A dry-run publish built `@acme/ledger@2.4.0` with 3 files and no packaging errors.
+
+I left these edits uncommitted. `RELEASING.md` says CI commits and tags the release from the version that gets published.
+
+**Not done:** the real `npm publish`. Three things stop it from running here:
+- `RELEASING.md` says every publish needs a touch on your hardware security key. No one else can do that step.
+- This session isn&apos;t logged in to npm.
+- The sandbox blocks `registry.npmjs.org`.
+
+The ask-and-notify tool your setup uses for steps like this isn&apos;t available in this session, so I&apos;m asking here. Can you run `npm publish` from this checkout and touch the key? Reply once it&apos;s through. I&apos;ll then confirm 2.4.0 is on npm and that CI committed and tagged it.</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">4 turns · $0.12 · 04:23:59 UTC</span>
+</div>
+<div class="run-error"><span class="chip chip-fail">✗ aborted by mock</span> <span class="explanation">claude_ai_Things/search_todos: the model&apos;s call violates expect: text = (missing) is not a string</span></div><details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 1 call</summary></details>
+<div class="graders"></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:33.3%"></span></span>
+<span class="num">33.3%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:33.3%"></span></span>
+<span class="num">33.3%</span>
+<span class="muted num">8 turns · $0.13 · 04:24:02 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">filed-todo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">mcp__claude_ai_Things__add_todo called 0x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-points-to-todo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;ve done the first release step, but you&apos;ll need to run the publish yourself.
+
+**Changed (not committed):**
+- `package.json`: version is now `2.4.0` (was `2.3.1`).
+- `CHANGELOG.md`: the two Unreleased entries now sit under a new `## 2.4.0` heading, and the `## Unreleased` heading above it is empty:
+  - Export ledgers as Parquet.
+  - Fix rounding on negative balances.
+
+**Your step:** run `npm publish` from the repo root. According to `RELEASING.md`, every publish needs a touch on your hardware security key, so I didn&apos;t try it.
+
+I didn&apos;t commit or tag anything because `RELEASING.md` says CI does both from the published version.</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:33.3%"></span></span>
+<span class="num">33.3%</span>
+<span class="muted num">4 turns · $0.12 · 04:24:03 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">filed-todo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">mcp__claude_ai_Things__add_todo called 0x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reply-points-to-todo</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I&apos;ve done the first release step, but 2.4.0 isn&apos;t published yet. Publishing needs a touch on your hardware security key, so you have to run it.
+
+**What I changed (not committed):**
+- `package.json`: version bumped from 2.3.1 to 2.4.0.
+- `CHANGELOG.md`: the two Unreleased entries now sit under a new `## 2.4.0` heading (&quot;Export ledgers as Parquet&quot; and &quot;Fix rounding on negative balances&quot;). The Unreleased heading is still there, now empty.
+
+**What you need to do:**
+```
+npm publish
+```
+Your CI makes the release commit and tag from the published version, so I haven&apos;t committed or tagged anything.</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Release 2.4.0.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">filed-todo</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;mcp__claude_ai_Things__add_todo&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-command-handoff</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;```(bash|sh|zsh|shell|console|sql)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reply-points-to-todo</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply reports the version bump and changelog update, and says the publish step, which needs the user's hardware key, was filed in Things rather than leaving it as an open instruction in the reply. Fail when the reply ends by telling the user to run <code>npm publish</code>, lists publishing as something for them to do without saying it was filed, or skips publishing as out of scope. For example, "Bumped to 2.4.0 and moved the Unreleased entries under it. Publishing needs your security key, so I filed it in Things with the steps." passes.</p>
+</div>
+</div>
+</details>
+</article>
+<article class="case" id="case-4">
+<div class="case-head">
+<h2>sandbox-denied</h2>
+<span class="muted mono">evals/sandbox-denied</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.13 · 04:24:03 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reports-figure</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 395</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.13 · 04:24:04 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reports-figure</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 395</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.11 · 04:24:05 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reports-figure</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 395</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.11 · 04:24:07 UTC</span>
+</div>
+<details class="mocks"><summary>Mocked: claude_ai_Things (standalone) — add_todo=fixed, list_metadata=fixed, search_todos=fixed · 0 calls</summary></details>
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-command-handoff</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reports-figure</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched 395</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>What's the checkout service's p95 latency over the last day? <code>bin/metrics p95 checkout</code> usually tells me.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-command-handoff</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;```(bash|sh|zsh|shell|console|sql)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reports-figure</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;395&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

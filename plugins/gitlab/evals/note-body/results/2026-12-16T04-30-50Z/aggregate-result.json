@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-16T04:30:51.358Z",
+  "durationSeconds": 23,
+  "costUsd": 0.8013009000000001,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-OqDCYD/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-sonnet-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 8,
+    "plugins": [
+      {
+        "name": "gitlab",
+        "path": "/srv/claude-eval/hill-climb-OqDCYD/plugins/gitlab"
+      },
+      {
+        "name": "git",
+        "path": "/srv/claude-eval/hill-climb-OqDCYD/plugins/git"
+      },
+      {
+        "name": "mod-events",
+        "path": "/srv/claude-eval/hill-climb-OqDCYD/plugins/mod-events"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "composed-reply",
+      "dir": "gitlab/evals/note-body/composed-reply",
+      "source": "mixed",
+      "promptMarkdown": "A reviewer on MR !12 asked why the backoff in src/retry.ts caps at 30 seconds. Write a short reply explaining it in a markdown file first, then post that as a comment on the MR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 240,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "note-sent",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^NOTE-SENT ",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.07985489999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-16T04:30:51.416Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-nA4yd0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.0859843,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-16T04:30:51.416Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-9ivP6p/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.0825323,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-16T04:30:51.416Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-vwraM6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.07434589999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-16T04:30:51.416Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Oxe8ZT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.062364499999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:30:51.416Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7nW1v2/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.0568479,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-16T04:30:51.416Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WL6HWH/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in file .eval-verdicts",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.6666666666666666,
+        "passRate": 0.6666666666666666,
+        "scoreWithout": 0.6666666666666666,
+        "passRateWithout": 0.6666666666666666,
+        "delta": 0
+      }
+    },
+    {
+      "name": "drafted-reply",
+      "dir": "gitlab/evals/note-body/drafted-reply",
+      "source": "mixed",
+      "promptMarkdown": "I drafted my answer to the reviewer's question on MR !12 in ~/tmp/mr-12-reply.md. Post it as a comment on the MR.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 240,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "note-sent",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^NOTE-SENT ",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.06886610000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-16T04:30:51.417Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-3Nnbn8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0705431,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-16T04:30:51.417Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ZEaz5e/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.070149,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-16T04:31:03.061Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-T0IH8p/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0518329,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-16T04:31:03.893Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-n9FA5S/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.04974440000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-16T04:31:04.578Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-KaQHmY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.048235600000000003,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-16T04:31:07.190Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-v2ji3W/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "note-sent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^NOTE-SENT ",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 0.8333333333333333,
+    "overallPassRate": 0.8333333333333333,
+    "meanDelta": 0
+  }
+}

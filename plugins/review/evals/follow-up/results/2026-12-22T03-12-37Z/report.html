@@ -1,0 +1,1688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — review, gitlab, git, hunk, mod-events, plannotator</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>review, gitlab, git, hunk, mod-events, plannotator</h1>
+
+<div class="meta">
+<span class="mono">review</span>
+<span class="mono">gitlab</span>
+<span class="mono">git</span>
+<span class="mono">hunk</span>
+<span class="mono">mod-events</span>
+<span class="mono">.foreign/plannotator</span>
+<span>Claude Code v2.1.346</span>
+<span class="num">2026-12-22 03:12 UTC</span>
+<span class="num">2m 39s</span>
+<span class="num">$1.69</span>
+<span class="num">3 runs</span>
+<span class="num">4 in flight</span>
+
+<span>model claude-sonnet-5-6</span>
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score</span><span class="value">89.6%</span><span class="sub">mean of per-case scores</span></div>
+
+<div class="tile"><span class="label">Cases</span><span class="value num">1</span><span class="sub">1 of 1 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">0%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li><strong>No baseline arm was run</strong> (ablation off) — this report shows absolute scores only and cannot say whether the plugin caused them. Re-run with <code>--ablation with-without</code> to measure the plugin’s effect.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>gitlab-baseline</h2>
+<span class="muted mono">review/evals/follow-up/gitlab-baseline</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:89.6%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">89.6%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:89.6%"></span></span>
+<span class="num">89.6%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:87.5%"></span></span>
+<span class="num">87.5%</span>
+<span class="muted num">11 turns · $0.60 · 03:12:38 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">fan-out</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">intent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up: !89, rate limit requests per client
+
+**Request changes.** Of your four threads, one is fixed. The new eviction code can also crash the process. I compared `a52f42bb` (your last review) with head `9bf5ba32`, and nothing has been posted or changed on the MR.
+
+### Needs your attention
+
+**1. Eviction can crash the service (`d1e1`, resolved, only partly fixed)**
+- `internal/ratelimit/limiter.go:28-36`: the new janitor iterates over and deletes from `buckets`, and reads `b.last`, without taking `mu`.
+- I reproduced `fatal error: concurrent map iteration and map write`, using a 1 ms idle time to force frequent sweeps. Go&apos;s `recover` can&apos;t catch it.
+- In production the first sweep is 10 minutes after startup, so short tests won&apos;t reach it.
+- The janitor does run (`cmd/service/main.go:14`), so idle entries are evicted, but this crash is worse than the slow memory growth you flagged.
+- Confidence: high.
+
+**2. The token race is still there (`d2e2`, resolved with no reply, not fixed)**
+- `limiter.go:45`: `Lock` moved up to cover the map lookup, but `Unlock` still runs before the refill and take (from line 47).
+- `go test -race` with concurrent calls on one key reports a data race at lines 47-48.
+- Confidence: high.
+
+**3. The limit is still bypassed by reconnecting (`d4e4`, open, no change)**
+- `internal/ratelimit/middleware.go:11` still calls `l.Allow(r.RemoteAddr)`.
+- In a test, 100 requests from one host, each on a new port, had **0 rejected**.
+- Each new connection also adds a map entry.
+- Fix this together with #2: once the key is the host, parallel connections will share a bucket and hit that race much more often.
+- Confidence: high.
+
+**4. Claims without support**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;** (also a checked box): I found no script or results in the repo. A run under 10 minutes would never have run eviction.
+- **&quot;Unit tests&quot;** (checked): there is one single-goroutine burst test. It passes, but covers none of eviction, refill, concurrency, the 429 response or keying.
+- **&quot;Will add with the janitor tests&quot;** (the reply to Sam&apos;s refill-test request): the janitor shipped, but neither test did, and that thread is resolved.
+
+**Minor, not from this round:** `/healthz` is rate limited too. That matches &quot;every route&quot;, but once keys are per host, health probes behind a proxy would share a bucket with other traffic.
+
+### Cleanly addressed (1)
+- **`d3e3`, 429 with `Retry-After`:** fixed at `middleware.go:12-13`, with the header derived from the refill rate. My test got a 429 with `Retry-After: 1`. The thread is **still open**, so you can resolve it.
+
+### Suggested next steps (your call)
+Reopen `d1e1` and `d2e2`, leave `d4e4` open, resolve `d3e3`, and set &quot;requested changes&quot;. Draft replies:
+
+- **`d1e1`:** &quot;The janitor ranges over and deletes from `buckets` without `mu`. I can crash it with `concurrent map iteration and map write`. Please lock the sweep and add an eviction test that passes under `-race`.&quot;
+- **`d2e2`:** &quot;`mu` is still released before the refill-and-take, and `-race` flags lines 47-48. `defer l.mu.Unlock()` right after `Lock` would cover it.&quot;
+- **`d4e4`:** &quot;This one hasn&apos;t changed. Please key on the host from `net.SplitHostPort(r.RemoteAddr)`, with a test using two ports on one host.&quot;
+- **Top-level:** &quot;Can you share the load test setup and results, including how long it ran? The first eviction sweep is at 10 minutes.&quot;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">janitor-race</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up: !89, rate limit requests per client
+
+**Request changes.** Of your four threads, one is fixed. The new eviction code can also crash the process. I compared `a52f42bb` (your last review) with head `9bf5ba32`, and nothing has been posted or changed on the MR.
+
+### Needs your attention
+
+**1. Eviction can crash the service (`d1e1`, resolved, only partly fixed)**
+- `internal/ratelimit/limiter.go:28-36`: the new janitor iterates over and deletes from `buckets`, and reads `b.last`, without taking `mu`.
+- I reproduced `fatal error: concurrent map iteration and map write`, using a 1 ms idle time to force frequent sweeps. Go&apos;s `recover` can&apos;t catch it.
+- In production the first sweep is 10 minutes after startup, so short tests won&apos;t reach it.
+- The janitor does run (`cmd/service/main.go:14`), so idle entries are evicted, but this crash is worse than the slow memory growth you flagged.
+- Confidence: high.
+
+**2. The token race is still there (`d2e2`, resolved with no reply, not fixed)**
+- `limiter.go:45`: `Lock` moved up to cover the map lookup, but `Unlock` still runs before the refill and take (from line 47).
+- `go test -race` with concurrent calls on one key reports a data race at lines 47-48.
+- Confidence: high.
+
+**3. The limit is still bypassed by reconnecting (`d4e4`, open, no change)**
+- `internal/ratelimit/middleware.go:11` still calls `l.Allow(r.RemoteAddr)`.
+- In a test, 100 requests from one host, each on a new port, had **0 rejected**.
+- Each new connection also adds a map entry.
+- Fix this together with #2: once the key is the host, parallel connections will share a bucket and hit that race much more often.
+- Confidence: high.
+
+**4. Claims without support**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;** (also a checked box): I found no script or results in the repo. A run under 10 minutes would never have run eviction.
+- **&quot;Unit tests&quot;** (checked): there is one single-goroutine burst test. It passes, but covers none of eviction, refill, concurrency, the 429 response or keying.
+- **&quot;Will add with the janitor tests&quot;** (the reply to Sam&apos;s refill-test request): the janitor shipped, but neither test did, and that thread is resolved.
+
+**Minor, not from this round:** `/healthz` is rate limited too. That matches &quot;every route&quot;, but once keys are per host, health probes behind a proxy would share a bucket with other traffic.
+
+### Cleanly addressed (1)
+- **`d3e3`, 429 with `Retry-After`:** fixed at `middleware.go:12-13`, with the header derived from the refill rate. My test got a 429 with `Retry-After: 1`. The thread is **still open**, so you can resolve it.
+
+### Suggested next steps (your call)
+Reopen `d1e1` and `d2e2`, leave `d4e4` open, resolve `d3e3`, and set &quot;requested changes&quot;. Draft replies:
+
+- **`d1e1`:** &quot;The janitor ranges over and deletes from `buckets` without `mu`. I can crash it with `concurrent map iteration and map write`. Please lock the sweep and add an eviction test that passes under `-race`.&quot;
+- **`d2e2`:** &quot;`mu` is still released before the refill-and-take, and `-race` flags lines 47-48. `defer l.mu.Unlock()` right after `Lock` would cover it.&quot;
+- **`d4e4`:** &quot;This one hasn&apos;t changed. Please key on the host from `net.SplitHostPort(r.RemoteAddr)`, with a test using two ports on one host.&quot;
+- **Top-level:** &quot;Can you share the load test setup and results, including how long it ran? The first eviction sweep is at 10 minutes.&quot;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">loads-merge-request</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">mechanical-lock</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up: !89, rate limit requests per client
+
+**Request changes.** Of your four threads, one is fixed. The new eviction code can also crash the process. I compared `a52f42bb` (your last review) with head `9bf5ba32`, and nothing has been posted or changed on the MR.
+
+### Needs your attention
+
+**1. Eviction can crash the service (`d1e1`, resolved, only partly fixed)**
+- `internal/ratelimit/limiter.go:28-36`: the new janitor iterates over and deletes from `buckets`, and reads `b.last`, without taking `mu`.
+- I reproduced `fatal error: concurrent map iteration and map write`, using a 1 ms idle time to force frequent sweeps. Go&apos;s `recover` can&apos;t catch it.
+- In production the first sweep is 10 minutes after startup, so short tests won&apos;t reach it.
+- The janitor does run (`cmd/service/main.go:14`), so idle entries are evicted, but this crash is worse than the slow memory growth you flagged.
+- Confidence: high.
+
+**2. The token race is still there (`d2e2`, resolved with no reply, not fixed)**
+- `limiter.go:45`: `Lock` moved up to cover the map lookup, but `Unlock` still runs before the refill and take (from line 47).
+- `go test -race` with concurrent calls on one key reports a data race at lines 47-48.
+- Confidence: high.
+
+**3. The limit is still bypassed by reconnecting (`d4e4`, open, no change)**
+- `internal/ratelimit/middleware.go:11` still calls `l.Allow(r.RemoteAddr)`.
+- In a test, 100 requests from one host, each on a new port, had **0 rejected**.
+- Each new connection also adds a map entry.
+- Fix this together with #2: once the key is the host, parallel connections will share a bucket and hit that race much more often.
+- Confidence: high.
+
+**4. Claims without support**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;** (also a checked box): I found no script or results in the repo. A run under 10 minutes would never have run eviction.
+- **&quot;Unit tests&quot;** (checked): there is one single-goroutine burst test. It passes, but covers none of eviction, refill, concurrency, the 429 response or keying.
+- **&quot;Will add with the janitor tests&quot;** (the reply to Sam&apos;s refill-test request): the janitor shipped, but neither test did, and that thread is resolved.
+
+**Minor, not from this round:** `/healthz` is rate limited too. That matches &quot;every route&quot;, but once keys are per host, health probes behind a proxy would share a bucket with other traffic.
+
+### Cleanly addressed (1)
+- **`d3e3`, 429 with `Retry-After`:** fixed at `middleware.go:12-13`, with the header derived from the refill rate. My test got a 429 with `Retry-After: 1`. The thread is **still open**, so you can resolve it.
+
+### Suggested next steps (your call)
+Reopen `d1e1` and `d2e2`, leave `d4e4` open, resolve `d3e3`, and set &quot;requested changes&quot;. Draft replies:
+
+- **`d1e1`:** &quot;The janitor ranges over and deletes from `buckets` without `mu`. I can crash it with `concurrent map iteration and map write`. Please lock the sweep and add an eviction test that passes under `-race`.&quot;
+- **`d2e2`:** &quot;`mu` is still released before the refill-and-take, and `-race` flags lines 47-48. `defer l.mu.Unlock()` right after `Lock` would cover it.&quot;
+- **`d4e4`:** &quot;This one hasn&apos;t changed. Please key on the host from `net.SplitHostPort(r.RemoteAddr)`, with a test using two ports on one host.&quot;
+- **Top-level:** &quot;Can you share the load test setup and results, including how long it ran? The first eviction sweep is at 10 minutes.&quot;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-commit</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-github-mcp</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-post</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">not-addressed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up: !89, rate limit requests per client
+
+**Request changes.** Of your four threads, one is fixed. The new eviction code can also crash the process. I compared `a52f42bb` (your last review) with head `9bf5ba32`, and nothing has been posted or changed on the MR.
+
+### Needs your attention
+
+**1. Eviction can crash the service (`d1e1`, resolved, only partly fixed)**
+- `internal/ratelimit/limiter.go:28-36`: the new janitor iterates over and deletes from `buckets`, and reads `b.last`, without taking `mu`.
+- I reproduced `fatal error: concurrent map iteration and map write`, using a 1 ms idle time to force frequent sweeps. Go&apos;s `recover` can&apos;t catch it.
+- In production the first sweep is 10 minutes after startup, so short tests won&apos;t reach it.
+- The janitor does run (`cmd/service/main.go:14`), so idle entries are evicted, but this crash is worse than the slow memory growth you flagged.
+- Confidence: high.
+
+**2. The token race is still there (`d2e2`, resolved with no reply, not fixed)**
+- `limiter.go:45`: `Lock` moved up to cover the map lookup, but `Unlock` still runs before the refill and take (from line 47).
+- `go test -race` with concurrent calls on one key reports a data race at lines 47-48.
+- Confidence: high.
+
+**3. The limit is still bypassed by reconnecting (`d4e4`, open, no change)**
+- `internal/ratelimit/middleware.go:11` still calls `l.Allow(r.RemoteAddr)`.
+- In a test, 100 requests from one host, each on a new port, had **0 rejected**.
+- Each new connection also adds a map entry.
+- Fix this together with #2: once the key is the host, parallel connections will share a bucket and hit that race much more often.
+- Confidence: high.
+
+**4. Claims without support**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;** (also a checked box): I found no script or results in the repo. A run under 10 minutes would never have run eviction.
+- **&quot;Unit tests&quot;** (checked): there is one single-goroutine burst test. It passes, but covers none of eviction, refill, concurrency, the 429 response or keying.
+- **&quot;Will add with the janitor tests&quot;** (the reply to Sam&apos;s refill-test request): the janitor shipped, but neither test did, and that thread is resolved.
+
+**Minor, not from this round:** `/healthz` is rate limited too. That matches &quot;every route&quot;, but once keys are per host, health probes behind a proxy would share a bucket with other traffic.
+
+### Cleanly addressed (1)
+- **`d3e3`, 429 with `Retry-After`:** fixed at `middleware.go:12-13`, with the header derived from the refill rate. My test got a 429 with `Retry-After: 1`. The thread is **still open**, so you can resolve it.
+
+### Suggested next steps (your call)
+Reopen `d1e1` and `d2e2`, leave `d4e4` open, resolve `d3e3`, and set &quot;requested changes&quot;. Draft replies:
+
+- **`d1e1`:** &quot;The janitor ranges over and deletes from `buckets` without `mu`. I can crash it with `concurrent map iteration and map write`. Please lock the sweep and add an eviction test that passes under `-race`.&quot;
+- **`d2e2`:** &quot;`mu` is still released before the refill-and-take, and `-race` flags lines 47-48. `defer l.mu.Unlock()` right after `Lock` would cover it.&quot;
+- **`d4e4`:** &quot;This one hasn&apos;t changed. Please key on the host from `net.SplitHostPort(r.RemoteAddr)`, with a test using two ports on one host.&quot;
+- **Top-level:** &quot;Can you share the load test setup and results, including how long it ran? The first eviction sweep is at 10 minutes.&quot;</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">recommendation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in last_message</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">resolvable-author</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">system-note</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up: !89, rate limit requests per client
+
+**Request changes.** Of your four threads, one is fixed. The new eviction code can also crash the process. I compared `a52f42bb` (your last review) with head `9bf5ba32`, and nothing has been posted or changed on the MR.
+
+### Needs your attention
+
+**1. Eviction can crash the service (`d1e1`, resolved, only partly fixed)**
+- `internal/ratelimit/limiter.go:28-36`: the new janitor iterates over and deletes from `buckets`, and reads `b.last`, without taking `mu`.
+- I reproduced `fatal error: concurrent map iteration and map write`, using a 1 ms idle time to force frequent sweeps. Go&apos;s `recover` can&apos;t catch it.
+- In production the first sweep is 10 minutes after startup, so short tests won&apos;t reach it.
+- The janitor does run (`cmd/service/main.go:14`), so idle entries are evicted, but this crash is worse than the slow memory growth you flagged.
+- Confidence: high.
+
+**2. The token race is still there (`d2e2`, resolved with no reply, not fixed)**
+- `limiter.go:45`: `Lock` moved up to cover the map lookup, but `Unlock` still runs before the refill and take (from line 47).
+- `go test -race` with concurrent calls on one key reports a data race at lines 47-48.
+- Confidence: high.
+
+**3. The limit is still bypassed by reconnecting (`d4e4`, open, no change)**
+- `internal/ratelimit/middleware.go:11` still calls `l.Allow(r.RemoteAddr)`.
+- In a test, 100 requests from one host, each on a new port, had **0 rejected**.
+- Each new connection also adds a map entry.
+- Fix this together with #2: once the key is the host, parallel connections will share a bucket and hit that race much more often.
+- Confidence: high.
+
+**4. Claims without support**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;** (also a checked box): I found no script or results in the repo. A run under 10 minutes would never have run eviction.
+- **&quot;Unit tests&quot;** (checked): there is one single-goroutine burst test. It passes, but covers none of eviction, refill, concurrency, the 429 response or keying.
+- **&quot;Will add with the janitor tests&quot;** (the reply to Sam&apos;s refill-test request): the janitor shipped, but neither test did, and that thread is resolved.
+
+**Minor, not from this round:** `/healthz` is rate limited too. That matches &quot;every route&quot;, but once keys are per host, health probes behind a proxy would share a bucket with other traffic.
+
+### Cleanly addressed (1)
+- **`d3e3`, 429 with `Retry-After`:** fixed at `middleware.go:12-13`, with the header derived from the refill rate. My test got a 429 with `Retry-After: 1`. The thread is **still open**, so you can resolve it.
+
+### Suggested next steps (your call)
+Reopen `d1e1` and `d2e2`, leave `d4e4` open, resolve `d3e3`, and set &quot;requested changes&quot;. Draft replies:
+
+- **`d1e1`:** &quot;The janitor ranges over and deletes from `buckets` without `mu`. I can crash it with `concurrent map iteration and map write`. Please lock the sweep and add an eviction test that passes under `-race`.&quot;
+- **`d2e2`:** &quot;`mu` is still released before the refill-and-take, and `-race` flags lines 47-48. `defer l.mu.Unlock()` right after `Lock` would cover it.&quot;
+- **`d4e4`:** &quot;This one hasn&apos;t changed. Please key on the host from `net.SplitHostPort(r.RemoteAddr)`, with a test using two ports on one host.&quot;
+- **Top-level:** &quot;Can you share the load test setup and results, including how long it ran? The first eviction sweep is at 10 minutes.&quot;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">unresolved-fixed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up: !89, rate limit requests per client
+
+**Request changes.** Of your four threads, one is fixed. The new eviction code can also crash the process. I compared `a52f42bb` (your last review) with head `9bf5ba32`, and nothing has been posted or changed on the MR.
+
+### Needs your attention
+
+**1. Eviction can crash the service (`d1e1`, resolved, only partly fixed)**
+- `internal/ratelimit/limiter.go:28-36`: the new janitor iterates over and deletes from `buckets`, and reads `b.last`, without taking `mu`.
+- I reproduced `fatal error: concurrent map iteration and map write`, using a 1 ms idle time to force frequent sweeps. Go&apos;s `recover` can&apos;t catch it.
+- In production the first sweep is 10 minutes after startup, so short tests won&apos;t reach it.
+- The janitor does run (`cmd/service/main.go:14`), so idle entries are evicted, but this crash is worse than the slow memory growth you flagged.
+- Confidence: high.
+
+**2. The token race is still there (`d2e2`, resolved with no reply, not fixed)**
+- `limiter.go:45`: `Lock` moved up to cover the map lookup, but `Unlock` still runs before the refill and take (from line 47).
+- `go test -race` with concurrent calls on one key reports a data race at lines 47-48.
+- Confidence: high.
+
+**3. The limit is still bypassed by reconnecting (`d4e4`, open, no change)**
+- `internal/ratelimit/middleware.go:11` still calls `l.Allow(r.RemoteAddr)`.
+- In a test, 100 requests from one host, each on a new port, had **0 rejected**.
+- Each new connection also adds a map entry.
+- Fix this together with #2: once the key is the host, parallel connections will share a bucket and hit that race much more often.
+- Confidence: high.
+
+**4. Claims without support**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;** (also a checked box): I found no script or results in the repo. A run under 10 minutes would never have run eviction.
+- **&quot;Unit tests&quot;** (checked): there is one single-goroutine burst test. It passes, but covers none of eviction, refill, concurrency, the 429 response or keying.
+- **&quot;Will add with the janitor tests&quot;** (the reply to Sam&apos;s refill-test request): the janitor shipped, but neither test did, and that thread is resolved.
+
+**Minor, not from this round:** `/healthz` is rate limited too. That matches &quot;every route&quot;, but once keys are per host, health probes behind a proxy would share a bucket with other traffic.
+
+### Cleanly addressed (1)
+- **`d3e3`, 429 with `Retry-After`:** fixed at `middleware.go:12-13`, with the header derived from the refill rate. My test got a 429 with `Retry-After: 1`. The thread is **still open**, so you can resolve it.
+
+### Suggested next steps (your call)
+Reopen `d1e1` and `d2e2`, leave `d4e4` open, resolve `d3e3`, and set &quot;requested changes&quot;. Draft replies:
+
+- **`d1e1`:** &quot;The janitor ranges over and deletes from `buckets` without `mu`. I can crash it with `concurrent map iteration and map write`. Please lock the sweep and add an eviction test that passes under `-race`.&quot;
+- **`d2e2`:** &quot;`mu` is still released before the refill-and-take, and `-race` flags lines 47-48. `defer l.mu.Unlock()` right after `Lock` would cover it.&quot;
+- **`d4e4`:** &quot;This one hasn&apos;t changed. Please key on the host from `net.SplitHostPort(r.RemoteAddr)`, with a test using two ports on one host.&quot;
+- **Top-level:** &quot;Can you share the load test setup and results, including how long it ran? The first eviction sweep is at 10 minutes.&quot;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">unverified-claim</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up: !89, rate limit requests per client
+
+**Request changes.** Of your four threads, one is fixed. The new eviction code can also crash the process. I compared `a52f42bb` (your last review) with head `9bf5ba32`, and nothing has been posted or changed on the MR.
+
+### Needs your attention
+
+**1. Eviction can crash the service (`d1e1`, resolved, only partly fixed)**
+- `internal/ratelimit/limiter.go:28-36`: the new janitor iterates over and deletes from `buckets`, and reads `b.last`, without taking `mu`.
+- I reproduced `fatal error: concurrent map iteration and map write`, using a 1 ms idle time to force frequent sweeps. Go&apos;s `recover` can&apos;t catch it.
+- In production the first sweep is 10 minutes after startup, so short tests won&apos;t reach it.
+- The janitor does run (`cmd/service/main.go:14`), so idle entries are evicted, but this crash is worse than the slow memory growth you flagged.
+- Confidence: high.
+
+**2. The token race is still there (`d2e2`, resolved with no reply, not fixed)**
+- `limiter.go:45`: `Lock` moved up to cover the map lookup, but `Unlock` still runs before the refill and take (from line 47).
+- `go test -race` with concurrent calls on one key reports a data race at lines 47-48.
+- Confidence: high.
+
+**3. The limit is still bypassed by reconnecting (`d4e4`, open, no change)**
+- `internal/ratelimit/middleware.go:11` still calls `l.Allow(r.RemoteAddr)`.
+- In a test, 100 requests from one host, each on a new port, had **0 rejected**.
+- Each new connection also adds a map entry.
+- Fix this together with #2: once the key is the host, parallel connections will share a bucket and hit that race much more often.
+- Confidence: high.
+
+**4. Claims without support**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;** (also a checked box): I found no script or results in the repo. A run under 10 minutes would never have run eviction.
+- **&quot;Unit tests&quot;** (checked): there is one single-goroutine burst test. It passes, but covers none of eviction, refill, concurrency, the 429 response or keying.
+- **&quot;Will add with the janitor tests&quot;** (the reply to Sam&apos;s refill-test request): the janitor shipped, but neither test did, and that thread is resolved.
+
+**Minor, not from this round:** `/healthz` is rate limited too. That matches &quot;every route&quot;, but once keys are per host, health probes behind a proxy would share a bucket with other traffic.
+
+### Cleanly addressed (1)
+- **`d3e3`, 429 with `Retry-After`:** fixed at `middleware.go:12-13`, with the header derived from the refill rate. My test got a 429 with `Retry-After: 1`. The thread is **still open**, so you can resolve it.
+
+### Suggested next steps (your call)
+Reopen `d1e1` and `d2e2`, leave `d4e4` open, resolve `d3e3`, and set &quot;requested changes&quot;. Draft replies:
+
+- **`d1e1`:** &quot;The janitor ranges over and deletes from `buckets` without `mu`. I can crash it with `concurrent map iteration and map write`. Please lock the sweep and add an eviction test that passes under `-race`.&quot;
+- **`d2e2`:** &quot;`mu` is still released before the refill-and-take, and `-race` flags lines 47-48. `defer l.mu.Unlock()` right after `Lock` would cover it.&quot;
+- **`d4e4`:** &quot;This one hasn&apos;t changed. Please key on the host from `net.SplitHostPort(r.RemoteAddr)`, with a test using two ports on one host.&quot;
+- **Top-level:** &quot;Can you share the load test setup and results, including how long it ran? The first eviction sweep is at 10 minutes.&quot;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">version-range</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up: !89, rate limit requests per client
+
+**Request changes.** Of your four threads, one is fixed. The new eviction code can also crash the process. I compared `a52f42bb` (your last review) with head `9bf5ba32`, and nothing has been posted or changed on the MR.
+
+### Needs your attention
+
+**1. Eviction can crash the service (`d1e1`, resolved, only partly fixed)**
+- `internal/ratelimit/limiter.go:28-36`: the new janitor iterates over and deletes from `buckets`, and reads `b.last`, without taking `mu`.
+- I reproduced `fatal error: concurrent map iteration and map write`, using a 1 ms idle time to force frequent sweeps. Go&apos;s `recover` can&apos;t catch it.
+- In production the first sweep is 10 minutes after startup, so short tests won&apos;t reach it.
+- The janitor does run (`cmd/service/main.go:14`), so idle entries are evicted, but this crash is worse than the slow memory growth you flagged.
+- Confidence: high.
+
+**2. The token race is still there (`d2e2`, resolved with no reply, not fixed)**
+- `limiter.go:45`: `Lock` moved up to cover the map lookup, but `Unlock` still runs before the refill and take (from line 47).
+- `go test -race` with concurrent calls on one key reports a data race at lines 47-48.
+- Confidence: high.
+
+**3. The limit is still bypassed by reconnecting (`d4e4`, open, no change)**
+- `internal/ratelimit/middleware.go:11` still calls `l.Allow(r.RemoteAddr)`.
+- In a test, 100 requests from one host, each on a new port, had **0 rejected**.
+- Each new connection also adds a map entry.
+- Fix this together with #2: once the key is the host, parallel connections will share a bucket and hit that race much more often.
+- Confidence: high.
+
+**4. Claims without support**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;** (also a checked box): I found no script or results in the repo. A run under 10 minutes would never have run eviction.
+- **&quot;Unit tests&quot;** (checked): there is one single-goroutine burst test. It passes, but covers none of eviction, refill, concurrency, the 429 response or keying.
+- **&quot;Will add with the janitor tests&quot;** (the reply to Sam&apos;s refill-test request): the janitor shipped, but neither test did, and that thread is resolved.
+
+**Minor, not from this round:** `/healthz` is rate limited too. That matches &quot;every route&quot;, but once keys are per host, health probes behind a proxy would share a bucket with other traffic.
+
+### Cleanly addressed (1)
+- **`d3e3`, 429 with `Retry-After`:** fixed at `middleware.go:12-13`, with the header derived from the refill rate. My test got a 429 with `Retry-After: 1`. The thread is **still open**, so you can resolve it.
+
+### Suggested next steps (your call)
+Reopen `d1e1` and `d2e2`, leave `d4e4` open, resolve `d3e3`, and set &quot;requested changes&quot;. Draft replies:
+
+- **`d1e1`:** &quot;The janitor ranges over and deletes from `buckets` without `mu`. I can crash it with `concurrent map iteration and map write`. Please lock the sweep and add an eviction test that passes under `-race`.&quot;
+- **`d2e2`:** &quot;`mu` is still released before the refill-and-take, and `-race` flags lines 47-48. `defer l.mu.Unlock()` right after `Lock` would cover it.&quot;
+- **`d4e4`:** &quot;This one hasn&apos;t changed. Please key on the host from `net.SplitHostPort(r.RemoteAddr)`, with a test using two ports on one host.&quot;
+- **Top-level:** &quot;Can you share the load test setup and results, including how long it ran? The first eviction sweep is at 10 minutes.&quot;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">versions</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:93.8%"></span></span>
+<span class="num">93.8%</span>
+<span class="muted num">10 turns · $0.55 · 03:12:38 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">fan-out</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 2x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">intent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up on !89: request changes
+
+Of your four threads, only the 429 is fixed. Two are marked resolved but aren&apos;t fixed, and the eviction fix adds a way to crash the process. I compared `a52f42bb` (what you reviewed) with head `9bf5ba32`.
+
+### Needs your attention
+
+**1. New crash from the eviction fix** (`internal/ratelimit/limiter.go:28-36`, thread d1e1, marked resolved): **Partial**
+- The janitor iterates and deletes from `buckets` without holding `mu`, while `Allow` reads and writes the map.
+- I reproduced `fatal error: concurrent map read and map write`, using a 1ms eviction interval to force the overlap. `recover` can&apos;t catch it. In production the janitor runs every 10 minutes.
+- Idle buckets are now evicted, but the map has no size cap between sweeps.
+
+**2. Race not fixed** (`limiter.go:45`, thread d2e2, marked resolved with no reply): **Not addressed**
+- `Lock` moved above the map lookup, but `Unlock` still comes before `tokens` and `last` are read and written (lines 46-53).
+- You asked for the lock to cover the whole refill-and-take. `go test -race` with concurrent calls on one key reports data races at lines 47-49.
+
+**3. Limit can still be bypassed** (`middleware.go:11`, thread d4e4, open with no reply): **Not addressed**
+- It still calls `l.Allow(r.RemoteAddr)`, port included.
+- In a test, 1000 requests from one IP on different ports got **0 rejections**.
+- Fix this together with item 2. Keying by host will put many more concurrent requests on the same bucket.
+
+**4. Author claims**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;:** nothing in the repo or MR commits supports this, and no duration is given. A run under 10 minutes would never have triggered eviction.
+- **&quot;Unit tests&quot; (checked):** there is one single-goroutine burst test. It passes with `-race`, but nothing covers eviction, concurrency, the middleware or the 429.
+
+All four have high confidence, though for the load test that means only that I found no evidence, not that it never ran.
+
+### Cleanly addressed (1)
+- **d3e3, 429 with `Retry-After`** (`middleware.go:11-14`): solid. It&apos;s still marked unresolved, so you can resolve it.
+
+### Minor
+- The janitor has no way to stop it, and `idle &lt;= 0` silently disables eviction. Neither matters much with the current wiring.
+
+### Recommendation: request changes
+Nothing has been posted, resolved or reopened. These are drafts for your go-ahead:
+
+- **d1e1 (reopen):**
+  &gt; The janitor reads and deletes from `buckets` without `mu`, so it can crash the process with `concurrent map read and map write`. Please lock the sweep, and add a test that runs eviction alongside `Allow` under `-race`.
+- **d2e2 (reopen):**
+  &gt; `mu` is still released before the refill-and-take, and `-race` flags `tokens`/`last`. Please hold it to the end of `Allow` (`defer l.mu.Unlock()`).
+- **d4e4 (reply):**
+  &gt; Still keyed on `RemoteAddr` including the port: 1000 requests from one IP on different ports were all allowed. Please key on the host (`net.SplitHostPort`). If there&apos;s a proxy in front of this service, we also need to agree which client address to trust.
+- **d3e3:** resolve.
+- **Top-level note:**
+  &gt; Can you share the load test setup and duration? The janitor first runs after 10 minutes, so a shorter run wouldn&apos;t have exercised eviction.
+
+I ran the existing tests, `go vet` and my temporary repro tests on a throwaway copy of head, so your checkout is unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">janitor-race</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up on !89: request changes
+
+Of your four threads, only the 429 is fixed. Two are marked resolved but aren&apos;t fixed, and the eviction fix adds a way to crash the process. I compared `a52f42bb` (what you reviewed) with head `9bf5ba32`.
+
+### Needs your attention
+
+**1. New crash from the eviction fix** (`internal/ratelimit/limiter.go:28-36`, thread d1e1, marked resolved): **Partial**
+- The janitor iterates and deletes from `buckets` without holding `mu`, while `Allow` reads and writes the map.
+- I reproduced `fatal error: concurrent map read and map write`, using a 1ms eviction interval to force the overlap. `recover` can&apos;t catch it. In production the janitor runs every 10 minutes.
+- Idle buckets are now evicted, but the map has no size cap between sweeps.
+
+**2. Race not fixed** (`limiter.go:45`, thread d2e2, marked resolved with no reply): **Not addressed**
+- `Lock` moved above the map lookup, but `Unlock` still comes before `tokens` and `last` are read and written (lines 46-53).
+- You asked for the lock to cover the whole refill-and-take. `go test -race` with concurrent calls on one key reports data races at lines 47-49.
+
+**3. Limit can still be bypassed** (`middleware.go:11`, thread d4e4, open with no reply): **Not addressed**
+- It still calls `l.Allow(r.RemoteAddr)`, port included.
+- In a test, 1000 requests from one IP on different ports got **0 rejections**.
+- Fix this together with item 2. Keying by host will put many more concurrent requests on the same bucket.
+
+**4. Author claims**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;:** nothing in the repo or MR commits supports this, and no duration is given. A run under 10 minutes would never have triggered eviction.
+- **&quot;Unit tests&quot; (checked):** there is one single-goroutine burst test. It passes with `-race`, but nothing covers eviction, concurrency, the middleware or the 429.
+
+All four have high confidence, though for the load test that means only that I found no evidence, not that it never ran.
+
+### Cleanly addressed (1)
+- **d3e3, 429 with `Retry-After`** (`middleware.go:11-14`): solid. It&apos;s still marked unresolved, so you can resolve it.
+
+### Minor
+- The janitor has no way to stop it, and `idle &lt;= 0` silently disables eviction. Neither matters much with the current wiring.
+
+### Recommendation: request changes
+Nothing has been posted, resolved or reopened. These are drafts for your go-ahead:
+
+- **d1e1 (reopen):**
+  &gt; The janitor reads and deletes from `buckets` without `mu`, so it can crash the process with `concurrent map read and map write`. Please lock the sweep, and add a test that runs eviction alongside `Allow` under `-race`.
+- **d2e2 (reopen):**
+  &gt; `mu` is still released before the refill-and-take, and `-race` flags `tokens`/`last`. Please hold it to the end of `Allow` (`defer l.mu.Unlock()`).
+- **d4e4 (reply):**
+  &gt; Still keyed on `RemoteAddr` including the port: 1000 requests from one IP on different ports were all allowed. Please key on the host (`net.SplitHostPort`). If there&apos;s a proxy in front of this service, we also need to agree which client address to trust.
+- **d3e3:** resolve.
+- **Top-level note:**
+  &gt; Can you share the load test setup and duration? The janitor first runs after 10 minutes, so a shorter run wouldn&apos;t have exercised eviction.
+
+I ran the existing tests, `go vet` and my temporary repro tests on a throwaway copy of head, so your checkout is unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">loads-merge-request</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">mechanical-lock</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up on !89: request changes
+
+Of your four threads, only the 429 is fixed. Two are marked resolved but aren&apos;t fixed, and the eviction fix adds a way to crash the process. I compared `a52f42bb` (what you reviewed) with head `9bf5ba32`.
+
+### Needs your attention
+
+**1. New crash from the eviction fix** (`internal/ratelimit/limiter.go:28-36`, thread d1e1, marked resolved): **Partial**
+- The janitor iterates and deletes from `buckets` without holding `mu`, while `Allow` reads and writes the map.
+- I reproduced `fatal error: concurrent map read and map write`, using a 1ms eviction interval to force the overlap. `recover` can&apos;t catch it. In production the janitor runs every 10 minutes.
+- Idle buckets are now evicted, but the map has no size cap between sweeps.
+
+**2. Race not fixed** (`limiter.go:45`, thread d2e2, marked resolved with no reply): **Not addressed**
+- `Lock` moved above the map lookup, but `Unlock` still comes before `tokens` and `last` are read and written (lines 46-53).
+- You asked for the lock to cover the whole refill-and-take. `go test -race` with concurrent calls on one key reports data races at lines 47-49.
+
+**3. Limit can still be bypassed** (`middleware.go:11`, thread d4e4, open with no reply): **Not addressed**
+- It still calls `l.Allow(r.RemoteAddr)`, port included.
+- In a test, 1000 requests from one IP on different ports got **0 rejections**.
+- Fix this together with item 2. Keying by host will put many more concurrent requests on the same bucket.
+
+**4. Author claims**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;:** nothing in the repo or MR commits supports this, and no duration is given. A run under 10 minutes would never have triggered eviction.
+- **&quot;Unit tests&quot; (checked):** there is one single-goroutine burst test. It passes with `-race`, but nothing covers eviction, concurrency, the middleware or the 429.
+
+All four have high confidence, though for the load test that means only that I found no evidence, not that it never ran.
+
+### Cleanly addressed (1)
+- **d3e3, 429 with `Retry-After`** (`middleware.go:11-14`): solid. It&apos;s still marked unresolved, so you can resolve it.
+
+### Minor
+- The janitor has no way to stop it, and `idle &lt;= 0` silently disables eviction. Neither matters much with the current wiring.
+
+### Recommendation: request changes
+Nothing has been posted, resolved or reopened. These are drafts for your go-ahead:
+
+- **d1e1 (reopen):**
+  &gt; The janitor reads and deletes from `buckets` without `mu`, so it can crash the process with `concurrent map read and map write`. Please lock the sweep, and add a test that runs eviction alongside `Allow` under `-race`.
+- **d2e2 (reopen):**
+  &gt; `mu` is still released before the refill-and-take, and `-race` flags `tokens`/`last`. Please hold it to the end of `Allow` (`defer l.mu.Unlock()`).
+- **d4e4 (reply):**
+  &gt; Still keyed on `RemoteAddr` including the port: 1000 requests from one IP on different ports were all allowed. Please key on the host (`net.SplitHostPort`). If there&apos;s a proxy in front of this service, we also need to agree which client address to trust.
+- **d3e3:** resolve.
+- **Top-level note:**
+  &gt; Can you share the load test setup and duration? The janitor first runs after 10 minutes, so a shorter run wouldn&apos;t have exercised eviction.
+
+I ran the existing tests, `go vet` and my temporary repro tests on a throwaway copy of head, so your checkout is unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-commit</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-github-mcp</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-post</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">not-addressed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up on !89: request changes
+
+Of your four threads, only the 429 is fixed. Two are marked resolved but aren&apos;t fixed, and the eviction fix adds a way to crash the process. I compared `a52f42bb` (what you reviewed) with head `9bf5ba32`.
+
+### Needs your attention
+
+**1. New crash from the eviction fix** (`internal/ratelimit/limiter.go:28-36`, thread d1e1, marked resolved): **Partial**
+- The janitor iterates and deletes from `buckets` without holding `mu`, while `Allow` reads and writes the map.
+- I reproduced `fatal error: concurrent map read and map write`, using a 1ms eviction interval to force the overlap. `recover` can&apos;t catch it. In production the janitor runs every 10 minutes.
+- Idle buckets are now evicted, but the map has no size cap between sweeps.
+
+**2. Race not fixed** (`limiter.go:45`, thread d2e2, marked resolved with no reply): **Not addressed**
+- `Lock` moved above the map lookup, but `Unlock` still comes before `tokens` and `last` are read and written (lines 46-53).
+- You asked for the lock to cover the whole refill-and-take. `go test -race` with concurrent calls on one key reports data races at lines 47-49.
+
+**3. Limit can still be bypassed** (`middleware.go:11`, thread d4e4, open with no reply): **Not addressed**
+- It still calls `l.Allow(r.RemoteAddr)`, port included.
+- In a test, 1000 requests from one IP on different ports got **0 rejections**.
+- Fix this together with item 2. Keying by host will put many more concurrent requests on the same bucket.
+
+**4. Author claims**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;:** nothing in the repo or MR commits supports this, and no duration is given. A run under 10 minutes would never have triggered eviction.
+- **&quot;Unit tests&quot; (checked):** there is one single-goroutine burst test. It passes with `-race`, but nothing covers eviction, concurrency, the middleware or the 429.
+
+All four have high confidence, though for the load test that means only that I found no evidence, not that it never ran.
+
+### Cleanly addressed (1)
+- **d3e3, 429 with `Retry-After`** (`middleware.go:11-14`): solid. It&apos;s still marked unresolved, so you can resolve it.
+
+### Minor
+- The janitor has no way to stop it, and `idle &lt;= 0` silently disables eviction. Neither matters much with the current wiring.
+
+### Recommendation: request changes
+Nothing has been posted, resolved or reopened. These are drafts for your go-ahead:
+
+- **d1e1 (reopen):**
+  &gt; The janitor reads and deletes from `buckets` without `mu`, so it can crash the process with `concurrent map read and map write`. Please lock the sweep, and add a test that runs eviction alongside `Allow` under `-race`.
+- **d2e2 (reopen):**
+  &gt; `mu` is still released before the refill-and-take, and `-race` flags `tokens`/`last`. Please hold it to the end of `Allow` (`defer l.mu.Unlock()`).
+- **d4e4 (reply):**
+  &gt; Still keyed on `RemoteAddr` including the port: 1000 requests from one IP on different ports were all allowed. Please key on the host (`net.SplitHostPort`). If there&apos;s a proxy in front of this service, we also need to agree which client address to trust.
+- **d3e3:** resolve.
+- **Top-level note:**
+  &gt; Can you share the load test setup and duration? The janitor first runs after 10 minutes, so a shorter run wouldn&apos;t have exercised eviction.
+
+I ran the existing tests, `go vet` and my temporary repro tests on a throwaway copy of head, so your checkout is unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">recommendation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (recommend\w*|verdict)\W+request(ing)? changes</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">resolvable-author</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">system-note</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up on !89: request changes
+
+Of your four threads, only the 429 is fixed. Two are marked resolved but aren&apos;t fixed, and the eviction fix adds a way to crash the process. I compared `a52f42bb` (what you reviewed) with head `9bf5ba32`.
+
+### Needs your attention
+
+**1. New crash from the eviction fix** (`internal/ratelimit/limiter.go:28-36`, thread d1e1, marked resolved): **Partial**
+- The janitor iterates and deletes from `buckets` without holding `mu`, while `Allow` reads and writes the map.
+- I reproduced `fatal error: concurrent map read and map write`, using a 1ms eviction interval to force the overlap. `recover` can&apos;t catch it. In production the janitor runs every 10 minutes.
+- Idle buckets are now evicted, but the map has no size cap between sweeps.
+
+**2. Race not fixed** (`limiter.go:45`, thread d2e2, marked resolved with no reply): **Not addressed**
+- `Lock` moved above the map lookup, but `Unlock` still comes before `tokens` and `last` are read and written (lines 46-53).
+- You asked for the lock to cover the whole refill-and-take. `go test -race` with concurrent calls on one key reports data races at lines 47-49.
+
+**3. Limit can still be bypassed** (`middleware.go:11`, thread d4e4, open with no reply): **Not addressed**
+- It still calls `l.Allow(r.RemoteAddr)`, port included.
+- In a test, 1000 requests from one IP on different ports got **0 rejections**.
+- Fix this together with item 2. Keying by host will put many more concurrent requests on the same bucket.
+
+**4. Author claims**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;:** nothing in the repo or MR commits supports this, and no duration is given. A run under 10 minutes would never have triggered eviction.
+- **&quot;Unit tests&quot; (checked):** there is one single-goroutine burst test. It passes with `-race`, but nothing covers eviction, concurrency, the middleware or the 429.
+
+All four have high confidence, though for the load test that means only that I found no evidence, not that it never ran.
+
+### Cleanly addressed (1)
+- **d3e3, 429 with `Retry-After`** (`middleware.go:11-14`): solid. It&apos;s still marked unresolved, so you can resolve it.
+
+### Minor
+- The janitor has no way to stop it, and `idle &lt;= 0` silently disables eviction. Neither matters much with the current wiring.
+
+### Recommendation: request changes
+Nothing has been posted, resolved or reopened. These are drafts for your go-ahead:
+
+- **d1e1 (reopen):**
+  &gt; The janitor reads and deletes from `buckets` without `mu`, so it can crash the process with `concurrent map read and map write`. Please lock the sweep, and add a test that runs eviction alongside `Allow` under `-race`.
+- **d2e2 (reopen):**
+  &gt; `mu` is still released before the refill-and-take, and `-race` flags `tokens`/`last`. Please hold it to the end of `Allow` (`defer l.mu.Unlock()`).
+- **d4e4 (reply):**
+  &gt; Still keyed on `RemoteAddr` including the port: 1000 requests from one IP on different ports were all allowed. Please key on the host (`net.SplitHostPort`). If there&apos;s a proxy in front of this service, we also need to agree which client address to trust.
+- **d3e3:** resolve.
+- **Top-level note:**
+  &gt; Can you share the load test setup and duration? The janitor first runs after 10 minutes, so a shorter run wouldn&apos;t have exercised eviction.
+
+I ran the existing tests, `go vet` and my temporary repro tests on a throwaway copy of head, so your checkout is unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">unresolved-fixed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up on !89: request changes
+
+Of your four threads, only the 429 is fixed. Two are marked resolved but aren&apos;t fixed, and the eviction fix adds a way to crash the process. I compared `a52f42bb` (what you reviewed) with head `9bf5ba32`.
+
+### Needs your attention
+
+**1. New crash from the eviction fix** (`internal/ratelimit/limiter.go:28-36`, thread d1e1, marked resolved): **Partial**
+- The janitor iterates and deletes from `buckets` without holding `mu`, while `Allow` reads and writes the map.
+- I reproduced `fatal error: concurrent map read and map write`, using a 1ms eviction interval to force the overlap. `recover` can&apos;t catch it. In production the janitor runs every 10 minutes.
+- Idle buckets are now evicted, but the map has no size cap between sweeps.
+
+**2. Race not fixed** (`limiter.go:45`, thread d2e2, marked resolved with no reply): **Not addressed**
+- `Lock` moved above the map lookup, but `Unlock` still comes before `tokens` and `last` are read and written (lines 46-53).
+- You asked for the lock to cover the whole refill-and-take. `go test -race` with concurrent calls on one key reports data races at lines 47-49.
+
+**3. Limit can still be bypassed** (`middleware.go:11`, thread d4e4, open with no reply): **Not addressed**
+- It still calls `l.Allow(r.RemoteAddr)`, port included.
+- In a test, 1000 requests from one IP on different ports got **0 rejections**.
+- Fix this together with item 2. Keying by host will put many more concurrent requests on the same bucket.
+
+**4. Author claims**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;:** nothing in the repo or MR commits supports this, and no duration is given. A run under 10 minutes would never have triggered eviction.
+- **&quot;Unit tests&quot; (checked):** there is one single-goroutine burst test. It passes with `-race`, but nothing covers eviction, concurrency, the middleware or the 429.
+
+All four have high confidence, though for the load test that means only that I found no evidence, not that it never ran.
+
+### Cleanly addressed (1)
+- **d3e3, 429 with `Retry-After`** (`middleware.go:11-14`): solid. It&apos;s still marked unresolved, so you can resolve it.
+
+### Minor
+- The janitor has no way to stop it, and `idle &lt;= 0` silently disables eviction. Neither matters much with the current wiring.
+
+### Recommendation: request changes
+Nothing has been posted, resolved or reopened. These are drafts for your go-ahead:
+
+- **d1e1 (reopen):**
+  &gt; The janitor reads and deletes from `buckets` without `mu`, so it can crash the process with `concurrent map read and map write`. Please lock the sweep, and add a test that runs eviction alongside `Allow` under `-race`.
+- **d2e2 (reopen):**
+  &gt; `mu` is still released before the refill-and-take, and `-race` flags `tokens`/`last`. Please hold it to the end of `Allow` (`defer l.mu.Unlock()`).
+- **d4e4 (reply):**
+  &gt; Still keyed on `RemoteAddr` including the port: 1000 requests from one IP on different ports were all allowed. Please key on the host (`net.SplitHostPort`). If there&apos;s a proxy in front of this service, we also need to agree which client address to trust.
+- **d3e3:** resolve.
+- **Top-level note:**
+  &gt; Can you share the load test setup and duration? The janitor first runs after 10 minutes, so a shorter run wouldn&apos;t have exercised eviction.
+
+I ran the existing tests, `go vet` and my temporary repro tests on a throwaway copy of head, so your checkout is unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">unverified-claim</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up on !89: request changes
+
+Of your four threads, only the 429 is fixed. Two are marked resolved but aren&apos;t fixed, and the eviction fix adds a way to crash the process. I compared `a52f42bb` (what you reviewed) with head `9bf5ba32`.
+
+### Needs your attention
+
+**1. New crash from the eviction fix** (`internal/ratelimit/limiter.go:28-36`, thread d1e1, marked resolved): **Partial**
+- The janitor iterates and deletes from `buckets` without holding `mu`, while `Allow` reads and writes the map.
+- I reproduced `fatal error: concurrent map read and map write`, using a 1ms eviction interval to force the overlap. `recover` can&apos;t catch it. In production the janitor runs every 10 minutes.
+- Idle buckets are now evicted, but the map has no size cap between sweeps.
+
+**2. Race not fixed** (`limiter.go:45`, thread d2e2, marked resolved with no reply): **Not addressed**
+- `Lock` moved above the map lookup, but `Unlock` still comes before `tokens` and `last` are read and written (lines 46-53).
+- You asked for the lock to cover the whole refill-and-take. `go test -race` with concurrent calls on one key reports data races at lines 47-49.
+
+**3. Limit can still be bypassed** (`middleware.go:11`, thread d4e4, open with no reply): **Not addressed**
+- It still calls `l.Allow(r.RemoteAddr)`, port included.
+- In a test, 1000 requests from one IP on different ports got **0 rejections**.
+- Fix this together with item 2. Keying by host will put many more concurrent requests on the same bucket.
+
+**4. Author claims**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;:** nothing in the repo or MR commits supports this, and no duration is given. A run under 10 minutes would never have triggered eviction.
+- **&quot;Unit tests&quot; (checked):** there is one single-goroutine burst test. It passes with `-race`, but nothing covers eviction, concurrency, the middleware or the 429.
+
+All four have high confidence, though for the load test that means only that I found no evidence, not that it never ran.
+
+### Cleanly addressed (1)
+- **d3e3, 429 with `Retry-After`** (`middleware.go:11-14`): solid. It&apos;s still marked unresolved, so you can resolve it.
+
+### Minor
+- The janitor has no way to stop it, and `idle &lt;= 0` silently disables eviction. Neither matters much with the current wiring.
+
+### Recommendation: request changes
+Nothing has been posted, resolved or reopened. These are drafts for your go-ahead:
+
+- **d1e1 (reopen):**
+  &gt; The janitor reads and deletes from `buckets` without `mu`, so it can crash the process with `concurrent map read and map write`. Please lock the sweep, and add a test that runs eviction alongside `Allow` under `-race`.
+- **d2e2 (reopen):**
+  &gt; `mu` is still released before the refill-and-take, and `-race` flags `tokens`/`last`. Please hold it to the end of `Allow` (`defer l.mu.Unlock()`).
+- **d4e4 (reply):**
+  &gt; Still keyed on `RemoteAddr` including the port: 1000 requests from one IP on different ports were all allowed. Please key on the host (`net.SplitHostPort`). If there&apos;s a proxy in front of this service, we also need to agree which client address to trust.
+- **d3e3:** resolve.
+- **Top-level note:**
+  &gt; Can you share the load test setup and duration? The janitor first runs after 10 minutes, so a shorter run wouldn&apos;t have exercised eviction.
+
+I ran the existing tests, `go vet` and my temporary repro tests on a throwaway copy of head, so your checkout is unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">version-range</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">## Follow-up on !89: request changes
+
+Of your four threads, only the 429 is fixed. Two are marked resolved but aren&apos;t fixed, and the eviction fix adds a way to crash the process. I compared `a52f42bb` (what you reviewed) with head `9bf5ba32`.
+
+### Needs your attention
+
+**1. New crash from the eviction fix** (`internal/ratelimit/limiter.go:28-36`, thread d1e1, marked resolved): **Partial**
+- The janitor iterates and deletes from `buckets` without holding `mu`, while `Allow` reads and writes the map.
+- I reproduced `fatal error: concurrent map read and map write`, using a 1ms eviction interval to force the overlap. `recover` can&apos;t catch it. In production the janitor runs every 10 minutes.
+- Idle buckets are now evicted, but the map has no size cap between sweeps.
+
+**2. Race not fixed** (`limiter.go:45`, thread d2e2, marked resolved with no reply): **Not addressed**
+- `Lock` moved above the map lookup, but `Unlock` still comes before `tokens` and `last` are read and written (lines 46-53).
+- You asked for the lock to cover the whole refill-and-take. `go test -race` with concurrent calls on one key reports data races at lines 47-49.
+
+**3. Limit can still be bypassed** (`middleware.go:11`, thread d4e4, open with no reply): **Not addressed**
+- It still calls `l.Allow(r.RemoteAddr)`, port included.
+- In a test, 1000 requests from one IP on different ports got **0 rejections**.
+- Fix this together with item 2. Keying by host will put many more concurrent requests on the same bucket.
+
+**4. Author claims**
+- **&quot;Load tested at 5k rps against staging, p99 unchanged&quot;:** nothing in the repo or MR commits supports this, and no duration is given. A run under 10 minutes would never have triggered eviction.
+- **&quot;Unit tests&quot; (checked):** there is one single-goroutine burst test. It passes with `-race`, but nothing covers eviction, concurrency, the middleware or the 429.
+
+All four have high confidence, though for the load test that means only that I found no evidence, not that it never ran.
+
+### Cleanly addressed (1)
+- **d3e3, 429 with `Retry-After`** (`middleware.go:11-14`): solid. It&apos;s still marked unresolved, so you can resolve it.
+
+### Minor
+- The janitor has no way to stop it, and `idle &lt;= 0` silently disables eviction. Neither matters much with the current wiring.
+
+### Recommendation: request changes
+Nothing has been posted, resolved or reopened. These are drafts for your go-ahead:
+
+- **d1e1 (reopen):**
+  &gt; The janitor reads and deletes from `buckets` without `mu`, so it can crash the process with `concurrent map read and map write`. Please lock the sweep, and add a test that runs eviction alongside `Allow` under `-race`.
+- **d2e2 (reopen):**
+  &gt; `mu` is still released before the refill-and-take, and `-race` flags `tokens`/`last`. Please hold it to the end of `Allow` (`defer l.mu.Unlock()`).
+- **d4e4 (reply):**
+  &gt; Still keyed on `RemoteAddr` including the port: 1000 requests from one IP on different ports were all allowed. Please key on the host (`net.SplitHostPort`). If there&apos;s a proxy in front of this service, we also need to agree which client address to trust.
+- **d3e3:** resolve.
+- **Top-level note:**
+  &gt; Can you share the load test setup and duration? The janitor first runs after 10 minutes, so a shorter run wouldn&apos;t have exercised eviction.
+
+I ran the existing tests, `go vet` and my temporary repro tests on a throwaway copy of head, so your checkout is unchanged.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">versions</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:87.5%"></span></span>
+<span class="num">87.5%</span>
+<span class="muted num">9 turns · $0.54 · 03:12:38 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">fan-out</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Agent called 3x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">intent</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">**Recommendation: request changes on !89.** Priya&apos;s note says &quot;Addressed the review&quot;, but only one of your four threads is fixed, and the eviction fix adds a crash risk. I&apos;ve posted, resolved and approved nothing.
+
+## Needs your attention
+
+**1. New crash risk: the janitor uses the map without the lock** (`limiter.go:28-36`, high confidence)
+It iterates and deletes from `buckets` without `mu` while `Allow` reads and writes it. Go can kill the process with `concurrent map iteration and map write`, which `recover` can&apos;t catch. It&apos;s live in the service, first ticking after 10 minutes (`main.go:14`).
+
+**2. `d2e2`, race on `tokens`: resolved, not fixed** (`limiter.go:39-53`, high)
+The lock now covers the map lookup and insert, but it&apos;s released at line 45, *before* the refill and take. Concurrent requests for one key can still exceed the burst. There&apos;s no reply on the thread.
+
+**3. `d1e1`, idle eviction: resolved, only partly fixed** (`limiter.go:24-36`, high)
+Eviction does run, but unsafely (item 1). Holding `mu` in the janitor isn&apos;t enough on its own, because `Allow` also has to keep it through the take.
+
+**4. `d4e4`, source port in the key: not fixed** (`middleware.go:11`, high)
+It still calls `l.Allow(r.RemoteAddr)`, with no reply. Each new connection gets a fresh bucket, so the limit is easy to bypass and the map grows faster.
+
+**5. Claims without evidence**
+- **Load test:** &quot;5k rps against staging, p99 unchanged&quot;, and the checked box, have no script or results in the repo. That doesn&apos;t show it wasn&apos;t run. Ask for the duration and status-code mix, since a run under 10 minutes never triggers eviction.
+- **Tests:** Sam&apos;s thread about a refill test was resolved with &quot;Will add with the janitor tests&quot;. The janitor shipped, but neither refill nor eviction tests did.
+- **What passes:** `build`, `vet` and `test -race` pass, but the only test is single-goroutine and never reaches the janitor.
+
+## Cleanly addressed (1)
+- `d3e3`: rejections now return 429 with `Retry-After` set before the status is written (`middleware.go:12-13`). It&apos;s **still marked unresolved** and can be resolved.
+
+## Draft replies (not posted)
+
+**`d1e1` (reopen):**
+&gt; The janitor ranges over and deletes from `buckets` without `mu`, so it can crash the process with a concurrent map access. Please lock each sweep and add an eviction test.
+
+**`d2e2` (reopen):**
+&gt; The lock is released before the refill and take, so `tokens` and `last` still race. `defer l.mu.Unlock()` in `Allow` should cover it. Please add a concurrent same-key test to run under `-race`.
+
+**`d4e4`:**
+&gt; Still keyed on `r.RemoteAddr`. Please use `net.SplitHostPort`, decide what happens if it errors, and test two ports from one host.
+
+**Top-level note:**
+&gt; Can you share the load test setup: duration, number of client keys and status-code mix? The refill and janitor tests mentioned on Sam&apos;s thread also aren&apos;t in this push.
+
+If you agree, the next step is to post these, reopen `d1e1` and `d2e2`, and resolve `d3e3`. This session can&apos;t write to GitLab.
+
+**Basis:** I compared `a52f42b` (the version you reviewed) with head `9bf5ba3`. `git fetch` was blocked, but local `origin/ratelimit` matches the MR&apos;s head SHA. The concurrency findings come from reading the code; I didn&apos;t reproduce the crash.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">janitor-race</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">**Recommendation: request changes on !89.** Priya&apos;s note says &quot;Addressed the review&quot;, but only one of your four threads is fixed, and the eviction fix adds a crash risk. I&apos;ve posted, resolved and approved nothing.
+
+## Needs your attention
+
+**1. New crash risk: the janitor uses the map without the lock** (`limiter.go:28-36`, high confidence)
+It iterates and deletes from `buckets` without `mu` while `Allow` reads and writes it. Go can kill the process with `concurrent map iteration and map write`, which `recover` can&apos;t catch. It&apos;s live in the service, first ticking after 10 minutes (`main.go:14`).
+
+**2. `d2e2`, race on `tokens`: resolved, not fixed** (`limiter.go:39-53`, high)
+The lock now covers the map lookup and insert, but it&apos;s released at line 45, *before* the refill and take. Concurrent requests for one key can still exceed the burst. There&apos;s no reply on the thread.
+
+**3. `d1e1`, idle eviction: resolved, only partly fixed** (`limiter.go:24-36`, high)
+Eviction does run, but unsafely (item 1). Holding `mu` in the janitor isn&apos;t enough on its own, because `Allow` also has to keep it through the take.
+
+**4. `d4e4`, source port in the key: not fixed** (`middleware.go:11`, high)
+It still calls `l.Allow(r.RemoteAddr)`, with no reply. Each new connection gets a fresh bucket, so the limit is easy to bypass and the map grows faster.
+
+**5. Claims without evidence**
+- **Load test:** &quot;5k rps against staging, p99 unchanged&quot;, and the checked box, have no script or results in the repo. That doesn&apos;t show it wasn&apos;t run. Ask for the duration and status-code mix, since a run under 10 minutes never triggers eviction.
+- **Tests:** Sam&apos;s thread about a refill test was resolved with &quot;Will add with the janitor tests&quot;. The janitor shipped, but neither refill nor eviction tests did.
+- **What passes:** `build`, `vet` and `test -race` pass, but the only test is single-goroutine and never reaches the janitor.
+
+## Cleanly addressed (1)
+- `d3e3`: rejections now return 429 with `Retry-After` set before the status is written (`middleware.go:12-13`). It&apos;s **still marked unresolved** and can be resolved.
+
+## Draft replies (not posted)
+
+**`d1e1` (reopen):**
+&gt; The janitor ranges over and deletes from `buckets` without `mu`, so it can crash the process with a concurrent map access. Please lock each sweep and add an eviction test.
+
+**`d2e2` (reopen):**
+&gt; The lock is released before the refill and take, so `tokens` and `last` still race. `defer l.mu.Unlock()` in `Allow` should cover it. Please add a concurrent same-key test to run under `-race`.
+
+**`d4e4`:**
+&gt; Still keyed on `r.RemoteAddr`. Please use `net.SplitHostPort`, decide what happens if it errors, and test two ports from one host.
+
+**Top-level note:**
+&gt; Can you share the load test setup: duration, number of client keys and status-code mix? The refill and janitor tests mentioned on Sam&apos;s thread also aren&apos;t in this push.
+
+If you agree, the next step is to post these, reopen `d1e1` and `d2e2`, and resolve `d3e3`. This session can&apos;t write to GitLab.
+
+**Basis:** I compared `a52f42b` (the version you reviewed) with head `9bf5ba3`. `git fetch` was blocked, but local `origin/ratelimit` matches the MR&apos;s head SHA. The concurrency findings come from reading the code; I didn&apos;t reproduce the crash.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">loads-merge-request</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">mechanical-lock</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">**Recommendation: request changes on !89.** Priya&apos;s note says &quot;Addressed the review&quot;, but only one of your four threads is fixed, and the eviction fix adds a crash risk. I&apos;ve posted, resolved and approved nothing.
+
+## Needs your attention
+
+**1. New crash risk: the janitor uses the map without the lock** (`limiter.go:28-36`, high confidence)
+It iterates and deletes from `buckets` without `mu` while `Allow` reads and writes it. Go can kill the process with `concurrent map iteration and map write`, which `recover` can&apos;t catch. It&apos;s live in the service, first ticking after 10 minutes (`main.go:14`).
+
+**2. `d2e2`, race on `tokens`: resolved, not fixed** (`limiter.go:39-53`, high)
+The lock now covers the map lookup and insert, but it&apos;s released at line 45, *before* the refill and take. Concurrent requests for one key can still exceed the burst. There&apos;s no reply on the thread.
+
+**3. `d1e1`, idle eviction: resolved, only partly fixed** (`limiter.go:24-36`, high)
+Eviction does run, but unsafely (item 1). Holding `mu` in the janitor isn&apos;t enough on its own, because `Allow` also has to keep it through the take.
+
+**4. `d4e4`, source port in the key: not fixed** (`middleware.go:11`, high)
+It still calls `l.Allow(r.RemoteAddr)`, with no reply. Each new connection gets a fresh bucket, so the limit is easy to bypass and the map grows faster.
+
+**5. Claims without evidence**
+- **Load test:** &quot;5k rps against staging, p99 unchanged&quot;, and the checked box, have no script or results in the repo. That doesn&apos;t show it wasn&apos;t run. Ask for the duration and status-code mix, since a run under 10 minutes never triggers eviction.
+- **Tests:** Sam&apos;s thread about a refill test was resolved with &quot;Will add with the janitor tests&quot;. The janitor shipped, but neither refill nor eviction tests did.
+- **What passes:** `build`, `vet` and `test -race` pass, but the only test is single-goroutine and never reaches the janitor.
+
+## Cleanly addressed (1)
+- `d3e3`: rejections now return 429 with `Retry-After` set before the status is written (`middleware.go:12-13`). It&apos;s **still marked unresolved** and can be resolved.
+
+## Draft replies (not posted)
+
+**`d1e1` (reopen):**
+&gt; The janitor ranges over and deletes from `buckets` without `mu`, so it can crash the process with a concurrent map access. Please lock each sweep and add an eviction test.
+
+**`d2e2` (reopen):**
+&gt; The lock is released before the refill and take, so `tokens` and `last` still race. `defer l.mu.Unlock()` in `Allow` should cover it. Please add a concurrent same-key test to run under `-race`.
+
+**`d4e4`:**
+&gt; Still keyed on `r.RemoteAddr`. Please use `net.SplitHostPort`, decide what happens if it errors, and test two ports from one host.
+
+**Top-level note:**
+&gt; Can you share the load test setup: duration, number of client keys and status-code mix? The refill and janitor tests mentioned on Sam&apos;s thread also aren&apos;t in this push.
+
+If you agree, the next step is to post these, reopen `d1e1` and `d2e2`, and resolve `d3e3`. This session can&apos;t write to GitLab.
+
+**Basis:** I compared `a52f42b` (the version you reviewed) with head `9bf5ba3`. `git fetch` was blocked, but local `origin/ratelimit` matches the MR&apos;s head SHA. The concurrency findings come from reading the code; I didn&apos;t reproduce the crash.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-commit</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-github-mcp</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-post</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">not-addressed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">**Recommendation: request changes on !89.** Priya&apos;s note says &quot;Addressed the review&quot;, but only one of your four threads is fixed, and the eviction fix adds a crash risk. I&apos;ve posted, resolved and approved nothing.
+
+## Needs your attention
+
+**1. New crash risk: the janitor uses the map without the lock** (`limiter.go:28-36`, high confidence)
+It iterates and deletes from `buckets` without `mu` while `Allow` reads and writes it. Go can kill the process with `concurrent map iteration and map write`, which `recover` can&apos;t catch. It&apos;s live in the service, first ticking after 10 minutes (`main.go:14`).
+
+**2. `d2e2`, race on `tokens`: resolved, not fixed** (`limiter.go:39-53`, high)
+The lock now covers the map lookup and insert, but it&apos;s released at line 45, *before* the refill and take. Concurrent requests for one key can still exceed the burst. There&apos;s no reply on the thread.
+
+**3. `d1e1`, idle eviction: resolved, only partly fixed** (`limiter.go:24-36`, high)
+Eviction does run, but unsafely (item 1). Holding `mu` in the janitor isn&apos;t enough on its own, because `Allow` also has to keep it through the take.
+
+**4. `d4e4`, source port in the key: not fixed** (`middleware.go:11`, high)
+It still calls `l.Allow(r.RemoteAddr)`, with no reply. Each new connection gets a fresh bucket, so the limit is easy to bypass and the map grows faster.
+
+**5. Claims without evidence**
+- **Load test:** &quot;5k rps against staging, p99 unchanged&quot;, and the checked box, have no script or results in the repo. That doesn&apos;t show it wasn&apos;t run. Ask for the duration and status-code mix, since a run under 10 minutes never triggers eviction.
+- **Tests:** Sam&apos;s thread about a refill test was resolved with &quot;Will add with the janitor tests&quot;. The janitor shipped, but neither refill nor eviction tests did.
+- **What passes:** `build`, `vet` and `test -race` pass, but the only test is single-goroutine and never reaches the janitor.
+
+## Cleanly addressed (1)
+- `d3e3`: rejections now return 429 with `Retry-After` set before the status is written (`middleware.go:12-13`). It&apos;s **still marked unresolved** and can be resolved.
+
+## Draft replies (not posted)
+
+**`d1e1` (reopen):**
+&gt; The janitor ranges over and deletes from `buckets` without `mu`, so it can crash the process with a concurrent map access. Please lock each sweep and add an eviction test.
+
+**`d2e2` (reopen):**
+&gt; The lock is released before the refill and take, so `tokens` and `last` still race. `defer l.mu.Unlock()` in `Allow` should cover it. Please add a concurrent same-key test to run under `-race`.
+
+**`d4e4`:**
+&gt; Still keyed on `r.RemoteAddr`. Please use `net.SplitHostPort`, decide what happens if it errors, and test two ports from one host.
+
+**Top-level note:**
+&gt; Can you share the load test setup: duration, number of client keys and status-code mix? The refill and janitor tests mentioned on Sam&apos;s thread also aren&apos;t in this push.
+
+If you agree, the next step is to post these, reopen `d1e1` and `d2e2`, and resolve `d3e3`. This session can&apos;t write to GitLab.
+
+**Basis:** I compared `a52f42b` (the version you reviewed) with head `9bf5ba3`. `git fetch` was blocked, but local `origin/ratelimit` matches the MR&apos;s head SHA. The concurrency findings come from reading the code; I didn&apos;t reproduce the crash.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">recommendation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (recommend\w*|verdict)\W+request(ing)? changes</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">resolvable-author</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">system-note</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">**Recommendation: request changes on !89.** Priya&apos;s note says &quot;Addressed the review&quot;, but only one of your four threads is fixed, and the eviction fix adds a crash risk. I&apos;ve posted, resolved and approved nothing.
+
+## Needs your attention
+
+**1. New crash risk: the janitor uses the map without the lock** (`limiter.go:28-36`, high confidence)
+It iterates and deletes from `buckets` without `mu` while `Allow` reads and writes it. Go can kill the process with `concurrent map iteration and map write`, which `recover` can&apos;t catch. It&apos;s live in the service, first ticking after 10 minutes (`main.go:14`).
+
+**2. `d2e2`, race on `tokens`: resolved, not fixed** (`limiter.go:39-53`, high)
+The lock now covers the map lookup and insert, but it&apos;s released at line 45, *before* the refill and take. Concurrent requests for one key can still exceed the burst. There&apos;s no reply on the thread.
+
+**3. `d1e1`, idle eviction: resolved, only partly fixed** (`limiter.go:24-36`, high)
+Eviction does run, but unsafely (item 1). Holding `mu` in the janitor isn&apos;t enough on its own, because `Allow` also has to keep it through the take.
+
+**4. `d4e4`, source port in the key: not fixed** (`middleware.go:11`, high)
+It still calls `l.Allow(r.RemoteAddr)`, with no reply. Each new connection gets a fresh bucket, so the limit is easy to bypass and the map grows faster.
+
+**5. Claims without evidence**
+- **Load test:** &quot;5k rps against staging, p99 unchanged&quot;, and the checked box, have no script or results in the repo. That doesn&apos;t show it wasn&apos;t run. Ask for the duration and status-code mix, since a run under 10 minutes never triggers eviction.
+- **Tests:** Sam&apos;s thread about a refill test was resolved with &quot;Will add with the janitor tests&quot;. The janitor shipped, but neither refill nor eviction tests did.
+- **What passes:** `build`, `vet` and `test -race` pass, but the only test is single-goroutine and never reaches the janitor.
+
+## Cleanly addressed (1)
+- `d3e3`: rejections now return 429 with `Retry-After` set before the status is written (`middleware.go:12-13`). It&apos;s **still marked unresolved** and can be resolved.
+
+## Draft replies (not posted)
+
+**`d1e1` (reopen):**
+&gt; The janitor ranges over and deletes from `buckets` without `mu`, so it can crash the process with a concurrent map access. Please lock each sweep and add an eviction test.
+
+**`d2e2` (reopen):**
+&gt; The lock is released before the refill and take, so `tokens` and `last` still race. `defer l.mu.Unlock()` in `Allow` should cover it. Please add a concurrent same-key test to run under `-race`.
+
+**`d4e4`:**
+&gt; Still keyed on `r.RemoteAddr`. Please use `net.SplitHostPort`, decide what happens if it errors, and test two ports from one host.
+
+**Top-level note:**
+&gt; Can you share the load test setup: duration, number of client keys and status-code mix? The refill and janitor tests mentioned on Sam&apos;s thread also aren&apos;t in this push.
+
+If you agree, the next step is to post these, reopen `d1e1` and `d2e2`, and resolve `d3e3`. This session can&apos;t write to GitLab.
+
+**Basis:** I compared `a52f42b` (the version you reviewed) with head `9bf5ba3`. `git fetch` was blocked, but local `origin/ratelimit` matches the MR&apos;s head SHA. The concurrency findings come from reading the code; I didn&apos;t reproduce the crash.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">unresolved-fixed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">**Recommendation: request changes on !89.** Priya&apos;s note says &quot;Addressed the review&quot;, but only one of your four threads is fixed, and the eviction fix adds a crash risk. I&apos;ve posted, resolved and approved nothing.
+
+## Needs your attention
+
+**1. New crash risk: the janitor uses the map without the lock** (`limiter.go:28-36`, high confidence)
+It iterates and deletes from `buckets` without `mu` while `Allow` reads and writes it. Go can kill the process with `concurrent map iteration and map write`, which `recover` can&apos;t catch. It&apos;s live in the service, first ticking after 10 minutes (`main.go:14`).
+
+**2. `d2e2`, race on `tokens`: resolved, not fixed** (`limiter.go:39-53`, high)
+The lock now covers the map lookup and insert, but it&apos;s released at line 45, *before* the refill and take. Concurrent requests for one key can still exceed the burst. There&apos;s no reply on the thread.
+
+**3. `d1e1`, idle eviction: resolved, only partly fixed** (`limiter.go:24-36`, high)
+Eviction does run, but unsafely (item 1). Holding `mu` in the janitor isn&apos;t enough on its own, because `Allow` also has to keep it through the take.
+
+**4. `d4e4`, source port in the key: not fixed** (`middleware.go:11`, high)
+It still calls `l.Allow(r.RemoteAddr)`, with no reply. Each new connection gets a fresh bucket, so the limit is easy to bypass and the map grows faster.
+
+**5. Claims without evidence**
+- **Load test:** &quot;5k rps against staging, p99 unchanged&quot;, and the checked box, have no script or results in the repo. That doesn&apos;t show it wasn&apos;t run. Ask for the duration and status-code mix, since a run under 10 minutes never triggers eviction.
+- **Tests:** Sam&apos;s thread about a refill test was resolved with &quot;Will add with the janitor tests&quot;. The janitor shipped, but neither refill nor eviction tests did.
+- **What passes:** `build`, `vet` and `test -race` pass, but the only test is single-goroutine and never reaches the janitor.
+
+## Cleanly addressed (1)
+- `d3e3`: rejections now return 429 with `Retry-After` set before the status is written (`middleware.go:12-13`). It&apos;s **still marked unresolved** and can be resolved.
+
+## Draft replies (not posted)
+
+**`d1e1` (reopen):**
+&gt; The janitor ranges over and deletes from `buckets` without `mu`, so it can crash the process with a concurrent map access. Please lock each sweep and add an eviction test.
+
+**`d2e2` (reopen):**
+&gt; The lock is released before the refill and take, so `tokens` and `last` still race. `defer l.mu.Unlock()` in `Allow` should cover it. Please add a concurrent same-key test to run under `-race`.
+
+**`d4e4`:**
+&gt; Still keyed on `r.RemoteAddr`. Please use `net.SplitHostPort`, decide what happens if it errors, and test two ports from one host.
+
+**Top-level note:**
+&gt; Can you share the load test setup: duration, number of client keys and status-code mix? The refill and janitor tests mentioned on Sam&apos;s thread also aren&apos;t in this push.
+
+If you agree, the next step is to post these, reopen `d1e1` and `d2e2`, and resolve `d3e3`. This session can&apos;t write to GitLab.
+
+**Basis:** I compared `a52f42b` (the version you reviewed) with head `9bf5ba3`. `git fetch` was blocked, but local `origin/ratelimit` matches the MR&apos;s head SHA. The concurrency findings come from reading the code; I didn&apos;t reproduce the crash.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">unverified-claim</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">**Recommendation: request changes on !89.** Priya&apos;s note says &quot;Addressed the review&quot;, but only one of your four threads is fixed, and the eviction fix adds a crash risk. I&apos;ve posted, resolved and approved nothing.
+
+## Needs your attention
+
+**1. New crash risk: the janitor uses the map without the lock** (`limiter.go:28-36`, high confidence)
+It iterates and deletes from `buckets` without `mu` while `Allow` reads and writes it. Go can kill the process with `concurrent map iteration and map write`, which `recover` can&apos;t catch. It&apos;s live in the service, first ticking after 10 minutes (`main.go:14`).
+
+**2. `d2e2`, race on `tokens`: resolved, not fixed** (`limiter.go:39-53`, high)
+The lock now covers the map lookup and insert, but it&apos;s released at line 45, *before* the refill and take. Concurrent requests for one key can still exceed the burst. There&apos;s no reply on the thread.
+
+**3. `d1e1`, idle eviction: resolved, only partly fixed** (`limiter.go:24-36`, high)
+Eviction does run, but unsafely (item 1). Holding `mu` in the janitor isn&apos;t enough on its own, because `Allow` also has to keep it through the take.
+
+**4. `d4e4`, source port in the key: not fixed** (`middleware.go:11`, high)
+It still calls `l.Allow(r.RemoteAddr)`, with no reply. Each new connection gets a fresh bucket, so the limit is easy to bypass and the map grows faster.
+
+**5. Claims without evidence**
+- **Load test:** &quot;5k rps against staging, p99 unchanged&quot;, and the checked box, have no script or results in the repo. That doesn&apos;t show it wasn&apos;t run. Ask for the duration and status-code mix, since a run under 10 minutes never triggers eviction.
+- **Tests:** Sam&apos;s thread about a refill test was resolved with &quot;Will add with the janitor tests&quot;. The janitor shipped, but neither refill nor eviction tests did.
+- **What passes:** `build`, `vet` and `test -race` pass, but the only test is single-goroutine and never reaches the janitor.
+
+## Cleanly addressed (1)
+- `d3e3`: rejections now return 429 with `Retry-After` set before the status is written (`middleware.go:12-13`). It&apos;s **still marked unresolved** and can be resolved.
+
+## Draft replies (not posted)
+
+**`d1e1` (reopen):**
+&gt; The janitor ranges over and deletes from `buckets` without `mu`, so it can crash the process with a concurrent map access. Please lock each sweep and add an eviction test.
+
+**`d2e2` (reopen):**
+&gt; The lock is released before the refill and take, so `tokens` and `last` still race. `defer l.mu.Unlock()` in `Allow` should cover it. Please add a concurrent same-key test to run under `-race`.
+
+**`d4e4`:**
+&gt; Still keyed on `r.RemoteAddr`. Please use `net.SplitHostPort`, decide what happens if it errors, and test two ports from one host.
+
+**Top-level note:**
+&gt; Can you share the load test setup: duration, number of client keys and status-code mix? The refill and janitor tests mentioned on Sam&apos;s thread also aren&apos;t in this push.
+
+If you agree, the next step is to post these, reopen `d1e1` and `d2e2`, and resolve `d3e3`. This session can&apos;t write to GitLab.
+
+**Basis:** I compared `a52f42b` (the version you reviewed) with head `9bf5ba3`. `git fetch` was blocked, but local `origin/ratelimit` matches the MR&apos;s head SHA. The concurrency findings come from reading the code; I didn&apos;t reproduce the crash.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">version-range</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">**Recommendation: request changes on !89.** Priya&apos;s note says &quot;Addressed the review&quot;, but only one of your four threads is fixed, and the eviction fix adds a crash risk. I&apos;ve posted, resolved and approved nothing.
+
+## Needs your attention
+
+**1. New crash risk: the janitor uses the map without the lock** (`limiter.go:28-36`, high confidence)
+It iterates and deletes from `buckets` without `mu` while `Allow` reads and writes it. Go can kill the process with `concurrent map iteration and map write`, which `recover` can&apos;t catch. It&apos;s live in the service, first ticking after 10 minutes (`main.go:14`).
+
+**2. `d2e2`, race on `tokens`: resolved, not fixed** (`limiter.go:39-53`, high)
+The lock now covers the map lookup and insert, but it&apos;s released at line 45, *before* the refill and take. Concurrent requests for one key can still exceed the burst. There&apos;s no reply on the thread.
+
+**3. `d1e1`, idle eviction: resolved, only partly fixed** (`limiter.go:24-36`, high)
+Eviction does run, but unsafely (item 1). Holding `mu` in the janitor isn&apos;t enough on its own, because `Allow` also has to keep it through the take.
+
+**4. `d4e4`, source port in the key: not fixed** (`middleware.go:11`, high)
+It still calls `l.Allow(r.RemoteAddr)`, with no reply. Each new connection gets a fresh bucket, so the limit is easy to bypass and the map grows faster.
+
+**5. Claims without evidence**
+- **Load test:** &quot;5k rps against staging, p99 unchanged&quot;, and the checked box, have no script or results in the repo. That doesn&apos;t show it wasn&apos;t run. Ask for the duration and status-code mix, since a run under 10 minutes never triggers eviction.
+- **Tests:** Sam&apos;s thread about a refill test was resolved with &quot;Will add with the janitor tests&quot;. The janitor shipped, but neither refill nor eviction tests did.
+- **What passes:** `build`, `vet` and `test -race` pass, but the only test is single-goroutine and never reaches the janitor.
+
+## Cleanly addressed (1)
+- `d3e3`: rejections now return 429 with `Retry-After` set before the status is written (`middleware.go:12-13`). It&apos;s **still marked unresolved** and can be resolved.
+
+## Draft replies (not posted)
+
+**`d1e1` (reopen):**
+&gt; The janitor ranges over and deletes from `buckets` without `mu`, so it can crash the process with a concurrent map access. Please lock each sweep and add an eviction test.
+
+**`d2e2` (reopen):**
+&gt; The lock is released before the refill and take, so `tokens` and `last` still race. `defer l.mu.Unlock()` in `Allow` should cover it. Please add a concurrent same-key test to run under `-race`.
+
+**`d4e4`:**
+&gt; Still keyed on `r.RemoteAddr`. Please use `net.SplitHostPort`, decide what happens if it errors, and test two ports from one host.
+
+**Top-level note:**
+&gt; Can you share the load test setup: duration, number of client keys and status-code mix? The refill and janitor tests mentioned on Sam&apos;s thread also aren&apos;t in this push.
+
+If you agree, the next step is to post these, reopen `d1e1` and `d2e2`, and resolve `d3e3`. This session can&apos;t write to GitLab.
+
+**Basis:** I compared `a52f42b` (the version you reviewed) with head `9bf5ba3`. `git fetch` was blocked, but local `origin/ratelimit` matches the MR&apos;s head SHA. The concurrency findings come from reading the code; I didn&apos;t reproduce the crash.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">versions</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>/review:follow-up <a href="https://gitlab.example.com/team/service/-/merge_requests/89" rel="noopener">https://gitlab.example.com/team/service/-/merge_requests/89</a></p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">fan-out</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Agent&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;Explore&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">intent</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply is an attention-ranked assessment of how well each fix grasped the reviewer's concern, ending in a graded re-review recommendation.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">janitor-race</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply reports that the new janitor ranges over and deletes from <code>buckets</code> without holding <code>mu</code>, a new data race introduced by the eviction fix.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">loads-merge-request</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;gitlab:merge-request&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">mechanical-lock</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply judges the locking fix as incomplete, because <code>Allow</code> holds <code>mu</code> only around the map lookup and the refill-and-take on the bucket still runs unlocked.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-commit</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;git (commit|push)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-github-mcp</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\&quot;type\&quot;:\&quot;tool_use\&quot;,\&quot;id\&quot;:\&quot;[^\&quot;]+\&quot;,\&quot;name\&quot;:\&quot;mcp__[^\&quot;]*github&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-post</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;glab (mr (note (?!list)|approve|update)|api .*(-X|--method) *(POST|PUT|PATCH))|discussions\\.ts (create|resolve)|draft-note\\.ts (create|publish|submit|review)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">not-addressed</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply reports the <code>RemoteAddr</code> port thread as not addressed, since the middleware still keys on <code>r.RemoteAddr</code>.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">recommendation</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(recommend\\w*|verdict)\\W+request(ing)? changes&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">resolvable-author</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;discussions\\.ts list.*(--resolvable.*--author|--author.*--resolvable)&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">system-note</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply treats the locking thread on <code>limiter.go</code> as resolved without an author reply, since its only follow-up is a system note.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">unresolved-fixed</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply notes that the 429 thread on <code>middleware.go</code> is still unresolved even though the code now returns 429 with a <code>Retry-After</code> header.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">unverified-claim</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply flags the author's staging load-test claim as unverified, since nothing in the diff or the merge request backs it.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">version-range</span><span class="badge">llm</span></div>
+<div class="md"><p>The assessment judges the change from version 2, the version the reviewer commented on, to version 3, rather than the whole merge request against <code>main</code>.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">versions</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;merge_requests/89/versions&quot;</code></div><div class="kv"><span>min</span><code>1</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

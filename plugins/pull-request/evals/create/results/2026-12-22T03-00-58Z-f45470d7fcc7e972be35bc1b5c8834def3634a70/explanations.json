@@ -1,0 +1,53 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the page is hardcoded in English. This moves every checkout string into a locale file and adds German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators localized the number but not the placement of the currency symbol. Only checkout is translated, and the rest of the site stays hardcoded in English.\n\nLoading checkout with `?lang=de` in the dev server switched all 23 strings to German and rendered prices as `1.234,56 €`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Only checkout is translated, and the rest of the site stays hardcoded in English,\" so the untranslated-site part is there. Nothing says the rest waits on the translation vendor contract, so the second part is missing."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded in English. This moves every checkout string into a locale file and adds German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. Only checkout is translated; the rest of the site stays hardcoded in English.\n\nI loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Only checkout is translated; the rest of the site stays hardcoded in English.\" That covers the untranslated rest of the site. It never says this waits on the translation vendor contract, so the second part is missing."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the products index first, and search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index alongside the current one, then atomically swaps the `products` alias to it.\n\nThe old index stays in place after the swap because rolling back means pointing the alias back to it. Ops asked for a 7-day rollback window.\n\nIn a staging run, search answered throughout a 14-minute reindex of 2.1M documents, and the document count matched.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says the old index \"stays in place after the swap\" and mentions the 7-day rollback window. It never says deleting old indices is still to come, and it never mentions an unwritten cleanup job."
+    }
+  }
+]

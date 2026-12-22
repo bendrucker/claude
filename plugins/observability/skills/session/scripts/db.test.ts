@@ -1740,7 +1740,11 @@ describe("change catalog", () => {
       const subdir = join(importsDir, "guarded", "projects", "-Users-test-project");
       await $`chmod 000 ${subdir}`.quiet();
       try {
-        expect(reindex()).rejects.toThrow();
+        const outcome = await reindex().then(
+          () => "resolved",
+          () => "rejected",
+        );
+        expect(outcome).toBe("rejected");
       } finally {
         await $`chmod 755 ${subdir}`.quiet();
       }

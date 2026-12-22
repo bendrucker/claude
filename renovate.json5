@@ -10,10 +10,6 @@
   // Required checks don't need an up-to-date branch, and each rebase cancels
   // the running test workflow before its macOS jobs get runners.
   rebaseWhen: "conflicted",
-  // The renovate-lockfiles workflow commits regenerated lockfiles as
-  // github-actions[bot]. Ignoring that author keeps Renovate rebasing and
-  // automerging the branch instead of treating it as modified.
-  gitIgnoredAuthors: ["41898282+github-actions[bot]@users.noreply.github.com"],
   customManagers: [
     {
       customType: "regex",
@@ -53,13 +49,6 @@
         "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>[^/\\s]+)/",
       ],
       datasourceTemplate: "github-releases",
-    },
-    {
-      customType: "regex",
-      description: "Packages this repo publishes, which the npm manager skips as workspace members",
-      managerFilePatterns: ["plugins/*/package.json"],
-      matchStrings: ['"(?<depName>@bendrucker/claude-[^"]+)":\\s*"(?<currentValue>\\d[^"]*)"'],
-      datasourceTemplate: "npm",
     },
   ],
   packageRules: [

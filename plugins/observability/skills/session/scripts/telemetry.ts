@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import type { Database, ScannedFile } from "./db";
-import { dirExists, indexedFiles, reap, syncSource } from "./file-catalog";
+import { LOCAL_HOST, dirExists, indexedFiles, reap, syncSource } from "./file-catalog";
 import type { Source } from "./file-catalog";
 import { MiB, overCap } from "./retention";
 
@@ -66,6 +66,11 @@ export function parseDebugLog(text: string): DebugEvent[] {
 
 const keepRows = () => Promise.resolve();
 
+// Unprefixed local keys match the rows an older index wrote, so an upgrade doesn't
+// re-read those files.
+const catalogKey = (source: string, host: string): string =>
+  host === LOCAL_HOST ? source : `${host}/${source}`;
+
 const fileOf = (path: string): ScannedFile => {
   const file = Bun.file(path);
   return { path, mtime: Math.trunc(file.lastModified), size: file.size };
@@ -89,7 +94,7 @@ function scanModEvents(root: string): ScannedFile[] {
 
 const debugLogs = (root: string, host: string): Source => ({
   catalog: "telemetry_files",
-  key: "debug",
+  key: catalogKey("debug", host),
   root,
   cap: 2048 * MiB,
   scan: scanDebugLogs,
@@ -117,7 +122,7 @@ const debugLogs = (root: string, host: string): Source => ({
 
 const modEvents = (root: string, host: string): Source => ({
   catalog: "telemetry_files",
-  key: "mod-events",
+  key: catalogKey("mod-events", host),
   root,
   cap: 500 * MiB,
   scan: scanModEvents,

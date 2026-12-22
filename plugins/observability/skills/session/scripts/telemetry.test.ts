@@ -9,7 +9,7 @@ import type { Database, ScannedFile } from "./db";
 import { MiB, overCap } from "./retention";
 import { dirExists, syncSource } from "./file-catalog";
 import type { Source } from "./file-catalog";
-import { PROFILES_MARKER, parseDebugLog, prune } from "./telemetry";
+import { PROFILES_MARKER, ensureTelemetry, parseDebugLog, prune } from "./telemetry";
 
 const fixturesDir = join(import.meta.dirname, "..", "fixtures", "sessions");
 
@@ -210,6 +210,32 @@ describe("telemetry ingest", () => {
       { ...row, event_name: "herdr.herdr.call", severity: "WARN", ok: false, exit_code: "1" },
       { ...row, event_name: "herdr.session.start", severity: "INFO", ok: true, exit_code: "0" },
     ]);
+  });
+
+  it("re-reads no unchanged file when two hosts have mod events", async () => {
+    const { modEventsDir } = layout();
+    const projectsDir = join(tmpDir, "claude", "projects");
+    const importsDir = join(tmpDir, "imports");
+    const peer = join(importsDir, "cloud");
+    for (const dir of [join(peer, "projects"), join(peer, "mod-events", "s2")]) {
+      mkdirSync(dir, { recursive: true });
+    }
+    await Bun.write(
+      join(peer, "manifest.json"),
+      JSON.stringify({ host: "cloud", source: "x", imported_at: "2026-10-06", policy: {} }),
+    );
+    const line = `${JSON.stringify(makeModRecord())}\n`;
+    await Bun.write(join(modEventsDir, "s1", "herdr.1.0.jsonl"), line);
+    await Bun.write(join(peer, "mod-events", "s2", "herdr.1.0.jsonl"), line);
+    await ensureIndex(db, { projectsDir, importsDir });
+
+    const changed = [
+      await ensureTelemetry(db, projectsDir, "local"),
+      await ensureTelemetry(db, join(peer, "projects"), "cloud"),
+    ];
+    expect(changed).toEqual([0, 0]);
+    expect(await count("SELECT COUNT(*) AS n FROM telemetry_files")).toBe(2);
+    expect(await count("SELECT COUNT(DISTINCT host) AS n FROM mod_events")).toBe(2);
   });
 
   it("keeps rows when the telemetry directories are missing", async () => {

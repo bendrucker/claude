@@ -82,7 +82,8 @@ CREATE TABLE IF NOT EXISTS query_profiles (
 );
 
 -- Change catalog for debug logs, mod-events chunks, and classifier records: one row
--- per file, or per session directory for the classifier mod.
+-- per file, or per session directory for the classifier mod. `source` is prefixed with
+-- the host's label for an imported host, as in `cloud/mod-events`.
 CREATE TABLE IF NOT EXISTS telemetry_files (
   source          VARCHAR,
   path            VARCHAR,

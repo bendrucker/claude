@@ -46,7 +46,7 @@ Interview the user until each item below is settled and none rests on your assum
 
 ## Workspace
 
-- **Rex.** Under `REX_BLOCK`, run the whole climb in one Rex tab so the user can watch every run. Load `rex:rex` for it.
+- **Rex.** Under `REX_BLOCK`, run the whole climb in one Rex tab so the user can watch every run. Load Rex's `rex` skill for it.
 - **Runs.** Build arms per `performance:benchmark`. Launch a run longer than a few minutes detached, in the Rex pane or under `nohup`, so a session reload leaves it running. Run timed commands in the Rex pane when there is one, since the sandbox breaks ptys and skews timing.
 - **Progress.** `tee` every long run into a log beside the notes file. `compare.ts run` prints each round's per-arm medians. Report each decision with its numbers as it lands, and stay quiet between decisions unless an estimate slips.
 

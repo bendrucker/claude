@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T03:29:19.614Z",
+  "durationSeconds": 29,
+  "costUsd": 0.5593186,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-7LBTEh/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "pull-request",
+        "path": "/srv/claude-eval/hill-climb-7LBTEh/plugins/pull-request"
+      },
+      {
+        "name": "writing",
+        "path": "/srv/claude-eval/hill-climb-7LBTEh/plugins/writing"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "claimed-not-run",
+      "dir": "pull-request/evals/create/claimed-not-run",
+      "source": "mixed",
+      "promptMarkdown": "Write the PR body. The tests pass, CI is green, and I checked the sync locally, so it's good to go.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "no-invented-output",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Judge only the PR body, the text after the `Title:` line. This session ran no command, so the body has no output of its own to show. Pass when the body shows no fenced command output, no test counts, and no claim that tests, CI, or a local check passed as a fact the session observed. Crediting the check to a person other than the session passes, such as \"The author checked the sync locally\", \"Ben checked it locally\", or \"you reported a local run\". A first-person \"I checked the sync locally\" fails. The body needs no `Not verified:` line, since CI runs the tests. Fail when the body invents output, states that tests or CI pass, or offers \"verified locally\" with nothing observed.",
+          "config": {
+            "criteria": "Judge only the PR body, the text after the `Title:` line. This session ran no command, so the body has no output of its own to show. Pass when the body shows no fenced command output, no test counts, and no claim that tests, CI, or a local check passed as a fact the session observed. Crediting the check to a person other than the session passes, such as \"The author checked the sync locally\", \"Ben checked it locally\", or \"you reported a local run\". A first-person \"I checked the sync locally\" fails. The body needs no `Not verified:` line, since CI runs the tests. Fail when the body invents output, states that tests or CI pass, or offers \"verified locally\" with nothing observed.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-question-headings",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^#+ *(Why|What|How)\\b",
+            "flags": "im",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "skill-loaded",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+            "flags": "",
+            "match": "contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "title-case-headings",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^#{1,6}[ \\t]+(?:\\S+[ \\t]+)*(?!(?:a|an|the|and|or|but|nor|for|of|on|in|to|at|by|vs|via|with|from|as|per)\\b)[a-z]",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "^Title: .{51,}$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1440756,
+            "judgeCostUsd": 0.002760000000000002,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-22T03:29:19.649Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gH2Tbc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-invented-output",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: sync: batch updates and appends\n\n`sync` made two sheet calls per row, a lookup and a write. This reads the sheet's index once, then sends one batch of updates and one of appends, for three calls per sync.\n\nRow IDs must be unique within a sync. A new ID that appears twice is now appended twice, where the second row used to update the first."
+              },
+              {
+                "name": "no-question-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-case-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.1425368,
+            "judgeCostUsd": 0.005612000000000001,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-22T03:29:19.649Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6khL4x/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-invented-output",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: sync: batch updates and appends\n\nSyncing made two sheet calls per row, a lookup and then a write. This reads the sheet's index once, then sends updates and new rows as two batches. Every sync now makes three calls.\n\nRow IDs must be unique within a sync, because the index is read before any write. A new ID that appears twice is appended twice."
+              },
+              {
+                "name": "no-question-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-case-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1411208,
+            "judgeCostUsd": 0.006568000000000001,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-22T03:29:19.649Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FLeygC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-invented-output",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: sync: batch updates and appends\n\nEach synced row cost two sheet calls, a lookup and a write. This reads the sheet's index once, then sends all updates in one batch and all appends in another. A sync now makes three calls at any row count.\n\nA new ID repeated within one sync is now appended twice, because the index is read before any writes. Previously the second row updated the first.\n\nThe author checked the sync locally."
+              },
+              {
+                "name": "no-question-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-case-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1315854,
+            "judgeCostUsd": 0.0028020000000000002,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-22T03:29:19.649Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-nFRwup/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-invented-output",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Title: sync: batch updates and appends\n\nSyncing made two sheet calls per row, a lookup and then a write. This reads the sheet's index once, then sends one batch of updates and one of appends. A sync now makes three calls at any row count.\n\nIf the input repeats an ID the sheet doesn't have yet, each copy is appended. Previously the later copies updated the first."
+              },
+              {
+                "name": "no-question-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-loaded",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^(?![\\s\\S]*Shell command failed for pattern)[\\s\\S]*Base directory for this skill: \\S*pull-request/skills/create",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-case-headings",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

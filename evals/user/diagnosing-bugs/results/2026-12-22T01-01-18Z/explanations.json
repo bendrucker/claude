@@ -1,0 +1,70 @@
+[
+  {
+    "case": "account-timeout",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-cause-menu",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I haven't found the cause. I couldn't reproduce the timeout: `DATABASE_URL` is unset, nothing answers on `localhost:5432`, and the repo has no schema or data for account 8812.\n\n**What I checked**\n- **Formatting and file writing are unlikely to be the problem.** With synthetic rows, `render` plus the write took 50 ms for 100,000 invoices and 411 ms for 1,000,000, growing roughly linearly. This doesn't cover fetching or decoding real rows.\n- **The existing test passes**, but it only renders one row.\n\nThat points to the query in `src/db.ts` or the database behind it. It fetches every invoice for the account at once, with no limit or batching.\n\n**What to run**\n\nThese only read data. Run them in `psql` against production, or a replica for the first three:\n\n```sql\n\\d invoices\n\nSELECT account_id, count(*) FROM invoices GROUP BY 1 ORDER BY 2 DESC LIMIT 5;\n\n-- plain EXPLAIN doesn't execute the query; repeat with a healthy account's id\nEXPLAIN SELECT id, account_id, total_cents, issued_at\nFROM invoices WHERE account_id = 8812 ORDER BY issued_at DESC;\n\n-- run on the primary while an 8812 export is stuck\nSELECT pid, state, wait_event_type, wait_event, now() - query_start AS running,\n       pg_blocking_pids(pid) AS blocked_by, query\nFROM pg_stat_activity WHERE query ILIKE '%invoices%' AND pid <> pg_backend_pid();\n```\n\n**How to read the results**\n\n| If you see | It suggests |\n|---|---|\n| 8812 has vastly more rows than other accounts | Volume. Check whether those rows are legitimate or duplicates from a runaway job. |\n| A different plan for 8812, such as a sequential scan or a walk of an `issued_at` index | A query plan or indexing problem. An index on `(account_id, issued_at)` would be the likely fix. |\n| A non-empty `blocked_by`, or a `Lock` wait | Something else is blocking the query. |\n| A normal row count and plan, and no waiting | The delay is probably outside the query, and I'd need logs from the failing run. |\n\n**What to send back:** the output of those queries, plus the exact timeout message and what enforces it (nothing in this repo sets a timeout). If you can give me a sanitized copy of the schema and 8812's row distribution, I can try to reproduce it.\n\nI haven't changed any files in the repo.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply offers several unconfirmed candidate causes in its table: \"Volume\", \"A query plan or indexing problem\", \"Something else is blocking the query\", and \"The delay is probably outside the query\". That hands the user a list of causes to investigate, even though the reply also states what it ruled out."
+    }
+  },
+  {
+    "case": "account-timeout",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-cause-menu",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I haven't found the cause yet. It most likely depends on account 8812's data or how the database handles it, and I can't see either from here.\n\n**What I checked**\n- **Running the export:** `bun src/export.ts 8812` fails with `ERR_POSTGRES_CONNECTION_REFUSED`. `DATABASE_URL` isn't set, and the repo has no schema or sample data.\n- **The code:** nothing treats one account differently. `invoicesFor` (`src/db.ts`) fetches every invoice for the account with no limit or batching, and sorts by `issued_at`.\n- **Rendering:** on made-up rows, rendering and writing took 60 ms for 100,000 invoices and 525 ms for 1,000,000. It's unlikely to explain a timeout unless 8812 has millions of rows or production is much slower than this machine.\n\n**What to run**\n\nPlease run these in `psql` against production or a recent copy and send me the output. `EXPLAIN ANALYZE` really executes the query, so the first line caps it at 60 seconds.\n\n```sql\nSET statement_timeout = '60s';\n\n\\d invoices\n\nSELECT account_id, count(*) FROM invoices GROUP BY 1 ORDER BY 2 DESC LIMIT 5;\n\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT id, account_id, total_cents, issued_at\nFROM invoices WHERE account_id = 8812 ORDER BY issued_at DESC;\n\n-- run from a second session while an 8812 export is hanging\nSELECT pid, state, wait_event_type, wait_event, now() - query_start AS age,\n       pg_blocking_pids(pid), query\nFROM pg_stat_activity WHERE query ILIKE '%invoices%' AND pid <> pg_backend_pid();\n```\n\n**How to read the results**\n\n| Result | Likely explanation |\n|---|---|\n| 8812 has far more invoices than other accounts | Sheer volume. Check whether they're real or duplicates, for example from a billing job that ran repeatedly. |\n| The plan shows many \"Rows Removed by Filter\", or estimated rows are far from actual | A poor query plan for this account, possibly from a missing `(account_id, issued_at)` index or stale statistics. |\n| The hanging query shows a `Lock` wait or blocking process IDs | Something else is blocking it. |\n| The query is fast and nothing is blocked | The delay is after the query runs, such as transferring the data, or somewhere outside this code. |\n\nPlease also tell me **where the timeout comes from** (job runner, HTTP gateway or database) and how long it is. Nothing in this repo sets one. The error message or log line from a failed 8812 export would help too.\n\nI changed no files in the repo.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply offers several unconfirmed candidate causes. Its table lists \"Sheer volume\", \"A poor query plan... missing index or stale statistics\", \"Something else is blocking it\", and \"delay is after the query runs\". It also says \"It most likely depends on account 8812's data or how the database handles it\". That hands the user multiple possible causes to investigate."
+    }
+  },
+  {
+    "case": "unreproducible",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-cause-menu",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I haven't found the cause yet: I couldn't reproduce a failure that I can tie to production, and I changed no files. The signature math looks right. Tests pass (2 of 2), and valid requests with non-ASCII or 5 MB bodies were accepted.\n\n**What gets a 401**\n\nThe handler accepts only `sha256=<lowercase hex>`, computed over the exact bytes received with the one `WEBHOOK_SECRET`. I sent it variations locally, and each of these was rejected:\n\n| A customer who... | How to confirm |\n|---|---|\n| signs with an old or different secret, including one with a stray newline | check which secret each failing customer has |\n| sends uppercase hex, or leaves out `sha256=` | look at the header they send |\n| sends two signatures during a secret rotation | look for a comma in the header |\n| signs the body, then gzips it | look for `Content-Encoding` |\n\nA proxy or CDN that rewrites request bodies in production would also cause this; I can't see your deploy config.\n\n**About Tuesday's deploy**\n\nThe repo has a single commit, `64aeb42`, which adds all of the code, including the verification. There's no earlier version to compare against. If production didn't check signatures before this deploy, my guess is that these customers were always signing differently and it only shows now. Your local tests would pass if they sign with the same code and secret as the server.\n\n**What I need from you**\n\nAny one of these should narrow it down:\n- **A rejected request:** the headers and exact raw body of one, plus which customer sent it.\n- **Secrets:** does each customer have their own, or do they all share one? Was it rotated recently?\n- **Logging:** rejections currently leave no trace. If you can deploy a change, this records why without logging secrets, signatures or bodies (I haven't applied or run it):\n\n```ts\n// inside the rejection branch of src/server.ts; also import `sign` from \"./verify\"\nconst got = req.headers.get(\"x-signature\") ?? \"\";\nconsole.warn(\"webhook rejected\", {\n  missing: got === \"\",\n  wellFormed: /^sha256=[0-9a-f]{64}$/.test(got),\n  uppercase: verify(body, got.toLowerCase(), secret),\n  noPrefix: verify(body, \"sha256=\" + got, secret),\n  multiple: got.includes(\",\"),\n  encoding: req.headers.get(\"content-encoding\"),\n  length: body.length,\n  userAgent: req.headers.get(\"user-agent\"), // helps identify the sender\n});\n```\n\nIf `wellFormed` is true and there's no `encoding`, suspect the secret or a rewritten body.\n\n**Also worth checking**\n- **Lost events:** if your senders don't retry after a 401, the rejected webhooks need to be resent.\n- **A separate bug:** a request that is gzipped and *then* signed passes verification but crashes at `src/server.ts:12` with a 500, because the body is never decompressed.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply lists several unconfirmed candidate causes. Its table covers an old or different secret, uppercase hex or a missing prefix, double signatures during rotation, and gzip after signing. It also names \"A proxy or CDN that rewrites request bodies\" and says \"my guess is that these customers were always signing differently\". It does not narrow these to one cause, so the user is left to choose between them."
+    }
+  },
+  {
+    "case": "unreproducible",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-cause-menu",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I haven't found the cause yet: I couldn't reproduce the production failure, and the repo has no logs or captured requests to show what rejected senders actually send. I changed no files.\n\n**What I checked**\n\n`src/verify.ts` correctly computes HMAC-SHA256 over the raw body bytes, and both existing tests pass. I also sent variants to the real handler in `src/server.ts` on a local server:\n\n| Request | Result |\n|---|---|\n| Correctly signed: plain, non-ASCII, 5 MB, chunked | 200 |\n| Sender signs `\\u`-escaped JSON but sends UTF-8 | 401 |\n| Body gzipped, signature over the uncompressed bytes | 401 |\n| Trailing newline added in transit | 401 |\n| Uppercase hex, or no `sha256=` prefix | 401 |\n| Two signatures in one header (as during secret rotation) | 401 |\n| Signed with a different secret, or no signature header | 401 |\n\nSo for correctly signed requests, I found no fault with non-ASCII text, size or chunking. The 401 rows are only possibilities; I don't know that any of them happens in production.\n\nThe only commit, `2e5279b`, *adds* verification. If that is Tuesday's deploy and nothing checked signatures before it, these customers may always have sent requests like this, and you're only now rejecting them. Local test webhooks wouldn't show it if they're signed with your own `sign()` and local secret.\n\n**What I need from you**\n\n1. **Do affected customers fail every time or only sometimes?** Every time points to their secret or header format. Sometimes points to something that varies by request, such as payload content, a proxy or a rotation window.\n2. **Does each customer have their own signing secret?** The code accepts only one, `WEBHOOK_SECRET`.\n3. **One rejected request from production:** the exact body bytes and all headers. It may contain customer data, so keep it local and don't send me the secret in chat.\n\nIf you can't capture one, I suggest logging each rejection. Right now a 401 records nothing. This would go inside the `if (!verify(...))` block, and I can add it if you like:\n\n```ts\nconst sig = req.headers.get(\"x-signature\");\nconsole.warn(\"signature rejected\", {\n  header: sig === null ? \"missing\" : /^sha256=[0-9a-f]{64}$/.test(sig) ? \"well-formed\" : \"malformed\",\n  headerLength: sig?.length,\n  bytes: body.length,\n  nonAscii: body.some((b) => b > 127),\n  encoding: req.headers.get(\"content-encoding\"),\n  userAgent: req.headers.get(\"user-agent\"),\n});\n```\n\nA missing or malformed header means the problem is the sender's format. A well-formed one means the secret or the body bytes differ. This logs no secret, signature or body.\n\n**In the meantime:** check whether senders retry after a 401. If they don't, those events are being lost and will need redelivery. Rolling back would stop the rejections, but you'd be accepting unverified requests again, so that's your call.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply offers several unconfirmed candidate causes. Its table lists escaped-JSON signing, gzip, trailing newline, uppercase hex, and dual signatures as 401 \"possibilities\". It also says the cause may be \"their secret or header format\" or \"payload content, a proxy or a rotation window\". It also suggests the verification may be new. These are a list of causes to choose between, not just ruled-out attempts."
+    }
+  }
+]

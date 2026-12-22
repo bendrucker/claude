@@ -1,0 +1,36 @@
+T0	in_transit	2026-12-01T00:00:00Z	0
+T-0	in_transit	2026-12-01T00:00:00Z	-0
+T49	in_transit	2026-12-01T00:00:00Z	49
+T50	in_transit	2026-12-01T00:00:00Z	50
+T150	in_transit	2026-12-01T00:00:00Z	150
+T250	in_transit	2026-12-01T00:00:00Z	250
+T750	in_transit	2026-12-01T00:00:00Z	750
+T1250	in_transit	2026-12-01T00:00:00Z	1250
+T2250	in_transit	2026-12-01T00:00:00Z	2250
+T2750	in_transit	2026-12-01T00:00:00Z	2750
+T1050	in_transit	2026-12-01T00:00:00Z	1050
+T-250	in_transit	2026-12-01T00:00:00Z	-250
+T12.5	in_transit	2026-12-01T00:00:00Z	12.5
+Tabc	in_transit	2026-12-01T00:00:00Z	abc
+T	in_transit	2026-12-01T00:00:00Z	
+T 12	in_transit	2026-12-01T00:00:00Z	 12
+T12abc	in_transit	2026-12-01T00:00:00Z	12abc
+T1e3	in_transit	2026-12-01T00:00:00Z	1e3
+T1e400	in_transit	2026-12-01T00:00:00Z	1e400
+T0x10	in_transit	2026-12-01T00:00:00Z	0x10
+T+nan	in_transit	2026-12-01T00:00:00Z	+nan
+T-nan	in_transit	2026-12-01T00:00:00Z	-nan
+T+inf	in_transit	2026-12-01T00:00:00Z	+inf
+T-inf	in_transit	2026-12-01T00:00:00Z	-inf
+Tnan	in_transit	2026-12-01T00:00:00Z	nan
+T+NaN	in_transit	2026-12-01T00:00:00Z	+NaN
+T.5	in_transit	2026-12-01T00:00:00Z	.5
+T250 	in_transit	2026-12-01T00:00:00Z	250 
+C1	cancelled 	2026-12-01	1
+C2	Cancelled	2026-12-01	1
+C3	cancelled	2026-12-01	1
+short	x	2026
+
+X	delivered	2026-1	5	extra
+W	delivered	2026-12-01T00:00:00Z	250
+éÿ	in_transit	2026-12-01Té	250

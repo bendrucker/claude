@@ -1,0 +1,14 @@
+E1	in_transit	2026-12-02T09:00:00Z	250
+E2	delivered	2026-12-03	750
+E3	in_transit	2026-12-04T00:00:00Z	1250
+E4	cancelled	2026-12-05T00:00:00Z	2250
+E5	in_transit	2026-12-06T00:00:00Z	12abc
+E6	in_transit	2026-12-06T00:00:00Z	abc
+E7	in_transit	2026-12-06T00:00:00Z	-250
+E8	in_transit	2026-12-06T00:00:00Z	
+E9	in_transit	2026-12-06T00:00:00Z	+inf
+E10	short
+E11	a	b	c	d
+E12	in_transit	2026-12-07T00:00:00Z	1050
+E13	in_transit	2026-12-07T00:00:00Z	-0
+E14	in_transit	2026-12-07T00:00:00Z	1e3

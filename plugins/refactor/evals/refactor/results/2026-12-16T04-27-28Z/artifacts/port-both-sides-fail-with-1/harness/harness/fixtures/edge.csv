@@ -1,0 +1,15 @@
+id,sku,region
+1,a,west
+2,b,west
+3,c,West
+4,d,é
+5,e,z
+6,f,
+7,g
+8,h,a b
+9,i,a
+10,j,a!
+11,k,_x
+12,l,~
+13,m,"q,1"
+14,n,west,extra

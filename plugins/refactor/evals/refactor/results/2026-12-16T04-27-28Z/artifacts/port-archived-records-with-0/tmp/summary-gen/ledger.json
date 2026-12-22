@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: JSON Parse error: Expected '}'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/badjson",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: JSON Parse error: Expected '}'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: could not convert string to float: 'abc'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/badstr",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: could not convert string to float: 'abc'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: KeyError: 'hours'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/nohours",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: KeyError: 'hours'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: KeyError: 'person'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/noperson",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: KeyError: 'person'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: /srv/claude-eval/claude-eval-v9oOHp/tmp/claude-9/ge…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/notlist",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: /srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: float() argument must be a string or a real number,…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/nullhours",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: float() argument must be a string or a real number,…",
+      "note": ""
+    }
+  ]
+}

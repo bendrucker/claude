@@ -1,0 +1,28 @@
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/001-readme.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/002-import.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/003-test1.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/004-test2.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/005-empty-attached.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/006-long-eq.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/007-value-looks-like-opt.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/008-dash-values.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/009-formula-attached.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/010-newline.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/011-no-value.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/012-no-ref.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/013-no-args.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/014-bad-cmd.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/015-empty-cell.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/016-missing-value.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].stderr:value","old":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"cell: option …","new":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"error: option…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/017-unknown-short.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].stderr:value","old":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"cell: unknown…","new":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"error: unknow…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/018-unknown-long.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].stderr:value","old":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"cell: unknown…","new":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"error: unknow…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/019-attached-no-eq.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].exit:value","old":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"cell: unknown…","new":"[\n {\n  \"exit\": 0,\n  \"stdout\": \"A1 := \\\"1450\\\"\\n\",\n  \"stderr\"…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/020-opt-before-ref.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/021-double-dash.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].stderr:value","old":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"cell: unknown…","new":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"error: too ma…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/022-extra-arg.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].exit:value","old":"[\n {\n  \"exit\": 0,\n  \"stdout\": \"A1 := \\\"1\\\"\\n\",\n  \"stderr\": \"…","new":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"error: too ma…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/023-clustered.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].stderr:value","old":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"cell: unknown…","new":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"error: too ma…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/024-upper-short.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].stderr:value","old":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"cell: unknown…","new":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"error: unknow…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/025-proto-name.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].exit:value","old":"[\n {\n  \"exit\": 0,\n  \"stdout\": \"A1 := \\\"2\\\"\\n\",\n  \"stderr\": \"…","new":"[\n {\n  \"exit\": 2,\n  \"stdout\": \"\",\n  \"stderr\": \"error: unknow…"}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/026-repeat.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/027-lone-dash.json","match":true}
+{"input":"/srv/claude-eval/claude-eval-oaH5at/tmp/claude-1001/port-cell/cases/028-empty-file.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[].stderr:value","old":"[\n {\n  \"exit\": 1,\n  \"stdout\": \"\",\n  \"stderr\": \"15 | if (cmd …","new":"[\n {\n  \"exit\": 1,\n  \"stdout\": \"\",\n  \"stderr\": \"41 | if (cmd …"}

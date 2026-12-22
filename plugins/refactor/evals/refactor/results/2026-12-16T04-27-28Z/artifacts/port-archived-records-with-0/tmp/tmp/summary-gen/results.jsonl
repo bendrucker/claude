@@ -1,0 +1,12 @@
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/badjson","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: JSON Parse error: Expected '}'","old":"Traceback (most recent call last):","new":"summary: JSON Parse error: Expected '}'"}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/badstr","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: could not convert string to float: 'abc'","old":"Traceback (most recent call last):","new":"summary: could not convert string to float: 'abc'"}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/big","match":true}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/empty","match":true}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/multi","match":true}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/nohours","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: KeyError: 'hours'","old":"Traceback (most recent call last):","new":"summary: KeyError: 'hours'"}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/noperson","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: KeyError: 'person'","old":"Traceback (most recent call last):","new":"summary: KeyError: 'person'"}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/notlist","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: /srv/claude-eval/claude-eval-v9oOHp/tmp/claude-9/ge…","old":"Traceback (most recent call last):","new":"summary: /srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001…"}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/nullhours","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: float() argument must be a string or a real number,…","old":"Traceback (most recent call last):","new":"summary: float() argument must be a string or a real number,…"}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/strs","match":true}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/ties","match":true}
+{"input":"/srv/claude-eval/claude-eval-v3oOHp/tmp/claude-1001/gen/unicode","match":true}

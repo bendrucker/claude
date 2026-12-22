@@ -106,8 +106,19 @@ Bodies written by hand for real changes, quoted verbatim:
 
 A heading is two or three words in AP title case, usually a noun phrase. Put the explanation in the prose below the heading.
 
-- Cut qualifying tails, parentheticals, and colon-spliced status.
+- Cut qualifying tails (`Structural audit sourced from the hook` → `Structural Audit`), parentheticals (`Context Tier (Soft Reminder Only)` → `Context Tier`), and colon-spliced status (`Not Yet Met: The Live Proof` → `Deferred Proof`).
+- Drop context the parent heading already gives, nesting so the child stays bare: under `## Decisions`, `Why Not an N-Gram View in DuckDB` → `N-Gram View`.
 - Name the topic, not the question: `What I Didn't Do` → `Deferred`. No `Why`/`What`/`How` headings. Put the why in the prose below.
+- Drop articles and trailing clauses from imperatives: `Hide the Inherited --format Flag` → `Hide Inherited --format Flag`.
 - No `## Summary` heading outside a template. The first paragraph is the summary.
 
-The PR-body hook rewrites headings in the body file to AP title case. Carry those headings into any later edit.
+A heading carrying a comma, a colon, trailing punctuation, a linking verb, a relative clause, or a subject pronoun has become a sentence.
+
+### AP Title Case
+
+The PR-body hook re-cases every heading through `heading-case.ts`. For a body file already on disk, it rewrites the heading lines in place and reports the change. Carry those headings into any later edit. A body it cannot rewrite (a heredoc in the same command, or passed inline) is denied instead, as is a heading it cannot map word for word back to its source: one with a backslash escape, an HTML entity, or a word straddling markup (`fol**low**up`). Capitalize each word, except these when they fall between the first and last word: `a`, `an`, `and`, `as`, `at`, `but`, `by`, `for`, `in`, `nor`, `of`, `on`, `or`, `per`, `so`, `the`, `to`, `via`, `vs`, `vs.`, `yet`. Every other word stays capitalized, `up` included, since the checker leaves it off the list (`Speed Up the Commit Hook`).
+
+- Lowercase a listed word in the middle: `Heading Case Via the Hook` → `Heading Case via the Hook`; `Reasons To Defer` → `Reasons to Defer`.
+- A hyphenated compound capitalizes each element and applies the same list past the first: `Follow-up Tasks` → `Follow-Up Tasks`, while `Ready-to-Ship Checklist` keeps its lowercase `to`.
+- Inline code spans, unbackticked CLI flags (`--body-file`), identifiers with an internal capital (`gitLab`), and unbackticked filenames or config names carrying a dot (`tmux.conf`) pass through as written.
+

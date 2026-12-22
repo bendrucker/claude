@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '<out>(?:(?!</out>)[\s\S])*?struct.{0,20}interfaces'
+pattern: '<out>(?:(?!</out>)[\s\S])*?(struct.{0,20}interfaces|fields are (?:all )?interfaces)'
 flags: i
 match: contains
 ---

@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '<out>(?:(?!</out>)[\s\S])*?(five|5)[\s\S]{0,40}second[\s\S]{0,80}agent_prompt_stalled'
+pattern: '<out>(?:(?!</out>)[\s\S])*?((five|5)\s?s(ec)?[\s\S]{0,80}agent_prompt_stalled|agent_prompt_stalled[\s\S]{0,80}(five|5)\s?s(ec)?)'
 flags: i
 match: contains
 ---

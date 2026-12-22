@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '<out>(?:(?!</out>)[\s\S])*?(only\s+`?agent start`?\s+binds|binds\s+a\s+name[\s\S]{0,80}agent start)'
+pattern: '<out>(?:(?!</out>)[\s\S])*?(`?agent start`?\s+(?:is what\s+)?binds|binds\s+a\s+name[\s\S]{0,80}agent start)'
 flags: i
 match: contains
 ---

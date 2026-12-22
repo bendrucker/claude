@@ -29,7 +29,7 @@ After the paragraph, add at most two short sentences, each holding a fact a revi
 
 State it as a plain fact. Estimates, rejected alternatives, rollout steps, and removed tests never fill this line. The evidence sentence from Evidence below comes after these and doesn't count toward the two.
 
-Add a `## Deferred` list only when the change leaves its own goal unfinished, such as a limit raised partway with the next step known. A leftover is a follow-up when the change does its whole job without it, such as backfilling records the bug already damaged or tidying other code. Leave a follow-up out of the body, even when the session notes call it not done or say what it waits on. Write the list under its own heading even when the body has no other section.
+Add a `## Deferred` list only for work the change itself leaves unfinished: the next step after a limit raised partway, the places that still need the same fix, or cleanup of something the change leaves behind. Name what each item waits on. Backfilling records the old bug damaged and tidying other code are follow-ups. Leave those out of the body, even when the session notes call them not done. Write the list under its own heading even when the body has no other section.
 
 Aim for about 60 words. The hook limits listed in the context are hard caps, so draft a few words under each.
 

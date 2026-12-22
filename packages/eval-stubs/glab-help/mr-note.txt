@@ -1,0 +1,23 @@
+
+  Creates a comment by default. Use `glab mr note resolve` to resolve a discussion or `glab mr note reopen` to reopen
+  one.
+
+  USAGE
+
+    glab mr note [command] [<id> | <branch>] [--flags]
+
+  COMMANDS
+
+    create [<id> | <branch>] [--flags]                           Create a comment or discussion on a merge request. (EXPERIMENTAL)
+    delete {[<id> | <branch>] <note-id> | <note-url>} [--flags]  Delete a note from a merge request. (EXPERIMENTAL)
+    draft <command> [command] [--flags]                          Manage your pending review comments on a merge request. (EXPERIMENTAL)
+    list [<id> | <branch>] [--flags]                             List merge request discussions. (EXPERIMENTAL)
+    reopen [<id> | <branch>] <discussion-id> [--flags]           Reopen a discussion on a merge request. (EXPERIMENTAL)
+    resolve [<id> | <branch>] <discussion-id> [--flags]          Resolve a discussion on a merge request. (EXPERIMENTAL)
+    update {[<id> | <branch>] <note-id> | <note-url>} [--flags]  Update the body of a note on a merge request. (EXPERIMENTAL)
+
+  FLAGS
+
+    -h --help                                                    Show help for this command.
+    -R --repo                                                    Select another repository. You can use either OWNER/REPO or GROUP/NAMESPACE/REPO. The full URL or Git URL is also accepted.
+

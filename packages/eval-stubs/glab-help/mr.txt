@@ -1,0 +1,52 @@
+
+  Open a merge request from your current branch, list and view existing
+  merge requests, and manage them: approve, merge, rebase, comment, and
+  more.
+
+  Use `--repo` to target a project other than the current one.
+
+  USAGE
+
+    glab mr <command> [command] [--flags]
+
+  EXAMPLES
+
+    glab mr create --fill --label bugfix
+    glab mr merge 123
+    glab mr note -m "needs to do X before it can be merged" branch-foo
+
+  COMMANDS
+
+    approve [<id | branch>] [--flags]             Approve merge requests.
+    approvers [<id> | <branch>] [--flags]         List eligible approvers for merge requests in any state.
+    checkout [<id> | <branch> | <url>] [--flags]  Check out an open merge request.
+    close [<id> | <branch>] [--flags]             Close a merge request.
+    create [--flags]                              Create a new merge request.
+    delete [<id> | <branch>] [--flags]            Delete a merge request.
+    diff [<id> | <branch>] [--flags]              View changes in a merge request.
+    for [--flags]                                 Create a new merge request for an issue.
+    issues [<id> | <branch>] [--flags]            Get issues that close when a merge request is merged.
+    list [--flags]                                List merge requests.
+    merge [<id | branch>] [--flags]               Merge or accept a merge request.
+    note [command] [<id> | <branch>] [--flags]    Manage comments and discussions on a merge request.
+    rebase [<id> | <branch>] [--flags]            Rebase the source branch of a merge request against its target branch.
+    reopen [<id>... | <branch>...] [--flags]      Reopen a merge request.
+    revoke [<id> | <branch>] [--flags]            Revoke approval on a merge request.
+    subscribe [<id> | <branch>] [--flags]         Subscribe to a merge request.
+    todo [<id> | <branch>] [--flags]              Add a to-do item to a merge request.
+    unsubscribe [<id> | <branch>] [--flags]       Unsubscribe from a merge request.
+    update [<id> | <branch>] [--flags]            Update a merge request.
+    view [<id | branch>] [--flags]                Display the title, body, and other information about a merge request.
+
+  FLAGS
+
+    -h --help                                     Show help for this command.
+    -R --repo                                     Select another repository. You can use either OWNER/REPO or GROUP/NAMESPACE/REPO. The full URL or Git URL is also accepted.
+
+  ARGUMENTS
+
+    Specify a merge request in one of the following formats:
+    - By number, for example "123"
+    - By the name of its source branch, for example "patch-1" or "OWNER:patch-1"
+    - By URL, for example "https://gitlab.com/gitlab-org/cli/-/merge_requests/123"
+

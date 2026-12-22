@@ -37,6 +37,7 @@ for cli in gh glab rex wt claude; do
   printf '#!/usr/bin/env bash\nexec "%s" "%s" "$@"\n' "$bun" "$dir/$cli.js" > "$dir/bin/$cli"
   chmod +x "$dir/bin/$cli"
 done
+cp -R "$src/glab-help" "$dir/"
 if [[ -n "$check" ]]; then
   "$bun" build "$check" --target bun --outfile "$dir/check.js" > /dev/null
   # An empty file fails the graders when no call counts; a missing one would error the run.

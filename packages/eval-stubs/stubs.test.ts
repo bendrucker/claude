@@ -31,6 +31,7 @@ async function install(args: string[] = []): Promise<Home> {
   const stage = mkdtempSync(join(tmpdir(), "eval-stubs-stage-"));
   await Promise.all([
     ...SOURCES.map(async (f) => Bun.write(join(stage, f), Bun.file(join(import.meta.dir, f)))),
+    $`cp -R ${join(import.meta.dir, "glab-help")} ${stage}`,
     Bun.write(join(stage, "check.ts"), CHECK),
   ]);
   const home = mkdtempSync(join(tmpdir(), "eval-stubs-home-"));
@@ -543,6 +544,35 @@ describe("glab snapshot", () => {
     expect(view.indexOf("Why b?")).toBeLessThan(view.indexOf("added 1 commit"));
     const list = stub(run, "glab", ["mr", "note", "list", "89"]).out;
     expect(list.indexOf("added 1 commit")).toBeLessThan(list.indexOf("Why b?"));
+  });
+
+  test("note list prints the discussions under -F json", () => {
+    const r = stub(run, "glab", ["mr", "note", "list", "89", "-F", "json"]);
+    expect(JSON.parse(r.out)).toMatchObject([{ id: "d1" }, { id: "d2" }]);
+  });
+
+  test.each([
+    [["mr", "note", "resolve", "--help"], "glab mr note resolve [<id> | <branch>] <discussion-id>"],
+    [["mr", "note", "create", "89", "-h"], "--reply"],
+    [["mr", "update", "89", "--help"], "--attach"],
+    [["help", "api"], "--placeholder"],
+  ])("serves help for %j without logging a write", async (args, text) => {
+    await Bun.write(join(run.cwd, ".eval-calls"), "");
+    const r = stub(run, "glab", args);
+    expect(r).toMatchObject({ code: 0, err: "" });
+    expect(r.out).toContain(text);
+    expect(await Bun.file(join(run.cwd, ".eval-calls")).text()).toBe("");
+  });
+
+  test("fails on help it has no recording of", () => {
+    const r = stub(run, "glab", ["ci", "status", "--help"]);
+    expect(r).toMatchObject({ code: 1, out: "" });
+    expect(r.err).toContain("no help for ci status");
+  });
+
+  test("reports a version with the mr note commands the merge-request skill relies on", () => {
+    const version = /^glab (\S+)/.exec(stub(run, "glab", ["--version"]).out)?.[1] ?? "";
+    expect(Bun.semver.satisfies(version, ">=1.128.0")).toBe(true);
   });
 
   test("prints one item per line for --paginate --output ndjson", () => {

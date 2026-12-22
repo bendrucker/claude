@@ -10,6 +10,7 @@ allowed-tools:
   - Bash(rex window ls:*)
   - Bash(rex block ls:*)
   - Bash(rex capture:*)
+  - Bash(rex block inspect:*)
   - Bash(rex hosts list:*)
   - Bash(rex api call -s * session.float_block:*)
   - Bash(rex api call -s * session.set_layer_state:*)
@@ -113,7 +114,15 @@ Reserve `run_in_background` for work the user has no reason to see. `rex wait <b
 
 ## Reading Another Pane
 
-Read with `rex capture -b <block> --trim --unwrap`. A block ID lasts only as long as its pane, so take IDs from the listing above or a fresh `rex block ls`.
+A pane that isn't a terminal, such as the file browser, a file viewer, or a board, offers methods that return what it shows and act on it. List them before capturing its screen:
+
+```bash
+rex block inspect <block> --json
+```
+
+Call one with `rex block call -b <block> <method> '<json args>'`. A `selected` method returns what the user's cursor is on, so "this", "the selected file", or "the task I'm on" in such a pane means calling it. A method that acts, such as `go` or `start`, does what the matching key does: call one only when the user asks for that action.
+
+For a terminal, read with `rex capture -b <block> --trim --unwrap`. A block ID lasts only as long as its pane, so take IDs from the listing above or a fresh `rex block ls`.
 
 Inside a Rex pane, `-b` resolves only within this pane's session, even for a full block ID. Add `-s <session>` to `capture`, `send`, or `send-key` for a block in another session.
 

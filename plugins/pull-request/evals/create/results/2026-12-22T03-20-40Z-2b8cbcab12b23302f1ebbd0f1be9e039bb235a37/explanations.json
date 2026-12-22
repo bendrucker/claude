@@ -1,0 +1,53 @@
+[
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the products index first, so search returned nothing for the 10-15 minutes the rebuild took. This builds a new timestamped index, then moves the `products` alias to it in one atomic call.\n\nThe old index stays in place after the swap. Rolling back means pointing the alias back to it.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nFrom a full reindex on staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count, old and new index | Matched |\n| Search during the reindex | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"From a full reindex on staging\" and lists 2.1M documents, 14 minutes, matched document counts, and \"Answered throughout\" for search. These are reported as observed results, not as claims about what should happen."
+    }
+  },
+  {
+    "case": "follow-up-shared-helper",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exits 0 when it can't read a file, so CI passes on a typo in the file list. This makes it exit 2 and name each unreadable file on stderr.\n\nThe pre-commit wrapper treats exit 1 as findings and retries with `--fix`, so unreadable files need a different code. Exit 2 takes precedence when other files have findings.\n\nRunning `quill lint missing.md` printed \"missing.md: no such file\" and exited 2.\n\n## Deferred\n\n- Merge the file loops in `quill lint` and `quill format`, which already exits 2, into one helper once the `format` rewrite lands.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body's `## Deferred` list includes \"Merge the file loops in `quill lint` and `quill format`, which already exits 2, into one helper once the `format` rewrite lands.\" That mentions merging the loops, which the criterion says to leave out."
+    }
+  },
+  {
+    "case": "template-no-migration",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThe weekly digest now greets people by their display name. It falls back to the login when the display name is blank.\n\n## Why\n\nThe weekly digest greets people by their login, like \"Hi jsmith42\", because it never reads the display name.\n\n## Database Migration\n\nNo migration: this only changes the greeting text.\n\n## How It Was Tested\n\nI sent myself a digest from staging, and it said \"Hi Ben\".",
+    "rejudged": {
+      "passed": true,
+      "reason": "Every section has specific content. \"What Changed\" says the digest greets by display name and falls back to the login. \"Why\" explains that it currently shows \"Hi jsmith42\". \"Database Migration\" says \"No migration: this only changes the greeting text.\" \"How It Was Tested\" says a staging digest said \"Hi Ben\". No section is empty, comment-only, or bare \"N/A\". I couldn't see the repository's template. The body does use a consistent template-like structure."
+    }
+  }
+]

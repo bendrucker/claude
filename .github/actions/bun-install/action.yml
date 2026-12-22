@@ -17,8 +17,12 @@ runs:
     # A healthy install takes seconds, but bun sometimes stalls silently on
     # the network for minutes. Cap the first attempt and keep its verbose log
     # so a stall shows what bun was waiting on, then retry once.
+    # The root postinstall installs every plugin. This step skips it so a stall
+    # here shows bun's own log, and the next step installs the plugins.
     - name: Install dependencies
       shell: bash
+      env:
+        SKIP_PLUGIN_INSTALL: "1"
       run: |
         log="$RUNNER_TEMP/bun-install.log"
         # perl's alarm stands in for timeout(1), which macOS runners lack.
@@ -35,3 +39,10 @@ runs:
           echo "::warning::bun install exited $st, retrying"
         fi
         bun install --frozen-lockfile
+
+    - name: Install plugin dependencies
+      shell: bash
+      # Eval harnesses import other plugins' scripts, so every plugin installs.
+      # Each dependency on a package under packages/ installs from the checkout,
+      # so a change there fails the plugins that use it before it publishes.
+      run: bun run plugin-lockfiles install --local-packages

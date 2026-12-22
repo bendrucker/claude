@@ -3,7 +3,6 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "plugins/*",
     "plugins/*/evals/*"
   ],
   "type": "module",
@@ -18,6 +17,7 @@
     "lint": "oxlint --type-aware --disable-nested-config",
     "lint:fix": "oxlint --type-aware --disable-nested-config --fix",
     "plugin-lockfiles": "bun scripts/plugin-lockfiles.ts",
+    "postinstall": "bun scripts/plugin-lockfiles.ts install",
     "schemas": "bun scripts/schemas/index.ts",
     "skill-lint": "bun ./packages/skill-lint/cli.ts",
     "test": "bun test --parallel=8 --timeout=15000",

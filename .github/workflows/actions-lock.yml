@@ -4,8 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Dispatched by renovate-lockfiles, whose pushes start no pull_request run.
-  workflow_dispatch:
 
 permissions:
   contents: read

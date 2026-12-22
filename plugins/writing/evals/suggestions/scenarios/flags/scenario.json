@@ -1,0 +1,47 @@
+{
+  "path": "docs/flags.rst",
+  "findings": [
+    {
+      "severity": "error",
+      "check": "Writing.RidesOn",
+      "phrase": "ride on",
+      "message": "'ride on' is figurative. Name the dependency."
+    },
+    {
+      "severity": "warning",
+      "check": "Writing.DigInto",
+      "phrase": "Dig into",
+      "message": "'Dig into' is figurative. Name the action."
+    },
+    {
+      "severity": "suggestion",
+      "check": "ai-tells.FillerPhrases",
+      "phrase": "Due to the fact that",
+      "message": "'Due to the fact that' is filler. Use 'Because'."
+    },
+    {
+      "severity": "suggestion",
+      "check": "ai-tells.FillerIntensifier",
+      "phrase": "really",
+      "message": "'really' adds nothing. Cut it."
+    },
+    {
+      "severity": "suggestion",
+      "check": "ai-tells.HedgingPhrases",
+      "phrase": "may read",
+      "message": "'may' hedges. State what happens."
+    },
+    {
+      "severity": "suggestion",
+      "check": "ai-tells.OverusedVocabulary",
+      "phrase": "critical",
+      "message": "'critical' is overused. Say what is at stake."
+    },
+    {
+      "severity": "suggestion",
+      "check": "ai-tells.RuleOfThree",
+      "phrase": "an owner, an expiry date, and a ticket",
+      "message": "Three items in a row read as a formula. Keep the one that matters."
+    }
+  ]
+}

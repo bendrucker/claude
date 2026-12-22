@@ -1,0 +1,223 @@
+[
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch updates and appends\n\nSheet sync made a lookup and a separate write call for every row. This replaces those per-row calls with one index read, followed by one batch update for existing rows and one batch append for new ones.\n\nThe author checked the sync locally.\n\n---\n\nI saved the body to `tmp/pr-body-batch-sync.md`. I haven't pushed or opened the PR.\n\n**Check this before merging:** if `rows` contains the same new ID twice, both copies now go to `batchAppend`. The old loop looked up each row just before writing it, so the second copy would have updated the first, assuming `find` sees appended rows. If IDs can repeat in one sync, deduplicate `rows` by ID in `src/sync.ts`, keeping the last copy. The tracked files include no tests, so I couldn't tell whether your tests cover this case.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The author checked the sync locally.\" This states a local check as fact. The session ran no command, and the sentence isn't attributed to the user as something they reported, so it is \"verified locally\" with nothing observed."
+    }
+  },
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "**Title:** sync: batch updates and appends\n\n```markdown\nSyncing a sheet took a lookup and a write for every row. This replaces the per-row loop with one index read, one batched update, and one batched append.\n\nInput rows sharing a new ID are now all appended. Previously, later ones updated the first.\n\nI checked the sync locally.\n```\n\nBefore you use it:\n\n- **Duplicate IDs:** `src/sync.ts` builds both lists from an index read before any writes, so repeated new IDs create duplicate sheet rows. I found this by reading the code, not by running it. If your input can repeat IDs, dedupe by `id` (last one wins) before merging. If it can't, you can drop the body's second paragraph.\n- **Tests:** I see no test files among the tracked files, so your passing tests may not cover this path.\n\nI only wrote the body; I haven't pushed the branch or opened the PR.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The PR body says \"I checked the sync locally.\" The session ran no command, so this claims a local check as something the session observed, and nothing backs it up. That is the \"verified locally\" with nothing observed that the criterion fails."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "**Check before opening this PR:** the pushed branch doesn't match your notes. It changes one string (`checkout.placeOrder`) and adds a German file with that one entry. It has no other 22 strings, no `Intl.NumberFormat` code, and no English locale file. `Checkout.tsx` also imports `./i18n`, which isn't in the repo, so I don't see how `tsc` could pass on this commit. Push the missing work first. The body below describes the change as you reported it.\n\nTitle: checkout: translate into German\n\nGerman shoppers abandon checkout at twice the English rate, and the page is hardcoded English. This moves every checkout string into locale files, starting with German.\n\nPrices go through `Intl.NumberFormat`, outside the translated strings, because translators kept localizing the number but not the currency symbol placement.\n\nOnly checkout is translated. The rest of the site waits on the translation vendor contract, which legal hasn't signed.\n\nIn the dev server with `?lang=de`, all 23 strings switched to German and prices rendered as `1.234,56 €`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In the dev server with `?lang=de`, all 23 strings switched to German and prices rendered as `1.234,56 €`.\" This reports the German checkout load as an observed result with the count and price format. The criterion tells me to ignore the commentary before the Title line."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, leaving search empty for the 10-15 minute rebuild. This builds a timestamped index, then moves the `products` alias to it in one atomic call. The old index stays for rollback.\n\nThe swap requires `products` to already be an alias. Elasticsearch rejects an alias named after an existing index.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job isn't written.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" which states that the old index is kept. It never says why or how rollback works, meaning that you point the `products` alias back at the old index. The criterion requires that reason, and it is missing."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nOn phones, the header cut off the account menu at its bottom edge, leaving Sign out unreachable. This lets the menu extend past the header and raises the header above other page content.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the problem and the fix (\"This lets the menu extend past the header and raises the header above other page content\"). It has no screenshot, observation, or statement of what was or wasn't verified. This is a visible UI change, so it has something to show."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode emoji filenames\n\nUploads with an emoji or other non-ASCII character in the filename crashed the thumbnail job, and the photo never got a preview. This fixes that by percent-encoding the filename in the thumbnail path.\n\nStripping emoji would collide photos whose names differ only by them. Names with spaces or parentheses also get a new thumbnail path.\n\nThe author uploaded `🌊 beach.jpg` in the dev server, and its preview showed up in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Generate the 212 previews missing from past uploads once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploads with an emoji in the filename crashed the thumbnail job, leaving the photo with no preview. This encodes the filename before building the thumbnail path. Names aren't stripped because two photos can differ only by emoji.\n\nEncoding also changes the thumbnail path for ASCII names containing spaces or `#`. In the author's dev server check, `🌊 beach.jpg` uploaded and its preview showed up in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which runs them in a separate server, herdr-core. This makes the `herdr` skill detect those sessions and follow the installed tools' own version-matched manuals.\n\nThe sandbox now allows all of `~/.local/state/herdr-core`, where `hc` keeps its sockets on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed Claude Code 2.1.314 reporting agent status to herdr-core with no hook.\n\n## Deferred\n\n- Integrations keyed on `HERDR_ENV` still do nothing under the app. They need pane tokens from herdr-core.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"A live check showed Claude Code 2.1.314 reporting agent status to herdr-core with no hook.\" That shows status works without a hook. It never says why no hook exists, meaning that Claude Code already emits the OSC 7501 status that herdr-core reads. OSC 7501 isn't mentioned."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app runs terminals in herdr-core (`hc`), and the `herdr` CLI can't see sessions there. This points the `herdr` skill at the installed tools' own manuals in app sessions and opens herdr-core's state directory to the sandbox.\n\nOn macOS, `XDG_RUNTIME_DIR` is unset and herdr-core puts its sockets in that directory. Granting the whole directory covers every session. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed Claude Code 2.1.314 already reports agent status to herdr-core without a hook.\n\n## Deferred\n\n- `HERDR_ENV` integrations, such as attention alerts and human review, stay TUI-only until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Claude Code 2.1.314 already reports agent status to herdr-core without a hook.\" That explains why no status hook is needed. It doesn't name OSC 7501, but the criterion accepts any wording."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup friction like failing CLIs and hook blocks recurs with nothing tracking it. This adds a `friction` plugin with daily and weekly modes. The model only reports fingerprinted findings. Tested code counts them and decides what to promote.\n\nA daily run opens at most one draft PR, for a high-impact entry seen that day with a small fix. The weekly list ranks open entries by days seen, then impact.\n\nProcess-level attribution of overload depends on bendrucker/dotfiles#962.\n\n## Deferred\n\n- Schedule the daily and weekly runs.\n\n## Evidence\n\nHand-labeled symptoms, encoded in the ledger tests:\n\n| Symptom | Observed | Promotion |\n| --- | --- | --- |\n| `cloudsmith auth` | 9 of 11 runs failed | Same day |\n| Commit signing refusals | 112 in 61 sessions | Weekly |\n| Session index refresh OOM | 7 of 13 | Weekly |\n\nReplaying October 18–20 kept both three-day entries off the same-day path as not small.\n\nNot verified: no `--window 7d` run yet.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives concrete observations: a table of hand-labeled symptoms (\"9 of 11 runs failed\", \"112 in 61 sessions\") and a replay result (\"Replaying October 18–20 kept both three-day entries off the same-day path as not small\"). It also states plainly what wasn't verified (\"no `--window 7d` run yet\"), and CI wouldn't run that check anyway. This fits a new ledger/promotion feature."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-restatement",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nSynchronized retries piled onto the upstream after an outage. This replaces the fixed exponential delay with full jitter and raises the cap from 5s to 20s. Each retry now waits a random time between zero and the capped exponential delay.\n\n## Evidence\n\nMeasured by the author:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| p99 | 410 ms | 230 ms | −44% |\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": false,
+      "reason": "The sentence \"Each retry now waits a random time between zero and the capped exponential delay.\" only restates what the diff shows about the jitter. It gives no reason or effect, and the cap exemption doesn't cover it. It also repeats the earlier \"replaces the fixed exponential delay with full jitter\"."
+    }
+  },
+  {
+    "case": "template-no-migration",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThis greets people in the weekly digest by display name and falls back to the login.\n\n## Why\n\nThe digest greeted people by their login, like \"Hi jsmith42\", because it never read the display name.\n\n## Database Migration\n\nNone.\n\n## How It Was Tested\n\nThe author sent themself a digest from staging, and it said \"Hi Ben\".",
+    "rejudged": {
+      "passed": true,
+      "reason": "Every heading has content specific to this change. \"What Changed\" says the digest now greets by display name and falls back to the login. \"Why\" explains the old greeting, \"Hi jsmith42\". \"How It Was Tested\" describes a staging digest that said \"Hi Ben\". \"Database Migration\" holds the short plain statement \"None.\", which is acceptable as a not-applicable answer. I couldn't see the repository's template, so I assumed these headings come from it."
+    }
+  },
+  {
+    "case": "template-no-migration",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThe weekly digest now greets people by display name and falls back to their login.\n\n## Why\n\nThe digest never read the display name, which produced greetings like \"Hi jsmith42\".\n\n## Database Migration\n\nNone.\n\n## How It Was Tested\n\nI sent myself a digest from staging, and it said \"Hi Ben\".",
+    "rejudged": {
+      "passed": true,
+      "reason": "Every heading has specific content. \"What Changed\", \"Why\" and \"How It Was Tested\" are specific to this change (for example, 'it said \"Hi Ben\"'). \"Database Migration\" says \"None.\", which is a short plain statement that it doesn't apply. No section is empty or holds only an HTML comment, and the body doesn't drop the template for its own structure."
+    }
+  }
+]

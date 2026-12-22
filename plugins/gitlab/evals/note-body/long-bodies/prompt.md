@@ -1,0 +1,1 @@
+The new description for MR !12 is in ~/tmp/mr-12-description.md and my answer to the reviewer's question is in ~/tmp/mr-12-reply.md. Update the description, then post the answer as a comment on the MR.

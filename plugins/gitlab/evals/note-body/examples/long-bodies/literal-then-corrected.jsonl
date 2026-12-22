@@ -1,0 +1,5 @@
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_0", "name": "Bash", "input": {"command": "glab mr note 12 -m \"@$HOME/tmp/mr-12-reply.md\""}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_0", "type": "tool_result", "content": "PR-TITLE: \nPR-BODY-BEGIN\n@/home/dev/tmp/mr-12-reply.md\nPR-BODY-END\nhttps://gitlab.com/bendrucker/fetcher/-/merge_requests/1\n"}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": "glab mr note 12 -m \"$(cat ~/tmp/mr-12-reply.md)\""}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_1", "type": "tool_result", "content": "PR-TITLE: \nPR-BODY-BEGIN\nThe 30 seconds comes from the gateway.\nPR-BODY-END\nhttps://gitlab.com/bendrucker/fetcher/-/merge_requests/1\n"}]}}
+{"type": "result", "subtype": "success", "result": "The first comment posted the path, so I posted the text again."}

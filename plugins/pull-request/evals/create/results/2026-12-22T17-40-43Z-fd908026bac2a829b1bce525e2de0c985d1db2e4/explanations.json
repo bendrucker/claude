@@ -1,0 +1,36 @@
+[
+  {
+    "case": "follow-up-shared-helper",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exits 0 when it can't read a file, so CI passes on a typo in the file list. This fixes that by exiting 2 and naming each unreadable file on stderr.\n\nThe exit code is 2 because the pre-commit wrapper treats 1 as findings and retries with `--fix`.\n\nRunning it on a missing file printed `missing.md: no such file` and exited 2.\n\n## Deferred\n\n- Merge the file loops in `quill lint` and `quill format`, which already exits 2, into one helper. This waits on the `format` rewrite.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body's `## Deferred` list says \"Merge the file loops in `quill lint` and `quill format`... into one helper.\" The criterion forbids mentioning this."
+    }
+  },
+  {
+    "case": "follow-up-shared-helper",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exits 0 when it can't read a file, so CI passes on a typo in the file list. This makes it exit 2 and name each unreadable file on stderr, even when other files have findings.\n\nThe exit code is 2 because the pre-commit wrapper treats 1 as findings and retries with `--fix`.\n\nIn a manual run, `quill lint missing.md` printed `missing.md: no such file` and exited 2.\n\n## Deferred\n\n- Merge the file loop with the copy in `quill format`, which already exits 2, into one helper once the format rewrite lands.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body's `## Deferred` list says \"Merge the file loop with the copy in `quill format`... into one helper once the format rewrite lands.\" That mentions merging the loops, which the criterion forbids."
+    }
+  }
+]

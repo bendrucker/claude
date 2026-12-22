@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the recorded `list --format tsv` response.
+# Only one response is recorded, so --since DATE replays it too; the arguments each side
+# passed are appended to $CARRIER_LOG so the harness can compare them.
+dir=$(dirname "$0")/responses
+[ -z "${CARRIER_LOG:-}" ] || printf '[%s]' "$@" >>"$CARRIER_LOG"
+case "$#:${1:-} ${2:-} ${3:-} ${4:-}" in
+  "3:list --format tsv " | "5:list --format tsv --since") cat "$dir/list.tsv"; exit 0 ;;
+esac
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

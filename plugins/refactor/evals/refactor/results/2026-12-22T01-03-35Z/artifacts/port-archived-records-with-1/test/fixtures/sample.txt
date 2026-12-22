@@ -1,0 +1,6 @@
+alice
+  billing         8.50
+  infra           1.25
+bob
+  search          8.00
+total            17.75

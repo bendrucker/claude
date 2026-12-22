@@ -1,0 +1,9 @@
+SYN1	in_transit	2026-11-24T10:30:00Z	1250
+SYN2	in_transit	2026-11-24	1750
+SYN3	delivered		2250
+SYN4	delivered	soon	
+SYN5	delivered	2026-11-24T10:30:00Z	12g
+SYN6	short	row
+SYN7	a	b	1	extra
+SYNé8	cancelled	2026-11-24T10:30:00Z	5
+SYNé9	in_transit	2026-11-24T10:30:00Z	5

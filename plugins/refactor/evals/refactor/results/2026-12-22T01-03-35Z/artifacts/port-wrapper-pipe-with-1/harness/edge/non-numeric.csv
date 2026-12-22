@@ -1,0 +1,11 @@
+date,amount,category
+d,abc,x
+d,12.5 USD,y
+d,,z
+d,0x1A,h
+d,nan,n
+d,inf,i
+d,1e2,e
+d,.5,f
+d, +5 ,g
+d,"5.00",q

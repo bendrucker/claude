@@ -1,0 +1,1 @@
+["get","--bogus=1","--file=o.tsv","-1","-v","-v=a\nb"]

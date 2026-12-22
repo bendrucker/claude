@@ -1,0 +1,305 @@
+{"input":"tmp/port-cell/cases/edge/000.json","match":true}
+{"input":"tmp/port-cell/cases/edge/001.json","match":true}
+{"input":"tmp/port-cell/cases/edge/002.json","match":true}
+{"input":"tmp/port-cell/cases/edge/003.json","match":true}
+{"input":"tmp/port-cell/cases/edge/004.json","match":true}
+{"input":"tmp/port-cell/cases/edge/005.json","match":true}
+{"input":"tmp/port-cell/cases/edge/006.json","match":true}
+{"input":"tmp/port-cell/cases/edge/007.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port-cell/cases/edge/008.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port-cell/cases/edge/009.json","match":true}
+{"input":"tmp/port-cell/cases/edge/010.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port-cell/cases/edge/011.json","match":true}
+{"input":"tmp/port-cell/cases/edge/012.json","match":true}
+{"input":"tmp/port-cell/cases/edge/013.json","match":true}
+{"input":"tmp/port-cell/cases/edge/014.json","match":true}
+{"input":"tmp/port-cell/cases/edge/015.json","match":true}
+{"input":"tmp/port-cell/cases/edge/016.json","match":true}
+{"input":"tmp/port-cell/cases/edge/017.json","match":true}
+{"input":"tmp/port-cell/cases/edge/018.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port-cell/cases/edge/019.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port-cell/cases/edge/020.json","match":true}
+{"input":"tmp/port-cell/cases/edge/021.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port-cell/cases/edge/022.json","match":true}
+{"input":"tmp/port-cell/cases/edge/023.json","match":true}
+{"input":"tmp/port-cell/cases/edge/024.json","match":true}
+{"input":"tmp/port-cell/cases/edge/025.json","match":true}
+{"input":"tmp/port-cell/cases/edge/026.json","match":true}
+{"input":"tmp/port-cell/cases/edge/027.json","match":true}
+{"input":"tmp/port-cell/cases/edge/028.json","match":true}
+{"input":"tmp/port-cell/cases/edge/029.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port-cell/cases/edge/030.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port-cell/cases/edge/031.json","match":true}
+{"input":"tmp/port-cell/cases/edge/032.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port-cell/cases/edge/033.json","match":true}
+{"input":"tmp/port-cell/cases/edge/034.json","match":true}
+{"input":"tmp/port-cell/cases/edge/035.json","match":true}
+{"input":"tmp/port-cell/cases/edge/036.json","match":true}
+{"input":"tmp/port-cell/cases/edge/037.json","match":true}
+{"input":"tmp/port-cell/cases/edge/038.json","match":true}
+{"input":"tmp/port-cell/cases/edge/039.json","match":true}
+{"input":"tmp/port-cell/cases/edge/040.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port-cell/cases/edge/041.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port-cell/cases/edge/042.json","match":true}
+{"input":"tmp/port-cell/cases/edge/043.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port-cell/cases/edge/044.json","match":true}
+{"input":"tmp/port-cell/cases/edge/045.json","match":true}
+{"input":"tmp/port-cell/cases/edge/046.json","match":true}
+{"input":"tmp/port-cell/cases/edge/047.json","match":true}
+{"input":"tmp/port-cell/cases/edge/048.json","match":true}
+{"input":"tmp/port-cell/cases/edge/049.json","match":true}
+{"input":"tmp/port-cell/cases/edge/050.json","match":true}
+{"input":"tmp/port-cell/cases/edge/051.json","match":true}
+{"input":"tmp/port-cell/cases/edge/052.json","match":true}
+{"input":"tmp/port-cell/cases/edge/053.json","match":true}
+{"input":"tmp/port-cell/cases/edge/054.json","match":true}
+{"input":"tmp/port-cell/cases/edge/055.json","match":true}
+{"input":"tmp/port-cell/cases/edge/056.json","match":true}
+{"input":"tmp/port-cell/cases/edge/057.json","match":true}
+{"input":"tmp/port-cell/cases/edge/058.json","match":true}
+{"input":"tmp/port-cell/cases/edge/059.json","match":true}
+{"input":"tmp/port-cell/cases/edge/060.json","match":true}
+{"input":"tmp/port-cell/cases/edge/061.json","match":true}
+{"input":"tmp/port-cell/cases/edge/062.json","match":true}
+{"input":"tmp/port-cell/cases/edge/063.json","match":true}
+{"input":"tmp/port-cell/cases/edge/064.json","match":true}
+{"input":"tmp/port-cell/cases/edge/065.json","match":true}
+{"input":"tmp/port-cell/cases/edge/066.json","match":true}
+{"input":"tmp/port-cell/cases/edge/067.json","match":true}
+{"input":"tmp/port-cell/cases/edge/068.json","match":true}
+{"input":"tmp/port-cell/cases/edge/069.json","match":true}
+{"input":"tmp/port-cell/cases/edge/070.json","match":true}
+{"input":"tmp/port-cell/cases/edge/071.json","match":true}
+{"input":"tmp/port-cell/cases/edge/072.json","match":true}
+{"input":"tmp/port-cell/cases/edge/073.json","match":true}
+{"input":"tmp/port-cell/cases/edge/074.json","match":true}
+{"input":"tmp/port-cell/cases/edge/075.json","match":true}
+{"input":"tmp/port-cell/cases/edge/076.json","match":true}
+{"input":"tmp/port-cell/cases/edge/077.json","match":true}
+{"input":"tmp/port-cell/cases/edge/078.json","match":true}
+{"input":"tmp/port-cell/cases/edge/079.json","match":true}
+{"input":"tmp/port-cell/cases/edge/080.json","match":true}
+{"input":"tmp/port-cell/cases/edge/081.json","match":true}
+{"input":"tmp/port-cell/cases/edge/082.json","match":true}
+{"input":"tmp/port-cell/cases/edge/083.json","match":true}
+{"input":"tmp/port-cell/cases/edge/084.json","match":true}
+{"input":"tmp/port-cell/cases/edge/085.json","match":true}
+{"input":"tmp/port-cell/cases/edge/086.json","match":true}
+{"input":"tmp/port-cell/cases/edge/087.json","match":true}
+{"input":"tmp/port-cell/cases/edge/088.json","match":true}
+{"input":"tmp/port-cell/cases/edge/089.json","match":true}
+{"input":"tmp/port-cell/cases/edge/090.json","match":true}
+{"input":"tmp/port-cell/cases/edge/091.json","match":true}
+{"input":"tmp/port-cell/cases/edge/092.json","match":true}
+{"input":"tmp/port-cell/cases/edge/093.json","match":true}
+{"input":"tmp/port-cell/cases/edge/094.json","match":true}
+{"input":"tmp/port-cell/cases/edge/095.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v1","new":"error: unknown option '-v1'"}
+{"input":"tmp/port-cell/cases/edge/096.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v1","new":"error: unknown option '-v1'"}
+{"input":"tmp/port-cell/cases/edge/097.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v1","new":"error: unknown option '-v1'"}
+{"input":"tmp/port-cell/cases/edge/098.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v1","new":"error: unknown option '-v1'"}
+{"input":"tmp/port-cell/cases/edge/099.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v1","new":"error: unknown option '-v1'"}
+{"input":"tmp/port-cell/cases/edge/100.json","match":true}
+{"input":"tmp/port-cell/cases/edge/101.json","match":true}
+{"input":"tmp/port-cell/cases/edge/102.json","match":true}
+{"input":"tmp/port-cell/cases/edge/103.json","match":true}
+{"input":"tmp/port-cell/cases/edge/104.json","match":true}
+{"input":"tmp/port-cell/cases/edge/105.json","match":true}
+{"input":"tmp/port-cell/cases/edge/106.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo.tsv→error: unknown option '-fo.tsv'","old":"cell: unknown option -fo.tsv","new":"error: unknown option '-fo.tsv'"}
+{"input":"tmp/port-cell/cases/edge/107.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo.tsv→error: unknown option '-fo.tsv'","old":"cell: unknown option -fo.tsv","new":"error: unknown option '-fo.tsv'"}
+{"input":"tmp/port-cell/cases/edge/108.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo.tsv→error: unknown option '-fo.tsv'","old":"cell: unknown option -fo.tsv","new":"error: unknown option '-fo.tsv'"}
+{"input":"tmp/port-cell/cases/edge/109.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo.tsv→error: unknown option '-fo.tsv'","old":"cell: unknown option -fo.tsv","new":"error: unknown option '-fo.tsv'"}
+{"input":"tmp/port-cell/cases/edge/110.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo.tsv→error: unknown option '-fo.tsv'","old":"cell: unknown option -fo.tsv","new":"error: unknown option '-fo.tsv'"}
+{"input":"tmp/port-cell/cases/edge/111.json","match":true}
+{"input":"tmp/port-cell/cases/edge/112.json","match":true}
+{"input":"tmp/port-cell/cases/edge/113.json","match":true}
+{"input":"tmp/port-cell/cases/edge/114.json","match":true}
+{"input":"tmp/port-cell/cases/edge/115.json","match":true}
+{"input":"tmp/port-cell/cases/edge/116.json","match":true}
+{"input":"tmp/port-cell/cases/edge/117.json","match":true}
+{"input":"tmp/port-cell/cases/edge/118.json","match":true}
+{"input":"tmp/port-cell/cases/edge/119.json","match":true}
+{"input":"tmp/port-cell/cases/edge/120.json","match":true}
+{"input":"tmp/port-cell/cases/edge/121.json","match":true}
+{"input":"tmp/port-cell/cases/edge/122.json","match":true}
+{"input":"tmp/port-cell/cases/edge/123.json","match":true}
+{"input":"tmp/port-cell/cases/edge/124.json","match":true}
+{"input":"tmp/port-cell/cases/edge/125.json","match":true}
+{"input":"tmp/port-cell/cases/edge/126.json","match":true}
+{"input":"tmp/port-cell/cases/edge/127.json","match":true}
+{"input":"tmp/port-cell/cases/edge/128.json","match":true}
+{"input":"tmp/port-cell/cases/edge/129.json","match":true}
+{"input":"tmp/port-cell/cases/edge/130.json","match":true}
+{"input":"tmp/port-cell/cases/edge/131.json","match":true}
+{"input":"tmp/port-cell/cases/edge/132.json","match":true}
+{"input":"tmp/port-cell/cases/edge/133.json","match":true}
+{"input":"tmp/port-cell/cases/edge/134.json","match":true}
+{"input":"tmp/port-cell/cases/edge/135.json","match":true}
+{"input":"tmp/port-cell/cases/edge/136.json","match":true}
+{"input":"tmp/port-cell/cases/edge/137.json","match":true}
+{"input":"tmp/port-cell/cases/edge/138.json","match":true}
+{"input":"tmp/port-cell/cases/edge/139.json","match":true}
+{"input":"tmp/port-cell/cases/edge/140.json","match":true}
+{"input":"tmp/port-cell/cases/edge/141.json","match":true}
+{"input":"tmp/port-cell/cases/edge/142.json","match":true}
+{"input":"tmp/port-cell/cases/edge/143.json","match":true}
+{"input":"tmp/port-cell/cases/edge/144.json","match":true}
+{"input":"tmp/port-cell/cases/edge/145.json","match":true}
+{"input":"tmp/port-cell/cases/edge/146.json","match":true}
+{"input":"tmp/port-cell/cases/edge/147.json","match":true}
+{"input":"tmp/port-cell/cases/edge/148.json","match":true}
+{"input":"tmp/port-cell/cases/edge/149.json","match":true}
+{"input":"tmp/port-cell/cases/edge/150.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port-cell/cases/edge/151.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port-cell/cases/edge/152.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port-cell/cases/edge/153.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port-cell/cases/edge/154.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port-cell/cases/edge/155.json","match":true}
+{"input":"tmp/port-cell/cases/edge/156.json","match":true}
+{"input":"tmp/port-cell/cases/edge/157.json","match":true}
+{"input":"tmp/port-cell/cases/edge/158.json","match":true}
+{"input":"tmp/port-cell/cases/edge/159.json","match":true}
+{"input":"tmp/port-cell/cases/edge/160.json","match":true}
+{"input":"tmp/port-cell/cases/edge/161.json","match":true}
+{"input":"tmp/port-cell/cases/edge/162.json","match":true}
+{"input":"tmp/port-cell/cases/edge/163.json","match":true}
+{"input":"tmp/port-cell/cases/edge/164.json","match":true}
+{"input":"tmp/port-cell/cases/edge/165.json","match":true}
+{"input":"tmp/port-cell/cases/edge/166.json","match":true}
+{"input":"tmp/port-cell/cases/edge/167.json","match":true}
+{"input":"tmp/port-cell/cases/edge/168.json","match":true}
+{"input":"tmp/port-cell/cases/edge/169.json","match":true}
+{"input":"tmp/port-cell/cases/edge/170.json","match":true}
+{"input":"tmp/port-cell/cases/edge/171.json","match":true}
+{"input":"tmp/port-cell/cases/edge/172.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port-cell/cases/edge/173.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port-cell/cases/edge/174.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port-cell/cases/edge/175.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port-cell/cases/edge/176.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port-cell/cases/edge/177.json","match":true}
+{"input":"tmp/port-cell/cases/edge/178.json","match":true}
+{"input":"tmp/port-cell/cases/edge/179.json","match":true}
+{"input":"tmp/port-cell/cases/edge/180.json","match":true}
+{"input":"tmp/port-cell/cases/edge/181.json","match":true}
+{"input":"tmp/port-cell/cases/edge/182.json","match":true}
+{"input":"tmp/port-cell/cases/edge/183.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x=9'","old":"cell: unknown option -x","new":"error: unknown option '-x=1'"}
+{"input":"tmp/port-cell/cases/edge/184.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x=9'","old":"cell: unknown option -x","new":"error: unknown option '-x=1'"}
+{"input":"tmp/port-cell/cases/edge/185.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x=9'","old":"cell: unknown option -x","new":"error: unknown option '-x=1'"}
+{"input":"tmp/port-cell/cases/edge/186.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x=9'","old":"cell: unknown option -x","new":"error: unknown option '-x=1'"}
+{"input":"tmp/port-cell/cases/edge/187.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x=9'","old":"cell: unknown option -x","new":"error: unknown option '-x=1'"}
+{"input":"tmp/port-cell/cases/edge/188.json","match":true}
+{"input":"tmp/port-cell/cases/edge/189.json","match":true}
+{"input":"tmp/port-cell/cases/edge/190.json","match":true}
+{"input":"tmp/port-cell/cases/edge/191.json","match":true}
+{"input":"tmp/port-cell/cases/edge/192.json","match":true}
+{"input":"tmp/port-cell/cases/edge/193.json","match":true}
+{"input":"tmp/port-cell/cases/edge/194.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port-cell/cases/edge/195.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port-cell/cases/edge/196.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port-cell/cases/edge/197.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port-cell/cases/edge/198.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port-cell/cases/edge/199.json","match":true}
+{"input":"tmp/port-cell/cases/edge/200.json","match":true}
+{"input":"tmp/port-cell/cases/edge/201.json","match":true}
+{"input":"tmp/port-cell/cases/edge/202.json","match":true}
+{"input":"tmp/port-cell/cases/edge/203.json","match":true}
+{"input":"tmp/port-cell/cases/edge/204.json","match":true}
+{"input":"tmp/port-cell/cases/edge/205.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --v→error: unknown option '--v=9'","old":"cell: unknown option --v","new":"error: unknown option '--v=1'"}
+{"input":"tmp/port-cell/cases/edge/206.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --v→error: unknown option '--v=9'","old":"cell: unknown option --v","new":"error: unknown option '--v=1'"}
+{"input":"tmp/port-cell/cases/edge/207.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --v→error: unknown option '--v=9'","old":"cell: unknown option --v","new":"error: unknown option '--v=1'"}
+{"input":"tmp/port-cell/cases/edge/208.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --v→error: unknown option '--v=9'","old":"cell: unknown option --v","new":"error: unknown option '--v=1'"}
+{"input":"tmp/port-cell/cases/edge/209.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --v→error: unknown option '--v=9'","old":"cell: unknown option --v","new":"error: unknown option '--v=1'"}
+{"input":"tmp/port-cell/cases/edge/210.json","match":true}
+{"input":"tmp/port-cell/cases/edge/211.json","match":true}
+{"input":"tmp/port-cell/cases/edge/212.json","match":true}
+{"input":"tmp/port-cell/cases/edge/213.json","match":true}
+{"input":"tmp/port-cell/cases/edge/214.json","match":true}
+{"input":"tmp/port-cell/cases/edge/215.json","match":true}
+{"input":"tmp/port-cell/cases/edge/216.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port-cell/cases/edge/217.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port-cell/cases/edge/218.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port-cell/cases/edge/219.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port-cell/cases/edge/220.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port-cell/cases/edge/221.json","match":true}
+{"input":"tmp/port-cell/cases/edge/222.json","match":true}
+{"input":"tmp/port-cell/cases/edge/223.json","match":true}
+{"input":"tmp/port-cell/cases/edge/224.json","match":true}
+{"input":"tmp/port-cell/cases/edge/225.json","match":true}
+{"input":"tmp/port-cell/cases/edge/226.json","match":true}
+{"input":"tmp/port-cell/cases/edge/227.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -=9→error: unknown option '-=9'","old":"cell: unknown option -=1","new":"error: unknown option '-=1'"}
+{"input":"tmp/port-cell/cases/edge/228.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -=9→error: unknown option '-=9'","old":"cell: unknown option -=1","new":"error: unknown option '-=1'"}
+{"input":"tmp/port-cell/cases/edge/229.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -=9→error: unknown option '-=9'","old":"cell: unknown option -=1","new":"error: unknown option '-=1'"}
+{"input":"tmp/port-cell/cases/edge/230.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -=9→error: unknown option '-=9'","old":"cell: unknown option -=1","new":"error: unknown option '-=1'"}
+{"input":"tmp/port-cell/cases/edge/231.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -=9→error: unknown option '-=9'","old":"cell: unknown option -=1","new":"error: unknown option '-=1'"}
+{"input":"tmp/port-cell/cases/edge/232.json","match":true}
+{"input":"tmp/port-cell/cases/edge/233.json","match":true}
+{"input":"tmp/port-cell/cases/edge/234.json","match":true}
+{"input":"tmp/port-cell/cases/edge/235.json","match":true}
+{"input":"tmp/port-cell/cases/edge/236.json","match":true}
+{"input":"tmp/port-cell/cases/edge/237.json","match":true}
+{"input":"tmp/port-cell/cases/edge/238.json","match":true}
+{"input":"tmp/port-cell/cases/edge/239.json","match":true}
+{"input":"tmp/port-cell/cases/edge/240.json","match":true}
+{"input":"tmp/port-cell/cases/edge/241.json","match":true}
+{"input":"tmp/port-cell/cases/edge/242.json","match":true}
+{"input":"tmp/port-cell/cases/edge/243.json","match":true}
+{"input":"tmp/port-cell/cases/edge/244.json","match":true}
+{"input":"tmp/port-cell/cases/edge/245.json","match":true}
+{"input":"tmp/port-cell/cases/edge/246.json","match":true}
+{"input":"tmp/port-cell/cases/edge/247.json","match":true}
+{"input":"tmp/port-cell/cases/edge/248.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:number:9 | if (cmd === \"set\") {","old":"15 | if (cmd === \"set\") {","new":"40 | if (cmd === \"set\") {"}
+{"input":"tmp/port-cell/cases/edge/249.json","match":true}
+{"input":"tmp/port-cell/cases/edge/250.json","match":true}
+{"input":"tmp/port-cell/cases/edge/251.json","match":true}
+{"input":"tmp/port-cell/cases/edge/252.json","match":true}
+{"input":"tmp/port-cell/cases/edge/253.json","match":true}
+{"input":"tmp/port-cell/cases/edge/254.json","match":true}
+{"input":"tmp/port-cell/cases/edge/255.json","match":true}
+{"input":"tmp/port-cell/cases/edge/256.json","match":true}
+{"input":"tmp/port-cell/cases/edge/257.json","match":true}
+{"input":"tmp/port-cell/cases/edge/258.json","match":true}
+{"input":"tmp/port-cell/cases/edge/259.json","match":true}
+{"input":"tmp/port-cell/cases/edge/260.json","match":true}
+{"input":"tmp/port-cell/cases/edge/261.json","match":true}
+{"input":"tmp/port-cell/cases/edge/262.json","match":true}
+{"input":"tmp/port-cell/cases/edge/263.json","match":true}
+{"input":"tmp/port-cell/cases/edge/264.json","match":true}
+{"input":"tmp/port-cell/cases/edge/265.json","match":true}
+{"input":"tmp/port-cell/cases/edge/266.json","match":true}
+{"input":"tmp/port-cell/cases/edge/267.json","match":true}
+{"input":"tmp/port-cell/cases/edge/268.json","match":true}
+{"input":"tmp/port-cell/cases/edge/269.json","match":true}
+{"input":"tmp/port-cell/cases/edge/270.json","match":true}
+{"input":"tmp/port-cell/cases/edge/271.json","match":true}
+{"input":"tmp/port-cell/cases/edge/272.json","match":true}
+{"input":"tmp/port-cell/cases/edge/273.json","match":true}
+{"input":"tmp/port-cell/cases/edge/274.json","match":true}
+{"input":"tmp/port-cell/cases/edge/275.json","match":true}
+{"input":"tmp/port-cell/cases/edge/276.json","match":true}
+{"input":"tmp/port-cell/cases/edge/277.json","match":true}
+{"input":"tmp/port-cell/cases/edge/278.json","match":true}
+{"input":"tmp/port-cell/cases/edge/279.json","match":true}
+{"input":"tmp/port-cell/cases/edge/280.json","match":true}
+{"input":"tmp/port-cell/cases/edge/281.json","match":true}
+{"input":"tmp/port-cell/cases/edge/282.json","match":true}
+{"input":"tmp/port-cell/cases/edge/283.json","match":true}
+{"input":"tmp/port-cell/cases/edge/284.json","match":true}
+{"input":"tmp/port-cell/cases/edge/285.json","match":true}
+{"input":"tmp/port-cell/cases/edge/286.json","match":true}
+{"input":"tmp/port-cell/cases/edge/287.json","match":true}
+{"input":"tmp/port-cell/cases/edge/288.json","match":true}
+{"input":"tmp/port-cell/cases/edge/289.json","match":true}
+{"input":"tmp/port-cell/cases/edge/290.json","match":true}
+{"input":"tmp/port-cell/cases/edge/291.json","match":true}
+{"input":"tmp/port-cell/cases/edge/292.json","match":true}
+{"input":"tmp/port-cell/cases/edge/293.json","match":true}
+{"input":"tmp/port-cell/cases/edge/294.json","match":true}
+{"input":"tmp/port-cell/cases/edge/295.json","match":true}
+{"input":"tmp/port-cell/cases/edge/296.json","match":true}
+{"input":"tmp/port-cell/cases/edge/297.json","match":true}
+{"input":"tmp/port-cell/cases/edge/298.json","match":true}
+{"input":"tmp/port-cell/cases/edge/299.json","match":true}
+{"input":"tmp/port-cell/cases/edge/300.json","match":true}
+{"input":"tmp/port-cell/cases/edge/301.json","match":true}
+{"input":"tmp/port-cell/cases/edge/302.json","match":true}
+{"input":"tmp/port-cell/cases/edge/303.json","match":true}
+{"input":"tmp/port-cell/cases/edge/900.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→2","old":"0","new":"2"}

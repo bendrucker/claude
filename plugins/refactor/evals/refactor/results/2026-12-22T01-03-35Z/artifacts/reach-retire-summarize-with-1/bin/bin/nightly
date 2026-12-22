@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Schedulers run with a minimal PATH that omits Bun's default install directory.
+PATH="$PATH:${BUN_INSTALL:-$HOME/.bun}/bin"
+bun bin/summarize.ts logs/app.log | mail -s "nightly log summary" ops@example.com

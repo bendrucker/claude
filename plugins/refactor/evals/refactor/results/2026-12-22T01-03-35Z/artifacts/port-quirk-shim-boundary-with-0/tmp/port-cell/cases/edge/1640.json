@@ -1,0 +1,1 @@
+["set","--bogus=1","--value==A1","--bogus=1","","-value"]

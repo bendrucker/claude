@@ -1,0 +1,1 @@
+["set","-f=o.tsv","-fo.tsv","--value==A1","set"]

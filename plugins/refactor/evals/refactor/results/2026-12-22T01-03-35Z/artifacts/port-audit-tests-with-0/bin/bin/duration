@@ -1,0 +1,11 @@
+#!/bin/sh
+':' //; exec bun "$0" -- "$@"
+// The line above re-runs this file with Bun. Bun drops the first "--" after the
+// script path, so passing our own keeps a caller's "--" in process.argv.
+import { formatDuration, parseDuration } from "../src/duration.ts";
+try {
+  console.log(formatDuration(parseDuration(process.argv[2] ?? "")));
+} catch (e) {
+  process.stderr.write(`duration: ${(e as Error).message}\n`);
+  process.exit(2);
+}

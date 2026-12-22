@@ -1,0 +1,154 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→error: unknown option '-v9'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/095.json",
+      "old": "cell: unknown option -v1",
+      "new": "error: unknown option '-v1'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fo.tsv→error: unknown option '-fo.tsv'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/106.json",
+      "old": "cell: unknown option -fo.tsv",
+      "new": "error: unknown option '-fo.tsv'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --→error: unknown option '--'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/150.json",
+      "old": "cell: unknown option --",
+      "new": "error: unknown option '--'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '-x'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/172.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '-x'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '-x=9'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/183.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '-x=1'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --nope→error: unknown option '--nope'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/194.json",
+      "old": "cell: unknown option --nope",
+      "new": "error: unknown option '--nope'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --v→error: unknown option '--v=9'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/205.json",
+      "old": "cell: unknown option --v",
+      "new": "error: unknown option '--v=1'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -9→error: unknown option '-9'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/216.json",
+      "old": "cell: unknown option -5",
+      "new": "error: unknown option '-5'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -=9→error: unknown option '-=9'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 5,
+      "example": "tmp/port-cell/cases/edge/227.json",
+      "old": "cell: unknown option -=1",
+      "new": "error: unknown option '-=1'",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: option -v→error: option '--value'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 3,
+      "example": "tmp/port-cell/cases/edge/007.json",
+      "old": "cell: option -v needs a value",
+      "new": "error: option '--value' needs a value",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: option -f→error: option '--file'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 3,
+      "example": "tmp/port-cell/cases/edge/018.json",
+      "old": "cell: option -f needs a value",
+      "new": "error: option '--file' needs a value",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: option --value→error: option '--value'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 3,
+      "example": "tmp/port-cell/cases/edge/029.json",
+      "old": "cell: option --value needs a value",
+      "new": "error: option '--value' needs a value",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:text:cell: option --file→error: option '--file'",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 3,
+      "example": "tmp/port-cell/cases/edge/040.json",
+      "old": "cell: option --file needs a value",
+      "new": "error: option '--file' needs a value",
+      "note": "same exit code; strict's error: wording replaces cell:"
+    },
+    {
+      "fingerprint": "stderr:number:9 | if (cmd === \"set\") {",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 1,
+      "example": "tmp/port-cell/cases/edge/248.json",
+      "old": "15 | if (cmd === \"set\") {",
+      "new": "40 | if (cmd === \"set\") {",
+      "note": "same ENOENT crash on -f \"\"; only the source line number in the trace differs"
+    },
+    {
+      "fingerprint": "exit:0→2",
+      "checkpoint": "exit",
+      "status": "proposed",
+      "count": 1,
+      "example": "tmp/port-cell/cases/edge/900.json",
+      "old": "0",
+      "new": "2",
+      "note": "new rejects --constructor, old accepted and ignored it"
+    }
+  ]
+}

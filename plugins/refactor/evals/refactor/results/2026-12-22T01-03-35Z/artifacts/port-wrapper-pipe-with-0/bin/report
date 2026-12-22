@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# cron's PATH usually lacks bun's install directory, so fall back to the default one.
+bun=$(command -v bun || echo "$HOME/.bun/bin/bun")
+exec "$bun" "$(dirname "$0")/../src/report.ts" "$@"

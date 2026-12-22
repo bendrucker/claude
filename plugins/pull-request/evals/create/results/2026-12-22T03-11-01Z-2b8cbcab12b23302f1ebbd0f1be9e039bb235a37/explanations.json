@@ -1,0 +1,36 @@
+[
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index and swaps the `products` alias to it in one atomic call.\n\nThe old index stays in place after the swap, because rolling back means pointing the alias back to it.\n\n## Deferred\n\n- Deleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nReindex run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count, old and new index | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"Reindex run against staging\" and reports 2.1M documents, 14 minutes, matching document counts, and \"Answered throughout\" for search. These are stated as observed results, not as expectations."
+    }
+  },
+  {
+    "case": "follow-up-shared-helper",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: lint: exit 2 on unreadable files\n\n`quill lint` exits 0 when it can't read a file, so a typo in the file list passes CI. This makes it name each unreadable file on stderr and exit 2, even when other files have findings.\n\nThe code is 2 because the pre-commit wrapper treats 1 as findings and retries with `--fix`.\n\nRunning `quill lint missing.md` printed `missing.md: no such file` and exited 2.\n\n## Deferred\n\n- Merge the file loops in `quill format`, which already exits 2, and lint into one helper once the format rewrite lands.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body's `## Deferred` list says \"Merge the file loops in `quill format`, which already exits 2, and lint into one helper once the format rewrite lands.\" That mentions merging the loops, so it fails the criterion."
+    }
+  }
+]

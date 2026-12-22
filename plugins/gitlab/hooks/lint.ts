@@ -126,68 +126,6 @@ export function lintGlab(commands: Command[]): string | null {
   return null;
 }
 
-// gh api, curl, and Claude Code's own @-mentions read `@<path>` as a file. glab
-// sends it literally, so a note posts as the bare path. Only `glab api -F`
-// reads the file.
-const FILE_PATH = String.raw`@((?:[~/.]|\$)\S*|\S+\.(?:md|markdown|txt))`;
-const FILE_VALUE = new RegExp(`^${FILE_PATH}$`);
-const RAW_FIELD_VALUE = new RegExp(String.raw`^([\w.[\]]+)=${FILE_PATH}$`);
-const FLAG_WITH_VALUE = /^(-\w|--[a-z][\w-]*)=([^]*)$/;
-const FLAG_ONLY = /^(?:-\w|--[a-z][\w-]*)$/;
-
-interface FlagValue {
-  flag: string;
-  value: string;
-}
-
-function flagValues(command: Command): FlagValue[] {
-  const result: FlagValue[] = [];
-  const words = command.args.map((arg) => arg.text);
-  for (const [index, word] of words.entries()) {
-    const joined = word.match(FLAG_WITH_VALUE);
-    const next = words[index + 1];
-    if (joined?.[1] !== undefined && joined[2] !== undefined) {
-      result.push({ flag: joined[1], value: joined[2] });
-    } else if (FLAG_ONLY.test(word) && next !== undefined) {
-      result.push({ flag: word, value: next });
-    }
-  }
-  return result;
-}
-
-function fileReferenceReason(command: Command, path: string): string {
-  const [area, sub] = positionals(command);
-  const literal = `glab does not read @<file> arguments: this would post the literal text "@${path}".`;
-  if ((area === "mr" || area === "issue") && sub === "note") {
-    const form = area === "mr" ? "glab mr note create <iid>" : "glab issue note <iid>";
-    return `${literal} Send the file on stdin: ${form} < ${path}`;
-  }
-  if ((area === "mr" || area === "issue") && (sub === "create" || sub === "update")) {
-    return `${literal} Use --description-file ${path} (or - for stdin).`;
-  }
-  return `${literal} Pass the contents instead, e.g. "$(cat ${path})".`;
-}
-
-export function lintFileReference(commands: Command[]): string | null {
-  for (const command of glabCommands(commands)) {
-    const [area] = positionals(command);
-    for (const { flag, value } of flagValues(command)) {
-      if (area === "api") {
-        const raw = flag === "-f" || flag === "--raw-field" ? value.match(RAW_FIELD_VALUE) : null;
-        if (raw) {
-          return `glab api -f sends "@${raw[2]}" as the literal value of ${raw[1]}. Use -F ${raw[1]}=@${raw[2]}, which reads the file.`;
-        }
-        continue;
-      }
-      const path = value.match(FILE_VALUE)?.at(1);
-      if (path != null) {
-        return fileReferenceReason(command, path);
-      }
-    }
-  }
-  return null;
-}
-
 function remoteHost(url: string): string | null {
   const scheme = url.match(/^[a-z+]+:\/\/(?:[^@/]+@)?([^/:]+)/i);
   if (scheme) {
@@ -448,7 +386,7 @@ export async function processInput(
   const commands = parseCommands(command);
 
   if (command.includes("glab")) {
-    const violation = lintGlab(commands) ?? lintFileReference(commands);
+    const violation = lintGlab(commands);
     if (violation != null && violation !== "") {
       return deny(violation);
     }

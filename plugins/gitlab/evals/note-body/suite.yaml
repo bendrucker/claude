@@ -3,4 +3,5 @@ stage:
   - packages/eval-stubs
   - plugins/gitlab/evals/note-body/check.ts
 graders:
-  note-sent: "*"
+  note-sent: ["!thread-replies"]
+  no-literal-path: "*"

@@ -5,6 +5,7 @@
 user/skills/rex/
 .prek/
 node_modules/
+/tmp/
 .DS_Store
 **/fixtures/
 # The comments plugin's eval corpus is committed labeled data. Re-include it

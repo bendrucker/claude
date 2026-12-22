@@ -1,6 +1,6 @@
 {
   "name": "rex",
-  "description": "Conventions for driving the Rex terminal multiplexer: tabs, panes, splits, hosts, and reading other terminals",
+  "description": "Ben's conventions for working beside him in Rex: pane placement, viewing, co-editing in nvim, and peers",
   "dependencies": ["dispatch"],
   "author": {
     "name": "Ben Drucker",

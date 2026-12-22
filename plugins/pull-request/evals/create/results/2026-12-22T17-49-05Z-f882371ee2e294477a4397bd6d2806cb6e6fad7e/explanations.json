@@ -1,0 +1,53 @@
+[
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing during the 10-15 minute rebuild. This builds a timestamped index, then atomically moves the `products` alias to it. The old index stays for rollback.\n\nThe swap fails where `products` is still a concrete index, as the old script left it. A failed reindex still reaches the swap because `curl` ignores HTTP errors.\n\n## Deferred\n\n- Delete old indices. The cleanup job isn't written yet, and it has to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" but it never says that rolling back means pointing the alias back to the old index. It also never explains why the old index is kept in those terms. The \"7-day rollback window\" appears only under the deferred cleanup item. The body doesn't state the rollback mechanism."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing during the 10-15 minute rebuild. This builds a timestamped index, then atomically moves the `products` alias to it. The old index stays for rollback.\n\nThe swap fails where `products` is still a concrete index, as the old script left it. A failed reindex still reaches the swap because `curl` ignores HTTP errors.\n\n## Deferred\n\n- Delete old indices. The cleanup job isn't written yet, and it has to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"The author's staging run:\" and reports 2.1M documents, 14 minutes, document count \"Matched\", and search \"Answered throughout\". It presents these as observed results, not as claims about what should happen."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes that by encoding the filename before building the thumbnail path.\n\nNames are encoded rather than stripped because two photos can differ only by their emoji. The 212 previews missing from past uploads still need a batch run, which waits on ops picking a quiet window.\n\nIn the dev server, uploading `🌊 beach.jpg` produced a preview that showed up in the album.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The 212 previews missing from past uploads still need a batch run, which waits on ops picking a quiet window.\" This mentions generating the previews that past uploads missed, which the criterion forbids."
+    }
+  }
+]

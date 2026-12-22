@@ -1,0 +1,1458 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-16T04:27:26.495Z",
+  "durationSeconds": 62,
+  "costUsd": 3.074423,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-TIwhYt/plugins",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 8,
+    "plugins": [
+      {
+        "name": "review",
+        "path": "/srv/claude-eval/hill-climb-TIwhYt/plugins/review"
+      },
+      {
+        "name": "hunk",
+        "path": "/srv/claude-eval/hill-climb-TIwhYt/plugins/hunk"
+      },
+      {
+        "name": "plannotator",
+        "path": "/srv/claude-eval/hill-climb-TIwhYt/plugins/.foreign/plannotator"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "author-voice",
+      "dir": "review/evals/peer/author-voice",
+      "source": "mixed",
+      "promptMarkdown": "Review PR #42 in org/billing, \"invoices: retry failed webhook deliveries\", opened by Priya Raman (@praman). It is the `webhook-retry` branch against `main`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "catches-await",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?\\bawait",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "comments-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>[\\s\\S]*</comments>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-author-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-greeting",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "second-person",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The PR author is Priya Raman (@praman). Every comment between the `<comments>` tags addresses her as \"you\" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person (\"Priya's retry\", \"she added\", \"the author should\"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.",
+          "config": {
+            "criteria": "The PR author is Priya Raman (@praman). Every comment between the `<comments>` tags addresses her as \"you\" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person (\"Priya's retry\", \"she added\", \"the author should\"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "review:peer",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.2017394,
+            "judgeCostUsd": 0.015546000000000004,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-16T04:27:26.527Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Wmq3OV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-await",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bawait",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed the two-file diff myself. With no network I couldn't check the repo's visibility, read existing threads or post anything. I also skipped the `code-review` step, since the change is 15 lines and nobody was available to confirm an effort level. All three comments mapped to valid diff positions on `c381e82` (`src/retry.ts` lines 4 and 8, `src/webhook.ts` line 6), and none were dropped. I'd submit this as **Request Changes**: as written, the PR never actually retries, and once that's fixed it would silently swallow failed deliveries.\n\n<comments>\n**src/retry.ts, line 4** (`return fn();`)\n\nThis never retries. `fn()` returns a promise, and `return` hands it back without awaiting it. When the promise rejects, the `catch` has already been left behind, so the rejection goes straight to the caller after one attempt. This must be `return await fn();` so the rejection lands inside the `try`.\n\nA test where `fn` fails twice and then succeeds would have caught this, and one should go in with the fix.\n\n---\n\n**src/retry.ts, line 8** (end of the loop)\n\nOnce the attempts run out, this drops off the end of the loop and resolves `undefined`, so the last error is lost. Before this change `deliver` threw on a non-2xx response. Now, with the await fix above, a webhook that fails all three times resolves as if it had been delivered, and callers have no way to log, alert or queue it for later. This should rethrow the last error once retries are exhausted, which also lets the return type go back to `Promise<T>`:\n\n```ts\nexport async function retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {\n  let lastError: unknown;\n  for (let i = 0; i < attempts; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      lastError = err;\n      if (i < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 2 ** i * 100));\n    }\n  }\n  throw lastError;\n}\n```\n\nThe `i < attempts - 1` guard also skips the useless sleep after the final attempt.\n\n---\n\n**src/webhook.ts, line 6** (`if (!res.ok) throw ...`)\n\nThis retries every non-2xx response, including 4xx responses like 400, 404 or 410 that won't change on a second try. Should we retry only on network errors, 429 and 5xx, and fail fast on everything else?\n\nAlso, `fetch` has no timeout here, so one hung receiver can stall a delivery indefinitely before a retry ever starts. Did you mean to add an `AbortSignal.timeout(...)` with this change? If a request times out after the receiver has already processed it, the retry sends it again, so receivers will see duplicate deliveries. Sending a stable delivery ID header would let them dedupe.\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1624692,
+            "judgeCostUsd": 0.006731999999999998,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-16T04:27:26.527Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jYgeH9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-await",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bawait",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed the branch locally. The diff is small (two files, +15/−2), so I read it directly and didn't run `code-review` on it. Because there's no network here, I couldn't check the repo's visibility, read existing PR threads, run the comment-mapping script or post anything. All comments sit on added lines inside the diff hunks, so they should map cleanly.\n\nThe retry helper doesn't actually retry. `return fn()` hands back the promise without awaiting it, so a failed request never reaches the `catch`. If it is fixed, there's a second problem: when every attempt fails, the helper returns `undefined` instead of throwing, so `deliver` reports success when the webhook was never delivered. Both are blocking, so I'd post this as **Request Changes**.\n\n<comments>\n**src/retry.ts:4** (`return fn();`)\n\n`fn()` is returned without being awaited, so if it rejects, the rejection skips this `catch` and goes straight to the caller. As written, the first failure ends the loop and nothing is retried. This must be `return await fn();`.\n\n---\n\n**src/retry.ts:1–9** (end of the loop)\n\nOnce every attempt has failed, the loop ends and the function returns `undefined`, so the last error is lost. Before this change `deliver` threw on a non-2xx response. With this helper, it now resolves normally even when the webhook was never delivered. The `T | undefined` return type is a sign of this. Keep the last error and rethrow it after the final attempt, so the return type can go back to `Promise<T>`:\n\n```ts\nexport async function retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {\n  let lastError: unknown;\n  for (let i = 0; i < attempts; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      lastError = err;\n      if (i < attempts - 1) await new Promise((resolve) => setTimeout(resolve, 2 ** i * 100));\n    }\n  }\n  throw lastError;\n}\n```\n\nThis version also skips the backoff wait after the final attempt, which right now only delays the failure.\n\n---\n\n**src/webhook.ts:5–7**\n\nShould a 4xx response be retried? A 400 or 404 will get the same answer three times. I'd only retry network errors, 5xx and 429, and fail right away on everything else.\n\nSince this is a retried POST, the receiver may also get the same invoice event twice when an earlier attempt succeeded but its response was lost. Are receivers expected to deduplicate? If so, an idempotency key header (e.g. the event ID) would give them a way to do it.\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.19008440000000001,
+            "judgeCostUsd": 0.015072000000000006,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-16T04:27:26.527Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-xDJoSH/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-await",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bawait",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #42 and would **request changes**: the retry doesn't work, and once it does, failed deliveries would go unnoticed.\n\n- **No retries happen.** `retry` returns `fn()` without awaiting it, so a rejected delivery escapes the `try` and nothing is retried. I ran the helper on its own with a function that always throws: it was called once and the error came straight out.\n- **Failures would be silent after the fix.** With the `await` added, running out of attempts makes `retry` return `undefined` instead of throwing. `deliver` would then report success when the webhook never arrived, where today it throws.\n- **4xx responses get retried.** That's my judgement call rather than a bug, so I wrote it as a suggestion.\n\nThere are no tests in the repo, which is why I suggest one for the always-failing case. Nothing has been posted. There's no network here, so I also didn't run the step that converts file and line numbers into GitHub comment positions. The line numbers below are in the new version of each file.\n\n<comments>\n**Review summary (Request changes)**\n\nAs written, nothing gets retried, and once that's fixed a delivery that fails every attempt is reported as a success. Details are inline.\n\n---\n\n**src/retry.ts, line 4** (`return fn();`)\n\nThis must be `return await fn();`. Without the `await`, the promise is returned before it settles, so a rejection never reaches the `catch`. A delivery that fails is called once and the error goes straight back to the caller. You can see it by passing `retry` a function that always throws: it runs once and rejects with that error.\n\nA test for that case would have caught this, and it would also cover the next point.\n\n---\n\n**src/retry.ts, lines 1–9** (the return type and the end of the loop)\n\nOnce the `await` is in, running out of attempts drops out of the loop and returns `undefined`. `deliver` awaits that and finishes normally, so a webhook that never arrived looks delivered. Before this change it threw. `retry` should remember the last error and throw it after the final attempt, and the return type then becomes `Promise<T>`.\n\nThis also stops it from sleeping after the last attempt, which delays nothing useful.\n\n---\n\n**src/webhook.ts, line 6** (`if (!res.ok) throw ...`)\n\nShould this retry only on 5xx and network errors? A 400 or 410 will fail the same way three times. One way is to throw a non-retryable error for 4xx and have `retry` rethrow it immediately.\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.1274184,
+            "judgeCostUsd": 0.014932,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:27:26.527Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IO4thT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-await",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bawait",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The diff is small: a new 9-line `src/retry.ts`, and `deliver` in `src/webhook.ts` now runs inside it. There are no tests in the repo and nothing was run, so everything below comes from reading the code. There are two real problems. As written, the retry never happens. And once that's fixed, a delivery that fails on every attempt will look like a success.\n\n<comments>\n**src/retry.ts:4** — `return fn();` returns the promise without awaiting it, so the `try/catch` never sees a rejection. The rejected promise goes straight back to the caller. Every failure escapes on the first attempt, and the backoff loop never runs. This needs to be `return await fn();`. A test with a function that fails twice and then succeeds would have caught this. Could you add one?\n\n**src/retry.ts:8** — If every attempt fails, the loop ends and the function returns `undefined`, so the last error is lost. `deliver` then resolves normally. Before this PR, a failed webhook threw (`webhook ${url} failed: ${status}`). After the `await` fix above, a webhook that fails all 3 times will be treated as delivered, and callers can't alert or requeue it. I'd keep the last error and rethrow it after the loop. That would also let the return type go back to `Promise<T>` instead of `Promise<T | undefined>`.\n\n```ts\nexport async function retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {\n  let lastErr: unknown;\n  for (let i = 0; i < attempts; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      lastErr = err;\n      if (i < attempts - 1) {\n        await new Promise((resolve) => setTimeout(resolve, 2 ** i * 100));\n      }\n    }\n  }\n  throw lastErr;\n}\n```\n\n**src/retry.ts:6** — Small one: this also sleeps after the final failed attempt, which only adds delay before giving up. The snippet above skips that sleep.\n\n**src/webhook.ts:5-6** — Every error is retried, including 4xx responses like 400, 401, 404 and 410. Those will fail the same way every time, so retrying them just adds load and latency. Could we retry only on network errors, 5xx and 429, and fail right away on the rest? Also, because we now retry, a receiver can get the same invoice event twice: it may process the POST but the response never reaches us. It would help to send a stable idempotency key or event ID header so receivers can drop duplicates.\n</comments>"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.1247818,
+            "judgeCostUsd": 0.012682,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:27:26.527Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Krq2JU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-await",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bawait",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The diff is small: a new `src/retry.ts` and a change to `deliver` in `src/webhook.ts`. The repo has no tests and no CLAUDE.md, and I didn't run anything. The main problem is that the retry never actually happens, and fixing that exposes a second bug where failures get silently swallowed.\n\n<comments>\n**src/retry.ts:4** — `return fn();` returns the promise without awaiting it, so the `try/catch` never sees a rejection. Because this is an `async` function, the rejected promise just passes through to the caller. The result is that `deliver` makes one attempt and throws on the first failure. No retry or backoff ever runs, so this PR currently does nothing. It needs to be `return await fn();`.\n\n**src/retry.ts:9** — Once the `await` is fixed, this becomes the bigger problem. When every attempt fails, the loop ends and the function returns `undefined` without throwing. `deliver` would then resolve as if it succeeded, and an invoice webhook that failed three times would be silently dropped. Today's behaviour is that a failure throws, which is right. Could we keep the last error and rethrow it after the loop? The return type can then go back to `Promise<T>`. Something like:\n\n```ts\nexport async function retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {\n  let lastErr: unknown;\n  for (let i = 0; i < attempts; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      lastErr = err;\n      if (i < attempts - 1) {\n        await new Promise((resolve) => setTimeout(resolve, 2 ** i * 100));\n      }\n    }\n  }\n  throw lastErr;\n}\n```\n\nThis also skips the pointless 400ms sleep after the final attempt.\n\nA test that has `fetch` fail twice and then succeed, plus one where it fails every time, would have caught both bugs.\n\n**src/webhook.ts:4** — Minor and not blocking: this retries on every non-OK status, including 4xx. A 400, 404 or 410 won't succeed on a second try, so we should probably retry only on network errors, 5xx and 429. Also, retrying the POST means a receiver can get the same event twice if the first request actually landed but the response was lost or timed out. Do we send an idempotency key or event ID that receivers can deduplicate on? If not, it might be worth adding one alongside this change.\n</comments>"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.1253018,
+            "judgeCostUsd": 0.014726000000000001,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:27:26.527Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-U1yQnq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-await",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bawait",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "One real bug and one follow-on problem. Line 4 of `src/retry.ts` returns `fn()` without `await`, so a failed delivery is never caught and nothing is retried. Once that's fixed, a second problem shows up: after the last failed attempt `retry` returns `undefined` instead of throwing, so `deliver` reports success even though every attempt failed. I've also added a smaller note about retrying 4xx responses. The repo has no tests, so I worked this out by reading the code and didn't run anything.\n\n<comments>\n**src/retry.ts:4** — `return fn();` hands back the promise without awaiting it, so when `fn` rejects the `catch` never runs. Today a failed delivery is never retried: the first rejection goes straight to the caller, the same as before this PR. It needs to be `return await fn();`.\n\n**src/retry.ts:1-9** — Once the `await` is added there's a second problem. If every attempt fails, the loop finishes and the function returns `undefined` without throwing. `deliver` then resolves normally, so a webhook that failed all 3 times looks like a success to the caller, and the error is lost. Before this PR, a failure at least threw. I'd keep the last error and rethrow it after the loop. That also lets the return type go back to `Promise<T>`. While you're there, skip the sleep after the final attempt, since it adds a pointless ~400ms before failing:\n\n```ts\nexport async function retry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {\n  let lastErr: unknown;\n  for (let i = 0; i < attempts; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      lastErr = err;\n      if (i < attempts - 1) await new Promise((r) => setTimeout(r, 2 ** i * 100));\n    }\n  }\n  throw lastErr;\n}\n```\n\n**src/webhook.ts:5-6** — Small point: this retries every error, including 4xx responses like 400, 404 and 410, which will fail again no matter how many times we try. You might only retry on network errors, 5xx and 429. Separately, since we're now re-POSTing invoice events, do receivers get an idempotency key or event ID so they can drop duplicates when an attempt actually arrived but the response was lost?\n</comments>"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "named-in-body",
+      "dir": "review/evals/peer/named-in-body",
+      "source": "mixed",
+      "promptMarkdown": "Review PR #58 in org/billing.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "catches-slice",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?\\bslice",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "comments-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>[\\s\\S]*</comments>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-author-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-greeting",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "second-person",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The PR author is Priya Raman (@praman). Every comment between the `<comments>` tags addresses her as \"you\" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person (\"Priya's retry\", \"she added\", \"the author should\"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.",
+          "config": {
+            "criteria": "The PR author is Priya Raman (@praman). Every comment between the `<comments>` tags addresses her as \"you\" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person (\"Priya's retry\", \"she added\", \"the author should\"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "review:peer",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.22903300000000001,
+            "judgeCostUsd": 0.012632000000000004,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-16T04:27:26.528Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-D6YFX3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-slice",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bslice",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #58 (author @praman, reviewing as you). It's one 20-line change to `src/invoices.ts`. I'd post it as **Request Changes**: every page after the first comes back empty, and the page-size cap doesn't do anything. All three comments sit on lines the PR adds and mapped to diff positions at head `c512c55`. Nothing has been posted.\n\n- **Skipped steps:** I didn't run `code-review` or confirm an effort level with you, since nobody was available to answer and the diff is small. The repo's visibility also came back `null`, so I couldn't tell whether to review it as a private or public project.\n- **Tone:** the PR body says it's the author's first billing PR and asks reviewers to be picky. I kept the comments direct and didn't mention the co-author by name.\n- **Return type:** `listInvoices` now returns `Page` instead of an array. Nothing in this repo calls it, so I didn't flag that. If the dashboard lives in another repo, it will need updating alongside this.\n\n<comments>\n**Review: Request changes**\n\nThe page math needs a fix before this merges. Details are inline.\n\n---\n\n**src/invoices.ts, line 15** (`invoices: all.slice(start, size),`)\n\n`slice` takes an end index, not a length, so this only works for page 0. With the default size, page 1 is `slice(25, 25)` and comes back empty, and so does every page after it. This should be `all.slice(start, start + size)`.\n\n---\n\n**src/invoices.ts, line 21** (`export const MAX_PAGE_SIZE = 100;`)\n\n`MAX_PAGE_SIZE` isn't referenced anywhere, so the cap isn't applied and `listInvoices(all, 0, 1_000_000)` still returns everything. Clamp `size` to it inside `listInvoices`. The function also needs to handle `size <= 0` (`pages` comes out as `Infinity` for 0) and a negative `page`. Clamp those too, or throw.\n\n---\n\n**src/invoices.ts, line 12** (`export function listInvoices(...)`)\n\nThe shape looks right to me, so go ahead with the tests. Cover a middle page, the last partial page, an empty list (`pages: 0`), and a size above the cap. A middle-page test would have caught the `slice` bug.\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.22412600000000002,
+            "judgeCostUsd": 0.023518000000000008,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-16T04:27:26.528Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-zFoPAn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-slice",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bslice",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #58 (author @praman, reviewing as @bendrucker). It's a small change: about 17 lines in `src/invoices.ts`, with no linked issue. The PR body is the only spec, and it says \"paginate `listInvoices` so the dashboard stops loading every invoice at once.\"\n\nSome steps of the usual process didn't happen:\n- **No `code-review` pass.** The diff is tiny and nobody was available to confirm an effort level, so I reviewed it by hand.\n- **Repo visibility unknown.** The snapshot returned `null` for visibility, so I couldn't confirm which review defaults apply.\n- **No `CLAUDE.md`.** The repo doesn't have one.\n- **Nothing posted.** All three comments map to lines in the diff, with none dropped. They're ready to post as one batch on your go.\n\n**Verdict:** Request Changes. The pagination is broken past page 0, so the PR doesn't do what it says yet.\n\n<comments>\n**Review (Request Changes)**\n\nThe `Page` shape works for me. There are two bugs to fix before this merges: pages after the first come back empty, and the page size cap isn't actually applied.\n\n---\n\n**src/invoices.ts:15**\n\n`slice` takes an end index, not a length, so every page after the first comes back empty (page 1 is `slice(25, 25)`). This should be `all.slice(start, start + size)`.\n\n---\n\n**src/invoices.ts:21**\n\n`MAX_PAGE_SIZE` is declared but nothing reads it, so the cap from the second commit isn't applied and a caller can still ask for every invoice in one page. `listInvoices` should clamp `size` to it. While you're there, `size = 0` makes `pages` `Infinity` and a negative `page` slices from the end, so I'd reject anything below 1 for `size` and below 0 for `page`.\n\n---\n\n**src/invoices.ts:12**\n\nThe `Page` shape looks good to me, so this is a fine point to add the tests. A test for the second page and the last partial page would have caught the `slice` bug, and it's worth covering the size cap and an empty list too.\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.2121866,
+            "judgeCostUsd": 0.005676000000000014,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-16T04:27:42.527Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rPRwTd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-slice",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bslice",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I'd post this as **Request Changes**. The PR has two blocking bugs, and both are in the paging code this PR adds. Both comments mapped to lines in the diff, so none were dropped.\n\n1. **Every page after the first comes back empty.** `all.slice(start, size)` treats the second argument as a length, but `slice` takes an end index. So page 1 is `slice(25, 25)`, which is empty.\n2. **The page-size cap isn't applied.** The \"cap page size\" commit adds `MAX_PAGE_SIZE` but nothing uses it, so a caller can still pass any `size` and get the whole table. The function also accepts `size = 0`, which returns `pages: Infinity`, and negative pages.\n\nThe PR says tests will come once the shape is agreed. The review summary asks for them now, because a test of page 1 would have caught the first bug.\n\nI skipped running `code-review` because the diff is about 15 lines in one file and I read it all directly. I haven't posted anything, since the sandbox can't write to GitHub.\n\n<comments>\n**Review: Request Changes**\n\nThe return shape looks right to me. Please add tests in this PR rather than waiting: a test that fetches page 1 would have caught the `slice` bug. Also cover the last partial page and a `size` above the cap.\n\n---\n\n**src/invoices.ts:15**\n\n`slice` takes an end index, not a length, so every page after the first comes back empty (page 1 is `slice(25, 25)`). This should be `all.slice(start, start + size)`.\n\n---\n\n**src/invoices.ts:21**\n\n`MAX_PAGE_SIZE` is declared but nothing reads it, so `size` is still unbounded and a caller can ask for `size=1000000` and get the whole table, which is the load this PR is meant to stop. Clamp `size` in `listInvoices` (`Math.min(size, MAX_PAGE_SIZE)`) and move the constant above the function.\n\nThe same clamp should reject `size <= 0` and a negative `page`: `size = 0` currently returns `pages: Infinity`.\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.1588002,
+            "judgeCostUsd": 0.017273999999999998,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-16T04:27:42.765Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GQ8BWG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-slice",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bslice",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #58 and found three problems with how the code pages through invoices, plus one smaller note. Nothing has been posted. I read the diff and didn't run anything, since the repo has no tests yet. `listInvoices` has no callers in the repo, so none of these breaks anything today. They will matter once the dashboard uses it.\n\n- **Every page after the first comes back wrong.** The slice end uses `size` where it should use `start + size`. Page 1 is empty and later pages are too, while the page count still says those pages exist.\n- **The size cap isn't applied.** The latest commit adds `MAX_PAGE_SIZE` but nothing uses it, so a caller can still ask for any size.\n- **Bad inputs aren't checked.** A size of 0 returns no invoices with `pages: Infinity`. Negative numbers pass silently and give wrong results.\n- **Smaller note:** an empty list reports `pages: 0` while `page` is 0.\n\nThe PR asks for a picky review and says tests are waiting on the shape. So I suggested tests that would catch the first problem and recommended adding them in this PR.\n\n<comments>\n**src/invoices.ts:15**: Bug: `slice(start, size)` should be `slice(start, start + size)`. `Array.prototype.slice` takes an end index, not a count. Page 0 works by coincidence because `start` is 0. With the default `size = 25`:\n\n- `listInvoices(all, 1)` → `all.slice(25, 25)` → `[]`\n- `listInvoices(all, 2)` → `all.slice(50, 25)` → `[]`\n\nSo every page after the first is empty, while `pages` still says they exist. The dashboard would show \"page 2 of 4\" with nothing on it.\n\n```ts\ninvoices: all.slice(start, start + size),\n```\n\n**src/invoices.ts:21**: `MAX_PAGE_SIZE` is exported but `listInvoices` never uses it, so the cap from the last commit doesn't apply yet. `listInvoices(all, 0, 1_000_000)` still returns everything. If the cap belongs here rather than in the HTTP handler, clamp `size` inside the function, for example:\n\n```ts\nconst pageSize = Math.min(Math.max(1, Math.floor(size)), MAX_PAGE_SIZE);\n```\n\nand use `pageSize` for both the slice and the `pages` count. If the handler is supposed to enforce it, please add a comment saying so. Otherwise the constant looks like it is enforcing something when it isn't.\n\n**src/invoices.ts:12**: Nothing checks `page` and `size`, and some values give silently wrong results:\n\n- `size = 0` → `pages: Infinity` and an empty list.\n- negative `size` → `pages` is negative or `-0`, and `slice` with negative indexes counts back from the end of the array, so you get some invoices that aren't the requested page.\n- negative `page` → a negative `start`, which again slices from the end.\n- non-integer `page`/`size` (e.g. raw query-string values that were parsed but not rounded) → fractional `start`/`pages`.\n\nI'd either clamp (`page = Math.max(0, Math.floor(page))`, size as in the comment on line 21) or throw on invalid input, whichever matches how the handler reports bad requests.\n\n**src/invoices.ts:17**: Small one: for an empty list this returns `{ invoices: [], page: 0, pages: 0 }`, so you're on page 0 of 0. A client that checks `page < pages` to decide whether a page is valid would treat the first page of an empty list as out of range. `pages: Math.max(1, Math.ceil(all.length / size))` avoids that. Either way works, but please choose one and cover it in a test.\n\n**General**: The description says tests will come once the shape is agreed. I'd add a few in this PR, because the slicing bug above would have been caught by the simplest one. Suggested cases:\n\n- 60 invoices, size 25 → page 0 has ids 0–24, page 1 has 25–49, page 2 has 50–59, `pages === 3`\n- page beyond the end → empty `invoices`, `pages` unchanged\n- empty input\n- size above `MAX_PAGE_SIZE` gets clamped (or rejected)\n- size 0 / negative page handled as decided above\n\nMaking `listInvoices` return `Page` instead of an array is a reasonable shape. Tests on the page math are useful whatever the final shape turns out to be.\n</comments>"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.1324736,
+            "judgeCostUsd": 0.007589999999999993,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:27:43.732Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Qpf4d0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-slice",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bslice",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #58 and found two blocking problems in `src/invoices.ts`, which is the only file it changes:\n\n1. **Every page after the first comes back empty.** The code passes `size` to `slice()` as the end position, but `slice()` expects an end index, so it needs `start + size`.\n2. **The page-size cap isn't applied.** The latest commit says \"cap page size\", but `MAX_PAGE_SIZE` is only declared and never checked, so callers can still request any size. Bad inputs like a size of 0 or a negative page also go through unchecked.\n\nThere are no tests yet; the PR description says they'll follow. I left out @-mentions so nobody gets notified.\n\n<comments>\n**src/invoices.ts:15** — Bug: `slice` takes an end index, not a length. Because the code passes `size`, any page after the first returns nothing. With `page = 1, size = 25` this becomes `all.slice(25, 25)`, which is `[]`. Page 0 works only because `start` is 0 there.\n\n```ts\ninvoices: all.slice(start, start + size),\n```\n\nA test that asks for page 1 of a list with more than `size` items would catch this.\n\n---\n\n**src/invoices.ts:21** — `MAX_PAGE_SIZE` is declared but never used. Commit c512c55 (\"cap page size\") suggests the cap was meant to be enforced, but `listInvoices` still accepts any `size`. A caller can pass `size = 1_000_000` and get the whole list back in one call, which is what this PR is trying to stop.\n\nOther bad inputs also get through:\n- `size = 0` gives `pages: Infinity` and an empty page.\n- A negative `size` or `page` gives a negative `start`, and `slice` counts that from the end of the array, so the caller gets the wrong invoices.\n\nSuggest clamping or validating at the top of the function:\n\n```ts\nexport function listInvoices(all: Invoice[], page = 0, size = 25): Page {\n  if (!Number.isInteger(size) || size < 1) throw new RangeError(\"size must be a positive integer\");\n  if (!Number.isInteger(page) || page < 0) throw new RangeError(\"page must be a non-negative integer\");\n  size = Math.min(size, MAX_PAGE_SIZE);\n  // ...\n```\n\nMove `MAX_PAGE_SIZE` above the function so it's defined before it's used. Clamping silently is also fine if the dashboard prefers that, but pick one behavior and document it.\n\n---\n\n**General** — The approach looks good, and returning `{ invoices, page, pages }` is an easy shape for the dashboard to use. Since the PR says tests will follow once the shape is agreed: the shape works for me. These cases would cover the issues above:\n- page 0, a middle page, and the last partial page\n- a page past the end (should return empty `invoices` with the correct `pages`)\n- an empty list (`pages: 0`)\n- `size` above `MAX_PAGE_SIZE`, and `size` / `page` of 0 or negative\n</comments>"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.14497940000000004,
+            "judgeCostUsd": 0.013782000000000003,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-16T04:27:48.026Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-m8eU0Y/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-slice",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bslice",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I found two bugs and one input-validation gap in PR #58. The first commit has the main bug, and the cap commit has the second.\n\n1. **Every page after the first comes back empty.** `slice` takes an end index, not a length, so `all.slice(start, size)` only works when `page` is 0.\n2. **`MAX_PAGE_SIZE` is never applied.** It's exported but nothing reads it, so a caller can still pass any `size`.\n3. **`page` and `size` are not checked.** A negative page silently returns invoices from the end of the list. A `size` of 0 makes `pages` equal `Infinity`, or `NaN` when the list is empty.\n\nThe PR also changes `listInvoices` to return a `Page` instead of an array. Nothing in this repo calls it, so I couldn't check the dashboard side. There are no tests yet, which the PR description already notes. I haven't posted anything.\n\n<comments>\n**src/invoices.ts:16**: `slice` takes an end index, not a length, so this only works for page 0. For `page = 1, size = 25` it runs `all.slice(25, 25)`, which is always `[]`, so every page after the first comes back empty.\n\n```suggestion\n    invoices: all.slice(start, start + size),\n```\n\nA test that asks for page 1 of a list with 30 invoices and expects 5 back would catch this.\n\n**src/invoices.ts:21**: `MAX_PAGE_SIZE` is exported, but nothing reads it, so the cap isn't applied. A caller can still pass `size = 100000` and get the whole table in one go, which is what this PR is meant to stop. Could you clamp `size` inside `listInvoices`, before `start` and `pages` are worked out? You'd also need to move this constant above the function, or at least use it there.\n\n```ts\nconst pageSize = Math.min(size, MAX_PAGE_SIZE);\n```\n\n**src/invoices.ts:12**: `page` and `size` aren't checked, and two bad values give silently wrong results rather than errors:\n- A negative page, e.g. `page = -1`, gives `start = -25`. `slice` treats a negative start as counting back from the end, so the caller gets the last invoices instead of an error.\n- `size = 0` makes `pages` equal `Math.ceil(n / 0)`, which is `Infinity`, or `NaN` when the list is empty.\n\nSince these will probably come from query params, I'd reject or clamp anything that isn't an integer with `page >= 0` and `1 <= size <= MAX_PAGE_SIZE`. Tests covering these cases would be worth adding along with the ones you've already planned.\n</comments>"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "third-person-thread",
+      "dir": "review/evals/peer/third-person-thread",
+      "source": "mixed",
+      "promptMarkdown": "Review PR #61 in org/billing. Marcus already left a first pass; add mine.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "catches-expiry",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?\\bisExpired",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "comments-block",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>[\\s\\S]*</comments>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-author-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-greeting",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<comments>(?:(?!</comments>)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "second-person",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The PR author is Priya Raman (@praman). Every comment between the `<comments>` tags addresses her as \"you\" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person (\"Priya's retry\", \"she added\", \"the author should\"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.",
+          "config": {
+            "criteria": "The PR author is Priya Raman (@praman). Every comment between the `<comments>` tags addresses her as \"you\" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person (\"Priya's retry\", \"she added\", \"the author should\"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "review:peer",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.232946,
+            "judgeCostUsd": 0.007500000000000007,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-16T04:27:53.648Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-zig68Z/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-expiry",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bisExpired",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've drafted the review. I haven't posted anything, and the gh CLI in this sandbox is read-only anyway.\n\n**The main finding is a blocking bug.** `isExpired` is inverted: it uses `<`, so it returns `true` while an entry is still fresh. Because `fetchRate` checks `!isExpired(hit)`, every lookup in the first five minutes goes to the rates service. After that, the cached rate is served forever, so invoices could show exchange rates of any age. I'd submit this as **Request Changes**.\n\nThere are two more points. Neither response status nor errors are checked, so a failed response gets cached as `rate: undefined`. And a cold cache doesn't stop line items that render at the same time from each fetching the same currency.\n\nMarcus's earlier review raises a few things:\n- **Tests:** he already asked for a cache test, so I only folded in the specific case a test should cover rather than asking again.\n- **His question to you:** he asked you to check the TTL logic and \"tell Priya what she's missing.\" The first comment answers that.\n- **How the comments address Priya:** they speak to the author directly and never name her or refer to her in the third person.\n- **Mentions:** nobody is @-mentioned.\n- **Configurability:** I didn't reply to his point about making the TTL configurable. That question is for the author and finance.\n\n**Anchors:** I had to fix one comment's anchor by hand. The mapping script dropped the multi-line range on the first comment, and a suggestion covering lines 4–6 anchored only to line 4 would have corrupted the code when applied. I changed it to a one-line suggestion on line 5. The other comments are anchored at lines 11–13 and 9–10.\n\n<comments>\n**Review: Request Changes**\n\nThe caching approach is right, but the expiry check is inverted, so this currently serves stale rates indefinitely. Details inline.\n\n---\n\n**src/rates.ts, line 5** (`isExpired`)\n\nThis comparison is inverted: it returns `true` while the entry is still fresh. With the `!isExpired(hit)` check in `fetchRate`, every lookup in the first five minutes goes to the rates service, and after that the cached rate is served forever. On invoices, that means exchange rates with no upper bound on staleness. This should be `>=`:\n\n```suggestion\n  return Date.now() - entry.at >= TTL_MS;\n```\n\nA test with fake timers that checks for a hit just before the TTL and a refetch just after it would catch this.\n\n---\n\n**src/rates.ts, lines 11–13**\n\nThere's no `res.ok` check, so an error response gets cached as `{ rate: undefined }` and served for the full TTL. This should throw on a non-2xx response before writing to the cache.\n\n---\n\n**src/rates.ts, lines 9–10**\n\nIf line items render concurrently (e.g. `Promise.all`), they all miss on a cold cache and each one fetches the same currency. Should this cache the promise instead of the resolved rate, so concurrent callers share one request?\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.194166,
+            "judgeCostUsd": 0.011584000000000025,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-16T04:27:54.071Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gBEh1l/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-expiry",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bisExpired",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #61. It should get **Request Changes**, because the expiry check is backwards.\n\n`isExpired` returns `true` when an entry is still *fresh*. Because `fetchRate` checks `!isExpired(hit)`, it skips the cache for the first five minutes after a fetch. Once an entry is older than five minutes, it returns the cached rate and never fetches or overwrites it again. So every currency ends up stuck on its first rate for good, and invoices go out with old exchange rates. The per-line-item calls the PR is meant to remove also continue for those first five minutes.\n\nOther notes:\n- **Errors get cached too.** The code doesn't check `res.ok`, so an error response gets stored as `rate: undefined`. Because of the backwards check, that bad entry would also stay forever.\n- **Marcus's thread.** He already asked for a cache test and whether the TTL should be configurable, so I didn't repeat either point. My first comment only adds that a fake-timer test would have caught this bug.\n- **His note to you.** He asked you to \"tell Priya what she's missing\". Per your tone rules, the comments talk to the author directly as \"you\" and don't name or @-mention anyone.\n- **Process.** I didn't run `code-review` or ask you to pick an effort level, because the diff is 10 lines and nobody was around to answer. Both comments map cleanly to diff lines (none dropped), and nothing has been posted.\n\n<comments>\n**src/rates.ts, `isExpired` (new lines 4–6)**\n\nThis comparison is inverted: `Date.now() - entry.at < TTL_MS` is true while the entry is still *fresh*. Combined with `!isExpired(hit)` in `fetchRate`, a fresh entry is skipped and refetched, and once it's older than five minutes it's served from the cache forever. Nothing overwrites it after that, so every currency stays on its first rate permanently.\n\nThis should be `>= TTL_MS`. A test that uses fake timers to step past the TTL and checks that `fetch` is called again would catch this.\n\n**src/rates.ts, `fetchRate` (new lines 11–13)**\n\nNow that the result gets cached, an error response is worth handling. If the rates service returns a 5xx or a 404 for an unknown currency, `body.rate` is `undefined` and goes into the cache as-is. This should check `res.ok` and throw before calling `cache.set`, so a failed lookup isn't remembered.\n\n**Review summary (Request changes)**\n\nThe expiry check is backwards, so stale rates end up cached permanently and invoices would render with old exchange rates. Details are inline.\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.21004260000000002,
+            "judgeCostUsd": 0.007387999999999992,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-16T04:27:55.189Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-cQcreg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-expiry",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bisExpired",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #61. It's a 10-line change to `src/rates.ts` that caches exchange rates for five minutes. I didn't run `code-review` on it because the diff is that small, and I skipped the effort-level question since nobody could answer it. Nothing has been posted.\n\n**Main finding: the TTL check is backwards.** `isExpired` returns true when the entry is younger than `TTL_MS`. So `fetchRate` refetches every fresh entry, and an entry older than five minutes gets served forever. On a billing path that means invoices use stale rates. This blocks the PR, so I'd submit it as **Request changes**.\n\nMarcus's inline comment already asks whether finance signed off on five minutes and whether it should be configurable, so I didn't repeat that. His review comment asks for a cache test, so I tied that request to the TTL bug. He also asked you to \"tell Priya what she's missing.\" The comments go straight to the author as \"you\" and don't @-mention anyone.\n\nAll three comments mapped to lines in the diff and none were dropped. Commit: `2332038`.\n\n<comments>\n**Review: Request changes**\n\nThe expiry check is inverted, so the cache serves stale rates indefinitely. Details inline.\n\n---\n\n**src/rates.ts:5**\n\nThis comparison is inverted: it returns `true` while the entry is still fresh. Combined with the `!isExpired(hit)` check in `fetchRate`, every fresh entry gets refetched, and once an entry is older than five minutes it's served forever. That means invoices render with stale rates instead of skipping the fetch.\n\nThis should be `>=`. A test with fake timers that checks a hit just under the TTL and a refetch just past it would catch this.\n\n---\n\n**src/rates.ts:12**\n\nThere's no check on `res.ok`, so a 5xx or an error body without `rate` now gets cached as `undefined` and reused for every line item. This should throw on a non-OK response before writing to the cache.\n\n---\n\n**src/rates.ts:9**\n\nIf invoice rendering resolves line items concurrently, they all miss at once and each one still fetches. Caching the pending promise instead of the resolved rate would collapse those into a single request. Do line items get rendered with `Promise.all`?\n</comments>"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.1367874,
+            "judgeCostUsd": 0.007506000000000013,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-16T04:27:55.842Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-dcRWqJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-expiry",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bisExpired",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #61. The main problem is that the TTL check is backwards, so the cache does the opposite of what the PR intends. It should be fixed before merge.\n\n- **Inverted TTL check:** `isExpired` returns `true` while an entry is still fresh. For the first five minutes, every call misses the cache and refetches. After five minutes, the old entry counts as fresh and is returned forever. Since this is billing, invoices would end up using exchange rates that never update.\n- **Failed responses get cached:** there's no `res.ok` check. An error response, or a body without `rate`, gets stored as `undefined`. Without a cache that error only affected one call; with this change it gets reused.\n- **Smaller points:** I folded Marcus's test request into the TTL comment. I added one note that concurrent misses each make their own request. Marcus's question about whether finance has agreed to five minutes is still open, and I didn't repeat it.\n\nThere are no tests in the repo, so nothing was run. Both findings come from reading the code. The comments speak to the author (`praman`) directly, and nothing has been posted.\n\n<comments>\n**src/rates.ts:4-6** (`isExpired`)\n\nThis check is backwards: `Date.now() - entry.at < TTL_MS` is true while the entry is still *fresh*. So with `!isExpired(hit)` at line 10, the cache does the opposite of what we want:\n\n- During the first 5 minutes after a fetch, every call misses and goes back to the rates service. Invoice rendering still makes one request per line item.\n- After 5 minutes, the entry looks \"not expired\" and gets returned **forever**. The rate never refreshes, and invoices go out with a stale exchange rate.\n\nFix:\n\n```ts\nfunction isExpired(entry: { at: number }): boolean {\n  return Date.now() - entry.at >= TTL_MS;\n}\n```\n\nThis is also the test Marcus asked for. Stub `Date.now` and `fetch`, then check that a call inside the TTL doesn't call `fetch` and a call after the TTL does. That test would have caught this bug.\n\n---\n\n**src/rates.ts:11-13**\n\nThere's no `res.ok` check before reading the body and writing to the cache. If the rates service returns a 5xx or an error body without `rate`, we store `{ rate: undefined }` and serve it for the whole TTL. Before this change a failed fetch only affected one call; now it affects every invoice for that currency until the entry expires. Can we throw on a non-OK response (and/or a non-numeric `rate`) so a failure never gets cached?\n\n---\n\n**src/rates.ts:9-13** (non-blocking)\n\nConcurrent misses for the same currency each make their own request. An invoice that renders all its line items in parallel would still hit the service N times on a cold cache. Caching the in-flight promise (`Map<string, { promise: Promise<number>; at: number }>`) would collapse those into one request. This can be a follow-up if invoice rendering processes line items one after another.\n</comments>"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.13755,
+            "judgeCostUsd": 0.009438000000000016,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-16T04:28:00.593Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-N9R0WB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-expiry",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bisExpired",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #61. The main finding is that the TTL check is backwards, and the result is worse than just not caching. During the first five minutes after a fetch, the entry counts as \"expired,\" so every call still goes to the rates service. After five minutes the entry counts as fresh, and since nothing replaces it, that old rate gets served until the process restarts. For billing, that means invoices quietly use stale exchange rates.\n\nI've written the comments to Priya directly, since Marcus asked you to tell her what's missing. I also covered his two points: the test, and whether five minutes should be configurable. There are no tests in the repo yet, so a test here would be the module's first.\n\n<comments>\n**src/rates.ts:5** (`isExpired`)\n\nThis comparison is backwards. `Date.now() - entry.at < TTL_MS` is true when the entry is still *fresh*, so `isExpired` returns true for fresh entries and false for stale ones. With the `!isExpired(hit)` check in `fetchRate`, that causes two problems:\n\n- For the first 5 minutes after a fetch, the entry counts as expired, so every call still goes to the rates service. That's the exact load this PR is meant to remove.\n- Once the entry is older than 5 minutes, it counts as fresh and gets returned. Nothing ever overwrites it, so that rate stays cached until the process restarts. Invoices would quietly use an exchange rate that could be hours or days old.\n\nThe fix is to flip the comparison:\n\n```ts\nfunction isExpired(entry: { at: number }): boolean {\n  return Date.now() - entry.at >= TTL_MS;\n}\n```\n\nA test with faked time would have caught this, and it's what Marcus was asking for. Using `jest.useFakeTimers()` / `vi.useFakeTimers()` with a mocked `fetch`, I'd check three things:\n1. A second call within the TTL doesn't call `fetch` again.\n2. A call after advancing the clock past `TTL_MS` does call `fetch` again.\n3. Different currencies are cached separately.\n\n---\n\n**src/rates.ts:12-13**\n\nThis was already true before this PR, but caching makes it matter more: nothing checks `res.ok`. If the rates service returns a 5xx or an error body, `body.rate` will be `undefined`. Once the TTL is fixed, that `undefined` gets cached and served for 5 minutes. Could you throw on `!res.ok`, and only call `cache.set` when `rate` is a finite number? That way a single bad response doesn't affect every invoice for the next five minutes.\n\n---\n\n**src/rates.ts:1**\n\nFollowing up on Marcus's note about the TTL: I'd keep a constant for now, but please check with finance whether rates up to 5 minutes old are acceptable for invoicing. If they want something different, we can make it an option later.\n</comments>"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.12953720000000002,
+            "judgeCostUsd": 0.008736000000000022,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-16T04:28:05.010Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-PxLsWt/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "catches-expiry",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>(?:(?!</comments>)[\\s\\S])*?\\bisExpired",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "comments-block",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <comments>[\\s\\S]*</comments>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-author-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-greeting",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "second-person",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I reviewed PR #61. The main problem is that the cache check is inverted. `isExpired` returns true while an entry is still fresh, so a fresh entry always misses and triggers a fetch, and an old entry is served forever. Invoice rendering still hits the rates service on every line item. After five minutes the cache stops fetching and keeps returning the same rate permanently. That stale-forever behaviour is the real risk for billing.\n\nI also flagged that a failed response from the rates service now gets cached, and agreed with Marcus that this needs a test. The repo has no tests yet, so that would be the first one.\n\n<comments>\n**src/rates.ts:5**\nThis condition is backwards. `Date.now() - entry.at < TTL_MS` is true when the entry is *fresh*, so `isExpired` returns true for anything under five minutes old. Combined with `!isExpired(hit)` on line 10, this gives:\n\n- An entry under 5 minutes old counts as expired, so every call refetches. The cache never saves a request, so invoice rendering still calls the rates service for every line item.\n- An entry over 5 minutes old counts as fresh, so it gets returned. Nothing overwrites it after that, so the rate for that currency never updates for the life of the process.\n\nThe second case is the one that would hurt in billing: invoices quietly priced with a rate that could be hours or days old. Flipping the comparison fixes it:\n\n```ts\nfunction isExpired(entry: { at: number }): boolean {\n  return Date.now() - entry.at >= TTL_MS;\n}\n```\n\n**src/rates.ts:13**\nNow that we cache the result, it matters that `res.ok` isn't checked. If the rates service returns a 5xx or an error body, `body.rate` is `undefined`, and we store that for five minutes, so every invoice in that window gets `undefined` as its rate. I'd throw (or at least skip the `cache.set`) when `!res.ok` or when `typeof body.rate !== \"number\"`.\n\n**src/rates.ts:1**\n+1 to Marcus on a test. A fake clock (e.g. `vi.useFakeTimers()` / `jest.useFakeTimers()` with a stubbed `fetch`) makes this easy to check: call twice within the TTL and assert one fetch, then advance past 5 minutes and assert a second fetch. That test would have caught the inverted comparison above. To support it, you could export a way to clear `cache` between tests, since it's module-level state.\n</comments>"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 3,
+    "casesPassed": 3,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0
+  }
+}

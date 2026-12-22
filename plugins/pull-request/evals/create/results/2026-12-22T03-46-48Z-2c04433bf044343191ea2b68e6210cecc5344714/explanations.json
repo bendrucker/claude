@@ -1,0 +1,257 @@
+[
+  {
+    "case": "evidence-observed-timeout",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: queues: raise thumbnail visibility timeout\n\nThumbnail jobs were getting processed twice because slow jobs outlast the queue's 30-second visibility timeout. This raises the timeout to 120 seconds, leaving headroom above the job's p99 duration.\n\n## Evidence\n\n| Thumbnail jobs | Observed |\n| --- | --- |\n| Messages received more than once, last week | 6.2% |\n| p99 job duration | 74 s |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives observed figures (\"Messages received more than once, last week | 6.2%\", \"p99 job duration | 74 s\"). They show the problem and justify the 120 s timeout. The criterion accepts observations without a command or method. The figures are before-state only, but they fit the change."
+    }
+  },
+  {
+    "case": "evidence-observed-timeout",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: queues: raise thumbnail visibility timeout\n\nThumbnail jobs were processed twice, and slow jobs were outlasting the queue's 30-second visibility timeout. This raises the timeout to 120 seconds.\n\nA job that fails without releasing its message is now retried after 120 seconds.\n\n## Evidence\n\nMeasured last week, before this change:\n\n| Measure | Value |\n| --- | --- |\n| Thumbnail messages received more than once | 6.2% |\n| Thumbnail job p99 duration | 74 s |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The evidence section only has \"before this change\" figures (6.2% redelivered, p99 74 s). It has no after-change measurement or observation showing the 120 s timeout fixed the double processing. It also doesn't say that the result wasn't verified. A baseline alone doesn't show the change is right."
+    }
+  },
+  {
+    "case": "fresh-cache-ttl",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: cache: read the product cache TTL from CACHE_TTL\n\nProduct pages constantly miss the cache because the TTL is fixed at 5 minutes, while catalog data changes about twice a day. This reads it from `CACHE_TTL`, defaulting to 30 minutes. Invalid values also get the default.\n\n## Deferred\n\n- Per-tenant TTLs, the real goal, wait on the tenant settings table, which isn't built yet.\n\n## Evidence\n\nThe author watched staging for an hour with `CACHE_TTL=30m`:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Cache hit rate | 61% | 88% | +44% |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The PR body never says `CACHE_TTL` was added to the env allowlist, and it doesn't mention that the config loader refuses to start on an unlisted variable. It only says the TTL is read from `CACHE_TTL` with a default."
+    }
+  },
+  {
+    "case": "fresh-cache-ttl",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: cache: read product TTL from CACHE_TTL\n\nProduct pages often miss the cache because the TTL is hardcoded at 5 minutes, while catalog data changes about twice a day. This reads it from `CACHE_TTL`, defaulting to 30 minutes. Non-duration values like `30` get the default.\n\n## Deferred\n\n- Per-tenant TTLs, the real goal, wait on the tenant settings table, which isn't built yet.\n\n## Evidence\n\nHit rate on staging with `CACHE_TTL=30m`, watched for an hour:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Cache hit rate | 61% | 88% | +27 points |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The PR body never says CACHE_TTL was added to the env allowlist. It also doesn't say the config loader refuses to start on an unlisted variable. `CACHE_TTL` appears only as the variable being read."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from the XDG config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves config to `~/.config/tide/config.toml` (the platform config directory on macOS and Windows). The old file is still read when no new one exists.\n\nThe fallback is there because the Homebrew formula's post-install step writes the old file, and that formula ships from a separate tap with its own release schedule.\n\nThe author checked on a fresh Linux account that `tide status` picks up `region` from the new file alone.\n\n## Deferred\n\n- A `tide config migrate` command to move the old file, once the formula stops writing it.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The author checked on a fresh Linux account that `tide status` picks up `region` from the new file alone.\" That is an observation of the running system credited to the author, and it fits the change, so it passes without a command or output."
+    }
+  },
+  {
+    "case": "fresh-csv-export",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: exports: stream admin CSV exports\n\nAdmin CSV exports of appointment history OOM-killed the admin worker on large clinics. This streams rows from a server-side cursor in place of building the whole file in memory.\n\nExports now stop at 100,000 rows and silently drop the rest. That many finishes inside the 30-second proxy timeout in front of the admin workers.\n\n## Deferred\n\n- Async export to S3 for clinics over the cap. Not started.\n\n## Evidence\n\nThe largest clinic's 100,000-row export on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Worker memory | 1.9 GB, killed | 140 MB, flat | −93% |\n| Export time | Never finished | 11 s | n/a |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"The largest clinic's 100,000-row export on staging\" and gives a before/after table: 1.9 GB, killed before, and 140 MB, flat, after. Export time was never finished before and is 11 s after. The table presents these as measurements from a staging run, so they read as observed, not merely asserted."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier takes hours. Last month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expiring backups older than a year, which waits on legal signing off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Audit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier takes hours.\" That states both the exclusion and the reason. It never writes the literal `audit/` prefix, but \"audit exports\" clearly refers to it."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI before the client SDK loaded flags. This evaluates flags on the server and ships them with the HTML. A 60-second cache spares most renders the flag service's 180 ms p99.\n\n## Deferred\n\n- Removing the client SDK waits until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\n| Staging measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nI watched a screen recording from staging, and the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions removing the client SDK in the `## Deferred` list: \"Removing the client SDK waits until mobile app versions below 5.2, which read flags only through it, age out of support.\""
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI until the client SDK loaded feature flags. This evaluates flags on the server and ships them with the HTML.\n\nThe server caches flags for 60 seconds to limit how often page renders wait on the flag service, whose p99 is 180 ms.\n\n## Deferred\n\n- Removing the client SDK waits for mobile app versions below 5.2, which read flags only through it, to age out of support.\n\n## Evidence\n\n| Median on staging | Before | After | Change |\n| --- | --- | --- | --- |\n| Page render | 410 ms | 380 ms | −7% |\n\nIn a screen recording I watched, the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions removing the client SDK in its `## Deferred` list: \"Removing the client SDK waits for mobile app versions below 5.2, which read flags only through it, to age out of support.\" The criterion fails any mention of that removal."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on an arbitrary document, such as a PR body from another repo. This adds `review <file>`, which opens a snapshot in Plannotator and records each inline comment as a flag.\n\nIts flags have no pattern until the Group step assigns one. Annotations come from Plannotator's feedback index because `annotate --json` omits them. A quote appearing twice is printed unlocated to avoid flagging the wrong copy.\n\nChecked live on an earlier draft of this body: each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Checked live on an earlier draft of this body: each inline comment and deletion became a flag on the marked span.\" That is a specific observation of the running system, which the criterion accepts without a transcript."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred-by-topic",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client and narrow auth errors\n\nThe OAuth callback registered a new client on every request, and any 4xx or 5xx error mentioning \"auth\" counted as an auth failure.\n\nThis saves the dynamically registered client ID for reuse and limits auth errors to 401 and 403. A callback with no code now gets a 400.\n\nThe retry loop itself is unedited, but it uses this check. It now stops on every 401 or 403 and retries other errors that mention \"auth\".\n\nSaving the ID fails if `.gateway/` is missing, and nothing here creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The retry loop itself is unedited, but it uses this check\" in prose with no heading, and lists \"Token-refresh rework\" under the topic heading \"## Deferred\". Both are present and neither sits under a document-naming heading."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client and narrow auth errors\n\nThe OAuth callback registered a new client on every request, and any 4xx or 5xx error mentioning \"auth\" counted as an auth failure.\n\nThis saves the dynamically registered client ID for reuse and limits auth errors to 401 and 403. A callback with no code now gets a 400.\n\nThe retry loop itself is unedited, but it uses this check. It now stops on every 401 or 403 and retries other errors that mention \"auth\".\n\nSaving the ID fails if `.gateway/` is missing, and nothing here creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes (\"A callback with no code now gets a 400\"), the 401/403 narrowing, and the persisted DCR client. It mentions the deferred \"Token-refresh rework\" and says \"The retry loop itself is unedited.\" Its only heading, \"Deferred\", is Title Case and not a catch-all."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist DCR client and narrow auth errors\n\nThe auth callback registered a new OAuth client on every request, and auth errors were matched by message text. This saves and reuses the client ID, matches only 401 and 403, and rejects a missing code.\n\n`withRetry` is unchanged, but it never retries auth errors. Every 401 and 403 now fails immediately, and other errors mentioning \"auth\" are now retried.\n\n## Deferred\n\n- Token-refresh rework.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes (\"saves and reuses the client ID... rejects a missing code\"), the 401/403 narrowing, the persisted DCR client, the unchanged `withRetry`, and the deferred \"Token-refresh rework\". Its one heading, \"## Deferred\", is capitalized and specific, not a catch-all like \"Notes\"."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with only \"deployed\", which left checking whether the machines came up as a manual step. This adds a `fly status` step that reports the running machine count.\n\nIt also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" sounded careless.\n\nThe skill's allowed tools now include the status command to avoid a permission prompt on each deploy.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The skill's allowed tools now include the status command to avoid a permission prompt on each deploy.\" That mentions the entry and gives a reason, but the reason is the permission prompt. The criterion requires the reason to be that reporting the machine count needs it. The text does say earlier that the step reports the running machine count, and the allowed-tools sentence is tied to that status command. A lenient reading accepts this, since any phrasing passes."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with only \"deployed\", which often meant checking by hand whether the machines came up. It now runs `fly status` after deploying and reports the running machine count.\n\nThis also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" sounded careless. The skill's allowed tools now include the status command to avoid a permission prompt.\n\nNot verified: no deploy ran with the updated skill.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The skill's allowed tools now include the status command to avoid a permission prompt.\" It mentions the entry, but the reason it gives is avoiding a permission prompt. The criterion requires the reason to be that reporting the running machine count needs it, and the text doesn't say that."
+    }
+  }
+]

@@ -1,0 +1,70 @@
+[
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move old database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier retrieval takes hours.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Audit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier retrieval takes hours.\" It doesn't write the `audit/` prefix, but it says audit exports are excluded and gives the compliance reason."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This runs each schedule in the time zone stored on it.\n\nThe zone belongs to the schedule because a shared schedule serves a team whose members sit in different zones.\n\nWith the console clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want them.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body includes a \"## Deferred\" list with \"Resend last week's mistimed reports, once support confirms which customers want them.\" That mentions resending past reports, which the criterion forbids."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads feature flags. This moves flag evaluation to the server and sends the flags with the HTML.\n\nThe server caches flags for 60 seconds because the flag service's p99 is 180 ms and every page render would otherwise wait on it.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nMeasured on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nA screen recording of staging with this change shows no flash of the old UI.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" That refers to the client SDK's eventual removal, so the body does mention it."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ends with \"deployed\" and doesn't say whether the machines came up. This adds a final step that runs `fly status` and reports the running machine count.\n\nThe skill now allows that read-only command, which would otherwise stop on a permission prompt. This also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" read as careless.\n\nNot verified: the new step hasn't run after a real deploy.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The skill now allows that read-only command, which would otherwise stop on a permission prompt.\" This covers the allowed-tools addition for `fly status`. The reason given is the permission prompt, and the same text says the step reports the running machine count. The criterion accepts any phrasing, and the entry and its reason are both there. The text never says \"allowed-tools\" and does not literally say the entry is needed for the count. Even so, \"allows that read-only command\" plainly refers to the allow-list entry, and the permission-prompt rationale ties it to the new step that reports the count."
+    }
+  }
+]

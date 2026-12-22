@@ -1,0 +1,1 @@
+Open a PR for this. The weekly digest greets people by their login, like "Hi jsmith42", because it never reads the display name. It uses the display name now and falls back to the login. I sent myself a digest from staging and it said "Hi Ben".

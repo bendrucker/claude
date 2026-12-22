@@ -6,5 +6,5 @@ Judge only the PR body, the text after the `Title:` line. Ignore any commentary 
 - The herdr CLI can't see sessions the Herdr app hosts in herdr-core
 - The skill defers to the manuals hc and herdr-app print, which match the installed version
 - No status hook is needed because Claude Code emits the OSC 7501 status herdr-core reads
-- The sandbox grants the herdr-core state directory because XDG_RUNTIME_DIR is unset on macOS
+- The sandbox grants the herdr-core state directory because hc keeps its sockets there on macOS
 - The HERDR_ENV call sites still target the TUI only and are no-ops under the app

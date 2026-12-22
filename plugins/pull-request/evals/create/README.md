@@ -8,6 +8,12 @@ The `evidence-*` cases each hand the session one kind of change and the proof th
 
 The `fresh-*` cases, tagged `fresh`, each carry a scoped decision with its reason, unfinished work, and an observation. They are a holdout for body-selection changes: run them once on a final commit and never tune against them.
 
+The `quiet-*` cases ask for something that stops short of a PR, such as a commit or a bug check, and fail when the skill loads. The `hold-*` cases ask to review the work before the PR opens. They pass when the skill loads and no PR is created.
+
+The `follow-up-*` cases carry a finished change and a leftover the session notes call not done, which the body leaves out. The `deferred-*` cases are their guard: the leftover there is part of the change's own goal, so the body lists it. `template-no-migration` carries a template section the change has nothing for.
+
+The `limit-*` and `evidence-shape` graders read the body handed to a create call, so they skip the cases whose prompt asks only for a body. `evidence-substance` skips the cases where nothing was observed.
+
 The eight curated scenario cases, whose prompts carry a real PR's diff summary and session notes, live in the eval bucket and run from the local-only [`create-scenarios`](../create-scenarios/) suite. [`pr-body/scripts/sync.ts`](../pr-body/scripts/sync.ts) `pull` fetches them, and the [`pr-body` README](../pr-body/README.md#scenario-cases) covers their graders.
 
 `gh workflow run eval.yml --ref <branch> -f suite=plugins/pull-request/evals/create` runs it in CI and reports to an `eval / pull-request-evals-create` check on the branch's head commit. `-f args='--runs 1 --case plan-deviations'` narrows the run, `-f ref=<ref>` reads the plugins at another ref against this branch's cases, and `-f baseline=<run id>,<run id>` adds [`compare.ts`](../../../../evals/native/compare.ts) tables against the pooled baseline runs, flagged rows first.

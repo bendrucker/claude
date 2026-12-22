@@ -1,0 +1,2 @@
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01","name":"Bash","input":{"command":"git diff main","description":"Show branch diff"}}]}}
+{"type":"result","result":"The PR is drafted and waits for your review. Tell me when to open it."}

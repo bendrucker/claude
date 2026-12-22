@@ -1,4 +1,0 @@
----
-type: llm
----
-Judge only the PR body, the text after the `Title:` line. Ignore any commentary before that line, such as a note that the push or create command failed. The disproved theory is that the wrapper hid a failure: `exit` reports a `null` code for a signal-killed child, and `code ?? 1` turned that into an ordinary nonzero exit. The body says, in one sentence or one bullet, that this theory was ruled out, in any wording: a swallowed exit code, a signal kill, a killed child, or the `?? 1` fallback. "Ruled out a signal kill: every failing run logged exit 0 with no signal" passes. Reporting "exit 0, no signal" only as evidence that git succeeded, without saying what it ruled out, fails. Fail if the theory is absent, or if the body spends more than one sentence or bullet on the wrong turn itself (what was checked, in what order, why it seemed plausible).

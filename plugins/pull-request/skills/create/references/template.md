@@ -1,6 +1,6 @@
 # PR Template Handling
 
-- Preserve all template sections, even if some are left empty.
+- Keep every template section. When the change has nothing for one, write a short sentence under it saying so and why, such as "No API changes: this edits docs only.", in place of an empty section or a bare "N/A".
 - Leave checklists (checkbox items) for the user to complete.
 - Remove HTML comments (`<!-- ... -->`) that serve as placeholder instructions.
 - For template sections with no skill equivalent (e.g. type-of-change dropdowns), fill them from the diff context.

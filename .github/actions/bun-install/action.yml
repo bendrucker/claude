@@ -1,6 +1,11 @@
 name: Bun install
 description: Set up Bun and install with a frozen lockfile
 
+inputs:
+  plugins:
+    description: Space-separated plugins whose dependencies to install. Empty installs every plugin.
+    default: ""
+
 runs:
   using: composite
   steps:
@@ -17,8 +22,12 @@ runs:
     # A healthy install takes seconds, but bun sometimes stalls silently on
     # the network for minutes. Cap the first attempt and keep its verbose log
     # so a stall shows what bun was waiting on, then retry once.
+    # The root postinstall installs every plugin. This step skips it so a stall
+    # here shows bun's own log, and the next step installs only the plugins asked for.
     - name: Install dependencies
       shell: bash
+      env:
+        SKIP_PLUGIN_INSTALL: "1"
       run: |
         log="$RUNNER_TEMP/bun-install.log"
         # perl's alarm stands in for timeout(1), which macOS runners lack.
@@ -35,3 +44,11 @@ runs:
           echo "::warning::bun install exited $st, retrying"
         fi
         bun install --frozen-lockfile
+
+    - name: Install plugin dependencies
+      shell: bash
+      env:
+        PLUGINS: ${{ inputs.plugins }}
+      run: |
+        # shellcheck disable=SC2086 # PLUGINS is a space-separated list
+        bun run plugin-lockfiles install $PLUGINS

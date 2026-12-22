@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
   importedPackages,
   owningWorkspace,
+  pluginRoots,
   protectedWorkspaces,
   unlistedWorkspaces,
   workspaceDirs,
@@ -34,9 +35,14 @@ test.each<{ name: string; source: string; expected: string[] }>([
 
 test.each<{ name: string; manifests: string[]; expected: string[] }>([
   {
-    name: "a plugin and its eval harness each match their own pattern",
+    name: "a plugin's eval harness is a member and the plugin is not",
     manifests: ["plugins/issue/package.json", "plugins/issue/evals/refine/package.json"],
-    expected: ["plugins/issue", "plugins/issue/evals/refine"],
+    expected: ["plugins/issue/evals/refine"],
+  },
+  {
+    name: "a package is a member",
+    manifests: ["packages/decode/package.json"],
+    expected: ["packages/decode"],
   },
   {
     name: "a manifest below a skill matches no pattern",
@@ -50,7 +56,28 @@ test.each<{ name: string; manifests: string[]; expected: string[] }>([
     expected: [],
   },
 ])("workspaceDirs: $name", ({ manifests, expected }) => {
-  expect(workspaceDirs(["plugins/*", "plugins/*/evals/*"], manifests)).toEqual(expected);
+  expect(workspaceDirs(["packages/*", "plugins/*/evals/*"], manifests)).toEqual(expected);
+});
+
+test.each<{ name: string; manifests: string[]; expected: string[] }>([
+  { name: "a plugin root", manifests: ["plugins/issue/package.json"], expected: ["plugins/issue"] },
+  {
+    name: "an eval harness under a plugin is not a plugin root",
+    manifests: ["plugins/issue/evals/refine/package.json"],
+    expected: [],
+  },
+  {
+    name: "a manifest below a skill is not a plugin root",
+    manifests: ["plugins/issue/skills/refine/package.json"],
+    expected: [],
+  },
+  {
+    name: "a package is not a plugin root",
+    manifests: ["packages/decode/package.json"],
+    expected: [],
+  },
+])("pluginRoots: $name", ({ manifests, expected }) => {
+  expect(pluginRoots(manifests)).toEqual(expected);
 });
 
 const DIRS = [".", "plugins/pull-request", "plugins/pull-request/evals/pr-body", "plugins/issue"];
@@ -78,15 +105,15 @@ test.each([
 
 test.each<{ name: string; manifests: string[]; expected: string[] }>([
   {
-    name: "manifest in a declared workspace",
+    name: "manifest in a declared workspace or plugin root",
     manifests: ["plugins/issue/package.json"],
     expected: [],
   },
   { name: "root manifest", manifests: ["package.json"], expected: [] },
   {
     name: "manifest in a directory the root never lists",
-    manifests: ["plugins/raycast/package.json"],
-    expected: ["plugins/raycast"],
+    manifests: ["tools/raycast/package.json"],
+    expected: ["tools/raycast"],
   },
 ])("unlistedWorkspaces: $name", ({ manifests, expected }) => {
   expect(unlistedWorkspaces(manifests, DIRS)).toEqual(expected);

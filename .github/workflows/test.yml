@@ -5,9 +5,6 @@ on:
   push:
     branches:
       - main
-  # renovate-lockfiles pushes with GITHUB_TOKEN, which starts no pull_request
-  # run, so it dispatches this one against its commit.
-  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -252,6 +249,8 @@ jobs:
       - uses: $/.github/actions/claude-code
 
       - uses: $/.github/actions/bun-install
+        with:
+          plugins: ${{ matrix.plugin.name }}
 
       # The evals adapter suite's tests hand rescore calls to the real uv.
       - if: matrix.plugin.name == 'evals'

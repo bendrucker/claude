@@ -1,7 +1,5 @@
 #!/usr/bin/env bun
 
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { Command } from "@commander-js/extra-typings";
@@ -110,26 +108,15 @@ async function existingLockfile(dir: string): Promise<string | null> {
 }
 
 /**
- * Regenerates a plugin's lockfile in a scratch directory outside the repo.
+ * Regenerates a plugin's lockfile in place.
  *
- * npm walks up to the nearest ancestor declaring `workspaces` and writes the
- * lockfile there, so resolving in place would produce a lockfile at the repo
- * root covering every workspace member rather than one scoped to the plugin.
+ * Plugins sit outside the root `workspaces`, so npm resolves against the plugin
+ * alone, as Renovate's does, and keeps every unchanged dependency at its pin.
  */
 async function generate(plugin: PluginPackage): Promise<void> {
-  const scratch = await mkdtemp(join(tmpdir(), "plugin-lockfile-"));
-  try {
-    await Bun.write(join(scratch, "package.json"), Bun.file(join(plugin.dir, "package.json")));
-    // Seeding the current lockfile keeps every unchanged dependency at its pinned version.
-    const current = await readTracked(GENERATED, plugin.dir);
-    if (current !== null) {
-      await Bun.write(join(scratch, GENERATED), current);
-    }
-    await $`npm install --package-lock-only --ignore-scripts`.cwd(scratch).quiet();
-    await Bun.write(join(plugin.dir, GENERATED), Bun.file(join(scratch, GENERATED)));
-  } finally {
-    await rm(scratch, { recursive: true, force: true });
-  }
+  await $`npm install --package-lock-only --ignore-scripts --no-audit --no-fund`
+    .cwd(plugin.dir)
+    .quiet();
 }
 
 type LockPackages = Record<string, Manifest>;
@@ -306,12 +293,93 @@ const generateCommand = new Command("generate")
     }
   });
 
+/**
+ * Installs each plugin's dependencies from its lockfile into its own `node_modules`.
+ *
+ * Plugins sit outside the root `workspaces` so that npm, run inside one by
+ * Renovate, resolves against that plugin alone and keeps its lockfile itself.
+ * The root install therefore never reaches them, and this runs as its
+ * `postinstall`. It mirrors the cache install: `npm ci` from the lockfile with
+ * no lifecycle scripts, plus the devDependencies the tests import, which each
+ * plugin's `.npmrc` omits for a cached install.
+ */
+async function install(
+  plugin: PluginPackage,
+  lockfile: string,
+  force: boolean,
+): Promise<string | null> {
+  // npm ci deletes and re-extracts node_modules on every run, so a stamp of the
+  // lockfile it installed keeps a repeat `bun install` from paying for that.
+  const lock = await Bun.file(join(plugin.dir, lockfile)).text();
+  const digest = new Bun.CryptoHasher("sha256").update(lock).digest("hex");
+  const stamp = Bun.file(join(plugin.dir, "node_modules", INSTALL_STAMP));
+  if (!force && (await stamp.exists()) && (await stamp.text()) === digest) {
+    return null;
+  }
+  const proc = Bun.spawn(
+    ["npm", "ci", "--include=dev", "--ignore-scripts", "--no-audit", "--no-fund"],
+    { cwd: plugin.dir, stdout: "pipe", stderr: "pipe" },
+  );
+  const [code, stderr] = await Promise.all([proc.exited, new Response(proc.stderr).text()]);
+  if (code !== 0) {
+    return `${plugin.name}: npm ci exited ${code}\n${stderr.trim()}`;
+  }
+  await Bun.write(stamp, digest);
+  return null;
+}
+
+const INSTALL_CONCURRENCY = 6;
+const INSTALL_STAMP = ".plugin-lockfiles-installed";
+
+const installCommand = new Command("install")
+  .description("Install each plugin's dependencies from its lockfile with npm ci.")
+  .argument("[plugins...]")
+  .option("--force", "Reinstall plugins whose node_modules already match their lockfile")
+  .action(async (requested, flags) => {
+    if (
+      process.env.npm_lifecycle_event === "postinstall" &&
+      process.env.SKIP_PLUGIN_INSTALL === "1"
+    ) {
+      console.log("Skipping plugin dependencies (SKIP_PLUGIN_INSTALL=1)");
+      return;
+    }
+    const selected = new Set(requested);
+    const queue: { plugin: PluginPackage; lockfile: string }[] = [];
+    for (const plugin of await pluginPackages()) {
+      // oxlint-disable-next-line no-await-in-loop -- one stat per plugin, before any install starts.
+      const lockfile = await existingLockfile(plugin.dir);
+      if ((selected.size === 0 || selected.has(plugin.name)) && lockfile !== null) {
+        queue.push({ plugin, lockfile });
+      }
+    }
+    const failures: string[] = [];
+    const worker = async (): Promise<void> => {
+      for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+        // oxlint-disable-next-line no-await-in-loop -- each worker installs one plugin at a time.
+        const failure = await install(next.plugin, next.lockfile, flags.force === true);
+        if (failure !== null) {
+          failures.push(failure);
+        }
+      }
+    };
+    const total = queue.length;
+    await Promise.all(Array.from({ length: INSTALL_CONCURRENCY }, worker));
+    if (failures.length > 0) {
+      console.error(failures.toSorted().join("\n\n"));
+      process.exit(1);
+    }
+    console.log(
+      `Plugin dependencies are current for ${total} ${total === 1 ? "plugin" : "plugins"}`,
+    );
+  });
+
 export const program = new Command("plugin-lockfiles")
   .description(
-    "Manage the lockfiles Claude Code needs to install plugin dependencies. It installs them when it caches a plugin, but only when the plugin root holds a lockfile beside package.json, and skips a plugin without one silently. `generate` writes those lockfiles, `check` fails when one is missing, disagrees with package.json, lacks an entry for a declared dependency, or when a manifest sits below the plugin root where the install never reaches it.",
+    "Manage the lockfiles Claude Code needs to install plugin dependencies. It installs them when it caches a plugin, but only when the plugin root holds a lockfile beside package.json, and skips a plugin without one silently. `generate` writes those lockfiles, `install` runs `npm ci` in each plugin, `check` fails when one is missing, disagrees with package.json, lacks an entry for a declared dependency, or when a manifest sits below the plugin root where the install never reaches it.",
   )
   .addCommand(check)
   .addCommand(generateCommand)
+  .addCommand(installCommand)
   .action(() => {
     program.help();
   });

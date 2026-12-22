@@ -63,7 +63,21 @@ export function workspaceDirs(patterns: string[], manifests: string[]): string[]
 }
 
 /**
- * Directories holding a package.json that no root workspace pattern matches.
+ * Plugin roots holding a package.json, each a package of its own.
+ *
+ * Plugins sit outside the root `workspaces`, so npm run inside one resolves
+ * against that plugin alone and Renovate can keep its lockfile. Each installs
+ * into its own `node_modules`, so its imports resolve against its own manifest.
+ */
+export function pluginRoots(manifests: string[]): string[] {
+  return manifests
+    .filter((file) => /^plugins\/[^/]+\/package\.json$/.test(file))
+    .map((file) => dirname(file));
+}
+
+/**
+ * Directories holding a package.json that no root workspace pattern matches
+ * and that are not plugin roots.
  *
  * Such a directory resolves through the root's hoisted node_modules, so every
  * import under it would be checked against the root's declarations and an
@@ -108,7 +122,7 @@ export async function findViolations(changed: string[] = []): Promise<string[]> 
   );
   const manifests = [...contents.keys()];
 
-  const dirs = [".", ...workspaceDirs(root.workspaces ?? [], manifests)];
+  const dirs = [".", ...workspaceDirs(root.workspaces ?? [], manifests), ...pluginRoots(manifests)];
   const declared = new Map(
     dirs.map((dir) => {
       const file = join(dir, "package.json");

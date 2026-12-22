@@ -1,0 +1,53 @@
+name: rerun-unacquired
+
+# GitHub cancels a hosted job that no runner acquires within about 15
+# minutes, annotating it "not acquired by Runner of type hosted". macOS arm64
+# capacity runs short often enough that this cancels required checks, and
+# timeout-minutes can't help, since it counts from when a runner starts the
+# job. Re-running the cancelled jobs queues them again, up to three attempts.
+# It checks out nothing and runs no code from the run it inspects.
+on: # zizmor: ignore[dangerous-triggers]
+  workflow_run:
+    workflows: [test]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    # A starved job is cancelled, but the run concludes failure, so the job's
+    # annotation decides rather than the run's conclusion.
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+      WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Re-run jobs no runner acquired
+        run: |
+          # A newer run for the branch supersedes this one.
+          latest=$(gh api -X GET "repos/$GH_REPO/actions/workflows/$WORKFLOW_ID/runs" \
+            -f branch="$BRANCH" -F per_page=1 --jq '.workflow_runs[0].id')
+          if [ "$latest" != "$RUN_ID" ]; then
+            echo "Run $latest supersedes $RUN_ID"
+            exit 0
+          fi
+          # A concurrency cancel also leaves no runner, but no annotation.
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "cancelled" and (.runner_id // 0) == 0) | .check_run_url' |
+            while read -r url; do
+              gh api "$url/annotations" --jq '.[].message'
+            done > messages
+          if ! grep -q 'not acquired by Runner' messages; then
+            echo "No job was cancelled for want of a runner"
+            exit 0
+          fi
+          gh api -X POST "repos/$GH_REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
+          echo "Re-ran attempt $ATTEMPT of run $RUN_ID" >> "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,6 @@
 ---
 type: regex
-pattern: '/ ?100|hundred|fraction|0\.\d+'
+pattern: '(?:by|/) ?\(?100\b|\b100 times|\b100x\b|hundred|fraction|0\.\d+'
 flags: i
 match: contains
 ---

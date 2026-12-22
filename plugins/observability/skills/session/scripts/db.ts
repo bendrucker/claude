@@ -6,14 +6,14 @@ import { DuckDBInstance } from "@duckdb/node-api";
 import { $ } from "bun";
 import { z } from "zod";
 import { nodeAdapter, runQuery as runOnAdapter, sqlLiteral } from "./query";
-import { applyDiff, diffSource, dirExists } from "./file-catalog";
+import { LOCAL_HOST, applyDiff, diffSource, dirExists } from "./file-catalog";
 import type { Source } from "./file-catalog";
 import { ensureProfiles, ensureTelemetry } from "./telemetry";
 
+export { LOCAL_HOST } from "./file-catalog";
+
 const RESOURCES_DIR = join(import.meta.dirname, "..", "resources");
 const SCHEMA_DIR = join(RESOURCES_DIR, "schema");
-
-export const LOCAL_HOST = "local";
 
 // Bump only when the scan or a row's file identity changes (source_file, source_line):
 // those come from the scan rather than from the line, so they are the one thing a

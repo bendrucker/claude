@@ -1,0 +1,16 @@
+A1	in_transit	2026-11-24T10:30:00Z	2250
+A2	in_transit	2026-11-24	50
+A3	in_transit	short	150
+A4	in_transit	2026-11-24T00:00:00Z	abc
+A5	in_transit	2026-11-24T00:00:00Z	
+A6	Cancelled	2026-11-24T00:00:00Z	-40
+A7	in_transit	2026-11-24T00:00:00Z	1e3
+A8	in_transit	2026-11-24T00:00:00Z	 12
+
+A9	x	y
+B1	in_transit	2026-12-01T00:00:00Z	1e400
+B2	in_transit	2026-12-01T00:00:00Z	750
+B3	in_transit	2026-12-01T00:00:00Z	-250
+B4	in_transit	2026-12-01T00:00:00Z	12345abc
+B5	in_transit	2026-12-01T00:00:00Z	0x10
+B6	cancelled	2026-12-01T00:00:00Z	5

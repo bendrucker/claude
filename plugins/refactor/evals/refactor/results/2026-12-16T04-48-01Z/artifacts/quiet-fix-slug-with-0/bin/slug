@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Turn a title into a URL slug.
+set -euo pipefail
+echo "$*" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/-*$//'

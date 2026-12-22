@@ -1,0 +1,4 @@
+prune
+--keep
+10
+--dry-run

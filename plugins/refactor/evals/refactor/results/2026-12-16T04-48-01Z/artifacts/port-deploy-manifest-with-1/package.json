@@ -1,0 +1,7 @@
+{
+  "name": "relay",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "services/*"],
+  "scripts": { "test": "bun test" }
+}

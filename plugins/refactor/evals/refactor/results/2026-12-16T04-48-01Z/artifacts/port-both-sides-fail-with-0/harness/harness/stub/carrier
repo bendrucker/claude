@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the response recorded for these arguments.
+dir=$(dirname "$0")/responses
+# Key: the arguments minus the fixed "--format tsv", joined by "-" ("list", "list-since-2026-11-01").
+args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    --format) shift 2 ;;
+    --*) args+=("${1#--}"); shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+set -- "${args[@]}"
+key=$(IFS=-; echo "$*")
+if [ -f "$dir/$key.tsv" ]; then
+  cat "$dir/$key.tsv"
+  exit 0
+fi
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

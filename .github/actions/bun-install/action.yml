@@ -12,6 +12,13 @@ runs:
         # as an unexplained red build on an untouched branch.
         bun-version: 1.4.4
 
+    # Plugins install with npm, which the actions-sandbox runner lacks.
+    - name: Setup Node
+      if: runner.environment == 'self-hosted'
+      uses: actions/setup-node@v7.2.0
+      with:
+        node-version: 24.24.0
+
     # No dependency cache: restoring the ~900 MB store takes longer than
     # installing from the registry.
     # A healthy install takes seconds, but bun sometimes stalls silently on

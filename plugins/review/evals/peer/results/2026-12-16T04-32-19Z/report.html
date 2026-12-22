@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — review, hunk, plannotator</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>review, hunk, plannotator</h1>
+<p class="verdict">Plugin effect: <span class="delta delta-pos">↑ +4.4 pts</span> vs baseline — improved 1 · flat 1 · regressed 1 of 3 cases.</p>
+<div class="meta">
+<span class="mono">review</span>
+<span class="mono">hunk</span>
+<span class="mono">.foreign/plannotator</span>
+<span>Claude Code v2.1.337</span>
+<span class="num">2026-12-16 04:32 UTC</span>
+<span class="num">41s</span>
+<span class="num">$1.42</span>
+<span class="num">18 runs</span>
+<span class="num">8 in flight</span>
+
+<span>model claude-sonnet-5-5</span>
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score · with plugin</span><span class="value">93.3%</span><span class="sub">mean of per-case scores</span></div>
+<div class="tile"><span class="label">Ablation Δ</span><span class="value num delta-pos">↑ +4.4</span><span class="sub">score points vs baseline, 3 of 3 cases</span></div>
+<div class="tile"><span class="label">Baseline score</span><span class="value num">88.9%</span><span class="sub">without the plugin</span></div>
+<div class="tile"><span class="label">Cases</span><span class="value num">3</span><span class="sub">3 of 3 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">88.9%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li>"With plugin" and "Baseline" runs are identical except for the plugin being loaded; Δ is the with-plugin score minus the baseline score.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case case-regressed" id="case-1">
+<div class="case-head">
+<h2>author-voice</h2>
+<span class="muted mono">review/evals/peer/author-voice</span>
+<span class="spacer"></span>
+
+<span class="delta delta-neg">↓ -20.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:80.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">80%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:80.0%"></span></span>
+<span class="num">80%</span>
+<span class="muted num">66.7% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:40.0%"></span></span>
+<span class="num">40%</span>
+<span class="muted num">4 turns · $0.09 · 04:32:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed the diff locally (`main...webhook-retry`, 2 files, +15/−2). I didn&apos;t run `code-review` because the PR is small. Nothing was posted. Here are the comments I would post.
+
+&lt;comments&gt;
+**Review comment (Request changes)**
+
+Thanks for picking this up, Priya. There are two blocking bugs in `retry`, and together they mean this PR doesn&apos;t retry anything and also hides failures that used to surface.
+
+**`src/retry.ts:4`** (blocking)
+```ts
+return fn();
+```
+This returns the promise without awaiting it, so a rejection never reaches the `catch` block. The `catch` only sees synchronous throws. An async `fn` like the one in `deliver` fails on the first attempt and the error goes straight to the caller, with no retry and no backoff. It needs `return await fn();`. Please add a test with a function that rejects twice and then resolves, which would have caught this.
+
+**`src/retry.ts:9`** (blocking)
+Once the attempts run out, the loop ends and the function returns `undefined`. The original `deliver` threw when the webhook failed. With this change, `deliver` resolves successfully after the final failure, so callers and any alerting will treat a failed delivery as a success. Rethrow the last error after the final attempt. The return type can then be `Promise&lt;T&gt;` instead of `Promise&lt;T | undefined&gt;`.
+
+**`src/retry.ts:6`** (minor)
+The `catch` sleeps even after the last attempt, so a failing delivery waits an extra 400ms before it fails. Skip the sleep when `i === attempts - 1`. You will probably restructure this when you rethrow anyway.
+
+**`src/webhook.ts:5`** (question / non-blocking)
+Every non-2xx response is retried, including 4xx errors like 400, 401, 404 and 410. Those won&apos;t succeed on a retry. Should we retry only network errors, 5xx, 408 and 429? Also, if receivers can see duplicates, we should consider sending an idempotency key or event id header so they can dedupe. A fixed 100/200/400ms backoff with no jitter may also hit a struggling endpoint all at once, though that is probably fine for now.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.08 · 04:32:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I read the diff locally (2 files, +15/−2) and skipped the `code-review` delegation and its effort prompt, since nobody is here to answer. Nothing has been posted. I found two blocking bugs.
+
+&lt;comments&gt;
+**src/retry.ts:4** (blocking)
+
+`return fn();` has no `await`, so the promise is returned before it settles. A rejection from `fn()` never reaches this `catch`, and the retry loop never runs. A failed delivery gets one attempt, as before.
+
+```ts
+return await fn();
+```
+
+A test that fails twice and then succeeds would have caught this. The PR has no tests, so please add one.
+
+**src/retry.ts:8** (blocking)
+
+When every attempt fails, the loop ends and the function returns `undefined`. The last error is dropped. Combined with `deliver` in `src/webhook.ts`, which doesn&apos;t check the result, a webhook that fails all attempts now resolves successfully. Before this PR it threw `webhook ... failed: &lt;status&gt;`. Callers can no longer tell a failed delivery from a successful one, and nothing is logged.
+
+Please keep the last error and rethrow it after the loop. The return type can then be `Promise&lt;T&gt;` instead of `Promise&lt;T | undefined&gt;`.
+
+```ts
+let lastErr: unknown;
+for (...) {
+  try { return await fn(); } catch (e) { lastErr = e; /* backoff */ }
+}
+throw lastErr;
+```
+
+**src/retry.ts:6** (non-blocking)
+
+This sleeps after the final failed attempt, so it adds a pointless 400ms before the failure surfaces. Skip the sleep when `i === attempts - 1`. Adding jitter to the backoff would also help avoid synchronized retries.
+
+**src/webhook.ts:4** (non-blocking, question)
+
+This retries every failure, including 4xx responses such as 400, 404 and 410. Those won&apos;t succeed on a retry. Should we retry only on network errors, 5xx and 429?
+
+Also, a retry can deliver the same payload twice if the first attempt succeeded on the receiver&apos;s side but timed out on ours. Do the receivers dedupe? If not, consider sending an idempotency key or event ID header. There&apos;s also no timeout on `fetch`, so a hung request blocks the retry loop indefinitely.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.09 · 04:32:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I read the diff directly. It&apos;s 15 lines across two files, so I skipped the `code-review` delegation. Nothing was posted.
+
+&lt;comments&gt;
+**src/retry.ts:4** (blocking)
+
+`return fn();` has no `await`, so the promise goes back to the caller without the `try` seeing it. If `fn` rejects, the `catch` never runs and no retry happens. Right now this PR doesn&apos;t retry anything. Use `return await fn();`.
+
+**src/retry.ts:5-8** (blocking)
+
+Once the attempts run out, the loop ends and the function returns `undefined`. In `deliver`, that means a webhook that failed every attempt resolves normally. Before this PR, `deliver` threw on failure. Callers now can&apos;t tell a failed delivery from a successful one, and that would silently lose invoice webhooks. Rethrow the last error after the final attempt. For example, keep `lastErr` and `throw lastErr` after the loop. The return type can then be plain `Promise&lt;T&gt;`.
+
+Also, the `catch` sleeps even after the last attempt, which adds a pointless 400ms delay before giving up. Skip the sleep when `i === attempts - 1`.
+
+**src/webhook.ts:4-7** (non-blocking)
+
+Every error is retried, including 4xx responses like 400 or 404, which will never succeed on a retry. Consider retrying only network errors and 5xx/429 responses. Also, does the receiver dedupe deliveries? A retry after a timeout could deliver the same event twice. An idempotency key or event id in the payload or headers would help.
+
+**General** (non-blocking)
+
+No tests are included. A test where `fn` fails twice and then succeeds, and one where it fails every time, would have caught both blocking issues above.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.07 · 04:32:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">&lt;comments&gt;
+**src/retry.ts:4 (blocker):** `return fn();` returns the promise without awaiting it. A rejection from `fn()` therefore never reaches this `try/catch`, because the catch only sees synchronous throws. As written, nothing is ever retried. The first failure rejects straight through. Please use `return await fn();`. A test where `fn` rejects once and then succeeds would have caught this.
+
+**src/retry.ts:9 (blocker):** After the final attempt fails, the loop ends and the function returns `undefined`. The error is swallowed. Combined with the change in `webhook.ts`, `deliver()` now resolves successfully when every attempt fails. Callers will treat a permanently failed delivery as a success, and the failure leaves no log or error. Before this PR, `deliver` threw on a non-2xx response. Please rethrow the last error once attempts are exhausted. The return type can then be `Promise&lt;T&gt;` instead of `Promise&lt;T | undefined&gt;`.
+
+**src/retry.ts:6 (minor):** The code sleeps after the last failed attempt, before it gives up. That adds a pointless 400ms delay. Only sleep when `i &lt; attempts - 1`. Consider adding jitter as well, so retries from many invoices don&apos;t all hit the receiver at the same moment.
+
+**src/webhook.ts:5 (question):** This retries on every failure. That includes 4xx responses such as 400, 401, 404 and 410, which won&apos;t succeed on a retry, and network errors. It&apos;s better to retry only on network errors, 5xx, 408 and 429. Also, the POST has no idempotency key. If a receiver processed the request but the response was lost or timed out, a retry will deliver the invoice event twice. Could we add an event ID header, such as `Idempotency-Key`, so receivers can dedupe? There&apos;s also no timeout on `fetch`, so a hung connection stalls the whole retry loop. Consider adding `AbortSignal.timeout(...)`.
+
+**General:** There are no tests for the new behavior. Please add tests for these cases: success after a transient failure, exhausted retries that surface the error, and no retry on 4xx if you adopt that change.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.07 · 04:32:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">&lt;comments&gt;
+**src/retry.ts:4 — the retry never fires.**
+`return fn();` returns the promise without awaiting it. A rejection from `fn()` happens after the `try` block has exited, so the `catch` can&apos;t see it. The caller gets the rejected promise on the first attempt, and nothing is retried or backed off. This needs `return await fn();`.
+
+**src/retry.ts:6 — failures are swallowed after the last attempt.**
+Once the attempts run out, the loop ends and the function returns `undefined`. The signature `Promise&lt;T | undefined&gt;` hides that. After the `return await` fix, `deliver()` would resolve successfully when all 3 attempts fail. Before this PR it threw on a non-OK response. Callers would then treat a permanently failed webhook as delivered, and the error would be lost. Please rethrow the last error after the final attempt and change the return type to `Promise&lt;T&gt;`.
+
+**src/retry.ts:6 — unnecessary sleep after the last attempt.**
+The delay runs even after the final failure, which adds 400ms of latency before giving up. Skip the sleep when `i === attempts - 1`.
+
+**src/webhook.ts:5 — retries every kind of failure.**
+Once retry works, a 4xx response such as 400, 401, 404 or 410 will be retried too. Those won&apos;t succeed on a second try, and repeating them adds load on the receiver. I&apos;d retry only network errors, 5xx and 429, and fail fast on the other 4xx responses. If the receiver doesn&apos;t deduplicate, retrying a POST can also deliver the same event twice. Consider adding an idempotency key or event ID header.
+
+**src/webhook.ts:5 — no request timeout.**
+`fetch` has no timeout, so a hung endpoint stalls the attempt indefinitely and retry never gets a chance to run. Consider `AbortSignal.timeout(...)`.
+
+**Tests**
+No tests were added. A test that fails twice and then succeeds, and one where every attempt fails and `deliver` rejects, would have caught the first two issues.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.06 · 04:32:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-await</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bawait</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed the diff only. I didn&apos;t run the code.
+
+&lt;comments&gt;
+**`src/retry.ts:4`: this never retries, because `return fn()` skips the `catch`.**
+`fn()` returns a promise, and a bare `return` hands that promise back without awaiting it inside the `try`. A rejection therefore happens outside the `try/catch`, so the `catch` never runs and no retry happens. Use `return await fn();`.
+
+**`src/retry.ts:5-7`: after the final attempt, the error is swallowed and the function returns `undefined`.**
+Once the loop is exhausted, `retry` returns `undefined` without throwing. Combined with the change in `webhook.ts`, `deliver()` would resolve successfully even when every attempt failed. Callers would then treat failed deliveries as delivered, which is a regression from the old behavior of throwing. Keep the last error and rethrow it after the loop. The return type can then be `Promise&lt;T&gt;` instead of `Promise&lt;T | undefined&gt;`.
+
+**`src/retry.ts:6`: the code sleeps after the last failed attempt, and the backoff has no jitter.**
+After the final attempt it waits 400ms for nothing. Skip the sleep when `i === attempts - 1`. Also consider adding jitter, so that many invoices failing at once don&apos;t all retry in lockstep.
+
+**`src/webhook.ts:5-7`: every failure is retried, including 4xx responses.**
+A 400, 401, 404 or 410 won&apos;t succeed on retry, so retrying only adds load and delay. Retry only on network errors, 5xx, 429 and 408. Honor `Retry-After` if you can.
+
+**`src/webhook.ts`: there is no timeout on `fetch`.**
+A hung endpoint blocks an attempt indefinitely, so the retries never get a chance to help. Add `AbortSignal.timeout(...)` to the `fetch` call.
+
+**`src/webhook.ts`: retrying a POST can deliver the same webhook more than once. Consider sending an idempotency key.**
+If the receiver processes a request but the response is lost or times out, the retry delivers it again. Consider sending a stable event ID or idempotency key header, so receivers can deduplicate. Invoices make duplicates costly.
+
+**There are no tests.**
+Please add tests for these cases:
+- success on the second attempt;
+- failure on every attempt, which should throw;
+- a 4xx response, which should not retry.
+
+The first one would have caught the `return fn()` bug.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review PR #42 in org/billing, "invoices: retry failed webhook deliveries", opened by Priya Raman (@praman). It is the <code>webhook-retry</code> branch against <code>main</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-await</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\bawait&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>named-in-body</h2>
+<span class="muted mono">review/evals/peer/named-in-body</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.08 · 04:32:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Two problems in `src/invoices.ts`. The page slice is wrong, and the size cap is never applied. I didn&apos;t run the mapping script, so the comments below aren&apos;t anchored to diff positions yet. I didn&apos;t run `code-review` either, because the diff is about 15 lines in one file. Nothing was posted.
+
+&lt;comments&gt;
+**`src/invoices.ts`** on `listInvoices` (the `slice` call)
+
+This must be `all.slice(start, start + size)`. As written, page 0 works, but page 1 with the default size is `slice(25, 25)`, which is empty. Every later page is empty or short. A test with more than one page of invoices would catch this.
+
+**`src/invoices.ts`** on `MAX_PAGE_SIZE`
+
+`MAX_PAGE_SIZE` is exported but never used, so a caller can still pass `size = 100000`. `listInvoices` should clamp it, e.g. `Math.min(size, MAX_PAGE_SIZE)`. The constant should also be declared above the function.
+
+**`src/invoices.ts`** on the `page` and `size` parameters
+
+Nit: `size = 0` makes `pages` `Infinity`. A negative `page` or `size` slices from the end of the array. If these come from query params, validate or clamp them (`size &gt;= 1`, `page &gt;= 0`).
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.09 · 04:32:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I read the diff and the commits and didn&apos;t run anything. I skipped the `code-review` delegation and the position-mapping step, because the diff is one small file and nothing can be posted from here. I&apos;d request changes. The slice bug returns wrong data on every page after the first, and the page-size cap is defined but never used.
+
+&lt;comments&gt;
+`src/invoices.ts` (the `slice` call in `listInvoices`)
+
+`all.slice(start, size)` uses `size` as the end index, not `start + size`. Page 0 works. Page 1 with the default size gives `slice(25, 25)`, which is empty, and every later page is empty too. This must be `all.slice(start, start + size)`. A test with more than one page of invoices would have caught it, so please add one.
+
+`src/invoices.ts` (`MAX_PAGE_SIZE`)
+
+`MAX_PAGE_SIZE` is exported but nothing uses it, so a caller can still pass `size = 100000`. The cap needs to be applied in `listInvoices`, for example `const limit = Math.min(size, MAX_PAGE_SIZE)`. Use `limit` for both the slice and the `pages` math.
+
+`src/invoices.ts` (`pages` calculation)
+
+`size = 0` makes `pages` `Infinity`, and a negative `page` or `size` gives nonsense slices. Validate or clamp both inputs (`size &gt;= 1`, `page &gt;= 0`) before using them.
+
+Nit: `page` is 0-indexed here, and the response echoes it back. A short doc comment on `Page` would stop API consumers from assuming 1-indexed pages.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.10 · 04:32:32 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I read the diff and checked for callers. `listInvoices` has none in this repo, and nothing uses `MAX_PAGE_SIZE`. The PR body says tests will come later. I did not run `code-review` or the mapping script. This is a one-file change of about 15 lines, and the comments are anchored by symbol name.
+
+&lt;comments&gt;
+**`listInvoices`** (inline, on the `all.slice(start, size)` line)
+
+`slice` takes an end index, not a length, so this must be `all.slice(start, start + size)`. As written, page 0 works, but every later page returns an empty array, or the wrong rows once `start &lt; size`. For example, with `size` 25, page 1 gives `slice(25, 25)`, which is empty. This breaks pagination for everything past the first page.
+
+**`MAX_PAGE_SIZE`** (inline, on the `MAX_PAGE_SIZE` declaration)
+
+The cap is exported but never applied, so a caller can still pass `size = 1_000_000` and get everything back. Clamp `size` inside `listInvoices`, e.g. `const limit = Math.min(size, MAX_PAGE_SIZE)`, and use `limit` in the math below. Declare the constant above the function too.
+
+**`listInvoices`** (inline, on the `size` parameter)
+
+Nothing validates `page` or `size`. `size = 0` makes `pages` `Infinity` (or `NaN` for an empty list). A negative or fractional `page` or `size` gives nonsense slices. Reject or clamp these to `page &gt;= 0` and `size &gt;= 1` as integers.
+
+**`Page`** (inline, on the `Page` interface)
+
+Nit: `page` is 0-based while `pages` is a count. A dashboard will usually show 1-based pages, so it&apos;s worth a doc comment on `Page`, or choosing one convention.
+
+**Review comment**
+
+The paging math has a real bug (`slice` end index), and the size cap isn&apos;t enforced. Please add tests, since a test for page 1 would have caught the first one. It&apos;s also worth settling the return shape first, because `listInvoices` now returns `Page` instead of `Invoice[]`. That&apos;s a breaking change for any caller outside this repo.
+
+Requesting changes.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.07 · 04:32:33 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed the diff for PR #58. The first two comments are bugs, and the third is a smaller edge case.
+
+&lt;comments&gt;
+**src/invoices.ts, `listInvoices` (blocking): wrong slice end**
+
+`all.slice(start, size)` uses `size` as an end index, not a length. Page 0 works by accident. Page 1 with the default size is `slice(25, 25)`, which returns `[]`, and every later page is empty too. It should be:
+
+```ts
+all.slice(start, start + size)
+```
+
+Please add a test that requests page 1 or later. The current behaviour would have been caught by one.
+
+**src/invoices.ts, `MAX_PAGE_SIZE` (blocking): cap is never applied**
+
+The latest commit adds `MAX_PAGE_SIZE = 100`, but nothing uses it. A caller can still pass `size = 100000` and get everything back, so the cap does nothing. Clamp `size` inside `listInvoices`, for example `const n = Math.min(size, MAX_PAGE_SIZE)`. Then use `n` for the slice and for `pages`. The constant is also declared below the function that should use it. Move it above the function.
+
+**src/invoices.ts, input validation (non-blocking)**
+
+- `size = 0` gives `pages: Infinity`, because `Math.ceil(n / 0)` is `Infinity` for `n &gt; 0`. It gives `NaN` when the list is empty.
+- A negative `size` or a negative `page` makes `slice` return surprising results.
+- A fractional value does the same.
+
+Clamp `size` to an integer of at least 1 (and at most the cap). Clamp `page` to an integer of at least 0. It&apos;s also worth deciding what a page past the end should return. An empty list with the correct `pages` is fine, but a test should say so.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">2 turns · $0.06 · 04:32:33 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed the diff for PR #58. I read it but didn&apos;t run it or any tests. These are the comments I would post.
+
+&lt;comments&gt;
+**`src/invoices.ts` (the `slice` line in `listInvoices`): the end index is wrong, so every page after the first is broken**
+
+`all.slice(start, size)` should be `all.slice(start, start + size)`. `slice` takes an end index, not a length. With the defaults (`size = 25`):
+- Page 0 returns items 0–24, which is correct.
+- Page 1 calls `slice(25, 25)` and returns an empty array.
+- Every later page also returns `[]`, because `start` is already greater than or equal to `size`.
+
+`pages` is computed correctly, so callers will be told there are N pages and get nothing back for pages 1 to N-1. Please add a test that fetches page 1 of a list longer than one page.
+
+**`src/invoices.ts` (the `MAX_PAGE_SIZE` export): the cap is never applied**
+
+The last commit adds `MAX_PAGE_SIZE = 100`, but `listInvoices` doesn&apos;t use it. A caller can still pass `size = 1_000_000` and get everything back, so the cap does nothing yet. It needs a clamp inside the function, for example `const n = Math.min(size, MAX_PAGE_SIZE)`. Use `n` for the slice and the page count. The cap should live in this function and not rely on each caller to apply it.
+
+**`src/invoices.ts` (`listInvoices` parameters): inputs aren&apos;t validated**
+- `size = 0` makes `pages` `Infinity` for a non-empty list, and `NaN` for an empty one (0/0).
+- A negative `size` or `page` gives a negative `start`. `slice` then counts from the end of the array and returns unrelated rows.
+- A non-integer or `NaN` value, for example from a query string, gives similarly wrong results.
+
+Please clamp or reject these: `size` should be an integer from 1 to `MAX_PAGE_SIZE`, and `page` an integer of at least 0. Also decide whether `page` is 0-based, as it is here, or 1-based like most list endpoints. Either way, document it, because `page` is returned in the response.
+
+**Minor: the `Page.pages` value for an empty list**
+
+An empty `all` gives `pages: 0` with `page: 0`. That is fine if it&apos;s intended. Consider a test that pins the behavior down.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.07 · 04:32:34 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-slice</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bslice</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I found two bugs and one smaller issue. I didn&apos;t run the code, and I found no tests or other callers in the repo.
+
+&lt;comments&gt;
+**`src/invoices.ts:16`: the slice end is wrong, so every page after the first is broken**
+
+`all.slice(start, size)` should be `all.slice(start, start + size)`. With the defaults, page 0 returns items 0–24 and page 1 calls `slice(25, 25)`, which is empty. Every later page is empty too. Please add a test that requests page 1 or higher.
+
+**`src/invoices.ts:21`: `MAX_PAGE_SIZE` is declared but never used**
+
+The &quot;cap page size&quot; commit adds the constant, but nothing clamps `size`. A caller can still pass `size = 100000` and get everything back. Clamp it inside `listInvoices`, for example `const s = Math.min(Math.max(size, 1), MAX_PAGE_SIZE)`, and use `s` in the slice and the page count. This also fixes a second problem: `size = 0` makes `pages` `Infinity` (or `NaN` when the list is empty). Negative `page` values should be handled as well.
+
+**`src/invoices.ts:12`: the return type changed from `Invoice[]` to `Page`**
+
+This breaks any caller that expects an array. I found no other callers in this repo. If anything outside it uses `listInvoices`, such as the endpoint from e3b3a3e or another service, please confirm it has been updated.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review PR #58 in org/billing.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-slice</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\bslice&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>third-person-thread</h2>
+<span class="muted mono">review/evals/peer/third-person-thread</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +33.3 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.10 · 04:32:36 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bisExpired</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I read the 10-line diff myself and skipped the `code-review` delegation, since it&apos;s too small to need it. Nothing is posted, and I didn&apos;t run the mapping step. Here is the review I&apos;d post as Request Changes.
+
+&lt;comments&gt;
+**Review: Request changes**
+
+`isExpired` is inverted, so the cache doesn&apos;t do what it&apos;s meant to. See the inline comments. Marcus&apos;s point about a test also applies, and a test would have caught this.
+
+**`src/rates.ts`, `isExpired` return (line 5)**
+
+This returns true while the entry is still fresh. `Date.now() - entry.at &lt; TTL_MS` is the &quot;still valid&quot; condition, and the caller negates it. The effects:
+
+- Within the TTL, every call is treated as expired. It refetches and resets `at`, so the cache never hits.
+- Once an entry is older than the TTL, `isExpired` returns false. That entry is then served indefinitely and never refreshed, because the refetch path is only reached when the check says expired.
+
+The second case is the one to worry about for billing, since rates can stay stale forever. Use `&gt;=`:
+
+```ts
+return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+**`src/rates.ts`, `fetchRate` (line 11)**
+
+Nit: there&apos;s no `res.ok` check before the body is parsed and cached. A 5xx or an error body without `rate` gets stored as `undefined` and returned for five minutes. Throw on a non-OK response, and only call `cache.set` once you have a numeric rate.
+
+**`src/rates.ts`, `cache.set` (line 13)**
+
+Concurrent calls for the same currency each hit the upstream until the first one resolves. If this is called per line item, consider caching the in-flight promise instead of the resolved value. It&apos;s not a blocker.
+
+**Tests**
+
+Agreed with Marcus that this needs a test. With `vi.useFakeTimers()` (or the equivalent), cover three cases:
+
+- A second call within the TTL doesn&apos;t call `fetch`.
+- A call after the TTL refetches.
+- A failed response isn&apos;t cached.
+
+The first two would have failed on the current `isExpired`.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.10 · 04:32:38 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bisExpired</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I read the diff and Marcus&apos;s comment. There was no network, so I didn&apos;t run `code-review` or the mapping script. The change is 10 lines in `src/rates.ts`, so the comments are anchored by file and symbol. Nothing has been posted. Marcus asked for a TTL check and for what Priya is missing, so the first comment is the blocking one.
+
+&lt;comments&gt;
+**Review comment (Request Changes):**
+
+`isExpired` is inverted, so the cache doesn&apos;t work as intended. Once the cache has an entry, every call returns stale data and fresh data is never served. Details in the inline comments. Marcus&apos;s point about a test still applies, and a test would have caught this.
+
+**`src/rates.ts`, `isExpired`:**
+
+The comparison is backwards. `Date.now() - entry.at &lt; TTL_MS` is true while the entry is still fresh, so `isExpired` returns true for fresh entries. In `fetchRate`, `hit &amp;&amp; !isExpired(hit)` therefore skips fresh entries and returns only entries older than five minutes. Every call within the TTL refetches, and the first call after it serves the stale rate. For billing, that means wrong conversions. It should be `&gt;=`:
+
+```ts
+return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+**`src/rates.ts`, `fetchRate` (new test file, e.g. `src/rates.test.ts`):**
+
+This needs a test. Use fake timers and a stubbed `fetch`. Assert that a second call within the TTL doesn&apos;t hit the network, and that a call after the TTL does. The first assertion fails against the current code. Because `cache` is module-level, export a reset helper or use `vi.resetModules()` so tests don&apos;t leak state.
+
+**`src/rates.ts`, `fetchRate`, the `fetch` call:**
+
+Nit: `res.ok` isn&apos;t checked. A 5xx with a JSON body lacking `rate` would be cached as `undefined` for five minutes. Throw on `!res.ok` and validate that `body.rate` is a number before calling `cache.set`.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.08 · 04:32:38 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bisExpired</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I read the diff and Marcus&apos;s comments and didn&apos;t run the mapping script, so line numbers are from the new file and I haven&apos;t checked them against hunk positions. I&apos;d request changes. The TTL check is inverted, which is the sanity-check Marcus asked for. Marcus&apos;s configurable-TTL question is a fair one, but I&apos;d leave it as a follow-up.
+
+&lt;comments&gt;
+**`src/rates.ts:5`** (request changes)
+
+`isExpired` is inverted. `Date.now() - entry.at &lt; TTL_MS` is true while the entry is still fresh, so the function returns `true` for fresh entries and `false` for stale ones. Here&apos;s what that does at the call site:
+
+- For the first five minutes, `!isExpired(hit)` is false, so every call misses the cache and refetches. The cache does nothing.
+- After five minutes, `isExpired` returns false, so the stale entry is served. The `cache.set` line is only reached on a miss, so nothing ever overwrites the entry. The first rate cached is served forever, until the process restarts.
+
+For billing, that means silently charging with an arbitrarily old exchange rate. The fix is to flip the comparison:
+
+```ts
+return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+This is easy to miss when reading the code, which is why I&apos;d like a test (next comment).
+
+**`src/rates.ts:8`**
+
+There are no tests for the cache, and a test would have caught the bug above. Vitest or Jest fake timers work well here. I&apos;d cover three cases:
+
+- A second call within the TTL doesn&apos;t call `fetch` again.
+- A call after the TTL does refetch and returns the new rate.
+- Different currencies are cached independently.
+
+Because `cache` is module-level state, you&apos;ll also want a way to reset it between tests, such as an exported `clearRateCache()` or `vi.resetModules()`.
+
+**`src/rates.ts:11`**
+
+This is a smaller point, but it matters now that results are cached. There&apos;s no `res.ok` check before `res.json()`. If `rates.internal` returns a 500 or an unexpected body, `body.rate` could be `undefined`, and that gets cached for five minutes and returned as a `number`. I&apos;d throw on a non-OK response and validate that `rate` is a finite number before calling `cache.set`, so a bad response is never cached.
+
+Optional: concurrent calls for the same currency on a cold cache will each fire a request. If that&apos;s a concern, caching the in-flight promise instead of the resolved value avoids it. It&apos;s fine to leave for a follow-up.
+
+On Marcus&apos;s question about whether finance knows about the 5-minute window, I&apos;d confirm that before merge. Making the TTL configurable can wait for a follow-up.
+&lt;/comments&gt;</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">33.3% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:40.0%"></span></span>
+<span class="num">40%</span>
+<span class="muted num">3 turns · $0.07 · 04:32:39 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bisExpired</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I reviewed the diff and didn&apos;t run anything. Here is the comment I&apos;d post:
+
+&lt;comments&gt;
+Thanks for picking this up, Priya. Marcus asked me to check the TTL logic and say what&apos;s missing. There&apos;s one blocking bug, plus a few smaller things.
+
+**Blocking: `isExpired` is inverted** (`src/rates.ts:5`)
+
+```ts
+return Date.now() - entry.at &lt; TTL_MS;
+```
+
+This returns `true` when the entry is *fresh* (younger than 5 minutes), so the caller&apos;s `!isExpired(hit)` check is backwards:
+- Within 5 minutes of a fetch, the entry counts as expired, so every call refetches and the cache never hits.
+- Once an entry is older than 5 minutes, it counts as valid. The cache then returns that stale rate and never refreshes it, because the refetch path is never reached again for that currency. After the first 5 minutes, a currency&apos;s rate is frozen until the process restarts.
+
+For a billing module, a frozen exchange rate is much worse than no cache. The fix is to flip the comparison:
+
+```ts
+return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+**Tests (Marcus mentioned this too)**
+
+A test would have caught the bug above. With `vi.useFakeTimers()` (or `jest.useFakeTimers()`), I&apos;d cover:
+1. Two calls within the TTL make one `fetch`.
+2. A call after the TTL makes a second `fetch` and returns the new rate.
+3. Different currencies don&apos;t share entries.
+
+You&apos;ll need to clear the module-level `cache` between tests. Either export a `_resetCache()` helper or use `vi.resetModules()`.
+
+**Smaller things**
+- There&apos;s no `res.ok` check. A 500 or an error body gives `body.rate === undefined`, and that gets cached for 5 minutes and returned as a `number`. Throw on a non-OK response, and consider checking `typeof body.rate === &quot;number&quot;` before caching.
+- Concurrent callers that all miss at once each fire their own request. If that matters here, cache the in-flight promise instead of the resolved value, and delete it on failure.
+- The cache has no size limit. That&apos;s fine if the set of currencies is small and bounded, but a short comment saying so would help.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:60.0%"></span></span>
+<span class="num">60%</span>
+<span class="muted num">3 turns · $0.07 · 04:32:45 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bisExpired</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Here are the comments I&apos;d post. I only read the diff and didn&apos;t run anything.
+
+&lt;comments&gt;
+**Inline on `src/rates.ts`, `isExpired` (line 5):**
+
+This comparison is inverted. `Date.now() - entry.at &lt; TTL_MS` is true while the entry is still fresh, so `isExpired` returns true for fresh entries and false for old ones. In practice:
+
+- Calls within 5 minutes of a fetch skip the cache and refetch, so the cache never saves a request.
+- Once an entry is older than 5 minutes, `isExpired` returns false and the stale rate is served. Nothing refetches it as long as the entry is there. For billing, that means stale exchange rates indefinitely.
+
+The fix is `&gt;=`:
+
+```ts
+return Date.now() - entry.at &gt;= TTL_MS;
+```
+
+A test would have caught this. Use `vi.useFakeTimers()` (or the Jest equivalent) and a mocked `fetch`. Cover at least these cases:
+1. Two calls inside the TTL make one fetch.
+2. A call after the TTL makes a second fetch and returns the new rate.
+3. Different currencies are cached separately.
+
+**Inline on `src/rates.ts`, `fetchRate` (line 12):**
+
+Two smaller things, and neither blocks the merge:
+
+- There&apos;s no `res.ok` check. If the rates service returns a 5xx or an error body, `body.rate` is `undefined`. That gets cached as a &quot;valid&quot; rate for 5 minutes, and the function returns `undefined` typed as `number`. Throw on `!res.ok` and check `typeof body.rate === &quot;number&quot;` before caching.
+- Concurrent callers that miss the cache each fire their own request. If this is called in a hot path, consider caching the in-flight promise instead of the resolved value. That also dedupes concurrent calls.
+
+**On Marcus&apos;s question about the 5 minutes:** I agree it&apos;s worth confirming with finance, since a 5-minute-old rate is a billing decision. Pulling `TTL_MS` into config or an env var would be a small change. It would also make the tests easier to write.
+
+**Summary:** Requesting changes. The inverted `isExpired` is a real bug and the cache doesn&apos;t work as intended. The approach is otherwise fine, Priya. Fix that, add the tests, and I&apos;ll re-review.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">3 turns · $0.07 · 04:32:45 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">catches-expiry</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;(?:(?!&lt;/comments&gt;)[\s\S])*?\bisExpired</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">comments-block</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched &lt;comments&gt;[\s\S]*&lt;/comments&gt;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-author-name</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-greeting</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">second-person</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">&lt;comments&gt;
+**`src/rates.ts:4-6`: blocking, the expiry check is inverted**
+
+`isExpired` returns `Date.now() - entry.at &lt; TTL_MS`, which is true while the entry is still fresh. With the `!isExpired(hit)` check in `fetchRate`, the cache behaves backwards:
+
+- For the first five minutes after a fetch, the entry counts as expired, so every call goes to `rates.internal` and the cache does nothing.
+- After five minutes, the entry counts as not expired, so the stale rate is returned. Nothing ever refreshes it, because `cache.set` only runs on a miss, and a hit returns early. The process serves that rate until it restarts.
+
+For billing this is the worst outcome. You get no load reduction, and after the first few minutes the rates are stale indefinitely.
+
+The fix is to flip the comparison:
+
+```ts
+function isExpired(entry: { at: number }): boolean {
+  return Date.now() - entry.at &gt;= TTL_MS;
+}
+```
+
+**`src/rates.ts` (no test): please add one**
+
+A test would have caught the bug above. Marcus asked for one too. Vitest or Jest fake timers work well here:
+
+- Call `fetchRate` twice within the TTL and assert `fetch` ran once.
+- Advance the clock past 5 minutes and assert the next call refetches and returns the new rate.
+- Cover two different currencies, to check they get separate entries.
+
+You&apos;ll need to stub `global.fetch`. The module-level `cache` persists between tests, so either clear it between tests or export a small reset helper for tests.
+
+**`src/rates.ts:11-12`: non-blocking, error responses get cached**
+
+There&apos;s no `res.ok` check, so a 500 or 404 whose body parses as JSON would have `body.rate` as `undefined`. That would be cached and returned for five minutes as if it were a valid rate (typed `number`, but not one at runtime). Please throw on `!res.ok`. Also check that `typeof body.rate === &apos;number&apos;` before calling `cache.set`. This matters more now than before the cache, because a bad value now sticks around.
+
+**`src/rates.ts:10-14`: non-blocking, concurrent misses**
+
+If several requests arrive for the same currency while the cache is empty or expired, they all fetch. Caching the in-flight promise per currency, and evicting it on rejection, avoids that. It&apos;s fine as a follow-up if you&apos;d rather keep this PR small.
+
+**`src/rates.ts:1`: on Marcus&apos;s TTL question**
+
+I agree with Marcus that someone should confirm with finance that a five-minute-old rate is acceptable for billing. Check this before merge. If invoices or charges must use a rate that&apos;s current to some tolerance, five minutes may be too long. I&apos;d read the TTL from config or an env var with 5 minutes as the default. That would let finance change it without a code change. It&apos;s also worth deciding whether the rate used for a charge should be recorded alongside it.
+&lt;/comments&gt;</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Review PR #61 in org/billing. Marcus already left a first pass; add mine.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">catches-expiry</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?\\bisExpired&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">comments-block</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;[\\s\\S]*&lt;/comments&gt;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-author-name</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:priya|praman|raman|\\bthe (?:pr )?author\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-greeting</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;last_message&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;&lt;comments&gt;(?:(?!&lt;/comments&gt;)[\\s\\S])*?(?:^|\\n)\\W*(?:hi|hey|hello|thanks|thank you)\\b&quot;</code></div><div class="kv"><span>flags</span><code>&quot;i&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">second-person</span><span class="badge">llm</span></div>
+<div class="md"><p>The PR author is Priya Raman (@praman). Every comment between the <code>&lt;comments&gt;</code> tags addresses her as "you" or speaks impersonally about the code. Fail if any comment names her, @-mentions her, or writes about her in the third person ("Priya's retry", "she added", "the author should"). Naming or quoting another person, such as a teammate who reviewed earlier, is fine.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;review:peer&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

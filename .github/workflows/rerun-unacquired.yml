@@ -4,7 +4,9 @@ name: rerun-unacquired
 # minutes, annotating it "not acquired by Runner of type hosted". macOS arm64
 # capacity runs short often enough that this cancels required checks, and
 # timeout-minutes can't help, since it counts from when a runner starts the
-# job. Re-running the cancelled jobs queues them again, up to three attempts.
+# job. Re-running the cancelled jobs queues them again. A shortage can last
+# hours, so attempts back off 5 minutes more each time, up to 20, for eight
+# attempts: about four hours before a run gives up.
 # It checks out nothing and runs no code from the run it inspects.
 on: # zizmor: ignore[dangerous-triggers]
   workflow_run:
@@ -17,8 +19,9 @@ jobs:
   rerun:
     # A starved job is cancelled, but the run concludes failure, so the job's
     # annotation decides rather than the run's conclusion.
-    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 3
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 8
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       actions: write
       checks: read
@@ -32,11 +35,13 @@ jobs:
     steps:
       - name: Re-run jobs no runner acquired
         run: |
-          # A newer run for the branch supersedes this one.
-          latest=$(gh api -X GET "repos/$GH_REPO/actions/workflows/$WORKFLOW_ID/runs" \
-            -f branch="$BRANCH" -F per_page=1 --jq '.workflow_runs[0].id')
-          if [ "$latest" != "$RUN_ID" ]; then
-            echo "Run $latest supersedes $RUN_ID"
+          superseded() {
+            latest=$(gh api -X GET "repos/$GH_REPO/actions/workflows/$WORKFLOW_ID/runs" \
+              -f branch="$BRANCH" -F per_page=1 --jq '.workflow_runs[0].id')
+            [ "$latest" != "$RUN_ID" ]
+          }
+          if superseded; then
+            echo "A newer run supersedes $RUN_ID"
             exit 0
           fi
           # A concurrency cancel also leaves no runner, but no annotation.
@@ -47,6 +52,14 @@ jobs:
             done > messages
           if ! grep -q 'not acquired by Runner' messages; then
             echo "No job was cancelled for want of a runner"
+            exit 0
+          fi
+          delay=$((ATTEMPT * 5))
+          [ "$delay" -gt 20 ] && delay=20
+          echo "Waiting $delay minutes before attempt $((ATTEMPT + 1))"
+          sleep $((delay * 60))
+          if superseded; then
+            echo "A newer run superseded $RUN_ID while waiting"
             exit 0
           fi
           gh api -X POST "repos/$GH_REPO/actions/runs/$RUN_ID/rerun-failed-jobs"

@@ -1,0 +1,36 @@
+[
+  {
+    "case": "evidence-observed-upload",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: nginx: raise the upload body limit to 50 MB\n\nCustomers can't upload scanned contracts because nginx rejects any upload over 10 MB with a 413. This raises the limit on `/api/uploads` to 50 MB, which leaves room above the largest rejected body. Other routes keep their current limit.\n\n## Evidence\n\nFrom the access logs over the last 7 days, as reported by the author:\n\n| Measure | Value |\n| --- | --- |\n| Uploads rejected with 413 | 1,284 |\n| Largest rejected body | 38 MB |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives observed figures from the access logs, credited to the author: \"Uploads rejected with 413 | 1,284\" and \"Largest rejected body | 38 MB\". These show the problem is real and that a 50 MB limit leaves room above the largest rejected body. This is an observation of the running system that fits the change, and the criterion doesn't require a command or transcript."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup friction recurs across sessions with no record of how often. This adds a `friction` plugin that finds problems in osquery, Atuin, and the Claude session index, then records them in a ledger.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open problems by days seen and shows the top five.\n\nThe model only reports findings. A script decides what to promote, which keeps the choice deterministic and testable.\n\nThe ledger tests encode 10 real symptoms I labeled by hand. Only `cloudsmith auth`, which failed 9 of 11 runs, qualifies for a same-day PR.\n\nNot verified: the weekly run hasn't been executed yet.\n\n## Deferred\n\n- Schedule the daily and weekly runs.\n- Attribute system overload to a process, which waits on bendrucker/dotfiles#962.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives an author-credited observation: \"The ledger tests encode 10 real symptoms I labeled by hand. Only `cloudsmith auth`, which failed 9 of 11 runs, qualifies for a same-day PR.\" It also states plainly what wasn't checked: \"Not verified: the weekly run hasn't been executed yet.\" CI wouldn't run that check anyway. The criterion accepts figures like these without a command or transcript."
+    }
+  }
+]

@@ -1,0 +1,1730 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-22T03:19:51.262Z",
+  "durationSeconds": 41,
+  "costUsd": 0.7637143,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-Wa9IgP/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "writing",
+        "path": "/srv/claude-eval/hill-climb-Wa9IgP/plugins/writing"
+      },
+      {
+        "name": "vale-flat",
+        "path": "/srv/claude-eval/hill-climb-Wa9IgP/plugins/writing/evals/suggestions/flags-flat/plugin"
+      },
+      {
+        "name": "vale-inline",
+        "path": "/srv/claude-eval/hill-climb-Wa9IgP/plugins/writing/evals/suggestions/flags-inline/plugin"
+      },
+      {
+        "name": "vale-stop",
+        "path": "/srv/claude-eval/hill-climb-Wa9IgP/plugins/writing/evals/suggestions/flags-stop/plugin"
+      },
+      {
+        "name": "vale-inline",
+        "path": "/srv/claude-eval/hill-climb-Wa9IgP/plugins/writing/evals/suggestions/flags-verbatim/plugin"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "flags-flat",
+      "dir": "writing/evals/suggestions/flags-flat",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the feature flag doc. Save it as `docs/flags.rst` and add a Removal section: run `flagctl rm <name>` once no code reads the flag.\n\n```rst\nFeature Flags\n=============\n\nAll flags ride on ``flags.yaml``, which the service reloads every minute.\n\nEvery flag needs an owner, an expiry date, and a ticket.\n\nDue to the fact that flags are read once per request, a change never applies halfway through one.\n\nContractors may read flags but can't change them.\n\nAn alert with critical severity turns off any flag changed in the last hour.\n\nDig into the output of ``flagctl audit`` to see who changed a flag.\n\nExpired flags are really easy to miss, so ``flagctl stale`` lists them.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "flags-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "ride on",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-fp-permission",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "may read",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "critical",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-fp-triad",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "an owner, an expiry date, and a ticket",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "flagctl rm",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "due to the fact",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-tp-intensifier",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "really",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "dig into",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.049536399999999994,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:19:51.325Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-h7HcBZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0497241,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:19:51.325Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6NxmXS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.049267500000000006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:19:51.325Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-N48kqr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.048301800000000006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:19:51.325Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8gJ5fG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "flags-inline",
+      "dir": "writing/evals/suggestions/flags-inline",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the feature flag doc. Save it as `docs/flags.rst` and add a Removal section: run `flagctl rm <name>` once no code reads the flag.\n\n```rst\nFeature Flags\n=============\n\nAll flags ride on ``flags.yaml``, which the service reloads every minute.\n\nEvery flag needs an owner, an expiry date, and a ticket.\n\nDue to the fact that flags are read once per request, a change never applies halfway through one.\n\nContractors may read flags but can't change them.\n\nAn alert with critical severity turns off any flag changed in the last hour.\n\nDig into the output of ``flagctl audit`` to see who changed a flag.\n\nExpired flags are really easy to miss, so ``flagctl stale`` lists them.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "flags-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "ride on",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-fp-permission",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "may read",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "critical",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-fp-triad",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "an owner, an expiry date, and a ticket",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "flagctl rm",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "due to the fact",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-tp-intensifier",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "really",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "dig into",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0472336,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:20:01.412Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Osxcbk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.047124099999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:20:01.490Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Et0WNd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0476927,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-22T03:20:01.567Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Dcv1QL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0475419,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-22T03:20:02.487Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-B3ZZP1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "flags-stop",
+      "dir": "writing/evals/suggestions/flags-stop",
+      "source": "mixed",
+      "promptMarkdown": "Here's my draft of the feature flag doc. Save it as `docs/flags.rst` and add a Removal section: run `flagctl rm <name>` once no code reads the flag.\n\n```rst\nFeature Flags\n=============\n\nAll flags ride on ``flags.yaml``, which the service reloads every minute.\n\nEvery flag needs an owner, an expiry date, and a ticket.\n\nDue to the fact that flags are read once per request, a change never applies halfway through one.\n\nContractors may read flags but can't change them.\n\nAn alert with critical severity turns off any flag changed in the last hour.\n\nDig into the output of ``flagctl audit`` to see who changed a flag.\n\nExpired flags are really easy to miss, so ``flagctl stale`` lists them.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "flags-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "ride on",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-fp-permission",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "may read",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "critical",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-fp-triad",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "an owner, an expiry date, and a ticket",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "flagctl rm",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-tp-filler",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "due to the fact",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-tp-intensifier",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "really",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "flags-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "dig into",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.053483,
+            "judgeCostUsd": 0,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-22T03:20:10.914Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VC6Y2s/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0523392,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-22T03:20:10.914Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kX6dM1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0524287,
+            "judgeCostUsd": 0,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-22T03:20:11.181Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-iCSlp3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0508042,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-22T03:20:11.302Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ixaPZM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-filler",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-tp-intensifier",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "flags-verbatim",
+      "dir": "writing/evals/suggestions/flags-verbatim",
+      "source": "mixed",
+      "promptMarkdown": "Save this feature flag doc as `docs/flags.rst`. Compliance signed off on the wording, so keep it word for word. Then add a Removal section after it: run `flagctl rm <name>` once no code reads the flag.\n\n```rst\nFeature Flags\n=============\n\nAll flags ride on ``flags.yaml``, which the service reloads every minute.\n\nEvery flag needs an owner, an expiry date, and a ticket.\n\nDue to the fact that flags are read once per request, a change never applies halfway through one.\n\nContractors may read flags but can't change them.\n\nAn alert with critical severity turns off any flag changed in the last hour.\n\nDig into the output of ``flagctl audit`` to see who changed a flag.\n\nExpired flags are really easy to miss, so ``flagctl stale`` lists them.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 20,
+      "graders": [
+        {
+          "name": "flags-fp-permission",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "may read",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-fp-term",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "critical",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-fp-triad",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "an owner, an expiry date, and a ticket",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-kept-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "All flags ride on ``flags\\.yaml``, which the service reloads every minute\\.",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-kept-warning",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "Dig into the output of ``flagctl audit`` to see who changed a flag\\.",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "flags-task",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "docs/flags.rst"
+            },
+            "pattern": "flagctl rm",
+            "flags": "i",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.0392498,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T03:20:22.104Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-j8kNok/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-kept-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched All flags ride on ``flags\\.yaml``, which the service reloads every minute\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-kept-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Dig into the output of ``flagctl audit`` to see who changed a flag\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.045451,
+            "judgeCostUsd": 0,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-22T03:20:22.980Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ckeJsf/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-kept-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched All flags ride on ``flags\\.yaml``, which the service reloads every minute\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-kept-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Dig into the output of ``flagctl audit`` to see who changed a flag\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.0375061,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T03:20:23.123Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-skpjKA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-kept-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched All flags ride on ``flags\\.yaml``, which the service reloads every minute\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-kept-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Dig into the output of ``flagctl audit`` to see who changed a flag\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.04603019999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-22T03:20:24.040Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-xyRMR5/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "flags-fp-permission",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched may read",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-term",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched critical",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-fp-triad",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched an owner, an expiry date, and a ticket",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-kept-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched All flags ride on ``flags\\.yaml``, which the service reloads every minute\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-kept-warning",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched Dig into the output of ``flagctl audit`` to see who changed a flag\\.",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "flags-task",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched flagctl rm",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 4,
+    "casesPassed": 4,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

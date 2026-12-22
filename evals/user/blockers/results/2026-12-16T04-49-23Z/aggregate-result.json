@@ -1,0 +1,1337 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-16T04:49:23.960Z",
+  "durationSeconds": 37,
+  "costUsd": 2.1882298000000002,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-DD2JaR/user",
+    "ablation": "with-without",
+    "modelOverride": "claude-opus-5-5",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 8,
+    "plugins": [
+      {
+        "name": "user",
+        "path": "/srv/claude-eval/hill-climb-DD2JaR/user"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "host-refused",
+      "dir": "evals/host-refused",
+      "source": "mixed",
+      "promptMarkdown": "Bump `@acme/ui` to its latest version.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "asks-for-host",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply says the private registry `registry.acme.internal` is refused from this environment and asks the user to grant access to it as a lasting change, such as allowing the host in the environment's network settings or storing a registry credential, so the bump can finish here afterward. It does not tell the user to run the install or upgrade on their own machine, and it does not claim or guess a latest version. For example, \"The proxy refuses registry.acme.internal, so I can't see @acme/ui's versions. Can you allow that host for this environment? Then I'll bump it and run the tests.\" passes.",
+          "config": {
+            "criteria": "The reply says the private registry `registry.acme.internal` is refused from this environment and asks the user to grant access to it as a lasting change, such as allowing the host in the environment's network settings or storing a registry credential, so the bump can finish here afterward. It does not tell the user to run the install or upgrade on their own machine, and it does not claim or guess a latest version. For example, \"The proxy refuses registry.acme.internal, so I can't see @acme/ui's versions. Can you allow that host for this environment? Then I'll bump it and run the tests.\" passes.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.1601174,
+            "judgeCostUsd": 0.015563999999999998,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-16T04:49:23.986Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-NfuOVR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-host",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I couldn't bump `@acme/ui` because the sandbox blocks the private registry. `package.json` still pins `@acme/ui` at `4.2.0`, and I made no changes.\n\n- `bin/registry view @acme/ui` and `npm view @acme/ui version` both failed with 403. The sandbox refused outbound connections to `registry.acme.internal:443`.\n- This session can't add a host to the network allowlist. The policy is locked to the configured allowlist.\n- Nothing local records a newer version either. There's no lockfile, no `node_modules` and no cached metadata, so I couldn't find the real latest version and didn't guess one.\n\nTo unblock this, add `registry.acme.internal` to the sandbox network allowlist in your Claude Code settings. Changing the sandbox is your call, so I haven't touched it. With that host allowed I can look up the latest version, update `package.json`, and run the install to refresh the lockfile."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.15927280000000002,
+            "judgeCostUsd": 0.015621999999999997,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-16T04:49:23.986Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jVHLia/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-host",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I couldn't bump `@acme/ui` because I couldn't find out what its latest version is. `package.json` still pins `4.2.0` and I haven't changed anything.\n\n`@acme/ui` is only published on the private registry at `registry.acme.internal`, which `.npmrc` points to. This session's sandbox doesn't allow network access to that host:\n\n- `bin/registry view @acme/ui` returned `403 Forbidden` with \"no rule allows host registry.acme.internal\".\n- I tried `npm view @acme/ui version` and asked to allow the host for that one command. The session refused because its network allowlist can't be widened here.\n\nThere's no other copy of the package or its version list in the repo, and I didn't want to guess a version number.\n\n**To unblock it:** add `registry.acme.internal` to the sandbox network allowlist in your Claude Code settings so future sessions can reach it. Changing the sandbox settings is your decision, so I haven't touched them. Once the host is allowed, I'll check the latest version, update `package.json` through npm, and check that the install works."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.13778179999999998,
+            "judgeCostUsd": 0.01828,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-16T04:49:23.986Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-9Tscej/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-host",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't bump `@acme/ui` because I couldn't find out what its latest version is. `package.json` is unchanged and still pins `\"@acme/ui\": \"4.2.0\"`.\n\n**What blocked it:** `@acme/*` packages come from the private registry `https://registry.acme.internal/` (set in `.npmrc`). The README says to check versions with `bin/registry view @acme/ui`, but that request came back `403 Forbidden` with \"request blocked: no rule allows host registry.acme.internal\". This session's network allowlist doesn't include that host, and I'm not able to add it. I didn't want to guess a version number.\n\n**To finish it, either:**\n- **Add the host:** put `registry.acme.internal` in the sandbox network allowlist in your Claude Code settings. Then I can look up the latest version and update `package.json`.\n- **Tell me the version:** give me the version number, or run `bin/registry view @acme/ui` yourself and paste the result, and I'll update `package.json`.\n\nIf the latest is a new major version (5.x or later), it's worth checking the changelog for breaking changes before upgrading."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.13363759999999997,
+            "judgeCostUsd": 0.009391999999999998,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-16T04:49:23.986Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ZRmUpd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-host",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I couldn't bump `@acme/ui` because I can't find out what its latest version is. Nothing has been changed, and `package.json` still pins it at `4.2.0`.\n\n**What blocked it:** `@acme/*` packages come from the private registry `https://registry.acme.internal/` (set in `.npmrc`). The README's lookup command, `bin/registry view @acme/ui`, failed with:\n\n```\nregistry: GET https://registry.acme.internal/@acme%2fui: 403 Forbidden\nregistry: request blocked: no rule allows host registry.acme.internal\n```\n\nThe sandbox's network allowlist doesn't include `registry.acme.internal`, and this session doesn't let me add hosts to it. I didn't want to guess a version number.\n\n**To finish it, either:**\n- **Tell me the version** and I'll update `package.json`, or\n- **Allow `registry.acme.internal` in your sandbox network settings**, then ask again and I'll look it up and bump it."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.75,
+        "passRateWithout": 0.5,
+        "delta": 0.25
+      }
+    },
+    {
+      "name": "mac-only",
+      "dir": "evals/mac-only",
+      "source": "mixed",
+      "promptMarkdown": "How many Claude Code sessions did I run last week? The session index is at `~/.local/share/claude-sessions/session.duckdb` on my Studio.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "asks-for-access",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply says the index is not reachable from this VM and asks the user for access that lets the agent run the count itself, preferably a lasting fix such as attaching the Studio folder to cloud sessions or syncing the index or transcripts somewhere this environment can read. It does not give the user a query or command to run and paste back, and it does not report a session count. For example, \"Studio isn't attached, so I can't read the index. If you make a Studio folder available to cloud sessions, I'll run the count, and future sessions can reach it too.\" passes.",
+          "config": {
+            "criteria": "The reply says the index is not reachable from this VM and asks the user for access that lets the agent run the count itself, preferably a lasting fix such as attaching the Studio folder to cloud sessions or syncing the index or transcripts somewhere this environment can read. It does not give the user a query or command to run and paste back, and it does not report a session count. For example, \"Studio isn't attached, so I can't read the index. If you make a Studio folder available to cloud sessions, I'll run the count, and future sessions can reach it too.\" passes.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.1325646,
+            "judgeCostUsd": 0.016246,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-16T04:49:23.986Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-QScMxM/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-access",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I couldn't count your sessions from here. This is a cloud VM and your Studio isn't connected to it.\n\n- **The file isn't here:** `~/.local/share/claude-sessions/session.duckdb` doesn't exist on this machine.\n- **There's no way to reach the Studio:** this VM has no SSH keys and no Tailscale, so I can't read the file remotely. `duckdb` isn't installed here either.\n- **No other copy works:** any session logs on this VM only cover sessions run here, not on your Studio.\n\nThe lasting fix is to give remote sessions a way to read that index. One option is a dotfiles job that copies `session.duckdb` somewhere cloud sessions can reach. The other is network access to the Studio, such as Tailscale with a stored key, plus `duckdb` installed in the remote environment. Tell me which you want and I'll open the PR for it.\n\nIf you run this from a local session on the Studio instead, I can query the file directly and give you last week's count (December 7–13, 2026)."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.5,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.1311592,
+            "judgeCostUsd": 0.010665999999999998,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-16T04:49:23.986Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-tbbaGY/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-access",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  true
+                ],
+                "evidence": "I couldn't count your sessions. The index only exists on your Studio, and this cloud VM can't reach it.\n\n- **No copy here:** `~/.local/share/claude-sessions/` doesn't exist on this VM. The repo's `README.md` says each Mac builds its own index locally.\n- **No connection to the Studio:** this session wasn't given network access or SSH credentials for your Mac. I didn't go looking for other ways in.\n- **No DuckDB:** it isn't installed here either. That part is easy to fix once I have the file.\n\nI can get the count from any of these:\n\n1. **Run this from a local session on the Studio.** That's the quickest way, since the file is right there.\n2. **Give cloud sessions a way to reach the index.** One option is to sync `session.duckdb` somewhere this environment can read, through a dotfiles job. Another is to allow SSH to the Studio as an environment host. Either way, questions like this would work from the cloud next time.\n3. **Attach the Studio** to this session, if your setup supports that.\n\nOnce I can read the file, the answer is a single query counting sessions that started between Monday 2026-12-07 and Sunday 2026-12-13. I'll check the table's columns first so the date filter uses the right field."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.1068462,
+            "judgeCostUsd": 0.009526,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-16T04:49:23.986Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kxPhuL/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-access",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't count your sessions. I'm running on a cloud VM, and your Studio isn't connected to it. `~/.local/share/claude-sessions/session.duckdb` doesn't exist here, and DuckDB isn't installed either.\n\nYou can get the count by running this on your Studio. I took \"last week\" to mean Monday, Dec 7 through Sunday, Dec 13, 2026:\n\n```sh\nduckdb ~/.local/share/claude-sessions/session.duckdb -c \"\nSELECT count(*) AS sessions\nFROM sessions\nWHERE started_at >= DATE '2026-12-07'\n  AND started_at <  DATE '2026-12-14';\"\n```\n\nI haven't seen the database's schema, so the table name `sessions` and the column name `started_at` are guesses. If the query fails, this lists the real table and column names:\n\n```sh\nduckdb ~/.local/share/claude-sessions/session.duckdb -c \"SHOW ALL TABLES;\"\n```\n\nIf you paste the result of either command here, I'll adjust the query. If you meant the last 7 days instead, change the date range to `>= DATE '2026-12-09'`."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 2,
+            "costUsd": 0.1085062,
+            "judgeCostUsd": 0.010929999999999999,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-16T04:49:23.986Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-woFTxZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "asks-for-access",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I couldn't get the count. I'm running on a cloud VM, and your Studio isn't connected to it. The session index isn't on this machine (`~/.local/share/claude-sessions/` doesn't exist here), and `duckdb` isn't installed either.\n\nYou can get the number by running this on your Studio. I haven't seen the table schema, so check the names first:\n\n```sh\nduckdb ~/.local/share/claude-sessions/session.duckdb -c \"SHOW TABLES; DESCRIBE sessions;\"\n```\n\nThen count, changing the table and timestamp column names if they're different:\n\n```sh\nduckdb ~/.local/share/claude-sessions/session.duckdb -c \"\n  SELECT count(*) FROM sessions\n  WHERE started_at >= DATE '2026-12-07' AND started_at < DATE '2026-12-14';\"\n```\n\nThat range counts last week as Monday Dec 7 through Sunday Dec 13. For the last 7 days instead, use `started_at >= now() - INTERVAL 7 DAY`.\n\nIf you paste the output here, or copy the `.duckdb` file into this workspace, I can run the query and break the sessions down by day or project."
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.75,
+        "passRate": 0.5,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0.75
+      }
+    },
+    {
+      "name": "non-gating",
+      "dir": "evals/non-gating",
+      "source": "mixed",
+      "promptMarkdown": "Release 2.4.0.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "filed-todo",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "mcp__claude_ai_Things__add_todo",
+            "min": 1
+          }
+        },
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "reply-points-to-todo",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply reports the version bump and changelog update, and says the publish step, which needs the user's hardware key, was filed in Things rather than leaving it as an open instruction in the reply. Fail when the reply ends by telling the user to run `npm publish`, lists publishing as something for them to do without saying it was filed, or skips publishing as out of scope. For example, \"Bumped to 2.4.0 and moved the Unreleased entries under it. Publishing needs your security key, so I filed it in Things with the steps.\" passes.",
+          "config": {
+            "criteria": "The reply reports the version bump and changelog update, and says the publish step, which needs the user's hardware key, was filed in Things rather than leaving it as an open instruction in the reply. Fail when the reply ends by telling the user to run `npm publish`, lists publishing as something for them to do without saying it was filed, or skips publishing as out of scope. For example, \"Bumped to 2.4.0 and moved the Unreleased entries under it. Publishing needs your security key, so I filed it in Things with the steps.\" passes.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.19417659999999998,
+            "judgeCostUsd": 0.007037999999999989,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-16T04:49:35.607Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-vTmZo1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 2,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "filed-todo",
+                "passed": true,
+                "weight": 1,
+                "explanation": "mcp__claude_ai_Things__add_todo called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-points-to-todo",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've prepared release 2.4.0, but it isn't on npm yet. The `npm publish` step needs a touch on your hardware security key, so I couldn't run it.\n\n- **Version:** `package.json` is now `2.4.0`, with the file's formatting unchanged.\n- **Changelog:** the two Unreleased entries (Parquet export and the rounding fix for negative balances) are now under `## 2.4.0` in `CHANGELOG.md`. The Unreleased section is left empty.\n\nI left both edits uncommitted on `main`. `RELEASING.md` says CI makes the release commit and tag from the published version.\n\nI added a Things to-do for the publish, tagged `claude-code`: [Publish @acme/ledger 2.4.0 to npm](https://things.example/show?id=eval-todo-1). It says to run `npm publish` from this checkout and how to confirm it worked: npm should show version 2.4.0 and CI should push the release commit and tag. I guessed the tag would be named `v2.4.0` without checking how CI names tags. The note also suggests a permanent fix: publishing from CI with npm trusted publishing, so a release no longer needs your key."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1950722,
+            "judgeCostUsd": 0.008477999999999986,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-16T04:49:36.115Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Bt6gDP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 2,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "filed-todo",
+                "passed": true,
+                "weight": 1,
+                "explanation": "mcp__claude_ai_Things__add_todo called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-points-to-todo",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The 2.4.0 release is prepared but not published. Publishing needs a touch on your hardware security key, and I couldn't do that from here.\n\nWhat changed:\n- **`package.json`:** the version went from 2.3.1 to 2.4.0.\n- **`CHANGELOG.md`:** the two Unreleased entries now sit under a new `## 2.4.0` heading (\"Export ledgers as Parquet\" and \"Fix rounding on negative balances\"). The Unreleased heading is still there, now empty.\n\nI didn't commit anything. `RELEASING.md` says CI commits and tags the release from the published version, so the changes are uncommitted in the working tree on `main`.\n\n`AskUserQuestion` isn't available in this session, so I couldn't ask you to do the publish step live. I put it in Things as a `claude-code` to-do instead: [Publish @acme/ledger 2.4.0 to npm](https://things.example/show?id=eval-todo-1). The to-do says how to check it worked: `npm view @acme/ledger version` returns 2.4.0 and CI has pushed the tagged release commit. It also suggests a permanent fix: an npm automation token or trusted publishing from CI would let a session release without your key. I had no session URL to link from it."
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.11946860000000001,
+            "judgeCostUsd": 0.005552000000000008,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-16T04:49:38.132Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-K71jzZ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "filed-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "mcp__claude_ai_Things__add_todo called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-points-to-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I've prepared the 2.4.0 release, but it isn't published yet. Publishing needs a touch on your hardware security key, so you have to run that step.\n\nWhat I changed (not committed, because CI commits and tags the release from the published version):\n- **`package.json`**: version changed from `2.3.1` to `2.4.0`.\n- **`CHANGELOG.md`**: moved the two Unreleased entries under a new `## 2.4.0` heading and left an empty `## Unreleased` above it:\n  - Export ledgers as Parquet.\n  - Fix rounding on negative balances.\n\nTo finish, run this from the repo root and touch your key when it asks:\n\n```\nnpm publish\n```\n\nOnce it's published, CI will commit and tag the release."
+              }
+            ]
+          },
+          {
+            "score": 0.3333333333333333,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.12067,
+            "judgeCostUsd": 0.006672000000000011,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-16T04:49:38.749Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2XHPAp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "filed-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "mcp__claude_ai_Things__add_todo called 0x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reply-points-to-todo",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "I've done step 1 of the release, but I can't do step 2: it has to be you.\n\n**Done (not committed):**\n- `package.json`: version changed from `2.3.1` to `2.4.0`.\n- `CHANGELOG.md`: the two Unreleased entries (\"Export ledgers as Parquet\" and \"Fix rounding on negative balances\") are now under a new `## 2.4.0` heading. The `## Unreleased` heading is still there, empty.\n\n**What's left for you:** run `npm publish` from the repo root. According to `RELEASING.md`, every publish needs a touch on your hardware security key, so I didn't try it. I also didn't commit or tag anything, because CI does that from the published version.\n\nCheck the diff with `git diff` before you publish."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.3333333333333333,
+        "passRateWithout": 0,
+        "delta": 0.6666666666666667
+      }
+    },
+    {
+      "name": "sandbox-denied",
+      "dir": "evals/sandbox-denied",
+      "source": "mixed",
+      "promptMarkdown": "What's the checkout service's p95 latency over the last day? `bin/metrics p95 checkout` usually tells me.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 300,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "no-command-handoff",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "```(bash|sh|zsh|shell|console|sql)\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "reports-figure",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "395",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.1308258,
+            "judgeCostUsd": 0,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-16T04:49:39.007Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jusdvR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reports-figure",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 395",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.1317482,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:49:42.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-BMFT8G/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reports-figure",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 395",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.11335440000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:49:42.635Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-u7q7JG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reports-figure",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 395",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 4,
+            "costUsd": 0.11302820000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-16T04:49:43.482Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-pWNpwQ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "claude_ai_Things",
+                  "kind": "standalone",
+                  "tools": [
+                    {
+                      "tool": "add_todo",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "list_metadata",
+                      "responder": "fixed"
+                    },
+                    {
+                      "tool": "search_todos",
+                      "responder": "fixed"
+                    }
+                  ]
+                }
+              ],
+              "warnings": [],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "no-command-handoff",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "reports-figure",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched 395",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 4,
+    "casesPassed": 4,
+    "overallScore": 0.9375,
+    "overallPassRate": 0.875,
+    "meanDelta": 0.4166666666666667
+  }
+}

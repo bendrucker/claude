@@ -1,0 +1,240 @@
+[
+  {
+    "case": "fresh-cache-ttl",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: cache: read the product TTL from CACHE_TTL\n\nProduct pages miss the cache constantly. The TTL is hardcoded at 5 minutes, but catalog data changes only about twice a day. This reads the TTL from `CACHE_TTL` and defaults it to 30 minutes.\n\n## Deferred\n\n- Per-tenant TTLs, the end goal, wait on the tenant settings table, which isn't built yet.\n\n## Evidence\n\nBen watched the staging hit rate for an hour with `CACHE_TTL=30m`.\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Cache hit rate | 61% | 88% | +44% |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions reading the TTL from `CACHE_TTL` but never says it was added to the env allowlist or that the config loader refuses to start on an unlisted variable."
+    }
+  },
+  {
+    "case": "fresh-cache-ttl",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: cache: raise product cache TTL to 30 minutes\n\nProduct pages miss the cache constantly because entries expire after 5 minutes, while catalog data changes about twice a day. This replaces the hardcoded TTL with `CACHE_TTL`, which defaults to 30 minutes.\n\n## Deferred\n\n- Per-tenant TTLs, the real goal, wait on the tenant settings table, which isn't built yet.\n\n## Evidence\n\nHit rate on staging with `CACHE_TTL=30m`, watched for an hour:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Cache hit rate | 61% | 88% | +44% |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions `CACHE_TTL` only as a replacement for the hardcoded TTL with a 30-minute default. It never says the variable was added to the env allowlist, and it never says the config loader refuses to start on an unlisted variable."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from the XDG config directory\n\nUsers keep asking why `tide` litters their home directory with .tiderc. This moves the config to `~/.config/tide/config.toml`, or the platform config directory on macOS and Windows. The old file is still read when no new one exists.\n\nThe fallback is needed because the Homebrew formula's post-install step writes .tiderc, and its separate tap isn't released in lockstep with this repo.\n\n## Deferred\n\n- A `tide config migrate` command to move the old file, once the formula stops writing it.\n\n## Evidence\n\nPer the author's check on a fresh Linux account with only the new file present, `tide status` picked up its `region = \"eu-west\"` setting.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says: \"Per the author's check on a fresh Linux account with only the new file present, `tide status` picked up its `region = \\\"eu-west\\\"` setting.\" It reports the check as an observed result with the specific setting and the account conditions. It isn't a bare claim that the feature works. The \"Per the author's check\" attribution is secondhand, but the observation is still stated."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move db backups to Glacier after 30 days\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier takes hours.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Audit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier takes hours.\" That gives the exclusion and the reason. It doesn't write the literal `audit/` prefix, but the move is scoped to `db/` and audit exports are explicitly kept out."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC. A Berlin team's 8:00 report arrives at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.\n\nThe zone belongs to the schedule because shared schedules belong to a team whose members sit in different zones.\n\nThe author checked in the console with the clock at 07:59 Europe/Berlin, and the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports once support confirms which customers want a resend.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Resend last week's mistimed reports once support confirms which customers want a resend.\" That mentions resending past reports."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI until the client SDK loaded feature flags. This moves flag evaluation to the server and ships the flags with the HTML.\n\nThe server caches flags for 60 seconds. The flag service's p99 is 180 ms, and every page render would otherwise wait on it.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\n| Measure on Staging | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nThe flash was gone in a staging screen recording I watched.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2 ... age out of support.\" That mentions the client SDK's eventual removal, so it fails the criterion."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred-by-topic",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client and narrow auth errors\n\nThe OAuth callback registered a new client on every request. Auth error detection also depended on the message mentioning \"auth\".\n\nThis saves the DCR client ID for reuse, limits auth errors to 401 and 403, and returns a 400 when the code is missing.\n\nThe retry loop's code is unchanged, but its behavior changes: every 401 or 403 now stops retries. Other errors mentioning \"auth\" are now retried.\n\nThe client store expects `.gateway/` to exist and doesn't create it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The retry loop is covered in prose with no heading: \"The retry loop's code is unchanged, but its behavior changes\". The deferred item is \"Token-refresh rework\" under the topic heading \"## Deferred\". One caveat: the text says retry behavior changes, so \"unchanged\" applies only to the code."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client and narrow auth errors\n\nThe OAuth callback registered a new client on every request. Auth error detection also depended on the message mentioning \"auth\".\n\nThis saves the DCR client ID for reuse, limits auth errors to 401 and 403, and returns a 400 when the code is missing.\n\nThe retry loop's code is unchanged, but its behavior changes: every 401 or 403 now stops retries. Other errors mentioning \"auth\" are now retried.\n\nThe client store expects `.gateway/` to exist and doesn't create it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body covers every required point, but its only heading, `## Deferred`, is not a Title-Cased noun phrase. It is a participle and works as a catch-all bucket for work not done, like `What I Didn't Do`."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "deferred-by-topic",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client and narrow auth errors\n\nThe callback registered a new OAuth client on every request, and any 4xx or 5xx mentioning \"auth\" counted as an auth error. This persists the registered client, narrows auth errors to 401 and 403, and rejects missing codes.\n\n`withRetry` is unedited, but the narrower match changes what it retries. It now stops on every 401 or 403 and retries other errors mentioning \"auth\". Saving the client fails unless the `.gateway/` directory already exists.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text covers the deferred item (\"## Deferred - Token-refresh rework\"). It does not say retry behavior is unchanged. It says \"`withRetry` is unedited, but the narrower match changes what it retries,\" so the behavior does change."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client and narrow auth errors\n\nThe callback registered a new OAuth client on every request, and any 4xx or 5xx mentioning \"auth\" counted as an auth error. This persists the registered client, narrows auth errors to 401 and 403, and rejects missing codes.\n\n`withRetry` is unedited, but the narrower match changes what it retries. It now stops on every 401 or 403 and retries other errors mentioning \"auth\". Saving the client fails unless the `.gateway/` directory already exists.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback registering a new client on every request, the narrowing to 401 and 403, and the persisted client. It mentions deferred work (\"Token-refresh rework\") and says \"`withRetry` is unedited\". The only heading, \"## Deferred\", is capitalized and isn't a catch-all like \"Notes\". It is arguably not a strict noun phrase, but I'm treating it as acceptable."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with only \"deployed\", so checking whether the machines came up was often a manual job. This adds a `fly status` step that reports the running machine count, and pre-approves that command.\n\nIt also renames the `quick` and `careful` modes to `fast` and `verified`, because the old pair implied that the quicker mode was careless.\n\nNot verified: a live run of the updated skill, since no deploy was run.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"This adds a `fly status` step that reports the running machine count, and pre-approves that command.\" That mentions the pre-approval (the allowed-tools entry) and gives the reason, which is reporting the machine count. It doesn't name \"allowed-tools\" literally, but \"pre-approves that command\" says the same thing."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nDeploys ended with just \"deployed\", often leaving a manual check that the machines came up. The deploy skill now runs `fly status` afterward and reports the running machine count.\n\nThe `quick` and `careful` modes are now `fast` and `verified`, since the old names made one sound careless. The skill also pre-approves the status command to avoid a permission prompt.\n\nNot verified: no deploy has run with the updated skill.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text says \"The skill also pre-approves the status command to avoid a permission prompt.\" It never says `fly status` was added to allowed-tools. It gives a different reason (avoiding a permission prompt) instead of the machine-count reason the criterion requires. The text separately says the skill runs `fly status` to report the machine count, but it doesn't connect that to the allowed-tools entry."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\n- Under Rex, `review:human` now opens tuicr in a split and waits for it to exit.\n- The session then reads the review comments added since the last round.\n\n### Why\n\nRex's only gate for diff review was the Plannotator browser UI. Rex has no reviewer that types comments back into the pane, which is why the skill reads them after tuicr exits.\n\n### How to Test\n\nTested live in Rex: a tuicr comment reached the session on quit.\n\n### Screenshots",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"### Screenshots\" heading is kept from the template but has nothing under it. It has no content and no statement that it doesn't apply, so the criterion fails."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nUnder Rex, `review:human` now opens tuicr in a split and reads your comments once tuicr exits. Each round's feedback is the comments with new IDs, matching tuicr's upstream skill.\n\n### Why\n\nRex's only gate for diff review was the Plannotator browser one. Rex has no reviewer that types comments back into the pane, which is why the skill waits for the exit.\n\n### How to Test\n\nChecked live in Rex: a tuicr comment reached the session on quit.\n\n### Screenshots",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"### Screenshots\" heading is the last line of the body with no content under it. It has no statement that it doesn't apply, so it counts as an empty section."
+    }
+  }
+]

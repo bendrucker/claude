@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { z } from "zod";
-import { type DependencyManifest, localDependencies, localPackages } from "./local-packages";
+import type { DependencyManifest } from "./local-packages";
+import { localDependencies, localPackages } from "./local-packages";
 
 const LOCALS = new Map([
   ["@bendrucker/claude-hooks", "packages/hooks"],

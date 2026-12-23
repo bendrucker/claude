@@ -61,19 +61,14 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: $/.github/actions/bun-install
-        if: steps.changed.outputs.skip != 'true'
-
+      # The job runs no tests: the required `validate` check runs every package's
+      # tests, with the Vale setup some of them need, before a change reaches main.
       # Trusted publishing needs a newer npm than the runner image carries.
       - uses: jdx/mise-action@v5.6.0
         if: steps.changed.outputs.skip != 'true'
         with:
           working_directory: packages
           cache: false
-
-      - run: bun test packages/${{ matrix.package }}
-        if: steps.changed.outputs.skip != 'true'
-        working-directory: ${{ github.workspace }}
 
       # package.json holds major.minor. The patch is the commit count, so
       # every release is unique and ordered without a version-bump commit.

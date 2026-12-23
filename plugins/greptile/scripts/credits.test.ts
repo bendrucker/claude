@@ -10,8 +10,8 @@ import {
   repoPool,
   reviewCost,
   summarize,
-} from "./greptile-credits";
-import type { Checkpoint, Gate, Pool, Repo, Review } from "./greptile-credits";
+} from "./credits";
+import type { Checkpoint, Gate, Pool, Repo, Review } from "./credits";
 
 const NOW = new Date("2026-03-16T00:00:00Z");
 
@@ -104,6 +104,16 @@ test("the account pays only for repositories outside the open source plan, since
     makeReview({ repositoryId: open.id }),
   ];
   expect(accountPool(checkpoint, reviews, [open, closed]).remaining).toBe(77);
+});
+
+test("an exhausted account has nothing left whatever the ledger says", () => {
+  const skipped = makeReview({
+    repositoryId: closed.id,
+    status: "SKIPPED",
+    skipReason: "CREDITS_EXHAUSTED",
+    billableCredits: null,
+  });
+  expect(accountPool(checkpoint, [skipped], [closed]).remaining).toBe(0);
 });
 
 test.each<{ refillDay: number; start: string; end: string }>([

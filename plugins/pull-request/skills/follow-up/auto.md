@@ -6,7 +6,7 @@
 2. Reply-and-resolve the noise threads (`github:pr-comments` or `gitlab:merge-request` do both in one call).
 3. Escalate the unsure threads. Actionable pushes proceed.
 4. Hand CI to `pull-request:babysit`, which stops at green. Its Monitor watcher re-invokes you on CI events, so wait for the harness wake rather than a `ScheduleWakeup`.
-5. When the reviewer's [bar](SKILL.md#acceptance-bar) calls for another review, get the bot onto the green SHA and read the score. Otherwise the loop is done.
+5. Get the bot onto the green SHA, then read the score.
 
 ## Waiting for the Re-Review
 
@@ -14,7 +14,7 @@ Where the repo re-reviews pushes automatically, wait for it with `ScheduleWakeup
 
 On wake, re-fetch bot threads and read the score on HEAD. Stop if the bar is clear or a guard stops the loop. Otherwise, when no re-review has posted, post one top-level `@<bot>` re-trigger ([reviewers.md](reviewers.md)) and re-arm.
 
-On a repo that reviews only on request (Greptile with `triggerOnUpdates: false`), a re-trigger buys a review. Post it right after the green push when the last score was 3 or below and this is the diff's second review, and arm the tick only to collect the result. In every other case, stop. `greptile config --json` reports the live setting.
+On a repo that reviews only on request, no re-review comes on its own. When the reviewer's bar calls for one, post the re-trigger right after the green push and arm the tick only to collect the result. Otherwise the loop is done.
 
 ## An Empty Thread List
 

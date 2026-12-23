@@ -9,10 +9,10 @@ CodeRabbit and Greptile each leave one summary comment, edited in place across r
 - Select the summary comment by `updated_at`, since the current score is an edit to a comment created rounds ago.
 - Treat the summary body as a thread source alongside the inline threads.
 
-A reviewer is done when it meets its [bar](SKILL.md#acceptance-bar) and no unresolved bot threads remain. Match the score string first and fall back to the thread count:
+A reviewer is done when its summary meets the bar below and no unresolved bot threads remain. Match the score string first and fall back to the thread count:
 
 - CodeRabbit (GitHub `coderabbitai`, GitLab `group_<id>_bot_<hash>`): `Actionable comments posted: 0`. Treat nitpick and LGTM notes as noise unless obviously correct.
-- Greptile (GitHub `greptile-apps[bot]` / `greptileai`): confidence `N/5`. A 4 or 5 is a pass once its findings are handled, on whichever SHA it reviewed. Actionable items live in its "fix all with AI" section. Its status check can stay red at 4 when the dashboard requires 5, which is not a CI failure to fix.
+- Greptile (GitHub `greptile-apps[bot]` / `greptileai`): load `greptile:review`, whose Done section sets its bar.
 
 When a reviewer's wording drifts, verify these strings against recent PR history. Where a vendor's wording can't be matched, use zero new actionable bot threads on the current HEAD after a re-review, and report the score you couldn't read.
 
@@ -37,21 +37,15 @@ A review is also not expected, whatever the signals say, in these cases:
 
 ## Re-triggering an Idle Reviewer
 
-When a reviewer hasn't re-reviewed within ~5 minutes of a green push, post one top-level comment to re-trigger it, then reset the idle timer. On Greptile the comment buys a review, so post it only when the last score was 3 or below, this diff has had one review, and the credits script's gate isn't `stop`:
+When a reviewer hasn't re-reviewed within ~5 minutes of a green push, post one top-level comment to re-trigger it, then reset the idle timer:
 
 - CodeRabbit: `@coderabbitai review`
-- Greptile: `@greptileai review` (or the bot's documented trigger phrase)
+- Greptile: each re-trigger costs credits, so `greptile:review` decides whether to post one.
 - Copilot: re-request via the PR's reviewers, or `@copilot review`
 
 ## On-Demand Review
 
-Greptile offers three levers for reviewing only on request, none visible in `.greptile/config.json` alone:
-
-- Filters → `Labels / Include` skips every PR without one of the named labels. `pull-request:create` applies the label on a diff that clears its gate, `--label <name>` requests the review outright, and adding the label later requests it after the fact.
-- `triggerOnUpdates` off stops the automatic re-review on each push, so a pushed fix needs an explicit re-trigger.
-- `triggerOnDrafts` off skips drafts.
-
-`greptile config --json` prints the effective merge of repo config, dashboard, and org rules, so read the live values there. `@greptileai review` overrides all three. Naming a tier in that comment (`review this at apex`) raises the cost to match, so leave the tier out.
+Some repos review a PR only on request, through a label or a comment. The label requests the review: `pull-request:create` applies it on a diff that clears the reviewer's gate, `--label <name>` requests it outright, and adding it later requests it after the fact. `greptile:review` covers Greptile's settings.
 
 ## Adding a Reviewer
 

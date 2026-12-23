@@ -67,6 +67,7 @@
     "issue@bendrucker": true,
     "review@bendrucker": true,
     "hunk@bendrucker": true,
+    "greptile@bendrucker": true,
     "plannotator@plannotator": true,
     "plannotator-run@plannotator": true,
     "newline@bendrucker": true,

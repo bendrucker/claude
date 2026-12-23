@@ -1,7 +1,7 @@
 // Drives the signed-in Greptile CLI and gh. Every call is a free read.
 
 import { expect, test } from "bun:test";
-import { listReviews, readRepo, sumCredits } from "./greptile-credits";
+import { listReviews, readRepo, sumCredits } from "./credits";
 
 // CI has no Greptile CLI or login.
 test.skipIf(Bun.which("greptile") === null)(

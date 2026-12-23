@@ -151,9 +151,10 @@ export function accountPool(checkpoint: Checkpoint, reviews: Review[], repos: Re
   const charged = reviews.filter(
     (review) => review.createdAt >= checkpoint.asOf && !free.has(review.repositoryId),
   );
+  const exhausted = charged[0]?.skipReason === "CREDITS_EXHAUSTED";
   return {
     name: "account credits",
-    remaining: Math.max(0, checkpoint.balance - sumCredits(charged)),
+    remaining: exhausted ? 0 : Math.max(0, checkpoint.balance - sumCredits(charged)),
     size: checkpoint.grant,
     start: new Date(checkpoint.grantedAt),
     end: new Date(checkpoint.through),
@@ -181,11 +182,14 @@ export function gateOf(pool: Pool, now: Date): Gate {
   return pace > 1.5 ? "abundant" : "normal";
 }
 
+const RISK = "risk areas (auth, permissions, sandbox config, secret handling, network egress)";
+const ENTRY = "a new runtime entry point (a hook, script, server, or CLI command)";
+
 export const GATES: Record<Gate, string> = {
   stop: "no review",
-  constrained: "risk areas only",
-  normal: "risk areas, a new runtime entry point, or 200+ reviewable lines",
-  abundant: "risk areas, a new runtime entry point, 100+ reviewable lines, or 5+ files",
+  constrained: `${RISK} only`,
+  normal: `${RISK}, ${ENTRY}, or 200+ reviewable lines`,
+  abundant: `${RISK}, ${ENTRY}, 100+ reviewable lines, or 5+ files`,
 };
 
 const UNREVIEWED =
@@ -361,7 +365,7 @@ function isoDate(value: string): string {
   return value;
 }
 
-export const program = new Command("greptile-credits")
+export const program = new Command("credits")
   .description("Track Greptile credits, estimate a review's cost, and name the gate it must clear.")
   .action(async () => {
     await printPools(new Date());

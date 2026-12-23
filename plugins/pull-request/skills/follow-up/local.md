@@ -8,9 +8,7 @@ Reviews are metered, and a diff earns one review through one channel, local or h
 
 An explicit `--local` request overrides these defaults.
 
-#### Recalibration
-
-The 100 and 4 thresholds are on trial. When editing this file, recheck three counts since the last recheck (2026-09-06): PRs opened and those that drew a hosted review (`gh pr list --state all --json number,labels,createdAt` plus the bot's comments), local runs (`~/.greptile/reviews.json`), and hits on `free_reviews_limit_reached` in the session index. A limit hit restores 200 and 8 and returns the review label to explicit `--label`. Usage far under the roughly 68-a-month rate and the 128-a-month free tier argues for widening the gate.
+Greptile charges a limited budget of credits, so it has its own gate. Once detection resolves to Greptile, load `greptile:review`, which decides whether the diff earns a review, runs it, and says when it is done. The rest of this file then doesn't apply.
 
 ## Provider Detection
 
@@ -27,9 +25,9 @@ SKILL.md injects `scripts/detect-bot.ts` output at load: each provider's repo co
 
 ## Running a Review
 
-Both CLIs take minutes (CodeRabbit's docs say 7-30+). Launch with `run_in_background`, redirecting both streams to a file. The harness re-invokes you when the run exits.
+A review takes minutes (CodeRabbit's docs say 7-30+). Launch with `run_in_background`, redirecting both streams to a file. The harness re-invokes you when the run exits.
 
-Both print within a second or two: Greptile prints `▸ Dispatching review…`, CodeRabbit `--agent` starts streaming NDJSON. A run silent past 30 seconds is broken and would sit backgrounded with no exit to wake you, so follow the launch with this probe:
+CodeRabbit `--agent` starts streaming NDJSON within a second or two. A run silent past 30 seconds is broken and would sit backgrounded with no exit to wake you, so follow the launch with this probe:
 
 ```
 for i in $(seq 30); do [ -s <outfile> ] && break; sleep 1; done; head -5 <outfile>
@@ -39,23 +37,10 @@ An empty file at the end means dead. Kill the run, report what the file contains
 
 When a run reports a pause, record it and stop:
 
-- Greptile `free_reviews_limit_reached`
 - a CodeRabbit fair-usage or rate-limit message
 - a hosted summary comment saying reviews are paused
 
 Merge it into `~/.cache/claude/bot-review.json`, a JSON array of `{provider, remote, pausedUntil, reason}`, which `detect-bot.ts` reads. `pausedUntil` is the resume date from the message as `YYYY-MM-DD` (default: the first of next month), and `reason` is a short phrase like `free credits exhausted`. Omit `remote` for a quota or plan limit, which is charged to the account and stops reviews everywhere. Set `remote` to `git remote get-url origin` only for a pause specific to this repo, like a per-repo rate limit.
-
-#### Removal Criterion
-
-When the session index next shows a `free_reviews_limit_reached`, `~/.cache/claude/bot-review.json` should contain a matching record. If it doesn't, replace the cache with a script the skill calls, or drop it.
-
-## Greptile
-
-Preflight: confirm you are in a git repo. If the CLI is missing, offer to install it (`npm i -g greptile` or `brew install greptileai/tap/greptile`). Check auth with `greptile whoami`, and on failure suggest I run `greptile login` myself (it is interactive). Greptile reviews committed work only, so offer to commit a dirty tree first.
-
-Run `greptile review --json` backgrounded, adding `-b <base>` only when a base was given. Without a base it reviews against the default branch. Fall back to `--agent` (plain text) if `--json` fails. `greptile review --resume` continues an interrupted run and `greptile review status` reports the latest. See `greptile review --help` for other flags.
-
-The `--json` output carries `comments` (each with file, line, severity) plus `confidence` and `summary`. The bar is `confidence` at its maximum with no comments left, or a written reason in the report for each declined comment.
 
 ## CodeRabbit
 

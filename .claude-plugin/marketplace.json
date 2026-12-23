@@ -50,6 +50,11 @@
       "source": "./plugins/review"
     },
     {
+      "name": "greptile",
+      "description": "Greptile reviews on a credit budget: what a diff's review costs, whether it's worth it, and how to run and read one",
+      "source": "./plugins/greptile"
+    },
+    {
       "name": "hunk",
       "description": "Drive Hunk diff review sessions, on top of the instructions the installed Hunk binary ships",
       "source": "./plugins/hunk"

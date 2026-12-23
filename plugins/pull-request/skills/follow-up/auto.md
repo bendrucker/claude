@@ -14,7 +14,7 @@ Where the repo re-reviews pushes automatically, wait for it with `ScheduleWakeup
 
 On wake, re-fetch bot threads and read the score on HEAD. Stop if the bar is clear or a guard stops the loop. Otherwise, when no re-review has posted, post one top-level `@<bot>` re-trigger ([reviewers.md](reviewers.md)) and re-arm.
 
-On a repo that reviews only on request (Greptile with `triggerOnUpdates: false`), post the re-trigger right after the green push and arm the tick only to collect the result. `greptile config --json` reports the live setting.
+On a repo that reviews only on request, no re-review comes on its own. When the reviewer's bar calls for one, post the re-trigger right after the green push and arm the tick only to collect the result. Otherwise the loop is done.
 
 ## An Empty Thread List
 

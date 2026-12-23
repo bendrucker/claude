@@ -13,6 +13,7 @@ allowed-tools:
   - Skill(pull-request:follow-up)
   - Skill(github:stack)
   - Skill(gitlab:merge-request)
+  - Skill(greptile:review)
   - Skill(github:attach)
   - Skill(review:design)
   - "Bash(git add:*)"

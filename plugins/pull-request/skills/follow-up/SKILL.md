@@ -9,13 +9,13 @@ argument-hint: "[pr-url] [--auto] [--include-human-nits] [--local [base]]"
 allowed-tools:
   - Bash(git:*)
   - Bash(gh:*)
-  - Bash(greptile:*)
   - Bash(coderabbit:*)
   - Bash(jq:*)
   - "Bash(bun ${CLAUDE_PLUGIN_ROOT}/scripts/*)"
   - 'Bash(bun "${CLAUDE_PLUGIN_ROOT}/scripts/*)'
   - Skill(github:pr-comments)
   - Skill(gitlab:merge-request)
+  - Skill(greptile:review)
   - Skill(pull-request:babysit)
   - mcp__github
 ---
@@ -63,7 +63,7 @@ Each round pushes the batched fixes once, waits for passing CI, and gets the bot
 
 ### Acceptance Bar
 
-The loop ends when the reviewer's score on the current HEAD is at its maximum (Greptile `5/5`, CodeRabbit `Actionable comments posted: 0`), or when every comment still standing carries a written reply giving the reason it was declined. Read the score off the summary comment on HEAD ([reviewers.md](reviewers.md)). A score from an earlier SHA is stale. An absent summary where a review is expected means the review is still running, so keep waiting.
+The loop ends when the reviewer's score on the current HEAD meets its bar ([reviewers.md](reviewers.md)), or when every comment still standing carries a written reply giving the reason it was declined. Read the score off the summary comment. A score from an earlier SHA is stale unless the reviewer's bar accepts it. An absent summary where a review is expected means the review is still running, so keep waiting.
 
 Guards stop a loop that can't converge: no new bot threads for two rounds after a green push, four rounds total, an idle timeout that outlasts the re-trigger, or the PR closing or merging. A guard ends the run without clearing the bar, so report the score reached and each comment left standing without a reason.
 

@@ -17,6 +17,4 @@ A repo whose hosted reviewer gates on a label reviews nothing until the label la
 
 Skip the default when a local pass already ran on this branch (a diff gets one review through one channel), when the provider is on a live cooldown, or under `--no-bot-review`. An explicit `--label` still applies.
 
-Find the gating label by name (`review` is the convention) with the label search above, `gh` or `glab` per host. The label is half the trigger: [On-Demand Review](../../follow-up/reviewers.md#on-demand-review) covers the rest, including `triggerOnUpdates`, which decides whether a later push re-reviews.
-
-`local.md`'s recalibration trigger governs this default: a limit hit there returns the label to explicit `--label`.
+Find the gating label by name (`review` is the convention) with the label search above, `gh` or `glab` per host. The label is half the trigger: [On-Demand Review](../../follow-up/reviewers.md#on-demand-review) covers the rest.

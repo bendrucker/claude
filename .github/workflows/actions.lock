@@ -35,9 +35,7 @@ workflows:
         - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.2.0'
         - 'jdx/mise-action@v5.6.0'
-        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/rerun-unacquired.yml': []
     '.github/workflows/terraform.yml': []
     '.github/workflows/test.yml':

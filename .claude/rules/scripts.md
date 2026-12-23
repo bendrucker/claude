@@ -19,7 +19,7 @@ Repo-internal tooling (`scripts/`, `.claude/hooks/`) must import `packages/` cod
 
 `packages/decode` wraps zod with a source label so a rejection is traceable (e.g. `decodeJson(schema, text, "gh pr view output")`). Repo-internal tooling imports it relatively (`../packages/decode/index`).
 
-Plugins cannot use it. Workspace specifiers never resolve in a cached plugin, so a plugin declares `zod` in its own `package.json` and calls `schema.parse` directly.
+A plugin imports it from npm as `@bendrucker/claude-decode`, declared at an exact published version as [`plugins.md`](plugins.md) describes. Existing plugin code that calls `schema.parse` directly with its own `zod` adopts decode when a change already touches its JSON parsing, and the type-only `json.ts` copies stay until then.
 
 A plugin hook that gates a tool call drops the dependency instead. A missing package throws at import, and Claude Code treats a hook that wrote nothing to stdout as a hook with no decision to add, so the call proceeds ungated. Such a hook imports only node builtins and narrows its input with a `value is T` predicate over the one field it reads.
 

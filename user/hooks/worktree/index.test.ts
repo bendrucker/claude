@@ -1,6 +1,6 @@
 import { describe, expect, it, test } from "bun:test";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
-import type { HookInput } from "../../scripts/hook-input";
+import type { HookInput } from "../../../packages/hooks/index";
 import {
   formatAskOutput,
   formatDenyOutput,

@@ -2,6 +2,7 @@ export {
   BashInput,
   FileInput,
   filePathOf,
+  HookInput,
   PostToolUse,
   PostToolUseFailure,
   PreToolUse,
@@ -15,3 +16,4 @@ export {
   timeHook,
 } from "./metrics";
 export type { HookMetricInput } from "./metrics";
+export { readInput } from "./stdin";

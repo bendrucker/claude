@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { HookInput } from "../../scripts/hook-input";
+import type { HookInput } from "../../../packages/hooks/index";
 import { findsUnboundedFromBroadRoot, formatDenyOutput, isBroadRoot, processInput } from "./index";
 
 function bashInput(command: string): HookInput {

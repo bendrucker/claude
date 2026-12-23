@@ -14,7 +14,9 @@ const output = await timeHook("my-hook", input, () => {
 
 ## Input
 
-`PreToolUse`, `PostToolUse`, and `PostToolUseFailure` are Zod schemas for the tool events. A malformed envelope field falls back to an empty value, so a hook keeps firing on input it only partly understands. `BashInput`, `FileInput`, and `filePathOf` read the `tool_input` fields hooks most often need.
+`PreToolUse`, `PostToolUse`, and `PostToolUseFailure` are Zod schemas for the tool events. A malformed envelope field falls back to an empty value, so a hook keeps firing on input it only partly understands. `HookInput` is the envelope of any event, for a hook that serves several. `BashInput`, `FileInput`, and `filePathOf` read the `tool_input` fields hooks most often need.
+
+`readInput(schema, hook)` reads and validates stdin. On unreadable input it reports to stderr and returns `null`, and the hook exits without output.
 
 ## Metrics
 

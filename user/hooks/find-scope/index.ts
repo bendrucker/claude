@@ -2,9 +2,7 @@
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { readHookInput } from "../../scripts/hook-input";
-import type { HookInput } from "../../scripts/hook-input";
-import { timeHook } from "../../../packages/hooks/index";
+import { HookInput, readInput, timeHook } from "../../../packages/hooks/index";
 import { QUOTED_SPAN, TOKEN, stripHeredocs, unquote } from "../../scripts/shell-tokens";
 
 const BashInput = z.looseObject({ command: z.string().optional().catch(undefined) });
@@ -113,13 +111,8 @@ export function processInput(input: HookInput): SyncHookJSONOutput | null {
 }
 
 async function main(): Promise<void> {
-  let input: HookInput;
-  try {
-    input = await readHookInput("find-scope");
-  } catch (error) {
-    console.error(
-      `[find-scope] Failed to parse hook input: ${error instanceof Error ? error.message : String(error)}`,
-    );
+  const input = await readInput(HookInput, "find-scope");
+  if (input == null) {
     return;
   }
 

@@ -11,8 +11,13 @@ export const Alert = z.object({
   Line: z.number(),
   Span: z.tuple([z.number(), z.number()]),
   Match: z.string(),
+  /** The fix Vale suggests, on rules that define one. */
+  Action: z
+    .object({ Name: z.string(), Params: z.array(z.string()).nullable() })
+    .partial()
+    .optional(),
 });
-type Alert = z.infer<typeof Alert>;
+export type Alert = z.infer<typeof Alert>;
 
 const Output = z.record(z.string(), z.array(Alert));
 
@@ -37,15 +42,24 @@ export async function vale(args: readonly string[]): Promise<string> {
 
 export interface LintOptions {
   config: string;
+  /** Vale's `--glob`, which filters the files it reads under each path. */
+  glob?: string;
   /** Paths per Vale run, since one run over thousands of files fails. */
   batch?: number;
   /** Called for a file Vale fails on alone. Without it, that failure throws. */
   onSkip?: (path: string, error: unknown) => void;
 }
 
-async function lintOnce(paths: readonly string[], config: string): Promise<Map<string, Alert[]>> {
+async function lintOnce(
+  paths: readonly string[],
+  { config, glob }: Pick<LintOptions, "config" | "glob">,
+): Promise<Map<string, Alert[]>> {
   // The global config would merge its styles into the caller's.
-  const stdout = await vale(["--no-global", `--config=${config}`, "--output=JSON", ...paths]);
+  const args = ["--no-global", `--config=${config}`, "--output=JSON"];
+  if (glob !== undefined) {
+    args.push(`--glob=${glob}`);
+  }
+  const stdout = await vale([...args, ...paths]);
   if (stdout.trim() === "") {
     return new Map();
   }
@@ -57,7 +71,7 @@ async function probe(config: string): Promise<void> {
   const dir = await mkdtemp(join(tmpdir(), "vale-probe-"));
   try {
     await Bun.write(join(dir, "probe.md"), "Probe.\n");
-    await lintOnce([join(dir, "probe.md")], config);
+    await lintOnce([join(dir, "probe.md")], { config });
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -69,7 +83,7 @@ async function lintSplitting(
   probed = false,
 ): Promise<Map<string, Alert[]>> {
   try {
-    return await lintOnce(paths, options.config);
+    return await lintOnce(paths, options);
   } catch (error) {
     if (!probed) {
       await probe(options.config);

@@ -19,5 +19,5 @@ export function lint(
   paths: readonly string[],
   { config = VALE_CONFIG, glob }: LintOptions = {},
 ): ReturnType<typeof runVale> {
-  return runVale(paths, { config, glob });
+  return runVale(paths, glob === undefined ? { config } : { config, glob });
 }

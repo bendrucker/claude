@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@bendrucker/claude-vale-runner": "0.1.2212",
     "@commander-js/extra-typings": "~15.0.0",
     "commander": "~15.0.0",
     "table": "^6.9.0",

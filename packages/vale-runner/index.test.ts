@@ -3,11 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { z } from "zod";
-import {
-  Alert as PromptingAlert,
-  lint as promptingLint,
-} from "../../plugins/prompting/skills/scan/scripts/vale";
-import { Alert as FixAlert, lint as fixLint } from "../../plugins/vale/skills/fix/scripts/job";
 import { Alert as WritingAlert, lintFile } from "../../plugins/writing/detection/vale";
 import { Alert, lint } from "./index";
 import type { JsonObject } from "../decode/index";
@@ -103,7 +98,7 @@ describe("lint", () => {
   });
 });
 
-/** A cached plugin cannot import packages/, so its runner is a copy. These tests pin each copy to this one. */
+/** The writing plugin runs Vale its own way. These tests pin its alert schema and exit handling to this runner's. */
 describe("plugin runners", () => {
   const shape = (schema: z.ZodObject): JsonObject =>
     z
@@ -118,22 +113,18 @@ describe("plugin runners", () => {
         ),
       );
 
-  test.each<{ name: string; schema: z.ZodObject }>([
-    { name: "writing", schema: WritingAlert },
-    { name: "prompting", schema: PromptingAlert },
-    { name: "vale, which adds Action for its fixes", schema: FixAlert.omit({ Action: true }) },
-  ])("$name declares the same alert schema", ({ schema }) => {
-    expect(shape(schema)).toEqual(shape(Alert.omit({ Action: true })));
-  });
+  test.each<{ name: string; schema: z.ZodObject }>([{ name: "writing", schema: WritingAlert }])(
+    "$name declares the same alert schema",
+    ({ schema }) => {
+      expect(shape(schema)).toEqual(shape(Alert.omit({ Action: true })));
+    },
+  );
 
   type Run = (dir: string, file: File) => Promise<number>;
   const count = (alerts: Map<string, unknown[]>): number => [...alerts.values()].flat().length;
   const runners: Record<string, Run> = {
     runner: async (dir, file) => count(await lint([at(dir, file)], { config: config(dir) })),
     writing: async (dir, file) => (await lintFile(at(dir, file))).length,
-    prompting: async (dir, file) =>
-      count(await promptingLint([at(dir, file)], { config: config(dir) })),
-    vale: async (dir, file) => count(await fixLint(config(dir), [at(dir, file)])),
   };
 
   test.each<{ name: string; dir: () => string; file: File; outcome: number | "threw" }>([

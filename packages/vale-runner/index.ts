@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { decodeJson } from "../decode/index";
+import { decodeJson } from "@bendrucker/claude-decode";
 
 export const Alert = z.object({
   Check: z.string(),

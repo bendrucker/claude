@@ -42,6 +42,7 @@
     },
     "packages/decode": {
       "name": "@bendrucker/claude-decode",
+      "version": "0.1.0",
       "dependencies": {
         "zod": "^4.4.3",
       },
@@ -140,7 +141,9 @@
     },
     "packages/vale-runner": {
       "name": "@bendrucker/claude-vale-runner",
+      "version": "0.1.0",
       "dependencies": {
+        "@bendrucker/claude-decode": "^0.1.0",
         "zod": "^4.4.3",
       },
     },

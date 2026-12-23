@@ -1,9 +1,27 @@
 {
   "name": "@bendrucker/claude-vale-runner",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Run Vale over files and read its alerts",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bendrucker/claude.git",
+    "directory": "packages/vale-runner"
+  },
+  "files": [
+    "*.ts",
+    "!*.test.ts"
+  ],
   "type": "module",
-  "main": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
+    "@bendrucker/claude-decode": "^0.1.0",
     "zod": "^4.4.3"
   }
 }

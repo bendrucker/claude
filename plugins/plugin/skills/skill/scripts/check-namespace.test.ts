@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { HookInput } from "./hook-input";
+import type { HookInput } from "@bendrucker/claude-hooks";
 import {
   checkSkillNamespace,
   checkStuttering,

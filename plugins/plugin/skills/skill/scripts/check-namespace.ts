@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { basename } from "node:path";
-import { filePathOf, HookInput } from "./hook-input";
+import { filePathOf, HookInput } from "@bendrucker/claude-hooks";
 
 export function extractPluginName(filePath: string): string | null {
   const match = filePath.match(/plugins\/([^/]+)\//);

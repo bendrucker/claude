@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from "bun:test";
-import type { HookInput } from "./hook-input";
+import type { HookInput } from "@bendrucker/claude-hooks";
 import { extractSkillRoot, processHookInput, validateSkillPath } from "./check-structure";
 import { makePostToolUseInput } from "./test-support";
 

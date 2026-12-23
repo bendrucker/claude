@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@bendrucker/claude-hooks": "0.1.2216",
     "mdast-util-from-markdown": "^2.0.2",
     "unist-util-visit": "^5.1.0",
     "yaml": "^2.7.1",

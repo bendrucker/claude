@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 
 import { relative } from "node:path";
-import { filePathOf, HookInput } from "./hook-input";
+import { filePathOf, HookInput } from "@bendrucker/claude-hooks";
 
 const SPEC_URL = "https://agentskills.io/specification#optional-directories";
 

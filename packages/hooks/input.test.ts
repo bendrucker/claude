@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { BashInput, filePathOf, PostToolUse, PostToolUseFailure, PreToolUse } from "./input";
+import {
+  BashInput,
+  filePathOf,
+  HookInput,
+  PostToolUse,
+  PostToolUseFailure,
+  PreToolUse,
+} from "./input";
 
 test("an envelope with malformed fields still parses", () => {
   const input = PreToolUse.parse({ hook_event_name: "PreToolUse", session_id: 7, cwd: null });
@@ -36,4 +43,10 @@ test.each<[string, unknown, string | undefined]>([
 
 test("BashInput drops a non-string command", () => {
   expect(BashInput.parse({ command: 1 }).command).toBeUndefined();
+});
+
+test("HookInput reads an event without tool fields", () => {
+  const input = HookInput.parse({ hook_event_name: "Stop", session_id: "s" });
+  expect(input.tool_name).toBeUndefined();
+  expect(input.hook_event_name).toBe("Stop");
 });

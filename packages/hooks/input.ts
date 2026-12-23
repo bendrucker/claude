@@ -34,6 +34,19 @@ export const PostToolUseFailure = z.looseObject({
   error: z.string().catch(""),
 }) satisfies z.ZodType<PostToolUseFailureHookInput>;
 
+/**
+ * The envelope of any event, for a hook that serves several or reads only the
+ * shared fields. Only the tool events have tool fields.
+ */
+export const HookInput = z.looseObject({
+  session_id: z.string().catch(""),
+  hook_event_name: z.string().catch(""),
+  transcript_path: z.string().optional().catch(undefined),
+  tool_name: z.string().optional().catch(undefined),
+  tool_input: z.unknown().optional(),
+});
+export type HookInput = z.infer<typeof HookInput>;
+
 /** The Bash `tool_input` field hooks read. */
 export const BashInput = z.looseObject({ command: z.string().optional().catch(undefined) });
 export type BashInput = z.infer<typeof BashInput>;

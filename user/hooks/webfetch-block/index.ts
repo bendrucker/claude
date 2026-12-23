@@ -2,9 +2,7 @@
 
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
 import { z } from "zod";
-import { readHookInput } from "../../scripts/hook-input";
-import type { HookInput } from "../../scripts/hook-input";
-import { timeHook } from "../../../packages/hooks/index";
+import { HookInput, readInput, timeHook } from "../../../packages/hooks/index";
 
 const WebFetchInput = z.looseObject({ url: z.string() });
 
@@ -64,13 +62,8 @@ export function processInput(input: HookInput): SyncHookJSONOutput | null {
 }
 
 async function main(): Promise<void> {
-  let input: HookInput;
-  try {
-    input = await readHookInput("webfetch-block");
-  } catch (error) {
-    console.error(
-      `[webfetch-block] Failed to parse hook input: ${error instanceof Error ? error.message : String(error)}`,
-    );
+  const input = await readInput(HookInput, "webfetch-block");
+  if (input == null) {
     return;
   }
 

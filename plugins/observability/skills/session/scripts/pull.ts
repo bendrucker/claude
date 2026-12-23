@@ -42,6 +42,10 @@ export function plan(
   const sessions = new Map<string, S3Object[]>();
   for (const object of objects) {
     const session = object.key.split("/")[0] ?? "";
+    // The name joins onto local paths, where these resolve outside the session's own directory.
+    if (["", ".", ".."].includes(session)) {
+      continue;
+    }
     sessions.set(session, [...(sessions.get(session) ?? []), object]);
   }
   const kept = new Set(

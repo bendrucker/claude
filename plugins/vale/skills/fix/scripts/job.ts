@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { Alert, lint as runVale } from "@bendrucker/claude-vale-runner";
 import { z } from "zod";
 
 export const WORKFLOW = join(import.meta.dirname, "..", "..", "..", "workflow", "fix.workflow.js");
@@ -9,48 +10,12 @@ export const Level = z.enum(["suggestion", "warning", "error"]);
 export type Level = z.infer<typeof Level>;
 const RANK = { suggestion: 0, warning: 1, error: 2 } as const satisfies Record<Level, number>;
 
-export const Alert = z.object({
-  Check: z.string(),
-  Message: z.string(),
-  Line: z.number(),
-  Span: z.tuple([z.number(), z.number()]),
-  Match: z.string(),
-  Severity: Level,
-  Action: z
-    .object({ Name: z.string(), Params: z.array(z.string()).nullable() })
-    .partial()
-    .optional(),
-});
-export type Alert = z.infer<typeof Alert>;
-
-const Output = z.record(z.string(), z.array(Alert));
+export { Alert } from "@bendrucker/claude-vale-runner";
 
 export type Lint = (config: string, paths: readonly string[]) => Promise<Map<string, Alert[]>>;
 
-export const lint: Lint = async (config, paths) => {
-  const binary = Bun.which("vale");
-  if (binary === null) {
-    throw new Error("vale is not on PATH. Install it: https://vale.sh/docs/install");
-  }
-  const proc = Bun.spawn([binary, "--no-global", `--config=${config}`, "--output=JSON", ...paths], {
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  const [stdout, stderr, exitCode] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  // vale exits 1 when it reports an error-level alert, 2 on a runtime failure.
-  if (exitCode > 1) {
-    throw new Error(`vale exited ${exitCode}: ${stdout.trim()}${stderr.trim()}`);
-  }
-  return new Map(
-    Object.entries(Output.parse(JSON.parse(stdout === "" ? "{}" : stdout))).map(
-      ([file, alerts]) => [resolve(file), alerts],
-    ),
-  );
-};
+export const lint: Lint = async (config, paths) =>
+  new Map([...(await runVale(paths, { config }))].map(([file, alerts]) => [resolve(file), alerts]));
 
 export function atLeast(alerts: readonly Alert[], level: Level): Alert[] {
   return alerts.filter((alert) => RANK[alert.Severity] >= RANK[level]);

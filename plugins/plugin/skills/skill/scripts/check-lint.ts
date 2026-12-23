@@ -2,7 +2,7 @@
 
 import { basename, dirname } from "node:path";
 import type { SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk";
-import { filePathOf, HookInput } from "./hook-input";
+import { filePathOf, HookInput } from "@bendrucker/claude-hooks";
 import { lintSkill as defaultLintSkill } from "./skill-lint";
 import type { SkillLintResult } from "./skill-lint/types";
 

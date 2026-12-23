@@ -19,4 +19,4 @@ Skip the default when a local pass already ran on this branch (a diff gets one r
 
 Find the gating label by name (`review` is the convention) with the label search above, `gh` or `glab` per host. The label is half the trigger: [On-Demand Review](../../follow-up/reviewers.md#on-demand-review) covers the rest, including `triggerOnUpdates`, which decides whether a later push re-reviews.
 
-`local.md`'s recalibration trigger governs this default: a limit hit there returns the label to explicit `--label`.
+The label buys one review. Later pushes to the PR don't need another ([Repeat Reviews](../../follow-up/local.md#repeat-reviews)).

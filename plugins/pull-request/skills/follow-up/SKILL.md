@@ -59,11 +59,16 @@ Triage each bot thread:
 - Noise or false positive: reply with a one-line reason and resolve, or thumbs down a clearly wrong comment.
 - Unsure: ask me about these and pause only those threads.
 
-Each round pushes the batched fixes once, waits for passing CI, and gets the bot to review that SHA. [auto.md](auto.md) has the round mechanics, the wake cadence, and review-on-request repos.
+Each round pushes the batched fixes once, waits for passing CI, and gets the bot to review that SHA when the reviewer's bar calls for another review. [auto.md](auto.md) has the round mechanics, the wake cadence, and review-on-request repos.
 
 ### Acceptance Bar
 
-The loop ends when the reviewer's score on the current HEAD is at its maximum (Greptile `5/5`, CodeRabbit `Actionable comments posted: 0`), or when every comment still standing carries a written reply giving the reason it was declined. Read the score off the summary comment on HEAD ([reviewers.md](reviewers.md)). A score from an earlier SHA is stale. An absent summary where a review is expected means the review is still running, so keep waiting.
+The loop ends when the reviewer meets its bar:
+
+- CodeRabbit: `Actionable comments posted: 0` on the current HEAD, or a written reply on every comment still standing giving the reason it was declined.
+- Greptile: every finding fixed or declined with a reason, after a review that scored 4 or 5, or after the second review of this diff. Each review spends a credit, so a 4 whose findings are fixed ends the loop without another one ([Repeat Reviews](local.md#repeat-reviews)).
+
+Read the score off the summary comment ([reviewers.md](reviewers.md)). An absent summary where a review is expected means the review is still running, so keep waiting.
 
 Guards stop a loop that can't converge: no new bot threads for two rounds after a green push, four rounds total, an idle timeout that outlasts the re-trigger, or the PR closing or merging. A guard ends the run without clearing the bar, so report the score reached and each comment left standing without a reason.
 
@@ -73,13 +78,19 @@ On stop, report fixes, replies and resolves, and escalations. Once the bar is cl
 
 With `--local`, run the same reviewer against the branch's unmerged commits before anything is pushed. Triage and the acceptance bar are the same, with findings from CLI output instead of PR threads and the score in its local form ([local.md](local.md)). A declined finding goes in the report with its reason.
 
-Run this mode unprompted when you are about to push or open a PR in a repo with an available bot and the diff warrants a metered review ([local.md](local.md) sets that gate). Skip it when `pull-request:create` already ran it on this branch.
+Run this mode unprompted when you are about to push or open a PR in a repo with an available bot and the diff warrants a metered review ([local.md](local.md#when-the-diff-warrants-a-review) sets that gate). Skip it when `pull-request:create` already ran it on this branch.
 
 - Local detection: !`bun "${CLAUDE_PLUGIN_ROOT}/scripts/detect-bot.ts"`
 
 Resolve that line to a provider per [local.md](local.md), which also covers the CLI mechanics and the hosted signals for repos with no config file. A provider reported as paused is out: report the pause and stop.
 
-Then loop: run the review per [local.md](local.md), summarize findings by severity with a `file:line` each, triage with the `--auto` partition, commit the fixes, and re-run until the bar is clear or I stop. State your reasoning for each finding you disagree with. Finish by offering next steps (push, PR, `/ship`) for me to take.
+On Greptile, price the review before running it. The script also takes `checkpoint` and `history`, which local.md covers:
+
+```
+bun "${CLAUDE_PLUGIN_ROOT}/scripts/greptile-credits.ts" estimate --base <base>
+```
+
+Then loop: run the review per [local.md](local.md), summarize findings by severity with a `file:line` each, triage with the `--auto` partition, commit the fixes, and re-run only while the bar calls for it. State your reasoning for each finding you disagree with. Finish by offering next steps (push, PR, `/ship`) for me to take.
 
 Once a PR exists, triage the hosted bot's comments through the flow above.
 

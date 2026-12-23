@@ -4,13 +4,44 @@ Mechanics for running a hosted reviewer's CLI in [Local Mode](SKILL.md#local-mod
 
 ## When the Diff Warrants a Review
 
-Reviews are metered, and a diff earns one review through one channel, local or hosted. Spend it when the diff touches risk areas (auth, permissions, sandbox config, secret handling, network egress), adds a new runtime entry point (a hook, script, server, or CLI command), or runs past roughly 100 changed lines or 4 files excluding tests, docs, and lockfiles. Prose, dependency bumps, and reverts never qualify. A config diff qualifies only through the risk areas above.
+Reviews are metered, and a diff earns one review through one channel, local or hosted. Spend it where a missed defect costs the most:
 
-An explicit `--local` request overrides these defaults.
+- Risk areas: auth, permissions, sandbox config, secret handling, network egress.
+- A new runtime entry point: a hook, script, server, or CLI command.
+- Size, excluding tests, docs, and lockfiles. Skill and agent files count as code.
+
+Prose, dependency bumps, and reverts never qualify. A config diff qualifies only through the risk areas.
+
+On CodeRabbit, the size bar is roughly 100 lines or 5 files. On Greptile, the credits left set the bar, per the next section. An explicit `--local` request overrides either gate.
+
+### Greptile Credits
+
+Run the `greptile-credits.ts estimate --base <base>` command from [SKILL.md](SKILL.md#local-mode-pre-push) once the diff has a chance of qualifying. It prints the credits left, the gate they allow, the diff's reviewable size, and the review's cost. Review only what the printed gate admits:
+
+| gate | what earns a review |
+| --- | --- |
+| `abundant` | risk areas, a new runtime entry point, 100+ lines, or 5+ files |
+| `normal` | risk areas, a new runtime entry point, or 200+ lines |
+| `constrained` | risk areas |
+| `stop` | nothing, so say when the credits return |
+
+Credits come from two places. A public repository with an open source license has its own monthly pool, which its hosted and CLI reviews both draw down. Every other repository spends the account's credits, which are a one-time grant with no refill.
+
+Review at Base. Plus costs 3 times as much, Apex 10 times, and a TREX run adds 3 credits, so use those only when I ask for them, and tell me the cost first.
+
+#### Repeat Reviews
+
+Stop after the first review when it scores 4 or 5. Fix or decline each finding, and check the fixes with the repo's tests. Buy a second review only when the first scored 3 or below, once its fixes are committed. Two reviews is the limit for a diff.
+
+#### The Balance
+
+Greptile has no balance endpoint. The script starts from a balance I read off the dashboard and subtracts what each review since then was charged. It misses charges that Greptile doesn't list as code reviews, such as TREX and security runs, and it can't see a pool larger than 100 or one with paid overflow on.
+
+When it reports the balance as unknown, or the last reading is over a month old, ask me for the number under Settings → Billing and record it with `greptile-credits.ts checkpoint --balance <credits>`. That prints the drift since the last reading. Report a drift above 10 credits, since something is charging outside the ledger. Add `--new-grant` after a top-up, and `--refill-day <day>` when I give the day the open source pools refill.
 
 #### Recalibration
 
-The 100 and 4 thresholds are on trial. When editing this file, recheck three counts since the last recheck (2026-09-06): PRs opened and those that drew a hosted review (`gh pr list --state all --json number,labels,createdAt` plus the bot's comments), local runs (`~/.greptile/reviews.json`), and hits on `free_reviews_limit_reached` in the session index. A limit hit restores 200 and 8 and returns the review label to explicit `--label`. Usage far under the roughly 68-a-month rate and the 128-a-month free tier argues for widening the gate.
+When editing this file, run `greptile-credits.ts history`. Raise the size bars when a month skips reviews at a limit. Lower them when a month ends with over half its open source pool unspent. Repeat reviews should stay under a quarter of the total.
 
 ## Provider Detection
 
@@ -39,23 +70,24 @@ An empty file at the end means dead. Kill the run, report what the file contains
 
 When a run reports a pause, record it and stop:
 
-- Greptile `free_reviews_limit_reached`
+- a Greptile `credits_exhausted` or `flex_usage_limit_exceeded` error, or a review skipped as `OPEN_SOURCE_LIMIT_REACHED` or `CREDITS_EXHAUSTED`
 - a CodeRabbit fair-usage or rate-limit message
 - a hosted summary comment saying reviews are paused
 
-Merge it into `~/.cache/claude/bot-review.json`, a JSON array of `{provider, remote, pausedUntil, reason}`, which `detect-bot.ts` reads. `pausedUntil` is the resume date from the message as `YYYY-MM-DD` (default: the first of next month), and `reason` is a short phrase like `free credits exhausted`. Omit `remote` for a quota or plan limit, which is charged to the account and stops reviews everywhere. Set `remote` to `git remote get-url origin` only for a pause specific to this repo, like a per-repo rate limit.
+Merge it into `~/.cache/claude/bot-review.json`, a JSON array of `{provider, remote, pausedUntil, reason}`, which `detect-bot.ts` reads. `reason` is a short phrase like `open source pool used up`. Set the other fields by what ran out:
 
-#### Removal Criterion
+- One repository's limit, such as an open source pool or a per-repo rate limit: set `remote` to `git remote get-url origin`, and `pausedUntil` to the refill date the credits script prints.
+- The account's credits or plan: omit `remote`, since reviews stop everywhere. These don't refill, so set `pausedUntil` 30 days out and tell me the account needs credits.
 
-When the session index next shows a `free_reviews_limit_reached`, `~/.cache/claude/bot-review.json` should contain a matching record. If it doesn't, replace the cache with a script the skill calls, or drop it.
+Write `pausedUntil` as `YYYY-MM-DD`, and prefer a resume date from the message itself.
 
 ## Greptile
 
 Preflight: confirm you are in a git repo. If the CLI is missing, offer to install it (`npm i -g greptile` or `brew install greptileai/tap/greptile`). Check auth with `greptile whoami`, and on failure suggest I run `greptile login` myself (it is interactive). Greptile reviews committed work only, so offer to commit a dirty tree first.
 
-Run `greptile review --json` backgrounded, adding `-b <base>` only when a base was given. Without a base it reviews against the default branch. Fall back to `--agent` (plain text) if `--json` fails. `greptile review --resume` continues an interrupted run and `greptile review status` reports the latest. See `greptile review --help` for other flags.
+Run `greptile review --json --tier BASE` backgrounded, adding `-b <base>` only when a base was given. Without a base it reviews against the default branch. The explicit tier holds the cost at Base whatever the dashboard's default is. Fall back to `--agent` (plain text) if `--json` fails. `greptile review get --resume` continues an interrupted run, and `greptile review status` reports whether HEAD already has a review. See `greptile review --help` for other flags.
 
-The `--json` output carries `comments` (each with file, line, severity) plus `confidence` and `summary`. The bar is `confidence` at its maximum with no comments left, or a written reason in the report for each declined comment.
+`--json` prints one review object. Read `result.confidenceScore` (0 to 5), `result.findings` (each with `filePath`, `lineStart`, `severity`, `title`, `body`), and `billableCredits`, the actual charge. `result` is null unless `status` is `COMPLETED`. The bar is every finding fixed or declined with a written reason in the report, within the [review limit](#repeat-reviews). Report the credits spent.
 
 ## CodeRabbit
 

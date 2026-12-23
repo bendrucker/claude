@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@bendrucker/claude-hooks": "0.1.2156",
+    "@bendrucker/claude-hooks": "0.1.2216",
     "zod": "^4.4.3"
   },
   "devDependencies": {

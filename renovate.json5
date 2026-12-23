@@ -7,6 +7,9 @@
   ],
   minimumReleaseAge: "7 days",
   internalChecksFilter: "strict",
+  // The weekly window fits one run, and the default of 2 PRs an hour left most
+  // updates waiting. prConcurrentLimit still caps open PRs at 10.
+  prHourlyLimit: 0,
   // Required checks don't need an up-to-date branch, and each rebase cancels
   // the running test workflow before its macOS jobs get runners.
   rebaseWhen: "conflicted",

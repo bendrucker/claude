@@ -43,8 +43,10 @@ const VALUE_FLAGS = new Set([
 ]);
 // A named query spliced in by command substitution, as in `$(cat "$DIR/search.sql")`.
 const SPLICED = /\$\(cat\s+"?[^)"]*?([\w-]+)\.sql"?\)/;
+/** A line the duckdb CLI could read as a dot command. */
+export const DOT_COMMAND = /^\./m;
 // Text the shell would have expanded, or a script path, which a replay cannot reproduce.
-const UNREPLAYABLE = /\$\(|`|\$[A-Za-z_{]|^\S+\.sql$|^[~/]\S*$|^\.read\b/m;
+const UNREPLAYABLE = /\$\(|`|\$[A-Za-z_{]|^\S+\.sql$|^[~/]\S*$/m;
 // Any .sql file fed in; replaySet keeps only the names the skill ships.
 const NAMED = /(?:^|\/)([\w-]+)\.sql$/;
 
@@ -303,7 +305,7 @@ export function statements(command: string): Statement[] {
       const spliced = SPLICED.exec(text);
       const name = call.name ?? fed.name ?? spliced?.[1];
       const sql = (spliced === null ? text : text.replace(spliced[0], "")).trim();
-      if (UNREPLAYABLE.test(sql)) {
+      if (UNREPLAYABLE.test(sql) || DOT_COMMAND.test(sql)) {
         continue;
       }
       if (name !== undefined) {

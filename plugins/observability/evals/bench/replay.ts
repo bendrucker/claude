@@ -6,7 +6,7 @@ import { table } from "table";
 import { z } from "zod";
 import { pValue } from "../../../../packages/evals/stats";
 import { loadQueryHeaders, parseQueryHeader } from "../../skills/session/scripts/query-header";
-import { normalize, statements } from "./sql";
+import { DOT_COMMAND, normalize, statements } from "./sql";
 
 export const SKILL = join(import.meta.dirname, "..", "..", "skills", "session");
 
@@ -35,8 +35,13 @@ const COVER = [
 
 export const Query = z.object({
   id: z.string(),
-  name: z.string().optional(),
-  sql: z.string(),
+  // The name joins onto a path under the skill's queries, whose text the CLI then runs.
+  name: z
+    .string()
+    .regex(/^[\w-]+$/)
+    .optional(),
+  // The duckdb CLI runs a dot command such as .shell even with -readonly.
+  sql: z.string().refine((sql) => !DOT_COMMAND.test(sql), "sql holds a duckdb dot command"),
   count: z.number(),
   sessions: z.number(),
   ooms: z.number(),

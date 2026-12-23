@@ -49,6 +49,13 @@ describe("refs", () => {
   });
 });
 
+/** Writes the trees for one path directly, since `git add` refuses a `.git` directory. */
+async function nest(repo: string, entry: string, parts: string[]): Promise<string> {
+  const line = Buffer.from(`${entry}\t${parts.at(-1)}\n`);
+  const tree = `040000 tree ${(await $`git mktree < ${line}`.cwd(repo).text()).trim()}`;
+  return parts.length === 1 ? tree : nest(repo, tree, parts.slice(0, -1));
+}
+
 describe("publish and fetch", () => {
   let repo: string;
   let remote: string;
@@ -95,6 +102,32 @@ describe("publish and fetch", () => {
       ]),
     );
     expect(await Bun.file(join(run, "traces/one-with-0.jsonl")).text()).toContain("hi");
+  });
+
+  test.each([
+    { name: "a path outside the suite", mode: "100644", path: "evals/native/compare.ts" },
+    { name: "another suite's results", mode: "100644", path: "plugins/p/evals/t/results/r/x" },
+    { name: "a symlink", mode: "120000", path: "plugins/p/evals/s/results/r/x" },
+    { name: "a git directory", mode: "100644", path: "plugins/p/evals/s/results/.git/x" },
+  ])("refuse to extract a ref holding $name", async ({ mode, path }) => {
+    const target = Buffer.from("planted");
+    const blob = await $`git hash-object -w --stdin < ${target}`.cwd(remote).text();
+    const tree = await nest(remote, `${mode} blob ${blob.trim()}`, path.split("/"));
+    const commit = await $`git ${{ raw: git }} commit-tree ${tree.split(" ")[2]} -m planted`
+      .cwd(remote)
+      .text();
+    const ref = "refs/eval-results/2026-12-17/66/p-evals-s";
+    await $`git update-ref ${ref} ${commit.trim()}`.cwd(remote);
+    const clone = mkdtempSync(join(tmpdir(), "published-clone-"));
+    await $`git clone -q ${remote} ${clone}`.quiet();
+
+    const failure = await fetchRuns(clone, ["66"]).then(
+      () => undefined,
+      (error: unknown) => error,
+    );
+    await $`git update-ref -d ${ref}`.cwd(remote);
+    expect(String(failure)).toContain(`${ref} holds "${path}"`);
+    expect(await $`git status --porcelain --ignored`.cwd(clone).text()).toBe("");
   });
 
   test("refuse an artifact holding a secret value or matching no suite", async () => {

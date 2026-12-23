@@ -64,6 +64,10 @@ describe("statements", () => {
     ).toEqual([]);
   });
 
+  test("skips SQL holding a dot command", () => {
+    expect(statements(`duckdb ${DB} <<'SQL'\n.mode line\nSELECT 1\nSQL`)).toEqual([]);
+  });
+
   test("returns nothing for a bare open", () => {
     expect(statements(`duckdb -readonly ${DB}`)).toEqual([]);
   });

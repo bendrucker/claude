@@ -84,19 +84,25 @@ SET VARIABLE rebuild = getvariable('existed') AND (
 
 BEGIN;
 
+-- The CLI runs a generated line that starts with a dot as a dot command, so a name may not
+-- hold a line break.
+CREATE TEMP MACRO ident(name) AS CASE WHEN regexp_matches(name, '[[:cntrl:]]')
+  THEN error('Control character in catalog name ' || to_json(name))
+  ELSE '"' || replace(name, '"', '""') || '"' END;
+
 .once ddl.sql
-SELECT format('DROP TABLE lake.{};', table_name) FROM duckdb_tables()
+SELECT format('DROP TABLE lake.{};', ident(table_name)) FROM duckdb_tables()
 WHERE database_name = 'lake' AND getvariable('rebuild');
 .read ddl.sql
 
 CREATE TABLE IF NOT EXISTS lake.published_files AS FROM idx.indexed_files WITH NO DATA;
 .once ddl.sql
-SELECT format('CREATE TABLE IF NOT EXISTS lake.{0} AS FROM idx.{0} WITH NO DATA;', name) FROM plan;
+SELECT format('CREATE TABLE IF NOT EXISTS lake.{0} AS FROM idx.{0} WITH NO DATA;', ident(name)) FROM plan;
 .read ddl.sql
 -- Monthly partitions let a republish skip the files of months its sessions never reach,
 -- and leave older months' files unchanged once their sessions end. Repeating it is a no-op.
 .once ddl.sql
-SELECT format('ALTER TABLE lake.{} SET PARTITIONED BY (year(timestamp), month(timestamp));', name)
+SELECT format('ALTER TABLE lake.{} SET PARTITIONED BY (year(timestamp), month(timestamp));', ident(name))
 FROM plan WHERE has_ts;
 .read ddl.sql
 -- The earliest timestamp each published session holds, which bounds its rows' months.
@@ -154,30 +160,30 @@ WITH
   h AS (SELECT 'list_contains(getvariable(''hosts''), host)' AS allowed),
   b AS (SELECT DISTINCT batch FROM batches),
   steps AS (
-    SELECT 1 AS step, 0 AS batch, name, format('DELETE FROM lake.{} WHERE {};', name, in_files) AS sql
+    SELECT 1 AS step, 0 AS batch, name, format('DELETE FROM lake.{} WHERE {};', ident(name), in_files) AS sql
     FROM plan, f WHERE kind = 'file'
     UNION ALL
-    SELECT 2, 0, name, format('DELETE FROM lake.{} WHERE {}{};', name, in_sessions('touched'),
+    SELECT 2, 0, name, format('DELETE FROM lake.{} WHERE {}{};', ident(name), in_sessions('touched'),
       CASE WHEN has_ts THEN ' AND (timestamp >= getvariable(''since'') OR timestamp IS NULL)' ELSE '' END)
     FROM plan WHERE kind = 'session'
     UNION ALL
-    SELECT 2, 0, name, format('DELETE FROM lake.{} WHERE session_id IS NULL AND {};', name, in_files)
+    SELECT 2, 0, name, format('DELETE FROM lake.{} WHERE session_id IS NULL AND {};', ident(name), in_files)
     FROM plan, f WHERE kind = 'session' AND has_file
     UNION ALL
-    SELECT 3, 0, name, format('INSERT INTO lake.{0} FROM idx.{0} WHERE {1} AND {2} ORDER BY {3};', name, in_files, allowed, sort)
+    SELECT 3, 0, name, format('INSERT INTO lake.{0} FROM idx.{0} WHERE {1} AND {2} ORDER BY {3};', ident(name), in_files, allowed, sort)
     FROM plan, f, h WHERE kind = 'file' AND NOT has_session
     UNION ALL
     SELECT 3, 0, name, format('INSERT INTO lake.{0} FROM idx.{0} WHERE session_id IS NULL AND {1} AND {2} ORDER BY {3};',
-      name, in_files, allowed, sort)
+      ident(name), in_files, allowed, sort)
     FROM plan, f, h WHERE has_session AND has_file
     UNION ALL
     SELECT 4, b.batch, name, format('INSERT INTO lake.{0} FROM idx.{0} WHERE {1} AND {2} ORDER BY {3};',
-      name, CASE WHEN kind = 'file' THEN in_files ELSE allowed END,
+      ident(name), CASE WHEN kind = 'file' THEN in_files ELSE allowed END,
       in_sessions(format('(FROM batches WHERE batch = {})', b.batch)), sort)
     FROM plan, f, h, b WHERE kind = 'session' OR (kind = 'file' AND has_session)
     UNION ALL
     SELECT 5, 0, name, format('DELETE FROM lake.{0}; INSERT INTO lake.{0} FROM idx.{0}{1};',
-      name, CASE WHEN has_host THEN ' WHERE ' || allowed ELSE '' END)
+      ident(name), CASE WHEN has_host THEN ' WHERE ' || allowed ELSE '' END)
     FROM plan, h WHERE kind = 'whole'
   )
 SELECT sql FROM steps
@@ -204,7 +210,7 @@ WHERE list_contains(getvariable('hosts'), f.host);
 CREATE TABLE IF NOT EXISTS lake.published_macros (name VARCHAR, definition VARCHAR);
 CREATE TEMP TABLE macros AS
 SELECT i.function_name AS name, i.macro_definition AS definition,
-  format('CREATE OR REPLACE MACRO lake.{}({}) AS {}{};', i.function_name,
+  format('CREATE OR REPLACE MACRO lake.{}({}) AS {}{};', ident(i.function_name),
     array_to_string(i.parameters, ', '), CASE WHEN i.function_type = 'table_macro' THEN 'TABLE ' ELSE '' END,
     i.macro_definition) AS sql
 FROM duckdb_functions() i

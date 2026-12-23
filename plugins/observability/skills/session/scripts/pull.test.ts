@@ -31,6 +31,11 @@ test("fetches a new session and drops nothing when the bucket is empty of locals
   expect(plan(objects, new Map(), [], 5 * DAY)).toEqual({ fetch: ["cse_new"], drop: [] });
 });
 
+test.each(["../manifest.json", "./a.jsonl", "/a.jsonl"])("ignores the unsafe key %s", (key) => {
+  const objects = [{ key, size: 3, lastModified: 9 * DAY }];
+  expect(plan(objects, new Map(), [], 5 * DAY)).toEqual({ fetch: [], drop: [] });
+});
+
 test("keys local mod events as the bucket does", async () => {
   const host = mkdtempSync(join(tmpdir(), "pull-"));
   await Bun.write(join(host, "projects", "cse_1", "a.jsonl"), "12");

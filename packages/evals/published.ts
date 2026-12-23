@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $, Glob } from "bun";
 import { RESULT_FILE } from "./layout";
-import { findSuites } from "./suite";
+import { findSuites, SUITE_GLOBS } from "./suite";
 
 /**
  * Where `eval.yml` publishes each run's results: a parentless commit holding
@@ -201,11 +201,30 @@ export async function prune(
   return stale;
 }
 
+/** The paths in a published ref, throwing unless each is a regular file in its suite's `results/`. */
+async function resultPaths(repo: string, ref: string, slug: string): Promise<string[]> {
+  const entries = (await $`git ls-tree -r -z ${ref}`.cwd(repo).text()).split("\0").filter(Boolean);
+  return entries.map((entry) => {
+    const path = entry.slice(entry.indexOf("\t") + 1);
+    const suite = path.slice(0, Math.max(0, path.indexOf("/results/")));
+    if (
+      !entry.startsWith("100") ||
+      !SUITE_GLOBS.some((glob) => new Glob(glob).match(suite)) ||
+      suiteSlug(suite) !== slug ||
+      path.split("/").some((part) => [".", "..", ".git"].includes(part.toLowerCase()))
+    ) {
+      throw new Error(`${ref} holds ${JSON.stringify(path)}, not a file in its suite's results`);
+    }
+    return path;
+  });
+}
+
 /**
  * Fetches every published ref for the given runs and extracts each at its repo path under
  * `root`, so a run's results land in `<suite>/results/<run>/` where `compare.ts` and `calls.ts`
  * read them. Keeps the fetched refs locally under the same names. Returns the extracted
- * `aggregate-result.json` paths by run id, empty for a run with nothing published.
+ * `aggregate-result.json` paths by run id, empty for a run with nothing published. Throws before
+ * extracting anything when a ref has a path outside its suite's results.
  */
 export async function fetchRuns(
   root: string,
@@ -218,12 +237,12 @@ export async function fetchRuns(
     const specs = refs.map((r) => `+${r.ref}:${r.ref}`);
     await $`git fetch --quiet --no-tags ${options.remote ?? "origin"} ${specs}`.cwd(root);
   }
+  const checked = await Promise.all(
+    refs.map(async (r) => ({ ...r, paths: await resultPaths(root, r.ref, r.slug) })),
+  );
   const extracted = await Promise.all(
-    refs.map(async ({ ref, runId }) => {
-      const files = (await $`git ls-tree -r --name-only ${ref}`.cwd(root).text())
-        .split("\n")
-        .filter((f) => f.endsWith(`/${RESULT_FILE}`))
-        .map((f) => join(root, f));
+    checked.map(async ({ ref, runId, paths }) => {
+      const files = paths.filter((f) => f.endsWith(`/${RESULT_FILE}`)).map((f) => join(root, f));
       await $`git archive --format=tar ${ref} | tar -xf - -C ${root}`.cwd(root);
       return { runId, files };
     }),

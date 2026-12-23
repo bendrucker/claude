@@ -71,6 +71,22 @@ describe("lint", () => {
     });
   });
 
+  test("glob limits the files read under a directory", async () => {
+    const alerts = await lint([good()], { config: config(good()), glob: "**/foo.md" });
+    expect([...alerts.keys()]).toEqual([at(good(), "foo.md")]);
+  });
+
+  test("keeps the fix a rule suggests", async () => {
+    const dir = join(root, "action");
+    await project(dir, "Test");
+    await Bun.write(
+      join(dir, "styles", "Test", "Foo.yml"),
+      'extends: existence\nmessage: "%s"\nlevel: error\naction:\n  name: remove\ntokens:\n  - foo\n',
+    );
+    const alerts = await lint([at(dir, "foo.md")], { config: config(dir) });
+    expect(alerts.get(at(dir, "foo.md"))?.map((alert) => alert.Action?.Name)).toEqual(["remove"]);
+  });
+
   test("throws for an unreadable file without onSkip", async () => {
     expect(
       await lint([at(good(), "bad.md")], { config: config(good()) }).catch(() => "threw"),
@@ -107,7 +123,7 @@ describe("plugin runners", () => {
     { name: "prompting", schema: PromptingAlert },
     { name: "vale, which adds Action for its fixes", schema: FixAlert.omit({ Action: true }) },
   ])("$name declares the same alert schema", ({ schema }) => {
-    expect(shape(schema)).toEqual(shape(Alert));
+    expect(shape(schema)).toEqual(shape(Alert.omit({ Action: true })));
   });
 
   type Run = (dir: string, file: File) => Promise<number>;

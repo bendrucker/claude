@@ -15,9 +15,9 @@ for (const [path, found] of alerts) {
 
 ## Functions
 
-- `lint(paths, options)` returns the alerts for each file, keyed by Vale's cleaned path. A file without alerts is absent. It ignores the global Vale config and runs `options.batch` paths at a time, 400 by default. When a batch fails it bisects to the failing file, then throws, or calls `options.onSkip` when one is given.
+- `lint(paths, options)` returns the alerts for each file, keyed by Vale's cleaned path. A file without alerts is absent. `options.glob` is Vale's `--glob`, which filters the files read under a directory. It ignores the global Vale config and runs `options.batch` paths at a time, 400 by default. When a batch fails it bisects to the failing file, then throws, or calls `options.onSkip` when one is given.
 - `vale(args)` returns Vale's stdout for any arguments. It throws when the binary is missing or Vale exits with a runtime failure.
 
 ## Types
 
-`Alert` is the Zod schema for one alert in Vale's JSON output.
+`Alert` is the Zod schema for one alert in Vale's JSON output. `Action` holds the fix Vale suggests, on rules that define one.

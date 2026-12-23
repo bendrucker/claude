@@ -5,6 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const PLUGIN_DIR = join(import.meta.dirname, "..");
+// Claude Code loads no hooks from a plugin whose dependency isn't loaded beside it.
+const DEPENDENCY_DIR = join(PLUGIN_DIR, "..", "greptile");
 const FIXTURE_DIR = join(import.meta.dirname, "e2e-fixtures");
 const RUN_TIMEOUT_MS = 3 * 60 * 1000;
 const DENY_REASON_FRAGMENT = "test counts";
@@ -158,6 +160,8 @@ async function runClaude(cwd: string, binDir: string, prompt: string): Promise<R
       prompt,
       "--plugin-dir",
       PLUGIN_DIR,
+      "--plugin-dir",
+      DEPENDENCY_DIR,
       "--setting-sources",
       "local",
       "--model",

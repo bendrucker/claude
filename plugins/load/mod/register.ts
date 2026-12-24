@@ -9,7 +9,7 @@ import {
   pressureLevel,
   processes,
 } from "./caps";
-import type { Cap, Machine } from "./caps";
+import type { Cap, Machine, Plan, Verdict } from "./caps";
 import { segments } from "./command";
 import { level, reminder } from "./pace";
 import type { Level, Thresholds } from "./pace";
@@ -28,11 +28,18 @@ const SWEEP_MS = 30_000;
 // Pacing samples the machine at most this often, so most tool calls cost nothing.
 const SAMPLE_MS = 15_000;
 
+// How often a held command looks for a free slot.
+const POLL_MS = 5000;
+
 interface Config {
   browserSessions: number;
   caps: Cap[];
   invalid: string[];
   refuse: number;
+  /** How long a capped command is held for a slot before it is refused. */
+  waitMs: number;
+  /** Advice that ends a refusal, or empty for none. */
+  overflow: string;
   pace: Thresholds;
 }
 
@@ -46,7 +53,13 @@ function configOf(options: PluginOptions): Config {
     browserSessions: number("browserSessions"),
     ...parseCaps(Array.isArray(entries) ? entries : []),
     refuse: number("refuse"),
-    pace: { remind: number("remind"), warn: number("warn") },
+    waitMs: number("wait") * 1000,
+    overflow: typeof options.overflow === "string" ? options.overflow.trim() : "",
+    pace: {
+      remind: number("remind"),
+      warn: number("warn"),
+      isPressureOn: options.pressure === true,
+    },
   };
 }
 
@@ -110,6 +123,50 @@ async function sampled($: EngineInterface, state: State, config: Config): Promis
   return state.sample.machine;
 }
 
+interface Admission {
+  now: Machine;
+  verdict: Verdict;
+  waitedMs: number;
+}
+
+/**
+ * Judges a capped command, holding it for up to `waitMs` while a slot could free.
+ * A refusal the model retries costs a turn each time, and a hold costs none.
+ */
+async function admit(
+  $: EngineInterface,
+  state: State,
+  config: Config,
+  plan: Plan,
+): Promise<Admission> {
+  const from = await $.clock.now();
+  for (;;) {
+    const probed = await machine($, config.caps);
+    const at = await $.clock.now();
+    state.sample = { at, machine: probed };
+    const now = { ...probed, running: [...probed.running, ...state.starting] };
+    const verdict = judgeCaps(config.caps, plan, now, config.refuse);
+    const waitedMs = at - from;
+    // Waiting never makes a command that starts several jobs at once acceptable.
+    const isSettled = verdict.deny === undefined || verdict.reason === "parallel";
+    if (isSettled || waitedMs >= config.waitMs) {
+      return { now, verdict, waitedMs };
+    }
+    await $.clock.sleep(Math.min(POLL_MS, config.waitMs - waitedMs));
+  }
+}
+
+function refusal({ verdict, waitedMs }: Admission, overflow: string): string {
+  const parts = [verdict.deny ?? ""];
+  if (waitedMs > 0) {
+    parts.push(`This command was already held ${Math.round(waitedMs / 1000)}s for a slot.`);
+  }
+  if (overflow !== "" && verdict.reason !== "parallel") {
+    parts.push(overflow);
+  }
+  return parts.join(" ");
+}
+
 /** Guidance for an agent whose machine got busier since it was last told. */
 async function pace(
   $: EngineInterface,
@@ -117,7 +174,7 @@ async function pace(
   config: Config,
   owner: string,
 ): Promise<string | undefined> {
-  if (config.pace.remind <= 0) {
+  if (config.pace.remind <= 0 && !config.pace.isPressureOn) {
     return undefined;
   }
   const now = await sampled($, state, config);
@@ -304,13 +361,12 @@ export function register(on: On, options: PluginOptions): void {
     }
 
     if (plan.pools.length > 0) {
-      const probed = await machine($, config.caps);
-      state.sample = { at: await $.clock.now(), machine: probed };
-      const now = { ...probed, running: [...probed.running, ...state.starting] };
-      const verdict = judgeCaps(config.caps, plan, now, config.refuse);
+      const admission = await admit($, state, config, plan);
+      const { now, verdict, waitedMs } = admission;
       void $.modEvents.emit({
         mod: MOD,
         event: verdict.deny === undefined ? "cap.start" : "cap.deny",
+        ms: waitedMs,
         detail: {
           reason: verdict.reason ?? null,
           pools: plan.pools,
@@ -321,7 +377,7 @@ export function register(on: On, options: PluginOptions): void {
         },
       });
       if (verdict.deny !== undefined) {
-        return { deny: verdict.deny };
+        return { deny: refusal(admission, config.overflow) };
       }
     }
 

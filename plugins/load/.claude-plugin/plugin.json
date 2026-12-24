@@ -21,10 +21,29 @@
       "description": "pool:limit:regex entries. A Bash command matching the regex is refused while `limit` processes matching its pool already run. Entries sharing a pool share its limit. Empty caps nothing.",
       "default": []
     },
+    "wait": {
+      "type": "number",
+      "title": "Seconds to hold a capped command",
+      "description": "Hold a capped command up to this many seconds for a free slot before refusing it. 0 refuses at once.",
+      "default": 0,
+      "min": 0
+    },
+    "overflow": {
+      "type": "string",
+      "title": "Advice on a refusal",
+      "description": "Text that ends a cap refusal, telling the model where to take the work instead, such as CI. Empty adds nothing.",
+      "default": ""
+    },
+    "pressure": {
+      "type": "boolean",
+      "title": "Remind under memory pressure",
+      "description": "Remind the model to pace heavy work under memory pressure even while remind is 0.",
+      "default": false
+    },
     "remind": {
       "type": "number",
       "title": "Remind at load per core",
-      "description": "Remind the model to pace heavy work once the load average per core reaches this, or under memory pressure. 0 turns reminders off.",
+      "description": "Remind the model to pace heavy work once the load average per core reaches this, or under memory pressure. 0 ignores load.",
       "default": 0,
       "min": 0
     },

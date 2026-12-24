@@ -257,14 +257,21 @@ describe("pace", () => {
   const calm: Machine = { running: [], sessions: 1, loadPerCore: 0.5, pressure: 1 };
 
   test("grades load against the pacing thresholds, off at 0", () => {
-    const pace = { remind: 1.5, warn: 3 };
+    const pace = { remind: 1.5, warn: 3, isPressureOn: false };
     expect(level(calm, pace)).toBe(0);
     expect(level({ ...calm, loadPerCore: 1.5 }, pace)).toBe(1);
     expect(level({ ...calm, pressure: 2 }, pace)).toBe(1);
     expect(level({ ...calm, loadPerCore: 3 }, pace)).toBe(2);
     expect(level({ ...calm, pressure: 4 }, pace)).toBe(2);
-    expect(level({ ...calm, loadPerCore: 9 }, { remind: 1.5, warn: 0 })).toBe(1);
-    expect(level({ ...calm, loadPerCore: 9, pressure: 4 }, { remind: 0, warn: 3 })).toBe(0);
+    expect(level({ ...calm, loadPerCore: 9 }, { ...pace, warn: 0 })).toBe(1);
+    expect(level({ ...calm, loadPerCore: 9, pressure: 4 }, { ...pace, remind: 0 })).toBe(0);
+  });
+
+  test("grades memory pressure alone while load is off", () => {
+    const pace = { remind: 0, warn: 0, isPressureOn: true };
+    expect(level({ ...calm, loadPerCore: 9 }, pace)).toBe(0);
+    expect(level({ ...calm, pressure: 2 }, pace)).toBe(1);
+    expect(level({ ...calm, pressure: 4 }, pace)).toBe(2);
   });
 
   test("tells the model what is loading the machine", () => {

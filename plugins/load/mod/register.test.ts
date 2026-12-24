@@ -274,7 +274,7 @@ describe("register", () => {
   });
 
   test("refuses side-by-side jobs without holding them", { options: held }, async ($, on) => {
-    const world = worldOf(on);
+    worldOf(on);
     const { deny } = await bash($, "vite build & vite build & wait");
     expect(deny).toContain("side by side");
     expect(deny).not.toContain("CI");

@@ -138,22 +138,21 @@ async function admit(
   state: State,
   config: Config,
   plan: Plan,
+  from: number,
 ): Promise<Admission> {
-  const from = await $.clock.now();
-  for (;;) {
-    const probed = await machine($, config.caps);
-    const at = await $.clock.now();
-    state.sample = { at, machine: probed };
-    const now = { ...probed, running: [...probed.running, ...state.starting] };
-    const verdict = judgeCaps(config.caps, plan, now, config.refuse);
-    const waitedMs = at - from;
-    // Waiting never makes a command that starts several jobs at once acceptable.
-    const isSettled = verdict.deny === undefined || verdict.reason === "parallel";
-    if (isSettled || waitedMs >= config.waitMs) {
-      return { now, verdict, waitedMs };
-    }
-    await $.clock.sleep(Math.min(POLL_MS, config.waitMs - waitedMs));
+  const probed = await machine($, config.caps);
+  const at = await $.clock.now();
+  state.sample = { at, machine: probed };
+  const now = { ...probed, running: [...probed.running, ...state.starting] };
+  const verdict = judgeCaps(config.caps, plan, now, config.refuse);
+  const waitedMs = at - from;
+  // Waiting never makes a command that starts several jobs at once acceptable.
+  const isSettled = verdict.deny === undefined || verdict.reason === "parallel";
+  if (isSettled || waitedMs >= config.waitMs) {
+    return { now, verdict, waitedMs };
   }
+  await $.clock.sleep(Math.min(POLL_MS, config.waitMs - waitedMs));
+  return admit($, state, config, plan, from);
 }
 
 function refusal({ verdict, waitedMs }: Admission, overflow: string): string {
@@ -361,7 +360,7 @@ export function register(on: On, options: PluginOptions): void {
     }
 
     if (plan.pools.length > 0) {
-      const admission = await admit($, state, config, plan);
+      const admission = await admit($, state, config, plan, await $.clock.now());
       const { now, verdict, waitedMs } = admission;
       void $.modEvents.emit({
         mod: MOD,

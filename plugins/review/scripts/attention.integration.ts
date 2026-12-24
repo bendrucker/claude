@@ -17,9 +17,7 @@ function sh(...argv: string[]): string {
 
 const ready =
   Bun.which("rex") !== null &&
-  Bun.spawnSync(["rex", "actions"], { stdout: "pipe" })
-    .stdout.toString()
-    .includes("review");
+  Bun.spawnSync(["rex", "actions"], { stdout: "pipe" }).stdout.toString().includes("review");
 
 async function until<T>(
   what: string,

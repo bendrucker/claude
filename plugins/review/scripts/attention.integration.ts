@@ -17,9 +17,7 @@ function sh(...argv: string[]): string {
 
 const ready =
   Bun.which("rex") !== null &&
-  Bun.spawnSync(["rex", "actions"], { stdout: "pipe" })
-    .stdout.toString()
-    .includes("review_changes");
+  Bun.spawnSync(["rex", "actions"], { stdout: "pipe" }).stdout.toString().includes("review");
 
 async function until<T>(
   what: string,
@@ -130,7 +128,7 @@ describe.skipIf(!ready)("attention under Rex", () => {
       "export function add(a, b) {\n  return a + b;\n}\n\nexport function sub(a, b) {\n  return a - b;\n}\n",
     );
     agent = sh("rex", "run", "--focus=false", "--", "zsh", "-c", `cd ${repo} && exec zsh -i`);
-    // review_changes reviews the directory the agent's shell last reported.
+    // The review action reviews the directory the agent's shell last reported.
     await until("the agent shell in the repo", () =>
       sh("rex", "block", "call", "pwd", "{}", "-b", agent).includes(basename(repo))
         ? true

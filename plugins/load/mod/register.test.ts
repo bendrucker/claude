@@ -226,6 +226,7 @@ describe("register", () => {
       expect(world.events.at(-1)).toEqual({
         mod: "load",
         event: "cap.deny",
+        ms: 0,
         detail: {
           reason: "running",
           pools: ["build"],
@@ -237,6 +238,47 @@ describe("register", () => {
       });
     },
   );
+
+  const FULL = "10 1 vite build\n11 1 vite build";
+  const held = { ...options, wait: 12, overflow: "Push and let CI run it." };
+
+  test("holds a capped job until a slot frees", { options: held }, async ($, on) => {
+    const world = worldOf(on);
+    world.ps = FULL;
+
+    const call = bash($, "vite build");
+    await world.clock.advance(5000);
+    expect(world.ran).toEqual([]);
+
+    world.ps = "10 1 vite build";
+    await world.clock.advance(5000);
+    expect((await call).deny).toBeUndefined();
+    expect(world.ran).toEqual(["vite build"]);
+    expect(names(world)).toEqual(["cap.start"]);
+    expect(world.events[0]?.ms).toBe(10_000);
+  });
+
+  test("refuses once the hold runs out and says where to go", { options: held }, async ($, on) => {
+    const world = worldOf(on);
+    world.ps = FULL;
+
+    const call = bash($, "vite build");
+    await world.clock.advance(5000);
+    await world.clock.advance(5000);
+    await world.clock.advance(2000);
+    const { deny } = await call;
+    expect(deny).toContain("already held 12s for a slot");
+    expect(deny).toContain("Push and let CI run it.");
+    expect(world.ran).toEqual([]);
+    expect(names(world)).toEqual(["cap.deny"]);
+  });
+
+  test("refuses side-by-side jobs without holding them", { options: held }, async ($, on) => {
+    worldOf(on);
+    const { deny } = await bash($, "vite build & vite build & wait");
+    expect(deny).toContain("side by side");
+    expect(deny).not.toContain("CI");
+  });
 
   test("caps nothing without configured caps", async ($, on) => {
     const world = worldOf(on);

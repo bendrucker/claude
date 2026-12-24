@@ -18,14 +18,17 @@
         "browserSessions": 3,
         "caps": [
           "build:4:\\b(?:ladle|vite|storybook)(?:\\.js)? build\\b|\\bbuild-storybook\\b",
-          "build:4:\\bpytest\\b.* (?:-n ?|--numprocesses[ =])(?:auto|logical|\\d+)\\b",
-          "build:4:\\bvitest(?:\\.mjs)?(?=\\s|$)(?!.*\\s(?:--watch|watch|dev)\\b)",
+          "build:4:\\bpytest\\b.* (?:-n ?|--numprocesses[ =])(?:auto|logical|[1-9]\\d*)\\b",
+          "build:4:\\bvitest(?:\\.mjs)?(?=\\s|$)(?!.*\\s(?:--watch|watch|dev|--maxWorkers[= ]1)\\b)(?!.*\\.(?:test|spec)\\.[cm]?[jt]sx?\\b)",
           "build:4:\\bjest(?:\\.js)?(?=\\s|$)(?!.*\\s(?:-i|--runInBand|--watch|--watchAll)\\b)",
           "build:4:\\bplaywright(?:/test/cli\\.js)? test\\b",
           "duckdb:4:(?:^|/)duckdb(?=\\s|$)"
         ],
-        "remind": 3,
-        "warn": 5,
+        "wait": 60,
+        "overflow": "If this is a whole suite or build that the project's CI also runs, commit, push, and watch the pipeline instead of retrying here. Otherwise run only the test files your change touches, serially, which no cap holds.",
+        "pressure": true,
+        "remind": 0,
+        "warn": 0,
         "refuse": 0
       }
     },

@@ -29,7 +29,7 @@ export interface RexReview {
 
 // A document always opens in plannotator-tui. Only Hunk has a live mode.
 export function rexReviewArgs(block: string, review: RexReview = {}): string[] {
-  const args = ["do", "review_changes", `block=${block}`];
+  const args = ["do", "review", `block=${block}`];
   if (review.doc != null) {
     return [...args, `doc=${resolve(review.doc)}`];
   }

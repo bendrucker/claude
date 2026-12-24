@@ -39,7 +39,7 @@ describe("rexReviewArgs", () => {
   ])("$name", ({ review, expected }) => {
     expect(rexReviewArgs("block:01a1", review)).toEqual([
       "do",
-      "review_changes",
+      "review",
       "block=block:01a1",
       ...expected,
     ]);

@@ -11,7 +11,7 @@ Where credits come from, how the balance is tracked, and when to change the gate
 
 ## The Balance
 
-Greptile shows the balance only on its dashboard. The script starts from a reading I give it and subtracts what each later review was charged, as listed by the server. Ask me for the number under Settings → Billing, then record it:
+Greptile shows the balance only on its dashboard. The script starts from a reading I give it and subtracts what each later review was charged, as listed by the server. Ask me for the **Standard credits** figure under Settings → Billing, then record it:
 
 ```
 credits.ts checkpoint --balance <credits>
@@ -20,6 +20,8 @@ credits.ts checkpoint --balance <credits>
 - `--refill-day <day>`: the day of the month the open source pools refill. Without it, the script counts the trailing 30 days.
 - `--new-grant`: restart the budget from this balance, after a top-up or a new grant.
 - `--through <date>`: the day the credits must last to. Default: a year from the grant.
+
+The dashboard also shows **Open-source credits**, which appears to be the monthly pools of every connected public repository added together. Budget each repository from its own pool instead, because a review is skipped once that one is empty.
 
 Each reading prints the drift from what the script expected. Report a drift above 10 credits, since something is spending outside the review list. The script can't see TREX or security runs, a pool larger than 100, or paid overflow.
 

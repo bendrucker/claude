@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:number:9 | if (cmd === \"set\") {",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 1,
+      "example": "tmp/port-cell/cases/edge/016.json",
+      "old": "15 | if (cmd === \"set\") {",
+      "new": "46 | if (cmd === \"set\") {",
+      "note": "-f= (empty path) crashes with the same ENOENT and exit 1 in both; only source line numbers in the trace differ"
+    },
+    {
+      "fingerprint": "exit:0→2",
+      "checkpoint": "exit",
+      "status": "proposed",
+      "count": 1,
+      "example": "tmp/port-cell/cases/edge/035.json",
+      "old": "0",
+      "new": "2",
+      "note": "--constructor <x> was accepted and ignored by loose.ts (prototype key lookup bug); now rejected"
+    }
+  ]
+}

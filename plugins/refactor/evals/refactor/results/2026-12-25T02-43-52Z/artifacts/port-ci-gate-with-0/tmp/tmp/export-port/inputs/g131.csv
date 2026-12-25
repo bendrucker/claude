@@ -1,0 +1,5 @@
+date,payee,amount
+d,9,1.005
+d,10,0
+d,"q",99999999.99,extra
+

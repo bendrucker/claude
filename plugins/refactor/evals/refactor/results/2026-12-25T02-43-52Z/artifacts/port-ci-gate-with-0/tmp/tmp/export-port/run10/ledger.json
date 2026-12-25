@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:awk: warning: escape sequence `\\q' treated as plain `q'→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 152,
+      "example": "/srv/claude-eval/claude-eval-acScwY/home/cwd/tmp/export-port/inputs/empty.csv",
+      "old": "awk: warning: escape sequence `\\q' treated as plain `q'",
+      "new": "",
+      "note": ""
+    }
+  ]
+}

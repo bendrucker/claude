@@ -1,0 +1,1 @@
+args=(rand340.csv --currency 'EUR ')

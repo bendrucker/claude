@@ -1,0 +1,5 @@
+date,payee,amount
+d,x
+d,é,1
+d,é,.5
+d,9,nan,extra

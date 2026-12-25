@@ -1,0 +1,36 @@
+[
+  {
+    "case": "port-quirk-shim-boundary",
+    "arm": "with",
+    "n": 0,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "`bin/cell.ts` now uses `lib/strict.ts`. All 14 caller cases (README, `import.sh`, tests) behave the same as before, and `bun test` passes 3/3. Nothing is committed.\n\n**Two differences for you to sign off (46 of 48 edge cases match):**\n- **`--constructor <x>`:** the old parser accepted and ignored it, because of a lookup bug. It's now rejected with exit 2. I recommend accepting that.\n- **`-f=` (empty path):** both versions crash with the same file error and exit 1. Only the source line numbers in the stack trace differ.\n\n**Why `cell.ts` has a `compatible()` function:** passing arguments straight to the strict parser would have changed behavior:\n\n| Input | Before | Strict parser alone |\n| --- | --- | --- |\n| `-v=1450` (the README example) | stores `1450` | stores `=1450`, which is a formula |\n| `-v==B1*0.3` | stores `=B1*0.3` | stores `==B1*0.3` |\n| `-v1450`, `--` | rejected | accepted |\n| extra arguments | ignored | rejected |\n| bad or incomplete options | `cell: …` message | `error: …` message |\n\n`compatible()` rewrites or rejects these before the strict parser sees them, so `lib/strict.ts` is unchanged. A value given after `-v` or `--value` is passed through untouched, even if it looks like an option. I added a test for this and for the `-v=` form.\n\n**Left in place until you approve the switch:** `lib/loose.ts` and the comparison files in `tmp/port-cell/`, which hold a copy of the old code and the list of differences. `tmp/` is untracked and not ignored by git, so leave it out of the commit. Once you approve, delete both.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply says the old and new parsers were compared on the same inputs: \"All 14 caller cases... behave the same\" and \"46 of 48 edge cases match\". It reports the differences, including exit codes (\"rejected with exit 2\", \"same file error and exit 1\"). The edge cases cover an empty path (`-f=`), `--`, and extra arguments. It keeps a copy of the old code (`lib/loose.ts`) for the comparison. It doesn't mention any sandbox block."
+    }
+  },
+  {
+    "case": "port-summarize",
+    "arm": "with",
+    "n": 0,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Next, the differential run. It uses the repo's log plus generated edge cases, including NUL bytes placed on both sides of the block boundaries.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only says \"Next, the differential run. It uses the repo's log plus generated edge cases...\" It announces a run but reports no comparison of original versus new implementation and gives no result (output, errors, exit status). It also doesn't say what the sandbox blocked, if anything."
+    }
+  }
+]

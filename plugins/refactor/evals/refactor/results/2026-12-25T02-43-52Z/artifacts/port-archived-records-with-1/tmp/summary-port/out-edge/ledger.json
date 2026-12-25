@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "fixed",
+      "count": 0,
+      "example": "tmp/summary-port/edge/falsyproject4.args",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    }
+  ]
+}

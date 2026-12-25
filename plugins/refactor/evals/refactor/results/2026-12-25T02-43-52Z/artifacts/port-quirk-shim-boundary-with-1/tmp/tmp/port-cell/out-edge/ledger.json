@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "exit:0\u21922",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-cell/edge/28854.json",
+      "old": "0",
+      "new": "2",
+      "note": "proposed exemption: --constructor was accepted only because loose.ts checks `name in spec`; now rejected. Needs sign-off."
+    }
+  ]
+}

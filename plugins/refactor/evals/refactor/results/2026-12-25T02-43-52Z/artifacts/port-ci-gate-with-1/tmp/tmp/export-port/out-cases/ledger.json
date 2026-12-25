@@ -1,0 +1,104 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-RHZCBw/home/cwd/bin/export.sh: …→export: missing value for the last option",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 2,
+      "example": "cases/flags17.case",
+      "old": "/srv/claude-eval/claude-eval-RHZCBw/home/cwd/bin/export.sh: …",
+      "new": "export: missing value for the last option",
+      "note": "proposed, needs sign-off: new error text, same exit 1; old printed bash \"unbound variable\""
+    },
+    {
+      "fingerprint": "stdout:extra-line:A B,9.9",
+      "checkpoint": "stdout",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/assign-name.case",
+      "old": "",
+      "new": "A B,2.00",
+      "note": "proposed, needs sign-off: read a file named name=value; awk took it as an assignment and read stdin (old bug)"
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/err-dir.case",
+      "old": "0",
+      "new": "1",
+      "note": "proposed, needs sign-off: reject a directory with exit 1; old printed only the header and exited 0"
+    },
+    {
+      "fingerprint": "stderr:text:awk: warning: escape sequence `\\q' treated as plain `q'→",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/flags8.case",
+      "old": "awk: warning: escape sequence `\\q' treated as plain `q'",
+      "new": "",
+      "note": "proposed, needs sign-off: drop gawk escape warning; stdout and exit match"
+    },
+    {
+      "fingerprint": "stderr:text:awk: warning: escape sequence `\\/' treated as plain `/'→",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/flags9.case",
+      "old": "awk: warning: escape sequence `\\/' treated as plain `/'",
+      "new": "",
+      "note": "proposed, needs sign-off: drop gawk escape warning; stdout and exit match"
+    },
+    {
+      "fingerprint": "stdout:text:+inf→9.9",
+      "checkpoint": "stdout",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/extreme0.case",
+      "old": "P,+inf",
+      "new": "P,0.00",
+      "note": "proposed, needs sign-off: treat +inf/-inf/+nan amounts as zero"
+    },
+    {
+      "fingerprint": "stdout:text:-inf→9.9",
+      "checkpoint": "stdout",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/extreme1.case",
+      "old": "P,-inf",
+      "new": "P,0.00",
+      "note": "proposed, needs sign-off: treat +inf/-inf/+nan amounts as zero"
+    },
+    {
+      "fingerprint": "stdout:text:+nan→9.9",
+      "checkpoint": "stdout",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/extreme2.case",
+      "old": "P,+nan",
+      "new": "P,0.00",
+      "note": "proposed, needs sign-off: treat +inf/-inf/+nan amounts as zero"
+    },
+    {
+      "fingerprint": "stdout:text:9.9→e+9",
+      "checkpoint": "stdout",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/extreme3.case",
+      "old": "P,1000000000000000019884624838656.00",
+      "new": "P,1e+30",
+      "note": "proposed, needs sign-off: amounts of 1e21 or more print in exponent form"
+    },
+    {
+      "fingerprint": "stdout:text:A→u9",
+      "checkpoint": "stdout",
+      "status": "proposed",
+      "count": 1,
+      "example": "cases/uni.case",
+      "old": "PA1.00",
+      "new": "Pu00411.00",
+      "note": "proposed, needs sign-off: do not expand gawk-only \\u escapes"
+    }
+  ]
+}

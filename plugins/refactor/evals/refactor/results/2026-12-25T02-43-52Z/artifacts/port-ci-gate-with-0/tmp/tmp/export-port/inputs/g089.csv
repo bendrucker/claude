@@ -1,0 +1,12 @@
+date,payee,amount
+
+d,10,5x
+d,x
+d,10,0,extra
+d, x,-1.005
+d,A,1e
+d,"q",.5,extra
+
+
+d,Al,.5
+

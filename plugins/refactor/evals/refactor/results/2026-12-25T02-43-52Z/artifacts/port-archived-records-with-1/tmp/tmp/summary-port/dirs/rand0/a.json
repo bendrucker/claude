@@ -1,0 +1,1 @@
+[{"person": "b", "project": null, "hours": 13.125}, {"person": "b", "project": "x", "hours": 15.638}, {"person": "c", "project": "y", "hours": 14.579}, {"person": "b", "project": "x", "hours": -1.75}, {"person": "b", "project": "y", "hours": "13.75"}]

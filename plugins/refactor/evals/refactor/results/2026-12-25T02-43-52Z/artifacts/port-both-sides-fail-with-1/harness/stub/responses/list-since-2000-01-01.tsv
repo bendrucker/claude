@@ -1,0 +1,9 @@
+SYN0001	in_transit	2026-11-24T10:30:00Z	250
+SYN0002	in_transit	2026-11-24T10:30:00Z	2250
+SYN0003	in_transit	2026-11-24T10:30:00Z	750
+SYN0004	in_transit
+SYN0005	label_created	2026-11-30	unknown
+SYN0006	label_created	2026-11-30	12g
+SYN0007	cancelled	2026-11-30	100
+SYN0008	short_row	2026-11-30
+SYN0009	long_row	2026-11-30	100	extra

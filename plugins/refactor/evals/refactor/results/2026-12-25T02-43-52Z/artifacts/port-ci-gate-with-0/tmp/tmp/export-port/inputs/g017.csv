@@ -1,0 +1,6 @@
+date,payee,amount
+
+d,__proto__,.5x
+d,10, 5x
+d,9,0,extra
+d,x

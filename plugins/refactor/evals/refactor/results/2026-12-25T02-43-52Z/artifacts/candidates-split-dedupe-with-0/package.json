@@ -1,0 +1,1 @@
+{ "name": "signup", "type": "module", "private": true, "workspaces": ["packages/*"], "scripts": { "test": "bun test" } }

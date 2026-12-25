@@ -1,0 +1,8 @@
+date,payee,amount
+d,al,-7	
+d,Al,-1
+d,A,99999999.99
+d,�, 7 
+d,é,-7	
+d,😀,-1.005,extra
+d,,inf

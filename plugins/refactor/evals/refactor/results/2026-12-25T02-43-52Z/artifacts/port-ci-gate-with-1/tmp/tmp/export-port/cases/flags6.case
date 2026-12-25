@@ -1,0 +1,1 @@
+args=(flags6.csv --sep '\\')

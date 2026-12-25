@@ -1,0 +1,12 @@
+date,payee,amount
+
+d,x
+d,Ã©,99999999.99
+d,__proto__,inf,extra
+d,é,99999999.99
+d,al,1,extra
+d,x
+
+d,a	b,.5x,extra
+
+d,x

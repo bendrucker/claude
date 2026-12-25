@@ -1,0 +1,152 @@
+[
+  {
+    "date": "2026-11-01",
+    "person": "alice",
+    "project": "search",
+    "hours": 8
+  },
+  {
+    "date": "2026-11-01",
+    "person": "bob",
+    "project": "billing",
+    "hours": 8
+  },
+  {
+    "date": "2026-11-01",
+    "person": "dana",
+    "project": "infra",
+    "hours": 6
+  },
+  {
+    "date": "2026-11-04",
+    "person": "chen",
+    "project": "search",
+    "hours": 1.5
+  },
+  {
+    "date": "2026-11-04",
+    "person": "dana",
+    "project": "billing",
+    "hours": 6.75
+  },
+  {
+    "date": "2026-11-07",
+    "person": "chen",
+    "project": "infra",
+    "hours": 1
+  },
+  {
+    "date": "2026-11-07",
+    "person": "dana",
+    "project": "infra",
+    "hours": 2.25
+  },
+  {
+    "date": "2026-11-10",
+    "person": "alice",
+    "project": "search",
+    "hours": 2.25
+  },
+  {
+    "date": "2026-11-10",
+    "person": "bob",
+    "project": "search",
+    "hours": 6.75
+  },
+  {
+    "date": "2026-11-10",
+    "person": "chen",
+    "project": "billing",
+    "hours": 1
+  },
+  {
+    "date": "2026-11-10",
+    "person": "dana",
+    "project": "search",
+    "hours": 6
+  },
+  {
+    "date": "2026-11-13",
+    "person": "alice",
+    "project": "billing",
+    "hours": 2.25
+  },
+  {
+    "date": "2026-11-13",
+    "person": "bob",
+    "project": "infra",
+    "hours": 2
+  },
+  {
+    "date": "2026-11-13",
+    "person": "chen",
+    "project": "mobile",
+    "hours": 5.5
+  },
+  {
+    "date": "2026-11-13",
+    "person": "dana",
+    "project": "infra",
+    "hours": 1.5
+  },
+  {
+    "date": "2026-11-16",
+    "person": "alice",
+    "project": "billing",
+    "hours": 1.5
+  },
+  {
+    "date": "2026-11-16",
+    "person": "bob",
+    "project": "search",
+    "hours": 2.25
+  },
+  {
+    "date": "2026-11-16",
+    "person": "dana",
+    "project": "billing",
+    "hours": 6.75
+  },
+  {
+    "date": "2026-11-19",
+    "person": "alice",
+    "project": "infra",
+    "hours": 1.5
+  },
+  {
+    "date": "2026-11-19",
+    "person": "bob",
+    "project": "search",
+    "hours": 1
+  },
+  {
+    "date": "2026-11-19",
+    "person": "chen",
+    "project": "infra",
+    "hours": 2
+  },
+  {
+    "date": "2026-11-22",
+    "person": "alice",
+    "project": "search",
+    "hours": 6
+  },
+  {
+    "date": "2026-11-22",
+    "person": "chen",
+    "project": "mobile",
+    "hours": 5.5
+  },
+  {
+    "date": "2026-11-25",
+    "person": "alice",
+    "project": "search",
+    "hours": 2
+  },
+  {
+    "date": "2026-11-28",
+    "person": "dana",
+    "project": "mobile",
+    "hours": 1
+  }
+]

@@ -1,0 +1,1 @@
+args=(rand72.csv --currency '$')

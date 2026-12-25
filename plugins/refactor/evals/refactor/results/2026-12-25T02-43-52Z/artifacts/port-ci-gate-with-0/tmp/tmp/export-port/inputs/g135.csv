@@ -1,0 +1,8 @@
+date,payee,amount
+d,"q",123.455
+d,x
+d,é,-1
+
+d,__proto__,-.5
+d,A!,"5"
+d,9,abc

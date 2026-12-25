@@ -1,0 +1,12 @@
+date,payee,amount
+d,A B,0
+
+d,__proto__,-.5,extra
+
+d,9, 5x
+d,é,-0
+
+
+d,al,+5x
+d,"q",0
+d,,nan

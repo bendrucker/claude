@@ -1,0 +1,1 @@
+args=(rand123.csv --currency '$')

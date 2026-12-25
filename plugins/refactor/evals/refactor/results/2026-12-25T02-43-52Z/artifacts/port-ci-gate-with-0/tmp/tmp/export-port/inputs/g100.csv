@@ -1,0 +1,10 @@
+date,payee,amount
+d,😀,abc
+d,10,-.5
+d,x
+d,10,99999999.99
+d,x
+d,"q", -5x
+d,x
+
+d,A,5.,extra

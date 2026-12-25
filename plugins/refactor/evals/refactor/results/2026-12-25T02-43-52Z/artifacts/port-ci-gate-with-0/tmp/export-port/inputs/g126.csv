@@ -1,0 +1,12 @@
+date,payee,amount
+d,10,123.455
+d,9,1e
+d,10,.
+d,9,0x1A
+d,é, 5x
+d,a	b,0x1A,extra
+d,x
+d,ğŸ˜€,0
+d,10,nan,extra
+d,A!, 7 
+d,x

@@ -1,0 +1,1 @@
+args=(flags16.csv --sep ';' --sep '|')

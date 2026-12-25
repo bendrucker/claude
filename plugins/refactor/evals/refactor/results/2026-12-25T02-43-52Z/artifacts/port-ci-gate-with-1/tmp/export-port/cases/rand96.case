@@ -1,0 +1,1 @@
+args=(rand96.csv --sep '~')

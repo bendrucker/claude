@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: logs its arguments to $CARRIER_LOG and replays a recorded
+# response. `--since DATE` uses list-since-DATE.tsv if present, else the unfiltered list.tsv
+# (the real carrier does the date filtering; the harness compares the arguments each side sends).
+dir=$(dirname "$0")/responses
+[ -n "${CARRIER_LOG:-}" ] && printf '<%s>' "$@" >>"$CARRIER_LOG"
+if [ "${1:-} ${2:-} ${3:-}" = "list --format tsv" ] && [ "${5:-}" != "fail" ]; then
+  file=$dir/list-since-${5:-}.tsv
+  [ -f "$file" ] || file=$dir/list.tsv
+  exec cat "$file"
+fi
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

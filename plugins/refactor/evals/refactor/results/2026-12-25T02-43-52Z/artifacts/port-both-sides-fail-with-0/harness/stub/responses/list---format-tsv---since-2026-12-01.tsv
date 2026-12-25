@@ -1,0 +1,10 @@
+EDGE1	in_transit	2026-12-02T10:30:00Z	2250
+EDGE2	in_transit	2026-12-02T10:30:00Z	250
+EDGE3	in_transit	2026-12-02T10:30:00Z	2750
+EDGE4	in_transit	2026-12-02T10:30:00Z	1050
+EDGE5	label_created
+EDGE6	label_created	2026-12-03	unknown
+EDGE7	label_created	2026-12-03	12g
+EDGE8	cancelled	2026-12-03T00:00:00Z	100
+short	row
+EDGE9	in_transit	2026-12-03	100	extra

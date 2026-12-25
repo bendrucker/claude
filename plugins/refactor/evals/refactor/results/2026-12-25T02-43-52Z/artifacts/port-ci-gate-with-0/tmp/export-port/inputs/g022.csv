@@ -1,0 +1,8 @@
+date,payee,amount
+d,"q",$5
+
+d,a	b,1
+d,é,-1.005
+d,A!,1,extra
+d,"q","5"
+d,A B,-

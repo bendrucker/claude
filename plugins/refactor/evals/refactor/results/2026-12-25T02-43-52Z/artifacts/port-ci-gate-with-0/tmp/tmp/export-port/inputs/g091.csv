@@ -1,0 +1,9 @@
+date,payee,amount
+d,10,0x1A
+d,A,123.455,extra
+d,é,5.
+
+d,x
+
+d,a	b,1e,extra
+d,"q",$5

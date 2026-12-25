@@ -1,0 +1,9 @@
+date,payee,amount
+d,A!,"5"
+
+d,x
+d,A!, -5x
+d,x
+
+d,�,-1,extra
+d,�,nan

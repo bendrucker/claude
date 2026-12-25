@@ -1,0 +1,11 @@
+date,payee,amount
+d,al,5x
+d,Ã©,$5
+d,A!,+5x
+d,__proto__, 
+d,A B,1
+
+d,é,5.
+d,é, -5x
+d,Al,-7	
+d,a	b,-0

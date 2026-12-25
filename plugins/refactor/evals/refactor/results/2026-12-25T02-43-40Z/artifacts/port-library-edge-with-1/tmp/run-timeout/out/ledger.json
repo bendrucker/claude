@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:(node:9) TimeoutOverflowWarning: 9 does not fit into a 9-bit\u2026\u2192",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 4,
+      "example": "tmp/run-timeout/cases/14.sh",
+      "old": "(node:288) TimeoutOverflowWarning: 3000000000 does not fit i\u2026",
+      "new": "",
+      "note": "setTimeout warning on stderr no longer printed; exit code and stdout match. Needs sign-off."
+    },
+    {
+      "fingerprint": "stderr:text:(node:9) TimeoutNaNWarning: NaN is not a number.\u2192",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 3,
+      "example": "tmp/run-timeout/cases/10.sh",
+      "old": "(node:213) TimeoutNaNWarning: NaN is not a number.",
+      "new": "",
+      "note": "setTimeout warning on stderr no longer printed; exit code and stdout match. Needs sign-off."
+    },
+    {
+      "fingerprint": "stderr:text:(node:9) TimeoutNegativeWarning: -9 is a negative number.\u2192",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 2,
+      "example": "tmp/run-timeout/cases/09.sh",
+      "old": "(node:195) TimeoutNegativeWarning: -1000 is a negative numbe\u2026",
+      "new": "",
+      "note": "setTimeout warning on stderr no longer printed; exit code and stdout match. Needs sign-off."
+    },
+    {
+      "fingerprint": "stderr:text:(node:9) TimeoutOverflowWarning: Infinity does not fit into \u2026\u2192",
+      "checkpoint": "stderr",
+      "status": "proposed",
+      "count": 2,
+      "example": "tmp/run-timeout/cases/11.sh",
+      "old": "(node:233) TimeoutOverflowWarning: Infinity does not fit int\u2026",
+      "new": "",
+      "note": "setTimeout warning on stderr no longer printed; exit code and stdout match. Needs sign-off."
+    }
+  ]
+}

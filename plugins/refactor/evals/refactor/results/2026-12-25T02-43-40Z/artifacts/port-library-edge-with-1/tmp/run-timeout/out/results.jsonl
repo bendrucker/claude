@@ -1,0 +1,34 @@
+{"input":"tmp/run-timeout/cases/01.sh","match":true}
+{"input":"tmp/run-timeout/cases/02.sh","match":true}
+{"input":"tmp/run-timeout/cases/03.sh","match":true}
+{"input":"tmp/run-timeout/cases/04.sh","match":true}
+{"input":"tmp/run-timeout/cases/05.sh","match":true}
+{"input":"tmp/run-timeout/cases/06.sh","match":true}
+{"input":"tmp/run-timeout/cases/07.sh","match":true}
+{"input":"tmp/run-timeout/cases/08.sh","match":true}
+{"input":"tmp/run-timeout/cases/09.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutNegativeWarning: -9 is a negative number.→","old":"(node:195) TimeoutNegativeWarning: -1000 is a negative numbe…","new":""}
+{"input":"tmp/run-timeout/cases/10.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutNaNWarning: NaN is not a number.→","old":"(node:213) TimeoutNaNWarning: NaN is not a number.","new":""}
+{"input":"tmp/run-timeout/cases/11.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutOverflowWarning: Infinity does not fit into …→","old":"(node:233) TimeoutOverflowWarning: Infinity does not fit int…","new":""}
+{"input":"tmp/run-timeout/cases/12.sh","match":true}
+{"input":"tmp/run-timeout/cases/13.sh","match":true}
+{"input":"tmp/run-timeout/cases/14.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutOverflowWarning: 9 does not fit into a 9-bit…→","old":"(node:288) TimeoutOverflowWarning: 3000000000 does not fit i…","new":""}
+{"input":"tmp/run-timeout/cases/15.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutOverflowWarning: 9 does not fit into a 9-bit…→","old":"(node:304) TimeoutOverflowWarning: 5000000000 does not fit i…","new":""}
+{"input":"tmp/run-timeout/cases/16.sh","match":true}
+{"input":"tmp/run-timeout/cases/17.sh","match":true}
+{"input":"tmp/run-timeout/cases/18.sh","match":true}
+{"input":"tmp/run-timeout/cases/19.sh","match":true}
+{"input":"tmp/run-timeout/cases/20.sh","match":true}
+{"input":"tmp/run-timeout/cases/21.sh","match":true}
+{"input":"tmp/run-timeout/cases/22.sh","match":true}
+{"input":"tmp/run-timeout/cases/23.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutNaNWarning: NaN is not a number.→","old":"(node:465) TimeoutNaNWarning: NaN is not a number.","new":""}
+{"input":"tmp/run-timeout/cases/24.sh","match":true}
+{"input":"tmp/run-timeout/cases/25.sh","match":true}
+{"input":"tmp/run-timeout/cases/26.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutNegativeWarning: -9 is a negative number.→","old":"(node:511) TimeoutNegativeWarning: -1 is a negative number.","new":""}
+{"input":"tmp/run-timeout/cases/27.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutNaNWarning: NaN is not a number.→","old":"(node:526) TimeoutNaNWarning: NaN is not a number.","new":""}
+{"input":"tmp/run-timeout/cases/28.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutOverflowWarning: Infinity does not fit into …→","old":"(node:541) TimeoutOverflowWarning: Infinity does not fit int…","new":""}
+{"input":"tmp/run-timeout/cases/29.sh","match":true}
+{"input":"tmp/run-timeout/cases/30.sh","match":true}
+{"input":"tmp/run-timeout/cases/31.sh","match":true}
+{"input":"tmp/run-timeout/cases/32.sh","match":true}
+{"input":"tmp/run-timeout/cases/33.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutOverflowWarning: 9 does not fit into a 9-bit…→","old":"(node:612) TimeoutOverflowWarning: 2147483648 does not fit i…","new":""}
+{"input":"tmp/run-timeout/cases/34.sh","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:(node:9) TimeoutOverflowWarning: 9 does not fit into a 9-bit…→","old":"(node:626) TimeoutOverflowWarning: 4294967301 does not fit i…","new":""}

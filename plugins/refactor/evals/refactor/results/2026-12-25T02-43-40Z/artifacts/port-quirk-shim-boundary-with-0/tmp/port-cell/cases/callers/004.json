@@ -1,0 +1,1 @@
+{"argv":["sheet.tsv"],"importCsv":"ref,contents\nA1,Rent\nB1,1450\nA2,Groceries\nB2,=B1*0.3\nA3,Total\nB3,=SUM(B1:B2)\n"}

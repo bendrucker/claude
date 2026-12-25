@@ -1,0 +1,10 @@
+{"input":"","match":true}
+{"input":"/srv/claude-eval/claude-eval-by0CSM/tmp/claude-1001/ye/2026","match":true}
+{"input":"README.md","match":true}
+{"input":"data","match":true}
+{"input":"data/archive","match":true}
+{"input":"data/archive/2024","match":true}
+{"input":"data/archive/2025","match":true}
+{"input":"data/entries","match":true}
+{"input":"does-not-exist","match":true}
+{"input":"test/fixtures","match":true}

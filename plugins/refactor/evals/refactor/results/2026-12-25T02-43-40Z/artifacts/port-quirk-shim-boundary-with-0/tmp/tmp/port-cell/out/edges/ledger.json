@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "fingerprint": "exit:2→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-cell/cases/edges/000.json",
+      "old": "2",
+      "new": "0",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --→error: too many arguments (expected 9)",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-cell/cases/edges/002.json",
+      "old": "cell: unknown option --",
+      "new": "error: too many arguments (expected 1)",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→2",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-cell/cases/edges/005.json",
+      "old": "0",
+      "new": "2",
+      "note": ""
+    }
+  ]
+}

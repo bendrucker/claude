@@ -1,0 +1,6 @@
+{"input":"tmp/port-cell/cases/edges/000.json","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-cell/cases/edges/001.json","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-cell/cases/edges/002.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: too many arguments (expected 9)","old":"cell: unknown option --","new":"error: too many arguments (expected 1)"}
+{"input":"tmp/port-cell/cases/edges/003.json","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-cell/cases/edges/004.json","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-cell/cases/edges/005.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→2","old":"0","new":"2"}

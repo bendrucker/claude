@@ -1,0 +1,1 @@
+{ "name": "payouts", "type": "module", "private": true, "scripts": { "test": "bun test", "harness": "bun harness/run.ts" } }

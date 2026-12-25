@@ -1,0 +1,1 @@
+set -- 'tmp/export-port/inputs/r5.csv' '--sep' ',' '--currency' ''

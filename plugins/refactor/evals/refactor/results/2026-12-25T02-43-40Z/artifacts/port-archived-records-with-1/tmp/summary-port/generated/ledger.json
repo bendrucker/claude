@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 16,
+      "example": "/srv/claude-eval/claude-eval-by0CSM/tmp/claude-1001/gen2.2/bad-date",
+      "old": "0",
+      "new": "1",
+      "note": "PROPOSED, needs sign-off: records failing isEntry after legacy coercion (and a non-list file) now exit 1, per the README convention. None in real data."
+    },
+    {
+      "fingerprint": "stdout:text:alice→",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-by0CSM/tmp/claude-1001/gen2.2/project-06",
+      "old": "alice",
+      "new": "",
+      "note": "Both exit 1 (non-string project); old had already printed the person line."
+    }
+  ]
+}

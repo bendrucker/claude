@@ -1,0 +1,1 @@
+{"argv":["set","B3","-v","=SUM(B1:B2)","-f","data/sheet.tsv"]}

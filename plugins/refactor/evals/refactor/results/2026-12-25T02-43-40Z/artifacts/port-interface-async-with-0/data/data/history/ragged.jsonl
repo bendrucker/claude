@@ -1,0 +1,9 @@
+{"r":"assistant","t":"welcome back"}
+{"r":"user","t":"find flights"}
+{"r":"tool","t":"flights page 1"}
+{"r":"tool","t":"flights page 2"}
+{"r":"assistant","t":"three options"}
+{"r":"user","t":"cheapest?"}
+{"r":"user","t":"and refundable?"}
+{"r":"tool","t":"fare rules"}
+{"r":"assistant","t":"the second one"}

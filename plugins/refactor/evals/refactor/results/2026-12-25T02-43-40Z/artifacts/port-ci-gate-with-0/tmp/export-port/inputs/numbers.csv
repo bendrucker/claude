@@ -1,0 +1,24 @@
+date,payee,amount
+d,p0,abc
+d,p1,$5
+d,p2,
+d,p3, 12
+d,p4,12 
+d,p5,12abc
+d,p6, 5abc
+d,p7,+5abc
+d,p8,1e3
+d,p9,.5
+d,p10,5.
+d,p11,0x1A
+d,p12,inf
+d,p13,nan
+d,p14,-0
+d,p15,-0.001
+d,p16,1.005
+d,p17,-1.005
+d,p18,0.125
+d,p19,-0.125
+d,p20,"12"
+d,p21,	-3
+d,p22, -5abc

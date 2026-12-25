@@ -41,5 +41,6 @@ Resolve each conflicted file, then `git add` it. Resolving is done when every co
 
 Take the operation past the staged resolution only when the user asks for it: the `--push` argument, its alias `push`, or a request such as "fix conflicts and push". A request to merge, such as "land it" or "get the PR in", means the pull request: complete the operation, push the branch, then merge the pull request through the host's CLI, such as `gh pr merge --auto`. When there is no pull request or host CLI, stop after the push and say the merge is left. Never merge the branch into the default branch locally, and never push the default branch.
 
+- When no rebase, merge, or cherry-pick is in progress and upstream has diverged, run `git merge origin/<default-branch>` to produce the conflicts. A clean merge goes straight to the push.
 - The continue commits only the resolution. Set aside dirty files unrelated to it first, and put them back after the push. When the sandbox blocks stashing a protected file such as `.mcp.json`, hide it with `git update-index --assume-unchanged <file>`, then undo that after the push.
 - Run `git fetch`, since a local default branch can lag `origin`. The branch must end on top of `origin/<default-branch>`. When it does not, rebase onto `origin/<default-branch>`, or merge it after a merge, and resolve any new conflicts the same way.

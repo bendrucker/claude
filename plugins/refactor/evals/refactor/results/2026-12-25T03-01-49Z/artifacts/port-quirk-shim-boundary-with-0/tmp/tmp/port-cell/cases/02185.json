@@ -1,0 +1,1 @@
+{"argv":["set","-v3","B1","-x"],"seed":"B1\t1450\nB2\t=B1*0.3\nC4\t12\nC4\t13\n-\tdash\n"}

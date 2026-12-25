@@ -1,0 +1,1 @@
+tmp/export-port/ledgers/numbers.csv --sep ';' --currency '$'

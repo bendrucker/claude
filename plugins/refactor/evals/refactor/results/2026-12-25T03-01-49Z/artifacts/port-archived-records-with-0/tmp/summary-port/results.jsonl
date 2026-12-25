@@ -1,0 +1,51 @@
+{"input":"","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: EACCES: permission denied, open '.mcp.json'","old":"Traceback (most recent call last):","new":"summary: EACCES: permission denied, open '.mcp.json'"}
+{"input":"/nonexistent","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/badhours","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: /srv/claude-eval/claude-eval-9I9eos/tmp/claude-9/ca…","old":"Traceback (most recent call last):","new":"summary: /srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001…"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/badjson","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: JSON Parse error: Unexpected EOF","old":"Traceback (most recent call last):","new":"summary: JSON Parse error: Unexpected EOF"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/badutf8","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: The encoded data was not valid for encoding utf-9","old":"Traceback (most recent call last):","new":"summary: The encoded data was not valid for encoding utf-8"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/bom","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: JSON Parse error: Unrecognized token '﻿'","old":"Traceback (most recent call last):","new":"summary: JSON Parse error: Unrecognized token '﻿'"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/boolhours","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/emptyarr","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/emptydir","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/emptyperson","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/falsy","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/forms_1","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/forms_2","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/forms_3","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/forms_4","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/forms_5","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/forms_6","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/forms_7","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hidden","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_0.001_19696","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_0.125_10591","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_0.1_29786","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_0.375_17636","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_0.625_32095","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_0.875_12049","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_1.005_3794","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_1.125_868","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_1.5_18823","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_10.625_2514","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_123456789.125_25351","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_1e22_8738","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_1e6_27299","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_2.675_19624","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_2_32462","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/ignored","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/jsondir","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: EISDIR: illegal operation on a directory, read","old":"Traceback (most recent call last):","new":"summary: EISDIR: illegal operation on a directory, read"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/multi","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/negative","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/nodate","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/noperson","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:Traceback (most recent call last):→summary: /srv/claude-eval/claude-eval-9I9eos/tmp/claude-9/ca…","old":"Traceback (most recent call last):","new":"summary: /srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001…"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/objectfile","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/order","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/sum_float","match":true}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/underscore","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/zero","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"README.md","match":true}
+{"input":"data","match":true}
+{"input":"data/archive/2024","match":true}
+{"input":"data/archive/2025","match":true}
+{"input":"data/entries","match":true}
+{"input":"test/fixtures","match":true}

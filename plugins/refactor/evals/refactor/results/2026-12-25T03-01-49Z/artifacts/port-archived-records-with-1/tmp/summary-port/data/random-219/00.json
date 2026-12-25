@@ -1,0 +1,1 @@
+[{"person": "a", "project": "x", "hours": 0.196}, {"person": "b", "project": "y", "hours": 1.25}, {"person": "b", "project": "x", "hours": 1.5}, {"person": "a", "project": "", "hours": 167248.5698388131}, {"person": "b", "project": "long-project-x", "hours": 2.5}, {"person": "a", "project": "", "hours": "0.75 "}]

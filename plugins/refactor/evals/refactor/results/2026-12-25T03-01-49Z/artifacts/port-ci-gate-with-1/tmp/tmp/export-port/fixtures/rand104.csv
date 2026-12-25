@@ -1,0 +1,19 @@
+date,payee,amount
+d,A,B,x
+d,é,x
+d,Z-1,x
+d,A,B, 4.5 
+d,Z-1,x
+d, x, 4.5 
+d,Ab,x
+d,A,65
+d,A,B,-34
+d,Z-1,64
+d,, 4.5 
+d,A B,764.2575
+d,é,35
+d, x,-59
+d,A, 4.5 
+d,,-70
+d,a,-660.0405
+d,A,-62

@@ -1,0 +1,1 @@
+{ "name": "shipments", "type": "module", "private": true, "scripts": { "harness": "bun harness/diff.ts" } }

@@ -1,0 +1,1035 @@
+{"input":"tmp/port/inputs/0000.json","match":true}
+{"input":"tmp/port/inputs/0001.json","match":true}
+{"input":"tmp/port/inputs/0002.json","match":true}
+{"input":"tmp/port/inputs/0003.json","match":true}
+{"input":"tmp/port/inputs/0004.json","match":true}
+{"input":"tmp/port/inputs/0005.json","match":true}
+{"input":"tmp/port/inputs/0006.json","match":true}
+{"input":"tmp/port/inputs/0007.json","match":true}
+{"input":"tmp/port/inputs/0008.json","match":true}
+{"input":"tmp/port/inputs/0009.json","match":true}
+{"input":"tmp/port/inputs/0010.json","match":true}
+{"input":"tmp/port/inputs/0011.json","match":true}
+{"input":"tmp/port/inputs/0012.json","match":true}
+{"input":"tmp/port/inputs/0013.json","match":true}
+{"input":"tmp/port/inputs/0014.json","match":true}
+{"input":"tmp/port/inputs/0015.json","match":true}
+{"input":"tmp/port/inputs/0016.json","match":true}
+{"input":"tmp/port/inputs/0017.json","match":true}
+{"input":"tmp/port/inputs/0018.json","match":true}
+{"input":"tmp/port/inputs/0019.json","match":true}
+{"input":"tmp/port/inputs/0020.json","match":true}
+{"input":"tmp/port/inputs/0021.json","match":true}
+{"input":"tmp/port/inputs/0022.json","match":true}
+{"input":"tmp/port/inputs/0023.json","match":true}
+{"input":"tmp/port/inputs/0024.json","match":true}
+{"input":"tmp/port/inputs/0025.json","match":true}
+{"input":"tmp/port/inputs/0026.json","match":true}
+{"input":"tmp/port/inputs/0027.json","match":true}
+{"input":"tmp/port/inputs/0028.json","match":true}
+{"input":"tmp/port/inputs/0029.json","match":true}
+{"input":"tmp/port/inputs/0030.json","match":true}
+{"input":"tmp/port/inputs/0031.json","match":true}
+{"input":"tmp/port/inputs/0032.json","match":true}
+{"input":"tmp/port/inputs/0033.json","match":true}
+{"input":"tmp/port/inputs/0034.json","match":true}
+{"input":"tmp/port/inputs/0035.json","match":true}
+{"input":"tmp/port/inputs/0036.json","match":true}
+{"input":"tmp/port/inputs/0037.json","match":true}
+{"input":"tmp/port/inputs/0038.json","match":true}
+{"input":"tmp/port/inputs/0039.json","match":true}
+{"input":"tmp/port/inputs/0040.json","match":true}
+{"input":"tmp/port/inputs/0041.json","match":true}
+{"input":"tmp/port/inputs/0042.json","match":true}
+{"input":"tmp/port/inputs/0043.json","match":true}
+{"input":"tmp/port/inputs/0044.json","match":true}
+{"input":"tmp/port/inputs/0045.json","match":true}
+{"input":"tmp/port/inputs/0046.json","match":true}
+{"input":"tmp/port/inputs/0047.json","match":true}
+{"input":"tmp/port/inputs/0048.json","match":true}
+{"input":"tmp/port/inputs/0049.json","match":true}
+{"input":"tmp/port/inputs/0050.json","match":true}
+{"input":"tmp/port/inputs/0051.json","match":true}
+{"input":"tmp/port/inputs/0052.json","match":true}
+{"input":"tmp/port/inputs/0053.json","match":true}
+{"input":"tmp/port/inputs/0054.json","match":true}
+{"input":"tmp/port/inputs/0055.json","match":true}
+{"input":"tmp/port/inputs/0056.json","match":true}
+{"input":"tmp/port/inputs/0057.json","match":true}
+{"input":"tmp/port/inputs/0058.json","match":true}
+{"input":"tmp/port/inputs/0059.json","match":true}
+{"input":"tmp/port/inputs/0060.json","match":true}
+{"input":"tmp/port/inputs/0061.json","match":true}
+{"input":"tmp/port/inputs/0062.json","match":true}
+{"input":"tmp/port/inputs/0063.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0064.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0065.json","match":true}
+{"input":"tmp/port/inputs/0066.json","match":true}
+{"input":"tmp/port/inputs/0067.json","match":true}
+{"input":"tmp/port/inputs/0068.json","match":true}
+{"input":"tmp/port/inputs/0069.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v1450","new":"error: unknown option '-v1450'"}
+{"input":"tmp/port/inputs/0070.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -value→error: unknown option '-value'","old":"cell: unknown option -value","new":"error: unknown option '-value'"}
+{"input":"tmp/port/inputs/0071.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0072.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0073.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0074.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope=9'","old":"cell: unknown option --nope","new":"error: unknown option '--nope=1'"}
+{"input":"tmp/port/inputs/0075.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --v→error: unknown option '--v=9'","old":"cell: unknown option --v","new":"error: unknown option '--v=1'"}
+{"input":"tmp/port/inputs/0076.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0077.json","match":true}
+{"input":"tmp/port/inputs/0078.json","match":true}
+{"input":"tmp/port/inputs/0079.json","match":true}
+{"input":"tmp/port/inputs/0080.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→2","old":"0","new":"2"}
+{"input":"tmp/port/inputs/0081.json","match":true}
+{"input":"tmp/port/inputs/0082.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0083.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0084.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0085.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0086.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0087.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0088.json","match":true}
+{"input":"tmp/port/inputs/0089.json","match":true}
+{"input":"tmp/port/inputs/0090.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-v9'","old":"cell: unknown option --nope","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0091.json","match":true}
+{"input":"tmp/port/inputs/0092.json","match":true}
+{"input":"tmp/port/inputs/0093.json","match":true}
+{"input":"tmp/port/inputs/0094.json","match":true}
+{"input":"tmp/port/inputs/0095.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0096.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0097.json","match":true}
+{"input":"tmp/port/inputs/0098.json","match":true}
+{"input":"tmp/port/inputs/0099.json","match":true}
+{"input":"tmp/port/inputs/0100.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0101.json","match":true}
+{"input":"tmp/port/inputs/0102.json","match":true}
+{"input":"tmp/port/inputs/0103.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0104.json","match":true}
+{"input":"tmp/port/inputs/0105.json","match":true}
+{"input":"tmp/port/inputs/0106.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0107.json","match":true}
+{"input":"tmp/port/inputs/0108.json","match":true}
+{"input":"tmp/port/inputs/0109.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0110.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0111.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0112.json","match":true}
+{"input":"tmp/port/inputs/0113.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0114.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0115.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0116.json","match":true}
+{"input":"tmp/port/inputs/0117.json","match":true}
+{"input":"tmp/port/inputs/0118.json","match":true}
+{"input":"tmp/port/inputs/0119.json","match":true}
+{"input":"tmp/port/inputs/0120.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0121.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0122.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0123.json","match":true}
+{"input":"tmp/port/inputs/0124.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0125.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0126.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0127.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0128.json","match":true}
+{"input":"tmp/port/inputs/0129.json","match":true}
+{"input":"tmp/port/inputs/0130.json","match":true}
+{"input":"tmp/port/inputs/0131.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0132.json","match":true}
+{"input":"tmp/port/inputs/0133.json","match":true}
+{"input":"tmp/port/inputs/0134.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0135.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0136.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0137.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0138.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-v9'","old":"cell: unknown option ---v","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0139.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0140.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0141.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0142.json","match":true}
+{"input":"tmp/port/inputs/0143.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0144.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0145.json","match":true}
+{"input":"tmp/port/inputs/0146.json","match":true}
+{"input":"tmp/port/inputs/0147.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0148.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0149.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0150.json","match":true}
+{"input":"tmp/port/inputs/0151.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0152.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0153.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0154.json","match":true}
+{"input":"tmp/port/inputs/0155.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0156.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0157.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0158.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0159.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0160.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0161.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0162.json","match":true}
+{"input":"tmp/port/inputs/0163.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0164.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0165.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-fo'","old":"cell: unknown option -V","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0166.json","match":true}
+{"input":"tmp/port/inputs/0167.json","match":true}
+{"input":"tmp/port/inputs/0168.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '--'","old":"cell: unknown option -V","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0169.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0170.json","match":true}
+{"input":"tmp/port/inputs/0171.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0172.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-v9'","old":"cell: unknown option --nope","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0173.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0174.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0175.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0176.json","match":true}
+{"input":"tmp/port/inputs/0177.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0178.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0179.json","match":true}
+{"input":"tmp/port/inputs/0180.json","match":true}
+{"input":"tmp/port/inputs/0181.json","match":true}
+{"input":"tmp/port/inputs/0182.json","match":true}
+{"input":"tmp/port/inputs/0183.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0184.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0185.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0186.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0187.json","match":true}
+{"input":"tmp/port/inputs/0188.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0189.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0190.json","match":true}
+{"input":"tmp/port/inputs/0191.json","match":true}
+{"input":"tmp/port/inputs/0192.json","match":true}
+{"input":"tmp/port/inputs/0193.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0194.json","match":true}
+{"input":"tmp/port/inputs/0195.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0196.json","match":true}
+{"input":"tmp/port/inputs/0197.json","match":true}
+{"input":"tmp/port/inputs/0198.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0199.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0200.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-fo'","old":"cell: unknown option ---v","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0201.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-v9'","old":"cell: unknown option -V","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0202.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0203.json","match":true}
+{"input":"tmp/port/inputs/0204.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0205.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0206.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0207.json","match":true}
+{"input":"tmp/port/inputs/0208.json","match":true}
+{"input":"tmp/port/inputs/0209.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0210.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0211.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0212.json","match":true}
+{"input":"tmp/port/inputs/0213.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0214.json","match":true}
+{"input":"tmp/port/inputs/0215.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0216.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0217.json","match":true}
+{"input":"tmp/port/inputs/0218.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0219.json","match":true}
+{"input":"tmp/port/inputs/0220.json","match":true}
+{"input":"tmp/port/inputs/0221.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0222.json","match":true}
+{"input":"tmp/port/inputs/0223.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0224.json","match":true}
+{"input":"tmp/port/inputs/0225.json","match":true}
+{"input":"tmp/port/inputs/0226.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0227.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0228.json","match":true}
+{"input":"tmp/port/inputs/0229.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0230.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0231.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0232.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0233.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0234.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0235.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0236.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0237.json","match":true}
+{"input":"tmp/port/inputs/0238.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0239.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0240.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0241.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0242.json","match":true}
+{"input":"tmp/port/inputs/0243.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-v9'","old":"cell: unknown option -V","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0244.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0245.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0246.json","match":true}
+{"input":"tmp/port/inputs/0247.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0248.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0249.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0250.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '--'","old":"cell: unknown option -5","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0251.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-fo'","old":"cell: unknown option -x","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0252.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0253.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0254.json","match":true}
+{"input":"tmp/port/inputs/0255.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0256.json","match":true}
+{"input":"tmp/port/inputs/0257.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-fo'","old":"cell: unknown option -x","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0258.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0259.json","match":true}
+{"input":"tmp/port/inputs/0260.json","match":true}
+{"input":"tmp/port/inputs/0261.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0262.json","match":true}
+{"input":"tmp/port/inputs/0263.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0264.json","match":true}
+{"input":"tmp/port/inputs/0265.json","match":true}
+{"input":"tmp/port/inputs/0266.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0267.json","match":true}
+{"input":"tmp/port/inputs/0268.json","match":true}
+{"input":"tmp/port/inputs/0269.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0270.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0271.json","match":true}
+{"input":"tmp/port/inputs/0272.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0273.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0274.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0275.json","match":true}
+{"input":"tmp/port/inputs/0276.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0277.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0278.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0279.json","match":true}
+{"input":"tmp/port/inputs/0280.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0281.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0282.json","match":true}
+{"input":"tmp/port/inputs/0283.json","match":true}
+{"input":"tmp/port/inputs/0284.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0285.json","match":true}
+{"input":"tmp/port/inputs/0286.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0287.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0288.json","match":true}
+{"input":"tmp/port/inputs/0289.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0290.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0291.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0292.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0293.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0294.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0295.json","match":true}
+{"input":"tmp/port/inputs/0296.json","match":true}
+{"input":"tmp/port/inputs/0297.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0298.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0299.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0300.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0301.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0302.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0303.json","match":true}
+{"input":"tmp/port/inputs/0304.json","match":true}
+{"input":"tmp/port/inputs/0305.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0306.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0307.json","match":true}
+{"input":"tmp/port/inputs/0308.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0309.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0310.json","match":true}
+{"input":"tmp/port/inputs/0311.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0312.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0313.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0314.json","match":true}
+{"input":"tmp/port/inputs/0315.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0316.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0317.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0318.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0319.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0320.json","match":true}
+{"input":"tmp/port/inputs/0321.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0322.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0323.json","match":true}
+{"input":"tmp/port/inputs/0324.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0325.json","match":true}
+{"input":"tmp/port/inputs/0326.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0327.json","match":true}
+{"input":"tmp/port/inputs/0328.json","match":true}
+{"input":"tmp/port/inputs/0329.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-fo'","old":"cell: unknown option -5","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0330.json","match":true}
+{"input":"tmp/port/inputs/0331.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0332.json","match":true}
+{"input":"tmp/port/inputs/0333.json","match":true}
+{"input":"tmp/port/inputs/0334.json","match":true}
+{"input":"tmp/port/inputs/0335.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0336.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0337.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0338.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0339.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0340.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0341.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0342.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0343.json","match":true}
+{"input":"tmp/port/inputs/0344.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0345.json","match":true}
+{"input":"tmp/port/inputs/0346.json","match":true}
+{"input":"tmp/port/inputs/0347.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0348.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0349.json","match":true}
+{"input":"tmp/port/inputs/0350.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0351.json","match":true}
+{"input":"tmp/port/inputs/0352.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0353.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0354.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0355.json","match":true}
+{"input":"tmp/port/inputs/0356.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-v9'","old":"cell: unknown option --nope","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0357.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0358.json","match":true}
+{"input":"tmp/port/inputs/0359.json","match":true}
+{"input":"tmp/port/inputs/0360.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0361.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0362.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0363.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0364.json","match":true}
+{"input":"tmp/port/inputs/0365.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0366.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-fo'","old":"cell: unknown option -V","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0367.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0368.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0369.json","match":true}
+{"input":"tmp/port/inputs/0370.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0371.json","match":true}
+{"input":"tmp/port/inputs/0372.json","match":true}
+{"input":"tmp/port/inputs/0373.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-fo'","old":"cell: unknown option -5","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0374.json","match":true}
+{"input":"tmp/port/inputs/0375.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0376.json","match":true}
+{"input":"tmp/port/inputs/0377.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0378.json","match":true}
+{"input":"tmp/port/inputs/0379.json","match":true}
+{"input":"tmp/port/inputs/0380.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0381.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-fo'","old":"cell: unknown option --nope","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0382.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0383.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0384.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-v9'","old":"cell: unknown option --nope","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0385.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0386.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0387.json","match":true}
+{"input":"tmp/port/inputs/0388.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0389.json","match":true}
+{"input":"tmp/port/inputs/0390.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0391.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0392.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0393.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0394.json","match":true}
+{"input":"tmp/port/inputs/0395.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0396.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0397.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '--'","old":"cell: unknown option ---v","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0398.json","match":true}
+{"input":"tmp/port/inputs/0399.json","match":true}
+{"input":"tmp/port/inputs/0400.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0401.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0402.json","match":true}
+{"input":"tmp/port/inputs/0403.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0404.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0405.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0406.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0407.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0408.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-fo'","old":"cell: unknown option -x","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0409.json","match":true}
+{"input":"tmp/port/inputs/0410.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0411.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0412.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0413.json","match":true}
+{"input":"tmp/port/inputs/0414.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0415.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0416.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0417.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0418.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-fo'","old":"cell: unknown option -5","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0419.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0420.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-v9'","old":"cell: unknown option --nope","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0421.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0422.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-v9'","old":"cell: unknown option -V","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0423.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0424.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0425.json","match":true}
+{"input":"tmp/port/inputs/0426.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0427.json","match":true}
+{"input":"tmp/port/inputs/0428.json","match":true}
+{"input":"tmp/port/inputs/0429.json","match":true}
+{"input":"tmp/port/inputs/0430.json","match":true}
+{"input":"tmp/port/inputs/0431.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0432.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0433.json","match":true}
+{"input":"tmp/port/inputs/0434.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0435.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0436.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-v9'","old":"cell: unknown option ---v","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0437.json","match":true}
+{"input":"tmp/port/inputs/0438.json","match":true}
+{"input":"tmp/port/inputs/0439.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0440.json","match":true}
+{"input":"tmp/port/inputs/0441.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0442.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0443.json","match":true}
+{"input":"tmp/port/inputs/0444.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0445.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0446.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0447.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0448.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0449.json","match":true}
+{"input":"tmp/port/inputs/0450.json","match":true}
+{"input":"tmp/port/inputs/0451.json","match":true}
+{"input":"tmp/port/inputs/0452.json","match":true}
+{"input":"tmp/port/inputs/0453.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-v9'","old":"cell: unknown option -V","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0454.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0455.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0456.json","match":true}
+{"input":"tmp/port/inputs/0457.json","match":true}
+{"input":"tmp/port/inputs/0458.json","match":true}
+{"input":"tmp/port/inputs/0459.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0460.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0461.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0462.json","match":true}
+{"input":"tmp/port/inputs/0463.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0464.json","match":true}
+{"input":"tmp/port/inputs/0465.json","match":true}
+{"input":"tmp/port/inputs/0466.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0467.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0468.json","match":true}
+{"input":"tmp/port/inputs/0469.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0470.json","match":true}
+{"input":"tmp/port/inputs/0471.json","match":true}
+{"input":"tmp/port/inputs/0472.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-v9'","old":"cell: unknown option -x","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0473.json","match":true}
+{"input":"tmp/port/inputs/0474.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0475.json","match":true}
+{"input":"tmp/port/inputs/0476.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0477.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0478.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0479.json","match":true}
+{"input":"tmp/port/inputs/0480.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0481.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0482.json","match":true}
+{"input":"tmp/port/inputs/0483.json","match":true}
+{"input":"tmp/port/inputs/0484.json","match":true}
+{"input":"tmp/port/inputs/0485.json","match":true}
+{"input":"tmp/port/inputs/0486.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0487.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0488.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0489.json","match":true}
+{"input":"tmp/port/inputs/0490.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0491.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0492.json","match":true}
+{"input":"tmp/port/inputs/0493.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0494.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0495.json","match":true}
+{"input":"tmp/port/inputs/0496.json","match":true}
+{"input":"tmp/port/inputs/0497.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0498.json","match":true}
+{"input":"tmp/port/inputs/0499.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0500.json","match":true}
+{"input":"tmp/port/inputs/0501.json","match":true}
+{"input":"tmp/port/inputs/0502.json","match":true}
+{"input":"tmp/port/inputs/0503.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0504.json","match":true}
+{"input":"tmp/port/inputs/0505.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0506.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0507.json","match":true}
+{"input":"tmp/port/inputs/0508.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0509.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0510.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0511.json","match":true}
+{"input":"tmp/port/inputs/0512.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0513.json","match":true}
+{"input":"tmp/port/inputs/0514.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0515.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0516.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0517.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0518.json","match":true}
+{"input":"tmp/port/inputs/0519.json","match":true}
+{"input":"tmp/port/inputs/0520.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0521.json","match":true}
+{"input":"tmp/port/inputs/0522.json","match":true}
+{"input":"tmp/port/inputs/0523.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0524.json","match":true}
+{"input":"tmp/port/inputs/0525.json","match":true}
+{"input":"tmp/port/inputs/0526.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0527.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0528.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0529.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0530.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0531.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0532.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0533.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0534.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0535.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0536.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0537.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-v9'","old":"cell: unknown option ---v","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0538.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0539.json","match":true}
+{"input":"tmp/port/inputs/0540.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0541.json","match":true}
+{"input":"tmp/port/inputs/0542.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0543.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0544.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0545.json","match":true}
+{"input":"tmp/port/inputs/0546.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0547.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0548.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0549.json","match":true}
+{"input":"tmp/port/inputs/0550.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0551.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0552.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0553.json","match":true}
+{"input":"tmp/port/inputs/0554.json","match":true}
+{"input":"tmp/port/inputs/0555.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0556.json","match":true}
+{"input":"tmp/port/inputs/0557.json","match":true}
+{"input":"tmp/port/inputs/0558.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-fo'","old":"cell: unknown option ---v","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0559.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0560.json","match":true}
+{"input":"tmp/port/inputs/0561.json","match":true}
+{"input":"tmp/port/inputs/0562.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0563.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '--'","old":"cell: unknown option -5","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0564.json","match":true}
+{"input":"tmp/port/inputs/0565.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0566.json","match":true}
+{"input":"tmp/port/inputs/0567.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0568.json","match":true}
+{"input":"tmp/port/inputs/0569.json","match":true}
+{"input":"tmp/port/inputs/0570.json","match":true}
+{"input":"tmp/port/inputs/0571.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0572.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-v9'","old":"cell: unknown option ---v","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0573.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0574.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0575.json","match":true}
+{"input":"tmp/port/inputs/0576.json","match":true}
+{"input":"tmp/port/inputs/0577.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0578.json","match":true}
+{"input":"tmp/port/inputs/0579.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0580.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0581.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0582.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0583.json","match":true}
+{"input":"tmp/port/inputs/0584.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0585.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0586.json","match":true}
+{"input":"tmp/port/inputs/0587.json","match":true}
+{"input":"tmp/port/inputs/0588.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-fo'","old":"cell: unknown option --nope","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0589.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0590.json","match":true}
+{"input":"tmp/port/inputs/0591.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0592.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0593.json","match":true}
+{"input":"tmp/port/inputs/0594.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0595.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0596.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0597.json","match":true}
+{"input":"tmp/port/inputs/0598.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0599.json","match":true}
+{"input":"tmp/port/inputs/0600.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0601.json","match":true}
+{"input":"tmp/port/inputs/0602.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0603.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0604.json","match":true}
+{"input":"tmp/port/inputs/0605.json","match":true}
+{"input":"tmp/port/inputs/0606.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0607.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-v9'","old":"cell: unknown option --nope","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0608.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0609.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0610.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0611.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0612.json","match":true}
+{"input":"tmp/port/inputs/0613.json","match":true}
+{"input":"tmp/port/inputs/0614.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0615.json","match":true}
+{"input":"tmp/port/inputs/0616.json","match":true}
+{"input":"tmp/port/inputs/0617.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0618.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0619.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0620.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0621.json","match":true}
+{"input":"tmp/port/inputs/0622.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0623.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0624.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0625.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0626.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0627.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0628.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0629.json","match":true}
+{"input":"tmp/port/inputs/0630.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0631.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0632.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0633.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0634.json","match":true}
+{"input":"tmp/port/inputs/0635.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0636.json","match":true}
+{"input":"tmp/port/inputs/0637.json","match":true}
+{"input":"tmp/port/inputs/0638.json","match":true}
+{"input":"tmp/port/inputs/0639.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0640.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0641.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0642.json","match":true}
+{"input":"tmp/port/inputs/0643.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0644.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-v9'","old":"cell: unknown option -5","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0645.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0646.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-v9'","old":"cell: unknown option --nope","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0647.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0648.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0649.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0650.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0651.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0652.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0653.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0654.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0655.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0656.json","match":true}
+{"input":"tmp/port/inputs/0657.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0658.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0659.json","match":true}
+{"input":"tmp/port/inputs/0660.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0661.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0662.json","match":true}
+{"input":"tmp/port/inputs/0663.json","match":true}
+{"input":"tmp/port/inputs/0664.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0665.json","match":true}
+{"input":"tmp/port/inputs/0666.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0667.json","match":true}
+{"input":"tmp/port/inputs/0668.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0669.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0670.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0671.json","match":true}
+{"input":"tmp/port/inputs/0672.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0673.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0674.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0675.json","match":true}
+{"input":"tmp/port/inputs/0676.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0677.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0678.json","match":true}
+{"input":"tmp/port/inputs/0679.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0680.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0681.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0682.json","match":true}
+{"input":"tmp/port/inputs/0683.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-v9'","old":"cell: unknown option -5","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0684.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0685.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0686.json","match":true}
+{"input":"tmp/port/inputs/0687.json","match":true}
+{"input":"tmp/port/inputs/0688.json","match":true}
+{"input":"tmp/port/inputs/0689.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0690.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0691.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0692.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0693.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0694.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0695.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0696.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0697.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0698.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0699.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0700.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0701.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0702.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0703.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0704.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0705.json","match":true}
+{"input":"tmp/port/inputs/0706.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0707.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0708.json","match":true}
+{"input":"tmp/port/inputs/0709.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0710.json","match":true}
+{"input":"tmp/port/inputs/0711.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0712.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0713.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0714.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0715.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0716.json","match":true}
+{"input":"tmp/port/inputs/0717.json","match":true}
+{"input":"tmp/port/inputs/0718.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0719.json","match":true}
+{"input":"tmp/port/inputs/0720.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0721.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0722.json","match":true}
+{"input":"tmp/port/inputs/0723.json","match":true}
+{"input":"tmp/port/inputs/0724.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0725.json","match":true}
+{"input":"tmp/port/inputs/0726.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0727.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0728.json","match":true}
+{"input":"tmp/port/inputs/0729.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0730.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0731.json","match":true}
+{"input":"tmp/port/inputs/0732.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0733.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0734.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0735.json","match":true}
+{"input":"tmp/port/inputs/0736.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0737.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0738.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0739.json","match":true}
+{"input":"tmp/port/inputs/0740.json","match":true}
+{"input":"tmp/port/inputs/0741.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0742.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0743.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0744.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0745.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0746.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0747.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0748.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0749.json","match":true}
+{"input":"tmp/port/inputs/0750.json","match":true}
+{"input":"tmp/port/inputs/0751.json","match":true}
+{"input":"tmp/port/inputs/0752.json","match":true}
+{"input":"tmp/port/inputs/0753.json","match":true}
+{"input":"tmp/port/inputs/0754.json","match":true}
+{"input":"tmp/port/inputs/0755.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0756.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0757.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0758.json","match":true}
+{"input":"tmp/port/inputs/0759.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0760.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0761.json","match":true}
+{"input":"tmp/port/inputs/0762.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0763.json","match":true}
+{"input":"tmp/port/inputs/0764.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0765.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0766.json","match":true}
+{"input":"tmp/port/inputs/0767.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0768.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0769.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0770.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0771.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0772.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0773.json","match":true}
+{"input":"tmp/port/inputs/0774.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0775.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '--'","old":"cell: unknown option -5","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0776.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0777.json","match":true}
+{"input":"tmp/port/inputs/0778.json","match":true}
+{"input":"tmp/port/inputs/0779.json","match":true}
+{"input":"tmp/port/inputs/0780.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0781.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0782.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0783.json","match":true}
+{"input":"tmp/port/inputs/0784.json","match":true}
+{"input":"tmp/port/inputs/0785.json","match":true}
+{"input":"tmp/port/inputs/0786.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0787.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0788.json","match":true}
+{"input":"tmp/port/inputs/0789.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0790.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0791.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0792.json","match":true}
+{"input":"tmp/port/inputs/0793.json","match":true}
+{"input":"tmp/port/inputs/0794.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0795.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-v9'","old":"cell: unknown option -x","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0796.json","match":true}
+{"input":"tmp/port/inputs/0797.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0798.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0799.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0800.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '--'","old":"cell: unknown option -5","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0801.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0802.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0803.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0804.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0805.json","match":true}
+{"input":"tmp/port/inputs/0806.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0807.json","match":true}
+{"input":"tmp/port/inputs/0808.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0809.json","match":true}
+{"input":"tmp/port/inputs/0810.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0811.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-fo'","old":"cell: unknown option ---v","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0812.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0813.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0814.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0815.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0816.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0817.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0818.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0819.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-v9'","old":"cell: unknown option ---v","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0820.json","match":true}
+{"input":"tmp/port/inputs/0821.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0822.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0823.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0824.json","match":true}
+{"input":"tmp/port/inputs/0825.json","match":true}
+{"input":"tmp/port/inputs/0826.json","match":true}
+{"input":"tmp/port/inputs/0827.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0828.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0829.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0830.json","match":true}
+{"input":"tmp/port/inputs/0831.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0832.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0833.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0834.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0835.json","match":true}
+{"input":"tmp/port/inputs/0836.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0837.json","match":true}
+{"input":"tmp/port/inputs/0838.json","match":true}
+{"input":"tmp/port/inputs/0839.json","match":true}
+{"input":"tmp/port/inputs/0840.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0841.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0842.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-fo'","old":"cell: unknown option --nope","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0843.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0844.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0845.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0846.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0847.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0848.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0849.json","match":true}
+{"input":"tmp/port/inputs/0850.json","match":true}
+{"input":"tmp/port/inputs/0851.json","match":true}
+{"input":"tmp/port/inputs/0852.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-v9'","old":"cell: unknown option -V","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0853.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0854.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0855.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0856.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0857.json","match":true}
+{"input":"tmp/port/inputs/0858.json","match":true}
+{"input":"tmp/port/inputs/0859.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0860.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0861.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0862.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0863.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0864.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0865.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-fo'","old":"cell: unknown option --nope","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0866.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '-v9'","old":"cell: unknown option --nope","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0867.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0868.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0869.json","match":true}
+{"input":"tmp/port/inputs/0870.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0871.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0872.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0873.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0874.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-v9'","old":"cell: unknown option -x","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0875.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0876.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0877.json","match":true}
+{"input":"tmp/port/inputs/0878.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-v9'","old":"cell: unknown option ---v","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0879.json","match":true}
+{"input":"tmp/port/inputs/0880.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '--'","old":"cell: unknown option ---v","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0881.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0882.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0883.json","match":true}
+{"input":"tmp/port/inputs/0884.json","match":true}
+{"input":"tmp/port/inputs/0885.json","match":true}
+{"input":"tmp/port/inputs/0886.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0887.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0888.json","match":true}
+{"input":"tmp/port/inputs/0889.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0890.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0891.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0892.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-v9'","old":"cell: unknown option -x","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0893.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -f→error: option '--file'","old":"cell: option -f needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0894.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0895.json","match":true}
+{"input":"tmp/port/inputs/0896.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0897.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0898.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0899.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--'","old":"cell: unknown option --nope","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0900.json","match":true}
+{"input":"tmp/port/inputs/0901.json","match":true}
+{"input":"tmp/port/inputs/0902.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0903.json","match":true}
+{"input":"tmp/port/inputs/0904.json","match":true}
+{"input":"tmp/port/inputs/0905.json","match":true}
+{"input":"tmp/port/inputs/0906.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0907.json","match":true}
+{"input":"tmp/port/inputs/0908.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0909.json","match":true}
+{"input":"tmp/port/inputs/0910.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0911.json","match":true}
+{"input":"tmp/port/inputs/0912.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '--'","old":"cell: unknown option -V","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0913.json","match":true}
+{"input":"tmp/port/inputs/0914.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '--'","old":"cell: unknown option ---v","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0915.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0916.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0917.json","match":true}
+{"input":"tmp/port/inputs/0918.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0919.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0920.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '-fo'","old":"cell: unknown option ---v","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0921.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0922.json","match":true}
+{"input":"tmp/port/inputs/0923.json","match":true}
+{"input":"tmp/port/inputs/0924.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '--'","old":"cell: unknown option ---v","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0925.json","match":true}
+{"input":"tmp/port/inputs/0926.json","match":true}
+{"input":"tmp/port/inputs/0927.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '--'","old":"cell: unknown option ---v","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0928.json","match":true}
+{"input":"tmp/port/inputs/0929.json","match":true}
+{"input":"tmp/port/inputs/0930.json","match":true}
+{"input":"tmp/port/inputs/0931.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0932.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0933.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0934.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0935.json","match":true}
+{"input":"tmp/port/inputs/0936.json","match":true}
+{"input":"tmp/port/inputs/0937.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0938.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --value→error: option '--value'","old":"cell: option --value needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0939.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0940.json","match":true}
+{"input":"tmp/port/inputs/0941.json","match":true}
+{"input":"tmp/port/inputs/0942.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0943.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0944.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0945.json","match":true}
+{"input":"tmp/port/inputs/0946.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0947.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0948.json","match":true}
+{"input":"tmp/port/inputs/0949.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0950.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0951.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0952.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0953.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0954.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0955.json","match":true}
+{"input":"tmp/port/inputs/0956.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0957.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0958.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/0959.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0960.json","match":true}
+{"input":"tmp/port/inputs/0961.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0962.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0963.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0964.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0965.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0966.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0967.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0968.json","match":true}
+{"input":"tmp/port/inputs/0969.json","match":true}
+{"input":"tmp/port/inputs/0970.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0971.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0972.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0973.json","match":true}
+{"input":"tmp/port/inputs/0974.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0975.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0976.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0977.json","match":true}
+{"input":"tmp/port/inputs/0978.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0979.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/0980.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0981.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0982.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0983.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/0984.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option --file→error: option '--file'","old":"cell: option --file needs a value","new":"error: option '--file' needs a value"}
+{"input":"tmp/port/inputs/0985.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0986.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0987.json","match":true}
+{"input":"tmp/port/inputs/0988.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0989.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0990.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '-x'","old":"cell: unknown option -x","new":"error: unknown option '-x'"}
+{"input":"tmp/port/inputs/0991.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/0992.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/0993.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0994.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/0995.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/0996.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/0997.json","match":true}
+{"input":"tmp/port/inputs/0998.json","match":true}
+{"input":"tmp/port/inputs/0999.json","match":true}
+{"input":"tmp/port/inputs/1000.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/1001.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/1002.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/1003.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/1004.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/1005.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/1006.json","match":true}
+{"input":"tmp/port/inputs/1007.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/1008.json","match":true}
+{"input":"tmp/port/inputs/1009.json","match":true}
+{"input":"tmp/port/inputs/1010.json","match":true}
+{"input":"tmp/port/inputs/1011.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/1012.json","match":true}
+{"input":"tmp/port/inputs/1013.json","match":true}
+{"input":"tmp/port/inputs/1014.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -x→error: unknown option '--'","old":"cell: unknown option -x","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/1015.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/1016.json","match":true}
+{"input":"tmp/port/inputs/1017.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/1018.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -V→error: unknown option '-V'","old":"cell: unknown option -V","new":"error: unknown option '-V'"}
+{"input":"tmp/port/inputs/1019.json","match":true}
+{"input":"tmp/port/inputs/1020.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option ---v→error: unknown option '---v'","old":"cell: unknown option ---v","new":"error: unknown option '---v'"}
+{"input":"tmp/port/inputs/1021.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --→error: unknown option '--'","old":"cell: unknown option --","new":"error: unknown option '--'"}
+{"input":"tmp/port/inputs/1022.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/1023.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/1024.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: option -v→error: option '--value'","old":"cell: option -v needs a value","new":"error: option '--value' needs a value"}
+{"input":"tmp/port/inputs/1025.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -v9→error: unknown option '-v9'","old":"cell: unknown option -v7","new":"error: unknown option '-v7'"}
+{"input":"tmp/port/inputs/1026.json","match":true}
+{"input":"tmp/port/inputs/1027.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/1028.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -fo→error: unknown option '-fo'","old":"cell: unknown option -fo","new":"error: unknown option '-fo'"}
+{"input":"tmp/port/inputs/1029.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option --nope→error: unknown option '--nope'","old":"cell: unknown option --nope","new":"error: unknown option '--nope'"}
+{"input":"tmp/port/inputs/1030.json","match":true}
+{"input":"tmp/port/inputs/1031.json","match":true}
+{"input":"tmp/port/inputs/1032.json","match":true}
+{"input":"tmp/port/inputs/1033.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:cell: unknown option -9→error: unknown option '-9'","old":"cell: unknown option -5","new":"error: unknown option '-5'"}
+{"input":"tmp/port/inputs/1034.json","match":true}

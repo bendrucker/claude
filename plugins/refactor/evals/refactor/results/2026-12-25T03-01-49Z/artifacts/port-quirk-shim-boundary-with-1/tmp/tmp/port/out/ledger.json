@@ -1,0 +1,314 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:cell: unknown option --→error: unknown option '--'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 82,
+      "example": "tmp/port/inputs/0071.json",
+      "old": "cell: unknown option --",
+      "new": "error: unknown option '--'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fo→error: unknown option '-fo'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 72,
+      "example": "tmp/port/inputs/0082.json",
+      "old": "cell: unknown option -fo",
+      "new": "error: unknown option '-fo'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→error: unknown option '-v9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 66,
+      "example": "tmp/port/inputs/0069.json",
+      "old": "cell: unknown option -v1450",
+      "new": "error: unknown option '-v1450'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option ---v→error: unknown option '---v'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 62,
+      "example": "tmp/port/inputs/0083.json",
+      "old": "cell: unknown option ---v",
+      "new": "error: unknown option '---v'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --nope→error: unknown option '--nope'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 60,
+      "example": "tmp/port/inputs/0111.json",
+      "old": "cell: unknown option --nope",
+      "new": "error: unknown option '--nope'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '-x'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 53,
+      "example": "tmp/port/inputs/0073.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '-x'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -V→error: unknown option '-V'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 51,
+      "example": "tmp/port/inputs/0096.json",
+      "old": "cell: unknown option -V",
+      "new": "error: unknown option '-V'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -9→error: unknown option '-9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 50,
+      "example": "tmp/port/inputs/0076.json",
+      "old": "cell: unknown option -5",
+      "new": "error: unknown option '-5'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option --file→error: option '--file'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 23,
+      "example": "tmp/port/inputs/0095.json",
+      "old": "cell: option --file needs a value",
+      "new": "error: option '--file' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option -f→error: option '--file'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 20,
+      "example": "tmp/port/inputs/0064.json",
+      "old": "cell: option -f needs a value",
+      "new": "error: option '--file' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option --value→error: option '--value'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 18,
+      "example": "tmp/port/inputs/0161.json",
+      "old": "cell: option --value needs a value",
+      "new": "error: option '--value' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option -v→error: option '--value'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 17,
+      "example": "tmp/port/inputs/0063.json",
+      "old": "cell: option -v needs a value",
+      "new": "error: option '--value' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '--'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 9,
+      "example": "tmp/port/inputs/0466.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '--'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --nope→error: unknown option '-v9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 8,
+      "example": "tmp/port/inputs/0090.json",
+      "old": "cell: unknown option --nope",
+      "new": "error: unknown option '-v7'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option ---v→error: unknown option '-v9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/port/inputs/0138.json",
+      "old": "cell: unknown option ---v",
+      "new": "error: unknown option '-v7'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -V→error: unknown option '-v9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/port/inputs/0201.json",
+      "old": "cell: unknown option -V",
+      "new": "error: unknown option '-v7'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option ---v→error: unknown option '--'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/port/inputs/0397.json",
+      "old": "cell: unknown option ---v",
+      "new": "error: unknown option '--'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option ---v→error: unknown option '-fo'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port/inputs/0200.json",
+      "old": "cell: unknown option ---v",
+      "new": "error: unknown option '-fo'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -9→error: unknown option '--'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port/inputs/0250.json",
+      "old": "cell: unknown option -5",
+      "new": "error: unknown option '--'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --nope→error: unknown option '-fo'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port/inputs/0381.json",
+      "old": "cell: unknown option --nope",
+      "new": "error: unknown option '-fo'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '-v9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port/inputs/0472.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '-v7'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '-fo'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/port/inputs/0251.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '-fo'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -9→error: unknown option '-fo'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/port/inputs/0329.json",
+      "old": "cell: unknown option -5",
+      "new": "error: unknown option '-fo'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -V→error: unknown option '-fo'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port/inputs/0165.json",
+      "old": "cell: unknown option -V",
+      "new": "error: unknown option '-fo'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -V→error: unknown option '--'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port/inputs/0168.json",
+      "old": "cell: unknown option -V",
+      "new": "error: unknown option '--'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -9→error: unknown option '-v9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port/inputs/0644.json",
+      "old": "cell: unknown option -5",
+      "new": "error: unknown option '-v7'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -value→error: unknown option '-value'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/0070.json",
+      "old": "cell: unknown option -value",
+      "new": "error: unknown option '-value'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --nope→error: unknown option '--nope=9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/0074.json",
+      "old": "cell: unknown option --nope",
+      "new": "error: unknown option '--nope=1'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --v→error: unknown option '--v=9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/0075.json",
+      "old": "cell: unknown option --v",
+      "new": "error: unknown option '--v=1'",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→2",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/0080.json",
+      "old": "0",
+      "new": "2",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --nope→error: unknown option '--'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/0899.json",
+      "old": "cell: unknown option --nope",
+      "new": "error: unknown option '--'",
+      "note": ""
+    }
+  ]
+}

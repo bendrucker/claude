@@ -1,0 +1,17 @@
+date,payee,amount
+d,ab,1
+d,a,2
+d,a b,3
+d,a!,4
+d,B,5
+d,a-,6
+d,a.,7
+d,é,8
+d,z,9
+d,😀,1
+d,Ａ,2
+d,%s,3
+d,__proto__,4
+d,constructor,5
+d,10,1
+d,9,1

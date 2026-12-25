@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 | ",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 13,
+      "example": "tmp/summary-port/cases/hours-04",
+      "old": "Traceback (most recent call last):",
+      "new": "36 | ",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 8,
+      "example": "tmp/summary-port/cases/hours-arabic-digit",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 |       names = readdirSync(dir);",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 7,
+      "example": "tmp/summary-port/cases/arg-empty",
+      "old": "Traceback (most recent call last):",
+      "new": "18 |       names = readdirSync(dir);",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 |       continue; // a missing or unreadable directory con…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/summary-port/cases/shape-dict",
+      "old": "Traceback (most recent call last):",
+      "new": "20 |       continue; // a missing or unreadable directory co…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 |   const totals = new Map<string, Map<string, number>>();",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/summary-port/cases/missing-person",
+      "old": "Traceback (most recent call last):",
+      "new": "61 |   const totals = new Map<string, Map<string, number>>()…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 | }",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/summary-port/cases/shape-listofnull",
+      "old": "Traceback (most recent call last):",
+      "new": "58 | }",
+      "note": ""
+    }
+  ]
+}

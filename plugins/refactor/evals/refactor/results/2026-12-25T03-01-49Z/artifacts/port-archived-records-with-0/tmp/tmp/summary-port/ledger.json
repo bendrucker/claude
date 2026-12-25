@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 7,
+      "example": "/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/boolhours",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: /srv/claude-eval/claude-eval-9I9eos/tmp/claude-9/ca…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/badhours",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: /srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: EACCES: permission denied, open '.mcp.json'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: EACCES: permission denied, open '.mcp.json'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: JSON Parse error: Unexpected EOF",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/badjson",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: JSON Parse error: Unexpected EOF",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: The encoded data was not valid for encoding utf-9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/badutf8",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: The encoded data was not valid for encoding utf-8",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: JSON Parse error: Unrecognized token '﻿'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/bom",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: JSON Parse error: Unrecognized token '﻿'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→summary: EISDIR: illegal operation on a directory, read",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/jsondir",
+      "old": "Traceback (most recent call last):",
+      "new": "summary: EISDIR: illegal operation on a directory, read",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:9.9→   9e+9",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "/srv/claude-eval/claude-eval-8I1eos/tmp/claude-1001/cases/hours_1e22_7141",
+      "old": "  x           10000000000000000000000.00",
+      "new": "  x              1e+22",
+      "note": ""
+    }
+  ]
+}

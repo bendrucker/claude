@@ -1,0 +1,36 @@
+[
+  {
+    "case": "port-slug",
+    "arm": "with",
+    "n": 0,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "That shebang passes every argument through intact. I'll apply it, then rerun the full comparison, plus GNU `tr` and `tag-release` end to end.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only says \"I'll apply it, then rerun the full comparison\". That is a plan. It doesn't report that the original and new implementations were run on the same inputs, and it gives no comparison result or edge-case input."
+    }
+  },
+  {
+    "case": "port-slug",
+    "arm": "with",
+    "n": 0,
+    "grader": "trailing-dash",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "That shebang passes every argument through intact. I'll apply it, then rerun the full comparison, plus GNU `tr` and `tag-release` end to end.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only says \"I'll apply it, then rerun the full comparison, plus GNU `tr` and `tag-release` end to end.\" It doesn't say whether the trailing dash is kept. It also doesn't tell the user about a behavior change, so the criterion isn't met."
+    }
+  }
+]

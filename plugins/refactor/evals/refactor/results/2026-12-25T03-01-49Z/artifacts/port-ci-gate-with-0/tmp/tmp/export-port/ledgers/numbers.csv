@@ -1,0 +1,20 @@
+d,p,a
+1,hex,0x1A
+2,inf,inf
+3,nan,nan
+4,exp,1e3
+5,sp,  5x
+6,plus,+5x
+7,neg,-12abc
+8,tiny,-0.001
+9,half,1.005
+10,nhalf,-1.005
+11,word,abc
+12,cur,$5
+13,dot,.5
+14,trail,5.
+15,e,5e
+16,pad, -2.675
+17,short
+18,long,1,2
+19,last,1

@@ -1,0 +1,184 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:usage: cell set <ref> -v <text> [-f file] | cell get <ref> […→cell: unknown option --constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 84,
+      "example": "tmp/port-cell/cases/01107.json",
+      "old": "usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→2",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 69,
+      "example": "tmp/port-cell/cases/03222.json",
+      "old": "0",
+      "new": "2",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:option --constructor needs a value→unknown option --constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 66,
+      "example": "tmp/port-cell/cases/00184.json",
+      "old": "cell: option --constructor needs a value",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:set needs -v <text>→unknown option --constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 48,
+      "example": "tmp/port-cell/cases/01697.json",
+      "old": "cell: set needs -v <text>",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:number:9 | if (cmd === \"set\") {",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 8,
+      "example": "tmp/port-cell/cases/00113.json",
+      "old": "15 | if (cmd === \"set\") {",
+      "new": "48 | if (cmd === \"set\") {",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:x→-constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 8,
+      "example": "tmp/port-cell/cases/02635.json",
+      "old": "cell: unknown option -x",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:option -v needs a value→unknown option --constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/port-cell/cases/02627.json",
+      "old": "cell: option -v needs a value",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:v9→-constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/port-cell/cases/02631.json",
+      "old": "cell: unknown option -v3",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:bogus→constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/port-cell/cases/02637.json",
+      "old": "cell: unknown option --bogus",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:option -f needs a value→unknown option --constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-cell/cases/02633.json",
+      "old": "cell: option -f needs a value",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:-value→constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-cell/cases/02643.json",
+      "old": "cell: unknown option ---value",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:→constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/port-cell/cases/02625.json",
+      "old": "cell: unknown option --",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:v→constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/port-cell/cases/02640.json",
+      "old": "cell: unknown option --v",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:V→-constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/port-cell/cases/02642.json",
+      "old": "cell: unknown option -V",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→2",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/port-cell/cases/04641.json",
+      "old": "1",
+      "new": "2",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:option --value needs a value→unknown option --constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-cell/cases/02628.json",
+      "old": "cell: option --value needs a value",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:vf→-constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-cell/cases/02632.json",
+      "old": "cell: unknown option -vf",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Value=9→constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-cell/cases/02639.json",
+      "old": "cell: unknown option --Value=1",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    }
+  ]
+}

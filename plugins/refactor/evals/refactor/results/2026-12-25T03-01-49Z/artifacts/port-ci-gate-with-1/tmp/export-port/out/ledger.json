@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:awk: warning: escape sequence `\\q' treated as plain `q'→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/export-port/cases/183",
+      "old": "awk: warning: escape sequence `\\q' treated as plain `q'",
+      "new": "",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:awk: warning: escape sequence `\\/' treated as plain `/'→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/export-port/cases/191",
+      "old": "awk: warning: escape sequence `\\/' treated as plain `/'",
+      "new": "",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:awk: warning: invalid `\\u' escape sequence→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/export-port/cases/254",
+      "old": "awk: warning: invalid `\\u' escape sequence",
+      "new": "",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:bin/export.sh: line 9: $9: unbound variabl→export: --sep needs a valu",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/export-port/cases/244",
+      "old": "bin/export.sh: line 10: $2: unbound variable",
+      "new": "export: --sep needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:awk: warning: no hex digits in `\\u' escape sequence→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/export-port/cases/261",
+      "old": "awk: warning: no hex digits in `\\u' escape sequence",
+      "new": "",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:awk: warning: command line argument `tmp/export-port/fixture…→export: tmp/export-port/fixtures",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/export-port/cases/243",
+      "old": "awk: warning: command line argument `tmp/export-port/fixture…",
+      "new": "export: tmp/export-port/fixtures is a directory: skipped",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:bin/export.sh: line 9: $9: unbound variabl→export: --currency needs a valu",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/export-port/cases/246",
+      "old": "bin/export.sh: line 11: $2: unbound variable",
+      "new": "export: --currency needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:+inf→9.9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/export-port/cases/253",
+      "old": "a,+inf",
+      "new": "a,0.00",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The "--" stops bun from swallowing a leading "--" argument.
+exec bun "$(dirname "$0")/../src/summary.ts" -- "$@"

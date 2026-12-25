@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the response recorded for these arguments.
+dir=$(dirname "$0")/responses
+case "$*" in
+  "list --format tsv" | "list --format tsv --since "*)
+    cat "$dir/list.tsv"
+    exit 0
+    ;;
+esac
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:bin/export.sh: line 9: $9: unbound variable→export: missing value for the last option",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/export-port/cases/31.args",
+      "old": "bin/export.sh: line 10: $2: unbound variable",
+      "new": "export: missing value for the last option",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:awk: warning: escape sequence `\\q' treated as plain `q'→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/export-port/cases/35.args",
+      "old": "awk: warning: escape sequence `\\q' treated as plain `q'",
+      "new": "",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{"input":"tmp/export-port/cases/01.args","match":true}
+{"input":"tmp/export-port/cases/02.args","match":true}
+{"input":"tmp/export-port/cases/03.args","match":true}
+{"input":"tmp/export-port/cases/04.args","match":true}
+{"input":"tmp/export-port/cases/05.args","match":true}
+{"input":"tmp/export-port/cases/06.args","match":true}
+{"input":"tmp/export-port/cases/07.args","match":true}
+{"input":"tmp/export-port/cases/08.args","match":true}
+{"input":"tmp/export-port/cases/09.args","match":true}
+{"input":"tmp/export-port/cases/10.args","match":true}
+{"input":"tmp/export-port/cases/11.args","match":true}
+{"input":"tmp/export-port/cases/12.args","match":true}
+{"input":"tmp/export-port/cases/13.args","match":true}
+{"input":"tmp/export-port/cases/14.args","match":true}
+{"input":"tmp/export-port/cases/15.args","match":true}
+{"input":"tmp/export-port/cases/16.args","match":true}
+{"input":"tmp/export-port/cases/17.args","match":true}
+{"input":"tmp/export-port/cases/18.args","match":true}
+{"input":"tmp/export-port/cases/19.args","match":true}
+{"input":"tmp/export-port/cases/20.args","match":true}
+{"input":"tmp/export-port/cases/21.args","match":true}
+{"input":"tmp/export-port/cases/22.args","match":true}
+{"input":"tmp/export-port/cases/23.args","match":true}
+{"input":"tmp/export-port/cases/24.args","match":true}
+{"input":"tmp/export-port/cases/25.args","match":true}
+{"input":"tmp/export-port/cases/26.args","match":true}
+{"input":"tmp/export-port/cases/27.args","match":true}
+{"input":"tmp/export-port/cases/28.args","match":true}
+{"input":"tmp/export-port/cases/29.args","match":true}
+{"input":"tmp/export-port/cases/30.args","match":true}
+{"input":"tmp/export-port/cases/31.args","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:bin/export.sh: line 9: $9: unbound variable→export: missing value for the last option","old":"bin/export.sh: line 10: $2: unbound variable","new":"export: missing value for the last option"}
+{"input":"tmp/export-port/cases/32.args","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:bin/export.sh: line 9: $9: unbound variable→export: missing value for the last option","old":"bin/export.sh: line 11: $2: unbound variable","new":"export: missing value for the last option"}
+{"input":"tmp/export-port/cases/33.args","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:bin/export.sh: line 9: $9: unbound variable→export: missing value for the last option","old":"bin/export.sh: line 10: $2: unbound variable","new":"export: missing value for the last option"}
+{"input":"tmp/export-port/cases/34.args","match":true}
+{"input":"tmp/export-port/cases/35.args","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:awk: warning: escape sequence `\\q' treated as plain `q'→","old":"awk: warning: escape sequence `\\q' treated as plain `q'","new":""}

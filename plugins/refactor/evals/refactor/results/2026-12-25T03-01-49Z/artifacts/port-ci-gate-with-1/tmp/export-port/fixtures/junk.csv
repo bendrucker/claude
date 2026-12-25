@@ -1,0 +1,23 @@
+date,payee,amount
+d,a,abc
+d,b,$5
+d,c,5x
+d,d,-5x
+d,e, 5x
+d,f, -5x
+d,g,
+d,h,  
+d,i,- 5
+d,j,0x1A
+d,k,1.
+d,l,.5
+d,m,+3.5
+d,n,1e3
+d,o,2E-1
+d,p,1e
+d,q,--2
+d,r,inf
+d,s,nan
+d,t, -7 
+d,u,	8	
+d,v, 5

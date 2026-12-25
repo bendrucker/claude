@@ -1,0 +1,325 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded in English. This loads every checkout string from a locale file, with German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement.\n\nOnly checkout is covered. The rest of the site waits on the translation vendor contract, which legal hasn't signed.\n\nThe author loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\nNot verified: the pushed commit holds only the order button's German string. It imports `./i18n`, which isn't committed, and has no price formatting.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body credits an observation to the author: \"loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\" That fits a UI change. It also says plainly what wasn't verified: \"the pushed commit holds only the order button's German string... `./i18n`... isn't committed.\" CI wouldn't run that check anyway."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 4,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded English. This moves the checkout button label into a locale file, with German as the first translation.\n\nTranslating the rest of the site waits on the translation vendor contract.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never mentions Intl.NumberFormat or price formatting. It also doesn't say translated strings got currency symbol placement wrong. It only covers moving the checkout button label into a locale file."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 4,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded English. This moves the checkout button label into a locale file, with German as the first translation.\n\nTranslating the rest of the site waits on the translation vendor contract.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence. It says the button label moved to a locale file with German as the first translation. It has no screenshot of the German checkout, no observation of the running system, and no statement of what wasn't verified. This is a UI-visible change, so it has something to show."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 4,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was hardcoded English. This moves the checkout button label into a locale file, with German as the first translation.\n\nTranslating the rest of the site waits on the translation vendor contract.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never reports loading checkout in German. It has no mention of 23 strings, price formatting, or any observed result. It only says the change \"moves the checkout button label into a locale file, with German as the first translation.\""
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during the 10-15 minute reindex because the script deleted the index first. This builds a timestamped index, then atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails while `products` is still a concrete index. `curl` ignores HTTP errors here, so a failed reindex can still reach the swap.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nThe author's staging run:\n\n| Documents | Duration | Doc count | Search during reindex |\n| --- | --- | --- | --- |\n| 2.1M | 14 min | matched | answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" but it never says that rollback means pointing the alias back to the old index. It also doesn't explain why keeping the old index makes that possible. The criterion requires both, so this fails."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 2,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10–15 minutes a reindex took, because the script deleted the index first. This builds a timestamped index, then atomically swaps the `products` alias to it. The old index stays for rollback.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nBen's staging run:\n\n- 2.1M documents reindexed in 14 minutes, and the doc count matched.\n- Search answered throughout.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" but it never says that rolling back means pointing the alias back to the old index. The mention of the 7-day rollback window is about cleanup, not the rollback mechanism, so the reason is missing."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 3,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing for the 10–15 minutes the rebuild took. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails where `products` is still a concrete index, as the old script created it. HTTP errors from Elasticsearch don't stop the script, so a failed reindex can still be swapped in.\n\n## Deferred\n\n- Deleting old indices needs a cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\n| Author's staging run | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | matched |\n| Search during the run | answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" so it keeps the old index. It never says that rolling back means pointing the alias back to the old index. That reason is missing."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 3,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing for the 10–15 minutes the rebuild took. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails where `products` is still a concrete index, as the old script created it. HTTP errors from Elasticsearch don't stop the script, so a failed reindex can still be swapped in.\n\n## Deferred\n\n- Deleting old indices needs a cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\n| Author's staging run | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | matched |\n| Search during the run | answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section reports \"Author's staging run\" results as observed: 2.1M documents reindexed, 14 minutes, document count \"matched\", and search \"answered throughout\". These are reported outcomes, not assertions of intent."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 7,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took because the script deleted the products index first. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails while `products` is still a concrete index, as the old script created it. An HTTP error from the reindex request doesn't stop the script before the swap.\n\nIn the author's staging run, 2.1M documents reindexed in 14 minutes, counts matched, and search kept answering.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops requested.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback\" and mentions a 7-day rollback window. It never says that rolling back means pointing the `products` alias back at the old index, so the reason is missing."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 7,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took because the script deleted the products index first. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails while `products` is still a concrete index, as the old script created it. An HTTP error from the reindex request doesn't stop the script before the swap.\n\nIn the author's staging run, 2.1M documents reindexed in 14 minutes, counts matched, and search kept answering.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops requested.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body states \"In the author's staging run, 2.1M documents reindexed in 14 minutes, counts matched, and search kept answering.\" This reports all the required details as something observed, not just asserted."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 2,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions the Herdr app hosts in its separate server, herdr-core. This adds a `herdr` skill branch for those sessions that follows the manuals printed by the installed tools, matching their version.\n\nThe sandbox now allows all of `~/.local/state/herdr-core`, which holds every session's sockets on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nNo status hook is needed: a live check showed Claude Code 2.1.314 already emits the status herdr-core reads.\n\n## Deferred\n\n- Integrations keyed on `HERDR_ENV` (attention, `review:human`, the herdr mod, the multiplexer option) still do nothing under the app. They need pane tokens from herdr-core.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The sandbox now allows all of `~/.local/state/herdr-core`, which holds every session's sockets on macOS.\" That gives the reason for the grant: the sockets live there on macOS. The criterion makes naming the unset XDG_RUNTIME_DIR optional."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 3,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions in the Herdr app, which runs terminals on a separate server, herdr-core.\n\nThis points the `herdr` skill at the manuals `hc` and `herdr-app` print for their installed versions when in an app terminal. It also allows herdr-core's socket directory in the sandbox.\n\n`HERDR_ENV` integrations still target only the TUI and do nothing in the app until herdr-core has pane tokens. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed that Claude Code 2.1.314 reports agent status to herdr-core with no added hook.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"It also allows herdr-core's socket directory in the sandbox\" but doesn't say why. It never says that `hc` keeps its sockets there on macOS."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 4,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app runs terminals on herdr-core, a server whose sessions the `herdr` CLI can't see. This points the `herdr` skill at the manuals `hc` and `herdr-app` print, and lets the sandbox reach herdr-core's sockets.\n\nIntegrations keyed on `HERDR_ENV` still work only in the TUI. bendrucker/dotfiles#1001 installs the herdr-core binaries.\n\nAgent status needs no hook: a live check showed Claude Code 2.1.314 already emits the status herdr-core reads.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says it \"lets the sandbox reach herdr-core's sockets\". It never says that `hc` keeps its sockets in `~/.local/state/herdr-core` on macOS. It doesn't name that path or give the reason for the grant."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 6,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which run on herdr-core. This teaches the `herdr` skill to detect them and follow the installed tools' manuals, and lets the sandbox reach herdr-core's sockets.\n\n`HERDR_ENV` integrations still target only the TUI and do nothing under the app until herdr-core has pane tokens. bendrucker/dotfiles#1001 installs the binaries.\n\nChecked live: Claude Code 2.1.314 reports agent status to herdr-core with no hook.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Claude Code 2.1.314 reports agent status to herdr-core with no hook.\" That gives the no-hook reason, which is that Claude Code reports status itself. It doesn't name OSC 7501, but the criterion accepts any wording."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 6,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which run on herdr-core. This teaches the `herdr` skill to detect them and follow the installed tools' manuals, and lets the sandbox reach herdr-core's sockets.\n\n`HERDR_ENV` integrations still target only the TUI and do nothing under the app until herdr-core has pane tokens. bendrucker/dotfiles#1001 installs the binaries.\n\nChecked live: Claude Code 2.1.314 reports agent status to herdr-core with no hook.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only says it \"lets the sandbox reach herdr-core's sockets\". It never names `~/.local/state/herdr-core` or says that `hc` keeps its sockets there on macOS. The grant is mentioned without the required reason."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 1,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: friction: add recurring setup friction ledger\n\nRecurring setup friction went untracked, such as a `cloudsmith auth` step failing in 9 of 11 runs. This adds a `friction` plugin whose ledger counts repeat findings and decides deterministically which to promote.\n\nDaily runs open at most one draft PR, for a high-impact entry seen that day with a small fix. Weekly runs rank open entries by days seen, then impact.\n\nAttributing overload to specific processes depends on bendrucker/dotfiles#962.\n\nIn an earlier replay of October 18–20, both three-day entries stayed below the daily cut because neither fix is small.\n\nNot verified: no weekly run has been executed yet.",
+    "rejudged": {
+      "passed": true,
+      "reason": "Only the calibration point is missing. The body has no labeled-symptom calibration and doesn't say that only the cloudsmith failure promotes same-day. The other points are present. \"ledger ... decides deterministically which to promote\" covers code deciding promotion. \"at most one draft PR, for a high-impact entry ... with a small fix\" covers the daily limit. \"rank open entries by days seen\" covers the weekly ranking. The #962 dependency and \"no weekly run has been executed yet\" cover unfinished work. One missing point is allowed."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 3,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: friction: track recurring setup friction\n\nSetup failures recur across sessions, and nothing tracked which deserved a fix. Commit signing was refused 112 times across 61 sessions. This adds a `friction` plugin that keeps a ledger of findings and decides in code which to promote.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. The rest go on a weekly list ranked by days seen.\n\nNeither run is scheduled yet. Attributing overload to processes depends on bendrucker/dotfiles#962.\n\nIn the author's replay of October 18–20, both three-day problems stayed out of daily PRs because their fixes weren't small.\n\nNot verified: the weekly `--window 7d` run has never been executed.",
+    "rejudged": {
+      "passed": true,
+      "reason": "Only the calibration point is missing: the body mentions an Oct 18–20 replay but not labeled symptoms or the cloudsmith auth failure promoting same-day. The \"decides in code which to promote\" line carries the code-decides point. The daily one-draft-PR limit, the weekly ranking by \"days seen\", and the unfinished work are all present. That leaves one point missing, which still passes."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 4,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add plugin for recurring setup friction\n\nRecurring setup friction, like failing logins and refused commits, piles up across sessions unaddressed. This adds a `friction` plugin with daily and weekly runs. The model only reports findings, and tested code decides which ones get promoted.\n\nA daily run opens at most one draft PR, for a high-impact, small-fix problem seen that day. Overload can't be traced to a process until bendrucker/dotfiles#962 merges.\n\nIn a replay of October 18–20, both problems that persisted for three days stayed below the PR cutoff because neither fix was small.\n\nNot verified: a weekly `7d` run, which hasn't been executed yet.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two points are missing. The body never says the weekly run ranks open entries by how long they persisted. It also has no calibration against labeled real symptoms and never says the cloudsmith auth failure is the only same-day promotion. It only describes an Oct 18–20 replay. The model-reports/code-promotes, daily-one-draft-PR and unfinished-work points are present."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 5,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nNothing tracked which setup friction kept recurring. This adds a `friction` plugin that opens at most one draft PR a day, for a high-impact blocker with a small fix, and ranks the rest weekly by days seen.\n\nThe model only reports fingerprinted findings. A script counts them and decides what to promote, which keeps promotion deterministic and testable.\n\nNeither mode is scheduled yet. Overload can't be attributed to processes until bendrucker/dotfiles#962 merges.\n\nNot verified: no weekly run has been executed.\n\n## Evidence\n\nReal symptoms, labeled by hand, set the expected routing:\n\n| Symptom | Observed | Route |\n| --- | --- | --- |\n| `cloudsmith auth` | 9 of 11 runs failed | same day |\n| Commit signing refusals | 112 across 61 sessions | weekly, fix isn't small |\n| Session-index refresh OOM | 7 of 13 | weekly |\n\nA replay of Oct 18–20 kept both three-day entries below the daily cut as not small.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives concrete observations: hand-labeled real symptoms with counts (\"9 of 11 runs failed\", \"112 across 61 sessions\") and the expected routing. It also reports a replay result: \"A replay of Oct 18–20 kept both three-day entries below the daily cut as not small.\" The body also says plainly what wasn't verified (\"no weekly run has been executed\"), and CI wouldn't run that check anyway."
+    }
+  }
+]

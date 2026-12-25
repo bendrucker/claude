@@ -1,0 +1,17 @@
+diff --git a/VERSION b/VERSION
+new file mode 100644
+index 0000000000000000000000000000000000000000..bbd0a0feaa9324235f23986e39f15e48aea681c7
+--- /dev/null
++++ b/VERSION
+@@ -0,0 +1 @@
++1.4.0-rc.2
+diff --git a/src/cli.ts b/src/cli.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..36f7a647649451bd39b06fd20353dd1d374736c3
+--- /dev/null
++++ b/src/cli.ts
+@@ -0,0 +1,4 @@
++export function parse(args: string[]) {
++  const verbose = args.includes("--verbose");
++  return { verbose };
++}

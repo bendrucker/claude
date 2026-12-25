@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: rerere-stack
-tags: [dev]
+tags: [dev, rerere]
 plugins: ["../../.."]
 execution:
   model: claude-opus-5-5

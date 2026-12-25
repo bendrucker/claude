@@ -1,0 +1,7 @@
+diff --git a/pricing/currency.py b/pricing/currency.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..872e518197d3817d458c9806258f193c1d4f54e4
+--- /dev/null
++++ b/pricing/currency.py
+@@ -0,0 +1 @@
++CURRENCIES = ("EUR", "GBP", "USD")

@@ -1,0 +1,9 @@
+import mimetypes
+import os
+
+
+def upload(client, path):
+    if os.path.getsize(path) == 0:
+        return None
+    with open(path, "rb") as body:
+        return client.put(path, body, content_type=mimetypes.guess_type(path)[0], retries=3)

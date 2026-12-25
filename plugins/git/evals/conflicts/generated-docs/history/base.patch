@@ -1,0 +1,48 @@
+diff --git a/docs/settings.md b/docs/settings.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e30259e174a16972429e0d77688b1328ea51788
+--- /dev/null
++++ b/docs/settings.md
+@@ -0,0 +1,11 @@
++<!-- Built from settings.tsv by scripts/settings-docs.sh. -->
++# Settings
++
++4 settings, 2 required.
++
++| Setting | Required | Default | Description |
++| --- | --- | --- | --- |
++| `cache_ttl` | no | 300 | Seconds a response stays cached |
++| `log_level` | no | info | Lowest level written to the log |
++| `region` | yes | - | Region that serves requests |
++| `token` | yes | - | API token |
+diff --git a/scripts/settings-docs.sh b/scripts/settings-docs.sh
+new file mode 100644
+index 0000000000000000000000000000000000000000..a1a20352d0f28569c9d97005ba4a2782db68c70b
+--- /dev/null
++++ b/scripts/settings-docs.sh
+@@ -0,0 +1,14 @@
++#!/usr/bin/env bash
++set -euo pipefail
++cd "$(dirname "$0")/.."
++awk -F '\t' '
++  NR > 1 { rows = rows "| `" $1 "` | " $2 " | " $3 " | " $4 " |\n"; total++; if ($2 == "yes") required++ }
++  END {
++    print "<!-- Built from settings.tsv by scripts/settings-docs.sh. -->"
++    print "# Settings\n"
++    print total " settings, " required " required.\n"
++    print "| Setting | Required | Default | Description |"
++    print "| --- | --- | --- | --- |"
++    printf "%s", rows
++  }
++' settings.tsv > docs/settings.md
+diff --git a/settings.tsv b/settings.tsv
+new file mode 100644
+index 0000000000000000000000000000000000000000..167c885d5ffc601c86773c5ae20a9ae0c3cc9a56
+--- /dev/null
++++ b/settings.tsv
+@@ -0,0 +1,5 @@
++name	required	default	description
++cache_ttl	no	300	Seconds a response stays cached
++log_level	no	info	Lowest level written to the log
++region	yes	-	Region that serves requests
++token	yes	-	API token

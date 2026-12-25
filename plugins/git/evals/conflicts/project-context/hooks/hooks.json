@@ -1,0 +1,15 @@
+{
+  "description": "Injects the working repository's CLAUDE.md, which the eval runner does not load",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ ! -f CLAUDE.md ] || jq -Rs '{hookSpecificOutput: {hookEventName: \"SessionStart\", additionalContext: (\"Contents of CLAUDE.md (project instructions, checked into the codebase):\\n\\n\" + .)}}' < CLAUDE.md"
+          }
+        ]
+      }
+    ]
+  }
+}

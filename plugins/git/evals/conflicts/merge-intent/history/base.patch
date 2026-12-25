@@ -1,0 +1,10 @@
+diff --git a/src/poll.ts b/src/poll.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b8b1e814b6d83f180217b469682f1d779eb9d9c
+--- /dev/null
++++ b/src/poll.ts
+@@ -0,0 +1,4 @@
++export const poll = {
++  seconds: 30,
++  retries: 5,
++};

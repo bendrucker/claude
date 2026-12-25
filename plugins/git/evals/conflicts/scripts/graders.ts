@@ -10,7 +10,9 @@ const GraderConfig = z.object({
   type: z.string(),
   pattern: z.string().optional(),
   flags: z.string().optional(),
-  match: z.enum(["contains", "not_contains"]).optional(),
+  match: z
+    .union([z.enum(["contains", "not_contains"]), z.templateLiteral(["count:", z.int()])])
+    .optional(),
   target: z
     .union([z.literal("trace"), z.object({ source: z.string(), path: z.string() })])
     .optional(),
@@ -63,6 +65,13 @@ async function gradersFor(caseDir: string): Promise<Grader[]> {
   return Promise.all([...shared, ...local].map(parseGrader));
 }
 
+function passes(match: Grader["match"], found: number): boolean {
+  if (match?.startsWith("count:")) {
+    return found === Number(match.slice("count:".length));
+  }
+  return match === "not_contains" ? found === 0 : found > 0;
+}
+
 async function score(grader: Grader, work: string): Promise<Result> {
   const { type, pattern, flags, target } = grader;
   if (type !== "regex" || pattern === undefined || target === undefined || target === "trace") {
@@ -72,8 +81,8 @@ async function score(grader: Grader, work: string): Promise<Result> {
   if (!(await file.exists())) {
     return { name: grader.name, verdict: "fail" };
   }
-  const found = new RegExp(pattern, flags).test(await file.text());
-  const pass = grader.match === "not_contains" ? !found : found;
+  const found = [...(await file.text()).matchAll(new RegExp(pattern, `${flags ?? ""}g`))].length;
+  const pass = passes(grader.match, found);
   return { name: grader.name, verdict: pass ? "pass" : "fail" };
 }
 

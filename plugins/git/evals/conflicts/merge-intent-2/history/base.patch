@@ -1,0 +1,18 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc53dc06584ed61699706c5e4d542ec8884b8e02
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1 @@
++# Log settings
+diff --git a/logging.toml b/logging.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1a8021faf8effb8f1b1170cd4d82e361c4f3435
+--- /dev/null
++++ b/logging.toml
+@@ -0,0 +1,5 @@
++[audit]
++retention_days = 90
++
++[access]
++retention_days = 14

@@ -1,0 +1,4 @@
+def test_handle():
+    assert handle(Request("a")).body == "a"
+    assert logged() == ["1"]
+    assert handle(Request("a")).status == 202

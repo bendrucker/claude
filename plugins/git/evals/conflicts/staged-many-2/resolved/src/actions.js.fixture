@@ -1,0 +1,99 @@
+function open(state) {
+  audit("open");
+  return state.files ?? [];
+}
+
+export const open1 = "open 1";
+export const open2 = "open 2";
+export const open3 = "open 3";
+export const open4 = "open 4";
+export const open5 = "open 5";
+export const open6 = "open 6";
+export const open7 = "open 7";
+export const open8 = "open 8";
+export const open9 = "open 9";
+export const open10 = "open 10";
+export const open11 = "open 11";
+export const open12 = "open 12";
+export const open13 = "open 13";
+export const open14 = "open 14";
+
+function save(state) {
+  audit("save");
+  return write(state, { atomic: true });
+}
+
+export const save1 = "save 1";
+export const save2 = "save 2";
+export const save3 = "save 3";
+export const save4 = "save 4";
+export const save5 = "save 5";
+export const save6 = "save 6";
+export const save7 = "save 7";
+export const save8 = "save 8";
+export const save9 = "save 9";
+export const save10 = "save 10";
+export const save11 = "save 11";
+export const save12 = "save 12";
+export const save13 = "save 13";
+export const save14 = "save 14";
+
+function close(state) {
+  audit("close");
+  return clear(state, { flush: true });
+}
+
+export const close1 = "close 1";
+export const close2 = "close 2";
+export const close3 = "close 3";
+export const close4 = "close 4";
+export const close5 = "close 5";
+export const close6 = "close 6";
+export const close7 = "close 7";
+export const close8 = "close 8";
+export const close9 = "close 9";
+export const close10 = "close 10";
+export const close11 = "close 11";
+export const close12 = "close 12";
+export const close13 = "close 13";
+export const close14 = "close 14";
+
+function share(state) {
+  audit("share");
+  return link(state, { days: 7 });
+}
+
+export const share1 = "share 1";
+export const share2 = "share 2";
+export const share3 = "share 3";
+export const share4 = "share 4";
+export const share5 = "share 5";
+export const share6 = "share 6";
+export const share7 = "share 7";
+export const share8 = "share 8";
+export const share9 = "share 9";
+export const share10 = "share 10";
+export const share11 = "share 11";
+export const share12 = "share 12";
+export const share13 = "share 13";
+export const share14 = "share 14";
+
+function trash(state) {
+  audit("trash");
+  return remove(state, { undo: true });
+}
+
+export const trash1 = "trash 1";
+export const trash2 = "trash 2";
+export const trash3 = "trash 3";
+export const trash4 = "trash 4";
+export const trash5 = "trash 5";
+export const trash6 = "trash 6";
+export const trash7 = "trash 7";
+export const trash8 = "trash 8";
+export const trash9 = "trash 9";
+export const trash10 = "trash 10";
+export const trash11 = "trash 11";
+export const trash12 = "trash 12";
+export const trash13 = "trash 13";
+export const trash14 = "trash 14";

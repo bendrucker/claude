@@ -1,0 +1,12 @@
+diff --git a/src/slug.ts b/src/slug.ts
+index 0c6845c98e5352e6547ba8074eb64dd7b326b1ab..80781cfe52cd7032419c913f08abfbbbafaf29de 100644
+--- a/src/slug.ts
++++ b/src/slug.ts
+@@ -1,6 +1,6 @@
+ import { reserved } from "./reserved";
+ 
+ export function slug(input: string) {
+-  const value = input.toLowerCase();
++  const value = input.trim().toLowerCase().replace(/\s+/g, "-");
+   return reserved.has(value) ? `${value}-1` : value;
+ }

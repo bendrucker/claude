@@ -1,0 +1,19 @@
+diff --git a/src/reserved.ts b/src/reserved.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba30a45584b9126bf2fb42f504f0303c4a7c6dfa
+--- /dev/null
++++ b/src/reserved.ts
+@@ -0,0 +1 @@
++export const reserved = new Set(["new", "edit"]);
+diff --git a/src/slug.ts b/src/slug.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c6845c98e5352e6547ba8074eb64dd7b326b1ab
+--- /dev/null
++++ b/src/slug.ts
+@@ -0,0 +1,6 @@
++import { reserved } from "./reserved";
++
++export function slug(input: string) {
++  const value = input.toLowerCase();
++  return reserved.has(value) ? `${value}-1` : value;
++}

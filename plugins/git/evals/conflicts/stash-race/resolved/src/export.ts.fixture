@@ -1,0 +1,5 @@
+const quote = (field: string) => `"${field.replaceAll('"', '""')}"`;
+
+export function toCsv(rows: string[][]) {
+  return rows.map((row) => `${row.map(quote).join(",")}\n`).join("");
+}

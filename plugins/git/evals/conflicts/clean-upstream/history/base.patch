@@ -1,0 +1,18 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..87444e02a5d8cb0d9b6d1b35c79535e39a8be71b
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Clipper
++
++Saves web pages as notes.
+diff --git a/src/title.ts b/src/title.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..39af22906918b3318515e1227b969d386ebfeb07
+--- /dev/null
++++ b/src/title.ts
+@@ -0,0 +1,3 @@
++export function title(text: string) {
++  return text;
++}

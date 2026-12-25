@@ -1,0 +1,11 @@
+diff --git a/logging.toml b/logging.toml
+index c1a8021faf8effb8f1b1170cd4d82e361c4f3435..056eb890ff87d9826c33639d917c2d4480f37202 100644
+--- a/logging.toml
++++ b/logging.toml
+@@ -1,5 +1,5 @@
+ [audit]
+-retention_days = 90
++retention_days = 400
+ 
+ [access]
+ retention_days = 14

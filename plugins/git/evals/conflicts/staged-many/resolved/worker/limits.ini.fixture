@@ -1,0 +1,3 @@
+[worker]
+timeout = 60
+max_jobs = 8

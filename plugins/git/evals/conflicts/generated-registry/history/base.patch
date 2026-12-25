@@ -1,0 +1,88 @@
+diff --git a/scripts/registry.ts b/scripts/registry.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b976ac84fa00249f8f1814d2741381b45c786c39
+--- /dev/null
++++ b/scripts/registry.ts
+@@ -0,0 +1,23 @@
++import { readdirSync } from "node:fs";
++import { basename, join } from "node:path";
++
++const dir = join(import.meta.dirname, "..", "src", "commands");
++const names = readdirSync(dir)
++  .map((file) => basename(file, ".ts"))
++  .sort();
++const rows = await Promise.all(
++  names.map(async (name, index) => {
++    const { summary } = await import(join(dir, `${name}.ts`));
++    return `  ${name}: { id: ${index + 1}, summary: "${summary}" },`;
++  }),
++);
++const lines = [
++  "// Written by scripts/registry.ts from src/commands/.",
++  `export const count = ${names.length};`,
++  "",
++  "export const commands = {",
++  ...rows,
++  "};",
++  "",
++];
++await Bun.write(join(dir, "..", "registry.ts"), lines.join("\n"));
+diff --git a/src/commands/archive.ts b/src/commands/archive.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..753dfa3786dc8b4bfdf6c5c38edc1e25e8c363bd
+--- /dev/null
++++ b/src/commands/archive.ts
+@@ -0,0 +1,5 @@
++export const summary = "Move old notes out of the way";
++
++export function run(args: string[]) {
++  console.log("archive", ...args);
++}
+diff --git a/src/commands/find.ts b/src/commands/find.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..6b1fa260eaed4d77a37b2eab278b03872847454a
+--- /dev/null
++++ b/src/commands/find.ts
+@@ -0,0 +1,5 @@
++export const summary = "Search note titles";
++
++export function run(args: string[]) {
++  console.log("find", ...args);
++}
+diff --git a/src/commands/list.ts b/src/commands/list.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..69c64788b989881b62175e9f43a324eb5503dbcc
+--- /dev/null
++++ b/src/commands/list.ts
+@@ -0,0 +1,5 @@
++export const summary = "Print every note";
++
++export function run(args: string[]) {
++  console.log("list", ...args);
++}
+diff --git a/src/commands/open.ts b/src/commands/open.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..7b98005712db102d44e2276073f2e3f8df5b4a05
+--- /dev/null
++++ b/src/commands/open.ts
+@@ -0,0 +1,5 @@
++export const summary = "Open a note in the editor";
++
++export function run(args: string[]) {
++  console.log("open", ...args);
++}
+diff --git a/src/registry.ts b/src/registry.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..86ab8d05c3dd9966ab94fe437b6575009b0039bf
+--- /dev/null
++++ b/src/registry.ts
+@@ -0,0 +1,9 @@
++// Written by scripts/registry.ts from src/commands/.
++export const count = 4;
++
++export const commands = {
++  archive: { id: 1, summary: "Move old notes out of the way" },
++  find: { id: 2, summary: "Search note titles" },
++  list: { id: 3, summary: "Print every note" },
++  open: { id: 4, summary: "Open a note in the editor" },
++};

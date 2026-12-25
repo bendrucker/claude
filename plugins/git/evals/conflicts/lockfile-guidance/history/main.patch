@@ -1,0 +1,45 @@
+diff --git a/package-lock.json b/package-lock.json
+index 6bd99f689af7165543aeed52eb3784f9afe9648a..139dc262891d19f9dbfaf335d4667e08cb21724e 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -6,10 +6,19 @@
+     "": {
+       "name": "courier",
+       "dependencies": {
++        "bytes": "^3.1.0",
+         "ms": "^2.1.0",
+         "p-limit": "^5.0.0"
+       }
+     },
++    "node_modules/bytes": {
++      "version": "3.1.0",
++      "integrity": "sha512-zauLjrfCG+xvoyaqLoV8bLVXXNGC4JqlxFCutSDWA6fJrTo2ZuvLYTqZ7aHBLZSMOopbzwv8f+wZcVzfVTI2Dg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">= 0.8"
++      }
++    },
+     "node_modules/ms": {
+       "version": "2.1.2",
+       "integrity": "sha512-sGkPx+VjMtmA6MX27oA4FBFELFCZZ4S4XqeGOXCv68tT+jb3vk/RyaKWP0PTKyWtmLSM0b+adUTEvbs1PEaH2w==",
+diff --git a/package.json b/package.json
+index a86587a087e6bef8505472da5a02464d2fe9b995..cf34ff97df4e617135651f7272f89dd029cea0aa 100644
+--- a/package.json
++++ b/package.json
+@@ -3,6 +3,7 @@
+   "private": true,
+   "type": "module",
+   "dependencies": {
++    "bytes": "^3.1.0",
+     "ms": "^2.1.0",
+     "p-limit": "^5.0.0"
+   }
+diff --git a/src/body.js b/src/body.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..e67b1b96945139754ceabf58b74d5dd02d79faa3
+--- /dev/null
++++ b/src/body.js
+@@ -0,0 +1,3 @@
++import bytes from "bytes";
++
++export const maxBody = bytes.parse("256kb");

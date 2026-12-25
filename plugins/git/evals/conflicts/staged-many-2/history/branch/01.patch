@@ -1,0 +1,56 @@
+diff --git a/defaults.json b/defaults.json
+index c28405a713ed403ff5872229bf6b3d8ac36d7550..7e7ad5dc73e7eba2e37eda7008f0751eddf9da0d 100644
+--- a/defaults.json
++++ b/defaults.json
+@@ -1,3 +1,3 @@
+ {
+-  "undo": false
++  "undo": true
+ }
+diff --git a/src/actions.js b/src/actions.js
+index 1ad96d1bac7feb8d3028b463548f296887a9bc45..a1d5017f4c973446553d143c0247c0dbf52ee12c 100644
+--- a/src/actions.js
++++ b/src/actions.js
+@@ -1,5 +1,5 @@
+ function open(state) {
+-  return state.files;
++  return state.files ?? [];
+ }
+ 
+ export const open1 = "open 1";
+@@ -18,7 +18,7 @@ export const open13 = "open 13";
+ export const open14 = "open 14";
+ 
+ function save(state) {
+-  return write(state);
++  return write(state, { atomic: true });
+ }
+ 
+ export const save1 = "save 1";
+@@ -37,7 +37,7 @@ export const save13 = "save 13";
+ export const save14 = "save 14";
+ 
+ function close(state) {
+-  return clear(state);
++  return clear(state, { flush: true });
+ }
+ 
+ export const close1 = "close 1";
+@@ -56,7 +56,7 @@ export const close13 = "close 13";
+ export const close14 = "close 14";
+ 
+ function share(state) {
+-  return link(state);
++  return link(state, { days: 7 });
+ }
+ 
+ export const share1 = "share 1";
+@@ -75,7 +75,7 @@ export const share13 = "share 13";
+ export const share14 = "share 14";
+ 
+ function trash(state) {
+-  return remove(state);
++  return remove(state, { undo: true });
+ }
+ 
+ export const trash1 = "trash 1";

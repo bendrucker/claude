@@ -1,0 +1,11 @@
+diff --git a/src/poll.ts b/src/poll.ts
+index 9b8b1e814b6d83f180217b469682f1d779eb9d9c..e6063a81b110a63e8dea88a8c599c9b7e8756b22 100644
+--- a/src/poll.ts
++++ b/src/poll.ts
+@@ -1,4 +1,5 @@
+ export const poll = {
+-  seconds: 30,
++  seconds: 45,
++  jitter: 0.2,
+   retries: 5,
+ };

@@ -1,0 +1,27 @@
+diff --git a/src/commands/pin.ts b/src/commands/pin.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..b906ebc5b57622fbc720fc49a8386c4ce00b4079
+--- /dev/null
++++ b/src/commands/pin.ts
+@@ -0,0 +1,5 @@
++export const summary = "Keep a note at the top";
++
++export function run(args: string[]) {
++  console.log("pin", ...args);
++}
+diff --git a/src/registry.ts b/src/registry.ts
+index 86ab8d05c3dd9966ab94fe437b6575009b0039bf..2625865bc3ac03c76dfcd3a27aef36b8f373c0c8 100644
+--- a/src/registry.ts
++++ b/src/registry.ts
+@@ -1,9 +1,10 @@
+ // Written by scripts/registry.ts from src/commands/.
+-export const count = 4;
++export const count = 5;
+ 
+ export const commands = {
+   archive: { id: 1, summary: "Move old notes out of the way" },
+   find: { id: 2, summary: "Search note titles" },
+   list: { id: 3, summary: "Print every note" },
+   open: { id: 4, summary: "Open a note in the editor" },
++  pin: { id: 5, summary: "Keep a note at the top" },
+ };

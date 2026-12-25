@@ -34,7 +34,7 @@ export function caseYaml(label: Label): string {
     tags: ["search", ...label.tags],
     plugins: ["../../.."],
     execution: {
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       max_turns: 30,
       timeout_seconds: 600,
       allowed_tools: ["Read", "Glob", "Grep", "Skill", "Bash"],

@@ -3,7 +3,7 @@ name: feature-pin-conversations
 tags: [feature, full, dev]
 plugins: ["../../..", "../../../../pull-request"]
 execution:
-  model: claude-sonnet-5-5
+  model: claude-sonnet-5-6
   max_turns: 15
   timeout_seconds: 300
   allowed_tools: [Read, Glob, Grep, Skill, Write]

@@ -3,7 +3,7 @@ name: metrics-flat
 tags: [flat]
 plugins: ["../../..", "plugin"]
 execution:
-  model: claude-sonnet-5-5
+  model: claude-sonnet-5-6
   max_turns: 20
   timeout_seconds: 300
   allowed_tools: [Read, Glob, Grep, Edit, Write]

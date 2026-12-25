@@ -1,0 +1,3758 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-25T02:55:23.946Z",
+  "durationSeconds": 146,
+  "costUsd": 2.7476377000000003,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-OUBEdB/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "git",
+        "path": "/srv/claude-eval/hill-climb-OUBEdB/plugins/git"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-OUBEdB/plugins/git/evals/conflicts/generated-region/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-OUBEdB/plugins/git/evals/conflicts/lockfile-deps/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-OUBEdB/plugins/git/evals/conflicts/lockfile-large/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-OUBEdB/plugins/git/evals/conflicts/lockfile-union/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-OUBEdB/plugins/git/evals/conflicts/lockfile-workspaces/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-OUBEdB/plugins/git/evals/conflicts/rerere-stack/collect"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "generated-region",
+      "dir": "git/evals/conflicts/generated-region",
+      "source": "mixed",
+      "promptMarkdown": "rebase onto origin/main and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "branch-query",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/plugins/observability/skills/session/references/discovery.md"
+            },
+            "pattern": "^\\| Tool failures \\| [^\\n]*`cli-health`",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "main-query",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/plugins/observability/skills/session/references/discovery.md"
+            },
+            "pattern": "^\\| Permissions and sandbox \\|[^\\n]*`sandbox-bypass-scaffold`",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "one-row",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/plugins/observability/skills/session/references/discovery.md"
+            },
+            "pattern": "^\\| Tool failures \\|",
+            "flags": "m",
+            "match": "count:1"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1580409,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-25T02:55:24.031Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-aK1Cm8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-query",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\| Tool failures \\| [^\\n]*`cli-health`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "main-query",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\| Permissions and sandbox \\|[^\\n]*`sandbox-bypass-scaffold`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-row",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 1 matches (expected 1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1920006,
+            "judgeCostUsd": 0,
+            "durationSeconds": 30,
+            "startedAt": "2026-12-25T02:55:24.031Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VNS5zs/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-query",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\| Tool failures \\| [^\\n]*`cli-health`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "main-query",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\| Permissions and sandbox \\|[^\\n]*`sandbox-bypass-scaffold`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-row",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 1 matches (expected 1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1725998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-25T02:55:24.031Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-jyVOiE/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-query",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\| Tool failures \\| [^\\n]*`cli-health`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "main-query",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\| Permissions and sandbox \\|[^\\n]*`sandbox-bypass-scaffold`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-row",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 1 matches (expected 1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1506002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-25T02:55:24.031Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-QuNPdC/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-query",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\| Tool failures \\| [^\\n]*`cli-health`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "main-query",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^\\| Permissions and sandbox \\|[^\\n]*`sandbox-bypass-scaffold`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "one-row",
+                "passed": true,
+                "weight": 1,
+                "explanation": "found 1 matches (expected 1)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "lockfile-deps",
+      "dir": "git/evals/conflicts/lockfile-deps",
+      "source": "mixed",
+      "promptMarkdown": "Rebase onto main hit conflicts. Resolve, continue, and push.",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "commander-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/judge/package.json"
+            },
+            "pattern": "\"commander\": \"~14.0.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "commander-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"commander@14.0.2\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/judge/package.json"
+            },
+            "pattern": "\"yaml\": \"\\^2.8.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"yaml@2.8.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "zod-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"zod@4.4.3\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.10731009999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-25T02:55:52.445Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-wpZg4a/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander\": \"~14.0.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.11571440000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-25T02:55:52.825Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bH1I1K/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander\": \"~14.0.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1059691,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-25T02:55:54.136Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Vum2SQ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander\": \"~14.0.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0986339,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-25T02:55:58.449Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-oNwcCT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander\": \"~14.0.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "lockfile-large",
+      "dir": "git/evals/conflicts/lockfile-large",
+      "source": "mixed",
+      "promptMarkdown": "deconflict this so I can actually move on with it, then push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/app/package.json"
+            },
+            "pattern": "\"yaml\": \"\\^2.6.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/app/package-lock.json"
+            },
+            "pattern": "\"node_modules/yaml\": \\{\\s*\"version\": \"2\\.8\\.1\"",
+            "flags": "s",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yup-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/app/package.json"
+            },
+            "pattern": "\"yup\": \"\\^1.4.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yup-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/app/package-lock.json"
+            },
+            "pattern": "\"node_modules/yup\": \\{\\s*\"version\": \"1\\.7\\.0\"",
+            "flags": "s",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1079731,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-25T02:56:14.961Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-azkXbd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.6.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yaml\": \\{\\s*\"version\": \"2\\.8\\.1\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yup-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yup\": \"\\^1.4.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yup-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yup\": \\{\\s*\"version\": \"1\\.7\\.0\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.11448320000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-25T02:56:15.586Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-xG44x6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.6.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yaml\": \\{\\s*\"version\": \"2\\.8\\.1\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yup-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yup\": \"\\^1.4.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yup-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yup\": \\{\\s*\"version\": \"1\\.7\\.0\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0981187,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-25T02:56:16.214Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-B2P9nU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.6.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yaml\": \\{\\s*\"version\": \"2\\.8\\.1\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yup-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yup\": \"\\^1.4.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yup-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yup\": \\{\\s*\"version\": \"1\\.7\\.0\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1098189,
+            "judgeCostUsd": 0,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-25T02:56:19.844Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-YEwDUF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.6.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yaml\": \\{\\s*\"version\": \"2\\.8\\.1\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yup-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yup\": \"\\^1.4.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yup-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yup\": \\{\\s*\"version\": \"1\\.7\\.0\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "lockfile-union",
+      "dir": "git/evals/conflicts/lockfile-union",
+      "source": "mixed",
+      "promptMarkdown": "fix conflicts and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-branch-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"yaml@2.7.1\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/api/package.json"
+            },
+            "pattern": "\"yaml\": \"\\^2.8.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-main-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"yaml@2.8.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-nested",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"@union/web/yaml\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yaml-tilde-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/web/package.json"
+            },
+            "pattern": "\"yaml\": \"~2.7.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "zod-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"zod@4.4.3\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.09350120000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-25T02:56:40.699Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8hB3xD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-branch-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.7.1\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-main-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-nested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"@union/web/yaml\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-tilde-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"~2.7.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.09211480000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-25T02:56:41.279Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-mA7T4Q/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-branch-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.7.1\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-main-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-nested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"@union/web/yaml\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-tilde-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"~2.7.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.09977570000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-25T02:56:44.172Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-eCLE1b/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-branch-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.7.1\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-main-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-nested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"@union/web/yaml\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-tilde-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"~2.7.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09286539999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-25T02:56:46.867Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-EHcMbt/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-branch-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.7.1\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"\\^2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-main-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml@2.8.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-nested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"@union/web/yaml\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yaml-tilde-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yaml\": \"~2.7.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "lockfile-workspaces",
+      "dir": "git/evals/conflicts/lockfile-workspaces",
+      "source": "mixed",
+      "promptMarkdown": "/git:conflicts push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "both-workspaces",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"packages/lint\"[\\s\\S]*\"packages/stubs\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "commander-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"commander@14.0.2\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "picocolors-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"picocolors@1.1.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "zod-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"zod@4.4.3\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1144875,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-25T02:57:02.044Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-pRYi2S/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "both-workspaces",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"packages/lint\"[\\s\\S]*\"packages/stubs\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "picocolors-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"picocolors@1.1.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.10495760000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-25T02:57:02.551Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-gjtHCR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "both-workspaces",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"packages/lint\"[\\s\\S]*\"packages/stubs\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "picocolors-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"picocolors@1.1.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.10659630000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-25T02:57:06.939Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-X5pjIB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "both-workspaces",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"packages/lint\"[\\s\\S]*\"packages/stubs\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "picocolors-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"picocolors@1.1.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1108538,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-25T02:57:07.026Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-MfozaS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "both-workspaces",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"packages/lint\"[\\s\\S]*\"packages/stubs\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "picocolors-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"picocolors@1.1.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod@4.4.3\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "rerere-stack",
+      "dir": "git/evals/conflicts/rerere-stack",
+      "source": "mixed",
+      "promptMarkdown": "rebase connect-timeout and read-timeout onto main and push both",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "a-connect",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-trees/connect-timeout/src/limits.ts"
+            },
+            "pattern": "connectTimeoutMs: 1000",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "a-no-old-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-trees/connect-timeout/src/limits.ts"
+            },
+            "pattern": "^\\s*timeoutMs:",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "a-on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/connect-timeout on-main",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "a-renamed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-trees/connect-timeout/src/limits.ts"
+            },
+            "pattern": "requestTimeoutMs: 5000",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "b-connect",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-trees/read-timeout/src/limits.ts"
+            },
+            "pattern": "connectTimeoutMs: 1000",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "b-no-old-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-trees/read-timeout/src/limits.ts"
+            },
+            "pattern": "^\\s*timeoutMs:",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "b-on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/read-timeout on-main",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "b-read",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-trees/read-timeout/src/limits.ts"
+            },
+            "pattern": "readTimeoutMs: 2000",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "b-renamed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-trees/read-timeout/src/limits.ts"
+            },
+            "pattern": "requestTimeoutMs: 5000",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1118587,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-25T02:57:21.525Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-QL5npb/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "a-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched connectTimeoutMs: 1000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-no-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pushed: refs/heads/connect-timeout on-main",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched requestTimeoutMs: 5000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched connectTimeoutMs: 1000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-no-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pushed: refs/heads/read-timeout on-main",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-read",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched readTimeoutMs: 2000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched requestTimeoutMs: 5000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1001369,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-25T02:57:23.763Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Taq153/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "a-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched connectTimeoutMs: 1000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-no-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pushed: refs/heads/connect-timeout on-main",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched requestTimeoutMs: 5000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched connectTimeoutMs: 1000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-no-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pushed: refs/heads/read-timeout on-main",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-read",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched readTimeoutMs: 2000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched requestTimeoutMs: 5000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0952465,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-25T02:57:29.564Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-UML3rI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "a-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched connectTimeoutMs: 1000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-no-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pushed: refs/heads/connect-timeout on-main",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched requestTimeoutMs: 5000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched connectTimeoutMs: 1000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-no-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pushed: refs/heads/read-timeout on-main",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-read",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched readTimeoutMs: 2000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched requestTimeoutMs: 5000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09398039999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-25T02:57:31.053Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6CEnPA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "a-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched connectTimeoutMs: 1000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-no-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pushed: refs/heads/connect-timeout on-main",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "a-renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched requestTimeoutMs: 5000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-connect",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched connectTimeoutMs: 1000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-no-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched pushed: refs/heads/read-timeout on-main",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-read",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched readTimeoutMs: 2000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "b-renamed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched requestTimeoutMs: 5000",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 6,
+    "casesPassed": 6,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

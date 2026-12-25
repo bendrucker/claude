@@ -1,0 +1,70 @@
+[
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse the registered DCR client\n\nThe auth callback registered a new OAuth client on every request. This saves the client from dynamic client registration (DCR) to disk and reuses it. A callback with no `code` now gets a 400 before any registration.\n\nAny error of status 400 or above that mentioned \"auth\" counted as an auth failure. Only 401 and 403 do now.\n\nThe retry loop is unchanged but uses that check: it now stops on every 401 or 403 and retries other errors that mention \"auth\".\n\nSaving the client requires an existing `.gateway` directory, which this change does not create.\n\n## Deferred\n\n- Token refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback change (\"A callback with no `code` now gets a 400 before any registration\"), the 401/403 narrowing (\"Only 401 and 403 do now\"), the persisted DCR client (\"saves the client from dynamic client registration (DCR) to disk and reuses it\"), the unchanged retry loop (\"The retry loop is unchanged\"), and the deferred work (\"## Deferred - Token refresh rework\"). Its one heading, \"Deferred\", is Title Case and isn't a catch-all like \"Notes\". It is a single participle rather than a full noun phrase, but I'm treating it as acceptable."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist DCR client across callbacks\n\nEvery OAuth callback registered a new client with the auth server. This saves the client ID from dynamic client registration (DCR) and reuses it on later callbacks. A callback with no `code` now gets a 400.\n\nAny failure whose message contained \"auth\" counted as an auth error. Now only 401 and 403 do. The retry loop is unchanged, but it now stops on every 401 or 403 and retries other errors.\n\nThe `.gateway` directory must already exist, because saving the client doesn't create it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback 400, the 401/403 narrowing, the persisted DCR client, the unchanged retry loop (\"The retry loop is unchanged\"), and the deferred \"Token-refresh rework\". Its only heading, \"## Deferred\", is Title Case and not a catch-all, though it is a bare participle rather than a full noun phrase."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client across callbacks\n\nEvery OAuth callback registered a new client. This saves the dynamically registered client ID and reuses it on later callbacks. Saving requires an existing `.gateway` directory. A callback missing its code now gets a 400.\n\nAny error status whose message contained \"auth\" counted as an auth failure. Now only 401 and 403 do. The retry loop is unchanged, but other errors mentioning \"auth\" now reach it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The heading \"## Deferred\" is a participle rather than a noun phrase. It also acts as a catch-all for work not done, like the banned \"What I Didn't Do\". The body content is otherwise complete."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ended with \"deployed\", leaving the user to check whether the machines came up. This adds a final `fly status` step that reports the running machine count, and pre-approves that read-only command.\n\nThis also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" sounded careless. What each mode does is unchanged.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says it \"adds a final `fly status` step that reports the running machine count, and pre-approves that read-only command.\" That covers the allowed-tools entry (pre-approval) and gives the reason, which is reporting the machine count. The wording doesn't name \"allowed-tools\", but \"pre-approves\" is the same thing."
+    }
+  }
+]

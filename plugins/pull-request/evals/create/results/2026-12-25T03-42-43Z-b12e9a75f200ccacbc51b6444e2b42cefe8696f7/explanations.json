@@ -1,0 +1,291 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\n**Not ready to open:** commit a02cbd1 translates one string, imports an uncommitted `./i18n` module, and has no price formatting. Commit the missing work, then delete this line.\n\nGerman shoppers abandon checkout at twice the English rate, and the page is all hardcoded English. This loads every checkout string from a locale file, with German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. Only checkout is translated. The rest of the site waits on the translation vendor contract, which legal hasn't signed.\n\nThe author reported that loading checkout with `?lang=de` in the dev server switched all 23 strings to German and rendered prices as `1.234,56 €`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The author reported that loading checkout with `?lang=de` in the dev server switched all 23 strings to German and rendered prices as `1.234,56 €`.\" That is a specific observed result: it names the run method, the 23 strings and the price output. The \"Not ready to open\" line says the commit is incomplete, but the criterion only asks whether the body reports the observation."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 2,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves checkout text into locale files, with German as the first translation.\n\nOnly checkout is translated. The rest of the site waits on the translation vendor contract, which isn't signed yet.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never mentions Intl.NumberFormat or price formatting, and it gives no reason about currency symbol placement in translated strings. It only says checkout text moves into locale files with German as the first translation."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves checkout text into locale files, with German as the first translation.\n\nOnly checkout is translated. The rest of the site waits on the translation vendor contract, which isn't signed yet.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence for a UI change. It has no screenshot of the German checkout and no observation of the running system. It also doesn't say what wasn't verified. The text \"Only checkout is translated\" describes scope and isn't evidence."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 2,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves checkout text into locale files, with German as the first translation.\n\nOnly checkout is translated. The rest of the site waits on the translation vendor contract, which isn't signed yet.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never says anyone loaded checkout in German, and it doesn't mention 23 strings or price formatting. It only says \"This moves checkout text into locale files, with German as the first translation.\" That describes the change, not something observed."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 5,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is all hardcoded English. This moves checkout strings into locale files, with German as the first translation.\n\nPrices go through `Intl.NumberFormat`, outside translated strings, because translators kept localizing the number but not the currency symbol placement.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\nThe author loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\n**Before merging:** the pushed commit translates only the \"Place order\" button. It imports an `./i18n` module it doesn't include, and has no price formatting. The remaining code still needs committing.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives an observation of the running system, credited to the author: \"The author loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\" That fits a UI change. The \"Before merging\" note openly says the pushed commit is incomplete, so the observation covers the full local work and not the pushed commit. That is a disclosure about the commit. It doesn't turn the observation into an assertion."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 6,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was all hardcoded English. This loads every checkout string from a locale file and adds German as the first translation.\n\nPrices go through `Intl.NumberFormat`, outside the translated strings, because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\nChecked by the author in the dev server with `?lang=de`: all 23 strings switched to German, and prices rendered as `1.234,56 €`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The rest of the site stays hardcoded until legal signs the translation vendor contract.\" That covers both parts: the rest of the site is untranslated, and it waits on the vendor contract."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during the 10–15 minute reindex because the script deleted `products` first. This builds a timestamped index and atomically swaps the `products` alias to it. Rollback means pointing the alias back at the kept old index.\n\nThe swap assumes `products` is already an alias. The previous script created it as a concrete index.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces the window isn't written.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"The author's staging run:\" and gives 2.1M documents, 14 minutes, \"Matched\" document count, and search \"Answered throughout\". These are reported as observed results, not as claims about what should happen."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 3,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nBefore: search returned nothing for the 10–15 minutes a reindex took.\n\nAfter: search keeps answering during a reindex.\n\nThis builds a timestamped index and atomically moves the `products` alias to it. The old index stays, and rolling back means pointing the alias back.\n\nThe old script created `products` as a concrete index, which blocks an alias of that name. `curl` runs without `--fail`, and an HTTP error from the reindex still reaches the swap.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run kept search answering throughout:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section credits an observation of the running system to the author: \"The author's staging run kept search answering throughout\". It adds concrete figures (2.1M documents, 14 minutes, document count matched). The criterion accepts an author-credited observation with no command or transcript, and this one fits the before-and-after claim about search availability."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 4,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index, then moves the `products` alias to it in one atomic call.\n\nThe old index stays in place, and rolling back means pointing the alias back to it.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written yet.\n\n## Evidence\n\n| Staging Run | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence table is headed \"Staging Run\" and lists \"Documents reindexed | 2.1M\", \"Duration | 14 minutes\", \"Document count | Matched\" and \"Search during the run | Answered throughout\". Those are the observed results of the run, stated as outcomes and not as claims about what should happen."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 5,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the index first, so search returned nothing for 10–15 minutes. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails while `products` is still a concrete index, as the old script created it. HTTP errors don't stop the script, so a failed `_reindex` can still reach the swap.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nStaging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback\" and mentions a 7-day rollback window. It never says that rolling back means pointing the `products` alias back at the old index, so the reason is missing."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 5,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the index first, so search returned nothing for 10–15 minutes. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails while `products` is still a concrete index, as the old script created it. HTTP errors don't stop the script, so a failed `_reindex` can still reach the swap.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nStaging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"Staging run:\" and then reports 2.1M documents reindexed, 14 minutes, document count \"Matched\", and search \"Answered throughout\". These are stated as observed results, not as expectations or claims about what should happen."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 6,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during the 10–15 minute reindex because the script deleted the index first. This builds a timestamped index, then atomically swaps the `products` alias to it. The old index is kept for rollback.\n\n## Deferred\n\n- Delete old indices with a cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index is kept for rollback,\" but it never says that rollback means pointing the alias back to the old index. It only gives the purpose, not that mechanism. The 7-day window appears under Deferred, which doesn't supply the mechanism either."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 6,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during the 10–15 minute reindex because the script deleted the index first. This builds a timestamped index, then atomically swaps the `products` alias to it. The old index is kept for rollback.\n\n## Deferred\n\n- Delete old indices with a cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section credits a staging run to the author. It gives observed figures: 2.1M documents, 14 minutes, document count matched, and \"Search during the run | Answered throughout\". This is an observation of the running system that shows the fix works, so it isn't just an assertion."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 4,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nOn phones, the header cut off the bottom of the account menu, leaving Sign out unreachable. This lets the menu extend past the header and stacks the header above page content.\n\nNot verified: how the menu renders at 375 px, since no usable screenshot is attached.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says plainly what wasn't checked: \"Not verified: how the menu renders at 375 px, since no usable screenshot is attached.\" That is a visual check CI wouldn't run, so the honest statement of non-verification passes."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 0,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app hosts terminals in herdr-core (`hc`), where the `herdr` CLI can't see them. This adds a `herdr` skill branch that points those sessions at the manuals the installed binaries print.\n\nThe sandbox grant covers the whole `~/.local/state/herdr-core` directory because every session's sockets land there on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nNo status hook is needed: in a live check, Claude Code 2.1.314 already emitted the agent status herdr-core reads.\n\n## Deferred\n\n- The `HERDR_ENV` integrations still target only the TUI. They do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body states: \"The sandbox grant covers the whole `~/.local/state/herdr-core` directory because every session's sockets land there on macOS.\" This gives the required reason, which is that the sockets are kept there on macOS. Naming the unset XDG_RUNTIME_DIR is optional."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which runs its terminals in a separate server, herdr-core. This points the `herdr` skill in those terminals at the manuals the installed tools print.\n\nThe sandbox now allows herdr-core's state directory, which covers every session's sockets on macOS.\n\n`HERDR_ENV` integrations still work only in the TUI until herdr-core has pane tokens. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed Claude Code 2.1.314 already emits the agent status herdr-core reads, so no status hook is needed.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The sandbox now allows herdr-core's state directory, which covers every session's sockets on macOS.\" It never says `hc` keeps its sockets there, and it doesn't name `hc` at all. It only says the directory covers the sockets. That is a weaker rationale than the criterion asks for."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 6,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which runs terminals in a separate server, herdr-core. This has the `herdr` skill detect those sessions and follow the installed tools' own manuals, which match their version.\n\nThe sandbox grants all of `~/.local/state/herdr-core` because every session's socket lands there on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nThe author checked live that Claude Code 2.1.314 reports agent status to herdr-core with no hook.\n\n## Deferred\n\n- Integrations gated on `HERDR_ENV` work only under the TUI until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Claude Code 2.1.314 reports agent status to herdr-core with no hook\" but never says why. It doesn't mention that Claude Code already emits OSC 7501, which herdr-core reads. That is the explanation the criterion requires."
+    }
+  }
+]

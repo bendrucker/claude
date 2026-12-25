@@ -1,0 +1,8 @@
+date,category,amount
+2026-01-03,meals,12.50
+2026-01-04,meals,12.50,client lunch
+2026-01-05,travel,$85
+
+2026-01-06,office,
+2026-01-07,office, 4
+2026-01-08,travel,80

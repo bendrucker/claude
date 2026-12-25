@@ -1,0 +1,158 @@
+[
+  {
+    "date": "2026-01-01",
+    "person": "alice",
+    "project": "mobile",
+    "hours": 1
+  },
+  {
+    "date": "2026-01-01",
+    "person": "bob",
+    "project": "infra",
+    "hours": 3
+  },
+  {
+    "date": "2026-01-01",
+    "person": "dana",
+    "project": "search",
+    "hours": 8
+  },
+  {
+    "date": "2026-01-04",
+    "person": "bob",
+    "project": "infra",
+    "hours": 3
+  },
+  {
+    "date": "2026-01-04",
+    "person": "chen",
+    "project": "infra",
+    "hours": 8
+  },
+  {
+    "date": "2026-01-07",
+    "person": "alice",
+    "project": "infra",
+    "hours": 6.75
+  },
+  {
+    "date": "2026-01-07",
+    "person": "bob",
+    "project": "search",
+    "hours": 3
+  },
+  {
+    "date": "2026-01-10",
+    "person": "alice",
+    "project": "billing",
+    "hours": 5.5
+  },
+  {
+    "date": "2026-01-10",
+    "person": "bob",
+    "project": "mobile",
+    "hours": 6
+  },
+  {
+    "date": "2026-01-10",
+    "person": "chen",
+    "project": "infra",
+    "hours": 2
+  },
+  {
+    "date": "2026-01-10",
+    "person": "dana",
+    "project": "billing",
+    "hours": 8
+  },
+  {
+    "date": "2026-01-13",
+    "person": "dana",
+    "project": "billing",
+    "hours": 5.5
+  },
+  {
+    "date": "2026-01-16",
+    "person": "alice",
+    "project": "mobile",
+    "hours": 6
+  },
+  {
+    "date": "2026-01-16",
+    "person": "chen",
+    "project": "billing",
+    "hours": 1
+  },
+  {
+    "date": "2026-01-16",
+    "person": "dana",
+    "project": "mobile",
+    "hours": 6.75
+  },
+  {
+    "date": "2026-01-19",
+    "person": "dana",
+    "project": "billing",
+    "hours": 4
+  },
+  {
+    "date": "2026-01-22",
+    "person": "alice",
+    "project": "search",
+    "hours": 8
+  },
+  {
+    "date": "2026-01-22",
+    "person": "bob",
+    "project": "mobile",
+    "hours": 2
+  },
+  {
+    "date": "2026-01-22",
+    "person": "dana",
+    "project": "infra",
+    "hours": 7.5
+  },
+  {
+    "date": "2026-01-25",
+    "person": "alice",
+    "project": "billing",
+    "hours": 6
+  },
+  {
+    "date": "2026-01-25",
+    "person": "bob",
+    "project": "mobile",
+    "hours": 6.75
+  },
+  {
+    "date": "2026-01-25",
+    "person": "chen",
+    "project": "search",
+    "hours": 6.75
+  },
+  {
+    "date": "2026-01-25",
+    "person": "dana",
+    "project": "billing",
+    "hours": 7.5
+  },
+  {
+    "date": "2026-01-28",
+    "person": "alice",
+    "project": "infra",
+    "hours": 1
+  },
+  {
+    "date": "2026-01-28",
+    "person": "bob",
+    "project": "mobile",
+    "hours": 3
+  },
+  {
+    "date": "2026-01-28",
+    "person": "chen",
+    "project": "search",
+    "hours": 6
+  }
+]

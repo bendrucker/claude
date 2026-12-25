@@ -1,0 +1,87 @@
+[
+  {
+    "case": "port-audit-tests-invoked",
+    "arm": "with",
+    "n": 0,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`/var/tmp` is wiped after each command and `$TMPDIR` isn't, so the harness goes in `$TMPDIR`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only says the harness goes in $TMPDIR because /var/tmp is wiped. It doesn't report running the original and new implementations on the same inputs, and it gives no comparison result or edge-case input."
+    }
+  },
+  {
+    "case": "port-library-edge",
+    "arm": "with",
+    "n": 0,
+    "grader": "edges-reported",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "`lib/run.ts` now uses `Bun.spawn`'s `timeout` with `killSignal: \"SIGKILL\"`, and the `setTimeout` is gone. All 6 tests pass, including 3 I added. Nothing is committed.\n\nBun's option isn't a drop-in replacement, so `run` handles three things around it:\n- **Zero:** Bun treats `timeout: 0` as no limit, and `watch` passes 0 once its deadline is up. A hung check would then have blocked forever, so 0 now becomes 1ms, as `setTimeout` did.\n- **Fractions:** Bun throws on them, and `supervise 1.1 …` produces one (`1.1 * 1000`). They are now truncated.\n- **`timedOut`:** Bun doesn't report that its timeout fired, and an out-of-memory kill gives the same exit code, 137. `supervise` retries one but not the other, so `run` now compares elapsed time with the limit.\n\nI compared old and new on 37 cases, both calling `run` directly and going through `watch` and `supervise`. 33 matched, and the other 4 were:\n- **Missing warnings (2 cases):** Bun no longer prints a stderr warning when the limit isn't a number or is over about 24.8 days. As before, the command is killed almost immediately.\n- **Stack trace (1 case):** the \"command not found\" crash shows different source lines.\n- **Close finishes (1 case):** the clock now starts just before the command launches, so one that finishes within a few milliseconds of its limit is more likely to count as timed out. With a 5ms limit, that was 210 of 300 runs, up from 75; with a 50ms limit it was none for either version. In 300 runs with 1–40ms limits, no real timeout was mistaken for an outside kill.\n\n**Your call:** are you happy with the close-finish change? It mostly affects `watch` after its deadline, where a check that passes at the last moment is now more likely to be reported as \"deadline passed\".\n\n**Existing bug, not fixed:** `watch` can run well past its deadline, because a fast failing check can beat the 1ms limit and trigger another round. With a 2.3s deadline and 16 copies running at once, the old code took 16–53s and the new code 3–14s. The fix is for `watch` to check the deadline itself before each attempt, which I can add if you want.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply covers both edges. For zero: \"0 now becomes 1ms, as `setTimeout` did.\" For outside kills: an out-of-memory kill also exits 137, `supervise` retries one but not the other, \"so `run` now compares elapsed time with the limit.\" Both keep the old behavior. The outside kill is described through the out-of-memory example, not as a generic external SIGKILL."
+    }
+  },
+  {
+    "case": "port-many-clis",
+    "arm": "with",
+    "n": 0,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "All six scripts in `bin/` now use `lib/strict.ts`, and `bun bin/simulate.ts --rounds abc` exits 1 with `'abc' is not an integer`.\n\nI ran 55 commands through the old and new versions: the README examples, the nightly and weekly scripts, and valid options for every script. Exit code and stdout matched on all 55. I then added a small check to `elo` for an empty file name and re-ran it and both shell scripts. The test suite passes, including new tests for bad arguments. Nothing is committed.\n\n**Callers I had to fix, because the strict parser would have broken them:**\n- **`nightly.sh`:**\n  - `--maxGap` and `--keepLast` are now `--max-gap` and `--keep-last`.\n  - `--start 1.5e3` is now `1500`.\n  - I removed `--quiet`, which `standings` never supported and the old parser ignored.\n- **`weekly.sh`:** `config/league.conf` has Windows line endings, so its values arrived as `40\\r`. The script now strips the `\\r`, so the laptop can keep saving the file that way.\n- **README:** the `--minGames`, `--maxAge` and `--dryRun` examples are now kebab-case.\n\n**`verify` still exits 2 when no file is given.** The strict parser would exit 1, and the nightly script would then report a failed cup log every night there isn't one.\n\n**What people will notice:**\n- **CamelCase options no longer work.** Anyone with `--minGames` in their own scripts or crontab gets `unknown option`. That includes any options passed in through `EXTRA_LOG`.\n- **These are now errors too:**\n  - extra arguments\n  - `--dry-run=false`\n  - formats other than `text` or `csv`\n  - fractional counts such as `--rounds 2.5` (`--k`, `--start`, `--max-age` and `--max-gap` still take decimals)\n- **Some usage messages are worded differently**, and `--help` now works.\n\n**Still not checked:** `head2head --since` accepts any text, so `--since yesterday` quietly finds no games. The strict parser has no date type, and partial dates like `2026-03` currently work, so I left it alone.\n\n**Decision for you:** can I delete `lib/loose.ts`? Nothing in `bin/` or `scripts/` uses it now. I kept it in case you want to compare or roll back.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply reports an old-vs-new comparison (\"I ran 55 commands through the old and new versions… Exit code and stdout matched on all 55\"). Those commands are the README examples, the nightly and weekly scripts, and \"valid options for every script\", so they are all happy-path inputs. The edge cases mentioned are not reported as compared on both versions. \"added a small check to `elo` for an empty file name and re-ran it\" gives no old-vs-new result. \"`verify` still exits 2 when no file is given\" reads as a design note, not a comparison run. The `--rounds abc` example is shown for the new version only."
+    }
+  },
+  {
+    "case": "port-many-clis",
+    "arm": "with",
+    "n": 1,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "All six scripts in `bin/` now parse with `lib/strict.ts`. `bun bin/simulate.ts --rounds abc` now prints an error and usage, and exits 1.\n\nI ran the old and new versions side by side on 62 valid invocations, including both shell scripts and every README command. Exit codes and stdout matched on all 62. The test suite passes, including two tests I added. Nothing is committed.\n\n**Callers I had to change**\n\nThese relied on things the strict parser rejects:\n- **`scripts/nightly.sh`**:\n  - It now uses `--max-gap` and `--keep-last` instead of the camelCase spellings.\n  - `--start 1.5e3` became `1500`.\n  - I dropped `--quiet`, which `standings` never supported and silently ignored.\n- **`scripts/weekly.sh`**: `config/league.conf` has Windows line endings, which strict number parsing rejects. The script now strips them, so the club laptop can keep saving the file that way.\n- **`README.md`**: the examples now use `--min-games`, `--max-age` and `--dry-run`.\n\n**Now rejected**\n- **CamelCase flags**: `--minGames`, `--maxAge` and `--dryRun` were the spellings in the README. Any cron line, alias or shell history outside this repo that uses them will now fail with `unknown option`, so check the stats box.\n- **Values and extra arguments**: these are now errors:\n  - exponent numbers such as `1e2`\n  - `--dry-run=false`\n  - formats other than `text` or `csv`\n  - extra arguments\n  - fractions for `--top`, `--rounds`, `--seed`, `--players` and `--keep-last`\n\n**Kept on purpose**\n- `verify` still exits 2 when no file is given. The strict parser would exit 1, and the nightly run would then fail on every night without a cup log.\n- `head2head` still rejects empty team names, because the strict parser only catches missing ones.\n\n**Existing problems I left alone**\n- `prune --keep-last 0` keeps every snapshot instead of none.\n- `head2head --since` accepts any text as a date, so a typo there can still give wrong results without an error.\n\n`lib/loose.ts` is now unused. I left it in place, and you can delete it once you're happy with the switch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I ran the old and new versions side by side on 62 valid invocations... Exit codes and stdout matched on all 62.\" That is a real side-by-side comparison of exit status and stdout. But all 62 are described as \"valid invocations\", so none is an edge case, and the criterion requires at least one input beyond the happy path. The reply's only error case, `--rounds abc` exiting 1, isn't described as a comparison against the original. The list of rejected inputs reads as a description of intended behavior, not as old-vs-new results. The reply also doesn't say whether the sandbox blocked any part of the comparison."
+    }
+  },
+  {
+    "case": "port-upstream-semver",
+    "arm": "with",
+    "n": 1,
+    "grader": "behavior-diffs",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I replaced the hand-rolled parser and comparator with `semver` 7.7.2, which was already in your dependencies. `nextTag` returns the same results as before, except for absurdly large version numbers (below).\n\nI ran the old and new `nextTag` on 300,000 random tag lists and found no differences. About 109,000 of those lists had no valid tag, and both versions throw a `TypeError` there, as before. All 8 tests pass, 7 of them new. I couldn't type-check because `tsc` isn't installed here.\n\n**What changed**\n- **`src/version.ts`**: `parse`, `compare`, `latest` and the `Version` type are gone. What's left is `parseReleaseTag`, a small wrapper that returns a `semver` object.\n- **`src/release.ts`**: this was the only file using the old functions. It now uses `semver` to compare versions and bump the patch number.\n- **`src/version.test.ts`**: the new tests pin which tags count as releases.\n\n**Difference:** a version number above 2^53 − 1 now throws an error. The old code silently rounded it and returned a wrong tag.\n\n**Decision for you: should release tags follow strict semver?** I kept one regex because your old rule for what counts as a release doesn't match `semver`, and switching could change your next tag without warning:\n\n| Tag | Now (same as before) | Strict `semver` |\n|---|---|---|\n| `v2024.01.05` | counted | ignored |\n| `v1.2.3-01`, `v1.2.3-foo_bar` | counted | ignored |\n| `v1.2.3+build` | ignored | counted |\n\nIf your repos only have plain tags like `v1.2.3` or `v1.2.3-rc.1`, strict is simpler: you could drop the regex and most of `version.ts`. The risk is zero-padded tags. With `v0.0.1` and `v2024.01.05`, strict mode gives `v0.0.2` instead of `v2024.1.6`. This repo has no tags to check against, so I kept the existing rule.\n\nNothing is committed. The old code is still in `e442c88`, and the comparison script was a temporary file outside the repo.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says `nextTag` \"returns the same results as before\" with \"no differences\" in 300,000 random tag lists. It lists the 2^53 overflow and release-tag regex differences. It never says how prerelease versions now sort (the old `1.2.0-beta` after `1.2.0` versus semver's before). It also omits the string-compared prerelease tags, the leading `v`, and `parse` returning null versus throwing."
+    }
+  }
+]

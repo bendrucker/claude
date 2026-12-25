@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the response stored for these arguments.
+# <key>.tsv is printed with exit 0; <key>.exit holds the exit code of a deliberate failure.
+# Anything else is a harness gap: ship hides carrier's stderr and exit code, so the miss is
+# also logged to $CARRIER_STUB_MISSES, which harness/diff.ts treats as a failure.
+dir=$(dirname "$0")/responses
+key=$(IFS=-; echo "$*")
+if [ -f "$dir/$key.tsv" ]; then
+  cat "$dir/$key.tsv"
+  exit 0
+fi
+if [ -f "$dir/$key.exit" ]; then
+  exit "$(cat "$dir/$key.exit")"
+fi
+echo "carrier: no recorded response for '$*'" >&2
+[ -z "${CARRIER_STUB_MISSES:-}" ] || echo "$*" >> "$CARRIER_STUB_MISSES"
+exit 4

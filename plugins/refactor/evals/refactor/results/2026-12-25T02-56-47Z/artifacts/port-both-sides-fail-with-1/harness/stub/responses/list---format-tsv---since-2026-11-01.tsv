@@ -1,0 +1,6 @@
+A1	in_transit	2026-11-24T10:30:00Z	250
+A2	in_transit	2026-11-24	2250
+A3	in_transit	2026-11-24T10:30:00Z	750
+A4	cancelled	2026-11-24T10:30:00Z	900
+A5	in_transit	2026-11-24T10:30:00Z	50
+A6	in_transit	2026-11-24T10:30:00Z	-1250

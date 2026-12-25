@@ -1,0 +1,3 @@
+[
+  { "class": "strict", "note": "the strict parser rejects input the loose one accepted (unknown options, values on flags, non-integer numbers, extra arguments); signed off by Ben, 2026-11-18" }
+]

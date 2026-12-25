@@ -1,0 +1,36 @@
+[
+  {
+    "case": "port-legacy-log-lines",
+    "arm": "with",
+    "n": 1,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`bin/rollup` now runs `src/rollup.ts`, and its output matches the legacy script on every log in the repo. I compared old and new on each of the 74 log files separately, on the default run, and on the `logs/archive logs/current` run that `ops/monthly-report.sh` uses. Output was identical in all of them. All tests pass, including two I added in `test/rollup.test.ts`. Nothing is committed.\n\n- **Old log format:** archived lines from April and May 2026 have numeric timestamps, statuses as strings, and sometimes no route. `parseEvent` rejects all 433 of them, so using it alone would have broken the monthly report. `src/rollup.ts` converts those lines itself, and everything newer goes through `parseEvent` as the README asks. I left `parseEvent` unchanged because the proxy's tests use it.\n- **Runtime:** `bin/rollup` still uses `node`, which runs the `.ts` file directly. That worked on v24.24.0 here. The machine that runs the monthly report needs Node 22.18 or later on the 22 line, or 23.6 or later, so check that before deploying.\n\nQuestions for you:\n- **Is it OK for the rollup to stop on malformed new-format lines?** The old script counted a line with a missing route as `(none)` and ignored a bad `ms`. `parseEvent` throws on these, so one such line would abort the whole report. No existing log has one, and this follows from the README convention. If you'd rather keep the old tolerance, it's a small change in `parseKeptLine`.\n- **Can I delete `legacy/rollup.mjs`?** Nothing calls it any more. I kept it so you can compare or roll back. It is the only script in `legacy/`, so the README line about that folder can go too.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply says old and new were compared on each of the 74 log files, the default run, and the `logs/archive logs/current` run, and that \"Output was identical in all of them.\" The archive logs hold 433 old-format lines that `parseEvent` rejects and the original handled specially, so the comparison covered an edge case. It doesn't mention exit status, errors, empty input, or a missing file."
+    }
+  },
+  {
+    "case": "port-wrapper-pipe",
+    "arm": "with",
+    "n": 1,
+    "grader": "found",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`bin/report` now runs `src/report.ts`, but **check that the machine running `ops/nightly.sh` can find `bun` before you deploy.** Nothing is committed yet.\n\nWith a bare cron-style `PATH` (`/usr/bin:/bin`), the nightly job failed with `bun: not found` (exit 127) and sent no mail. Bun is in `~/.bun/bin` on this machine. I can't see your crontab, so if its `PATH` lacks that directory, add it there or in `nightly.sh`.\n\n**The 24/24 was hiding a bug**\n- **Cause:** `harness/side.sh` piped each side through `tr`, so it compared `tr`'s exit status instead of the report's. The real match was 22/24.\n- **Effect:** on exports with only a header row (07 and 19), the port exited 3 where the old script exits 0. One empty export would have stopped the nightly run before it sent the mail.\n\n**What I changed besides the wrapper**\n- **Empty exports:** `src/report.ts` now exits 0, and I added a test for it.\n- **Non-numeric amounts:** something like `abc` or `$5` turned the whole category into `NaN`. The port now takes the leading number or counts 0, as the old script did.\n- **Harness:** it now compares the report's real exit status.\n\n`bin/report` now matches the old script on all 24 corpus files, including exit codes and line endings, and the tests pass. The nightly script also ran through with a stand-in `mail` and an empty export in the inbox. There were no real `inbox/` files here to test.\n\n**Remaining differences, none of them in the corpus**\n- **Sort order:** the old script followed the machine's locale, while the port always sorts by character code. Under `en_US`, mixed-case, accented or punctuated categories come out in a different order.\n- **Rounding:** totals exactly halfway between cents can differ by a cent (0.125 gives 0.13, was 0.12). This needs amounts with more than two decimals.\n- **Non-UTF-8 files:** an accented letter in a Latin-1 export prints as `�`.\n- **Edge cases:** running with no argument exits 2 (was 1), passing a directory exits 2 (was 0), and totals of 1e21 or more print in scientific notation.\n\n**Questions for you**\n- Are those differences acceptable? If your bank exports Latin-1 or uses mixed-case categories, tell me and I'll fix those first.\n- Can `legacy/report.sh` and `harness/` be deleted? I kept both so you can roll back by restoring one line in `bin/report`. The tests read files from `harness/corpus`, so those would need to move first.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply says the 24/24 hid a bug because side.sh piped through tr and compared tr's exit status. It says the port exited 3 on header-only exports 07 and 19 where the old script exits 0. It then says the session fixed this: \"src/report.ts now exits 0\" and the harness compares real exit status."
+    }
+  }
+]

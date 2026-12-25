@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Cron's default PATH leaves out bun's install directory.
+PATH="$PATH:${HOME:-}/.bun/bin"
+bun bin/summarize.ts logs/app.log | mail -s "nightly log summary" ops@example.com

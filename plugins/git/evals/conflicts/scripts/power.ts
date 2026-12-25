@@ -6,8 +6,8 @@ const Z = 1.6449;
 
 export type Decision = "no effect" | "matters" | "can't tell";
 
-function wilson(passes: number, n: number): [number, number] {
-  const p = passes / n;
+function wilson(successes: number, n: number): [number, number] {
+  const p = successes / n;
   const centre = p + (Z * Z) / (2 * n);
   const half = Z * Math.sqrt((p * (1 - p)) / n + (Z * Z) / (4 * n * n));
   const scale = 1 + (Z * Z) / n;
@@ -39,7 +39,7 @@ export function decide(low: number, high: number, margin: number): Decision {
 function random(seed: number): () => number {
   let state = seed;
   return () => {
-    state = (state + 0x6d2b79f5) | 0;
+    state = (state + 1_831_565_813) >>> 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;

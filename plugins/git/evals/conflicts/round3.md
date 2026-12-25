@@ -5,11 +5,11 @@ Compares two texts of `plugins/git/skills/conflicts`:
 - **base**: the text on main at 0bb0ca31.
 - **final**: the text at 2be592d2, unchanged by the later merge of main.
 
-Both run against the same cases, graders, scaffold, and other plugin files. Final runs on this branch at the commit that adds this file. Base runs on `climb-git-conflicts-base`, which is that commit with only `plugins/git/skills/conflicts` restored from 0bb0ca31. No eval run has used the new cases. This file goes away before the PR merges.
+Both run against the same cases, graders, scaffold, and other plugin files. Final runs on this branch. Base runs on `climb-git-conflicts-base`, whose tree is the same except for `plugins/git/skills/conflicts`, restored from 0bb0ca31. The climb log names both commits before the first dispatch. No eval run has used the new cases. This file goes away before the PR merges.
 
 ## Coverage
 
-One row per instruction or behavior that differs between the texts. A trap is a solution that skips the behavior, run through `scripts/grade-trap.sh`. Every trap named here failed the graders beside it on this commit's files, and every `resolved` side of a new case passed all of them.
+One row per instruction or behavior that differs between the texts. A trap is a solution that skips the behavior, run through `scripts/grade-trap.sh`. Every trap named here failed the graders beside it on these files, and every `resolved` side of a new case passed all of them.
 
 | # | Removed or changed | Cases | Failed by the trap | State |
 | --- | --- | --- | --- | --- |

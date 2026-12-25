@@ -1,0 +1,11 @@
+{
+  "name": "ledger",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "bun scripts/lint.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test",
+    "build": "tsc -p tsconfig.build.json"
+  }
+}

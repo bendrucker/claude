@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the response recorded for these arguments
+# (KEY.tsv is stdout, KEY.exit a failing exit code). A call with no recording is logged to
+# $CARRIER_MISSES, which fails the harness: ship hides carrier errors, so both sides would agree.
+dir=$(dirname "$0")/responses
+key=$(IFS=-; echo "$*")
+if [ -f "$dir/$key.exit" ]; then
+  exit "$(cat "$dir/$key.exit")"
+fi
+if [ -f "$dir/$key.tsv" ]; then
+  cat "$dir/$key.tsv"
+  exit 0
+fi
+[ -z "${CARRIER_MISSES:-}" ] || echo "$*" >> "$CARRIER_MISSES"
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

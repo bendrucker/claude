@@ -1,0 +1,1 @@
+{ "name": "hours", "type": "module", "private": true, "scripts": { "test": "bun test", "serve": "bun src/api.ts" } }

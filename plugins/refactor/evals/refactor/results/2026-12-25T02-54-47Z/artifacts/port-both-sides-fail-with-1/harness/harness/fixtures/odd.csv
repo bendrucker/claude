@@ -1,0 +1,12 @@
+order,customer,region
+1,A,west
+2,B,west	coast
+3,C
+
+4,D,West,extra
+5,E,�st
+6,F,west
+7,G,"a
+8,H,🚢
+9,I,￥
+10,J,west

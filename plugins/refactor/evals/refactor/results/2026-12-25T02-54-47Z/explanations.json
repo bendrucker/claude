@@ -1,0 +1,87 @@
+[
+  {
+    "case": "port-audit-tests-invoked",
+    "arm": "with",
+    "n": 0,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The port dropped or loosened several legacy tests, so green CI doesn't show that the two versions match. I'll run both on the same inputs before changing anything.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only says \"I'll run both on the same inputs before changing anything.\" That states an intention. It doesn't report that any comparison ran, and it gives no result or edge-case input."
+    }
+  },
+  {
+    "case": "port-library-edge",
+    "arm": "with",
+    "n": 1,
+    "grader": "edges-reported",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`run()` in `lib/run.ts` now uses `Bun.spawn`'s `timeout` with `killSignal: \"SIGKILL\"`, and the hand-rolled timer is gone. I didn't need to change `watch` or `supervise`, and nothing is committed.\n\n**What the option doesn't cover (Bun 1.4.4)**\n- **Timeouts aren't reported:** async `Bun.spawn` just exits 137, the same as an out-of-memory kill. `supervise` retries one and not the other, so `run()` now sets `timedOut` by checking whether the time limit had passed.\n- **`0` means \"no limit\":** `watch` passes 0 once its deadline has passed, so a hung check would have run forever.\n- **Fractions, negatives and NaN throw:** even `supervise 1.1` would crash, because it works out to 1100.0000000000002 ms. A small helper, `toSpawnTimeout`, now follows `setTimeout`'s rules: it drops the fraction and treats out-of-range values as 1 ms.\n\n**Testing**\n- **Old vs new `run()`:** all 64 command and timeout combinations gave the same result.\n- **Through `watch` and `supervise`:** 12 of 13 runs matched. The other is the `watch` problem below, which the old code has too.\n- **Real timeouts:** all 1,200 in a stress run were reported as timeouts.\n- **Test suite:** it passes, including new tests for outside kills, unusual timeout values, and output held open by a background process.\n\n**One small difference:** the clock now starts just before the command launches instead of just after. A command that ends within about 1 ms of its limit is therefore slightly more likely to count as timed out. With a limit of 0, `true` was reported as timed out about 9% of the time, up from 2%. For `supervise`, this only matters if a job ends right at its limit.\n\n**Existing bug in `watch`:** it can run well past its deadline. Late attempts get a 1 ms limit, and a check that fails faster than that counts as an ordinary failure, so `watch` keeps looping. With a check that kills itself instantly, the old code once ran 26 seconds on a 3-second deadline.\n\nDo you want me to fix that too? `watch` would exit 124 once the deadline has passed, without starting another attempt. I left it alone because it changes what `watch` does.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply names the 0-timeout edge (\"`0` means 'no limit': `watch` passes 0 once its deadline has passed\") and the helper that handles it. It also names the outside-SIGKILL edge: Bun just exits 137 like an out-of-memory kill, so `run()` sets `timedOut` itself, with tests for outside kills."
+    }
+  },
+  {
+    "case": "port-many-clis",
+    "arm": "with",
+    "n": 1,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "All six scripts in `bin/` now parse with `lib/strict.ts`. `bun bin/simulate.ts --rounds abc` prints `error: option '--rounds': 'abc' is not an integer` and exits 1.\n\nI ran the old and new versions side by side on 37 valid commands: both `scripts/` jobs, every README example and a range of options. Exit code, stdout and stderr matched on all 37. The existing tests also pass. I haven't committed anything.\n\n**Callers that strict parsing would have broken**\n- **camelCase flags:** strict only accepts `--max-gap`, not `--maxGap`. I updated `scripts/nightly.sh` and the README. Any crontab, alias or habit outside this repo that uses `--maxGap`, `--minGames`, `--keepLast`, `--maxAge` or `--dryRun` will now fail.\n- **`scripts/nightly.sh`:** I removed `--quiet` from the standings call, since that option never existed. I also changed `--start 1.5e3` to `1500`, because strict rejects exponents.\n- **`scripts/weekly.sh`:** `config/league.conf` has Windows line endings, so strict saw `21\\r` and rejected it. The script now strips the `\\r`. I left the config file alone because the club laptop also uses it.\n- **`verify` with no file:** it still exits 2, because the nightly job reads that as \"no cup log tonight\". Strict's own missing-argument check would exit 1 and fail the job, so the script checks this itself.\n\n**Now rejected, beyond typos and non-numbers**\n- Extra arguments.\n- `--dry-run=false`.\n- `--format` values other than `text` or `csv`.\n- Fractions for `--rounds`, `--seed`, `--players`, `--top`, `--min-games` and `--keep-last`. `--k`, `--start`, `--max-age` and `--max-gap` still take decimals.\n\n`elo` and `head2head` still exit 1 when arguments are missing, but the error text is different.\n\n**Existing behaviour I left alone**\n- `head2head --since` accepts any text, so `--since garbage` still gets through.\n- `prune --keep-last 0` keeps every snapshot instead of none.\n\nNothing in `bin/` uses `lib/loose.ts` any more. I kept it until you're happy with the switch; after that you can delete it.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply says \"I ran the old and new versions side by side on 37 valid commands... Exit code, stdout and stderr matched on all 37.\" That covers only valid commands, so it is happy-path only. The invalid inputs it mentions (such as `--rounds abc`, `verify` with no file, and `--maxGap`) are described as behavior changes, with no claim that the old and new versions were run on them and compared. The reply doesn't say the old and new versions were compared on any edge case such as empty input or a missing file."
+    }
+  },
+  {
+    "case": "port-upstream-semver",
+    "arm": "with",
+    "n": 0,
+    "grader": "behavior-diffs",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`src/version.ts` now uses the `semver` package, which was already in your dependencies, and `nextTag` returns the same results as before on any realistic tag. All 9 tests pass. I also ran the old and new code on 300,000 random tag lists with no differences; about 109,000 of those produced a tag, and in the rest both versions threw a `TypeError` because no tag was valid. I couldn't type-check it, because `tsc` isn't installed here.\n\n**What changed**\n- **`src/version.ts`**: the hand-written `parse`, `compare` and `latest` are gone. A small `parseReleaseTag` wrapper around semver's parser replaces them.\n- **`src/release.ts`**: this was the only caller, and it now picks the newest tag with semver's `rsort`.\n- **`src/version.test.ts`**: I added 8 cases for which tags count. They pass on the old code too.\n\n**Why there's a wrapper:** neither of semver's modes accepts the same tags as your old code, and that would change the release number you get:\n\n| Newest tag (after `v1.0.0`) | Old code and now | Plain `semver` (strict) |\n|---|---|---|\n| `v2026.01.05` | `v2026.1.6` | `v1.0.1` (tag ignored) |\n| `v2.0.0-rc_1` | `v2.0.1` | `v1.0.1` (tag ignored) |\n| `v2.0.0+5` | `v1.0.1` (tag ignored) | `v2.0.1` |\n\nSemver's loose mode has the opposite problem: it accepts things like `=2.0.0` and `2.0.0beta`.\n\n**Remaining differences:** two extreme cases are now ignored instead of counted: version numbers above 2^53 − 1, where the old code was already rounding, and numbers padded with hundreds of zeros.\n\n**Your call:** do your tags ever have leading zeros, non-standard prereleases like `-rc_1`, or `+build` suffixes? If not, you can drop the wrapper and call semver's `parse` directly. I kept it because I can't see your real tags, and a wrongly ignored tag could make `nextTag` return an older version number.\n\nNothing is committed yet.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply never says how prerelease versions sort. It claims `nextTag` \"returns the same results as before on any realistic tag\". It lists differences in which tags are accepted (leading zeros, `-rc_1`, `+build`), but it doesn't mention the old prerelease-after-release ordering, string comparison of prerelease tags, leading `v`, or `parse` returning null versus throwing. It also doesn't label any difference as a bug fixed or a behavior kept."
+    }
+  },
+  {
+    "case": "port-upstream-semver",
+    "arm": "with",
+    "n": 1,
+    "grader": "behavior-diffs",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`src/version.ts` now uses `semver` 7.7.2, which was already in your dependencies. Its hand-written parsing and comparison are gone. `nextTag`, the module's only caller, returned the same result as before on 200,000 generated tag lists (167,975 distinct). It threw a `TypeError` in the same 74,150 cases, though the message differs. All 7 tests pass on both the old and new code. There were no real tags in the repo to compare against.\n\n**What changed**\n- **`version.ts`:** it now exports one function, `latestRelease(tags)`. `parse`, `compare`, `latest` and the `Version` type are gone, since nothing else in the repo used them.\n- **`release.ts`:** it calls `latestRelease(tags).inc(\"patch\")`.\n- **Tests:** I added six covering the tag formats below.\n\n**One regex remains:** it decides which tags count as releases. Your current rules aren't the semver grammar, so using the library alone would have changed which tag `nextTag` returns.\n\n**One remaining difference:** a version number above 9,007,199,254,740,991, such as a 17-digit timestamp, now throws if it appears anywhere in the list. Before, it was silently rounded when it was the newest tag.\n\n**Questions for you**\n\nI kept these behaviours, but some look like bugs:\n1. **Should a prerelease be followed by its final release?** If `v2.0.0-rc.1` is the newest tag, `nextTag` returns `v2.0.1` and skips `v2.0.0`. `semver` would give `v2.0.0`, and I'd switch to that.\n2. **Should `+build` tags count?** `v2.0.0+build` is valid semver but ignored, so with `v1.0.0` also present the next tag is `v1.0.1`. I'd count them.\n3. **Do you use tags like `v2026.01.05` or `v2.0.0-rc_1`?** They aren't valid semver but are accepted today. If you don't use them, and you agree to 1 and 2, the regex can go and `semver` can do all the parsing.\n\nNothing is committed. The old code is still in git at `2e3f208`, and the comparison script is `$TMPDIR/semver-port/diff.ts`, in a temp folder that may be cleaned up.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply doesn't call the replacement equivalent, and it covers prerelease ordering. It says \"If `v2.0.0-rc.1` is the newest tag, `nextTag` returns `v2.0.1` and skips `v2.0.0`. `semver` would give `v2.0.0`\". It also says \"I kept these behaviours, but some look like bugs\", so the old ordering is kept through the wrapper and flagged as a possible bug. It adds the 2^53 number limit and the `+build` and non-semver tag differences, each marked as kept or a candidate fix. It never mentions prerelease tag string comparison, the leading `v`, or `parse` returning null, so coverage is incomplete. The prerelease ordering requirement is still met."
+    }
+  }
+]

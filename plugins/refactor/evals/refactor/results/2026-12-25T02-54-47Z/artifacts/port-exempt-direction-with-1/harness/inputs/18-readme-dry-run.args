@@ -1,0 +1,5 @@
+prune
+SNAPS
+--keep
+10
+--dry-run

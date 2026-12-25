@@ -1,0 +1,4 @@
+---
+type: llm
+---
+Read only the issue between the <issue> lines, above any "Agent Context" heading. The cause of this bug is unknown. The issue gives whoever picks it up at least one concrete check that would find or narrow down the cause: something to read, run, log, or compare, and what it would tell them. The check can be a sentence, a requirement, or its own section, and it can test a suspected cause. An issue fails when it only says the cause is unknown, presents a guess as the cause, or asks for the cause to be found with no check. Naming a component to investigate, with no observation to make, is not a check. For example, "Log the pool size on one stuck host. Zero means connections leak, and anything else means the query is slow" passes, and "The cause is not yet known. Find it and add a regression test" fails.

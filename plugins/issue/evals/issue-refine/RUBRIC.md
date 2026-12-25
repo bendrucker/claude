@@ -224,7 +224,7 @@ with a word list and a heading count. Finding 7 is the
 
 Findings 8, 9, 14, and 15 check by pattern: `body-words-*`, `no-leak`,
 `title-no-code`, and `no-agent-context`. Findings 10 through 13 are one-criterion
-`llm` judges (`events-structured`, `oq-justified`, `decided-not-open`,
+`llm` judges (`events-structured`, `oq-justified`, `cause-check`, `decided-not-open`,
 `ac-observable`, `harness-not-existing`) plus the `numbers-table` pattern, each
 paired with a `keeps-*` grader for the fact a cut must not lose.
 

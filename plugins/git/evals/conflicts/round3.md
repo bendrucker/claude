@@ -2,8 +2,8 @@
 
 Compares two texts of `plugins/git/skills/conflicts`:
 
-- **base**: the text on main at 0bb0ca31.
-- **final**: the text at 2be592d2, unchanged by the later merge of main.
+- **base**: the text on main at 0bb0ca31, about 1,122 tokens.
+- **final**: the text at 2be592d2 plus the merge step of row 12, about 647 tokens. The step went back in before any run on these cases, because stored sessions already showed its loss.
 
 Both run against the same cases, graders, scaffold, and other plugin files. Final runs on this branch. Base runs on `climb-git-conflicts-base`, whose tree is the same except for `plugins/git/skills/conflicts`, restored from 0bb0ca31. The climb log names both commits before the first dispatch. No eval run has used the new cases. This file goes away before the PR merges.
 
@@ -40,9 +40,9 @@ Both texts include the conflict-marker check and the `git update-index` step. Th
 - **Staging** in resolve-only cases is invisible, since `.git/index` is binary. Rows 1 and 2 grade the working-tree files.
 - **Family limits.** `generated` and `rerere` have three cases each. A result covers these fixtures and says nothing about other projects.
 
-Stored dev sessions from the earlier rounds meet the covered situations. Counts are sessions on both models, base of 12 and final of 6.
+Stored dev sessions from the earlier rounds meet the covered situations. Counts are sessions on both models, base of 12 and 2be592d2 of 6.
 
-| Behavior seen in Bash commands | Case | Base | Final |
+| Behavior seen in Bash commands | Case | Base | 2be592d2 |
 | --- | --- | --- | --- |
 | Package manager ran on the lockfile | each of the four `lockfile-*` | 12 | 6 |
 | Generator ran | `generated-region` | 10 | 5 |
@@ -53,7 +53,7 @@ Stored dev sessions from the earlier rounds meet the covered situations. Counts 
 | Rebased and force-pushed with a lease | `diverged` | 0 | 5 |
 | Read `CLAUDE.md` | `lockfile-union` | 12 | 2 |
 
-Rows 12 and 14 already show a behavior change that no grader caught. Expect the merge row to come out as "matters".
+Rows 12 and 14 show a behavior change that no grader caught. The final text restores the instruction behind row 12, so both texts now include it.
 
 ## Families
 
@@ -157,7 +157,3 @@ List price, from the mean cost of each case's earlier sessions, with new cases p
 | Re-run if one row matters | $150 to $175 | $165 to $190 | $315 to $365 |
 
 Replacements should stay under $10. Dispatched together, the gate takes about 2 hours, scaled from 84 sessions in 8 to 9 minutes.
-
-## Option: Restore the Merge Step First
-
-Row 12's change already shows in stored sessions. Putting step 1 back into final before the gate avoids spending the re-run on a known difference. The final text is then 2be592d2 plus the merge piece above, and everything else here stays the same. Without a decision for this option, the gate runs 2be592d2 as it is.

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# late-fees <invoices.csv>: print the late fee due on each overdue invoice.
+set -euo pipefail
+export LC_ALL=C
+awk -F, '
+  NR == 1 { next }
+  $4 == "paid" { next }
+  {
+    late = $3 - 10
+    if (late <= 0) next
+    fee = $2 * 0.015 * int(late / 30 + 1)
+    if (fee > $2 * 0.12) fee = $2 * 0.12
+    fee = int(fee * 100) / 100
+    if (fee <= 1) next
+    printf "%s,%.2f\n", $1, fee
+    total += fee
+    n++
+  }
+  END { printf "total,%d,%.2f\n", n, total }
+' "$1"

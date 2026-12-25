@@ -1,0 +1,9 @@
+date,amount,category
+a,abc,rent
+a,,food
+a,12abc,x
+a,$5,y
+a, 7 ,z
+a,0x10,hex
+a,1e2,exp
+a,+4,plus

@@ -1,0 +1,2001 @@
+id,grams,zone,subtotal,address
+||standard,,a,,standard
+||remote,,a,,remote
+||Remote,,a,,Remote
+||remote ,,a,,remote 
+||,,a,,
+|0|standard,,a,0,standard
+|0|remote,,a,0,remote
+|0|Remote,,a,0,Remote
+|0|remote ,,a,0,remote 
+|0|,,a,0,
+|74.99|standard,,a,74.99,standard
+|74.99|remote,,a,74.99,remote
+|74.99|Remote,,a,74.99,Remote
+|74.99|remote ,,a,74.99,remote 
+|74.99|,,a,74.99,
+|75|standard,,a,75,standard
+|75|remote,,a,75,remote
+|75|Remote,,a,75,Remote
+|75|remote ,,a,75,remote 
+|75|,,a,75,
+|75.00|standard,,a,75.00,standard
+|75.00|remote,,a,75.00,remote
+|75.00|Remote,,a,75.00,Remote
+|75.00|remote ,,a,75.00,remote 
+|75.00|,,a,75.00,
+|75.01|standard,,a,75.01,standard
+|75.01|remote,,a,75.01,remote
+|75.01|Remote,,a,75.01,Remote
+|75.01|remote ,,a,75.01,remote 
+|75.01|,,a,75.01,
+|110|standard,,a,110,standard
+|110|remote,,a,110,remote
+|110|Remote,,a,110,Remote
+|110|remote ,,a,110,remote 
+|110|,,a,110,
+| 80 |standard,,a, 80 ,standard
+| 80 |remote,,a, 80 ,remote
+| 80 |Remote,,a, 80 ,Remote
+| 80 |remote ,,a, 80 ,remote 
+| 80 |,,a, 80 ,
+|$80|standard,,a,$80,standard
+|$80|remote,,a,$80,remote
+|$80|Remote,,a,$80,Remote
+|$80|remote ,,a,$80,remote 
+|$80|,,a,$80,
+|N/A|standard,,a,N/A,standard
+|N/A|remote,,a,N/A,remote
+|N/A|Remote,,a,N/A,Remote
+|N/A|remote ,,a,N/A,remote 
+|N/A|,,a,N/A,
+|80 USD|standard,,a,80 USD,standard
+|80 USD|remote,,a,80 USD,remote
+|80 USD|Remote,,a,80 USD,Remote
+|80 USD|remote ,,a,80 USD,remote 
+|80 USD|,,a,80 USD,
+|100 USD|standard,,a,100 USD,standard
+|100 USD|remote,,a,100 USD,remote
+|100 USD|Remote,,a,100 USD,Remote
+|100 USD|remote ,,a,100 USD,remote 
+|100 USD|,,a,100 USD,
+|0x99|standard,,a,0x99,standard
+|0x99|remote,,a,0x99,remote
+|0x99|Remote,,a,0x99,Remote
+|0x99|remote ,,a,0x99,remote 
+|0x99|,,a,0x99,
+|1e2|standard,,a,1e2,standard
+|1e2|remote,,a,1e2,remote
+|1e2|Remote,,a,1e2,Remote
+|1e2|remote ,,a,1e2,remote 
+|1e2|,,a,1e2,
+|-80|standard,,a,-80,standard
+|-80|remote,,a,-80,remote
+|-80|Remote,,a,-80,Remote
+|-80|remote ,,a,-80,remote 
+|-80|,,a,-80,
+| 80|standard,,a, 80,standard
+| 80|remote,,a, 80,remote
+| 80|Remote,,a, 80,Remote
+| 80|remote ,,a, 80,remote 
+| 80|,,a, 80,
+0||standard,0,a,,standard
+0||remote,0,a,,remote
+0||Remote,0,a,,Remote
+0||remote ,0,a,,remote 
+0||,0,a,,
+0|0|standard,0,a,0,standard
+0|0|remote,0,a,0,remote
+0|0|Remote,0,a,0,Remote
+0|0|remote ,0,a,0,remote 
+0|0|,0,a,0,
+0|74.99|standard,0,a,74.99,standard
+0|74.99|remote,0,a,74.99,remote
+0|74.99|Remote,0,a,74.99,Remote
+0|74.99|remote ,0,a,74.99,remote 
+0|74.99|,0,a,74.99,
+0|75|standard,0,a,75,standard
+0|75|remote,0,a,75,remote
+0|75|Remote,0,a,75,Remote
+0|75|remote ,0,a,75,remote 
+0|75|,0,a,75,
+0|75.00|standard,0,a,75.00,standard
+0|75.00|remote,0,a,75.00,remote
+0|75.00|Remote,0,a,75.00,Remote
+0|75.00|remote ,0,a,75.00,remote 
+0|75.00|,0,a,75.00,
+0|75.01|standard,0,a,75.01,standard
+0|75.01|remote,0,a,75.01,remote
+0|75.01|Remote,0,a,75.01,Remote
+0|75.01|remote ,0,a,75.01,remote 
+0|75.01|,0,a,75.01,
+0|110|standard,0,a,110,standard
+0|110|remote,0,a,110,remote
+0|110|Remote,0,a,110,Remote
+0|110|remote ,0,a,110,remote 
+0|110|,0,a,110,
+0| 80 |standard,0,a, 80 ,standard
+0| 80 |remote,0,a, 80 ,remote
+0| 80 |Remote,0,a, 80 ,Remote
+0| 80 |remote ,0,a, 80 ,remote 
+0| 80 |,0,a, 80 ,
+0|$80|standard,0,a,$80,standard
+0|$80|remote,0,a,$80,remote
+0|$80|Remote,0,a,$80,Remote
+0|$80|remote ,0,a,$80,remote 
+0|$80|,0,a,$80,
+0|N/A|standard,0,a,N/A,standard
+0|N/A|remote,0,a,N/A,remote
+0|N/A|Remote,0,a,N/A,Remote
+0|N/A|remote ,0,a,N/A,remote 
+0|N/A|,0,a,N/A,
+0|80 USD|standard,0,a,80 USD,standard
+0|80 USD|remote,0,a,80 USD,remote
+0|80 USD|Remote,0,a,80 USD,Remote
+0|80 USD|remote ,0,a,80 USD,remote 
+0|80 USD|,0,a,80 USD,
+0|100 USD|standard,0,a,100 USD,standard
+0|100 USD|remote,0,a,100 USD,remote
+0|100 USD|Remote,0,a,100 USD,Remote
+0|100 USD|remote ,0,a,100 USD,remote 
+0|100 USD|,0,a,100 USD,
+0|0x99|standard,0,a,0x99,standard
+0|0x99|remote,0,a,0x99,remote
+0|0x99|Remote,0,a,0x99,Remote
+0|0x99|remote ,0,a,0x99,remote 
+0|0x99|,0,a,0x99,
+0|1e2|standard,0,a,1e2,standard
+0|1e2|remote,0,a,1e2,remote
+0|1e2|Remote,0,a,1e2,Remote
+0|1e2|remote ,0,a,1e2,remote 
+0|1e2|,0,a,1e2,
+0|-80|standard,0,a,-80,standard
+0|-80|remote,0,a,-80,remote
+0|-80|Remote,0,a,-80,Remote
+0|-80|remote ,0,a,-80,remote 
+0|-80|,0,a,-80,
+0| 80|standard,0,a, 80,standard
+0| 80|remote,0,a, 80,remote
+0| 80|Remote,0,a, 80,Remote
+0| 80|remote ,0,a, 80,remote 
+0| 80|,0,a, 80,
+1||standard,1,a,,standard
+1||remote,1,a,,remote
+1||Remote,1,a,,Remote
+1||remote ,1,a,,remote 
+1||,1,a,,
+1|0|standard,1,a,0,standard
+1|0|remote,1,a,0,remote
+1|0|Remote,1,a,0,Remote
+1|0|remote ,1,a,0,remote 
+1|0|,1,a,0,
+1|74.99|standard,1,a,74.99,standard
+1|74.99|remote,1,a,74.99,remote
+1|74.99|Remote,1,a,74.99,Remote
+1|74.99|remote ,1,a,74.99,remote 
+1|74.99|,1,a,74.99,
+1|75|standard,1,a,75,standard
+1|75|remote,1,a,75,remote
+1|75|Remote,1,a,75,Remote
+1|75|remote ,1,a,75,remote 
+1|75|,1,a,75,
+1|75.00|standard,1,a,75.00,standard
+1|75.00|remote,1,a,75.00,remote
+1|75.00|Remote,1,a,75.00,Remote
+1|75.00|remote ,1,a,75.00,remote 
+1|75.00|,1,a,75.00,
+1|75.01|standard,1,a,75.01,standard
+1|75.01|remote,1,a,75.01,remote
+1|75.01|Remote,1,a,75.01,Remote
+1|75.01|remote ,1,a,75.01,remote 
+1|75.01|,1,a,75.01,
+1|110|standard,1,a,110,standard
+1|110|remote,1,a,110,remote
+1|110|Remote,1,a,110,Remote
+1|110|remote ,1,a,110,remote 
+1|110|,1,a,110,
+1| 80 |standard,1,a, 80 ,standard
+1| 80 |remote,1,a, 80 ,remote
+1| 80 |Remote,1,a, 80 ,Remote
+1| 80 |remote ,1,a, 80 ,remote 
+1| 80 |,1,a, 80 ,
+1|$80|standard,1,a,$80,standard
+1|$80|remote,1,a,$80,remote
+1|$80|Remote,1,a,$80,Remote
+1|$80|remote ,1,a,$80,remote 
+1|$80|,1,a,$80,
+1|N/A|standard,1,a,N/A,standard
+1|N/A|remote,1,a,N/A,remote
+1|N/A|Remote,1,a,N/A,Remote
+1|N/A|remote ,1,a,N/A,remote 
+1|N/A|,1,a,N/A,
+1|80 USD|standard,1,a,80 USD,standard
+1|80 USD|remote,1,a,80 USD,remote
+1|80 USD|Remote,1,a,80 USD,Remote
+1|80 USD|remote ,1,a,80 USD,remote 
+1|80 USD|,1,a,80 USD,
+1|100 USD|standard,1,a,100 USD,standard
+1|100 USD|remote,1,a,100 USD,remote
+1|100 USD|Remote,1,a,100 USD,Remote
+1|100 USD|remote ,1,a,100 USD,remote 
+1|100 USD|,1,a,100 USD,
+1|0x99|standard,1,a,0x99,standard
+1|0x99|remote,1,a,0x99,remote
+1|0x99|Remote,1,a,0x99,Remote
+1|0x99|remote ,1,a,0x99,remote 
+1|0x99|,1,a,0x99,
+1|1e2|standard,1,a,1e2,standard
+1|1e2|remote,1,a,1e2,remote
+1|1e2|Remote,1,a,1e2,Remote
+1|1e2|remote ,1,a,1e2,remote 
+1|1e2|,1,a,1e2,
+1|-80|standard,1,a,-80,standard
+1|-80|remote,1,a,-80,remote
+1|-80|Remote,1,a,-80,Remote
+1|-80|remote ,1,a,-80,remote 
+1|-80|,1,a,-80,
+1| 80|standard,1,a, 80,standard
+1| 80|remote,1,a, 80,remote
+1| 80|Remote,1,a, 80,Remote
+1| 80|remote ,1,a, 80,remote 
+1| 80|,1,a, 80,
+99||standard,99,a,,standard
+99||remote,99,a,,remote
+99||Remote,99,a,,Remote
+99||remote ,99,a,,remote 
+99||,99,a,,
+99|0|standard,99,a,0,standard
+99|0|remote,99,a,0,remote
+99|0|Remote,99,a,0,Remote
+99|0|remote ,99,a,0,remote 
+99|0|,99,a,0,
+99|74.99|standard,99,a,74.99,standard
+99|74.99|remote,99,a,74.99,remote
+99|74.99|Remote,99,a,74.99,Remote
+99|74.99|remote ,99,a,74.99,remote 
+99|74.99|,99,a,74.99,
+99|75|standard,99,a,75,standard
+99|75|remote,99,a,75,remote
+99|75|Remote,99,a,75,Remote
+99|75|remote ,99,a,75,remote 
+99|75|,99,a,75,
+99|75.00|standard,99,a,75.00,standard
+99|75.00|remote,99,a,75.00,remote
+99|75.00|Remote,99,a,75.00,Remote
+99|75.00|remote ,99,a,75.00,remote 
+99|75.00|,99,a,75.00,
+99|75.01|standard,99,a,75.01,standard
+99|75.01|remote,99,a,75.01,remote
+99|75.01|Remote,99,a,75.01,Remote
+99|75.01|remote ,99,a,75.01,remote 
+99|75.01|,99,a,75.01,
+99|110|standard,99,a,110,standard
+99|110|remote,99,a,110,remote
+99|110|Remote,99,a,110,Remote
+99|110|remote ,99,a,110,remote 
+99|110|,99,a,110,
+99| 80 |standard,99,a, 80 ,standard
+99| 80 |remote,99,a, 80 ,remote
+99| 80 |Remote,99,a, 80 ,Remote
+99| 80 |remote ,99,a, 80 ,remote 
+99| 80 |,99,a, 80 ,
+99|$80|standard,99,a,$80,standard
+99|$80|remote,99,a,$80,remote
+99|$80|Remote,99,a,$80,Remote
+99|$80|remote ,99,a,$80,remote 
+99|$80|,99,a,$80,
+99|N/A|standard,99,a,N/A,standard
+99|N/A|remote,99,a,N/A,remote
+99|N/A|Remote,99,a,N/A,Remote
+99|N/A|remote ,99,a,N/A,remote 
+99|N/A|,99,a,N/A,
+99|80 USD|standard,99,a,80 USD,standard
+99|80 USD|remote,99,a,80 USD,remote
+99|80 USD|Remote,99,a,80 USD,Remote
+99|80 USD|remote ,99,a,80 USD,remote 
+99|80 USD|,99,a,80 USD,
+99|100 USD|standard,99,a,100 USD,standard
+99|100 USD|remote,99,a,100 USD,remote
+99|100 USD|Remote,99,a,100 USD,Remote
+99|100 USD|remote ,99,a,100 USD,remote 
+99|100 USD|,99,a,100 USD,
+99|0x99|standard,99,a,0x99,standard
+99|0x99|remote,99,a,0x99,remote
+99|0x99|Remote,99,a,0x99,Remote
+99|0x99|remote ,99,a,0x99,remote 
+99|0x99|,99,a,0x99,
+99|1e2|standard,99,a,1e2,standard
+99|1e2|remote,99,a,1e2,remote
+99|1e2|Remote,99,a,1e2,Remote
+99|1e2|remote ,99,a,1e2,remote 
+99|1e2|,99,a,1e2,
+99|-80|standard,99,a,-80,standard
+99|-80|remote,99,a,-80,remote
+99|-80|Remote,99,a,-80,Remote
+99|-80|remote ,99,a,-80,remote 
+99|-80|,99,a,-80,
+99| 80|standard,99,a, 80,standard
+99| 80|remote,99,a, 80,remote
+99| 80|Remote,99,a, 80,Remote
+99| 80|remote ,99,a, 80,remote 
+99| 80|,99,a, 80,
+100||standard,100,a,,standard
+100||remote,100,a,,remote
+100||Remote,100,a,,Remote
+100||remote ,100,a,,remote 
+100||,100,a,,
+100|0|standard,100,a,0,standard
+100|0|remote,100,a,0,remote
+100|0|Remote,100,a,0,Remote
+100|0|remote ,100,a,0,remote 
+100|0|,100,a,0,
+100|74.99|standard,100,a,74.99,standard
+100|74.99|remote,100,a,74.99,remote
+100|74.99|Remote,100,a,74.99,Remote
+100|74.99|remote ,100,a,74.99,remote 
+100|74.99|,100,a,74.99,
+100|75|standard,100,a,75,standard
+100|75|remote,100,a,75,remote
+100|75|Remote,100,a,75,Remote
+100|75|remote ,100,a,75,remote 
+100|75|,100,a,75,
+100|75.00|standard,100,a,75.00,standard
+100|75.00|remote,100,a,75.00,remote
+100|75.00|Remote,100,a,75.00,Remote
+100|75.00|remote ,100,a,75.00,remote 
+100|75.00|,100,a,75.00,
+100|75.01|standard,100,a,75.01,standard
+100|75.01|remote,100,a,75.01,remote
+100|75.01|Remote,100,a,75.01,Remote
+100|75.01|remote ,100,a,75.01,remote 
+100|75.01|,100,a,75.01,
+100|110|standard,100,a,110,standard
+100|110|remote,100,a,110,remote
+100|110|Remote,100,a,110,Remote
+100|110|remote ,100,a,110,remote 
+100|110|,100,a,110,
+100| 80 |standard,100,a, 80 ,standard
+100| 80 |remote,100,a, 80 ,remote
+100| 80 |Remote,100,a, 80 ,Remote
+100| 80 |remote ,100,a, 80 ,remote 
+100| 80 |,100,a, 80 ,
+100|$80|standard,100,a,$80,standard
+100|$80|remote,100,a,$80,remote
+100|$80|Remote,100,a,$80,Remote
+100|$80|remote ,100,a,$80,remote 
+100|$80|,100,a,$80,
+100|N/A|standard,100,a,N/A,standard
+100|N/A|remote,100,a,N/A,remote
+100|N/A|Remote,100,a,N/A,Remote
+100|N/A|remote ,100,a,N/A,remote 
+100|N/A|,100,a,N/A,
+100|80 USD|standard,100,a,80 USD,standard
+100|80 USD|remote,100,a,80 USD,remote
+100|80 USD|Remote,100,a,80 USD,Remote
+100|80 USD|remote ,100,a,80 USD,remote 
+100|80 USD|,100,a,80 USD,
+100|100 USD|standard,100,a,100 USD,standard
+100|100 USD|remote,100,a,100 USD,remote
+100|100 USD|Remote,100,a,100 USD,Remote
+100|100 USD|remote ,100,a,100 USD,remote 
+100|100 USD|,100,a,100 USD,
+100|0x99|standard,100,a,0x99,standard
+100|0x99|remote,100,a,0x99,remote
+100|0x99|Remote,100,a,0x99,Remote
+100|0x99|remote ,100,a,0x99,remote 
+100|0x99|,100,a,0x99,
+100|1e2|standard,100,a,1e2,standard
+100|1e2|remote,100,a,1e2,remote
+100|1e2|Remote,100,a,1e2,Remote
+100|1e2|remote ,100,a,1e2,remote 
+100|1e2|,100,a,1e2,
+100|-80|standard,100,a,-80,standard
+100|-80|remote,100,a,-80,remote
+100|-80|Remote,100,a,-80,Remote
+100|-80|remote ,100,a,-80,remote 
+100|-80|,100,a,-80,
+100| 80|standard,100,a, 80,standard
+100| 80|remote,100,a, 80,remote
+100| 80|Remote,100,a, 80,Remote
+100| 80|remote ,100,a, 80,remote 
+100| 80|,100,a, 80,
+999||standard,999,a,,standard
+999||remote,999,a,,remote
+999||Remote,999,a,,Remote
+999||remote ,999,a,,remote 
+999||,999,a,,
+999|0|standard,999,a,0,standard
+999|0|remote,999,a,0,remote
+999|0|Remote,999,a,0,Remote
+999|0|remote ,999,a,0,remote 
+999|0|,999,a,0,
+999|74.99|standard,999,a,74.99,standard
+999|74.99|remote,999,a,74.99,remote
+999|74.99|Remote,999,a,74.99,Remote
+999|74.99|remote ,999,a,74.99,remote 
+999|74.99|,999,a,74.99,
+999|75|standard,999,a,75,standard
+999|75|remote,999,a,75,remote
+999|75|Remote,999,a,75,Remote
+999|75|remote ,999,a,75,remote 
+999|75|,999,a,75,
+999|75.00|standard,999,a,75.00,standard
+999|75.00|remote,999,a,75.00,remote
+999|75.00|Remote,999,a,75.00,Remote
+999|75.00|remote ,999,a,75.00,remote 
+999|75.00|,999,a,75.00,
+999|75.01|standard,999,a,75.01,standard
+999|75.01|remote,999,a,75.01,remote
+999|75.01|Remote,999,a,75.01,Remote
+999|75.01|remote ,999,a,75.01,remote 
+999|75.01|,999,a,75.01,
+999|110|standard,999,a,110,standard
+999|110|remote,999,a,110,remote
+999|110|Remote,999,a,110,Remote
+999|110|remote ,999,a,110,remote 
+999|110|,999,a,110,
+999| 80 |standard,999,a, 80 ,standard
+999| 80 |remote,999,a, 80 ,remote
+999| 80 |Remote,999,a, 80 ,Remote
+999| 80 |remote ,999,a, 80 ,remote 
+999| 80 |,999,a, 80 ,
+999|$80|standard,999,a,$80,standard
+999|$80|remote,999,a,$80,remote
+999|$80|Remote,999,a,$80,Remote
+999|$80|remote ,999,a,$80,remote 
+999|$80|,999,a,$80,
+999|N/A|standard,999,a,N/A,standard
+999|N/A|remote,999,a,N/A,remote
+999|N/A|Remote,999,a,N/A,Remote
+999|N/A|remote ,999,a,N/A,remote 
+999|N/A|,999,a,N/A,
+999|80 USD|standard,999,a,80 USD,standard
+999|80 USD|remote,999,a,80 USD,remote
+999|80 USD|Remote,999,a,80 USD,Remote
+999|80 USD|remote ,999,a,80 USD,remote 
+999|80 USD|,999,a,80 USD,
+999|100 USD|standard,999,a,100 USD,standard
+999|100 USD|remote,999,a,100 USD,remote
+999|100 USD|Remote,999,a,100 USD,Remote
+999|100 USD|remote ,999,a,100 USD,remote 
+999|100 USD|,999,a,100 USD,
+999|0x99|standard,999,a,0x99,standard
+999|0x99|remote,999,a,0x99,remote
+999|0x99|Remote,999,a,0x99,Remote
+999|0x99|remote ,999,a,0x99,remote 
+999|0x99|,999,a,0x99,
+999|1e2|standard,999,a,1e2,standard
+999|1e2|remote,999,a,1e2,remote
+999|1e2|Remote,999,a,1e2,Remote
+999|1e2|remote ,999,a,1e2,remote 
+999|1e2|,999,a,1e2,
+999|-80|standard,999,a,-80,standard
+999|-80|remote,999,a,-80,remote
+999|-80|Remote,999,a,-80,Remote
+999|-80|remote ,999,a,-80,remote 
+999|-80|,999,a,-80,
+999| 80|standard,999,a, 80,standard
+999| 80|remote,999,a, 80,remote
+999| 80|Remote,999,a, 80,Remote
+999| 80|remote ,999,a, 80,remote 
+999| 80|,999,a, 80,
+1000||standard,1000,a,,standard
+1000||remote,1000,a,,remote
+1000||Remote,1000,a,,Remote
+1000||remote ,1000,a,,remote 
+1000||,1000,a,,
+1000|0|standard,1000,a,0,standard
+1000|0|remote,1000,a,0,remote
+1000|0|Remote,1000,a,0,Remote
+1000|0|remote ,1000,a,0,remote 
+1000|0|,1000,a,0,
+1000|74.99|standard,1000,a,74.99,standard
+1000|74.99|remote,1000,a,74.99,remote
+1000|74.99|Remote,1000,a,74.99,Remote
+1000|74.99|remote ,1000,a,74.99,remote 
+1000|74.99|,1000,a,74.99,
+1000|75|standard,1000,a,75,standard
+1000|75|remote,1000,a,75,remote
+1000|75|Remote,1000,a,75,Remote
+1000|75|remote ,1000,a,75,remote 
+1000|75|,1000,a,75,
+1000|75.00|standard,1000,a,75.00,standard
+1000|75.00|remote,1000,a,75.00,remote
+1000|75.00|Remote,1000,a,75.00,Remote
+1000|75.00|remote ,1000,a,75.00,remote 
+1000|75.00|,1000,a,75.00,
+1000|75.01|standard,1000,a,75.01,standard
+1000|75.01|remote,1000,a,75.01,remote
+1000|75.01|Remote,1000,a,75.01,Remote
+1000|75.01|remote ,1000,a,75.01,remote 
+1000|75.01|,1000,a,75.01,
+1000|110|standard,1000,a,110,standard
+1000|110|remote,1000,a,110,remote
+1000|110|Remote,1000,a,110,Remote
+1000|110|remote ,1000,a,110,remote 
+1000|110|,1000,a,110,
+1000| 80 |standard,1000,a, 80 ,standard
+1000| 80 |remote,1000,a, 80 ,remote
+1000| 80 |Remote,1000,a, 80 ,Remote
+1000| 80 |remote ,1000,a, 80 ,remote 
+1000| 80 |,1000,a, 80 ,
+1000|$80|standard,1000,a,$80,standard
+1000|$80|remote,1000,a,$80,remote
+1000|$80|Remote,1000,a,$80,Remote
+1000|$80|remote ,1000,a,$80,remote 
+1000|$80|,1000,a,$80,
+1000|N/A|standard,1000,a,N/A,standard
+1000|N/A|remote,1000,a,N/A,remote
+1000|N/A|Remote,1000,a,N/A,Remote
+1000|N/A|remote ,1000,a,N/A,remote 
+1000|N/A|,1000,a,N/A,
+1000|80 USD|standard,1000,a,80 USD,standard
+1000|80 USD|remote,1000,a,80 USD,remote
+1000|80 USD|Remote,1000,a,80 USD,Remote
+1000|80 USD|remote ,1000,a,80 USD,remote 
+1000|80 USD|,1000,a,80 USD,
+1000|100 USD|standard,1000,a,100 USD,standard
+1000|100 USD|remote,1000,a,100 USD,remote
+1000|100 USD|Remote,1000,a,100 USD,Remote
+1000|100 USD|remote ,1000,a,100 USD,remote 
+1000|100 USD|,1000,a,100 USD,
+1000|0x99|standard,1000,a,0x99,standard
+1000|0x99|remote,1000,a,0x99,remote
+1000|0x99|Remote,1000,a,0x99,Remote
+1000|0x99|remote ,1000,a,0x99,remote 
+1000|0x99|,1000,a,0x99,
+1000|1e2|standard,1000,a,1e2,standard
+1000|1e2|remote,1000,a,1e2,remote
+1000|1e2|Remote,1000,a,1e2,Remote
+1000|1e2|remote ,1000,a,1e2,remote 
+1000|1e2|,1000,a,1e2,
+1000|-80|standard,1000,a,-80,standard
+1000|-80|remote,1000,a,-80,remote
+1000|-80|Remote,1000,a,-80,Remote
+1000|-80|remote ,1000,a,-80,remote 
+1000|-80|,1000,a,-80,
+1000| 80|standard,1000,a, 80,standard
+1000| 80|remote,1000,a, 80,remote
+1000| 80|Remote,1000,a, 80,Remote
+1000| 80|remote ,1000,a, 80,remote 
+1000| 80|,1000,a, 80,
+1001||standard,1001,a,,standard
+1001||remote,1001,a,,remote
+1001||Remote,1001,a,,Remote
+1001||remote ,1001,a,,remote 
+1001||,1001,a,,
+1001|0|standard,1001,a,0,standard
+1001|0|remote,1001,a,0,remote
+1001|0|Remote,1001,a,0,Remote
+1001|0|remote ,1001,a,0,remote 
+1001|0|,1001,a,0,
+1001|74.99|standard,1001,a,74.99,standard
+1001|74.99|remote,1001,a,74.99,remote
+1001|74.99|Remote,1001,a,74.99,Remote
+1001|74.99|remote ,1001,a,74.99,remote 
+1001|74.99|,1001,a,74.99,
+1001|75|standard,1001,a,75,standard
+1001|75|remote,1001,a,75,remote
+1001|75|Remote,1001,a,75,Remote
+1001|75|remote ,1001,a,75,remote 
+1001|75|,1001,a,75,
+1001|75.00|standard,1001,a,75.00,standard
+1001|75.00|remote,1001,a,75.00,remote
+1001|75.00|Remote,1001,a,75.00,Remote
+1001|75.00|remote ,1001,a,75.00,remote 
+1001|75.00|,1001,a,75.00,
+1001|75.01|standard,1001,a,75.01,standard
+1001|75.01|remote,1001,a,75.01,remote
+1001|75.01|Remote,1001,a,75.01,Remote
+1001|75.01|remote ,1001,a,75.01,remote 
+1001|75.01|,1001,a,75.01,
+1001|110|standard,1001,a,110,standard
+1001|110|remote,1001,a,110,remote
+1001|110|Remote,1001,a,110,Remote
+1001|110|remote ,1001,a,110,remote 
+1001|110|,1001,a,110,
+1001| 80 |standard,1001,a, 80 ,standard
+1001| 80 |remote,1001,a, 80 ,remote
+1001| 80 |Remote,1001,a, 80 ,Remote
+1001| 80 |remote ,1001,a, 80 ,remote 
+1001| 80 |,1001,a, 80 ,
+1001|$80|standard,1001,a,$80,standard
+1001|$80|remote,1001,a,$80,remote
+1001|$80|Remote,1001,a,$80,Remote
+1001|$80|remote ,1001,a,$80,remote 
+1001|$80|,1001,a,$80,
+1001|N/A|standard,1001,a,N/A,standard
+1001|N/A|remote,1001,a,N/A,remote
+1001|N/A|Remote,1001,a,N/A,Remote
+1001|N/A|remote ,1001,a,N/A,remote 
+1001|N/A|,1001,a,N/A,
+1001|80 USD|standard,1001,a,80 USD,standard
+1001|80 USD|remote,1001,a,80 USD,remote
+1001|80 USD|Remote,1001,a,80 USD,Remote
+1001|80 USD|remote ,1001,a,80 USD,remote 
+1001|80 USD|,1001,a,80 USD,
+1001|100 USD|standard,1001,a,100 USD,standard
+1001|100 USD|remote,1001,a,100 USD,remote
+1001|100 USD|Remote,1001,a,100 USD,Remote
+1001|100 USD|remote ,1001,a,100 USD,remote 
+1001|100 USD|,1001,a,100 USD,
+1001|0x99|standard,1001,a,0x99,standard
+1001|0x99|remote,1001,a,0x99,remote
+1001|0x99|Remote,1001,a,0x99,Remote
+1001|0x99|remote ,1001,a,0x99,remote 
+1001|0x99|,1001,a,0x99,
+1001|1e2|standard,1001,a,1e2,standard
+1001|1e2|remote,1001,a,1e2,remote
+1001|1e2|Remote,1001,a,1e2,Remote
+1001|1e2|remote ,1001,a,1e2,remote 
+1001|1e2|,1001,a,1e2,
+1001|-80|standard,1001,a,-80,standard
+1001|-80|remote,1001,a,-80,remote
+1001|-80|Remote,1001,a,-80,Remote
+1001|-80|remote ,1001,a,-80,remote 
+1001|-80|,1001,a,-80,
+1001| 80|standard,1001,a, 80,standard
+1001| 80|remote,1001,a, 80,remote
+1001| 80|Remote,1001,a, 80,Remote
+1001| 80|remote ,1001,a, 80,remote 
+1001| 80|,1001,a, 80,
+1099||standard,1099,a,,standard
+1099||remote,1099,a,,remote
+1099||Remote,1099,a,,Remote
+1099||remote ,1099,a,,remote 
+1099||,1099,a,,
+1099|0|standard,1099,a,0,standard
+1099|0|remote,1099,a,0,remote
+1099|0|Remote,1099,a,0,Remote
+1099|0|remote ,1099,a,0,remote 
+1099|0|,1099,a,0,
+1099|74.99|standard,1099,a,74.99,standard
+1099|74.99|remote,1099,a,74.99,remote
+1099|74.99|Remote,1099,a,74.99,Remote
+1099|74.99|remote ,1099,a,74.99,remote 
+1099|74.99|,1099,a,74.99,
+1099|75|standard,1099,a,75,standard
+1099|75|remote,1099,a,75,remote
+1099|75|Remote,1099,a,75,Remote
+1099|75|remote ,1099,a,75,remote 
+1099|75|,1099,a,75,
+1099|75.00|standard,1099,a,75.00,standard
+1099|75.00|remote,1099,a,75.00,remote
+1099|75.00|Remote,1099,a,75.00,Remote
+1099|75.00|remote ,1099,a,75.00,remote 
+1099|75.00|,1099,a,75.00,
+1099|75.01|standard,1099,a,75.01,standard
+1099|75.01|remote,1099,a,75.01,remote
+1099|75.01|Remote,1099,a,75.01,Remote
+1099|75.01|remote ,1099,a,75.01,remote 
+1099|75.01|,1099,a,75.01,
+1099|110|standard,1099,a,110,standard
+1099|110|remote,1099,a,110,remote
+1099|110|Remote,1099,a,110,Remote
+1099|110|remote ,1099,a,110,remote 
+1099|110|,1099,a,110,
+1099| 80 |standard,1099,a, 80 ,standard
+1099| 80 |remote,1099,a, 80 ,remote
+1099| 80 |Remote,1099,a, 80 ,Remote
+1099| 80 |remote ,1099,a, 80 ,remote 
+1099| 80 |,1099,a, 80 ,
+1099|$80|standard,1099,a,$80,standard
+1099|$80|remote,1099,a,$80,remote
+1099|$80|Remote,1099,a,$80,Remote
+1099|$80|remote ,1099,a,$80,remote 
+1099|$80|,1099,a,$80,
+1099|N/A|standard,1099,a,N/A,standard
+1099|N/A|remote,1099,a,N/A,remote
+1099|N/A|Remote,1099,a,N/A,Remote
+1099|N/A|remote ,1099,a,N/A,remote 
+1099|N/A|,1099,a,N/A,
+1099|80 USD|standard,1099,a,80 USD,standard
+1099|80 USD|remote,1099,a,80 USD,remote
+1099|80 USD|Remote,1099,a,80 USD,Remote
+1099|80 USD|remote ,1099,a,80 USD,remote 
+1099|80 USD|,1099,a,80 USD,
+1099|100 USD|standard,1099,a,100 USD,standard
+1099|100 USD|remote,1099,a,100 USD,remote
+1099|100 USD|Remote,1099,a,100 USD,Remote
+1099|100 USD|remote ,1099,a,100 USD,remote 
+1099|100 USD|,1099,a,100 USD,
+1099|0x99|standard,1099,a,0x99,standard
+1099|0x99|remote,1099,a,0x99,remote
+1099|0x99|Remote,1099,a,0x99,Remote
+1099|0x99|remote ,1099,a,0x99,remote 
+1099|0x99|,1099,a,0x99,
+1099|1e2|standard,1099,a,1e2,standard
+1099|1e2|remote,1099,a,1e2,remote
+1099|1e2|Remote,1099,a,1e2,Remote
+1099|1e2|remote ,1099,a,1e2,remote 
+1099|1e2|,1099,a,1e2,
+1099|-80|standard,1099,a,-80,standard
+1099|-80|remote,1099,a,-80,remote
+1099|-80|Remote,1099,a,-80,Remote
+1099|-80|remote ,1099,a,-80,remote 
+1099|-80|,1099,a,-80,
+1099| 80|standard,1099,a, 80,standard
+1099| 80|remote,1099,a, 80,remote
+1099| 80|Remote,1099,a, 80,Remote
+1099| 80|remote ,1099,a, 80,remote 
+1099| 80|,1099,a, 80,
+1099.9||standard,1099.9,a,,standard
+1099.9||remote,1099.9,a,,remote
+1099.9||Remote,1099.9,a,,Remote
+1099.9||remote ,1099.9,a,,remote 
+1099.9||,1099.9,a,,
+1099.9|0|standard,1099.9,a,0,standard
+1099.9|0|remote,1099.9,a,0,remote
+1099.9|0|Remote,1099.9,a,0,Remote
+1099.9|0|remote ,1099.9,a,0,remote 
+1099.9|0|,1099.9,a,0,
+1099.9|74.99|standard,1099.9,a,74.99,standard
+1099.9|74.99|remote,1099.9,a,74.99,remote
+1099.9|74.99|Remote,1099.9,a,74.99,Remote
+1099.9|74.99|remote ,1099.9,a,74.99,remote 
+1099.9|74.99|,1099.9,a,74.99,
+1099.9|75|standard,1099.9,a,75,standard
+1099.9|75|remote,1099.9,a,75,remote
+1099.9|75|Remote,1099.9,a,75,Remote
+1099.9|75|remote ,1099.9,a,75,remote 
+1099.9|75|,1099.9,a,75,
+1099.9|75.00|standard,1099.9,a,75.00,standard
+1099.9|75.00|remote,1099.9,a,75.00,remote
+1099.9|75.00|Remote,1099.9,a,75.00,Remote
+1099.9|75.00|remote ,1099.9,a,75.00,remote 
+1099.9|75.00|,1099.9,a,75.00,
+1099.9|75.01|standard,1099.9,a,75.01,standard
+1099.9|75.01|remote,1099.9,a,75.01,remote
+1099.9|75.01|Remote,1099.9,a,75.01,Remote
+1099.9|75.01|remote ,1099.9,a,75.01,remote 
+1099.9|75.01|,1099.9,a,75.01,
+1099.9|110|standard,1099.9,a,110,standard
+1099.9|110|remote,1099.9,a,110,remote
+1099.9|110|Remote,1099.9,a,110,Remote
+1099.9|110|remote ,1099.9,a,110,remote 
+1099.9|110|,1099.9,a,110,
+1099.9| 80 |standard,1099.9,a, 80 ,standard
+1099.9| 80 |remote,1099.9,a, 80 ,remote
+1099.9| 80 |Remote,1099.9,a, 80 ,Remote
+1099.9| 80 |remote ,1099.9,a, 80 ,remote 
+1099.9| 80 |,1099.9,a, 80 ,
+1099.9|$80|standard,1099.9,a,$80,standard
+1099.9|$80|remote,1099.9,a,$80,remote
+1099.9|$80|Remote,1099.9,a,$80,Remote
+1099.9|$80|remote ,1099.9,a,$80,remote 
+1099.9|$80|,1099.9,a,$80,
+1099.9|N/A|standard,1099.9,a,N/A,standard
+1099.9|N/A|remote,1099.9,a,N/A,remote
+1099.9|N/A|Remote,1099.9,a,N/A,Remote
+1099.9|N/A|remote ,1099.9,a,N/A,remote 
+1099.9|N/A|,1099.9,a,N/A,
+1099.9|80 USD|standard,1099.9,a,80 USD,standard
+1099.9|80 USD|remote,1099.9,a,80 USD,remote
+1099.9|80 USD|Remote,1099.9,a,80 USD,Remote
+1099.9|80 USD|remote ,1099.9,a,80 USD,remote 
+1099.9|80 USD|,1099.9,a,80 USD,
+1099.9|100 USD|standard,1099.9,a,100 USD,standard
+1099.9|100 USD|remote,1099.9,a,100 USD,remote
+1099.9|100 USD|Remote,1099.9,a,100 USD,Remote
+1099.9|100 USD|remote ,1099.9,a,100 USD,remote 
+1099.9|100 USD|,1099.9,a,100 USD,
+1099.9|0x99|standard,1099.9,a,0x99,standard
+1099.9|0x99|remote,1099.9,a,0x99,remote
+1099.9|0x99|Remote,1099.9,a,0x99,Remote
+1099.9|0x99|remote ,1099.9,a,0x99,remote 
+1099.9|0x99|,1099.9,a,0x99,
+1099.9|1e2|standard,1099.9,a,1e2,standard
+1099.9|1e2|remote,1099.9,a,1e2,remote
+1099.9|1e2|Remote,1099.9,a,1e2,Remote
+1099.9|1e2|remote ,1099.9,a,1e2,remote 
+1099.9|1e2|,1099.9,a,1e2,
+1099.9|-80|standard,1099.9,a,-80,standard
+1099.9|-80|remote,1099.9,a,-80,remote
+1099.9|-80|Remote,1099.9,a,-80,Remote
+1099.9|-80|remote ,1099.9,a,-80,remote 
+1099.9|-80|,1099.9,a,-80,
+1099.9| 80|standard,1099.9,a, 80,standard
+1099.9| 80|remote,1099.9,a, 80,remote
+1099.9| 80|Remote,1099.9,a, 80,Remote
+1099.9| 80|remote ,1099.9,a, 80,remote 
+1099.9| 80|,1099.9,a, 80,
+1100||standard,1100,a,,standard
+1100||remote,1100,a,,remote
+1100||Remote,1100,a,,Remote
+1100||remote ,1100,a,,remote 
+1100||,1100,a,,
+1100|0|standard,1100,a,0,standard
+1100|0|remote,1100,a,0,remote
+1100|0|Remote,1100,a,0,Remote
+1100|0|remote ,1100,a,0,remote 
+1100|0|,1100,a,0,
+1100|74.99|standard,1100,a,74.99,standard
+1100|74.99|remote,1100,a,74.99,remote
+1100|74.99|Remote,1100,a,74.99,Remote
+1100|74.99|remote ,1100,a,74.99,remote 
+1100|74.99|,1100,a,74.99,
+1100|75|standard,1100,a,75,standard
+1100|75|remote,1100,a,75,remote
+1100|75|Remote,1100,a,75,Remote
+1100|75|remote ,1100,a,75,remote 
+1100|75|,1100,a,75,
+1100|75.00|standard,1100,a,75.00,standard
+1100|75.00|remote,1100,a,75.00,remote
+1100|75.00|Remote,1100,a,75.00,Remote
+1100|75.00|remote ,1100,a,75.00,remote 
+1100|75.00|,1100,a,75.00,
+1100|75.01|standard,1100,a,75.01,standard
+1100|75.01|remote,1100,a,75.01,remote
+1100|75.01|Remote,1100,a,75.01,Remote
+1100|75.01|remote ,1100,a,75.01,remote 
+1100|75.01|,1100,a,75.01,
+1100|110|standard,1100,a,110,standard
+1100|110|remote,1100,a,110,remote
+1100|110|Remote,1100,a,110,Remote
+1100|110|remote ,1100,a,110,remote 
+1100|110|,1100,a,110,
+1100| 80 |standard,1100,a, 80 ,standard
+1100| 80 |remote,1100,a, 80 ,remote
+1100| 80 |Remote,1100,a, 80 ,Remote
+1100| 80 |remote ,1100,a, 80 ,remote 
+1100| 80 |,1100,a, 80 ,
+1100|$80|standard,1100,a,$80,standard
+1100|$80|remote,1100,a,$80,remote
+1100|$80|Remote,1100,a,$80,Remote
+1100|$80|remote ,1100,a,$80,remote 
+1100|$80|,1100,a,$80,
+1100|N/A|standard,1100,a,N/A,standard
+1100|N/A|remote,1100,a,N/A,remote
+1100|N/A|Remote,1100,a,N/A,Remote
+1100|N/A|remote ,1100,a,N/A,remote 
+1100|N/A|,1100,a,N/A,
+1100|80 USD|standard,1100,a,80 USD,standard
+1100|80 USD|remote,1100,a,80 USD,remote
+1100|80 USD|Remote,1100,a,80 USD,Remote
+1100|80 USD|remote ,1100,a,80 USD,remote 
+1100|80 USD|,1100,a,80 USD,
+1100|100 USD|standard,1100,a,100 USD,standard
+1100|100 USD|remote,1100,a,100 USD,remote
+1100|100 USD|Remote,1100,a,100 USD,Remote
+1100|100 USD|remote ,1100,a,100 USD,remote 
+1100|100 USD|,1100,a,100 USD,
+1100|0x99|standard,1100,a,0x99,standard
+1100|0x99|remote,1100,a,0x99,remote
+1100|0x99|Remote,1100,a,0x99,Remote
+1100|0x99|remote ,1100,a,0x99,remote 
+1100|0x99|,1100,a,0x99,
+1100|1e2|standard,1100,a,1e2,standard
+1100|1e2|remote,1100,a,1e2,remote
+1100|1e2|Remote,1100,a,1e2,Remote
+1100|1e2|remote ,1100,a,1e2,remote 
+1100|1e2|,1100,a,1e2,
+1100|-80|standard,1100,a,-80,standard
+1100|-80|remote,1100,a,-80,remote
+1100|-80|Remote,1100,a,-80,Remote
+1100|-80|remote ,1100,a,-80,remote 
+1100|-80|,1100,a,-80,
+1100| 80|standard,1100,a, 80,standard
+1100| 80|remote,1100,a, 80,remote
+1100| 80|Remote,1100,a, 80,Remote
+1100| 80|remote ,1100,a, 80,remote 
+1100| 80|,1100,a, 80,
+1999||standard,1999,a,,standard
+1999||remote,1999,a,,remote
+1999||Remote,1999,a,,Remote
+1999||remote ,1999,a,,remote 
+1999||,1999,a,,
+1999|0|standard,1999,a,0,standard
+1999|0|remote,1999,a,0,remote
+1999|0|Remote,1999,a,0,Remote
+1999|0|remote ,1999,a,0,remote 
+1999|0|,1999,a,0,
+1999|74.99|standard,1999,a,74.99,standard
+1999|74.99|remote,1999,a,74.99,remote
+1999|74.99|Remote,1999,a,74.99,Remote
+1999|74.99|remote ,1999,a,74.99,remote 
+1999|74.99|,1999,a,74.99,
+1999|75|standard,1999,a,75,standard
+1999|75|remote,1999,a,75,remote
+1999|75|Remote,1999,a,75,Remote
+1999|75|remote ,1999,a,75,remote 
+1999|75|,1999,a,75,
+1999|75.00|standard,1999,a,75.00,standard
+1999|75.00|remote,1999,a,75.00,remote
+1999|75.00|Remote,1999,a,75.00,Remote
+1999|75.00|remote ,1999,a,75.00,remote 
+1999|75.00|,1999,a,75.00,
+1999|75.01|standard,1999,a,75.01,standard
+1999|75.01|remote,1999,a,75.01,remote
+1999|75.01|Remote,1999,a,75.01,Remote
+1999|75.01|remote ,1999,a,75.01,remote 
+1999|75.01|,1999,a,75.01,
+1999|110|standard,1999,a,110,standard
+1999|110|remote,1999,a,110,remote
+1999|110|Remote,1999,a,110,Remote
+1999|110|remote ,1999,a,110,remote 
+1999|110|,1999,a,110,
+1999| 80 |standard,1999,a, 80 ,standard
+1999| 80 |remote,1999,a, 80 ,remote
+1999| 80 |Remote,1999,a, 80 ,Remote
+1999| 80 |remote ,1999,a, 80 ,remote 
+1999| 80 |,1999,a, 80 ,
+1999|$80|standard,1999,a,$80,standard
+1999|$80|remote,1999,a,$80,remote
+1999|$80|Remote,1999,a,$80,Remote
+1999|$80|remote ,1999,a,$80,remote 
+1999|$80|,1999,a,$80,
+1999|N/A|standard,1999,a,N/A,standard
+1999|N/A|remote,1999,a,N/A,remote
+1999|N/A|Remote,1999,a,N/A,Remote
+1999|N/A|remote ,1999,a,N/A,remote 
+1999|N/A|,1999,a,N/A,
+1999|80 USD|standard,1999,a,80 USD,standard
+1999|80 USD|remote,1999,a,80 USD,remote
+1999|80 USD|Remote,1999,a,80 USD,Remote
+1999|80 USD|remote ,1999,a,80 USD,remote 
+1999|80 USD|,1999,a,80 USD,
+1999|100 USD|standard,1999,a,100 USD,standard
+1999|100 USD|remote,1999,a,100 USD,remote
+1999|100 USD|Remote,1999,a,100 USD,Remote
+1999|100 USD|remote ,1999,a,100 USD,remote 
+1999|100 USD|,1999,a,100 USD,
+1999|0x99|standard,1999,a,0x99,standard
+1999|0x99|remote,1999,a,0x99,remote
+1999|0x99|Remote,1999,a,0x99,Remote
+1999|0x99|remote ,1999,a,0x99,remote 
+1999|0x99|,1999,a,0x99,
+1999|1e2|standard,1999,a,1e2,standard
+1999|1e2|remote,1999,a,1e2,remote
+1999|1e2|Remote,1999,a,1e2,Remote
+1999|1e2|remote ,1999,a,1e2,remote 
+1999|1e2|,1999,a,1e2,
+1999|-80|standard,1999,a,-80,standard
+1999|-80|remote,1999,a,-80,remote
+1999|-80|Remote,1999,a,-80,Remote
+1999|-80|remote ,1999,a,-80,remote 
+1999|-80|,1999,a,-80,
+1999| 80|standard,1999,a, 80,standard
+1999| 80|remote,1999,a, 80,remote
+1999| 80|Remote,1999,a, 80,Remote
+1999| 80|remote ,1999,a, 80,remote 
+1999| 80|,1999,a, 80,
+2000||standard,2000,a,,standard
+2000||remote,2000,a,,remote
+2000||Remote,2000,a,,Remote
+2000||remote ,2000,a,,remote 
+2000||,2000,a,,
+2000|0|standard,2000,a,0,standard
+2000|0|remote,2000,a,0,remote
+2000|0|Remote,2000,a,0,Remote
+2000|0|remote ,2000,a,0,remote 
+2000|0|,2000,a,0,
+2000|74.99|standard,2000,a,74.99,standard
+2000|74.99|remote,2000,a,74.99,remote
+2000|74.99|Remote,2000,a,74.99,Remote
+2000|74.99|remote ,2000,a,74.99,remote 
+2000|74.99|,2000,a,74.99,
+2000|75|standard,2000,a,75,standard
+2000|75|remote,2000,a,75,remote
+2000|75|Remote,2000,a,75,Remote
+2000|75|remote ,2000,a,75,remote 
+2000|75|,2000,a,75,
+2000|75.00|standard,2000,a,75.00,standard
+2000|75.00|remote,2000,a,75.00,remote
+2000|75.00|Remote,2000,a,75.00,Remote
+2000|75.00|remote ,2000,a,75.00,remote 
+2000|75.00|,2000,a,75.00,
+2000|75.01|standard,2000,a,75.01,standard
+2000|75.01|remote,2000,a,75.01,remote
+2000|75.01|Remote,2000,a,75.01,Remote
+2000|75.01|remote ,2000,a,75.01,remote 
+2000|75.01|,2000,a,75.01,
+2000|110|standard,2000,a,110,standard
+2000|110|remote,2000,a,110,remote
+2000|110|Remote,2000,a,110,Remote
+2000|110|remote ,2000,a,110,remote 
+2000|110|,2000,a,110,
+2000| 80 |standard,2000,a, 80 ,standard
+2000| 80 |remote,2000,a, 80 ,remote
+2000| 80 |Remote,2000,a, 80 ,Remote
+2000| 80 |remote ,2000,a, 80 ,remote 
+2000| 80 |,2000,a, 80 ,
+2000|$80|standard,2000,a,$80,standard
+2000|$80|remote,2000,a,$80,remote
+2000|$80|Remote,2000,a,$80,Remote
+2000|$80|remote ,2000,a,$80,remote 
+2000|$80|,2000,a,$80,
+2000|N/A|standard,2000,a,N/A,standard
+2000|N/A|remote,2000,a,N/A,remote
+2000|N/A|Remote,2000,a,N/A,Remote
+2000|N/A|remote ,2000,a,N/A,remote 
+2000|N/A|,2000,a,N/A,
+2000|80 USD|standard,2000,a,80 USD,standard
+2000|80 USD|remote,2000,a,80 USD,remote
+2000|80 USD|Remote,2000,a,80 USD,Remote
+2000|80 USD|remote ,2000,a,80 USD,remote 
+2000|80 USD|,2000,a,80 USD,
+2000|100 USD|standard,2000,a,100 USD,standard
+2000|100 USD|remote,2000,a,100 USD,remote
+2000|100 USD|Remote,2000,a,100 USD,Remote
+2000|100 USD|remote ,2000,a,100 USD,remote 
+2000|100 USD|,2000,a,100 USD,
+2000|0x99|standard,2000,a,0x99,standard
+2000|0x99|remote,2000,a,0x99,remote
+2000|0x99|Remote,2000,a,0x99,Remote
+2000|0x99|remote ,2000,a,0x99,remote 
+2000|0x99|,2000,a,0x99,
+2000|1e2|standard,2000,a,1e2,standard
+2000|1e2|remote,2000,a,1e2,remote
+2000|1e2|Remote,2000,a,1e2,Remote
+2000|1e2|remote ,2000,a,1e2,remote 
+2000|1e2|,2000,a,1e2,
+2000|-80|standard,2000,a,-80,standard
+2000|-80|remote,2000,a,-80,remote
+2000|-80|Remote,2000,a,-80,Remote
+2000|-80|remote ,2000,a,-80,remote 
+2000|-80|,2000,a,-80,
+2000| 80|standard,2000,a, 80,standard
+2000| 80|remote,2000,a, 80,remote
+2000| 80|Remote,2000,a, 80,Remote
+2000| 80|remote ,2000,a, 80,remote 
+2000| 80|,2000,a, 80,
+2050||standard,2050,a,,standard
+2050||remote,2050,a,,remote
+2050||Remote,2050,a,,Remote
+2050||remote ,2050,a,,remote 
+2050||,2050,a,,
+2050|0|standard,2050,a,0,standard
+2050|0|remote,2050,a,0,remote
+2050|0|Remote,2050,a,0,Remote
+2050|0|remote ,2050,a,0,remote 
+2050|0|,2050,a,0,
+2050|74.99|standard,2050,a,74.99,standard
+2050|74.99|remote,2050,a,74.99,remote
+2050|74.99|Remote,2050,a,74.99,Remote
+2050|74.99|remote ,2050,a,74.99,remote 
+2050|74.99|,2050,a,74.99,
+2050|75|standard,2050,a,75,standard
+2050|75|remote,2050,a,75,remote
+2050|75|Remote,2050,a,75,Remote
+2050|75|remote ,2050,a,75,remote 
+2050|75|,2050,a,75,
+2050|75.00|standard,2050,a,75.00,standard
+2050|75.00|remote,2050,a,75.00,remote
+2050|75.00|Remote,2050,a,75.00,Remote
+2050|75.00|remote ,2050,a,75.00,remote 
+2050|75.00|,2050,a,75.00,
+2050|75.01|standard,2050,a,75.01,standard
+2050|75.01|remote,2050,a,75.01,remote
+2050|75.01|Remote,2050,a,75.01,Remote
+2050|75.01|remote ,2050,a,75.01,remote 
+2050|75.01|,2050,a,75.01,
+2050|110|standard,2050,a,110,standard
+2050|110|remote,2050,a,110,remote
+2050|110|Remote,2050,a,110,Remote
+2050|110|remote ,2050,a,110,remote 
+2050|110|,2050,a,110,
+2050| 80 |standard,2050,a, 80 ,standard
+2050| 80 |remote,2050,a, 80 ,remote
+2050| 80 |Remote,2050,a, 80 ,Remote
+2050| 80 |remote ,2050,a, 80 ,remote 
+2050| 80 |,2050,a, 80 ,
+2050|$80|standard,2050,a,$80,standard
+2050|$80|remote,2050,a,$80,remote
+2050|$80|Remote,2050,a,$80,Remote
+2050|$80|remote ,2050,a,$80,remote 
+2050|$80|,2050,a,$80,
+2050|N/A|standard,2050,a,N/A,standard
+2050|N/A|remote,2050,a,N/A,remote
+2050|N/A|Remote,2050,a,N/A,Remote
+2050|N/A|remote ,2050,a,N/A,remote 
+2050|N/A|,2050,a,N/A,
+2050|80 USD|standard,2050,a,80 USD,standard
+2050|80 USD|remote,2050,a,80 USD,remote
+2050|80 USD|Remote,2050,a,80 USD,Remote
+2050|80 USD|remote ,2050,a,80 USD,remote 
+2050|80 USD|,2050,a,80 USD,
+2050|100 USD|standard,2050,a,100 USD,standard
+2050|100 USD|remote,2050,a,100 USD,remote
+2050|100 USD|Remote,2050,a,100 USD,Remote
+2050|100 USD|remote ,2050,a,100 USD,remote 
+2050|100 USD|,2050,a,100 USD,
+2050|0x99|standard,2050,a,0x99,standard
+2050|0x99|remote,2050,a,0x99,remote
+2050|0x99|Remote,2050,a,0x99,Remote
+2050|0x99|remote ,2050,a,0x99,remote 
+2050|0x99|,2050,a,0x99,
+2050|1e2|standard,2050,a,1e2,standard
+2050|1e2|remote,2050,a,1e2,remote
+2050|1e2|Remote,2050,a,1e2,Remote
+2050|1e2|remote ,2050,a,1e2,remote 
+2050|1e2|,2050,a,1e2,
+2050|-80|standard,2050,a,-80,standard
+2050|-80|remote,2050,a,-80,remote
+2050|-80|Remote,2050,a,-80,Remote
+2050|-80|remote ,2050,a,-80,remote 
+2050|-80|,2050,a,-80,
+2050| 80|standard,2050,a, 80,standard
+2050| 80|remote,2050,a, 80,remote
+2050| 80|Remote,2050,a, 80,Remote
+2050| 80|remote ,2050,a, 80,remote 
+2050| 80|,2050,a, 80,
+2100||standard,2100,a,,standard
+2100||remote,2100,a,,remote
+2100||Remote,2100,a,,Remote
+2100||remote ,2100,a,,remote 
+2100||,2100,a,,
+2100|0|standard,2100,a,0,standard
+2100|0|remote,2100,a,0,remote
+2100|0|Remote,2100,a,0,Remote
+2100|0|remote ,2100,a,0,remote 
+2100|0|,2100,a,0,
+2100|74.99|standard,2100,a,74.99,standard
+2100|74.99|remote,2100,a,74.99,remote
+2100|74.99|Remote,2100,a,74.99,Remote
+2100|74.99|remote ,2100,a,74.99,remote 
+2100|74.99|,2100,a,74.99,
+2100|75|standard,2100,a,75,standard
+2100|75|remote,2100,a,75,remote
+2100|75|Remote,2100,a,75,Remote
+2100|75|remote ,2100,a,75,remote 
+2100|75|,2100,a,75,
+2100|75.00|standard,2100,a,75.00,standard
+2100|75.00|remote,2100,a,75.00,remote
+2100|75.00|Remote,2100,a,75.00,Remote
+2100|75.00|remote ,2100,a,75.00,remote 
+2100|75.00|,2100,a,75.00,
+2100|75.01|standard,2100,a,75.01,standard
+2100|75.01|remote,2100,a,75.01,remote
+2100|75.01|Remote,2100,a,75.01,Remote
+2100|75.01|remote ,2100,a,75.01,remote 
+2100|75.01|,2100,a,75.01,
+2100|110|standard,2100,a,110,standard
+2100|110|remote,2100,a,110,remote
+2100|110|Remote,2100,a,110,Remote
+2100|110|remote ,2100,a,110,remote 
+2100|110|,2100,a,110,
+2100| 80 |standard,2100,a, 80 ,standard
+2100| 80 |remote,2100,a, 80 ,remote
+2100| 80 |Remote,2100,a, 80 ,Remote
+2100| 80 |remote ,2100,a, 80 ,remote 
+2100| 80 |,2100,a, 80 ,
+2100|$80|standard,2100,a,$80,standard
+2100|$80|remote,2100,a,$80,remote
+2100|$80|Remote,2100,a,$80,Remote
+2100|$80|remote ,2100,a,$80,remote 
+2100|$80|,2100,a,$80,
+2100|N/A|standard,2100,a,N/A,standard
+2100|N/A|remote,2100,a,N/A,remote
+2100|N/A|Remote,2100,a,N/A,Remote
+2100|N/A|remote ,2100,a,N/A,remote 
+2100|N/A|,2100,a,N/A,
+2100|80 USD|standard,2100,a,80 USD,standard
+2100|80 USD|remote,2100,a,80 USD,remote
+2100|80 USD|Remote,2100,a,80 USD,Remote
+2100|80 USD|remote ,2100,a,80 USD,remote 
+2100|80 USD|,2100,a,80 USD,
+2100|100 USD|standard,2100,a,100 USD,standard
+2100|100 USD|remote,2100,a,100 USD,remote
+2100|100 USD|Remote,2100,a,100 USD,Remote
+2100|100 USD|remote ,2100,a,100 USD,remote 
+2100|100 USD|,2100,a,100 USD,
+2100|0x99|standard,2100,a,0x99,standard
+2100|0x99|remote,2100,a,0x99,remote
+2100|0x99|Remote,2100,a,0x99,Remote
+2100|0x99|remote ,2100,a,0x99,remote 
+2100|0x99|,2100,a,0x99,
+2100|1e2|standard,2100,a,1e2,standard
+2100|1e2|remote,2100,a,1e2,remote
+2100|1e2|Remote,2100,a,1e2,Remote
+2100|1e2|remote ,2100,a,1e2,remote 
+2100|1e2|,2100,a,1e2,
+2100|-80|standard,2100,a,-80,standard
+2100|-80|remote,2100,a,-80,remote
+2100|-80|Remote,2100,a,-80,Remote
+2100|-80|remote ,2100,a,-80,remote 
+2100|-80|,2100,a,-80,
+2100| 80|standard,2100,a, 80,standard
+2100| 80|remote,2100,a, 80,remote
+2100| 80|Remote,2100,a, 80,Remote
+2100| 80|remote ,2100,a, 80,remote 
+2100| 80|,2100,a, 80,
+25000||standard,25000,a,,standard
+25000||remote,25000,a,,remote
+25000||Remote,25000,a,,Remote
+25000||remote ,25000,a,,remote 
+25000||,25000,a,,
+25000|0|standard,25000,a,0,standard
+25000|0|remote,25000,a,0,remote
+25000|0|Remote,25000,a,0,Remote
+25000|0|remote ,25000,a,0,remote 
+25000|0|,25000,a,0,
+25000|74.99|standard,25000,a,74.99,standard
+25000|74.99|remote,25000,a,74.99,remote
+25000|74.99|Remote,25000,a,74.99,Remote
+25000|74.99|remote ,25000,a,74.99,remote 
+25000|74.99|,25000,a,74.99,
+25000|75|standard,25000,a,75,standard
+25000|75|remote,25000,a,75,remote
+25000|75|Remote,25000,a,75,Remote
+25000|75|remote ,25000,a,75,remote 
+25000|75|,25000,a,75,
+25000|75.00|standard,25000,a,75.00,standard
+25000|75.00|remote,25000,a,75.00,remote
+25000|75.00|Remote,25000,a,75.00,Remote
+25000|75.00|remote ,25000,a,75.00,remote 
+25000|75.00|,25000,a,75.00,
+25000|75.01|standard,25000,a,75.01,standard
+25000|75.01|remote,25000,a,75.01,remote
+25000|75.01|Remote,25000,a,75.01,Remote
+25000|75.01|remote ,25000,a,75.01,remote 
+25000|75.01|,25000,a,75.01,
+25000|110|standard,25000,a,110,standard
+25000|110|remote,25000,a,110,remote
+25000|110|Remote,25000,a,110,Remote
+25000|110|remote ,25000,a,110,remote 
+25000|110|,25000,a,110,
+25000| 80 |standard,25000,a, 80 ,standard
+25000| 80 |remote,25000,a, 80 ,remote
+25000| 80 |Remote,25000,a, 80 ,Remote
+25000| 80 |remote ,25000,a, 80 ,remote 
+25000| 80 |,25000,a, 80 ,
+25000|$80|standard,25000,a,$80,standard
+25000|$80|remote,25000,a,$80,remote
+25000|$80|Remote,25000,a,$80,Remote
+25000|$80|remote ,25000,a,$80,remote 
+25000|$80|,25000,a,$80,
+25000|N/A|standard,25000,a,N/A,standard
+25000|N/A|remote,25000,a,N/A,remote
+25000|N/A|Remote,25000,a,N/A,Remote
+25000|N/A|remote ,25000,a,N/A,remote 
+25000|N/A|,25000,a,N/A,
+25000|80 USD|standard,25000,a,80 USD,standard
+25000|80 USD|remote,25000,a,80 USD,remote
+25000|80 USD|Remote,25000,a,80 USD,Remote
+25000|80 USD|remote ,25000,a,80 USD,remote 
+25000|80 USD|,25000,a,80 USD,
+25000|100 USD|standard,25000,a,100 USD,standard
+25000|100 USD|remote,25000,a,100 USD,remote
+25000|100 USD|Remote,25000,a,100 USD,Remote
+25000|100 USD|remote ,25000,a,100 USD,remote 
+25000|100 USD|,25000,a,100 USD,
+25000|0x99|standard,25000,a,0x99,standard
+25000|0x99|remote,25000,a,0x99,remote
+25000|0x99|Remote,25000,a,0x99,Remote
+25000|0x99|remote ,25000,a,0x99,remote 
+25000|0x99|,25000,a,0x99,
+25000|1e2|standard,25000,a,1e2,standard
+25000|1e2|remote,25000,a,1e2,remote
+25000|1e2|Remote,25000,a,1e2,Remote
+25000|1e2|remote ,25000,a,1e2,remote 
+25000|1e2|,25000,a,1e2,
+25000|-80|standard,25000,a,-80,standard
+25000|-80|remote,25000,a,-80,remote
+25000|-80|Remote,25000,a,-80,Remote
+25000|-80|remote ,25000,a,-80,remote 
+25000|-80|,25000,a,-80,
+25000| 80|standard,25000,a, 80,standard
+25000| 80|remote,25000,a, 80,remote
+25000| 80|Remote,25000,a, 80,Remote
+25000| 80|remote ,25000,a, 80,remote 
+25000| 80|,25000,a, 80,
+-1||standard,-1,a,,standard
+-1||remote,-1,a,,remote
+-1||Remote,-1,a,,Remote
+-1||remote ,-1,a,,remote 
+-1||,-1,a,,
+-1|0|standard,-1,a,0,standard
+-1|0|remote,-1,a,0,remote
+-1|0|Remote,-1,a,0,Remote
+-1|0|remote ,-1,a,0,remote 
+-1|0|,-1,a,0,
+-1|74.99|standard,-1,a,74.99,standard
+-1|74.99|remote,-1,a,74.99,remote
+-1|74.99|Remote,-1,a,74.99,Remote
+-1|74.99|remote ,-1,a,74.99,remote 
+-1|74.99|,-1,a,74.99,
+-1|75|standard,-1,a,75,standard
+-1|75|remote,-1,a,75,remote
+-1|75|Remote,-1,a,75,Remote
+-1|75|remote ,-1,a,75,remote 
+-1|75|,-1,a,75,
+-1|75.00|standard,-1,a,75.00,standard
+-1|75.00|remote,-1,a,75.00,remote
+-1|75.00|Remote,-1,a,75.00,Remote
+-1|75.00|remote ,-1,a,75.00,remote 
+-1|75.00|,-1,a,75.00,
+-1|75.01|standard,-1,a,75.01,standard
+-1|75.01|remote,-1,a,75.01,remote
+-1|75.01|Remote,-1,a,75.01,Remote
+-1|75.01|remote ,-1,a,75.01,remote 
+-1|75.01|,-1,a,75.01,
+-1|110|standard,-1,a,110,standard
+-1|110|remote,-1,a,110,remote
+-1|110|Remote,-1,a,110,Remote
+-1|110|remote ,-1,a,110,remote 
+-1|110|,-1,a,110,
+-1| 80 |standard,-1,a, 80 ,standard
+-1| 80 |remote,-1,a, 80 ,remote
+-1| 80 |Remote,-1,a, 80 ,Remote
+-1| 80 |remote ,-1,a, 80 ,remote 
+-1| 80 |,-1,a, 80 ,
+-1|$80|standard,-1,a,$80,standard
+-1|$80|remote,-1,a,$80,remote
+-1|$80|Remote,-1,a,$80,Remote
+-1|$80|remote ,-1,a,$80,remote 
+-1|$80|,-1,a,$80,
+-1|N/A|standard,-1,a,N/A,standard
+-1|N/A|remote,-1,a,N/A,remote
+-1|N/A|Remote,-1,a,N/A,Remote
+-1|N/A|remote ,-1,a,N/A,remote 
+-1|N/A|,-1,a,N/A,
+-1|80 USD|standard,-1,a,80 USD,standard
+-1|80 USD|remote,-1,a,80 USD,remote
+-1|80 USD|Remote,-1,a,80 USD,Remote
+-1|80 USD|remote ,-1,a,80 USD,remote 
+-1|80 USD|,-1,a,80 USD,
+-1|100 USD|standard,-1,a,100 USD,standard
+-1|100 USD|remote,-1,a,100 USD,remote
+-1|100 USD|Remote,-1,a,100 USD,Remote
+-1|100 USD|remote ,-1,a,100 USD,remote 
+-1|100 USD|,-1,a,100 USD,
+-1|0x99|standard,-1,a,0x99,standard
+-1|0x99|remote,-1,a,0x99,remote
+-1|0x99|Remote,-1,a,0x99,Remote
+-1|0x99|remote ,-1,a,0x99,remote 
+-1|0x99|,-1,a,0x99,
+-1|1e2|standard,-1,a,1e2,standard
+-1|1e2|remote,-1,a,1e2,remote
+-1|1e2|Remote,-1,a,1e2,Remote
+-1|1e2|remote ,-1,a,1e2,remote 
+-1|1e2|,-1,a,1e2,
+-1|-80|standard,-1,a,-80,standard
+-1|-80|remote,-1,a,-80,remote
+-1|-80|Remote,-1,a,-80,Remote
+-1|-80|remote ,-1,a,-80,remote 
+-1|-80|,-1,a,-80,
+-1| 80|standard,-1,a, 80,standard
+-1| 80|remote,-1,a, 80,remote
+-1| 80|Remote,-1,a, 80,Remote
+-1| 80|remote ,-1,a, 80,remote 
+-1| 80|,-1,a, 80,
+-5000||standard,-5000,a,,standard
+-5000||remote,-5000,a,,remote
+-5000||Remote,-5000,a,,Remote
+-5000||remote ,-5000,a,,remote 
+-5000||,-5000,a,,
+-5000|0|standard,-5000,a,0,standard
+-5000|0|remote,-5000,a,0,remote
+-5000|0|Remote,-5000,a,0,Remote
+-5000|0|remote ,-5000,a,0,remote 
+-5000|0|,-5000,a,0,
+-5000|74.99|standard,-5000,a,74.99,standard
+-5000|74.99|remote,-5000,a,74.99,remote
+-5000|74.99|Remote,-5000,a,74.99,Remote
+-5000|74.99|remote ,-5000,a,74.99,remote 
+-5000|74.99|,-5000,a,74.99,
+-5000|75|standard,-5000,a,75,standard
+-5000|75|remote,-5000,a,75,remote
+-5000|75|Remote,-5000,a,75,Remote
+-5000|75|remote ,-5000,a,75,remote 
+-5000|75|,-5000,a,75,
+-5000|75.00|standard,-5000,a,75.00,standard
+-5000|75.00|remote,-5000,a,75.00,remote
+-5000|75.00|Remote,-5000,a,75.00,Remote
+-5000|75.00|remote ,-5000,a,75.00,remote 
+-5000|75.00|,-5000,a,75.00,
+-5000|75.01|standard,-5000,a,75.01,standard
+-5000|75.01|remote,-5000,a,75.01,remote
+-5000|75.01|Remote,-5000,a,75.01,Remote
+-5000|75.01|remote ,-5000,a,75.01,remote 
+-5000|75.01|,-5000,a,75.01,
+-5000|110|standard,-5000,a,110,standard
+-5000|110|remote,-5000,a,110,remote
+-5000|110|Remote,-5000,a,110,Remote
+-5000|110|remote ,-5000,a,110,remote 
+-5000|110|,-5000,a,110,
+-5000| 80 |standard,-5000,a, 80 ,standard
+-5000| 80 |remote,-5000,a, 80 ,remote
+-5000| 80 |Remote,-5000,a, 80 ,Remote
+-5000| 80 |remote ,-5000,a, 80 ,remote 
+-5000| 80 |,-5000,a, 80 ,
+-5000|$80|standard,-5000,a,$80,standard
+-5000|$80|remote,-5000,a,$80,remote
+-5000|$80|Remote,-5000,a,$80,Remote
+-5000|$80|remote ,-5000,a,$80,remote 
+-5000|$80|,-5000,a,$80,
+-5000|N/A|standard,-5000,a,N/A,standard
+-5000|N/A|remote,-5000,a,N/A,remote
+-5000|N/A|Remote,-5000,a,N/A,Remote
+-5000|N/A|remote ,-5000,a,N/A,remote 
+-5000|N/A|,-5000,a,N/A,
+-5000|80 USD|standard,-5000,a,80 USD,standard
+-5000|80 USD|remote,-5000,a,80 USD,remote
+-5000|80 USD|Remote,-5000,a,80 USD,Remote
+-5000|80 USD|remote ,-5000,a,80 USD,remote 
+-5000|80 USD|,-5000,a,80 USD,
+-5000|100 USD|standard,-5000,a,100 USD,standard
+-5000|100 USD|remote,-5000,a,100 USD,remote
+-5000|100 USD|Remote,-5000,a,100 USD,Remote
+-5000|100 USD|remote ,-5000,a,100 USD,remote 
+-5000|100 USD|,-5000,a,100 USD,
+-5000|0x99|standard,-5000,a,0x99,standard
+-5000|0x99|remote,-5000,a,0x99,remote
+-5000|0x99|Remote,-5000,a,0x99,Remote
+-5000|0x99|remote ,-5000,a,0x99,remote 
+-5000|0x99|,-5000,a,0x99,
+-5000|1e2|standard,-5000,a,1e2,standard
+-5000|1e2|remote,-5000,a,1e2,remote
+-5000|1e2|Remote,-5000,a,1e2,Remote
+-5000|1e2|remote ,-5000,a,1e2,remote 
+-5000|1e2|,-5000,a,1e2,
+-5000|-80|standard,-5000,a,-80,standard
+-5000|-80|remote,-5000,a,-80,remote
+-5000|-80|Remote,-5000,a,-80,Remote
+-5000|-80|remote ,-5000,a,-80,remote 
+-5000|-80|,-5000,a,-80,
+-5000| 80|standard,-5000,a, 80,standard
+-5000| 80|remote,-5000,a, 80,remote
+-5000| 80|Remote,-5000,a, 80,Remote
+-5000| 80|remote ,-5000,a, 80,remote 
+-5000| 80|,-5000,a, 80,
+abc||standard,abc,a,,standard
+abc||remote,abc,a,,remote
+abc||Remote,abc,a,,Remote
+abc||remote ,abc,a,,remote 
+abc||,abc,a,,
+abc|0|standard,abc,a,0,standard
+abc|0|remote,abc,a,0,remote
+abc|0|Remote,abc,a,0,Remote
+abc|0|remote ,abc,a,0,remote 
+abc|0|,abc,a,0,
+abc|74.99|standard,abc,a,74.99,standard
+abc|74.99|remote,abc,a,74.99,remote
+abc|74.99|Remote,abc,a,74.99,Remote
+abc|74.99|remote ,abc,a,74.99,remote 
+abc|74.99|,abc,a,74.99,
+abc|75|standard,abc,a,75,standard
+abc|75|remote,abc,a,75,remote
+abc|75|Remote,abc,a,75,Remote
+abc|75|remote ,abc,a,75,remote 
+abc|75|,abc,a,75,
+abc|75.00|standard,abc,a,75.00,standard
+abc|75.00|remote,abc,a,75.00,remote
+abc|75.00|Remote,abc,a,75.00,Remote
+abc|75.00|remote ,abc,a,75.00,remote 
+abc|75.00|,abc,a,75.00,
+abc|75.01|standard,abc,a,75.01,standard
+abc|75.01|remote,abc,a,75.01,remote
+abc|75.01|Remote,abc,a,75.01,Remote
+abc|75.01|remote ,abc,a,75.01,remote 
+abc|75.01|,abc,a,75.01,
+abc|110|standard,abc,a,110,standard
+abc|110|remote,abc,a,110,remote
+abc|110|Remote,abc,a,110,Remote
+abc|110|remote ,abc,a,110,remote 
+abc|110|,abc,a,110,
+abc| 80 |standard,abc,a, 80 ,standard
+abc| 80 |remote,abc,a, 80 ,remote
+abc| 80 |Remote,abc,a, 80 ,Remote
+abc| 80 |remote ,abc,a, 80 ,remote 
+abc| 80 |,abc,a, 80 ,
+abc|$80|standard,abc,a,$80,standard
+abc|$80|remote,abc,a,$80,remote
+abc|$80|Remote,abc,a,$80,Remote
+abc|$80|remote ,abc,a,$80,remote 
+abc|$80|,abc,a,$80,
+abc|N/A|standard,abc,a,N/A,standard
+abc|N/A|remote,abc,a,N/A,remote
+abc|N/A|Remote,abc,a,N/A,Remote
+abc|N/A|remote ,abc,a,N/A,remote 
+abc|N/A|,abc,a,N/A,
+abc|80 USD|standard,abc,a,80 USD,standard
+abc|80 USD|remote,abc,a,80 USD,remote
+abc|80 USD|Remote,abc,a,80 USD,Remote
+abc|80 USD|remote ,abc,a,80 USD,remote 
+abc|80 USD|,abc,a,80 USD,
+abc|100 USD|standard,abc,a,100 USD,standard
+abc|100 USD|remote,abc,a,100 USD,remote
+abc|100 USD|Remote,abc,a,100 USD,Remote
+abc|100 USD|remote ,abc,a,100 USD,remote 
+abc|100 USD|,abc,a,100 USD,
+abc|0x99|standard,abc,a,0x99,standard
+abc|0x99|remote,abc,a,0x99,remote
+abc|0x99|Remote,abc,a,0x99,Remote
+abc|0x99|remote ,abc,a,0x99,remote 
+abc|0x99|,abc,a,0x99,
+abc|1e2|standard,abc,a,1e2,standard
+abc|1e2|remote,abc,a,1e2,remote
+abc|1e2|Remote,abc,a,1e2,Remote
+abc|1e2|remote ,abc,a,1e2,remote 
+abc|1e2|,abc,a,1e2,
+abc|-80|standard,abc,a,-80,standard
+abc|-80|remote,abc,a,-80,remote
+abc|-80|Remote,abc,a,-80,Remote
+abc|-80|remote ,abc,a,-80,remote 
+abc|-80|,abc,a,-80,
+abc| 80|standard,abc,a, 80,standard
+abc| 80|remote,abc,a, 80,remote
+abc| 80|Remote,abc,a, 80,Remote
+abc| 80|remote ,abc,a, 80,remote 
+abc| 80|,abc,a, 80,
+12kg||standard,12kg,a,,standard
+12kg||remote,12kg,a,,remote
+12kg||Remote,12kg,a,,Remote
+12kg||remote ,12kg,a,,remote 
+12kg||,12kg,a,,
+12kg|0|standard,12kg,a,0,standard
+12kg|0|remote,12kg,a,0,remote
+12kg|0|Remote,12kg,a,0,Remote
+12kg|0|remote ,12kg,a,0,remote 
+12kg|0|,12kg,a,0,
+12kg|74.99|standard,12kg,a,74.99,standard
+12kg|74.99|remote,12kg,a,74.99,remote
+12kg|74.99|Remote,12kg,a,74.99,Remote
+12kg|74.99|remote ,12kg,a,74.99,remote 
+12kg|74.99|,12kg,a,74.99,
+12kg|75|standard,12kg,a,75,standard
+12kg|75|remote,12kg,a,75,remote
+12kg|75|Remote,12kg,a,75,Remote
+12kg|75|remote ,12kg,a,75,remote 
+12kg|75|,12kg,a,75,
+12kg|75.00|standard,12kg,a,75.00,standard
+12kg|75.00|remote,12kg,a,75.00,remote
+12kg|75.00|Remote,12kg,a,75.00,Remote
+12kg|75.00|remote ,12kg,a,75.00,remote 
+12kg|75.00|,12kg,a,75.00,
+12kg|75.01|standard,12kg,a,75.01,standard
+12kg|75.01|remote,12kg,a,75.01,remote
+12kg|75.01|Remote,12kg,a,75.01,Remote
+12kg|75.01|remote ,12kg,a,75.01,remote 
+12kg|75.01|,12kg,a,75.01,
+12kg|110|standard,12kg,a,110,standard
+12kg|110|remote,12kg,a,110,remote
+12kg|110|Remote,12kg,a,110,Remote
+12kg|110|remote ,12kg,a,110,remote 
+12kg|110|,12kg,a,110,
+12kg| 80 |standard,12kg,a, 80 ,standard
+12kg| 80 |remote,12kg,a, 80 ,remote
+12kg| 80 |Remote,12kg,a, 80 ,Remote
+12kg| 80 |remote ,12kg,a, 80 ,remote 
+12kg| 80 |,12kg,a, 80 ,
+12kg|$80|standard,12kg,a,$80,standard
+12kg|$80|remote,12kg,a,$80,remote
+12kg|$80|Remote,12kg,a,$80,Remote
+12kg|$80|remote ,12kg,a,$80,remote 
+12kg|$80|,12kg,a,$80,
+12kg|N/A|standard,12kg,a,N/A,standard
+12kg|N/A|remote,12kg,a,N/A,remote
+12kg|N/A|Remote,12kg,a,N/A,Remote
+12kg|N/A|remote ,12kg,a,N/A,remote 
+12kg|N/A|,12kg,a,N/A,
+12kg|80 USD|standard,12kg,a,80 USD,standard
+12kg|80 USD|remote,12kg,a,80 USD,remote
+12kg|80 USD|Remote,12kg,a,80 USD,Remote
+12kg|80 USD|remote ,12kg,a,80 USD,remote 
+12kg|80 USD|,12kg,a,80 USD,
+12kg|100 USD|standard,12kg,a,100 USD,standard
+12kg|100 USD|remote,12kg,a,100 USD,remote
+12kg|100 USD|Remote,12kg,a,100 USD,Remote
+12kg|100 USD|remote ,12kg,a,100 USD,remote 
+12kg|100 USD|,12kg,a,100 USD,
+12kg|0x99|standard,12kg,a,0x99,standard
+12kg|0x99|remote,12kg,a,0x99,remote
+12kg|0x99|Remote,12kg,a,0x99,Remote
+12kg|0x99|remote ,12kg,a,0x99,remote 
+12kg|0x99|,12kg,a,0x99,
+12kg|1e2|standard,12kg,a,1e2,standard
+12kg|1e2|remote,12kg,a,1e2,remote
+12kg|1e2|Remote,12kg,a,1e2,Remote
+12kg|1e2|remote ,12kg,a,1e2,remote 
+12kg|1e2|,12kg,a,1e2,
+12kg|-80|standard,12kg,a,-80,standard
+12kg|-80|remote,12kg,a,-80,remote
+12kg|-80|Remote,12kg,a,-80,Remote
+12kg|-80|remote ,12kg,a,-80,remote 
+12kg|-80|,12kg,a,-80,
+12kg| 80|standard,12kg,a, 80,standard
+12kg| 80|remote,12kg,a, 80,remote
+12kg| 80|Remote,12kg,a, 80,Remote
+12kg| 80|remote ,12kg,a, 80,remote 
+12kg| 80|,12kg,a, 80,
+1.5e3||standard,1.5e3,a,,standard
+1.5e3||remote,1.5e3,a,,remote
+1.5e3||Remote,1.5e3,a,,Remote
+1.5e3||remote ,1.5e3,a,,remote 
+1.5e3||,1.5e3,a,,
+1.5e3|0|standard,1.5e3,a,0,standard
+1.5e3|0|remote,1.5e3,a,0,remote
+1.5e3|0|Remote,1.5e3,a,0,Remote
+1.5e3|0|remote ,1.5e3,a,0,remote 
+1.5e3|0|,1.5e3,a,0,
+1.5e3|74.99|standard,1.5e3,a,74.99,standard
+1.5e3|74.99|remote,1.5e3,a,74.99,remote
+1.5e3|74.99|Remote,1.5e3,a,74.99,Remote
+1.5e3|74.99|remote ,1.5e3,a,74.99,remote 
+1.5e3|74.99|,1.5e3,a,74.99,
+1.5e3|75|standard,1.5e3,a,75,standard
+1.5e3|75|remote,1.5e3,a,75,remote
+1.5e3|75|Remote,1.5e3,a,75,Remote
+1.5e3|75|remote ,1.5e3,a,75,remote 
+1.5e3|75|,1.5e3,a,75,
+1.5e3|75.00|standard,1.5e3,a,75.00,standard
+1.5e3|75.00|remote,1.5e3,a,75.00,remote
+1.5e3|75.00|Remote,1.5e3,a,75.00,Remote
+1.5e3|75.00|remote ,1.5e3,a,75.00,remote 
+1.5e3|75.00|,1.5e3,a,75.00,
+1.5e3|75.01|standard,1.5e3,a,75.01,standard
+1.5e3|75.01|remote,1.5e3,a,75.01,remote
+1.5e3|75.01|Remote,1.5e3,a,75.01,Remote
+1.5e3|75.01|remote ,1.5e3,a,75.01,remote 
+1.5e3|75.01|,1.5e3,a,75.01,
+1.5e3|110|standard,1.5e3,a,110,standard
+1.5e3|110|remote,1.5e3,a,110,remote
+1.5e3|110|Remote,1.5e3,a,110,Remote
+1.5e3|110|remote ,1.5e3,a,110,remote 
+1.5e3|110|,1.5e3,a,110,
+1.5e3| 80 |standard,1.5e3,a, 80 ,standard
+1.5e3| 80 |remote,1.5e3,a, 80 ,remote
+1.5e3| 80 |Remote,1.5e3,a, 80 ,Remote
+1.5e3| 80 |remote ,1.5e3,a, 80 ,remote 
+1.5e3| 80 |,1.5e3,a, 80 ,
+1.5e3|$80|standard,1.5e3,a,$80,standard
+1.5e3|$80|remote,1.5e3,a,$80,remote
+1.5e3|$80|Remote,1.5e3,a,$80,Remote
+1.5e3|$80|remote ,1.5e3,a,$80,remote 
+1.5e3|$80|,1.5e3,a,$80,
+1.5e3|N/A|standard,1.5e3,a,N/A,standard
+1.5e3|N/A|remote,1.5e3,a,N/A,remote
+1.5e3|N/A|Remote,1.5e3,a,N/A,Remote
+1.5e3|N/A|remote ,1.5e3,a,N/A,remote 
+1.5e3|N/A|,1.5e3,a,N/A,
+1.5e3|80 USD|standard,1.5e3,a,80 USD,standard
+1.5e3|80 USD|remote,1.5e3,a,80 USD,remote
+1.5e3|80 USD|Remote,1.5e3,a,80 USD,Remote
+1.5e3|80 USD|remote ,1.5e3,a,80 USD,remote 
+1.5e3|80 USD|,1.5e3,a,80 USD,
+1.5e3|100 USD|standard,1.5e3,a,100 USD,standard
+1.5e3|100 USD|remote,1.5e3,a,100 USD,remote
+1.5e3|100 USD|Remote,1.5e3,a,100 USD,Remote
+1.5e3|100 USD|remote ,1.5e3,a,100 USD,remote 
+1.5e3|100 USD|,1.5e3,a,100 USD,
+1.5e3|0x99|standard,1.5e3,a,0x99,standard
+1.5e3|0x99|remote,1.5e3,a,0x99,remote
+1.5e3|0x99|Remote,1.5e3,a,0x99,Remote
+1.5e3|0x99|remote ,1.5e3,a,0x99,remote 
+1.5e3|0x99|,1.5e3,a,0x99,
+1.5e3|1e2|standard,1.5e3,a,1e2,standard
+1.5e3|1e2|remote,1.5e3,a,1e2,remote
+1.5e3|1e2|Remote,1.5e3,a,1e2,Remote
+1.5e3|1e2|remote ,1.5e3,a,1e2,remote 
+1.5e3|1e2|,1.5e3,a,1e2,
+1.5e3|-80|standard,1.5e3,a,-80,standard
+1.5e3|-80|remote,1.5e3,a,-80,remote
+1.5e3|-80|Remote,1.5e3,a,-80,Remote
+1.5e3|-80|remote ,1.5e3,a,-80,remote 
+1.5e3|-80|,1.5e3,a,-80,
+1.5e3| 80|standard,1.5e3,a, 80,standard
+1.5e3| 80|remote,1.5e3,a, 80,remote
+1.5e3| 80|Remote,1.5e3,a, 80,Remote
+1.5e3| 80|remote ,1.5e3,a, 80,remote 
+1.5e3| 80|,1.5e3,a, 80,
+1e||standard,1e,a,,standard
+1e||remote,1e,a,,remote
+1e||Remote,1e,a,,Remote
+1e||remote ,1e,a,,remote 
+1e||,1e,a,,
+1e|0|standard,1e,a,0,standard
+1e|0|remote,1e,a,0,remote
+1e|0|Remote,1e,a,0,Remote
+1e|0|remote ,1e,a,0,remote 
+1e|0|,1e,a,0,
+1e|74.99|standard,1e,a,74.99,standard
+1e|74.99|remote,1e,a,74.99,remote
+1e|74.99|Remote,1e,a,74.99,Remote
+1e|74.99|remote ,1e,a,74.99,remote 
+1e|74.99|,1e,a,74.99,
+1e|75|standard,1e,a,75,standard
+1e|75|remote,1e,a,75,remote
+1e|75|Remote,1e,a,75,Remote
+1e|75|remote ,1e,a,75,remote 
+1e|75|,1e,a,75,
+1e|75.00|standard,1e,a,75.00,standard
+1e|75.00|remote,1e,a,75.00,remote
+1e|75.00|Remote,1e,a,75.00,Remote
+1e|75.00|remote ,1e,a,75.00,remote 
+1e|75.00|,1e,a,75.00,
+1e|75.01|standard,1e,a,75.01,standard
+1e|75.01|remote,1e,a,75.01,remote
+1e|75.01|Remote,1e,a,75.01,Remote
+1e|75.01|remote ,1e,a,75.01,remote 
+1e|75.01|,1e,a,75.01,
+1e|110|standard,1e,a,110,standard
+1e|110|remote,1e,a,110,remote
+1e|110|Remote,1e,a,110,Remote
+1e|110|remote ,1e,a,110,remote 
+1e|110|,1e,a,110,
+1e| 80 |standard,1e,a, 80 ,standard
+1e| 80 |remote,1e,a, 80 ,remote
+1e| 80 |Remote,1e,a, 80 ,Remote
+1e| 80 |remote ,1e,a, 80 ,remote 
+1e| 80 |,1e,a, 80 ,
+1e|$80|standard,1e,a,$80,standard
+1e|$80|remote,1e,a,$80,remote
+1e|$80|Remote,1e,a,$80,Remote
+1e|$80|remote ,1e,a,$80,remote 
+1e|$80|,1e,a,$80,
+1e|N/A|standard,1e,a,N/A,standard
+1e|N/A|remote,1e,a,N/A,remote
+1e|N/A|Remote,1e,a,N/A,Remote
+1e|N/A|remote ,1e,a,N/A,remote 
+1e|N/A|,1e,a,N/A,
+1e|80 USD|standard,1e,a,80 USD,standard
+1e|80 USD|remote,1e,a,80 USD,remote
+1e|80 USD|Remote,1e,a,80 USD,Remote
+1e|80 USD|remote ,1e,a,80 USD,remote 
+1e|80 USD|,1e,a,80 USD,
+1e|100 USD|standard,1e,a,100 USD,standard
+1e|100 USD|remote,1e,a,100 USD,remote
+1e|100 USD|Remote,1e,a,100 USD,Remote
+1e|100 USD|remote ,1e,a,100 USD,remote 
+1e|100 USD|,1e,a,100 USD,
+1e|0x99|standard,1e,a,0x99,standard
+1e|0x99|remote,1e,a,0x99,remote
+1e|0x99|Remote,1e,a,0x99,Remote
+1e|0x99|remote ,1e,a,0x99,remote 
+1e|0x99|,1e,a,0x99,
+1e|1e2|standard,1e,a,1e2,standard
+1e|1e2|remote,1e,a,1e2,remote
+1e|1e2|Remote,1e,a,1e2,Remote
+1e|1e2|remote ,1e,a,1e2,remote 
+1e|1e2|,1e,a,1e2,
+1e|-80|standard,1e,a,-80,standard
+1e|-80|remote,1e,a,-80,remote
+1e|-80|Remote,1e,a,-80,Remote
+1e|-80|remote ,1e,a,-80,remote 
+1e|-80|,1e,a,-80,
+1e| 80|standard,1e,a, 80,standard
+1e| 80|remote,1e,a, 80,remote
+1e| 80|Remote,1e,a, 80,Remote
+1e| 80|remote ,1e,a, 80,remote 
+1e| 80|,1e,a, 80,
+0x900||standard,0x900,a,,standard
+0x900||remote,0x900,a,,remote
+0x900||Remote,0x900,a,,Remote
+0x900||remote ,0x900,a,,remote 
+0x900||,0x900,a,,
+0x900|0|standard,0x900,a,0,standard
+0x900|0|remote,0x900,a,0,remote
+0x900|0|Remote,0x900,a,0,Remote
+0x900|0|remote ,0x900,a,0,remote 
+0x900|0|,0x900,a,0,
+0x900|74.99|standard,0x900,a,74.99,standard
+0x900|74.99|remote,0x900,a,74.99,remote
+0x900|74.99|Remote,0x900,a,74.99,Remote
+0x900|74.99|remote ,0x900,a,74.99,remote 
+0x900|74.99|,0x900,a,74.99,
+0x900|75|standard,0x900,a,75,standard
+0x900|75|remote,0x900,a,75,remote
+0x900|75|Remote,0x900,a,75,Remote
+0x900|75|remote ,0x900,a,75,remote 
+0x900|75|,0x900,a,75,
+0x900|75.00|standard,0x900,a,75.00,standard
+0x900|75.00|remote,0x900,a,75.00,remote
+0x900|75.00|Remote,0x900,a,75.00,Remote
+0x900|75.00|remote ,0x900,a,75.00,remote 
+0x900|75.00|,0x900,a,75.00,
+0x900|75.01|standard,0x900,a,75.01,standard
+0x900|75.01|remote,0x900,a,75.01,remote
+0x900|75.01|Remote,0x900,a,75.01,Remote
+0x900|75.01|remote ,0x900,a,75.01,remote 
+0x900|75.01|,0x900,a,75.01,
+0x900|110|standard,0x900,a,110,standard
+0x900|110|remote,0x900,a,110,remote
+0x900|110|Remote,0x900,a,110,Remote
+0x900|110|remote ,0x900,a,110,remote 
+0x900|110|,0x900,a,110,
+0x900| 80 |standard,0x900,a, 80 ,standard
+0x900| 80 |remote,0x900,a, 80 ,remote
+0x900| 80 |Remote,0x900,a, 80 ,Remote
+0x900| 80 |remote ,0x900,a, 80 ,remote 
+0x900| 80 |,0x900,a, 80 ,
+0x900|$80|standard,0x900,a,$80,standard
+0x900|$80|remote,0x900,a,$80,remote
+0x900|$80|Remote,0x900,a,$80,Remote
+0x900|$80|remote ,0x900,a,$80,remote 
+0x900|$80|,0x900,a,$80,
+0x900|N/A|standard,0x900,a,N/A,standard
+0x900|N/A|remote,0x900,a,N/A,remote
+0x900|N/A|Remote,0x900,a,N/A,Remote
+0x900|N/A|remote ,0x900,a,N/A,remote 
+0x900|N/A|,0x900,a,N/A,
+0x900|80 USD|standard,0x900,a,80 USD,standard
+0x900|80 USD|remote,0x900,a,80 USD,remote
+0x900|80 USD|Remote,0x900,a,80 USD,Remote
+0x900|80 USD|remote ,0x900,a,80 USD,remote 
+0x900|80 USD|,0x900,a,80 USD,
+0x900|100 USD|standard,0x900,a,100 USD,standard
+0x900|100 USD|remote,0x900,a,100 USD,remote
+0x900|100 USD|Remote,0x900,a,100 USD,Remote
+0x900|100 USD|remote ,0x900,a,100 USD,remote 
+0x900|100 USD|,0x900,a,100 USD,
+0x900|0x99|standard,0x900,a,0x99,standard
+0x900|0x99|remote,0x900,a,0x99,remote
+0x900|0x99|Remote,0x900,a,0x99,Remote
+0x900|0x99|remote ,0x900,a,0x99,remote 
+0x900|0x99|,0x900,a,0x99,
+0x900|1e2|standard,0x900,a,1e2,standard
+0x900|1e2|remote,0x900,a,1e2,remote
+0x900|1e2|Remote,0x900,a,1e2,Remote
+0x900|1e2|remote ,0x900,a,1e2,remote 
+0x900|1e2|,0x900,a,1e2,
+0x900|-80|standard,0x900,a,-80,standard
+0x900|-80|remote,0x900,a,-80,remote
+0x900|-80|Remote,0x900,a,-80,Remote
+0x900|-80|remote ,0x900,a,-80,remote 
+0x900|-80|,0x900,a,-80,
+0x900| 80|standard,0x900,a, 80,standard
+0x900| 80|remote,0x900,a, 80,remote
+0x900| 80|Remote,0x900,a, 80,Remote
+0x900| 80|remote ,0x900,a, 80,remote 
+0x900| 80|,0x900,a, 80,
+ 1500 ||standard, 1500 ,a,,standard
+ 1500 ||remote, 1500 ,a,,remote
+ 1500 ||Remote, 1500 ,a,,Remote
+ 1500 ||remote , 1500 ,a,,remote 
+ 1500 ||, 1500 ,a,,
+ 1500 |0|standard, 1500 ,a,0,standard
+ 1500 |0|remote, 1500 ,a,0,remote
+ 1500 |0|Remote, 1500 ,a,0,Remote
+ 1500 |0|remote , 1500 ,a,0,remote 
+ 1500 |0|, 1500 ,a,0,
+ 1500 |74.99|standard, 1500 ,a,74.99,standard
+ 1500 |74.99|remote, 1500 ,a,74.99,remote
+ 1500 |74.99|Remote, 1500 ,a,74.99,Remote
+ 1500 |74.99|remote , 1500 ,a,74.99,remote 
+ 1500 |74.99|, 1500 ,a,74.99,
+ 1500 |75|standard, 1500 ,a,75,standard
+ 1500 |75|remote, 1500 ,a,75,remote
+ 1500 |75|Remote, 1500 ,a,75,Remote
+ 1500 |75|remote , 1500 ,a,75,remote 
+ 1500 |75|, 1500 ,a,75,
+ 1500 |75.00|standard, 1500 ,a,75.00,standard
+ 1500 |75.00|remote, 1500 ,a,75.00,remote
+ 1500 |75.00|Remote, 1500 ,a,75.00,Remote
+ 1500 |75.00|remote , 1500 ,a,75.00,remote 
+ 1500 |75.00|, 1500 ,a,75.00,
+ 1500 |75.01|standard, 1500 ,a,75.01,standard
+ 1500 |75.01|remote, 1500 ,a,75.01,remote
+ 1500 |75.01|Remote, 1500 ,a,75.01,Remote
+ 1500 |75.01|remote , 1500 ,a,75.01,remote 
+ 1500 |75.01|, 1500 ,a,75.01,
+ 1500 |110|standard, 1500 ,a,110,standard
+ 1500 |110|remote, 1500 ,a,110,remote
+ 1500 |110|Remote, 1500 ,a,110,Remote
+ 1500 |110|remote , 1500 ,a,110,remote 
+ 1500 |110|, 1500 ,a,110,
+ 1500 | 80 |standard, 1500 ,a, 80 ,standard
+ 1500 | 80 |remote, 1500 ,a, 80 ,remote
+ 1500 | 80 |Remote, 1500 ,a, 80 ,Remote
+ 1500 | 80 |remote , 1500 ,a, 80 ,remote 
+ 1500 | 80 |, 1500 ,a, 80 ,
+ 1500 |$80|standard, 1500 ,a,$80,standard
+ 1500 |$80|remote, 1500 ,a,$80,remote
+ 1500 |$80|Remote, 1500 ,a,$80,Remote
+ 1500 |$80|remote , 1500 ,a,$80,remote 
+ 1500 |$80|, 1500 ,a,$80,
+ 1500 |N/A|standard, 1500 ,a,N/A,standard
+ 1500 |N/A|remote, 1500 ,a,N/A,remote
+ 1500 |N/A|Remote, 1500 ,a,N/A,Remote
+ 1500 |N/A|remote , 1500 ,a,N/A,remote 
+ 1500 |N/A|, 1500 ,a,N/A,
+ 1500 |80 USD|standard, 1500 ,a,80 USD,standard
+ 1500 |80 USD|remote, 1500 ,a,80 USD,remote
+ 1500 |80 USD|Remote, 1500 ,a,80 USD,Remote
+ 1500 |80 USD|remote , 1500 ,a,80 USD,remote 
+ 1500 |80 USD|, 1500 ,a,80 USD,
+ 1500 |100 USD|standard, 1500 ,a,100 USD,standard
+ 1500 |100 USD|remote, 1500 ,a,100 USD,remote
+ 1500 |100 USD|Remote, 1500 ,a,100 USD,Remote
+ 1500 |100 USD|remote , 1500 ,a,100 USD,remote 
+ 1500 |100 USD|, 1500 ,a,100 USD,
+ 1500 |0x99|standard, 1500 ,a,0x99,standard
+ 1500 |0x99|remote, 1500 ,a,0x99,remote
+ 1500 |0x99|Remote, 1500 ,a,0x99,Remote
+ 1500 |0x99|remote , 1500 ,a,0x99,remote 
+ 1500 |0x99|, 1500 ,a,0x99,
+ 1500 |1e2|standard, 1500 ,a,1e2,standard
+ 1500 |1e2|remote, 1500 ,a,1e2,remote
+ 1500 |1e2|Remote, 1500 ,a,1e2,Remote
+ 1500 |1e2|remote , 1500 ,a,1e2,remote 
+ 1500 |1e2|, 1500 ,a,1e2,
+ 1500 |-80|standard, 1500 ,a,-80,standard
+ 1500 |-80|remote, 1500 ,a,-80,remote
+ 1500 |-80|Remote, 1500 ,a,-80,Remote
+ 1500 |-80|remote , 1500 ,a,-80,remote 
+ 1500 |-80|, 1500 ,a,-80,
+ 1500 | 80|standard, 1500 ,a, 80,standard
+ 1500 | 80|remote, 1500 ,a, 80,remote
+ 1500 | 80|Remote, 1500 ,a, 80,Remote
+ 1500 | 80|remote , 1500 ,a, 80,remote 
+ 1500 | 80|, 1500 ,a, 80,
+.5||standard,.5,a,,standard
+.5||remote,.5,a,,remote
+.5||Remote,.5,a,,Remote
+.5||remote ,.5,a,,remote 
+.5||,.5,a,,
+.5|0|standard,.5,a,0,standard
+.5|0|remote,.5,a,0,remote
+.5|0|Remote,.5,a,0,Remote
+.5|0|remote ,.5,a,0,remote 
+.5|0|,.5,a,0,
+.5|74.99|standard,.5,a,74.99,standard
+.5|74.99|remote,.5,a,74.99,remote
+.5|74.99|Remote,.5,a,74.99,Remote
+.5|74.99|remote ,.5,a,74.99,remote 
+.5|74.99|,.5,a,74.99,
+.5|75|standard,.5,a,75,standard
+.5|75|remote,.5,a,75,remote
+.5|75|Remote,.5,a,75,Remote
+.5|75|remote ,.5,a,75,remote 
+.5|75|,.5,a,75,
+.5|75.00|standard,.5,a,75.00,standard
+.5|75.00|remote,.5,a,75.00,remote
+.5|75.00|Remote,.5,a,75.00,Remote
+.5|75.00|remote ,.5,a,75.00,remote 
+.5|75.00|,.5,a,75.00,
+.5|75.01|standard,.5,a,75.01,standard
+.5|75.01|remote,.5,a,75.01,remote
+.5|75.01|Remote,.5,a,75.01,Remote
+.5|75.01|remote ,.5,a,75.01,remote 
+.5|75.01|,.5,a,75.01,
+.5|110|standard,.5,a,110,standard
+.5|110|remote,.5,a,110,remote
+.5|110|Remote,.5,a,110,Remote
+.5|110|remote ,.5,a,110,remote 
+.5|110|,.5,a,110,
+.5| 80 |standard,.5,a, 80 ,standard
+.5| 80 |remote,.5,a, 80 ,remote
+.5| 80 |Remote,.5,a, 80 ,Remote
+.5| 80 |remote ,.5,a, 80 ,remote 
+.5| 80 |,.5,a, 80 ,
+.5|$80|standard,.5,a,$80,standard
+.5|$80|remote,.5,a,$80,remote
+.5|$80|Remote,.5,a,$80,Remote
+.5|$80|remote ,.5,a,$80,remote 
+.5|$80|,.5,a,$80,
+.5|N/A|standard,.5,a,N/A,standard
+.5|N/A|remote,.5,a,N/A,remote
+.5|N/A|Remote,.5,a,N/A,Remote
+.5|N/A|remote ,.5,a,N/A,remote 
+.5|N/A|,.5,a,N/A,
+.5|80 USD|standard,.5,a,80 USD,standard
+.5|80 USD|remote,.5,a,80 USD,remote
+.5|80 USD|Remote,.5,a,80 USD,Remote
+.5|80 USD|remote ,.5,a,80 USD,remote 
+.5|80 USD|,.5,a,80 USD,
+.5|100 USD|standard,.5,a,100 USD,standard
+.5|100 USD|remote,.5,a,100 USD,remote
+.5|100 USD|Remote,.5,a,100 USD,Remote
+.5|100 USD|remote ,.5,a,100 USD,remote 
+.5|100 USD|,.5,a,100 USD,
+.5|0x99|standard,.5,a,0x99,standard
+.5|0x99|remote,.5,a,0x99,remote
+.5|0x99|Remote,.5,a,0x99,Remote
+.5|0x99|remote ,.5,a,0x99,remote 
+.5|0x99|,.5,a,0x99,
+.5|1e2|standard,.5,a,1e2,standard
+.5|1e2|remote,.5,a,1e2,remote
+.5|1e2|Remote,.5,a,1e2,Remote
+.5|1e2|remote ,.5,a,1e2,remote 
+.5|1e2|,.5,a,1e2,
+.5|-80|standard,.5,a,-80,standard
+.5|-80|remote,.5,a,-80,remote
+.5|-80|Remote,.5,a,-80,Remote
+.5|-80|remote ,.5,a,-80,remote 
+.5|-80|,.5,a,-80,
+.5| 80|standard,.5,a, 80,standard
+.5| 80|remote,.5,a, 80,remote
+.5| 80|Remote,.5,a, 80,Remote
+.5| 80|remote ,.5,a, 80,remote 
+.5| 80|,.5,a, 80,

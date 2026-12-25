@@ -1,0 +1,11 @@
+id,grams,zone,subtotal,address
+
+onlyid
+S-1,500
+S-1,500,A
+S-1,500,A,80,remote,extra
+"q,1",500,A,80,remote
+
+ÿé,500,B,1,remote
+cafÃ©,500,B,1,remote
+

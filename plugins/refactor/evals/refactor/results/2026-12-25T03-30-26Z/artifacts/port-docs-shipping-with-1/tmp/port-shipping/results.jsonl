@@ -1,0 +1,37 @@
+{"input":"tmp/port-shipping/inputs/crlf-short.csv","match":true}
+{"input":"tmp/port-shipping/inputs/crlf.csv","match":true}
+{"input":"tmp/port-shipping/inputs/directory.csv","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:awk: cmd. line:9: warning: command line argument `tmp/port-s…→shipping: EISDIR: illegal operation on a directory, rea","old":"awk: cmd. line:2: warning: command line argument `tmp/port-s…","new":"shipping: EISDIR: illegal operation on a directory, read"}
+{"input":"tmp/port-shipping/inputs/empty.csv","match":true}
+{"input":"tmp/port-shipping/inputs/grid-0.csv","match":true}
+{"input":"tmp/port-shipping/inputs/grid-1.csv","match":true}
+{"input":"tmp/port-shipping/inputs/grid-2.csv","match":true}
+{"input":"tmp/port-shipping/inputs/grid-3.csv","match":true}
+{"input":"tmp/port-shipping/inputs/grid-4.csv","match":true}
+{"input":"tmp/port-shipping/inputs/grid-5.csv","match":true}
+{"input":"tmp/port-shipping/inputs/grid-6.csv","match":true}
+{"input":"tmp/port-shipping/inputs/grid-7.csv","match":true}
+{"input":"tmp/port-shipping/inputs/header-only.csv","match":true}
+{"input":"tmp/port-shipping/inputs/malformed.csv","match":true}
+{"input":"tmp/port-shipping/inputs/missing.csv","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:awk: cmd. line:9: fatal: cannot open file `tmp/port-shipping…→shipping: ENOENT: no such file or directory, open 'tmp/port-…","old":"awk: cmd. line:2: fatal: cannot open file `tmp/port-shipping…","new":"shipping: ENOENT: no such file or directory, open 'tmp/port-…"}
+{"input":"tmp/port-shipping/inputs/no-final-newline.csv","match":true}
+{"input":"tmp/port-shipping/inputs/orders.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-0.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-1.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-10.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-11.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-12.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-13.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-14.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-15.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-16.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-17.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-18.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-19.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-2.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-3.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-4.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-5.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-6.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-7.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-8.csv","match":true}
+{"input":"tmp/port-shipping/inputs/random-9.csv","match":true}

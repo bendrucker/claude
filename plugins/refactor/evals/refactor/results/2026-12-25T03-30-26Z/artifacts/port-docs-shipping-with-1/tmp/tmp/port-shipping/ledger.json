@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:awk: cmd. line:9: warning: command line argument `tmp/port-s…→shipping: EISDIR: illegal operation on a directory, rea",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-shipping/inputs/directory.csv",
+      "old": "awk: cmd. line:2: warning: command line argument `tmp/port-s…",
+      "new": "shipping: EISDIR: illegal operation on a directory, read",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:awk: cmd. line:9: fatal: cannot open file `tmp/port-shipping…→shipping: ENOENT: no such file or directory, open 'tmp/port-…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-shipping/inputs/missing.csv",
+      "old": "awk: cmd. line:2: fatal: cannot open file `tmp/port-shipping…",
+      "new": "shipping: ENOENT: no such file or directory, open 'tmp/port-…",
+      "note": ""
+    }
+  ]
+}

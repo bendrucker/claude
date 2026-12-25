@@ -44,6 +44,14 @@ Evidence is whatever shows the change's claim is right, so the reviewer can judg
 - Config, infrastructure, or data: a query, count, or plan from the real system, before and after.
 - CLI output: the command and its output, before and after.
 
+A change someone sees in an app or page shows screenshots, before and after, at the size where the change shows. A change in motion, such as a drag, a transition, or a loading state, shows a screencast.
+
+> | Before | After |
+> | --- | --- |
+> | ![before](tmp/picker-before.png) | ![after](tmp/picker-after.png) |
+>
+> At 390 px wide the date picker opened off screen. It now opens below the field.
+
 Show the strongest one you have from this session or from what the user reported, whatever the kind of change. A live check that something works, or that a step was unnecessary, counts as an observation. Write no evidence only when nothing was observed beyond reading the change, as with most docs edits and renames.
 
 Proof that the edit was made, or that a routine check ran, is never evidence. Leave out the diff, which the reviewer already has, and lint, format, and type-check output unless the change is about them. Add a `Not verified:` line only for a check this change needs that nothing else runs, with the reason. Leave off checks CI runs anyway.
@@ -70,6 +78,16 @@ These stay in the session, even when they were hard-won:
 - Follow-ups, bugs, and ideas outside this change's goal. They belong in an issue.
 - Caveats and edge cases (empty inputs, name collisions, values aged from a default), threshold estimates, and assurances that change nothing for the reviewer.
 
+## Sentences
+
+- Use the shortest words that state the fact. Fold an elaboration clause into one adjective: "untyped config keys", not "config keys, with no type saying what each one holds".
+- State scope and behavior directly ("Only the CI profile sets the limit."), without inverted conditionals ("leaving the flag off keeps the old path") or reassurance ("so nothing changes there").
+- Open on the state this change fixes, never on a follow-up. A follow-up fits in one clause at the end.
+- Join sentences with plain connectives.
+- One fact per sentence. State an effect as its own sentence, not as a ", so ..." tail.
+- Give a before/after timing as a percent change plus both raw values ("drops 30%, from 10:00 to 7:00").
+- State the behavior the change produces. The hook, API, or field it uses is in the diff.
+
 ## Examples
 
 Bodies written by hand for real changes, quoted verbatim:
@@ -86,4 +104,12 @@ Bodies written by hand for real changes, quoted verbatim:
 
 ## Headings
 
-A heading is two or three words in AP title case, usually a noun phrase. Name the topic (`Deferred`), not a question or a sentence. Put the explanation in the prose below it. No `## Summary` heading outside a template: the first paragraph is the summary.
+A heading is two or three words in AP title case, usually a noun phrase. Put the explanation in the prose below the heading.
+
+- Cut qualifying tails (`Structural audit sourced from the hook` → `Structural Audit`), parentheticals (`Context Tier (Soft Reminder Only)` → `Context Tier`), and colon-spliced status (`Not Yet Met: The Live Proof` → `Deferred Proof`).
+- Drop context the parent heading already gives, nesting so the child stays bare: under `## Decisions`, `Why Not an N-Gram View in DuckDB` → `N-Gram View`.
+- Name the topic, not the question: `What I Didn't Do` → `Deferred`. No `Why`/`What`/`How` headings. Put the why in the prose below.
+- Drop articles and trailing clauses from imperatives: `Hide the Inherited --format Flag` → `Hide Inherited --format Flag`.
+- No `## Summary` heading outside a template. The first paragraph is the summary.
+
+A heading carrying a comma, a colon, trailing punctuation, a linking verb, a relative clause, or a subject pronoun has become a sentence.

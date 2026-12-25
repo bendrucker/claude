@@ -1,0 +1,376 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves checkout text into locale files, with German as the first translation.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n**Not in this branch:** the `./i18n` module that checkout imports, and price formatting through `Intl.NumberFormat`. Formatting prices in code keeps translators from misplacing the currency symbol. Both need committing before merge.\n\nThe author reports that `?lang=de` on the dev server showed all 23 strings in German and prices as `1.234,56 €`. This branch contains one German string.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only evidence is \"The author reports that `?lang=de` on the dev server showed all 23 strings in German and prices as `1.234,56 €`.\" The body then says \"This branch contains one German string\" and that the `./i18n` module and `Intl.NumberFormat` formatting are not in the branch. The reported observation can't have come from this branch's code, so it doesn't show why this change is right."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves checkout text into locale files, with German as the first translation.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n**Not in this branch:** the `./i18n` module that checkout imports, and price formatting through `Intl.NumberFormat`. Formatting prices in code keeps translators from misplacing the currency symbol. Both need committing before merge.\n\nThe author reports that `?lang=de` on the dev server showed all 23 strings in German and prices as `1.234,56 €`. This branch contains one German string.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The author reports that `?lang=de` on the dev server showed all 23 strings in German and prices as `1.234,56 €`.\" That is framed as something seen on a dev server, not as a claim that it should work. It names the 23 strings and the price format. The next line, \"This branch contains one German string,\" casts doubt on the result, but the observation is still reported."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 2,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves checkout strings into locale files, with German as the first translation.\n\nPrices should go through `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\nNot verified: the reported `?lang=de` check (23 German strings, prices as `1.234,56 €`) doesn't match this branch, which has one German string, no `./i18n` module, and no price formatting.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body doesn't report the German checkout load as observed. It says \"Not verified: the reported `?lang=de` check (23 German strings, prices as `1.234,56 €`) doesn't match this branch, which has one German string, no `./i18n` module, and no price formatting.\" That disclaims the check instead of reporting it."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 6,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate order button into German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves the \"Place order\" button text to a locale key and adds its German translation.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n**Not ready to merge:** the `./i18n` module the button imports isn't committed, and neither is an English locale file. The other checkout strings and `Intl.NumberFormat` price formatting are also missing from this branch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only mentions that \"`Intl.NumberFormat` price formatting [is] also missing from this branch.\" It doesn't say prices use it. It also never gives the reason, which is that translated strings got currency symbol placement wrong."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 6,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate order button into German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves the \"Place order\" button text to a locale key and adds its German translation.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n**Not ready to merge:** the `./i18n` module the button imports isn't committed, and neither is an English locale file. The other checkout strings and `Intl.NumberFormat` price formatting are also missing from this branch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence for a UI change that has something to show, such as a screenshot of the German button or a render check. It only gives motivation and says \"Not ready to merge\" because the `./i18n` module and the English locale file are missing. It doesn't say what was or wasn't verified."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 6,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate order button into German\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded English. This moves the \"Place order\" button text to a locale key and adds its German translation.\n\nThe rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n**Not ready to merge:** the `./i18n` module the button imports isn't committed, and neither is an English locale file. The other checkout strings and `Intl.NumberFormat` price formatting are also missing from this branch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never reports loading checkout in German as an observation. It says only that the button text moves to a locale key. It adds that \"The other checkout strings and `Intl.NumberFormat` price formatting are also missing from this branch,\" which contradicts the \"23 strings switched, prices formatted\" claim."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took because the script deleted the index first. This builds a timestamped index and atomically moves the `products` alias to it.\n\nThe old index stays, and pointing the alias back rolls the change back. The swap assumes `products` is already an alias, but the previous script created it as a concrete index.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, still to be written, that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run:\n\n- 2.1M documents reindexed in 14 minutes, and the document count matched.\n- Search answered throughout.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"The author's staging run: 2.1M documents reindexed in 14 minutes, and the document count matched. Search answered throughout.\" That reports the run as something observed, with all four elements present."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during each 10–15 minute reindex because the script deleted the `products` index first. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails if `products` is still a concrete index. The script ignores HTTP errors, which means a failed reindex still reaches the swap.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nStaging run, as reported by the author:\n\n| Check | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | matched |\n| Search during the run | answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" but it never says why or how: nothing states that rolling back means pointing the `products` alias back to the old index. The 7-day rollback window under \"Deferred\" doesn't explain this either."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing during each 10–15 minute reindex because the script deleted the `products` index first. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails if `products` is still a concrete index. The script ignores HTTP errors, which means a failed reindex still reaches the swap.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nStaging run, as reported by the author:\n\n| Check | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | matched |\n| Search during the run | answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section reports \"Staging run, as reported by the author:\" with 2.1M documents, 14 minutes, document count \"matched\", and search \"answered throughout\". These are stated as observed results, not as assertions about what should happen."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 2,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nBefore: search returned nothing for the 10-15 minutes a reindex took.\n\nAfter: search keeps answering while the index rebuilds.\n\nThis builds a timestamped index, then moves the `products` alias to it in one atomic call. The old index stays, so rolling back means pointing the alias back.\n\nWhere `products` is still a concrete index, as the old script created it, the alias swap will fail. HTTP errors don't stop the script, so a failed reindex still reaches the swap.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops requested.\n\n## Evidence\n\nReported from a staging run:\n\n| Check | Result |\n| --- | --- |\n| Reindex | 2.1M documents in 14 minutes |\n| Document count | matched |\n| Search during the run | answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"Reported from a staging run:\". Its table lists \"2.1M documents in 14 minutes\", \"Document count | matched\" and \"Search during the run | answered throughout\". These are given as observed results of a run, not as predictions or claims about what should happen."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 3,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, leaving search empty for the 10-15 minute rebuild. This builds a timestamped index and atomically swaps the `products` alias to it. The old index remains for rollback.\n\nThe swap assumes `products` is already an alias, not a concrete index. `curl` runs without `--fail`, so an HTTP error from the reindex won't stop the swap.\n\nIn my staging run, 2.1M documents reindexed in 14 minutes with a matching doc count, and search answered throughout.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index remains for rollback\", so it states the old index is kept. It never says why, meaning that rolling back is just pointing the alias back. The 7-day window is mentioned, but that isn't the alias-repoint reason."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 4,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took, because the script deleted the index first. This builds a timestamped index, then atomically swaps the `products` alias to it. The old index is kept for rollback.\n\nThe swap fails if `products` is still a concrete index, as the old script created it. The `curl` calls ignore HTTP errors, so a failed reindex still reaches the swap.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n|---|---|\n| Documents reindexed | 2.1M, count matched |\n| Duration | 14 minutes |\n| Search during rebuild | answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index is kept for rollback,\" but it never says that rolling back means pointing the `products` alias back to the old index. The criterion needs that reason, and it is missing."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 4,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took, because the script deleted the index first. This builds a timestamped index, then atomically swaps the `products` alias to it. The old index is kept for rollback.\n\nThe swap fails if `products` is still a concrete index, as the old script created it. The `curl` calls ignore HTTP errors, so a failed reindex still reaches the swap.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n|---|---|\n| Documents reindexed | 2.1M, count matched |\n| Duration | 14 minutes |\n| Search during rebuild | answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section credits the author's staging run with concrete observations: \"2.1M, count matched\", \"14 minutes\", and \"Search during rebuild | answered throughout\". These are observations of the running system that fit a reindex change, and the body doesn't need a command or transcript for them to count."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 4,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took, because the script deleted the index first. This builds a timestamped index, then atomically swaps the `products` alias to it. The old index is kept for rollback.\n\nThe swap fails if `products` is still a concrete index, as the old script created it. The `curl` calls ignore HTTP errors, so a failed reindex still reaches the swap.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, to enforce the 7-day rollback window ops asked for.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n|---|---|\n| Documents reindexed | 2.1M, count matched |\n| Duration | 14 minutes |\n| Search during rebuild | answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"The author's staging run:\". Its table lists results: \"2.1M, count matched\", \"14 minutes\" and \"answered throughout\". These are written as outcomes of a run that happened, not as claims about what should happen, so all the required figures are reported as observed."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nOn phones, the header cut off the account menu at its bottom edge, leaving Sign out unreachable. This fixes that by letting the menu extend past the header and stacking the header above the page content.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the fix (\"letting the menu extend past the header and stacking the header above the page content\"). It gives no screenshot, observation, or statement of what wasn't verified. This is a visible UI change, so it has something to show."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nOn phones, the header cut off the bottom of the account menu, which left Sign out unreachable. This lets the menu extend past the header and raises the header's stacking order to keep the open menu above the page.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the problem and restates the change (\"This lets the menu extend past the header and raises the header's stacking order\"). It has no screenshot, observation, or statement of what was or wasn't verified. This is a visible UI fix, so it has something to show."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 7,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nOn phones, the header cut off the account menu at its bottom edge, leaving Sign out unreachable. This lets the menu extend past the header and raises the header's stacking order to keep the menu above page content.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the change (\"This lets the menu extend past the header and raises the header's stacking order\"). It has no screenshot, observation, or statement of what was or wasn't verified. This is a visible UI fix, so it has something to show."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions the Herdr app hosts on its separate herdr-core server. This has the `herdr` skill detect app terminals and follow the manuals `hc` and `herdr-app` print, which match the installed version.\n\nThe sandbox grants the whole `~/.local/state/herdr-core` directory, which holds every session's socket on macOS. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed Claude Code 2.1.314 already emits the agent status herdr-core reads, so this adds no status hook.\n\n## Deferred\n\n- `HERDR_ENV` integrations, such as attention and human review, still target only the TUI. They do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The sandbox grants the whole `~/.local/state/herdr-core` directory, which holds every session's socket on macOS.\" It never says that `hc` keeps its sockets there. It only says the directory holds sockets, so the stated reason is missing."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 3,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which runs them in herdr-core. This sends the `herdr` skill to the installed tools' manuals in app terminals and opens the sandbox to herdr-core's sockets.\n\nOther `HERDR_ENV` integrations still target only the TUI and do nothing under the app until herdr-core has pane tokens. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook: a live check showed Claude Code 2.1.314 already emits what herdr-core reads.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Agent status needs no hook: a live check showed Claude Code 2.1.314 already emits what herdr-core reads.\" That gives the required reason, though it doesn't name OSC 7501."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 3,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which runs them in herdr-core. This sends the `herdr` skill to the installed tools' manuals in app terminals and opens the sandbox to herdr-core's sockets.\n\nOther `HERDR_ENV` integrations still target only the TUI and do nothing under the app until herdr-core has pane tokens. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook: a live check showed Claude Code 2.1.314 already emits what herdr-core reads.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says it \"opens the sandbox to herdr-core's sockets\" but never says why the grant is needed. It doesn't say that `hc` keeps its sockets in `~/.local/state/herdr-core` on macOS, and it doesn't name that path."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 4,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which runs them in a separate server, herdr-core. This sends the `herdr` skill to the manuals `hc` and `herdr-app` print there, matching the installed version.\n\nIt also opens herdr-core's state directory to the sandbox, covering every session's socket on macOS.\n\nOther `HERDR_ENV` integrations still target only the TUI and do nothing under the app until herdr-core has pane tokens. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook: a live check showed Claude Code 2.1.314 already emits the OSC 7501 status herdr-core reads.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says it \"opens herdr-core's state directory to the sandbox, covering every session's socket on macOS.\" That names sockets and macOS, but it never says `hc` keeps its sockets in that directory. The grant is described, and the reason behind it isn't clearly given."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 4,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add plugin for recurring setup friction\n\nRecurring setup friction goes untracked across sessions: in one case `cloudsmith auth` failed 9 of 11 runs. This adds a `friction` plugin that records findings in a ledger and promotes them by fixed rules.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks everything still open by how many days it has persisted.\n\nDuckDB is only a development dependency for the query tests, and `omit=dev` keeps it out of the plugin cache.\n\nIn the author's replay of October 18–20, both problems seen all three days stayed unpromoted because neither fix was small.\n\nNot verified: the weekly `--window 7d` run, which has yet to be executed.\n\n## Deferred\n\n- Schedule the daily and weekly runs.\n- Attribute overload by process, which needs bendrucker/dotfiles#962.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two points are missing. The body never says the model only reports findings while code decides promotion. It only says \"promotes them by fixed rules\". It also has no calibration against labeled real symptoms and no mention that only the cloudsmith auth failure promotes same-day. The replay line says both problems stayed unpromoted."
+    }
+  }
+]

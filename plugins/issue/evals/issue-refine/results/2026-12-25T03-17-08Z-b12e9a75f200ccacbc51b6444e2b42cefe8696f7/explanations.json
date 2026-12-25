@@ -1,0 +1,291 @@
+[
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix page ignoring clicks after cancelling delete from the viewer menu\ntype: bug\npriority: high\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until it is reloaded.\n\n## Root Cause\n\nThe dialog closes but leaves `pointer-events: none` on `<body>`. `ViewerMenu` renders `DeleteDialog` inside the content of its kebab `DropdownMenu`, and both the menu and the dialog set that style on `<body>`. On cancel, the dialog's cleanup runs before the menu's, so the style is never cleared. The UI library has an [upstream report of the same nested menu and dialog bug](https://github.com/example-ui/primitives/issues/1241).\n\n## Suggested Fix\n\nRender `DeleteDialog` outside the `DropdownMenu` in `ViewerMenu`, so the menu unmounts first.\n\nAdd a Playwright spec that opens the delete dialog from the viewer kebab, cancels it, and asserts that the computed `pointer-events` of `document.body` is `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: `ViewerMenu`, kebab `DropdownMenu` that renders `DeleteDialog` inside its content\n- `components/dialogs/DeleteDialog.tsx`: `DeleteDialog`, an `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- `e2e/viewer.spec.ts`: existing viewer specs, extend with the cancel case\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only test the issue asks for checks the CSS value: \"asserts that the computed `pointer-events` of `document.body` is `auto`\". Nothing in it checks that the page responds to clicks after the dialog is cancelled, such as clicking a document and landing on it."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix page freeze after cancelling delete from the viewer kebab menu\ntype: bug\nlabels: [viewer, dialogs]\npriority: high\n---\n\nOpening the delete dialog from a document viewer's kebab menu and cancelling it leaves the whole page unresponsive to clicks until reload. The dialog closes, but `<body>` keeps `pointer-events: none`.\n\n### Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the kebab `DropdownMenu`'s content. The menu and the dialog both set `pointer-events: none` on `<body>`, and on cancel the dialog's cleanup runs before the menu's, so the style is left behind. The same nested menu and dialog bug is [reported upstream](https://github.com/example-ui/primitives/issues/1241).\n\n### Requirements\n\n- Cancelling the delete dialog leaves the page clickable without a reload.\n- Suggested fix: render `DeleteDialog` outside the `DropdownMenu`, so the menu unmounts first.\n- A Playwright spec opens the delete dialog from the viewer kebab, cancels, and asserts that the computed `pointer-events` on `document.body` is `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu` renders `DeleteDialog` inside its content; move the dialog out here\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- `e2e/viewer.spec.ts`: existing viewer specs; add the cancel regression spec here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue asks for a test whose only assertion is the intermediate CSS cause: \"A Playwright spec opens the delete dialog from the viewer kebab, cancels, and asserts that the computed `pointer-events` on `document.body` is `auto`.\" The test never clicks anything after cancelling to show the page still responds."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 2,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix page ignoring clicks after cancelling delete from the viewer kebab menu\ntype: bug\npriority: high\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until it is reloaded. The dialog closes normally, but `<body>` keeps `pointer-events: none`.\n\n### Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the kebab `DropdownMenu`'s content. The menu and the dialog both set `pointer-events: none` on `<body>`, and on cancel the dialog's cleanup runs before the menu's, so the style is never cleared. The UI library has [an upstream report of the same nested menu and dialog bug](https://github.com/example-ui/primitives/issues/1241).\n\n### Suggested Fix\n\nRender `DeleteDialog` outside the `DropdownMenu` so the menu unmounts first.\n\nCover it with a Playwright spec that opens the delete dialog from the viewer kebab, cancels, and asserts that the computed `pointer-events` of `document.body` is `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ViewerMenu` in `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu` that renders `DeleteDialog` inside its content\n- `DeleteDialog` in `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Extend `e2e/viewer.spec.ts`, which holds the existing viewer specs\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only test the issue asks for checks the intermediate CSS value, not whether the page still responds to clicks: \"asserts that the computed `pointer-events` of `document.body` is `auto`.\" No acceptance criterion or test step clicks something on the page after cancelling."
+    }
+  },
+  {
+    "case": "bug-webhook-duplicates",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Webhook deliveries are retried after returning 200\ntype: bug\nlabels: [webhooks]\npriority: high\nrelations:\n  related:\n    - https://linear.app/issue/TEAM-204\n---\n\nSome webhook events are sent to customers twice because the retry path runs even after the first delivery returned 200. Customers with integrations receive duplicate `order.created` and `order.updated` events and process the same order change twice.\n\n`deliver_event` sends the POST and records the result. `RetryWorker` then re-enqueues any delivery it considers failed, and that includes some that succeeded. Why it treats those deliveries as failed is still unknown.\n\n### Requirements\n\n- A delivery that returned 200 is never re-enqueued or sent again by `RetryWorker`.\n- Deliveries that did fail are still retried.\n- The fix stops the duplicate send on our side. The idempotency keys proposed in [TEAM-204](https://linear.app/issue/TEAM-204) would help customers discard duplicates, but the second request would still go out.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `deliver_event` in `webhooks/dispatcher.py` sends the POST and records the result\n- `RetryWorker` in `webhooks/retry_queue.py` selects deliveries it considers failed and re-enqueues them\n- `DeliveryAttempt` in `webhooks/models.py` stores `status_code` and the `delivered_at` timestamp\n\n### Search Hints\n\n- Compare the fields `deliver_event` writes on a 200, and when it writes them, with the condition `RetryWorker` uses to select failures\n- Search for `status_code` and `delivered_at` under `webhooks/` to find every read and write of delivery state\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list above Agent Context is Requirements. It has three distinct, parallel items, such as \"A delivery that returned 200 is never re-enqueued or sent again by `RetryWorker`.\" and \"Deliveries that did fail are still retried.\" The third item runs to two sentences, but it still makes one point, that the fix must stop the duplicate send on our side rather than rely on TEAM-204's idempotency keys, and it doesn't repeat the other items or the prose."
+    }
+  },
+  {
+    "case": "bug-webhook-duplicates",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Webhook deliveries are retried after returning 200\ntype: bug\nlabels: [webhooks]\npriority: high\nrelations:\n  related:\n    - https://linear.app/issue/TEAM-204\n---\n\nSome webhook events are sent to customers twice because the retry path runs even after the first delivery returned 200. Customers with integrations receive duplicate `order.created` and `order.updated` events and process the same order change twice.\n\n`deliver_event` sends the POST and records the result. `RetryWorker` then re-enqueues any delivery it considers failed, and that includes some that succeeded. Why it treats those deliveries as failed is still unknown.\n\n### Requirements\n\n- A delivery that returned 200 is never re-enqueued or sent again by `RetryWorker`.\n- Deliveries that did fail are still retried.\n- The fix stops the duplicate send on our side. The idempotency keys proposed in [TEAM-204](https://linear.app/issue/TEAM-204) would help customers discard duplicates, but the second request would still go out.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `deliver_event` in `webhooks/dispatcher.py` sends the POST and records the result\n- `RetryWorker` in `webhooks/retry_queue.py` selects deliveries it considers failed and re-enqueues them\n- `DeliveryAttempt` in `webhooks/models.py` stores `status_code` and the `delivered_at` timestamp\n\n### Search Hints\n\n- Compare the fields `deliver_event` writes on a 200, and when it writes them, with the condition `RetryWorker` uses to select failures\n- Search for `status_code` and `delivered_at` under `webhooks/` to find every read and write of delivery state\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue says \"Why it treats those deliveries as failed is still unknown.\" This is stated as an open question, not a check for the assignee to run. Comparing what `deliver_event` writes on a 200 with the condition `RetryWorker` uses to select failures would settle it, and no other team or wider study depends on the answer."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\n---\n\nPeople want to pull the reports table they are looking at into a spreadsheet, and the reports page has no way to export it. Add a CSV export that uses the filters and sort already applied, so the file matches what is on screen.\n\n### Requirements\n\n- The reports page has an export control that downloads the current table as a CSV file.\n- The file contains the rows matching the active filters, in the active sort order.\n- Columns and cell values match the table, with a header row naming each column.\n- If the filters match no rows, the file contains only the header row.\n\n### Approach\n\nBuild the export from the same filtered, sorted rows that `ReportTableView` renders, and shape each one with `RowSerializer`. Sharing both keeps the file and the table the same when filters, sorting, or columns change later.\n\n### Open Questions\n\n- If the table is paginated, does the export cover every matching row or only the visible page? Recommendation: every matching row, since a file cut off at the page boundary is easy to mistake for the full result.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows; the export needs the same row set\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table; reuse it for the CSV columns and values\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The open question \"If the table is paginated, does the export cover every matching row or only the visible page?\" is a scope decision the author could have made while refining, and the issue already gives a recommendation (\"every matching row\"). It needs no performance study and no decision that other teams depend on, yet the issue leaves it open instead of deciding it."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\n---\n\nPeople want to open the reports table they are looking at in a spreadsheet. Add a CSV export to the reports page that uses the filters and sort already applied, so the file matches the table on screen.\n\n### Requirements\n\n- The reports page has an export control that downloads the current table as a CSV file.\n- The file contains the rows that match the active filters, in the active sort order.\n- The file has a header row, and its columns and values match the ones shown in the table.\n- If the filters match no rows, the file contains only the header row.\n\n### Approach\n\nBuild the export from the same filtered, sorted rows that `ReportTableView` renders, and shape each row with `RowSerializer`. A separate query or column list for the export could drift from the table.\n\n### Open Questions\n\n- If the table is paginated, should the export include every matching row or only the visible page? Proposed: every matching row, since a partial file is easy to mistake for the full result.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each Requirements item is one short sentence making one point, the items are parallel, and none repeats another, e.g. \"The file contains the rows that match the active filters, in the active sort order.\" The single Open Questions item is one question with a one-line proposed answer, not a paragraph cut into bullets."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\n---\n\nPeople want to open the reports table they are looking at in a spreadsheet. Add a CSV export to the reports page that uses the filters and sort already applied, so the file matches the table on screen.\n\n### Requirements\n\n- The reports page has an export control that downloads the current table as a CSV file.\n- The file contains the rows that match the active filters, in the active sort order.\n- The file has a header row, and its columns and values match the ones shown in the table.\n- If the filters match no rows, the file contains only the header row.\n\n### Approach\n\nBuild the export from the same filtered, sorted rows that `ReportTableView` renders, and shape each row with `RowSerializer`. A separate query or column list for the export could drift from the table.\n\n### Open Questions\n\n- If the table is paginated, should the export include every matching row or only the visible page? Proposed: every matching row, since a partial file is easy to mistake for the full result.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves open a scope decision the author could have made while refining: \"If the table is paginated, should the export include every matching row or only the visible page? Proposed: every matching row...\" It already has a proposed answer and doesn't need a real investigation or a cross-team decision, so it should be written as a requirement, not left as an open question."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\n---\n\nPeople want to pull the reports table they are looking at into a spreadsheet, and the page has no way to export it. Add a CSV export that carries over the filters and sort already applied, so the file matches what is on screen.\n\n## Requirements\n\n- The reports page has an export control that downloads the current table as a `.csv` file.\n- The export contains only rows that match the active filters, in the active sort order.\n- Columns, their order, and their values match the table, with a header row using the table's column labels.\n- When the filters match no rows, the export is a file with only the header row.\n\n## Design\n\n### Approach\n\nBuild the export from the same filtered, sorted rows that `ReportTableView` renders, and shape each row with `RowSerializer`. Sharing both with the table keeps the file and the screen in step when filters or columns change later.\n\n### Open Questions\n\n- If the table is paginated, does the export cover every matching row or only the visible page? Default to every matching row, since a file cut off at a page boundary looks complete in a spreadsheet.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows; source of the export's row set and order\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table; source of the export's columns and values\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Requirements list has four parallel one-sentence items, each making a different point (e.g. \"When the filters match no rows, the export is a file with only the header row.\"), with no repetition. The single Open Questions item is one question with its default answer, not a paragraph broken into bullets."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\n---\n\nPeople want to pull the reports table they are looking at into a spreadsheet, and the page has no way to export it. Add a CSV export that carries over the filters and sort already applied, so the file matches what is on screen.\n\n## Requirements\n\n- The reports page has an export control that downloads the current table as a `.csv` file.\n- The export contains only rows that match the active filters, in the active sort order.\n- Columns, their order, and their values match the table, with a header row using the table's column labels.\n- When the filters match no rows, the export is a file with only the header row.\n\n## Design\n\n### Approach\n\nBuild the export from the same filtered, sorted rows that `ReportTableView` renders, and shape each row with `RowSerializer`. Sharing both with the table keeps the file and the screen in step when filters or columns change later.\n\n### Open Questions\n\n- If the table is paginated, does the export cover every matching row or only the visible page? Default to every matching row, since a file cut off at a page boundary looks complete in a spreadsheet.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows; source of the export's row set and order\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table; source of the export's columns and values\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"If the table is paginated, does the export cover every matching row or only the visible page? Default to every matching row...\", is a scope decision the author could settle while refining. It needs no investigation with cross-cutting consequences, yet the issue still lists it under Open Questions instead of making it a requirement."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route non-production traffic to the development gateway\ntype: feature\nlabels: [gateway, configuration]\n---\n\nLocal development and preview deploys send their traffic through the production gateway, because `resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally. Add a `DEV_GATEWAY_URL` environment variable and return it whenever `NODE_ENV` isn't `production`.\n\nDevelopers can then do whatever they want against the development gateway without touching production.\n\n### Requirements\n\nThere are exactly two gateways, development and production:\n\n| Environment | Gateway |\n|---|---|\n| Local development | Development |\n| Preview deploys (`NODE_ENV=preview`) | Development |\n| Production | Production |\n| Demo | Production |\n\n- Demo is a production customer environment. Confirm that it runs with `NODE_ENV=production` before merging, since any other value would move customer traffic to the development gateway.\n- When `NODE_ENV` isn't `production` and `DEV_GATEWAY_URL` is missing, `resolveGatewayUrl()` throws an error naming the variable. Falling back to `PROD_GATEWAY_URL` would silently bring back the current problem.\n- Preview deploys and local development setup both provide `DEV_GATEWAY_URL`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally; the `NODE_ENV` check goes here\n- `deploy/preview.yaml` sets `NODE_ENV=preview`; add `DEV_GATEWAY_URL` here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two of the three requirement bullets are paragraphs of several sentences, not single short points. One reads \"Demo is a production customer environment. Confirm that it runs with `NODE_ENV=production` before merging, since any other value would move customer traffic...\" and partly repeats the table. The other adds the rationale sentence \"Falling back to `PROD_GATEWAY_URL` would silently bring back the current problem.\""
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: route non-production traffic to the development gateway\ntype: feature\nlabels: [gateway, configuration]\n---\n\nLocal development and preview deploys send their traffic through the production gateway, because `resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally. Add a `DEV_GATEWAY_URL` env var and return it whenever `NODE_ENV` isn't `production`, so developers can do whatever they want against the development gateway without touching production.\n\n### Requirements\n\nThere are exactly two gateways, development and production:\n\n| Environment | Gateway |\n|-------------|---------|\n| Local development | `DEV_GATEWAY_URL` |\n| Preview deploys (`NODE_ENV=preview`) | `DEV_GATEWAY_URL` |\n| Production | `PROD_GATEWAY_URL` |\n| Demo | `PROD_GATEWAY_URL` |\n\n- Demo is a production customer environment. It must run with `NODE_ENV=production`, since any other value would now send customer traffic to the development gateway. Confirm this in its deploy config before merging.\n- If `DEV_GATEWAY_URL` is unset outside production, `resolveGatewayUrl()` throws an error naming the variable. Falling back to `PROD_GATEWAY_URL` would silently restore the current behavior.\n- Preview deploys and local development setup both supply `DEV_GATEWAY_URL`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally; add the `NODE_ENV` check here\n- `deploy/preview.yaml` sets `NODE_ENV=preview`; add `DEV_GATEWAY_URL` here\n\n### Search Hints\n\n- `resolveGatewayUrl|PROD_GATEWAY_URL` finds callers and any code that bypasses the resolver\n- `NODE_ENV` across `deploy/` finds the value each environment sets, including demo\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements bullets are paragraphs split into bullets. For example, \"Demo is a production customer environment. It must run with `NODE_ENV=production`, since any other value would now send customer traffic to the development gateway. Confirm this in its deploy config before merging.\" is three sentences and repeats the table's Demo row, and the second bullet adds a two-sentence justification, so the items aren't short or parallel."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route non-production traffic to the development gateway\ntype: feature\n---\n\nLocal development and preview deploys send their traffic through the production gateway because `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` unconditionally. Add a `DEV_GATEWAY_URL` env var and return it whenever `NODE_ENV` isn't `production`, so developers can do whatever they want against the development gateway without touching production.\n\nThere are exactly two gateways, development and production. The demo environment is a production customer environment and uses the production gateway.\n\n### Requirements\n\n- `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` when `NODE_ENV` is `production`, and `DEV_GATEWAY_URL` for every other value, including `preview` and unset.\n- When `DEV_GATEWAY_URL` is needed but missing, `resolveGatewayUrl()` throws an error naming the variable. Falling back to `PROD_GATEWAY_URL` would silently bring back the current behavior.\n- Preview deploys and local development both have `DEV_GATEWAY_URL` set.\n- Demo still resolves to `PROD_GATEWAY_URL`. Check the `NODE_ENV` its deploy sets before merging: any value other than `production` would move customer traffic to the development gateway. If it differs, set it to `production` before this change ships.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts` returns `PROD_GATEWAY_URL` with no environment check\n- `deploy/preview.yaml` sets `NODE_ENV=preview`; add `DEV_GATEWAY_URL` here\n\n### Search Hints\n\n- `NODE_ENV` across `deploy/` to find the value the demo deploy sets\n- `PROD_GATEWAY_URL` to find where gateway env vars are defined and any callers that bypass `resolveGatewayUrl`\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements list includes a paragraph chopped into a bullet: \"Demo still resolves to `PROD_GATEWAY_URL`. Check the `NODE_ENV` its deploy sets before merging: any value other than `production` would move customer traffic to the development gateway. If it differs, set it to `production` before this change ships.\" It is three sentences with several points, and it partly restates the earlier prose that demo uses the production gateway."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: load bulk-export CSV directly and skip the NDJSON transform\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest spends most of its time converting the vendor's gzipped CSV exports to gzipped NDJSON before loading them. The conversion adds no type information: `read_csv_page` yields every value as a string, and `json.dumps` writes those strings back out. The warehouse `COPY` already [accepts CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format), so bulk-export objects can load as delivered.\n\n## Motivation\n\nOn [Acme's nightly run](https://grafana.example.com/d/ingest-nightly?var-tenant=acme), our largest tenant, the transform uses 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock. It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without the conversion, the projected wall clock is about 1.5 hours.\n\nThe gain depends on record volume, not object count:\n\n| Tenant | Transform share of wall clock |\n|--------|------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- Objects whose `ObjectSpec.method` is `\"bulk\"` skip `convert_page` and load the vendor's gzipped CSV with `FORMAT csv HEADER`. In the measured data these are 267 objects carrying 57.9 GB, 99.5% of bytes.\n- Objects whose method is `\"rest\"` keep their current path. They arrive as JSON already: 1,540 objects carrying 0.3 GB.\n- Loaded tables stay the same for both methods.\n\nThe main risk is a difference in how `COPY` reads the two formats. Empty fields (empty string or `NULL`), column matching (by header name or by position), and quoted delimiters or newlines must all give the same result as the NDJSON load.\n\n## Validation\n\n- **Correctness:** using the docker compose stack in `dev/`, load the same bulk exports through both paths and compare row counts and column values. Include empty fields, quoted commas and newlines, and a file whose column order differs from the table's. Load a REST object to confirm its path still works.\n- **Performance:** compare per-GB transform and load rates against the current baseline. The staging tenant is about 1000x smaller than Acme, so its before/after wall clock won't predict Acme's. Confirm the 1.5-hour projection on Acme's first nightly run after release.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py` reads with `read_csv_page` and writes NDJSON with `json.dumps`; bulk objects should bypass it\n- `load_ndjson` in `ingest/loader.py` is the current load path; the warehouse `COPY` it relies on also takes `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py` is `\"bulk\"` or `\"rest\"`; branch on it to choose the load format\n\n### Verification\n\n- The docker compose stack in `dev/` runs the loader against a local warehouse and covers both paths\n\n### Search Hints\n\n- `convert_page|read_csv_page|load_ndjson` for conversion and load call sites\n- `ObjectSpec|\\.method` for places that distinguish bulk from REST objects\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Validation list items are multi-sentence paragraphs chopped into bullets. \"**Performance:**\" packs three sentences and several points: \"compare per-GB transform and load rates against the current baseline. The staging tenant is about 1000x smaller than Acme, so its before/after wall clock won't predict Acme's. Confirm the 1.5-hour projection...\" The Correctness bullet and the first Scope bullet likewise run to multiple sentences."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: load bulk-export CSV directly and skip the NDJSON transform\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest spends most of its time converting the vendor's gzipped CSV exports into gzipped NDJSON before loading them. The conversion adds no type information: `read_csv_page` yields every value as a string, and `json.dumps` writes those strings back out. The warehouse `COPY` command [accepts CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format), so bulk-export objects can load as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform takes 78% of a [6.5-hour nightly run](https://grafana.example.com/d/ingest-nightly?var-tenant=acme) and 19.2 of its 20.4 worker-hours. It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without the conversion, Acme's projected run time is about 1.5 hours.\n\nThe benefit depends on a tenant's record volume, not its object count:\n\n| Tenant | Transform share of run time |\n|--------|-----------------------------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- Objects with `ObjectSpec.method == \"bulk\"` skip `convert_page` and load with `FORMAT csv HEADER`. For Acme, these are 267 objects carrying 57.9 GB, 99.5% of the bytes.\n- Objects with `ObjectSpec.method == \"rest\"` keep their current path through `load_ndjson`. They already arrive as JSON, and Acme's 1,540 REST objects total 0.3 GB.\n- Loaded tables stay the same. The CSV load must match the NDJSON load on empty fields, which `read_csv_page` yields as strings, and on how columns map to the table.\n\n## Validation\n\n**Correctness:** Load the same bulk export through both paths on the docker compose stack in `dev/`, which runs the loader against a local warehouse, and confirm the resulting tables are identical. Include empty fields, quoted delimiters, embedded newlines, and a header whose column order differs from the table's. Load a REST object as well to confirm its path still works.\n\n**Performance:** Compare per-GB transform and load rates against the current baseline. Acme's transform currently costs about 0.33 worker-hours per GB of CSV. Staging is about 1000x smaller than Acme, so its total run time won't predict Acme's. Confirm the 1.5-hour projection on Acme's first nightly run after release.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py` reads with `read_csv_page` and writes NDJSON with `json.dumps`; bulk objects should bypass it\n- `load_ndjson` in `ingest/loader.py` is the existing load path; the CSV load belongs alongside it, using `COPY` with `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py` is `\"bulk\"` or `\"rest\"`; branch on it to choose the load path\n\n### Verification\n\n- `dev/` holds the docker compose stack that runs the loader against a local warehouse; it can exercise both paths\n\n### Search Hints\n\n- `convert_page|load_ndjson` finds the call sites that need the bulk/REST branch\n- `read_csv_page` finds any other users of the CSV reader\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only list in the issue body (\"Scope\") is made of multi-sentence, multi-clause items, such as \"Objects with `ObjectSpec.method == \"rest\"` keep their current path through `load_ndjson`. They already arrive as JSON, and Acme's 1,540 REST objects total 0.3 GB.\" and \"The CSV load must match the NDJSON load on empty fields, which `read_csv_page` yields as strings, and on how columns map to the table.\" These are paragraphs chopped into bullets, not short single-point items."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 2,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly instead of converting it to NDJSON\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest pipeline spends most of its time converting the vendor's gzipped CSV exports into gzipped NDJSON before loading them. The conversion adds no type information: `read_csv_page` yields every value as a string, and `json.dumps` writes those strings back out. The warehouse `COPY` command already [accepts CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format), so bulk-export objects can skip the transform and load as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform used 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without the conversion, Acme's projected wall clock is about 1.5 hours.\n\nThe transform's share of wall clock tracks record volume, not object count, so high-volume tenants gain the most:\n\n| Tenant | Transform share of wall clock |\n|--------|-------------------------------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- Objects whose `ObjectSpec.method` is `\"bulk\"` skip `convert_page`. The loader copies their gzipped CSV with `FORMAT csv HEADER`.\n- Objects whose method is `\"rest\"` arrive as JSON and keep their current path through `load_ndjson`.\n- Loaded tables stay the same: same rows, columns, and values.\n\nIn Acme's run, bulk exports are 267 objects carrying 57.9 GB, or 99.5% of bytes. The 1,540 REST objects carry 0.3 GB, so changing their path would save almost nothing.\n\n## Validation\n\n**Correctness:** Run both paths on the same bulk export with the docker compose stack in `dev/`, which loads into a local warehouse, and compare the resulting tables. The two formats can differ in how they represent some values, so the test export needs:\n\n- empty fields, both quoted and unquoted, which must not change between empty string and `NULL`\n- fields containing commas, quotes, and newlines\n- a header whose column order differs from the target table's\n\nLoad a REST object as well to confirm its path still works.\n\n**Performance:** Compare per-GB transform and load rates against the current baseline. Acme's transform baseline is 19.2 worker-hours for 58.2 GB of CSV, about 0.33 worker-hours per GB. The staging tenant is about 1000x smaller than Acme, so its before/after wall clock does not predict Acme's. After release, check Acme's nightly run against the 1.5-hour projection.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py` reads with `read_csv_page` and writes NDJSON with `json.dumps`; this is the step bulk objects skip\n- `read_csv_page` yields every value as a string\n- `load_ndjson` in `ingest/loader.py` is the current load path; the warehouse `COPY` also takes `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py` is `\"bulk\"` or `\"rest\"`; branch on this to choose the load format\n\n### Verification\n\n- `dev/` holds the docker compose stack that runs the loader against a local warehouse; it covers both the CSV and NDJSON paths\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each Validation check names an action and a result to observe, and each adds something the Scope does not already say. \"Run both paths on the same bulk export with the docker compose stack in `dev/`... and compare the resulting tables\" adds specific edge cases (\"empty fields, both quoted and unquoted, which must not change between empty string and `NULL`\", embedded commas/quotes/newlines, a reordered header). The performance checks compare against \"about 0.33 worker-hours per GB\" and \"the 1.5-hour projection\"."
+    }
+  },
+  {
+    "case": "spike-workspace",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Decide whether per-chat database state is file-backed or in-memory\ntype: spike\nlabels: [database, performance]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-970\n---\n\n`connect_loaded` opens a fresh in-memory database for every request, so each request in a chat has to set up its database again. Keeping one database file per chat in object storage could avoid that, at the cost of transferring the file and handling concurrent writes. We need benchmark numbers from a real environment before choosing.\n\n## Question\n\nShould per-chat database state live in a file in object storage, or stay in memory and be set up again for each request?\n\n## Approach\n\nBuild a throwaway file-backed version alongside the current `connect_loaded` path. Run both in a deployed environment against its actual object storage, because a local disk or storage emulator would hide the network cost.\n\nUse the same chats and queries for both, covering small, typical, and large databases, and compare:\n\n- **Request latency:** p50 and p95 for opening the database, running queries, and saving changes. Report the first request in a chat separately from later ones.\n- **Resource use:** peak memory per request, plus local disk use for the file-backed version.\n- **Concurrency:** latency under parallel load, and whether two simultaneous requests in the same chat can overwrite each other's changes.\n- **Storage:** bytes transferred and object storage operations per request.\n\nAlso note what the file-backed option would add to operate, such as file cleanup, access isolation between chats, and recovery from a failed save.\n\n## Deliverable\n\n- A written recommendation for one option, posted on this issue, with the benchmark results, the environment and data sizes used, and the main tradeoffs.\n- If the recommendation is file-backed, a follow-up implementation issue covering the chosen design and the risks found here.\n\nMerging a production implementation is out of scope.\n\n## Timebox\n\nAbout one week. When it runs out, make the recommendation from the numbers in hand and list any measurements that are missing.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `connect_loaded` in `agent/db/connection.py` opens a fresh in-memory database per request; this is the benchmark baseline\n- `agent/db/workspace.py` does not exist; it is the proposed home for the file-backed workspace\n\n### Prior Art\n\n- TEAM-970 covers per-request connection lifecycle hooks; check it for where a file-backed workspace would open and save its file\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Both lists are concise, parallel and distinct. The Approach bullets each make one point in short fragments (e.g. \"**Storage:** bytes transferred and object storage operations per request.\"). The two Deliverable items are one-point fragments (\"A written recommendation for one option, posted on this issue, with the benchmark results...\") that don't restate each other or the prose."
+    }
+  }
+]

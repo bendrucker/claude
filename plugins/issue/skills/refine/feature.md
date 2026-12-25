@@ -2,28 +2,10 @@
 
 ## Sections
 
-### Goal
-
-What this enables users to do. Outcomes, not implementation.
-
 ### Requirements
 
-Specific behaviors, inputs/outputs, error handling.
+Behaviors a user or caller can observe, including error handling, one short bullet each. Put attributes, events, and options in a table. State a design decision already made as a requirement, with its reason in a clause. End with one line on what is out of scope when a reasonable reader would assume it is in.
 
-#### Out of Scope
+### Open Questions
 
-What this does not include. Skip unless there's an adjacent thing a reasonable reader would assume is included.
-
-### Design
-
-#### Approach
-
-High-level implementation. Reference existing patterns. Skip for trivially-designed features. State the one chosen approach, or the goal plus acceptance criteria, and leave option-weighing to a real decision.
-
-#### Changes
-
-Files and components to modify. Skip when Agent Context already names the files.
-
-#### Open Questions
-
-Decisions needed before or during implementation. Skip when there are none.
+Decisions that need an investigation or another team before the work can finish. Skip when there are none.

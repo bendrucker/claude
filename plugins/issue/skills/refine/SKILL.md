@@ -58,9 +58,9 @@ A related issue you found belongs under `relations` as a tracker link, kept out 
 
 ## Section Selection
 
-Keep a section only when it tells the reader something they couldn't have guessed. Cut sections whose content is tautological ("tests must pass"), template residue ("no behavior change"), or obvious given the issue's size.
+The body is the opening summary plus at most two sections from the type guide. The summary carries the problem, who it affects, the cause in one sentence, and any workaround. A trivial or single-file issue is the summary alone: a sentence or two that names the problem and points at the code.
 
-For a substantial issue, the opening summary plus one type section is the floor. Grow only when content demands. A trivial issue needs none of that frame: a sentence or two that names the problem and points at the code is enough.
+State each fact once, in the first place the reader needs it. Add a section only for facts the summary lacks. How the current code works, function by function, goes in Agent Context.
 
 ## Agent Context
 

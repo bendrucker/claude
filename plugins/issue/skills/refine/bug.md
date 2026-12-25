@@ -2,18 +2,10 @@
 
 ## Sections
 
-### Symptoms
-
-What the user or system observes. Error messages, unexpected behavior, failed operations.
-
-### Root Cause
-
-Why this happens. Link to the responsible code. Skip when unknown or self-evident from Symptoms plus a code link.
-
 ### Reproduction
 
-Steps to trigger the bug. Include inputs, environment, state. Skip when Symptoms already contain a minimal trigger.
+The smallest input, config, or commands that trigger the bug, as code, with the resulting error. Skip when the summary already contains a minimal trigger.
 
 ### Requirements
 
-What the fix must accomplish. Behavioral changes, edge cases, constraints. Skip when "match expected behavior from Symptoms" says it all.
+What must be true after the fix that the summary doesn't imply: an edge case, a constraint, a case a simpler fix would break. One short bullet each. Skip when "stop doing that" says it all.

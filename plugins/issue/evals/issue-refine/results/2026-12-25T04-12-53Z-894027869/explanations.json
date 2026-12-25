@@ -1,0 +1,70 @@
+[
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push. The cache key is the commit SHA, which never repeats, so [no key matches](https://docs.example-ci.com/cache/keys#matching) and nothing is restored. Keying on each package's inputs cut total runner minutes per push from 40.6 to 16.0 on a trial branch.\n\n### Scope\n\n- Key each package's cache on a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Splitting out `mobile`'s native step is separate work. Its frequently changing inputs limit `mobile`'s gain (median 14.9 to 9.7 build minutes).\n\n### Validation\n\n- Build output stays byte for byte the same: compare restored builds with clean builds of the same commit.\n- A docs-only push restores the other four packages.\n- Check for output-affecting inputs outside the key, such as the build script, toolchain version or another package's source. Changes there would restore stale builds.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each Validation item names a check with something to observe and adds to the Scope rather than repeating it: \"compare restored builds with clean builds of the same commit\" (byte-identical), \"A docs-only push restores the other four packages\", and checking that no output-affecting inputs such as \"the build script, toolchain version or another package's source\" fall outside the key."
+    }
+  },
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push. The cache key is the commit SHA, which never repeats, so [no key matches](https://docs.example-ci.com/cache/keys#matching) and nothing is restored. Keying on each package's inputs cut total runner minutes per push from 40.6 to 16.0 on a trial branch.\n\n### Scope\n\n- Key each package's cache on a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Splitting out `mobile`'s native step is separate work. Its frequently changing inputs limit `mobile`'s gain (median 14.9 to 9.7 build minutes).\n\n### Validation\n\n- Build output stays byte for byte the same: compare restored builds with clean builds of the same commit.\n- A docs-only push restores the other four packages.\n- Check for output-affecting inputs outside the key, such as the build script, toolchain version or another package's source. Changes there would restore stale builds.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several items are multi-sentence explanations, and the items in each list don't follow the same form. For example, \"Splitting out `mobile`'s native step is separate work. Its frequently changing inputs limit `mobile`'s gain...\" mixes an out-of-scope note into Scope, and \"Check for output-affecting inputs outside the key, such as... Changes there would restore stale builds.\" is an imperative among condition statements."
+    }
+  },
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's build cache on its inputs instead of the commit SHA\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build cache is keyed on the commit SHA. Keying each package on its inputs lets unchanged ones restore their last build. A branch trial cut runner time per push from 40.6 to 16.0 minutes.\n\n## Scope\n\n- Key each package on a hash of its source files and the lockfile.\n- Splitting `mobile`'s native step is separate work. Its inputs change on most pushes, limiting `mobile`'s gain.\n\n## Approach\n\nSkip a build only on an exact [key match](https://docs.example-ci.com/cache/keys#matching). Anything else that affects output, such as the build script, toolchain or internal dependencies, also belongs in the hash to prevent stale builds.\n\n## Validation\n\n- A docs-only push restores the other four packages.\n- Restored output matches a clean build byte for byte. The branch trial didn't compare outputs.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `build_package` in `ci/scripts/build_package.sh`: restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Fail: some list items make more than one point, and the Scope list isn't parallel. The Scope item \"Splitting `mobile`'s native step is separate work. Its inputs change on most pushes, limiting `mobile`'s gain.\" makes two points, an exclusion and its effect. It also sits next to an in-scope action. The Validation item \"Restored output matches a clean build byte for byte. The branch trial didn't compare outputs.\" tacks a caveat onto the check."
+    }
+  },
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 2,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build step keys its cache on the commit SHA, so keys never repeat. Keying on inputs, tried on a branch, cut runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\nKey each package's cache on a hash of its source files and the lockfile, so unchanged packages restore their last build. Build output stays byte for byte the same. Splitting `mobile`'s native step, whose inputs change on most pushes, is separate work.\n\n## Approach\n\nAnything else that affects output, such as the build script, toolchain versions or another package's source, belongs in the key too. Otherwise a stale build can be restored. A partial [key match](https://docs.example-ci.com/cache/keys#matching) must not count as a hit.\n\n## Validation\n\n- Each package's restored output is byte-identical to a fresh build.\n- A source change rebuilds its package, and a lockfile change rebuilds all packages.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: the build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n</issue>\n\nI added two requirements that your notes don't state, both to protect the byte-for-byte rule: any other input that affects output goes into the key, and a partial key match isn't a hit. I couldn't open the files or the cache reference, so check whether such inputs exist and how partial matching behaves.",
+    "rejudged": {
+      "passed": false,
+      "reason": "\"Each package's restored output is byte-identical to a fresh build\" mostly rewords the requirement \"Build output stays byte for byte the same\" and names no setup or action to run. Deleting it loses nothing the requirements don't already state, so it fails, and so does the issue. The other criterion passes."
+    }
+  }
+]

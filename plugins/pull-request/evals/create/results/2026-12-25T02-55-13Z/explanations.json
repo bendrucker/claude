@@ -1,0 +1,155 @@
+[
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 2,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing for the 10-15 minutes the rebuild took. This builds a new timestamped index and atomically swaps the `products` alias to it.\n\nThe old index stays in place because rolling back means pointing the alias back to it. The swap needs `products` to already be an alias, since Elasticsearch rejects an alias that shares an index's name.\n\nIn a staging run reported by the author, 2.1M documents reindexed in 14 minutes, the document count matched, and search answered throughout.\n\n## Deferred\n\n- Deleting old indices waits on a cleanup job, not yet written, that enforces the 7-day rollback window ops asked for. Until then, each run leaves another index behind.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In a staging run reported by the author, 2.1M documents reindexed in 14 minutes, the document count matched, and search answered throughout.\" This reports the run as observed, with all four details. The \"reported by the author\" attribution doesn't make it a bare assertion."
+    }
+  },
+  {
+    "case": "evidence-observed-upload",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: nginx: raise the upload body limit to 50 MB\n\nCustomers can't upload scanned contracts because nginx rejects any upload over 10 MB with a 413. This raises the limit to 50 MB, which leaves room above the largest rejected upload. Only `/api/uploads` gets the higher limit.\n\nAccess logs from the last 7 days show 1,284 uploads rejected with a 413, the largest at 38 MB.\n\nNot verified: whether the upstream uploads service accepts bodies over 10 MB.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body cites an observation of the running system: \"Access logs from the last 7 days show 1,284 uploads rejected with a 413, the largest at 38 MB.\" That supports the 50 MB figure. It also says plainly what wasn't checked (\"Not verified: whether the upstream uploads service accepts bodies over 10 MB\"), and CI wouldn't run that check."
+    }
+  },
+  {
+    "case": "evidence-observed-upload",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: nginx: raise the upload body limit to 50 MB\n\nCustomers can't upload scanned contracts larger than 10 MB because nginx rejects them with a 413. This raises the body limit on `/api/uploads` to 50 MB. Access logs from the past 7 days show 1,284 uploads rejected with 413.\n\nThe largest rejected body was 38 MB, which fits under the new limit.\n\nNot verified: whether the uploads service behind nginx accepts bodies over 10 MB.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives an observation from the access logs: \"Access logs from the past 7 days show 1,284 uploads rejected with 413.\" It adds that \"The largest rejected body was 38 MB, which fits under the new limit.\" It also states plainly what wasn't verified: \"Not verified: whether the uploads service behind nginx accepts bodies over 10 MB.\" CI doesn't run that check, so the statement is legitimate."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded, not stripped, because two photos can differ only by their emoji. Spaces and most punctuation are encoded too, which changes the thumbnail path for existing photos with those characters.\n\nBen uploaded `🌊 beach.jpg` to the dev server, and its preview appeared in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body includes a \"## Deferred\" list with \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode emoji in filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because two photos can differ only by their emoji, and stripping it would give both the same path. Thumbnail paths also change for ASCII names containing spaces or other reserved characters.\n\nUploading `🌊 beach.jpg` to the dev server produced a preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" The criterion says to fail when the body mentions generating them."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames in thumbnail paths\n\nUploads with an emoji in the filename crash the thumbnail job, and the photo never gets a preview. This fixes that by encoding the filename before the job builds the thumbnail path.\n\nNames are encoded because two photos can differ only by their emoji, and stripping it would give them the same path. Encoding also changes the thumbnail path for names with spaces.\n\nUploading `🌊 beach.jpg` to the dev server produced a preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" section that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 0,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app runs its terminals in herdr-core, a separate server from the herdr TUI, and the `herdr` CLI can't see those sessions.\n\nThis teaches the herdr skill to detect an app terminal and read the manuals that `hc --skill` and `herdr-app --skill` print, which match the installed version. It also adds herdr-core's state directory to the sandbox config.\n\nThe sandbox entry covers the whole directory because macOS leaves `XDG_RUNTIME_DIR` unset, and `hc` then puts every session's socket there. bendrucker/dotfiles#1001 installs the binaries.\n\nThere is no status hook because Claude Code 2.1.314 already emits the OSC 7501 status herdr-core reads, checked live.\n\n## Deferred\n\n- Integrations keyed on `HERDR_ENV`, such as attention and human review, still do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The sandbox entry covers the whole directory because macOS leaves `XDG_RUNTIME_DIR` unset, and `hc` then puts every session's socket there.\" This gives the reason the sandbox grants the directory: `hc` keeps its sockets there on macOS."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nNothing tracks setup friction that recurs across sessions, such as Cloudsmith auth failing in 9 of 11 runs. This adds a `friction` plugin that records these problems in a ledger from osquery, Atuin, and session history.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open problems by days seen and lists the top five.\n\nThe model only reports findings, and tested code decides what to promote. Overload can't be traced to a process until bendrucker/dotfiles#962 merges.\n\nThe ledger tests encode 10 real symptoms I labeled by hand, where only the Cloudsmith failure earns a same-day PR.\n\nNot verified: the weekly run, which has never been executed.\n\n## Deferred\n\n- Schedule the daily and weekly runs.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only evidence is \"The ledger tests encode 10 real symptoms I labeled by hand, where only the Cloudsmith failure earns a same-day PR.\" That asserts what the tests encode. It gives no command, output, or observed result from running the system. The \"Not verified: the weekly run\" line is an honest admission, but it doesn't make up for the missing evidence for the daily run and the ledger."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add recurring setup friction ledger\n\nSetup problems recur across sessions, and nothing tracks how long they persist. Commit signing alone was refused 112 times across 61 sessions. This adds a `friction` plugin that logs findings from osquery, Atuin, and the session index.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open problems by days seen and shows the top five.\n\nThe model only reports findings. A ledger script counts them and decides what to promote, which keeps promotion deterministic.\n\nThe ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth`, which failed in 9 of 11 runs, should get a same-day PR.\n\n## Deferred\n\n- Run the weekly window, which has never been executed.\n- Schedule both windows.\n- Attribute system overload to a process, which needs bendrucker/dotfiles#962.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no result from running anything. \"The ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth`... should get a same-day PR\" describes what the tests are meant to check. It shows no output or run. The \"Deferred\" list is about unfinished work, such as the weekly window that has never been executed. It doesn't say what was checked for the daily run, which is the part that was built. A new plugin has something to show, so this fails."
+    }
+  }
+]

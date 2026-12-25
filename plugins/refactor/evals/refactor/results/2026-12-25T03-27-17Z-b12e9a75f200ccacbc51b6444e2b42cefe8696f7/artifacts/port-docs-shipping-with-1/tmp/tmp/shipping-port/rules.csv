@@ -1,0 +1,6 @@
+id,grams,zone,subtotal,address
+tolerance,1050,A,10,standard
+remote,800,A,10,remote
+at75,800,A,75.00,standard
+unknown,800,D,10,standard
+nonnumeric,800,A,n/a,standard

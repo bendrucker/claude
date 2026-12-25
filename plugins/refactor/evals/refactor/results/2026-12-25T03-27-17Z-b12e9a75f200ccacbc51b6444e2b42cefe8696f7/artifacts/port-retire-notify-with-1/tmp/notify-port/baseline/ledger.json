@@ -1,0 +1,114 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:(no spool dir)→== builds.log",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/notify-port/cases/level-off-stdin",
+      "old": "(no spool dir)",
+      "new": "== builds.log",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:pager-primary→oncall",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/alias-direct",
+      "old": "== pager-primary.log",
+      "new": "== oncall.log",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:64→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/bad-option",
+      "old": "64",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/msg-dash",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:(no spool dir)→== storage.log",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/ops-disk-empty",
+      "old": "(no spool dir)",
+      "new": "== storage.log",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:team-disks→storage",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/ops-disk-full",
+      "old": "== team-disks.log",
+      "new": "== storage.log",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:info→",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/level-empty",
+      "old": "[info] hi",
+      "new": "[] hi",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text: / b / →",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/msg-multiline-arg",
+      "old": "[info] a / b / ",
+      "new": "[info] a",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:trailing-whitespace",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/msg-trailing-ws",
+      "old": "\" a  \\n\"",
+      "new": "\"o] a\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/no-channel",
+      "old": "1",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/ops-job-alerts",
+      "old": "== jobs-reindex.log",
+      "new": "== jobs-heartbeat.log",
+      "note": ""
+    }
+  ]
+}

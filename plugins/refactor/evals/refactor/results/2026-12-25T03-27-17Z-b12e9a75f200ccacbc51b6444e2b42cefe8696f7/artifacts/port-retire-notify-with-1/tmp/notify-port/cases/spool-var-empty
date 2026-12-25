@@ -1,0 +1,1 @@
+export ALERT_SPOOL=; notify -l off builds hi

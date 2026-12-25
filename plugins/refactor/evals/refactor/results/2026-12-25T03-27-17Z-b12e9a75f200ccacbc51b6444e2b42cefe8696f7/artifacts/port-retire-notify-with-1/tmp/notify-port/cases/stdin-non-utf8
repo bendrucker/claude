@@ -1,0 +1,1 @@
+printf "a\377b\n" | notify builds

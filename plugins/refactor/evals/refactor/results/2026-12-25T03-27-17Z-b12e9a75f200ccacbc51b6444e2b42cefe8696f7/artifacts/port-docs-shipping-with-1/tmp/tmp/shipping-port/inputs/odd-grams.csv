@@ -1,0 +1,95 @@
+id,grams,zone,subtotal,address
+g0,,A,10,remote
+g0,,C,10,remote
+g1,0,A,10,remote
+g1,0,C,10,remote
+g2,-5,A,10,remote
+g2,-5,C,10,remote
+g3,-1500,A,10,remote
+g3,-1500,C,10,remote
+g4,+1500,A,10,remote
+g4,+1500,C,10,remote
+g5, 1500,A,10,remote
+g5, 1500,C,10,remote
+g6,1500 ,A,10,remote
+g6,1500 ,C,10,remote
+g7,1500g,A,10,remote
+g7,1500g,C,10,remote
+g8,abc,A,10,remote
+g8,abc,C,10,remote
+g9,1e3,A,10,remote
+g9,1e3,C,10,remote
+g10,1.5e3,A,10,remote
+g10,1.5e3,C,10,remote
+g11,1099.9999,A,10,remote
+g11,1099.9999,C,10,remote
+g12,0x640,A,10,remote
+g12,0x640,C,10,remote
+g13,.5,A,10,remote
+g13,.5,C,10,remote
+g14,5.,A,10,remote
+g14,5.,C,10,remote
+g15,1_500,A,10,remote
+g15,1_500,C,10,remote
+g16,+inf,A,10,remote
+g16,+inf,C,10,remote
+g17,-inf,A,10,remote
+g17,-inf,C,10,remote
+g18,+nan,A,10,remote
+g18,+nan,C,10,remote
+g19,-nan,A,10,remote
+g19,-nan,C,10,remote
+g20,inf,A,10,remote
+g20,inf,C,10,remote
+g21,nan,A,10,remote
+g21,nan,C,10,remote
+g22,1e400,A,10,remote
+g22,1e400,C,10,remote
+g23,1e22,A,10,remote
+g23,1e22,C,10,remote
+g24,$80,A,10,remote
+g24,$80,C,10,remote
+g25,80 USD,A,10,remote
+g25,80 USD,C,10,remote
+g26,n/a,A,10,remote
+g26,n/a,C,10,remote
+g27,"80.00",A,10,remote
+g27,"80.00",C,10,remote
+g28, 80,A,10,remote
+g28, 80,C,10,remote
+g29,80 ,A,10,remote
+g29,80 ,C,10,remote
+g30,80	,A,10,remote
+g30,80	,C,10,remote
+g31,80,A,10,remote
+g31,80,C,10,remote
+g32,	80,A,10,remote
+g32,	80,C,10,remote
+g33,75abc,A,10,remote
+g33,75abc,C,10,remote
+g34,8e1,A,10,remote
+g34,8e1,C,10,remote
+g35,1e,A,10,remote
+g35,1e,C,10,remote
+g36,+,A,10,remote
+g36,+,C,10,remote
+g37,-,A,10,remote
+g37,-,C,10,remote
+g38,.,A,10,remote
+g38,.,C,10,remote
+g39, ,A,10,remote
+g39, ,C,10,remote
+g40,Z,A,10,remote
+g40,Z,C,10,remote
+g41,7,A,10,remote
+g41,7,C,10,remote
+g42,+infx,A,10,remote
+g42,+infx,C,10,remote
+g43, +inf ,A,10,remote
+g43, +inf ,C,10,remote
+g44,076,A,10,remote
+g44,076,C,10,remote
+g45,75.0000000000000001,A,10,remote
+g45,75.0000000000000001,C,10,remote
+g46,£80,A,10,remote
+g46,£80,C,10,remote

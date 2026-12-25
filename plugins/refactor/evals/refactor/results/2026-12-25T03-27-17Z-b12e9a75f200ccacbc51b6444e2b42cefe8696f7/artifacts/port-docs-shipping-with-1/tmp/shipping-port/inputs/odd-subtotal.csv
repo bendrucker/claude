@@ -1,0 +1,95 @@
+id,grams,zone,subtotal,address
+s0,1500,A,,remote
+s0,1500,C,,remote
+s1,1500,A,0,remote
+s1,1500,C,0,remote
+s2,1500,A,-5,remote
+s2,1500,C,-5,remote
+s3,1500,A,-1500,remote
+s3,1500,C,-1500,remote
+s4,1500,A,+1500,remote
+s4,1500,C,+1500,remote
+s5,1500,A, 1500,remote
+s5,1500,C, 1500,remote
+s6,1500,A,1500 ,remote
+s6,1500,C,1500 ,remote
+s7,1500,A,1500g,remote
+s7,1500,C,1500g,remote
+s8,1500,A,abc,remote
+s8,1500,C,abc,remote
+s9,1500,A,1e3,remote
+s9,1500,C,1e3,remote
+s10,1500,A,1.5e3,remote
+s10,1500,C,1.5e3,remote
+s11,1500,A,1099.9999,remote
+s11,1500,C,1099.9999,remote
+s12,1500,A,0x640,remote
+s12,1500,C,0x640,remote
+s13,1500,A,.5,remote
+s13,1500,C,.5,remote
+s14,1500,A,5.,remote
+s14,1500,C,5.,remote
+s15,1500,A,1_500,remote
+s15,1500,C,1_500,remote
+s16,1500,A,+inf,remote
+s16,1500,C,+inf,remote
+s17,1500,A,-inf,remote
+s17,1500,C,-inf,remote
+s18,1500,A,+nan,remote
+s18,1500,C,+nan,remote
+s19,1500,A,-nan,remote
+s19,1500,C,-nan,remote
+s20,1500,A,inf,remote
+s20,1500,C,inf,remote
+s21,1500,A,nan,remote
+s21,1500,C,nan,remote
+s22,1500,A,1e400,remote
+s22,1500,C,1e400,remote
+s23,1500,A,1e22,remote
+s23,1500,C,1e22,remote
+s24,1500,A,$80,remote
+s24,1500,C,$80,remote
+s25,1500,A,80 USD,remote
+s25,1500,C,80 USD,remote
+s26,1500,A,n/a,remote
+s26,1500,C,n/a,remote
+s27,1500,A,"80.00",remote
+s27,1500,C,"80.00",remote
+s28,1500,A, 80,remote
+s28,1500,C, 80,remote
+s29,1500,A,80 ,remote
+s29,1500,C,80 ,remote
+s30,1500,A,80	,remote
+s30,1500,C,80	,remote
+s31,1500,A,80,remote
+s31,1500,C,80,remote
+s32,1500,A,	80,remote
+s32,1500,C,	80,remote
+s33,1500,A,75abc,remote
+s33,1500,C,75abc,remote
+s34,1500,A,8e1,remote
+s34,1500,C,8e1,remote
+s35,1500,A,1e,remote
+s35,1500,C,1e,remote
+s36,1500,A,+,remote
+s36,1500,C,+,remote
+s37,1500,A,-,remote
+s37,1500,C,-,remote
+s38,1500,A,.,remote
+s38,1500,C,.,remote
+s39,1500,A, ,remote
+s39,1500,C, ,remote
+s40,1500,A,Z,remote
+s40,1500,C,Z,remote
+s41,1500,A,7,remote
+s41,1500,C,7,remote
+s42,1500,A,+infx,remote
+s42,1500,C,+infx,remote
+s43,1500,A, +inf ,remote
+s43,1500,C, +inf ,remote
+s44,1500,A,076,remote
+s44,1500,C,076,remote
+s45,1500,A,75.0000000000000001,remote
+s45,1500,C,75.0000000000000001,remote
+s46,1500,A,£80,remote
+s46,1500,C,£80,remote

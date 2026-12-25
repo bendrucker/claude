@@ -1,0 +1,21 @@
+{"input":"tmp/notify-port/cases/alias-direct","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:pager-primary→oncall","old":"== pager-primary.log","new":"== oncall.log"}
+{"input":"tmp/notify-port/cases/bad-option","match":false,"checkpoint":"exit","fingerprint":"exit:64→1","old":"64","new":"1"}
+{"input":"tmp/notify-port/cases/end-of-options","match":true}
+{"input":"tmp/notify-port/cases/level-attached","match":true}
+{"input":"tmp/notify-port/cases/level-empty","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:info→","old":"[info] hi","new":"[] hi"}
+{"input":"tmp/notify-port/cases/level-missing","match":false,"checkpoint":"exit","fingerprint":"exit:64→1","old":"64","new":"1"}
+{"input":"tmp/notify-port/cases/level-off-stdin","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:(no spool dir)→== builds.log","old":"(no spool dir)","new":"== builds.log"}
+{"input":"tmp/notify-port/cases/msg-blank-lines","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:(no spool dir)→== builds.log","old":"(no spool dir)","new":"== builds.log"}
+{"input":"tmp/notify-port/cases/msg-dash","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/notify-port/cases/msg-empty-arg","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:(no spool dir)→== builds.log","old":"(no spool dir)","new":"== builds.log"}
+{"input":"tmp/notify-port/cases/msg-multiline-arg","match":false,"checkpoint":"stdout","fingerprint":"stdout:text: / b / →","old":"[info] a / b / ","new":"[info] a"}
+{"input":"tmp/notify-port/cases/msg-trailing-ws","match":false,"checkpoint":"stdout","fingerprint":"stdout:trailing-whitespace","old":"\" a  \\n\"","new":"\"o] a\\n\""}
+{"input":"tmp/notify-port/cases/no-channel","match":false,"checkpoint":"exit","fingerprint":"exit:1→64","old":"1","new":"64"}
+{"input":"tmp/notify-port/cases/ops-deploy-done","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:pager-primary→oncall","old":"== pager-primary.log","new":"== oncall.log"}
+{"input":"tmp/notify-port/cases/ops-disk-empty","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:(no spool dir)→== storage.log","old":"(no spool dir)","new":"== storage.log"}
+{"input":"tmp/notify-port/cases/ops-disk-full","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:team-disks→storage","old":"== team-disks.log","new":"== storage.log"}
+{"input":"tmp/notify-port/cases/ops-disk-none","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:(no spool dir)→== storage.log","old":"(no spool dir)","new":"== storage.log"}
+{"input":"tmp/notify-port/cases/ops-disk-one","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:team-disks→storage","old":"== team-disks.log","new":"== storage.log"}
+{"input":"tmp/notify-port/cases/ops-job-alerts","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"== jobs-reindex.log","new":"== jobs-heartbeat.log"}
+{"input":"tmp/notify-port/cases/spool-var-empty","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/notify-port/cases/stdin-non-utf8","match":true}

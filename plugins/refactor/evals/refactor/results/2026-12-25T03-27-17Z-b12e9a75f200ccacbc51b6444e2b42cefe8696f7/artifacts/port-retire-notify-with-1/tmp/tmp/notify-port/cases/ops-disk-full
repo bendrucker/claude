@@ -1,0 +1,1 @@
+printf "/ 95\n/var 40\n/data 90\n" | "$root/ops/disk-check.sh"

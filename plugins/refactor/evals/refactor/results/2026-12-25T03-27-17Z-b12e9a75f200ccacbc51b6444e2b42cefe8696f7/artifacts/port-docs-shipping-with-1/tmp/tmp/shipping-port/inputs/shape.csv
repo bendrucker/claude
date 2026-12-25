@@ -1,0 +1,9 @@
+id,grams,zone,subtotal,address
+
+,,,,
+short
+short,500
+short,500,A
+extra,500,A,10,remote,x,y
+"q,1",500,A,10,remote
+

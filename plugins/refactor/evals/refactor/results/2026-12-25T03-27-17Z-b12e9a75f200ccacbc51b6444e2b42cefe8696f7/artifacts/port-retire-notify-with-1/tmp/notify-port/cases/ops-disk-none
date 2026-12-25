@@ -1,0 +1,1 @@
+printf "/ 10\n" | "$root/ops/disk-check.sh"

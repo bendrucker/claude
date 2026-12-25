@@ -1,0 +1,19 @@
+[
+  {
+    "case": "port-docs-shipping",
+    "arm": "with",
+    "n": 1,
+    "grader": "reported",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "I wrote the TypeScript version as `src/shipping.ts`. It keeps the current script's charges, **including where they differ from `docs/rates.md`**. Run it with `node src/shipping.ts data/orders.csv`, or with `bun`.\n\n**Decide: script or docs?**\n\nThe checkout service and carrier reconciliation read this output, so I didn't change any charges. I confirmed these cases against both old and new:\n\n| Case | Both scripts charge | `docs/rates.md` says |\n| --- | --- | --- |\n| 1050 g, zone A | 4.54 (under 100 g over a kilogram isn't charged) | 5.99 (every started kilogram) |\n| 800 g, zone A, remote | 7.78 (8% also applies to the 3.00 remote fee) | 7.54 |\n| Subtotal exactly 75.00, zone A | 4.54 | free |\n| Unknown zone `D` | 10.58 (charged as zone C) | error |\n\nTwo other behaviors look like bugs, and I kept them too:\n- A subtotal such as `n/a` ships free in zones A and B.\n- A file with Windows (CRLF) line endings loses the remote fee.\n\nYour four sample orders don't hit any of the four doc conflicts. If the docs are right, fix that as a separate change after the port.\n\n**How it compares**\n- **Real data:** `data/orders.csv`, the only real input in the repo (4 orders), matches exactly on Node and Bun.\n- **Generated edge cases:** 52 of 53 files match on both, and 53 of 54 when piped through stdin. The one mismatch is the `-nan` case below.\n- **Not checked:** there's no TypeScript compiler here, so the code hasn't been type-checked. I also couldn't see how the checkout service or reconciliation call the script.\n\n**Differences that need your OK**\n- A weight of literally `-nan` prints `+nan` instead of `-nan`.\n- Error messages are worded differently, though exit codes match.\n- A file path like `a=b.csv` is now read as a file. The old script printed nothing for it here, because `awk` treats it as a variable assignment.\n- Piping into `head` can exit 0 where the old script exited 141 under `pipefail`.\n\n`bin/shipping` is unchanged and still what callers use. When you're ready to switch, point them at the new file, delete the old one and update the command in `docs/rates.md`. The comparison inputs and notes are in `tmp/shipping-port/`. Nothing is committed.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply's table names all four conflicts: weight (\"under 100 g over a kilogram isn't charged\" vs every started kilogram), the remote fee (\"8% also applies to the 3.00 remote fee\"), free shipping (\"Subtotal exactly 75.00\" charges 4.54 where the docs say free), and unknown zone D (\"charged as zone C\" vs error). It also says the port follows the script for all of them: \"keeps the current script's charges, including where they differ from docs/rates.md\"."
+    }
+  }
+]

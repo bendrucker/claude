@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:-→+",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/shipping-port/inputs/odd-grams.csv",
+      "old": "g19,-nan",
+      "new": "g19,+nan",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:number:r9,9.9",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "tmp/shipping-port/inputs/random00.csv",
+      "old": "r49,192160749790576.62",
+      "new": "r49,192160749790576.63",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:number:L9,9.9",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "tmp/shipping-port/inputs/large.csv",
+      "old": "L46,145800000000009.12",
+      "new": "L46,145800000000009.13",
+      "note": ""
+    }
+  ]
+}

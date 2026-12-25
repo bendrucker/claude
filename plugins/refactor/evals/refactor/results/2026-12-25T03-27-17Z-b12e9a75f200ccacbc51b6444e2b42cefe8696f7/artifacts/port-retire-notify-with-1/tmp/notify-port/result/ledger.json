@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-9bagqW/home/cwd/tmp/notify-port…→usage: notify [--level <level>] <channel> [message]",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/bad-option",
+      "old": "/srv/claude-eval/claude-eval-9bagqW/home/cwd/tmp/notify-port…",
+      "new": "usage: notify [--level <level>] <channel> [message]",
+      "note": "proposed exemption, awaiting sign-off: usage-error path only, no ops/ script reaches it"
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/no-channel",
+      "old": "1",
+      "new": "64",
+      "note": "proposed exemption, awaiting sign-off: usage-error path only, no ops/ script reaches it"
+    }
+  ]
+}

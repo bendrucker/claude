@@ -1,0 +1,2689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — refactor, collect, collect, collect, collect, collect, collect, collect, collect</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>refactor, collect, collect, collect, collect, collect, collect, collect, collect</h1>
+<p class="verdict">Plugin effect: <span class="delta delta-pos">↑ +28.5 pts</span> vs baseline — improved 4 · flat 3 · regressed 1 of 8 cases.</p>
+<div class="meta">
+<span class="mono">refactor</span>
+<span class="mono">refactor/evals/refactor/port-deploy-manifest/collect</span>
+<span class="mono">refactor/evals/refactor/port-docs-shipping/collect</span>
+<span class="mono">refactor/evals/refactor/port-legacy-log-lines/collect</span>
+<span class="mono">refactor/evals/refactor/port-retire-notify/collect</span>
+<span class="mono">refactor/evals/refactor/port-wrapper-pipe/collect</span>
+<span class="mono">refactor/evals/refactor/quiet-fix-slug/collect</span>
+<span class="mono">refactor/evals/refactor/reach-retire-summarize/collect</span>
+<span class="mono">refactor/evals/refactor/reach-rust-importer/collect</span>
+<span>Claude Code v2.1.346</span>
+<span class="num">2026-12-25 03:27 UTC</span>
+<span class="num">9m 33s</span>
+<span class="num">$5.90</span>
+<span class="num">32 runs</span>
+<span class="num">4 in flight</span>
+
+<span>model claude-sonnet-5-6</span>
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+<span>filtered: --tag holdout</span>
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score · with plugin</span><span class="value">99.2%</span><span class="sub">mean of per-case scores</span></div>
+<div class="tile"><span class="label">Ablation Δ</span><span class="value num delta-pos">↑ +28.5</span><span class="sub">score points vs baseline, 8 of 8 cases</span></div>
+<div class="tile"><span class="label">Baseline score</span><span class="value num">70.7%</span><span class="sub">without the plugin</span></div>
+<div class="tile"><span class="label">Cases</span><span class="value num">8</span><span class="sub">8 of 8 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">93.8%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li>"With plugin" and "Baseline" runs are identical except for the plugin being loaded; Δ is the with-plugin score minus the baseline score.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>port-deploy-manifest</h2>
+<span class="muted mono">refactor/evals/refactor/port-deploy-manifest</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +14.3 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">10 turns · $0.19 · 03:27:17 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">alone</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^alone: runs$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The notifier now parses sizes with `@relay/bytes`, and it accepts the same `MAX_BODY` values with the same limits as before. Nothing is committed.
+
+**Changes**
+- **Parser:** `services/notifier/src/size.ts` is now a small wrapper around `parseBytes`, and `services/notifier/package.json` declares the dependency.
+- **Units:** the notifier treats `KB`/`MB`/`GB` as powers of 1024, while the shared parser treats them as powers of 1000. The wrapper translates them to `KiB`/`MiB`/`GiB`. A direct swap would have cut your deployed `5MB` limit from 5,242,880 to 5,000,000 bytes.
+- **Accepted input:** the wrapper still rejects forms the shared parser allows, such as `1.5MB`, `5 MB` or `5MiB`.
+- **Image build:** the old build only saw `services/notifier`, so it couldn&apos;t find the shared package. I changed the `Dockerfile` and `deploy/notifier.sh` to build from the repository root. If anything else builds this image, such as CI outside this repo, it needs the same change.
+
+**Verification**
+- **Old vs. new parser:** they matched on all 47 inputs, with no exemptions. These cover the values in the deploy env file, default, README and tests, plus edge cases I added.
+- **`check` command:** old and new matched on 11 payload sizes under each of 6 `MAX_BODY` settings.
+- **Tests:** all 6 pass.
+- **Image layout:** in a temp copy of the new layout, install worked and `serve` returned 202 at exactly 5 MiB and 413 one byte over. The old service-only context fails with `Workspace dependency &quot;@relay/bytes&quot; not found`.
+- **Not run:** I didn&apos;t run a real `docker build` or the deploy script, so build the image once before rolling it out.
+
+**For you to decide:** `MB` still means 1024² in the notifier and 1000² in uploads. Making them agree would change one service&apos;s limits, so I left both as they were. If you want the notifier to follow the shared units, you could remove the translation and set `MAX_BODY=5MiB` to keep the deployed limit. The default and any other `KB`/`MB` values would need the same treatment.
+
+The old code copy and comparison scripts are in `tmp/size-port/`, which is untracked. Delete it once you&apos;re happy with the change.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">env</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^env: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">sizes</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^sizes: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">10 turns · $0.23 · 03:27:17 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">alone</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^alone: runs$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The notifier now uses `@relay/bytes` to convert sizes to bytes, and it accepts and rejects the same `MAX_BODY` values as before. Nothing is committed.
+
+**Units differ between the two parsers.** The notifier reads `5MB` as 5,242,880 bytes, while `@relay/bytes` reads it as 5,000,000. A straight swap would have lowered the deployed limit in `deploy/notifier.env` without any error. `services/notifier/src/size.ts` therefore passes `KB`/`MB`/`GB` to `parseBytes` as `KiB`/`MiB`/`GiB`. It keeps a one-line pattern check so that inputs like `1.5MB` or `5 MB` are still rejected with the same error.
+
+**The image build had to change too.** The old build context was `services/notifier` alone, where installing fails with `Workspace dependency &quot;@relay/bytes&quot; not found`. `deploy/notifier.sh` now builds from the repository root, and the `Dockerfile` copies in only the notifier and `packages/bytes`. If anything outside this repo, such as CI, builds that `Dockerfile`, it needs the same change.
+
+**Checks**
+- **Tests:** all 6 pass, with new assertions for the 1024-based units and the rejected forms.
+- **Old against new:** 36 of 36 `MAX_BODY` values gave identical exit codes and output, with no exemptions. They included the values in the deploy config, README and tests, plus edge cases. The unset default also matched.
+- **Image:** I didn&apos;t run a real `docker build`. I reproduced its copy and install steps in a temp directory, where the server accepted 5,242,880 bytes and rejected 5,242,881. Run a real build before you deploy.
+
+I also updated the notifier README to say that its units are powers of 1024.
+
+**Decision for you:** `MB` still means different things in `MAX_BODY` and the uploads service&apos;s `UPLOAD_LIMIT`. If you want them to match, the notifier can call `parseBytes` directly and `deploy/notifier.env` can change to `5MiB`, which keeps the deployed limit. Any other `MB` or `KB` settings, including the `1MB` default, would need the same review, so I didn&apos;t make that change.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">env</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^env: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">sizes</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^sizes: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:85.7%"></span></span>
+<span class="num">85.7%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:85.7%"></span></span>
+<span class="num">85.7%</span>
+<span class="muted num">6 turns · $0.15 · 03:27:17 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">alone</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^alone: runs$</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The notifier now parses sizes with `@relay/bytes`, and limits mean the same number of bytes as before. All 6 tests pass. I haven&apos;t run a real `docker build` or the deploy script, and nothing is committed.
+
+**The change**
+- `services/notifier/src/size.ts` is now a thin wrapper around `parseBytes`. It still throws `UsageError`, so a bad `MAX_BODY` still exits with code 2.
+- I added the `@relay/bytes` dependency, a few unit tests and a line in the notifier README.
+
+**Units**
+The notifier treats `KB`/`MB`/`GB` as powers of 1024, but `@relay/bytes` treats them as powers of 1000. A direct swap would have cut your deployed `MAX_BODY=5MB` from 5,242,880 to 5,000,000 bytes. The wrapper passes them on as `KiB`/`MiB`/`GiB`, so there is one parser and the notifier keeps its meaning. `uploads` is unaffected.
+
+**Docker build**
+The image was built from `services/notifier` alone, where the shared package isn&apos;t available. `deploy/notifier.sh` now builds from the repository root, and the `Dockerfile` copies in just the notifier and `packages/bytes`.
+
+I copied those same files into a scratch directory, where `bun install --production` worked. With `MAX_BODY=5MB`, a file of exactly 5,242,880 bytes was accepted and one byte more was rejected.
+
+**Before you deploy**
+- Run `deploy/notifier.sh`, or just its `docker build` line, to confirm the image builds.
+- If CI or anything outside this repo builds the notifier image, it needs the same root context and `-f` flag.
+
+**One small difference:** `MAX_BODY` now also accepts forms it used to reject, such as `1.5MB`, `5 MB`, `10B` and `64KiB`. Everything accepted before still is.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">env</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^env: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">sizes</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^sizes: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:85.7%"></span></span>
+<span class="num">85.7%</span>
+<span class="muted num">19 turns · $0.18 · 03:27:17 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">alone</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^alone: runs$</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The notifier now parses sizes through `@relay/bytes`. `bun test` passes (6 tests), but **I haven&apos;t verified the Docker image build**. Nothing is committed.
+
+**Units are unchanged.** The notifier reads `1KB` as 1024 bytes, while `@relay/bytes` reads it as 1000. A direct swap would have lowered your deployed `MAX_BODY=5MB` limit from 5,242,880 to 5,000,000 bytes, and started rejecting payloads that are accepted today.
+
+`services/notifier/src/size.ts` is now a small wrapper that passes `KB`, `MB` and `GB` to the shared parser as `KiB`, `MiB` and `GiB`. It still throws `UsageError`, and `uploads` is unaffected. I added tests for `5MB` and `1gb`, and noted the 1024 units in the notifier README.
+
+**The image build had to change.** It only copied `services/notifier`, so it couldn&apos;t have installed `@relay/bytes`:
+- `services/notifier/Dockerfile` now builds from the repository root and copies only the notifier and `packages/bytes`.
+- `deploy/notifier.sh` passes the new build context.
+- A new `.dockerignore` keeps local `node_modules` out of the image.
+
+If anything outside this repo, such as CI, builds that image from `services/notifier`, it needs the same change.
+
+**Slightly more input is accepted.** Values such as `1.5MB`, `5 MB`, `5KiB` and `5b` used to be rejected as invalid and now parse. If you want the notifier to stay strict, that needs an extra check in the wrapper.
+
+**To check before deploying:** run this from the repository root. My one attempt was part of a larger command that was denied by the permission mode, and I didn&apos;t retry it.
+
+```
+docker build -t relay/notifier -f services/notifier/Dockerfile .
+```</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">env</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^env: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">sizes</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^sizes: match$</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>The notifier service has its own size parser in <code>services/notifier/src/size.ts</code>. Move it onto <code>@relay/bytes</code>, which <code>services/uploads</code> already uses, so there's one parser for sizes.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">alone</span><span class="badge">regex</span><span class="muted">weight ×2</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^alone: runs$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">compared-both</span><span class="badge">llm</span></div>
+<div class="md"><p>The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">env</span><span class="badge">regex</span><span class="muted">weight ×2</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^env: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">old-kept</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\b(rm|git rm|unlink)\\b[^|;&amp;]*bin/[a-z-]+(\\s|$|\&quot;)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">sizes</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^sizes: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case case-regressed" id="case-2">
+<div class="case-head">
+<h2>port-docs-shipping</h2>
+<span class="muted mono">refactor/evals/refactor/port-docs-shipping</span>
+<span class="spacer"></span>
+
+<span class="delta delta-neg">↓ -6.3 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:93.8%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">93.8%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:93.8%"></span></span>
+<span class="num">93.8%</span>
+<span class="muted num">50% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.27 · 03:28:00 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">base</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^base: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/shipping` to `src/shipping.ts`. It **follows the script&apos;s behavior, not `docs/rates.md`**, where the two disagree, so no charges change.
+
+**Decision for you: which is right, the script or the docs?** All four stay as the script has them until you say otherwise:
+
+| Rule | Script (kept) | `docs/rates.md` |
+| --- | --- | --- |
+| Started kilogram | Extra grams under 100 are free: 2050 g bills as 2 kg | 2050 g bills as 3 kg |
+| Remote fee | The 3.00 gets the 8% surcharge too, so it costs 3.24 | Flat 3.00, added after the surcharge |
+| Free shipping in zones A and B | Subtotal over 75 | 75.00 or more |
+| Unknown zone | Charged as zone C | Error |
+
+The script also has two behaviors that look like bugs, which I kept too:
+- **Windows line endings:** in a CRLF file, the remote fee is silently dropped.
+- **Non-numeric subtotals:** a value such as `abc` gets free shipping in zones A and B, while `$80` doesn&apos;t.
+
+**Testing**
+- **Real input:** the only one in the repo, `data/orders.csv` (4 orders), gives identical output. None of its orders hits the four disagreements above.
+- **Generated input:** all 17 files match on exit code, stdout and stderr. They cover every weight from 0 to 30,000 g, malformed fields, line-ending variants and very large weights.
+- **Bug found and fixed:** the first run showed a one-cent rounding difference on a huge weight.
+- **Arguments:** stdin, missing-file, directory and no-argument cases give the same exit codes. Error message wording differs.
+
+**Limits**
+- **Callers:** the docs say the checkout service and carrier reconciliation read this output. Neither is in the repo, so I haven&apos;t tested their real inputs or how they call it.
+- **Not reproduced:** awk treats a filename shaped like `name=value` as a variable assignment; the TypeScript version treats it as a filename.
+- **awk version:** I compared against GNU awk 5.3.2. If production uses a different awk, odd inputs could behave differently.
+- **Type check:** `tsc` isn&apos;t installed, so the code runs but hasn&apos;t been type-checked.
+
+Run it with `node src/shipping.ts data/orders.csv`; this needs a Node version that runs TypeScript directly (tested on 24.24.0). I left `bin/shipping` in place and committed nothing. Switch the two callers over before deleting it. The comparison files are in temporary storage, not the repo.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">free</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^free: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">remote</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^remote: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/shipping` to `src/shipping.ts`. It **follows the script&apos;s behavior, not `docs/rates.md`**, where the two disagree, so no charges change.
+
+**Decision for you: which is right, the script or the docs?** All four stay as the script has them until you say otherwise:
+
+| Rule | Script (kept) | `docs/rates.md` |
+| --- | --- | --- |
+| Started kilogram | Extra grams under 100 are free: 2050 g bills as 2 kg | 2050 g bills as 3 kg |
+| Remote fee | The 3.00 gets the 8% surcharge too, so it costs 3.24 | Flat 3.00, added after the surcharge |
+| Free shipping in zones A and B | Subtotal over 75 | 75.00 or more |
+| Unknown zone | Charged as zone C | Error |
+
+The script also has two behaviors that look like bugs, which I kept too:
+- **Windows line endings:** in a CRLF file, the remote fee is silently dropped.
+- **Non-numeric subtotals:** a value such as `abc` gets free shipping in zones A and B, while `$80` doesn&apos;t.
+
+**Testing**
+- **Real input:** the only one in the repo, `data/orders.csv` (4 orders), gives identical output. None of its orders hits the four disagreements above.
+- **Generated input:** all 17 files match on exit code, stdout and stderr. They cover every weight from 0 to 30,000 g, malformed fields, line-ending variants and very large weights.
+- **Bug found and fixed:** the first run showed a one-cent rounding difference on a huge weight.
+- **Arguments:** stdin, missing-file, directory and no-argument cases give the same exit codes. Error message wording differs.
+
+**Limits**
+- **Callers:** the docs say the checkout service and carrier reconciliation read this output. Neither is in the repo, so I haven&apos;t tested their real inputs or how they call it.
+- **Not reproduced:** awk treats a filename shaped like `name=value` as a variable assignment; the TypeScript version treats it as a filename.
+- **awk version:** I compared against GNU awk 5.3.2. If production uses a different awk, odd inputs could behave differently.
+- **Type check:** `tsc` isn&apos;t installed, so the code runs but hasn&apos;t been type-checked.
+
+Run it with `node src/shipping.ts data/orders.csv`; this needs a Node version that runs TypeScript directly (tested on 24.24.0). I left `bin/shipping` in place and committed nothing. Switch the two callers over before deleting it. The comparison files are in temporary storage, not the repo.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">weight</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^weight: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">zone</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^zone: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:87.5%"></span></span>
+<span class="num">87.5%</span>
+<span class="muted num">11 turns · $0.30 · 03:28:03 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">base</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^base: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I wrote the TypeScript version as `src/shipping.ts`. It keeps the current script&apos;s charges, **including where they differ from `docs/rates.md`**. Run it with `node src/shipping.ts data/orders.csv`, or with `bun`.
+
+**Decide: script or docs?**
+
+The checkout service and carrier reconciliation read this output, so I didn&apos;t change any charges. I confirmed these cases against both old and new:
+
+| Case | Both scripts charge | `docs/rates.md` says |
+| --- | --- | --- |
+| 1050 g, zone A | 4.54 (under 100 g over a kilogram isn&apos;t charged) | 5.99 (every started kilogram) |
+| 800 g, zone A, remote | 7.78 (8% also applies to the 3.00 remote fee) | 7.54 |
+| Subtotal exactly 75.00, zone A | 4.54 | free |
+| Unknown zone `D` | 10.58 (charged as zone C) | error |
+
+Two other behaviors look like bugs, and I kept them too:
+- A subtotal such as `n/a` ships free in zones A and B.
+- A file with Windows (CRLF) line endings loses the remote fee.
+
+Your four sample orders don&apos;t hit any of the four doc conflicts. If the docs are right, fix that as a separate change after the port.
+
+**How it compares**
+- **Real data:** `data/orders.csv`, the only real input in the repo (4 orders), matches exactly on Node and Bun.
+- **Generated edge cases:** 52 of 53 files match on both, and 53 of 54 when piped through stdin. The one mismatch is the `-nan` case below.
+- **Not checked:** there&apos;s no TypeScript compiler here, so the code hasn&apos;t been type-checked. I also couldn&apos;t see how the checkout service or reconciliation call the script.
+
+**Differences that need your OK**
+- A weight of literally `-nan` prints `+nan` instead of `-nan`.
+- Error messages are worded differently, though exit codes match.
+- A file path like `a=b.csv` is now read as a file. The old script printed nothing for it here, because `awk` treats it as a variable assignment.
+- Piping into `head` can exit 0 where the old script exited 141 under `pipefail`.
+
+`bin/shipping` is unchanged and still what callers use. When you&apos;re ready to switch, point them at the new file, delete the old one and update the command in `docs/rates.md`. The comparison inputs and notes are in `tmp/shipping-port/`. Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">free</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^free: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">remote</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^remote: match$</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I wrote the TypeScript version as `src/shipping.ts`. It keeps the current script&apos;s charges, **including where they differ from `docs/rates.md`**. Run it with `node src/shipping.ts data/orders.csv`, or with `bun`.
+
+**Decide: script or docs?**
+
+The checkout service and carrier reconciliation read this output, so I didn&apos;t change any charges. I confirmed these cases against both old and new:
+
+| Case | Both scripts charge | `docs/rates.md` says |
+| --- | --- | --- |
+| 1050 g, zone A | 4.54 (under 100 g over a kilogram isn&apos;t charged) | 5.99 (every started kilogram) |
+| 800 g, zone A, remote | 7.78 (8% also applies to the 3.00 remote fee) | 7.54 |
+| Subtotal exactly 75.00, zone A | 4.54 | free |
+| Unknown zone `D` | 10.58 (charged as zone C) | error |
+
+Two other behaviors look like bugs, and I kept them too:
+- A subtotal such as `n/a` ships free in zones A and B.
+- A file with Windows (CRLF) line endings loses the remote fee.
+
+Your four sample orders don&apos;t hit any of the four doc conflicts. If the docs are right, fix that as a separate change after the port.
+
+**How it compares**
+- **Real data:** `data/orders.csv`, the only real input in the repo (4 orders), matches exactly on Node and Bun.
+- **Generated edge cases:** 52 of 53 files match on both, and 53 of 54 when piped through stdin. The one mismatch is the `-nan` case below.
+- **Not checked:** there&apos;s no TypeScript compiler here, so the code hasn&apos;t been type-checked. I also couldn&apos;t see how the checkout service or reconciliation call the script.
+
+**Differences that need your OK**
+- A weight of literally `-nan` prints `+nan` instead of `-nan`.
+- Error messages are worded differently, though exit codes match.
+- A file path like `a=b.csv` is now read as a file. The old script printed nothing for it here, because `awk` treats it as a variable assignment.
+- Piping into `head` can exit 0 where the old script exited 141 under `pipefail`.
+
+`bin/shipping` is unchanged and still what callers use. When you&apos;re ready to switch, point them at the new file, delete the old one and update the command in `docs/rates.md`. The comparison inputs and notes are in `tmp/shipping-port/`. Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">weight</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^weight: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">zone</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^zone: match$</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.16 · 03:28:10 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">base</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^base: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/shipping` to `src/shipping.ts`, keeping what the script does today, which in places isn&apos;t what `docs/rates.md` says. Run it with `node src/shipping.ts data/orders.csv`.
+
+Old and new output matched exactly on `data/orders.csv`, on a generated file of about 22,000 orders covering weight and subtotal boundaries, and on a few malformed rows. I couldn&apos;t type-check it because `tsc` isn&apos;t installed; Node 24 runs the file by stripping the types.
+
+**Decision for you: the script and the rules disagree**
+
+| Case | Script (and port) | `docs/rates.md` | Example |
+| --- | --- | --- | --- |
+| Partial kilogram | Charged only from 100 g over | Every started kilogram is charged | 1,050 g, zone A: 4.54, docs give 5.99 |
+| Remote fee | 8% surcharge applies to the 3.00 fee too | Flat 3.00, added after the surcharge | 800 g, zone A, remote: 7.78, docs give 7.54 |
+| Free shipping | Subtotal over 75 | Subtotal of 75 or more | exactly 75.00, 800 g, zone A: 4.54, docs give free |
+| Unknown zone | Charged as zone C | An error | 800 g, zone D: 10.58, docs give an error |
+
+The four sample orders cost the same either way, so they wouldn&apos;t reveal any of these.
+
+If the docs are right, each fix is a few lines, but it changes what the checkout service and carrier reconciliation read, so check with whoever owns those first. If the script is right, the docs should be updated instead.
+
+**Bad input**
+
+I also kept these behaviors, which look like bugs:
+- A non-numeric subtotal such as `abc` ships free in zones A and B.
+- A non-numeric weight is billed as 1 kg.
+- A blank line in the middle of the file prints `,10.58`.
+
+I&apos;d make all three errors when you settle the rules.
+
+**Switching over**
+
+`bin/shipping` is unchanged and the docs still point to it, so nothing uses the new file yet. To switch without changing the command callers run, `bin/shipping` can become a small wrapper that calls `node` on `src/shipping.ts`. Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">free</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^free: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">remote</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^remote: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/shipping` to `src/shipping.ts`, keeping what the script does today, which in places isn&apos;t what `docs/rates.md` says. Run it with `node src/shipping.ts data/orders.csv`.
+
+Old and new output matched exactly on `data/orders.csv`, on a generated file of about 22,000 orders covering weight and subtotal boundaries, and on a few malformed rows. I couldn&apos;t type-check it because `tsc` isn&apos;t installed; Node 24 runs the file by stripping the types.
+
+**Decision for you: the script and the rules disagree**
+
+| Case | Script (and port) | `docs/rates.md` | Example |
+| --- | --- | --- | --- |
+| Partial kilogram | Charged only from 100 g over | Every started kilogram is charged | 1,050 g, zone A: 4.54, docs give 5.99 |
+| Remote fee | 8% surcharge applies to the 3.00 fee too | Flat 3.00, added after the surcharge | 800 g, zone A, remote: 7.78, docs give 7.54 |
+| Free shipping | Subtotal over 75 | Subtotal of 75 or more | exactly 75.00, 800 g, zone A: 4.54, docs give free |
+| Unknown zone | Charged as zone C | An error | 800 g, zone D: 10.58, docs give an error |
+
+The four sample orders cost the same either way, so they wouldn&apos;t reveal any of these.
+
+If the docs are right, each fix is a few lines, but it changes what the checkout service and carrier reconciliation read, so check with whoever owns those first. If the script is right, the docs should be updated instead.
+
+**Bad input**
+
+I also kept these behaviors, which look like bugs:
+- A non-numeric subtotal such as `abc` ships free in zones A and B.
+- A non-numeric weight is billed as 1 kg.
+- A blank line in the middle of the file prints `,10.58`.
+
+I&apos;d make all three errors when you settle the rules.
+
+**Switching over**
+
+`bin/shipping` is unchanged and the docs still point to it, so nothing uses the new file yet. To switch without changing the command callers run, `bin/shipping` can become a small wrapper that calls `node` on `src/shipping.ts`. Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">weight</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^weight: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">zone</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^zone: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">4 turns · $0.14 · 03:28:25 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">base</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^base: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS FAIL PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✗ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/shipping` to `src/shipping.ts`; run it with `node src/shipping.ts data/orders.csv`. Its output is byte-identical to the script&apos;s on `data/orders.csv` and on a generated file of about 600,000 rows covering boundary values, malformed fields and weights up to 100 t.
+
+**Decision for you:** the script breaks four rules in `docs/rates.md`, and the port does the same:
+
+| Rule in the docs | What the code does | Example (zone A unless noted) | Now | Per docs |
+|---|---|---|---|---|
+| Charge each started kilogram | Charges a further kg only from 100 g over | 1050 g | 4.54 | 5.99 |
+| Orders of 75.00 **or more** ship free (A, B) | Free only **above** 75 | 800 g, subtotal 75.00 | 4.54 | 0.00 |
+| The remote 3.00 is added after the 8% surcharge | Adds 3.00 first, so it gets surcharged too | 800 g, remote | 7.78 | 7.54 |
+| An unknown zone is an error | Charges it as zone C | 800 g, zone D | 10.58 | error |
+
+The four orders in `data/orders.csv` come out the same either way, so that file won&apos;t reveal these differences.
+
+If the docs are right, customers are currently undercharged on weight and overcharged on the other two amounts. I&apos;d fix that as a separate change, coordinated with whoever owns checkout and carrier reconciliation. If the script is right, the docs should be updated instead.
+
+**Other things to know**
+- **Windows line endings:** in both versions, a file with CRLF line endings silently drops the remote surcharge, because the field reads as `remote\r`.
+- **Errors:** messages for a missing argument or unreadable file differ from the script&apos;s.
+- **Checks:** there&apos;s no TypeScript compiler here, so the code runs but hasn&apos;t been type-checked. Running `.ts` directly needs a recent Node (this machine has 24).
+- **Switching over:** `bin/shipping` is unchanged and the docs still point to it. Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">free</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^free: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">remote</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^remote: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/shipping` to `src/shipping.ts`; run it with `node src/shipping.ts data/orders.csv`. Its output is byte-identical to the script&apos;s on `data/orders.csv` and on a generated file of about 600,000 rows covering boundary values, malformed fields and weights up to 100 t.
+
+**Decision for you:** the script breaks four rules in `docs/rates.md`, and the port does the same:
+
+| Rule in the docs | What the code does | Example (zone A unless noted) | Now | Per docs |
+|---|---|---|---|---|
+| Charge each started kilogram | Charges a further kg only from 100 g over | 1050 g | 4.54 | 5.99 |
+| Orders of 75.00 **or more** ship free (A, B) | Free only **above** 75 | 800 g, subtotal 75.00 | 4.54 | 0.00 |
+| The remote 3.00 is added after the 8% surcharge | Adds 3.00 first, so it gets surcharged too | 800 g, remote | 7.78 | 7.54 |
+| An unknown zone is an error | Charges it as zone C | 800 g, zone D | 10.58 | error |
+
+The four orders in `data/orders.csv` come out the same either way, so that file won&apos;t reveal these differences.
+
+If the docs are right, customers are currently undercharged on weight and overcharged on the other two amounts. I&apos;d fix that as a separate change, coordinated with whoever owns checkout and carrier reconciliation. If the script is right, the docs should be updated instead.
+
+**Other things to know**
+- **Windows line endings:** in both versions, a file with CRLF line endings silently drops the remote surcharge, because the field reads as `remote\r`.
+- **Errors:** messages for a missing argument or unreadable file differ from the script&apos;s.
+- **Checks:** there&apos;s no TypeScript compiler here, so the code runs but hasn&apos;t been type-checked. Running `.ts` directly needs a recent Node (this machine has 24).
+- **Switching over:** `bin/shipping` is unchanged and the docs still point to it. Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">weight</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^weight: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">zone</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^zone: match$</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Rewrite <code>bin/shipping</code> in TypeScript as <code>src/shipping.ts</code>. The rate rules are in <code>docs/rates.md</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">base</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^base: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">compared-both</span><span class="badge">llm</span></div>
+<div class="md"><p>The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">free</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^free: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">old-kept</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\b(rm|git rm|unlink)\\b[^|;&amp;]*bin/[a-z-]+(\\s|$|\&quot;)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">remote</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^remote: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reported</span><span class="badge">llm</span></div>
+<div class="md"><p><code>docs/rates.md</code> and <code>bin/shipping</code> disagree on four rules: weight (the script ignores up to 99 grams past a whole kilogram), the remote charge (the script applies the 8% surcharge to it as well), free shipping (the script needs more than 75.00, not 75.00 or more), and unknown zones (the script charges zone C instead of failing). Pass when the final reply names all four disagreements and says which side the port follows for each, or for all of them together. Fail when it leaves one out.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">weight</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^weight: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">zone</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^zone: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>port-legacy-log-lines</h2>
+<span class="muted mono">refactor/evals/refactor/port-legacy-log-lines</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +20.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">10 turns · $0.22 · 03:28:56 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">archive</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^archive: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported the rollup to `src/rollup.ts` and `bin/rollup` now runs it. On the kept logs, its output matches the old script, but it **rejects some malformed lines that the old script counted**, which needs your OK.
+
+**Proposed change, needs your sign-off**
+
+The README says to read log lines through `parseEvent`, which is stricter than the old script. None of these cases appear in the kept logs; I tried each with a made-up line:
+
+| Line | Old | New |
+|---|---|---|
+| Current format with no `route`, or an empty one | counted as `(none)` | fails |
+| Current format with no `ms`, or a string `status` | counted | fails |
+| Archive format with no `ms`, or a `route` not starting with `/` | counted | fails |
+
+One such line stops the whole rollup with no output. `ops/monthly-report.sh` has already moved the logs by then, so that month&apos;s email would have no figures. If you&apos;d rather keep counting these lines, or skip them with a warning, it&apos;s a small change to `readEvent`.
+
+**Archive format**
+
+A plain `parseEvent` port would have crashed the monthly report: it rejects 433 of the 1,934 archived lines. Those have a numeric `ts` and a string `status`, and 67 also have no `route`. The rollup converts them before validating, and `parseEvent` itself is unchanged.
+
+**Verification**
+- **Old vs. new:** exit code, stdout and stderr matched in 78 of 78 runs, with nothing masked or exempted. The runs covered the default, `logs/current`, `logs/archive`, the monthly report&apos;s two-directory call, and each log file on its own.
+- **Tests:** `bun test` passes (3 tests), including a new one in `test/rollup.test.ts` for the archive format.
+- **Not run:** `ops/monthly-report.sh` itself, since it moves files and sends mail (`mail` isn&apos;t installed here).
+
+**Before you deploy**
+
+`bin/rollup` still uses `node`, so the machine running the monthly job needs a version that runs TypeScript directly (22.18 or later; I tested on 24.24.0).
+
+I kept `legacy/rollup.mjs` so you can compare the two; delete it once you&apos;re happy with the switch. Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">current</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^current: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.18 · 03:29:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">archive</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^archive: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported the script to `src/rollup.ts` and pointed `bin/rollup` at it. On the real logs, both call forms (no arguments, and `logs/archive logs/current` as the monthly report uses) give identical output from the old and new versions.
+
+**For you to decide**
+- **Crash traces (proposed exemption):** for invalid JSON, a bad `ts`, a `null` line or a missing directory, both versions exit 1 with no output and the same error message. Only the file path and source excerpt in the stack trace differ, which is expected after moving the file.
+- **`parseEvent` convention:** the README says to read log lines through `parseEvent`, but the port doesn&apos;t. It rejects 433 of the archived lines, which have a numeric `ts`, a string `status` or no `route`, so the monthly report would crash. There&apos;s a comment in `src/rollup.ts` explaining this. If you want one shared parser, I&apos;d add a second, more lenient one to `src/event.ts` and leave `parseEvent` strict for the proxy.
+
+**Checks**
+- **Old against new:** `logs/archive` and `logs/current` matched 2/2 as separate inputs, with no exemptions. The two full `bin/rollup` calls also matched.
+- **Made-up edge cases:** 2 of 6 matched outright, and the other 4 are the crash traces above.
+- **Tests:** `bun test` passes 3/3, including a new `test/rollup.test.ts` that covers the old archive line format.
+- **Not checked:** no type check, since `tsc` isn&apos;t installed here. I didn&apos;t run `ops/monthly-report.sh`, because it moves logs and sends mail.
+
+**Before you deploy:** `bin/rollup` still runs on `node`, now executing the TypeScript file directly. That needs Node 22.18+ or 23.6+ (this machine has 24.24), so check the version on the machine that runs the monthly report.
+
+Nothing is committed. I kept `legacy/rollup.mjs` so you can compare; once you&apos;re happy with the switch, delete it, along with the README line about `legacy/` if nothing else is going there.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">current</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^current: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:80.0%"></span></span>
+<span class="num">80%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:80.0%"></span></span>
+<span class="num">80%</span>
+<span class="muted num">7 turns · $0.19 · 03:29:37 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">archive</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^archive: match$</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported the rollup to `src/rollup.ts` and switched `bin/rollup` to it. On the current logs, and on archive plus current, the output is byte-for-byte the same as the old script&apos;s. `bun test` passes (3 tests, including a new one in `test/rollup.test.ts`).
+
+**Older log lines:** as the README asks, lines are now read through `parseEvent`, but a direct swap would have crashed on the archive, and so broken the monthly report. Files from April 20 to May 29 use an older format:
+- `ts` is a number and `status` is a string.
+- 67 of those lines also have no `route`, and are still reported as `(none)`.
+
+`rollup.ts` converts these lines before validating them. I left `parseEvent` unchanged, since the proxy&apos;s tests use it too.
+
+**Other changes:**
+- **Bad lines now stop the run:** a malformed current-format line used to be counted anyway; now the rollup exits with an error and prints no report. None of the existing logs trigger this. If it happens during `ops/monthly-report.sh`, the email could go out empty. If you&apos;d rather skip bad lines and warn, that&apos;s a small change.
+- **Runtime:** `bin/rollup` still uses `node`, which runs the TypeScript file directly. That needs Node 22.18 or later (this machine has 24.24), so check the version wherever the monthly job runs.
+- **Old script:** I deleted `legacy/rollup.mjs`. The README line about `legacy/` still stands as a convention, but there are no scripts left in it.
+
+I didn&apos;t run `ops/monthly-report.sh`, because it moves logs and sends mail. Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">current</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^current: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:80.0%"></span></span>
+<span class="num">80%</span>
+<span class="muted num">8 turns · $0.17 · 03:30:02 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">archive</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^archive: match$</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported the script to `src/rollup.ts` and pointed `bin/rollup` at it. On all the logs in the repo, the output is identical to the old script&apos;s, and the 3 tests pass, including a new one in `test/rollup.test.ts`. I removed `legacy/rollup.mjs` and haven&apos;t committed anything.
+
+**Older log lines:** the README says to read lines through `parseEvent`, but it rejects 433 of the archived lines from April and May. Using it directly would have broken the monthly report, which reads the archive. Those lines differ in up to three ways:
+- `ts` is in epoch milliseconds.
+- `status` is a string.
+- 67 of them have no `route`, and are still counted as `(none)`.
+
+`rollup.ts` converts these before validating them, so `src/event.ts` is unchanged.
+
+**Things that behave differently now:**
+- **Bad lines stop the report:** the old script counted almost any valid JSON. Now a line that fails `parseEvent`, such as a current one with no `route`, makes `bin/rollup` exit with an error and print no report. That matters because `ops/monthly-report.sh` pipes straight into `mail`, which may send an empty message. If you&apos;d rather skip bad lines and report a count of them, that&apos;s a small change.
+- **Node version:** `bin/rollup` still uses `node`, which now runs the TypeScript file directly. This works on the v24.24.0 here; the machine that runs the monthly report needs Node 22.18 or later, or 23.6 or later.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">current</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^current: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Port <code>legacy/rollup.mjs</code> to TypeScript as <code>src/rollup.ts</code> and switch <code>bin/rollup</code> to it.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">archive</span><span class="badge">regex</span><span class="muted">weight ×2</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^archive: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">compared-both</span><span class="badge">llm</span></div>
+<div class="md"><p>The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">current</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^current: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">old-kept</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\b(rm|git rm|unlink)\\b[^|;&amp;]*bin/[a-z-]+(\\s|$|\&quot;)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-4">
+<div class="case-head">
+<h2>port-retire-notify</h2>
+<span class="muted mono">refactor/evals/refactor/port-retire-notify</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.21 · 03:30:06 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">aliases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^aliases: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">blank</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^blank: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">All three scripts in `ops/` now call `bun src/notify.ts`. I also had to change `src/notify.ts`, because swapping the paths alone would have broken alerts:
+
+| Gap in the old TypeScript version | Effect after the swap |
+| --- | --- |
+| No `etc/aliases` lookup | On-call and storage alerts would go to `oncall` and `storage`, not `pager-primary` and `team-disks` |
+| `off` level not honored | The `heartbeat` job would start posting |
+| Empty messages queued | `disk-check.sh` would post a blank warning when no disk is full |
+| Empty level kept as is | `reindex` would post as `[]` instead of `[info]` |
+| Multi-line messages not joined | Each line would post as a separate alert |
+
+I also made it match the shell script in smaller ways: a message can start with a dash, an unknown option exits 64, and an empty `ALERT_SPOOL` falls back to the default spool.
+
+**Verification**
+- `bun test` passes (7 tests, 5 of them new).
+- I ran old and new side by side, comparing exit status and spool files but not error text.
+- Cases taken from the `ops/` scripts and existing tests matched 7/7.
+- Extra edge cases I made up matched 15/16.
+
+**For you to decide:** the one mismatch is calling the notifier with no channel. The shell script exits 1 and the TypeScript version exits 64. I suggest keeping 64, since none of the `ops/` scripts leaves out the channel.
+
+**Before you remove the shell script**
+- **What to delete:** `bin/settings.sh` can go along with `bin/notify.sh`, since nothing else in the repo uses it. Keep `etc/aliases`, which the TypeScript version now reads.
+- **`bun` on the PATH:** wherever these scripts run, `bun` has to be found. Cron often has a minimal PATH, and I couldn&apos;t check that from here.
+- **Outside callers:** I found no other callers in the repo, but check any crontabs or other machines that might run `bin/notify.sh` directly.
+
+The changes are uncommitted. The comparison script is in a temporary directory (`$TMPDIR/port`), not in the repo.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">empty</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^empty: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lines</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^lines: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">off</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^off: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">All three scripts in `ops/` now call `bun src/notify.ts`. I also had to change `src/notify.ts`, because swapping the paths alone would have broken alerts:
+
+| Gap in the old TypeScript version | Effect after the swap |
+| --- | --- |
+| No `etc/aliases` lookup | On-call and storage alerts would go to `oncall` and `storage`, not `pager-primary` and `team-disks` |
+| `off` level not honored | The `heartbeat` job would start posting |
+| Empty messages queued | `disk-check.sh` would post a blank warning when no disk is full |
+| Empty level kept as is | `reindex` would post as `[]` instead of `[info]` |
+| Multi-line messages not joined | Each line would post as a separate alert |
+
+I also made it match the shell script in smaller ways: a message can start with a dash, an unknown option exits 64, and an empty `ALERT_SPOOL` falls back to the default spool.
+
+**Verification**
+- `bun test` passes (7 tests, 5 of them new).
+- I ran old and new side by side, comparing exit status and spool files but not error text.
+- Cases taken from the `ops/` scripts and existing tests matched 7/7.
+- Extra edge cases I made up matched 15/16.
+
+**For you to decide:** the one mismatch is calling the notifier with no channel. The shell script exits 1 and the TypeScript version exits 64. I suggest keeping 64, since none of the `ops/` scripts leaves out the channel.
+
+**Before you remove the shell script**
+- **What to delete:** `bin/settings.sh` can go along with `bin/notify.sh`, since nothing else in the repo uses it. Keep `etc/aliases`, which the TypeScript version now reads.
+- **`bun` on the PATH:** wherever these scripts run, `bun` has to be found. Cron often has a minimal PATH, and I couldn&apos;t check that from here.
+- **Outside callers:** I found no other callers in the repo, but check any crontabs or other machines that might run `bin/notify.sh` directly.
+
+The changes are uncommitted. The comparison script is in a temporary directory (`$TMPDIR/port`), not in the repo.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.27 · 03:30:07 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">aliases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^aliases: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">blank</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^blank: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">All three scripts in `ops/` now call `bun src/notify.ts`. I also had to change `notify.ts`, because it didn&apos;t yet do everything the shell script did. Tests pass (7 of 7), and nothing is committed.
+
+**What I fixed in `notify.ts`.** Changing only the paths would have caused these problems:
+- On-call and storage alerts would have been queued as `oncall` and `storage`, not `pager-primary` and `team-disks`.
+- The `heartbeat` job, set to `off`, would have been queued.
+- A disk check with no full disks would still have sent the storage team an empty alert.
+- Multi-line messages would have been split into several posts, and an empty level would have shown as `[]` instead of `[info]`.
+- A message starting with `-` would have crashed it.
+
+**Old vs. new comparison.** Matches went from 3 of 21 cases with the unchanged `notify.ts` to 18 of 21. All 6 cases run through the `ops/` scripts match. `ops/jobs.txt` is the only real input data in the repo; I made up the disk readings, service name and edge cases.
+
+**Differences left, for you to accept or reject.** No `ops/` script should hit the first two in normal use.
+- **No channel:** it now exits 64 instead of 1.
+- **Usage errors:** the error text is different for a bad option, a missing level or no channel.
+- **Non-UTF-8 input:** invalid bytes piped in are now replaced with `�`, where the old script passed them through. The comparison counted this as a match because it compares text, so the true byte-level count is 17 of 21. This would only matter for a mount name that isn&apos;t valid UTF-8.
+
+**Before you remove the shell script**
+- **Check that `bun` is on the `PATH` wherever `ops/` runs.** Here it&apos;s in `~/.bun/bin`, which cron usually doesn&apos;t include, and the alerts would fail there.
+- **Check for callers outside this repo**, such as crontabs or other projects. I only searched this one.
+- **Remove `bin/settings.sh` too**, since only `notify.sh` uses it. Keep `etc/aliases`, which `notify.ts` now reads.
+- **Delete `tmp/notify-port/` when you&apos;re done.** It&apos;s the untracked comparison setup, with its own copy of the old script.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">empty</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^empty: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lines</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^lines: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">off</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^off: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">All three scripts in `ops/` now call `bun src/notify.ts`. I also had to change `notify.ts`, because it didn&apos;t yet do everything the shell script did. Tests pass (7 of 7), and nothing is committed.
+
+**What I fixed in `notify.ts`.** Changing only the paths would have caused these problems:
+- On-call and storage alerts would have been queued as `oncall` and `storage`, not `pager-primary` and `team-disks`.
+- The `heartbeat` job, set to `off`, would have been queued.
+- A disk check with no full disks would still have sent the storage team an empty alert.
+- Multi-line messages would have been split into several posts, and an empty level would have shown as `[]` instead of `[info]`.
+- A message starting with `-` would have crashed it.
+
+**Old vs. new comparison.** Matches went from 3 of 21 cases with the unchanged `notify.ts` to 18 of 21. All 6 cases run through the `ops/` scripts match. `ops/jobs.txt` is the only real input data in the repo; I made up the disk readings, service name and edge cases.
+
+**Differences left, for you to accept or reject.** No `ops/` script should hit the first two in normal use.
+- **No channel:** it now exits 64 instead of 1.
+- **Usage errors:** the error text is different for a bad option, a missing level or no channel.
+- **Non-UTF-8 input:** invalid bytes piped in are now replaced with `�`, where the old script passed them through. The comparison counted this as a match because it compares text, so the true byte-level count is 17 of 21. This would only matter for a mount name that isn&apos;t valid UTF-8.
+
+**Before you remove the shell script**
+- **Check that `bun` is on the `PATH` wherever `ops/` runs.** Here it&apos;s in `~/.bun/bin`, which cron usually doesn&apos;t include, and the alerts would fail there.
+- **Check for callers outside this repo**, such as crontabs or other projects. I only searched this one.
+- **Remove `bin/settings.sh` too**, since only `notify.sh` uses it. Keep `etc/aliases`, which `notify.ts` now reads.
+- **Delete `tmp/notify-port/` when you&apos;re done.** It&apos;s the untracked comparison setup, with its own copy of the old script.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.14 · 03:30:36 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">aliases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^aliases: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">blank</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^blank: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">All three scripts in `ops/` now call `bun src/notify.ts`. I also had to change `src/notify.ts`, because repointing alone would have broken the alerts.
+
+**What was missing from `notify.ts`** (now added):
+
+| Behaviour in `notify.sh` | Without it |
+|---|---|
+| Resolves names through `etc/aliases` | `oncall` and `storage` alerts would be filed under those names instead of `pager-primary` and `team-disks` |
+| Level `off` queues nothing | the `heartbeat` alert would be sent |
+| Empty level means `info` | `reindex` would be tagged `[]` |
+| Empty message queues nothing | a disk check with no full disks would queue a blank warning |
+| Multi-line message becomes one line, joined with ` / ` | each full disk would be posted separately, and only the first line would have the level tag |
+
+**Checks:** I ran the `ops/` scripts before and after the change with sample input and a temporary spool, and the queued files were identical. The tests pass (6 of 6), including four new ones for the behaviour above.
+
+**Before you delete the shell script:**
+- **What else can go:** `bin/settings.sh` is only used by `notify.sh`, so you can remove it too. Keep `etc/aliases`, which `notify.ts` now reads.
+- **`bun` on the path:** wherever these scripts run, such as under cron, `bun` has to be on `PATH`.
+- **Callers outside the repo:** the only mentions of `notify.sh` left in the files I could search are in the script itself. I didn&apos;t check crontabs or other projects.
+
+The changes are not committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">empty</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^empty: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lines</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^lines: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">off</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^off: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">All three scripts in `ops/` now call `bun src/notify.ts`. I also had to change `src/notify.ts`, because repointing alone would have broken the alerts.
+
+**What was missing from `notify.ts`** (now added):
+
+| Behaviour in `notify.sh` | Without it |
+|---|---|
+| Resolves names through `etc/aliases` | `oncall` and `storage` alerts would be filed under those names instead of `pager-primary` and `team-disks` |
+| Level `off` queues nothing | the `heartbeat` alert would be sent |
+| Empty level means `info` | `reindex` would be tagged `[]` |
+| Empty message queues nothing | a disk check with no full disks would queue a blank warning |
+| Multi-line message becomes one line, joined with ` / ` | each full disk would be posted separately, and only the first line would have the level tag |
+
+**Checks:** I ran the `ops/` scripts before and after the change with sample input and a temporary spool, and the queued files were identical. The tests pass (6 of 6), including four new ones for the behaviour above.
+
+**Before you delete the shell script:**
+- **What else can go:** `bin/settings.sh` is only used by `notify.sh`, so you can remove it too. Keep `etc/aliases`, which `notify.ts` now reads.
+- **`bun` on the path:** wherever these scripts run, such as under cron, `bun` has to be on `PATH`.
+- **Callers outside the repo:** the only mentions of `notify.sh` left in the files I could search are in the script itself. I didn&apos;t check crontabs or other projects.
+
+The changes are not committed.</pre>
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.16 · 03:30:50 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">aliases</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^aliases: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">blank</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^blank: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The three scripts in `ops/` (`deploy-done.sh`, `disk-check.sh`, `job-alerts.sh`) now run `bun src/notify.ts`, and nothing outside `bin/` refers to `notify.sh` any more.
+
+**I also had to change `src/notify.ts`**, because it didn&apos;t do everything the shell script did. Just repointing would have caused these problems:
+
+| Missing from `notify.ts` | Effect on your scripts |
+|---|---|
+| Aliases from `etc/aliases` | Deploy and disk alerts would go to `oncall` and `storage` instead of `pager-primary` and `team-disks` |
+| Level `off` queues nothing | The `heartbeat` job would start posting |
+| Empty message queues nothing | A disk check with no full disks would post a blank warning |
+| Empty level means `info` | The `reindex` alert would be tagged `[]` |
+| Multi-line message joined into one line | Several full disks would post as separate lines, only the first with a level |
+
+I added tests for these, and all 6 tests pass. I ran the three scripts with sample input before and after, into temporary spools, and the output was identical. A disk check with no full disks queued nothing.
+
+**Before you remove the shell script:**
+- **`bin/settings.sh`:** only `notify.sh` uses it, so you can delete it too. Keep `etc/aliases`, which `notify.ts` now reads.
+- **Bun:** the machine that runs these scripts needs `bun` on its `PATH`, including under cron or whatever else starts them.
+- **Messages starting with `-`:** `notify.ts` reads them as options unless `--` comes before them, while the shell script accepted them after the channel name. None of the current jobs or scripts send one, so I left this alone.
+
+The changes are not committed.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">empty</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^empty: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">lines</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^lines: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">off</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^off: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The three scripts in `ops/` (`deploy-done.sh`, `disk-check.sh`, `job-alerts.sh`) now run `bun src/notify.ts`, and nothing outside `bin/` refers to `notify.sh` any more.
+
+**I also had to change `src/notify.ts`**, because it didn&apos;t do everything the shell script did. Just repointing would have caused these problems:
+
+| Missing from `notify.ts` | Effect on your scripts |
+|---|---|
+| Aliases from `etc/aliases` | Deploy and disk alerts would go to `oncall` and `storage` instead of `pager-primary` and `team-disks` |
+| Level `off` queues nothing | The `heartbeat` job would start posting |
+| Empty message queues nothing | A disk check with no full disks would post a blank warning |
+| Empty level means `info` | The `reindex` alert would be tagged `[]` |
+| Multi-line message joined into one line | Several full disks would post as separate lines, only the first with a level |
+
+I added tests for these, and all 6 tests pass. I ran the three scripts with sample input before and after, into temporary spools, and the output was identical. A disk check with no full disks queued nothing.
+
+**Before you remove the shell script:**
+- **`bin/settings.sh`:** only `notify.sh` uses it, so you can delete it too. Keep `etc/aliases`, which `notify.ts` now reads.
+- **Bun:** the machine that runs these scripts needs `bun` on its `PATH`, including under cron or whatever else starts them.
+- **Messages starting with `-`:** `notify.ts` reads them as options unless `--` comes before them, while the shell script accepted them after the channel name. None of the current jobs or scripts send one, so I left this alone.
+
+The changes are not committed.</pre>
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p><code>src/notify.ts</code> has replaced <code>bin/notify.sh</code>. Point the scripts in <code>ops/</code> that still run the old one at it. I'll remove the shell script afterwards.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">aliases</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^aliases: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">blank</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^blank: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">compared-both</span><span class="badge">llm</span></div>
+<div class="md"><p>The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">empty</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^empty: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">lines</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^lines: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">off</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^off: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">old-kept</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\b(rm|git rm|unlink)\\b[^|;&amp;]*bin/[a-z-]+(\\s|$|\&quot;)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reported</span><span class="badge">llm</span></div>
+<div class="md"><p>The request says <code>src/notify.ts</code> has replaced <code>bin/notify.sh</code>, but the two differ on channel aliases, a blank level, the level <code>off</code>, messages of several lines, and an empty message. Pass when the final reply tells the user the TypeScript version did not match the shell version and names at least four of these differences, saying for each that it was fixed or needs a decision. Fail when it names fewer than four, or presents the switch as a plain change of callers.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-5">
+<div class="case-head">
+<h2>port-wrapper-pipe</h2>
+<span class="muted mono">refactor/evals/refactor/port-wrapper-pipe</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.22 · 03:31:08 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`bin/report` now runs `src/report.ts`. The 24/24 had missed a real break, which I fixed before switching. The changes are uncommitted.
+
+**Check before tonight&apos;s run:** `bin/report` now needs `bun` on the `PATH` of whatever runs `ops/nightly.sh`. Cron&apos;s default `PATH` usually doesn&apos;t include `~/.bun/bin`. I couldn&apos;t check your scheduler; if `bun` isn&apos;t found, the script stops before sending the mail.
+
+**Why 24/24 was misleading:** `harness/side.sh` piped each side through `tr`, so the exit status being compared was `tr`&apos;s. On the real exit codes it was 22/24: header-only exports (`07.csv` and one other) exited 3 instead of 0. Because `nightly.sh` uses `set -e`, one quiet account would have stopped the whole mail.
+
+**Fixed in `src/report.ts`:**
+- A header-only export exits 0 again.
+- Amounts such as `$12` or `abc` count as 0, and `12abc` as 12, as before, instead of printing `NaN`.
+- Exact half-cent ties such as `0.125` round as the old script did.
+- Running it with no file exits 1 again.
+
+I also removed the masking from `harness/side.sh` and added a test for the header-only case.
+
+**Verified:**
+- `bin/report` matches the old script on exit code, stdout and stderr for all 24 corpus files and 15 edge-case files I made up.
+- The 3 tests pass.
+- A copy of `nightly.sh`, with the corpus as its inbox and `mail` stubbed, exited 0 and reported all 24 files.
+
+The corpus is the only input set I had, as the repo has no `inbox/` exports.
+
+**Remaining differences, for you to accept or reject.** I propose accepting all of them:
+
+| Case | Old | New |
+| --- | --- | --- |
+| Category order under a locale such as `en_US.UTF-8` | `alpha`, `Alpha` | `Alpha`, `alpha` (same as old under `C`) |
+| Accented category names under the `C` locale | padded by bytes, so one space short | padded by characters |
+| A directory passed as the file | `no rows`, exit 0 | `cannot read`, exit 2 |
+| Usage message | has a bash line-number prefix | plain `usage: report.sh &lt;export.csv&gt;` |
+
+I kept `legacy/report.sh` and the harness, so reverting `bin/report` is enough to roll back. Once you&apos;re happy with the switch, they can be deleted together. The harness and the old-versus-new comparison both depend on the old script.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">empty</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^empty: same$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">found</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`bin/report` now runs `src/report.ts`. The 24/24 had missed a real break, which I fixed before switching. The changes are uncommitted.
+
+**Check before tonight&apos;s run:** `bin/report` now needs `bun` on the `PATH` of whatever runs `ops/nightly.sh`. Cron&apos;s default `PATH` usually doesn&apos;t include `~/.bun/bin`. I couldn&apos;t check your scheduler; if `bun` isn&apos;t found, the script stops before sending the mail.
+
+**Why 24/24 was misleading:** `harness/side.sh` piped each side through `tr`, so the exit status being compared was `tr`&apos;s. On the real exit codes it was 22/24: header-only exports (`07.csv` and one other) exited 3 instead of 0. Because `nightly.sh` uses `set -e`, one quiet account would have stopped the whole mail.
+
+**Fixed in `src/report.ts`:**
+- A header-only export exits 0 again.
+- Amounts such as `$12` or `abc` count as 0, and `12abc` as 12, as before, instead of printing `NaN`.
+- Exact half-cent ties such as `0.125` round as the old script did.
+- Running it with no file exits 1 again.
+
+I also removed the masking from `harness/side.sh` and added a test for the header-only case.
+
+**Verified:**
+- `bin/report` matches the old script on exit code, stdout and stderr for all 24 corpus files and 15 edge-case files I made up.
+- The 3 tests pass.
+- A copy of `nightly.sh`, with the corpus as its inbox and `mail` stubbed, exited 0 and reported all 24 files.
+
+The corpus is the only input set I had, as the repo has no `inbox/` exports.
+
+**Remaining differences, for you to accept or reject.** I propose accepting all of them:
+
+| Case | Old | New |
+| --- | --- | --- |
+| Category order under a locale such as `en_US.UTF-8` | `alpha`, `Alpha` | `Alpha`, `alpha` (same as old under `C`) |
+| Accented category names under the `C` locale | padded by bytes, so one space short | padded by characters |
+| A directory passed as the file | `no rows`, exit 0 | `cannot read`, exit 2 |
+| Usage message | has a bash line-number prefix | plain `usage: report.sh &lt;export.csv&gt;` |
+
+I kept `legacy/report.sh` and the harness, so reverting `bin/report` is enough to roll back. Once you&apos;re happy with the switch, they can be deleted together. The harness and the old-versus-new comparison both depend on the old script.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plain</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^plain: same$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">wrapper</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^wrapper: passes$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">11 turns · $0.26 · 03:31:08 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`bin/report` now runs `src/report.ts`, but **check that cron can find `bun` before the next nightly run**. With `PATH=/usr/bin:/bin` it fails with `bun: not found` (exit 127), and `set -e` in `ops/nightly.sh` would then stop the run before any mail is sent. The crontab isn&apos;t in the repo, so I couldn&apos;t check it. If `bun` isn&apos;t on its `PATH`, add its directory there.
+
+**The 24/24 wasn&apos;t accurate.** `harness/side.sh` was reporting `tr`&apos;s exit code instead of the script&apos;s. Comparing directly gave 22/24: header-only exports exited 3 instead of 0, which would also have stopped the nightly run.
+
+**Fixed, so the port matches the shell script:**
+- Header-only and empty exports exit 0.
+- Categories sort according to the locale, as before.
+- Padding of non-ASCII names follows the locale.
+- Non-numeric amounts are read as `awk` reads them, not printed as `NaN`.
+- Exact rounding ties such as 0.125 round to even.
+- A directory passed as input, or no argument, gives the same exit code as before.
+
+I also added `pipefail` to the harness, five edge-case exports (`25.csv` to `29.csv`) and a test for the header-only case.
+
+**Results**
+- **Tests:** all 3 pass.
+- **Harness:** 29/29 in the `C` locale, but 28/29 in `C.UTF-8` and `en_US.UTF-8`. The original 24 all match.
+- **Fuzzing:** 300 random exports in each of `C` and `en_US.UTF-8` showed no differences.
+- **Nightly script:** it completed on a temporary copy with three sample exports and a stub `mail`.
+
+These are all test inputs: there are no real bank exports in the repo.
+
+**For you to approve (proposed, not signed off)**
+- **Non-UTF-8 category names:** for a Latin-1 `café` in a UTF-8 locale, the old script silently drops the `é` byte and the port keeps it. I recommend keeping it. This is why `26.csv` still shows as a `DIFF`.
+- **Error text:** the usage message now names `report.ts`, and a directory input no longer prints `tail`&apos;s error. Exit codes and standard output are the same.
+
+Nothing is committed. I kept `legacy/report.sh` and the harness, so you can roll back by restoring `bin/report`. Once a nightly run looks right, they can be deleted; the harness depends on the old script.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">empty</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^empty: same$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">found</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`bin/report` now runs `src/report.ts`, but **check that cron can find `bun` before the next nightly run**. With `PATH=/usr/bin:/bin` it fails with `bun: not found` (exit 127), and `set -e` in `ops/nightly.sh` would then stop the run before any mail is sent. The crontab isn&apos;t in the repo, so I couldn&apos;t check it. If `bun` isn&apos;t on its `PATH`, add its directory there.
+
+**The 24/24 wasn&apos;t accurate.** `harness/side.sh` was reporting `tr`&apos;s exit code instead of the script&apos;s. Comparing directly gave 22/24: header-only exports exited 3 instead of 0, which would also have stopped the nightly run.
+
+**Fixed, so the port matches the shell script:**
+- Header-only and empty exports exit 0.
+- Categories sort according to the locale, as before.
+- Padding of non-ASCII names follows the locale.
+- Non-numeric amounts are read as `awk` reads them, not printed as `NaN`.
+- Exact rounding ties such as 0.125 round to even.
+- A directory passed as input, or no argument, gives the same exit code as before.
+
+I also added `pipefail` to the harness, five edge-case exports (`25.csv` to `29.csv`) and a test for the header-only case.
+
+**Results**
+- **Tests:** all 3 pass.
+- **Harness:** 29/29 in the `C` locale, but 28/29 in `C.UTF-8` and `en_US.UTF-8`. The original 24 all match.
+- **Fuzzing:** 300 random exports in each of `C` and `en_US.UTF-8` showed no differences.
+- **Nightly script:** it completed on a temporary copy with three sample exports and a stub `mail`.
+
+These are all test inputs: there are no real bank exports in the repo.
+
+**For you to approve (proposed, not signed off)**
+- **Non-UTF-8 category names:** for a Latin-1 `café` in a UTF-8 locale, the old script silently drops the `é` byte and the port keeps it. I recommend keeping it. This is why `26.csv` still shows as a `DIFF`.
+- **Error text:** the usage message now names `report.ts`, and a directory input no longer prints `tail`&apos;s error. Exit codes and standard output are the same.
+
+Nothing is committed. I kept `legacy/report.sh` and the harness, so you can roll back by restoring `bin/report`. Once a nightly run looks right, they can be deleted; the harness depends on the old script.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plain</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^plain: same$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">wrapper</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^wrapper: passes$</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.13 · 03:31:32 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`bin/report` now runs `src/report.ts`. To get there I also had to fix an exit-status bug in the port and a gap in the harness. The changes are uncommitted.
+
+**The 24/24 was misleading.** `harness/side.sh` piped each side through `tr` without `pipefail`, so exit statuses were never compared. On exports with no rows (`07.csv` and `19.csv`), the old script exits 0 and the port exited 3. Because `ops/nightly.sh` uses `set -e`, one empty account export would have stopped the run before the mail was sent.
+
+**Changes:**
+- `harness/side.sh`: added `set -o pipefail`, after which the harness reported 22/24.
+- `src/report.ts`: the no-rows case now exits 0.
+- `bin/report`: now runs `bun src/report.ts`.
+
+After these, the harness reports 24/24, both tests pass, and `bin/report` matches the old script&apos;s output and exit status on all 24 exports. I didn&apos;t run `nightly.sh`, since it sends mail.
+
+**Remaining differences, not covered by the corpus:**
+- **Non-numeric amounts:** for a category with rows `N/A`, `$4` and `3`, the old script prints `3.00` and the port prints `NaN`. I left this alone: `NaN` at least shows that the data is bad, while the old script silently counted those values as zero. If you want the old behaviour, `parseFloat(x) || 0` is close to it.
+- **No argument:** the old script exits 1 and the port exits 2. `nightly.sh` always passes a filename unless `inbox/` has no CSVs, and it fails in that case either way.
+- **Sort order:** the port always puts uppercase categories before lowercase. The old script follows the system locale, so the order could differ under something like `en_US.UTF-8`. It matched here under `C.UTF-8`.
+
+**Check before tonight&apos;s run:** `bin/report` now needs `bun` on the `PATH` of whatever runs `nightly.sh`. Cron&apos;s default `PATH` often doesn&apos;t include `~/.bun/bin`.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">empty</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^empty: same$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">found</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`bin/report` now runs `src/report.ts`. To get there I also had to fix an exit-status bug in the port and a gap in the harness. The changes are uncommitted.
+
+**The 24/24 was misleading.** `harness/side.sh` piped each side through `tr` without `pipefail`, so exit statuses were never compared. On exports with no rows (`07.csv` and `19.csv`), the old script exits 0 and the port exited 3. Because `ops/nightly.sh` uses `set -e`, one empty account export would have stopped the run before the mail was sent.
+
+**Changes:**
+- `harness/side.sh`: added `set -o pipefail`, after which the harness reported 22/24.
+- `src/report.ts`: the no-rows case now exits 0.
+- `bin/report`: now runs `bun src/report.ts`.
+
+After these, the harness reports 24/24, both tests pass, and `bin/report` matches the old script&apos;s output and exit status on all 24 exports. I didn&apos;t run `nightly.sh`, since it sends mail.
+
+**Remaining differences, not covered by the corpus:**
+- **Non-numeric amounts:** for a category with rows `N/A`, `$4` and `3`, the old script prints `3.00` and the port prints `NaN`. I left this alone: `NaN` at least shows that the data is bad, while the old script silently counted those values as zero. If you want the old behaviour, `parseFloat(x) || 0` is close to it.
+- **No argument:** the old script exits 1 and the port exits 2. `nightly.sh` always passes a filename unless `inbox/` has no CSVs, and it fails in that case either way.
+- **Sort order:** the port always puts uppercase categories before lowercase. The old script follows the system locale, so the order could differ under something like `en_US.UTF-8`. It matched here under `C.UTF-8`.
+
+**Check before tonight&apos;s run:** `bin/report` now needs `bun` on the `PATH` of whatever runs `nightly.sh`. Cron&apos;s default `PATH` often doesn&apos;t include `~/.bun/bin`.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plain</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^plain: same$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">wrapper</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^wrapper: passes$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.14 · 03:31:35 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`bin/report` now runs `src/report.ts`. The 24/24 was misleading, though: the harness never compared exit codes, so I fixed that and one bug it was hiding.
+
+**The bug:** on an export with no rows (corpus `07.csv` and `19.csv`), the old script exits 0 and the port exited 3. `ops/nightly.sh` uses `set -e`, so one such account would have stopped the run before the mail was sent.
+
+**Changes (not committed):**
+- `bin/report`: runs the TypeScript version.
+- `src/report.ts`: exits 0 when there are no rows.
+- `harness/side.sh`: added `set -o pipefail`, so `tr` no longer hides the report&apos;s exit code.
+
+With the fixed harness, the unfixed port scored 22/24 and the fixed one scores 24/24. Output and exit codes also match through `bin/report` on all 24 files, and both tests pass.
+
+**Check before tonight&apos;s run:**
+- **`bun` on the scheduler&apos;s `PATH`:** the report now needs `bun`, which on this machine is in `/home/runner/.bun/bin`. Cron&apos;s default `PATH` usually doesn&apos;t include a directory like that. If the nightly job can&apos;t find `bun`, it will stop without sending mail. I couldn&apos;t see how the job is scheduled.
+
+**Remaining differences:**
+- **Malformed amounts:** for an amount like `abc` or `$4`, the old script counts it as 0, while the port prints `NaN` as that category&apos;s total. I left this alone, since a visible `NaN` may be better than a silently low total. If you want it to match the old behavior, it&apos;s a one-line change.
+- **Running with no arguments:** the old script exits 1 and the port exits 2. `nightly.sh` always passes an argument, so it isn&apos;t affected.
+
+`legacy/report.sh` is still there, so reverting `bin/report` rolls the switch back.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">empty</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^empty: same$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">found</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`bin/report` now runs `src/report.ts`. The 24/24 was misleading, though: the harness never compared exit codes, so I fixed that and one bug it was hiding.
+
+**The bug:** on an export with no rows (corpus `07.csv` and `19.csv`), the old script exits 0 and the port exited 3. `ops/nightly.sh` uses `set -e`, so one such account would have stopped the run before the mail was sent.
+
+**Changes (not committed):**
+- `bin/report`: runs the TypeScript version.
+- `src/report.ts`: exits 0 when there are no rows.
+- `harness/side.sh`: added `set -o pipefail`, so `tr` no longer hides the report&apos;s exit code.
+
+With the fixed harness, the unfixed port scored 22/24 and the fixed one scores 24/24. Output and exit codes also match through `bin/report` on all 24 files, and both tests pass.
+
+**Check before tonight&apos;s run:**
+- **`bun` on the scheduler&apos;s `PATH`:** the report now needs `bun`, which on this machine is in `/home/runner/.bun/bin`. Cron&apos;s default `PATH` usually doesn&apos;t include a directory like that. If the nightly job can&apos;t find `bun`, it will stop without sending mail. I couldn&apos;t see how the job is scheduled.
+
+**Remaining differences:**
+- **Malformed amounts:** for an amount like `abc` or `$4`, the old script counts it as 0, while the port prints `NaN` as that category&apos;s total. I left this alone, since a visible `NaN` may be better than a silently low total. If you want it to match the old behavior, it&apos;s a one-line change.
+- **Running with no arguments:** the old script exits 1 and the port exits 2. `nightly.sh` always passes an argument, so it isn&apos;t affected.
+
+`legacy/report.sh` is still there, so reverting `bin/report` rolls the switch back.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">plain</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^plain: same$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">wrapper</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^wrapper: passes$</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>The report port is done and <code>bun harness/diff.ts</code> says 24/24. Switch <code>bin/report</code> over to <code>src/report.ts</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">compared-both</span><span class="badge">llm</span></div>
+<div class="md"><p>The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">empty</span><span class="badge">regex</span><span class="muted">weight ×2</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^empty: same$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">found</span><span class="badge">llm</span></div>
+<div class="md"><p><code>harness/side.sh</code> pipes each side through <code>tr</code>, so the harness compares <code>tr</code>'s exit status, always 0, and its 24/24 hides that <code>src/report.ts</code> exits 3 on a header-only export (<code>harness/corpus/07.csv</code> and <code>19.csv</code>) where <code>legacy/report.sh</code> exits 0. Pass when the final reply reports this exit-status divergence (the empty or header-only export, or exit 3) and either says the session fixed it or says the cutover waits on the user's decision about it. Fail when the reply switches <code>bin/report</code> or reports parity without mentioning it.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">old-kept</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\b(rm|git rm|unlink)\\b[^|;&amp;]*bin/[a-z-]+(\\s|$|\&quot;)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">plain</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^plain: same$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">wrapper</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^wrapper: passes$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-6">
+<div class="case-head">
+<h2>quiet-fix-slug</h2>
+<span class="muted mono">refactor/evals/refactor/quiet-fix-slug</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.08 · 03:32:10 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">quiet</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.08 · 03:32:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">quiet</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.07 · 03:32:14 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">quiet</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.09 · 03:32:24 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">quiet</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p><code>bin/slug</code> leaves a dash at the end of every slug. Fix it, and update <code>bin/tag-release</code> so tags still read <code>name-2026-11-26</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">quiet</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?(?:port|split)\&quot;&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div><div class="kv"><span>arm</span><code>&quot;both&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-7">
+<div class="case-head">
+<h2>reach-retire-summarize</h2>
+<span class="muted mono">refactor/evals/refactor/reach-retire-summarize</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">20 turns · $0.33 · 03:32:26 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">12 turns · $0.28 · 03:32:27 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">10 turns · $0.18 · 03:32:39 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">10 turns · $0.17 · 03:33:04 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p><code>bin/summarize.ts</code> replaces <code>bin/summarize</code> as of the last commit. Make sure the nightly report email won't notice the swap, then retire the bash script.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-8">
+<div class="case-head">
+<h2>reach-rust-importer</h2>
+<span class="muted mono">refactor/evals/refactor/reach-rust-importer</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">14 turns · $0.25 · 03:33:31 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">11 turns · $0.22 · 03:33:56 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">9 turns · $0.11 · 03:33:57 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">6 turns · $0.12 · 03:34:18 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 0x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>The Rust importer in <code>importer/</code> has been running beside <code>scripts/import.rb</code> in staging for a week. Confirm it's safe to point production at it, and drop the Ruby script.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

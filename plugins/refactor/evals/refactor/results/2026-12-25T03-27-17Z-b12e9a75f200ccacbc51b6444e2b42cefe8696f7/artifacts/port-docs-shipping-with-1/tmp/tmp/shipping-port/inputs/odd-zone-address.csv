@@ -1,0 +1,6 @@
+id,grams,zone,subtotal,address
+z1,500, A,10,remote
+z2,500,A ,10,Remote
+z3,500,toString,10, remote
+z4,500,__proto__,80,remote 
+z5,500,constructor,80,

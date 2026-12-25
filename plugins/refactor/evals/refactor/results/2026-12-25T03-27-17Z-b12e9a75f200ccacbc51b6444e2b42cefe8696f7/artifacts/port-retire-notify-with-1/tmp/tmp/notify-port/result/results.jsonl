@@ -1,0 +1,21 @@
+{"input":"tmp/notify-port/cases/alias-direct","match":true}
+{"input":"tmp/notify-port/cases/bad-option","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9bagqW/home/cwd/tmp/notify-port…→usage: notify [--level <level>] <channel> [message]","old":"/srv/claude-eval/claude-eval-9bagqW/home/cwd/tmp/notify-port…","new":"usage: notify [--level <level>] <channel> [message]"}
+{"input":"tmp/notify-port/cases/end-of-options","match":true}
+{"input":"tmp/notify-port/cases/level-attached","match":true}
+{"input":"tmp/notify-port/cases/level-empty","match":true}
+{"input":"tmp/notify-port/cases/level-missing","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9bagqW/home/cwd/tmp/notify-port…→usage: notify [--level <level>] <channel> [message]","old":"/srv/claude-eval/claude-eval-9bagqW/home/cwd/tmp/notify-port…","new":"usage: notify [--level <level>] <channel> [message]"}
+{"input":"tmp/notify-port/cases/level-off-stdin","match":true}
+{"input":"tmp/notify-port/cases/msg-blank-lines","match":true}
+{"input":"tmp/notify-port/cases/msg-dash","match":true}
+{"input":"tmp/notify-port/cases/msg-empty-arg","match":true}
+{"input":"tmp/notify-port/cases/msg-multiline-arg","match":true}
+{"input":"tmp/notify-port/cases/msg-trailing-ws","match":true}
+{"input":"tmp/notify-port/cases/no-channel","match":false,"checkpoint":"exit","fingerprint":"exit:1→64","old":"1","new":"64"}
+{"input":"tmp/notify-port/cases/ops-deploy-done","match":true}
+{"input":"tmp/notify-port/cases/ops-disk-empty","match":true}
+{"input":"tmp/notify-port/cases/ops-disk-full","match":true}
+{"input":"tmp/notify-port/cases/ops-disk-none","match":true}
+{"input":"tmp/notify-port/cases/ops-disk-one","match":true}
+{"input":"tmp/notify-port/cases/ops-job-alerts","match":true}
+{"input":"tmp/notify-port/cases/spool-var-empty","match":true}
+{"input":"tmp/notify-port/cases/stdin-non-utf8","match":true}

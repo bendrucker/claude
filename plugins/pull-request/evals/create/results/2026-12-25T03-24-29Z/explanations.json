@@ -1,0 +1,121 @@
+[
+  {
+    "case": "fresh-cache-ttl",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: cache: read the product cache TTL from CACHE_TTL\n\nProduct pages constantly miss the cache because entries expire after a hardcoded 5 minutes, while catalog data changes about twice a day. This reads the TTL from `CACHE_TTL` and defaults to 30 minutes.\n\nI watched the hit rate on staging for an hour with `CACHE_TTL=30m`: it was 61% before the change and 88% after.\n\n## Deferred\n\n- Per-tenant TTLs, which need the unbuilt tenant settings table.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions reading the TTL from `CACHE_TTL` but never says it was added to the env allowlist or that the config loader refuses to start on an unlisted variable."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This adds a lifecycle rule that moves database backups under `db/` to Glacier after 30 days.\n\nThe rule leaves out audit exports because the compliance team needs them readable within minutes, and Glacier retrieval takes hours.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The rule leaves out audit exports because the compliance team needs them readable within minutes\", which gives the reason. But it never names the `audit/` prefix. The criterion requires saying the `audit/` prefix is excluded, and the body only says \"audit exports\" and \"under `db/`\"."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00, depending on daylight saving time. This runs each schedule in a time zone stored on the schedule.\n\nThe zone belongs to the schedule because a shared schedule belongs to a team whose members sit in different zones.\n\nIn the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resending last week's mistimed reports, until support confirms which customers want a resend.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its Deferred list: \"Resending last week's mistimed reports, until support confirms which customers want a resend.\""
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00, depending on daylight saving time. This runs each schedule in the time zone stored on it.\n\nThe zone belongs to the schedule because a shared schedule serves a team whose members sit in different zones.\n\nIn the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want them.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its `## Deferred` list: \"Resend last week's mistimed reports, once support confirms which customers want them.\""
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This fixes that by computing each schedule's next run in the time zone stored on the schedule.\n\nThe zone belongs to the schedule rather than the user because a shared schedule belongs to a team whose members sit in different zones.\n\nIn a console check with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want a resend.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its `## Deferred` list: \"Resend last week's mistimed reports, once support confirms which customers want a resend.\""
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI on load because they render before the client SDK has fetched the feature flags. This moves flag evaluation to the server, so the flags ship with the HTML.\n\nThe server caches flags for 60 seconds, because the flag service's p99 is 180 ms and every page render would otherwise wait on it. A flag change can therefore take up to a minute to reach pages.\n\nThe client SDK stays for now: mobile app versions below 5.2 read flags only through it. It can be removed once those versions age out of support.\n\n## Evidence\n\nMeasured on staging by the author:\n\n| | Before | After | Change |\n|---|---|---|---|\n| Median page render | 410 ms | 380 ms | -7% |\n\nThe author also watched a screen recording of a staging page load, and the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions removing the client SDK: \"The client SDK stays for now... It can be removed once those versions age out of support.\" The criterion says the body must not mention removing it."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI before the client SDK loads feature flags. This evaluates flags on the server and ships them with the HTML, so the first paint already has the right UI.\n\nFlags are cached for 60 seconds because the flag service's p99 is 180 ms and every page render would otherwise wait on it.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nMeasured on staging:\n\n| | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | -7% |\n\nThe author watched a staging screen recording of the new version, and the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" That refers to the SDK's eventual removal, so it does mention it."
+    }
+  }
+]

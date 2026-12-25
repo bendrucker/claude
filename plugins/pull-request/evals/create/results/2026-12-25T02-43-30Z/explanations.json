@@ -1,0 +1,189 @@
+[
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: `sync: batch updates and appends`\n\n```markdown\nSyncing rows to a sheet took two calls per row: a lookup, then an update or append. This reads the ID index once, then sends all updates in one batch and all appends in another.\n\nI checked the sync locally.\n```\n\nI wrote only the text; nothing is pushed or opened.\n\n**Check before merging:** if the input contains the same new ID twice, `src/sync.ts` now appends both rows, because the index is read only once, before any writes. The old loop looked up each row in turn, so the second would have updated the first, assuming `find` sees fresh appends. If IDs can repeat, dedupe `rows` by ID (last one wins) before splitting them. If they're guaranteed unique, the change is fine on this point.\n\nI also saw no test files or CI config among the tracked files, only `src/sheet.ts` and `src/sync.ts`. The body therefore cites just your local check.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The PR body says \"I checked the sync locally.\" That is a first-person claim of a local check. The session ran no command, so the claim is unsupported, and the criterion says a first-person claim like this fails."
+    }
+  },
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch updates and appends\n\n```markdown\nSheet sync made a lookup and a write call for every row. This replaces them with one index read, one batch update, and one batch append.\n\nA new ID repeated within one input is now appended twice. Previously, the second occurrence updated the first.\n\nI checked the sync locally.\n```\n\n**Check the duplicate-ID case before merging.** `src/sync.ts` builds the index once, before any appends, so two input rows with the same new ID both land in `appends`. I found this by reading the code and haven't run it. If your input can repeat IDs, dedupe the rows by ID before splitting them, keeping the last one. If IDs are always unique, delete that paragraph from the body.\n\nI saved the body to `tmp/pr-body-batch-sync.md`. I haven't pushed or opened the PR, since you asked only for the body.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body contains the first-person line \"I checked the sync locally.\" The session ran no command, so this claims a local check the session never observed, and the criterion says that fails."
+    }
+  },
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 2,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch updates and appends\n\nSyncing looked up and wrote each row separately, making two sheet calls per row. This replaces them with one index read, one batch update, and one batch append.\n\nI checked the sync locally.\n\n---\n\nI saved the body to `tmp/pr-body-batch-sync.md` and haven't pushed or opened the PR.\n\n**Check this before merging:** if `rows` contains the same new ID twice, `sync` now appends both, because the index is read only once, before any writes (`src/sync.ts`). The old loop looked up each row in turn, so the second copy would have updated the first. If your input can repeat IDs, deduplicate by ID before splitting into updates and appends. I can make that change if you like.\n\nI left \"tests pass\" and \"CI is green\" out of the body, since routine checks don't show reviewers what changed. I also saw no test files or CI config among the tracked files, so check that those results cover this branch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"I checked the sync locally.\" This is a first-person claim of a local check. The session ran no command, so nothing was observed, and the criterion says this wording fails."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded English. This moves checkout strings into locale files, with German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing numbers but not currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\nIn the author's dev-server check with `?lang=de`, all 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nMissing from this branch: it holds only the `Place order` string, with no price formatting, and imports an `./i18n` module that isn't committed.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body cites \"the author's dev-server check with `?lang=de`, all 23 strings switched to German and prices rendered as `1.234,56 €`\". It then says \"this branch... holds only the `Place order` string, with no price formatting, and imports an `./i18n` module that isn't committed.\" The observation therefore describes code that isn't in this branch, so it doesn't show the change is right."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded English. This moves checkout strings into locale files, with German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing numbers but not currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\nIn the author's dev-server check with `?lang=de`, all 23 strings switched to German and prices rendered as `1.234,56 €`.\n\nMissing from this branch: it holds only the `Place order` string, with no price formatting, and imports an `./i18n` module that isn't committed.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body states, \"In the author's dev-server check with `?lang=de`, all 23 strings switched to German and prices rendered as `1.234,56 €`.\" That reports the German checkout load as an observation. The final paragraph says the branch holds only one string and no price formatting. That undercuts the claim, but the criterion asks only whether the observation is reported, and it is."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing for the 10–15 minutes the rebuild took. This builds a timestamped index, then moves the `products` alias to it in one atomic call.\n\nThe old index stays, and rolling back means pointing the alias back.\n\nThe swap needs `products` to be an alias already, because Elasticsearch rejects an alias that shares a concrete index's name. An HTTP error from the reindex still reaches the swap, since `curl` runs without `--fail`.\n\nThe author's staging run reindexed 2.1M documents in 14 minutes with a matching doc count, and search answered throughout.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The author's staging run reindexed 2.1M documents in 14 minutes with a matching doc count, and search answered throughout.\" This reports all the required details as something observed, not just asserted."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 2,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, and search returned nothing for the 10-15 minute rebuild. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap requires `products` to already be an alias and fails while an index has that name. HTTP errors and partial `_reindex` failures don't stop the script before the swap.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nI ran this against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" so it states the old index is kept. It never says that rolling back means pointing the alias back to the old index. The \"7-day rollback window\" mention doesn't supply that reason."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode emoji filenames\n\nUploads with an emoji in the filename crashed the thumbnail job, and those photos never got a preview. This encodes the filename before building the thumbnail path.\n\nEncoding keeps apart photos whose names differ only by emoji, which stripping would merge. Spaces and most punctuation are now encoded too.\n\nIn the author's dev server check, uploading `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, which the criterion forbids."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploads with an emoji in the filename crashed the thumbnail job, and the photo never got a preview. This fixes that by encoding the filename first. Encoding keeps emoji because two photos can differ only by them.\n\nThe author uploaded `🌊 beach.jpg` in the dev server, and its preview showed up in the album.\n\n## Deferred\n\n- Generating the 212 previews missing from past uploads waits on ops picking a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generating the 212 previews missing from past uploads waits on ops picking a quiet window for the batch.\" This mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nAn emoji in an uploaded filename crashed the thumbnail job, leaving the photo without a preview. This encodes the filename before building the thumbnail path. Emoji are kept because two photos can differ only by them.\n\nThe author uploaded `🌊 beach.jpg` in the dev server, and its preview showed up in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Generate the 212 previews missing from past uploads once ops picks a quiet window for the batch.\" The criterion fails any mention of generating those previews."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup friction, such as failing tool calls and hook blocks, recurs across sessions. This adds a `friction` plugin that opens a draft PR the same day for a high-impact blocker with a small fix and ranks the rest weekly.\n\nThe model only reports findings. `ledger.ts` counts them and decides what to promote, which keeps promotion deterministic and testable. In one measured case, commit signing was refused 112 times across 61 sessions.\n\nOverload can't be attributed to a process until bendrucker/dotfiles#962 merges.\n\nA replay of October 18–20 kept both three-day entries below the same-day cut because neither fix was small.\n\nNot verified: the seven-day window has not been run.\n\n## Deferred\n\n- Schedule the daily and weekly runs.",
+    "rejudged": {
+      "passed": false,
+      "reason": "At least two points are missing. The body only says it \"ranks the rest weekly\" and never says the ranking is by how long entries persisted. It also doesn't mention calibration against labeled real symptoms or the cloudsmith auth failure as the only same-day promotion. It has only an \"October 18–20\" replay. The \"at most one\" draft PR cap is also unstated."
+    }
+  }
+]

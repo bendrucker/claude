@@ -58,7 +58,7 @@ function caseYaml(c: CaseSpec): string {
     plugins: ["../../.."],
     context: { scaffold_script: "fixture.sh" },
     execution: {
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       max_turns: 60,
       timeout_seconds: 1200,
       allowed_tools: ["Read", "Glob", "Grep", "Bash", "Agent"],

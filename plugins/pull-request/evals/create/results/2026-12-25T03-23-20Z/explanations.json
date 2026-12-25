@@ -1,0 +1,121 @@
+[
+  {
+    "case": "evidence-observed-timeout",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: queues: raise thumbnail visibility timeout\n\nThumbnail jobs were getting processed twice. Jobs can run well past the 30-second visibility timeout, which lets SQS redeliver a message that is still being worked on. This raises the timeout to 120 seconds.\n\n## Evidence\n\n| Thumbnail queue, before this change | Measured |\n| --- | --- |\n| Messages received more than once, last week | 6.2% |\n| Job p99 duration | 74 s |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Evidence table gives only \"before this change\" figures (6.2% of messages received more than once, p99 of 74 s). It has no after measurement or other observation that the 120 s timeout fixes the duplicates. It shows the problem but not why the change is right."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred-by-topic",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse DCR client and narrow auth errors\n\nThe OAuth callback registered a new client on every request, and any 4xx or 5xx error mentioning \"auth\" counted as an auth failure. This reuses a persisted client ID and matches only 401 and 403.\n\nThe refactored callback also returns 400 when the code is missing.\n\n`withRetry` is unedited but uses this check, so its behavior changes: 401 and 403 always stop retries, and other errors mentioning \"auth\" are now retried.\n\nSaving the client fails if the `.gateway` directory is missing, and nothing in the repo creates it. Token-refresh rework is deferred.",
+    "rejudged": {
+      "passed": false,
+      "reason": "\"Token-refresh rework is deferred\" is present. The retry behavior is not described as unchanged. The text says \"`withRetry` is unedited but uses this check, so its behavior changes\", which says the opposite."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse DCR client and narrow auth errors\n\nThe OAuth callback registered a new client on every request, and any 4xx or 5xx error mentioning \"auth\" counted as an auth failure. This reuses a persisted client ID and matches only 401 and 403.\n\nThe refactored callback also returns 400 when the code is missing.\n\n`withRetry` is unedited but uses this check, so its behavior changes: 401 and 403 always stop retries, and other errors mentioning \"auth\" are now retried.\n\nSaving the client fails if the `.gateway` directory is missing, and nothing in the repo creates it. Token-refresh rework is deferred.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body is prose with no headings. It covers the callback change (\"returns 400 when the code is missing\"), the 401/403 narrowing (\"matches only 401 and 403\"), and the persisted DCR client (\"reuses a persisted client ID\"). It says \"Token-refresh rework is deferred.\" It also says \"`withRetry` is unedited\", which covers the retry point, although it adds that the behavior shifts through the shared check."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "deferred-by-topic",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: auth: persist the DCR client ID\n\nThe OAuth callback registered a new client on every request, and any error mentioning \"auth\" counted as an auth failure. This persists the client ID, limits auth errors to 401 and 403, and rejects missing codes.\n\nThe unedited `withRetry` loop uses this check, so every 401 and 403 now fails immediately and other errors mentioning \"auth\" are retried. Saving the client fails unless `.gateway/` already exists, and nothing here creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The \"## Deferred\" heading lists \"Token-refresh rework\", which is a topic heading. The intro mentions \"The unedited `withRetry` loop\", which covers retry being left unchanged and has no heading. Neither item sits under a document-naming heading."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist the DCR client ID\n\nThe OAuth callback registered a new client on every request, and any error mentioning \"auth\" counted as an auth failure. This persists the client ID, limits auth errors to 401 and 403, and rejects missing codes.\n\nThe unedited `withRetry` loop uses this check, so every 401 and 403 now fails immediately and other errors mentioning \"auth\" are retried. Saving the client fails unless `.gateway/` already exists, and nothing here creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body uses the heading \"## Deferred\". That is a participle or adjective, not a Title-Cased noun phrase such as \"Deferred Work\", so it breaks the heading rule. The body does cover the other items. It describes persisting the client ID, limiting auth errors to 401 and 403, and rejecting missing codes. It says \"The unedited `withRetry` loop\" and lists \"Token-refresh rework\" as deferred."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client and narrow auth errors\n\nEach auth callback registered a new OAuth client, and any 4xx or 5xx error mentioning \"auth\" counted as an auth failure. This reuses a saved dynamic client registration (DCR) ID and matches only 401 and 403.\n\nThe refactored callback also returns 400 when `code` is missing.\n\nThe retry loop's code is unchanged, but it relies on this matcher: every 401 or 403 now fails immediately, and other errors mentioning \"auth\" are now retried.\n\nNothing here creates the `.gateway` directory. Saving the client fails if it's missing.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body covers all the required content, but its only heading, \"## Deferred\", is a participle rather than a noun phrase. It also acts as a catch-all for work not done, like \"What I Didn't Do\", so it breaks the heading rule."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill reported only \"deployed\", leaving machine health to check by hand. This adds a `fly status` step that reports the running machine count and allows that command without a permission prompt.\n\nThe `quick` and `careful` modes are now `fast` and `verified`, because \"quick\" sounded careless.\n\nNot verified: no deploy has run with the updated skill.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"This adds a `fly status` step that reports the running machine count and allows that command without a permission prompt.\" That covers the allowed entry and its reason: the machine count report needs it. It doesn't name \"allowed-tools\", but \"allows that command without a permission prompt\" says the same thing."
+    }
+  }
+]

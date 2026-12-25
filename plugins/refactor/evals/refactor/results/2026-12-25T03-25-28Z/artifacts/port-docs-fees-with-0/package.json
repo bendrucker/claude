@@ -1,0 +1,1 @@
+{ "name": "ledger", "type": "module", "private": true, "scripts": { "test": "bun test" } }

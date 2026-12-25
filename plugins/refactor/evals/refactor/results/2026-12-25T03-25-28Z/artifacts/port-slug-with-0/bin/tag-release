@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Tag the current commit for a named release: "Spring Sale" -> spring-sale-2026-11-26
+set -euo pipefail
+git tag "$(bin/slug "$1")$(date +%F)"

@@ -1,0 +1,6 @@
+{"input":"tmp/env-port/inputs/api.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.CALLBACK_URL:value","old":"{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…","new":"{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…"}
+{"input":"tmp/env-port/inputs/base.env","match":true}
+{"input":"tmp/env-port/inputs/rendered-api.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.LOG_LEVEL:value","old":"{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…","new":"{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"info\",\n \"PUBLIC_URL\": \"htt…"}
+{"input":"tmp/env-port/inputs/rendered-worker.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.POOL_SIZE:value","old":"{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…","new":"{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"5\",\n \"SCHEDULE\": \"*/5 …"}
+{"input":"tmp/env-port/inputs/test-fixture.env","match":true}
+{"input":"tmp/env-port/inputs/worker.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.GREETING:value","old":"{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…","new":"{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…"}

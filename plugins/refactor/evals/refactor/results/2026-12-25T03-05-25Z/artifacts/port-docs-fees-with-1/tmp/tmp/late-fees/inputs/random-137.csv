@@ -1,0 +1,5 @@
+id,amount,days_late,status
+R0,750997.51,76,disputed
+R1,153.23,397,disputed
+R2,169.12,253,disputed
+R3,124.65,219,PAID

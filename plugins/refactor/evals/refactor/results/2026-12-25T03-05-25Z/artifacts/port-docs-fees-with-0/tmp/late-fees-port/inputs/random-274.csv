@@ -1,0 +1,4 @@
+id,amount,days_late,status
+R274-3,925382.68,299,paid
+R274-2,364.6,464,open
+R274-1,4,100,open

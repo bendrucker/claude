@@ -1,0 +1,3 @@
+id,amount,days_late,status
+A,100,45,paid
+B,100,45,open

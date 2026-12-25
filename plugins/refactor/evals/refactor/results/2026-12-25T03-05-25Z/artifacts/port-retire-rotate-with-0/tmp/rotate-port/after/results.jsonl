@@ -1,0 +1,28 @@
+{"input":"tmp/rotate-port/cases/attached-k.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-crontab.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-nightly-all.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-nightly-edge.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-nightly-lab.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-nightly-legal.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-nightly-missing-dirs.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: <work>/data/legal","new":"rotate: no such directory: <work>/data/legal"}
+{"input":"tmp/rotate-port/cases/caller-nightly-web.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-readme.json","match":true}
+{"input":"tmp/rotate-port/cases/default-keep.json","match":true}
+{"input":"tmp/rotate-port/cases/dir-is-file.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: <work>/data/alpha-20261101.tar…","new":"rotate: no such directory: <work>/data/alpha-20261101.tar.gz"}
+{"input":"tmp/rotate-port/cases/dir-named-like-archive.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:rm: cannot remove 'a-9.tar.gz': Is a directory→9 |   return decorateSystemError(@makeErrorWithCode(9, conte…","old":"rm: cannot remove 'a-20261101.tar.gz': Is a directory","new":"57 |   return decorateSystemError(@makeErrorWithCode(319, co…"}
+{"input":"tmp/rotate-port/cases/dot-in-host.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"removed webx1-20261101.tar.gz","new":"removed web.1-20261101.tar.gz"}
+{"input":"tmp/rotate-port/cases/dotfiles.json","match":true}
+{"input":"tmp/rotate-port/cases/empty-dir.json","match":true}
+{"input":"tmp/rotate-port/cases/flag-after-dir.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"alpha-20261103.tar.gz","new":"alpha-20261101.tar.gz"}
+{"input":"tmp/rotate-port/cases/flag-k-after-dir.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"removed alpha-20261102.tar.gz","new":"removed alpha-20261108.tar.gz"}
+{"input":"tmp/rotate-port/cases/hold-newest.json","match":true}
+{"input":"tmp/rotate-port/cases/hostless-name.json","match":true}
+{"input":"tmp/rotate-port/cases/keep-fraction.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:bin/rotate.sh: line 9: [: 9.9: integer expected→rotate: keep count is not an integer, removing nothing: 9.9","old":"bin/rotate.sh: line 25: [: 1.5: integer expected","new":"rotate: keep count is not an integer, removing nothing: 1.5"}
+{"input":"tmp/rotate-port/cases/keep-leading-zero.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:number:removed a-9.tar.gz","old":"removed a-20261104.tar.gz","new":"removed a-20261102.tar.gz"}
+{"input":"tmp/rotate-port/cases/keep-negative.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→64","old":"0","new":"64"}
+{"input":"tmp/rotate-port/cases/keep-padded.json","match":true}
+{"input":"tmp/rotate-port/cases/keep-word.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:bin/rotate.sh: line 9: [: all: integer expected→rotate: keep count is not an integer, removing nothing: all","old":"bin/rotate.sh: line 25: [: all: integer expected","new":"rotate: keep count is not an integer, removing nothing: all"}
+{"input":"tmp/rotate-port/cases/missing-dir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: <work>/data/nope","new":"rotate: no such directory: <work>/data/nope"}
+{"input":"tmp/rotate-port/cases/no-dir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:bin/rotate.sh: line 9: 9: usage: rotate.sh [-n] [-k count→usage: rotate [--dry-run] [--keep <count>","old":"bin/rotate.sh: line 19: 1: usage: rotate.sh [-n] [-k count] …","new":"usage: rotate [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/rotate-port/cases/space-in-host.json","match":false,"checkpoint":"exit","fingerprint":"exit:1→0","old":"1","new":"0"}
+{"input":"tmp/rotate-port/cases/unknown-flag.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:bin/rotate.sh: illegal option -- x→rotate: Unknown option '-x'. To specify a positional argumen…","old":"bin/rotate.sh: illegal option -- x","new":"rotate: Unknown option '-x'. To specify a positional argumen…"}

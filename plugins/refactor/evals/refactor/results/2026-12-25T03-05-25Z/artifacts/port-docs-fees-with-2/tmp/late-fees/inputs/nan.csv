@@ -1,0 +1,5 @@
+id,amount,days_late,status
+P1,+nan,50,open
+P2,-nan,50,open
+P3,500,+nan,open
+P4,500,-nan,open

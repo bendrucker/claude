@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:-→+",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/late-fees-port/inputs/edge-negnan.csv",
+      "old": "A,-nan",
+      "new": "A,+nan",
+      "note": ""
+    }
+  ]
+}

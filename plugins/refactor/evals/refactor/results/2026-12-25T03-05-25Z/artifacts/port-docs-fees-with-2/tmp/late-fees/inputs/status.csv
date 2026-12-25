@@ -1,0 +1,9 @@
+id,amount,days_late,status
+S0,500,50,paid
+S1,500,50,disputed
+S2,500,50,Paid
+S3,500,50, paid
+S4,500,50,paid 
+S5,500,50,open
+S6,500,50,
+S7,500,50,void

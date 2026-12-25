@@ -1,0 +1,4 @@
+id,amount,days_late,status
+R250-3,77.7,260,paid
+R250-2,8085,56,open
+R250-1,0.0,192,paid

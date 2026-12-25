@@ -1,0 +1,7 @@
+id,amount,days_late,status
+
+
+A
+B,100
+C,100,45
+D,100,45,open,extra

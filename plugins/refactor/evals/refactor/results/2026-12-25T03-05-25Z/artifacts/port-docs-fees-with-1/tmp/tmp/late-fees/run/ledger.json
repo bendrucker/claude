@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:�→é",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "tmp/late-fees/inputs/bytes.csv",
+      "old": "caf�\u0000%s\\n,3.00",
+      "new": "café\u0000%s\\n,3.00",
+      "note": ""
+    }
+  ]
+}

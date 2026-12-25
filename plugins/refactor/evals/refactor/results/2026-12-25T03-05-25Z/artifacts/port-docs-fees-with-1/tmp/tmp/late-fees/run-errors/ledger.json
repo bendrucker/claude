@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:awk: warning: command line argument→late-fees: warning:",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/late-fees/inputs",
+      "old": "awk: warning: command line argument `tmp/late-fees/inputs' i…",
+      "new": "late-fees: warning: `tmp/late-fees/inputs' is a directory: s…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:awk: fatal: cannot open file `tmp/late-fees/nope.csv' for re…→late-fees: fatal: ENOENT: no such file or directory, open 't…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/late-fees/nope.csv",
+      "old": "awk: fatal: cannot open file `tmp/late-fees/nope.csv' for re…",
+      "new": "late-fees: fatal: ENOENT: no such file or directory, open 't…",
+      "note": ""
+    }
+  ]
+}

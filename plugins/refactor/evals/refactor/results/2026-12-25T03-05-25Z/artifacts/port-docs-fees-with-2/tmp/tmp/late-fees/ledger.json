@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:awk: warning: command line argument `tmp/late-fees/inputs/di…→late-fees: EISDIR: illegal operation on a directory, rea",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/late-fees/inputs/dir.csv",
+      "old": "awk: warning: command line argument `tmp/late-fees/inputs/di…",
+      "new": "late-fees: EISDIR: illegal operation on a directory, read",
+      "note": "proposed exempt: same exit code and stdout, only the message wording differs"
+    },
+    {
+      "fingerprint": "stderr:text:awk: fatal: cannot open file `tmp/late-fees/inputs/missing.n…→late-fees: ENOENT: no such file or directory, open 'tmp/late…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/late-fees/inputs/missing.nope",
+      "old": "awk: fatal: cannot open file `tmp/late-fees/inputs/missing.n…",
+      "new": "late-fees: ENOENT: no such file or directory, open 'tmp/late…",
+      "note": "proposed exempt: same exit code and stdout, only the message wording differs"
+    },
+    {
+      "fingerprint": "stdout:text:-→+",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/late-fees/inputs/nan.csv",
+      "old": "P2,-nan",
+      "new": "P2,+nan",
+      "note": "proposed exempt: amount '-nan' prints +nan instead of -nan"
+    },
+    {
+      "fingerprint": "stdout:text:é-ü→Ã©-Ã¼",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "tmp/late-fees/inputs/bytes.csv",
+      "old": "é-ü,15.00",
+      "new": "Ã©-Ã¼,15.00",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:��→éÿ",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "tmp/late-fees/inputs/latin1.csv",
+      "old": "��\u0000z,15.00",
+      "new": "éÿ\u0000z,15.00",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "tmp/late-fees/inputs/numbers.csv",
+      "old": "M17,15.00",
+      "new": "M16,+inf",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+id,amount,days_late,status
+M0, 500,50,open
+M1,500abc,50,open
+M2,0x1F4,50,open
+M3,5e2,50,open
+M4,$500,50,open
+M5,-500,50,open
+M6,+500,50,open
+M7,.5e3,50,open
+M8,inf,50,open
+M9,+inf,50,open
+M10,-inf,50,open
+M11,1e999,50,open
+M12,-1e999,50,open
+M13,1e22,50,open
+M14,1e30,50,open
+M15,,50,open
+M16,+inf x,50,open
+M17,	500,50,open

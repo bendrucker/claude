@@ -1,0 +1,10 @@
+id,amount,days_late,status
+R0,155.25,476,PAID
+R1,30.72,38, paid
+R2,184.14,62,open
+R3,764459.13,377, paid
+R4,515079.95,154,open
+R5,241363.07,36,paid
+R6,162221.98,251,PAID
+R7,60.56,84,disputed
+R8,415369.99,210,paid

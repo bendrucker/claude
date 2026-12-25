@@ -1,0 +1,8 @@
+id,amount,days_late,status
+R280-7,3034.6,133,
+R280-6,496543,154,open
+R280-5,0.1,324,disputed
+R280-4,5528,399,open
+R280-3,5667,393,open
+R280-2,0.06,366,disputed
+R280-1,867,3,paid

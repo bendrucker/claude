@@ -1,0 +1,9 @@
+id,amount,days_late,status
+
+X
+X2,500
+X3,500,50
+X4,500,50,paid,extra
+X5,1,200.00,50,open
+"X6","500",50,open
+,500,50,open

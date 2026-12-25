@@ -1,0 +1,104 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:remov→delet",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/rotate-port/cases/attached-k.json",
+      "old": "removed alpha-20261107.tar.gz",
+      "new": "deleted alpha-20261107.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/rotate-port/cases/caller-nightly-legal.json",
+      "old": "--- left:",
+      "new": "deleted alpha-20261109.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/rotate-port/cases/dir-is-file.json",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db-primary-9→deleted db-primary-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/rotate-port/cases/caller-crontab.json",
+      "old": "removed db-primary-20261105.tar.gz",
+      "new": "deleted db-primary-20261107.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed alpha-9→deleted alpha-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/caller-nightly-edge.json",
+      "old": "removed alpha-20261102.tar.gz",
+      "new": "deleted alpha-20261109.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed a-9→deleted .partial-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/dotfiles.json",
+      "old": "removed a-20261101.tar.gz",
+      "new": "deleted .partial-20261102.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed a-9→deleted a-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-leading-zero.json",
+      "old": "removed a-20261104.tar.gz",
+      "new": "deleted a-20261102.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/no-dir.json",
+      "old": "1",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/space-in-host.json",
+      "old": "1",
+      "new": "0",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:64→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/unknown-flag.json",
+      "old": "64",
+      "new": "1",
+      "note": ""
+    }
+  ]
+}

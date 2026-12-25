@@ -1,0 +1,104 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:.sh→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/rotate-port/cases/caller-nightly-missing-dirs.json",
+      "old": "rotate.sh: no such directory: <work>/data/legal",
+      "new": "rotate: no such directory: <work>/data/legal",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/rotate-port/cases/dot-in-host.json",
+      "old": "removed webx1-20261101.tar.gz",
+      "new": "removed web.1-20261101.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:rm: cannot remove 'a-9.tar.gz': Is a directory→9 |   return decorateSystemError(@makeErrorWithCode(9, conte…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/dir-named-like-archive.json",
+      "old": "rm: cannot remove 'a-20261101.tar.gz': Is a directory",
+      "new": "57 |   return decorateSystemError(@makeErrorWithCode(319, co…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:bin/rotate.sh: line 9: [: 9.9: integer expected→rotate: keep count is not an integer, removing nothing: 9.9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-fraction.json",
+      "old": "bin/rotate.sh: line 25: [: 1.5: integer expected",
+      "new": "rotate: keep count is not an integer, removing nothing: 1.5",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:number:removed a-9.tar.gz",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-leading-zero.json",
+      "old": "removed a-20261104.tar.gz",
+      "new": "removed a-20261102.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-negative.json",
+      "old": "0",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:bin/rotate.sh: line 9: [: all: integer expected→rotate: keep count is not an integer, removing nothing: all",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-word.json",
+      "old": "bin/rotate.sh: line 25: [: all: integer expected",
+      "new": "rotate: keep count is not an integer, removing nothing: all",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:bin/rotate.sh: line 9: 9: usage: rotate.sh [-n] [-k count→usage: rotate [--dry-run] [--keep <count>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/no-dir.json",
+      "old": "bin/rotate.sh: line 19: 1: usage: rotate.sh [-n] [-k count] …",
+      "new": "usage: rotate [--dry-run] [--keep <count>] <dir>",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/space-in-host.json",
+      "old": "1",
+      "new": "0",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:bin/rotate.sh: illegal option -- x→rotate: Unknown option '-x'. To specify a positional argumen…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/unknown-flag.json",
+      "old": "bin/rotate.sh: illegal option -- x",
+      "new": "rotate: Unknown option '-x'. To specify a positional argumen…",
+      "note": ""
+    }
+  ]
+}

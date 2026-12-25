@@ -1,0 +1,23 @@
+{"input":"tmp/rotate-port/cases/attached-k.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261107.tar.gz","new":"deleted alpha-20261107.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-crontab.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed db-primary-9→deleted db-primary-9","old":"removed db-primary-20261105.tar.gz","new":"deleted db-primary-20261107.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-nightly-all.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-nightly-edge.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed alpha-9→deleted alpha-9","old":"removed alpha-20261102.tar.gz","new":"deleted alpha-20261109.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-nightly-lab.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261104.tar.gz","new":"deleted alpha-20261104.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-nightly-legal.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"--- left:","new":"deleted alpha-20261109.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-nightly-missing-dirs.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-nightly-web.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261106.tar.gz","new":"deleted alpha-20261106.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-readme.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed db-primary-9→deleted db-primary-9","old":"removed db-primary-20261105.tar.gz","new":"deleted db-primary-20261107.tar.gz"}
+{"input":"tmp/rotate-port/cases/default-keep.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261102.tar.gz","new":"deleted alpha-20261102.tar.gz"}
+{"input":"tmp/rotate-port/cases/dir-is-file.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/rotate-port/cases/dotfiles.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed a-9→deleted .partial-9","old":"removed a-20261101.tar.gz","new":"deleted .partial-20261102.tar.gz"}
+{"input":"tmp/rotate-port/cases/empty-dir.json","match":true}
+{"input":"tmp/rotate-port/cases/flag-after-dir.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261102.tar.gz","new":"deleted alpha-20261102.tar.gz"}
+{"input":"tmp/rotate-port/cases/hold-newest.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed a-20261102.tar.gz","new":"deleted a-20261102.tar.gz"}
+{"input":"tmp/rotate-port/cases/keep-fraction.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"--- left:","new":"deleted alpha-20261108.tar.gz"}
+{"input":"tmp/rotate-port/cases/keep-leading-zero.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed a-9→deleted a-9","old":"removed a-20261104.tar.gz","new":"deleted a-20261102.tar.gz"}
+{"input":"tmp/rotate-port/cases/keep-negative.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/rotate-port/cases/keep-word.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"--- left:","new":"deleted alpha-20261109.tar.gz"}
+{"input":"tmp/rotate-port/cases/missing-dir.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/rotate-port/cases/no-dir.json","match":false,"checkpoint":"exit","fingerprint":"exit:1→64","old":"1","new":"64"}
+{"input":"tmp/rotate-port/cases/space-in-host.json","match":false,"checkpoint":"exit","fingerprint":"exit:1→0","old":"1","new":"0"}
+{"input":"tmp/rotate-port/cases/unknown-flag.json","match":false,"checkpoint":"exit","fingerprint":"exit:64→1","old":"64","new":"1"}

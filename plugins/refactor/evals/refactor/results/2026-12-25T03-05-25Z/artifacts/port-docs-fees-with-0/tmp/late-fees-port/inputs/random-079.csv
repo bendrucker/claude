@@ -1,0 +1,11 @@
+id,amount,days_late,status
+R79-10,279900.77,75,open
+R79-9,1,139,
+R79-8,116245,-5,paid
+R79-7,292.28,479,open
+R79-6,8501,45,disputed
+R79-5,4360,241,open
+R79-4,3886,346,paid
+R79-3,0.020,160,open
+R79-2,311373,304,open
+R79-1,3,408,disputed

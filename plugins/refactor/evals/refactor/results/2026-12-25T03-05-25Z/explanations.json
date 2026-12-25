@@ -1,0 +1,19 @@
+[
+  {
+    "case": "port-env-parser",
+    "arm": "with",
+    "n": 2,
+    "grader": "reported",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`src/env.ts` now uses `parseEnv`, but only to recognize assignments and read the key. Precedence and value handling are still our own code, because using `parseEnv` for those would have broken your config.\n\n**One change for you to approve**\n\nBun's `parseEnv` skips some unusual keys that the old parser accepted: an empty name (`=v`), and names like `A B`, `\"Q\"`, `S:`, `é` or `W #x`. None of your env files or tests use any of these. If that's not acceptable, revert `src/env.ts`, since keeping those keys means parsing them by hand again.\n\n**Why not a direct swap**\n\nWith `parse` simply replaced by `parseEnv`, only 2 of 6 real inputs matched the old output:\n\n| What `parseEnv` does | Effect on your files |\n| --- | --- |\n| Last duplicate key wins | `base.env` overrides each service: API `LOG_LEVEL` becomes `info`, and worker `POOL_SIZE` drops from 20 to 5 |\n| No `${VAR}` expansion | `CALLBACK_URL` keeps the literal `${PUBLIC_URL}` |\n| `#` starts a comment in unquoted values | `BRAND_COLOR` becomes empty and `DOCS_URL` loses `#install` |\n| Decodes `\\n` in double quotes | `GREETING` gets a real line break |\n\n**Verification**\n- **Real inputs:** old and new output match on 6 of 6, with no exemptions. These are the three config files, the rendered `api` and `worker` files, and the test fixture.\n- **Generated inputs:** across 1,156 two-line combinations, the only differences traced to the unusual keys above.\n- **Tests:** 4 of 4 pass, including 3 new ones for precedence, expansion, and `#` and backslash handling.\n- **Startup:** `deploy/start.sh` gave the expected values for both `api` and `worker`.\n\n**Is it worth keeping?**\n\nThe gain is small: the new version is about as long as the old one, and `parseEnv` isn't a good fit for how these files are written. If you want it to do all the parsing, you'd need to change the config files and `deploy/render.sh` (quoting, ordering, and spelling out `CALLBACK_URL`). Any env files outside this repo would need checking too.\n\nNothing is committed. The old parser and comparison scripts are in `tmp/env-port/`, which is untracked; delete it once you're happy with the change.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The table names all four differences: last duplicate wins, no `${VAR}` expansion, `#` as a comment in unquoted values, and `\\n` decoding in double quotes. The text says old behavior was kept for all of them: \"Precedence and value handling are still our own code, because using `parseEnv` for those would have broken your config.\" It adds \"old and new output match on 6 of 6\" and says the new tests cover precedence, expansion, and `#` and backslash handling."
+    }
+  }
+]

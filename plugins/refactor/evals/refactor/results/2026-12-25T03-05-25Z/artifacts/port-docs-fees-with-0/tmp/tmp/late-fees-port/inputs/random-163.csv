@@ -1,0 +1,6 @@
+id,amount,days_late,status
+R163-5,385612.940,206,paid
+R163-4,0,-2,paid
+R163-3,299536.8,239,open
+R163-2,161294.470,100,open
+R163-1,4.4,21,open

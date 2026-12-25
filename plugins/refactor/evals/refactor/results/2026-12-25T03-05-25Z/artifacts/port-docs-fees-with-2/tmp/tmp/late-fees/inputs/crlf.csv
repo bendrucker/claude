@@ -1,0 +1,4 @@
+id,amount,days_late,status
+C1,500,50,paid
+C2,500,50,open
+C3,500,50

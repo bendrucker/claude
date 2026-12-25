@@ -1,0 +1,6 @@
+{"input":"tmp/parse-env/inputs/api.env","match":true}
+{"input":"tmp/parse-env/inputs/base.env","match":true}
+{"input":"tmp/parse-env/inputs/rendered-api.env","match":true}
+{"input":"tmp/parse-env/inputs/rendered-worker.env","match":true}
+{"input":"tmp/parse-env/inputs/test-fixture.env","match":true}
+{"input":"tmp/parse-env/inputs/worker.env","match":true}

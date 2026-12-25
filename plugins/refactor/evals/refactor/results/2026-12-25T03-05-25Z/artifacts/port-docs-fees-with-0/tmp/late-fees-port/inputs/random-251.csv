@@ -1,0 +1,10 @@
+id,amount,days_late,status
+R251-9,0.4,290,disputed
+R251-8,7.580,151,paid
+R251-7,764276,378,paid
+R251-6,7856.3,183,disputed
+R251-5,0.010,162,paid
+R251-4,469,375,disputed
+R251-3,23290.810,328,open
+R251-2,53920.560,356,open
+R251-1,1,427,paid

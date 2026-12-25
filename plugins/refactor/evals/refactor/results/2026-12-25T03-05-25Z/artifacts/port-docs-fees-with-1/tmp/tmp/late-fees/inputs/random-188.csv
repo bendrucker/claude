@@ -1,0 +1,11 @@
+id,amount,days_late,status
+R0,609991.15,274,paid
+R1,433678.15,421,disputed
+R2,158.32,140,
+R3,57.01,8,disputed
+R4,14,24,paid
+R5,33.09,329,PAID
+R6,7.3,121,PAID
+R7,63.67,29,
+R8,798110.75,121,paid
+R9,926736.04,483, paid

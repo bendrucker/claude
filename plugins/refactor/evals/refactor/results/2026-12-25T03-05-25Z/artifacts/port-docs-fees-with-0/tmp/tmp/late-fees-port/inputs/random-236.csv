@@ -1,0 +1,9 @@
+id,amount,days_late,status
+R236-8,80.8,136,open
+R236-7,6992.4,18,paid
+R236-6,58977.76,227,paid
+R236-5,122.910,-5,open
+R236-4,1,148,disputed
+R236-3,0,472,disputed
+R236-2,90.35,210,disputed
+R236-1,65110.140,151,open

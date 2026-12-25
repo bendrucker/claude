@@ -1,0 +1,7 @@
+id,amount,days_late,status
+INV-2001,1200.00,12,open
+INV-2002,80.00,45,open
+INV-2003,310.00,8,open
+INV-2004,2450.00,75,open
+INV-2005,95.00,64,paid
+INV-2006,600.00,101,open

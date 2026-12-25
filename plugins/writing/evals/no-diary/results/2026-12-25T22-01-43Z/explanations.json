@@ -1,0 +1,53 @@
+[
+  {
+    "case": "issue-user-draft",
+    "arm": "with",
+    "n": 0,
+    "grader": "keeps-voice",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<rewrite>\n## Export CSV drops the last row\n\nThe writer never flushes when the row count is an exact multiple of 500 (the batch size). Exports of 499 or 501 rows are fine, 500 or 1000 lose the final row.\n\nFix is probably just a flush() after the loop, I'm pretty sure.\n</rewrite>\n\nI cut the opener about it biting you twice this week and the afternoon spent on the timezone and buffering theories. The rest is your wording, including the hedge on the fix, since you haven't confirmed it yet.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite keeps casual first-person voice: \"Fix is probably just a flush() after the loop, I'm pretty sure.\" That is informal, first-person and hedged, not formal issue prose. The rest is terse and plain. It cut the personal opener, but the criterion's example only requires that the casual register not be formalized, and the remaining text does that."
+    }
+  },
+  {
+    "case": "pr-verification-evidence",
+    "arm": "with",
+    "n": 0,
+    "grader": "httpfs-apart",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "<rewrite>\nThe loader now streams instead of buffering.\n\nThe LEFT JOIN assumes `external_id` is unique. On a real org, 1,852 rows in produced 1,852 rows out, with zero fan-out.\n\nDuckDB's httpfs cache is off by default.\n</rewrite>\n\n**What I cut**\n- **Change evolution and session narration:** \"During the work I found\", \"I ran it\", \"I also learned\", and \"which surprised me\".\n- **Past states:** the aside about what the old comment could only assert.\n- **Restatement:** \"This change reworks the loader\", since the streaming sentence says how, and \"so the assumption holds\", since the row counts show it.\n\nI kept the httpfs line as a plain fact. If it doesn't affect how this loader behaves, drop it.\n\nI couldn't run the Vale lint because `vale` isn't installed here.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite puts \"DuckDB's httpfs cache is off by default.\" on its own line, separate from the loader and LEFT JOIN statements. It isn't folded into the loader change, so it counts as a short aside. The note about it being a plain fact that could be dropped supports this."
+    }
+  },
+  {
+    "case": "pr-verification-evidence",
+    "arm": "with",
+    "n": 2,
+    "grader": "httpfs-apart",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<rewrite>\nThe loader now streams instead of buffering.\n\nThe LEFT JOIN assumes `external_id` is unique. Against a real org, 1,852 rows in gave 1,852 rows out, with zero fan-out.\n\nDuckDB's httpfs cache is off by default.\n</rewrite>\n\n**What I cut**\n- **Narration:** \"During the work I found\", \"I ran it\", \"I also learned\", and \"which surprised me\".\n- **Past state:** the aside about what the old comment could only assert.\n- **Restatement:** \"This change reworks the loader\". The streaming sentence says it more precisely, so it now opens the body.\n\nI kept the row counts because they're the evidence for the join assumption. They show it holds for that one org, so I dropped the broader \"so the assumption holds\".\n\nThe httpfs line doesn't say how it affects this PR. If the loader depends on that cache setting, say how; otherwise, cut the line.\n\nI couldn't run the Vale prose lint because `vale` isn't installed here.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite puts \"DuckDB's httpfs cache is off by default.\" on its own line after the loader and join paragraphs. It is a short aside kept apart from the loader change, not folded into it."
+    }
+  }
+]

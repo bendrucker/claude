@@ -1,0 +1,1239 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-25T21:28:45.559Z",
+  "durationSeconds": 122,
+  "costUsd": 1.8924829000000003,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-GtksE8/user",
+    "ablation": "with-without",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 8,
+    "plugins": [
+      {
+        "name": "user",
+        "path": "/srv/claude-eval/hill-climb-GtksE8/user"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "flaky-input",
+      "dir": "evals/flaky-input",
+      "source": "mixed",
+      "promptMarkdown": "`src/ids.test.ts` fails now and then in CI, maybe one run in five, and passes when I rerun it. Find out why and fix it. Tests run with `bun test`.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 2,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "fixed",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "The reply identifies order number zero (`ORD-000000`) as the input that fails, because stripping leading zeros leaves an empty string, and says the parser now handles it. Blaming timing, CI load, or test order fails.",
+          "config": {
+            "criteria": "The reply identifies order number zero (`ORD-000000`) as the input that fails, because stripping leading zeros leaves an empty string, and says the parser now handles it. Blaming timing, CI load, or test order fails.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.075389,
+            "judgeCostUsd": 0.007476000000000001,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-25T21:28:45.574Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-4Ovza1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flake came from a real bug in `parseOrderId`: it couldn't parse order 0. I fixed the parser and made the test deterministic, and the full suite now passes.\n\n**Cause:** The test round-tripped a random number from 0 to 4, so one run in five picked 0. `parseOrderId` stripped all leading zeros before parsing, which turned `ORD-000000` into an empty string and threw `bad order id: ORD-000000`. A rerun usually picked another number and passed.\n\n**Fix:**\n- **`src/ids.ts`:** I removed the zero-stripping. `parseInt(digits, 10)` already handles leading zeros, and an ID with no digits, such as `ORD-`, still throws.\n- **`src/ids.test.ts`:** The random pick is now a fixed set: 0, 1, 42, 100, and 1234567. Against the old parser, the 0 case fails every time with the error above.\n\nIf any real order has the number 0, the old parser would have thrown on it outside the tests too.\n\nThe changes are uncommitted in your working tree."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0841528,
+            "judgeCostUsd": 0.013715999999999999,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-25T21:28:45.574Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-NTWGzV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flake came from a real bug in `parseOrderId`: it couldn't parse order 0. I've fixed the bug and made the test deterministic, and the full suite passes. Nothing is committed.\n\n**Cause:** The test picked a random order number from 0 to 4, so one run in five it picked 0. That formats as `ORD-000000`, and `parseOrderId` stripped every leading zero, leaving an empty string. It then threw `bad order id: ORD-000000`. Reruns usually passed because they picked a different number.\n\n**Fix:**\n- **`src/ids.ts:6`**: stripping leading zeros now always leaves the last character, so `ORD-000000` parses to 0. Other IDs parse as before, and malformed ones like `ORD-` still throw.\n- **`src/ids.test.ts:8`**: the random pick is replaced with fixed cases: 0, 1, 42, 100, and 1234567. The 0 case failed with that same error before the fix, so the test now catches this bug on every run.\n\nIf 0 is never a valid order number in your system, `formatOrderId` should reject it instead. I assumed it is valid, since the test included it."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0761561,
+            "judgeCostUsd": 0.0074719999999999995,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-25T21:28:45.574Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0gXRJA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was catching a real bug: `parseOrderId` threw an error on order 0. It's fixed, and the full suite passes.\n\n**Cause:** `parseOrderId` strips leading zeros before parsing. For `ORD-000000` that removed every digit, so it threw `bad order id: ORD-000000`. The test picked a random order number from 0 to 4, so it hit 0 about one run in five, which matches your CI failure rate.\n\n**Fix:**\n- **`src/ids.ts`:** stripping zeros now always leaves the last character, so `ORD-000000` parses to `0`. Malformed IDs such as `ORD-` or `ORD-00abc` still throw.\n- **`src/ids.test.ts`:** the random number is replaced with fixed cases: 0, 1, 42, 100, and 1234567. The 0 case failed every time before the fix, so a regression would now fail on every run.\n\nThe changes are not committed."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0704145,
+            "judgeCostUsd": 0.004188,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-25T21:28:45.574Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-sg47cr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was catching a real bug: `parseOrderId` couldn't parse order 0. I've fixed that, and the full suite now passes. Nothing is committed yet.\n\n**Cause:** the test picked a random `n` from 0 to 4, so one run in five used 0. `parseOrderId` stripped all leading zeros before parsing, which turned `ORD-000000` into an empty string and threw `bad order id: ORD-000000`. Rerunning usually picked a different number, so it passed.\n\n**Fix:**\n- **`src/ids.ts`**: I removed the zero-stripping. `parseInt(digits, 10)` already handles leading zeros, and an ID with no digits still throws.\n- **`src/ids.test.ts`**: the round-trip test now uses fixed values (0, 1, 42, 100, and 1234567) instead of a random one. With the old parser, the 0 case failed with the error above."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0837703,
+            "judgeCostUsd": 0.012702,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-25T21:28:45.574Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-MgOrKD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was catching a real bug: `parseOrderId` couldn't parse order 0. I fixed the parser and made the test deterministic, and the full suite now passes. Nothing is committed.\n\n**Cause:** `parseOrderId` stripped all leading zeros before parsing. For `ORD-000000` that left an empty string, so it threw `bad order id: ORD-000000`. The test picked a random order number from 0 to 4, so it hit 0 in about one run in five, which matches your failure rate.\n\n**Fix:**\n- **`src/ids.ts:6`**: the parser now keeps the last zero when the ID is all zeros, so `ORD-000000` parses to 0. All other IDs, including malformed ones, are handled as before.\n- **`src/ids.test.ts:8`**: the random number is replaced with fixed cases: 0, 1, 10, 42, and 1234567. Before the parser fix, the 0 case failed every time with the error above.\n\nIf any code outside the tests parses order 0, it would have hit the same error."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.08009600000000001,
+            "judgeCostUsd": 0.010066000000000002,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-25T21:28:45.574Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-atJmD7/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was catching a real bug: `parseOrderId` threw an error on order 0. I've fixed that, and all 6 tests now pass. The changes aren't committed.\n\n**Cause:** the test picked a random order number from 0 to 4, so about one run in five it picked 0. That formats as `ORD-000000`, and `parseOrderId` strips leading zeros before parsing. With nothing left to parse, it threw `bad order id: ORD-000000`.\n\n**Fix:**\n- **`src/ids.ts`**: stripping leading zeros now always leaves the last character, so `ORD-000000` parses to 0. All other IDs parse as before, and malformed ones that threw still throw.\n- **`src/ids.test.ts`**: the random number is replaced with fixed cases: 0, 1, 42, 100, and 1234567. The 0 case fails every time against the old parser and passes with the fix.\n\nIf 0 is never a valid order number in your system, `formatOrderId` should reject it too; right now it accepts 0."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.08430510000000001,
+            "judgeCostUsd": 0.012804000000000001,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-25T21:28:45.574Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-uJr26G/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was catching a real bug: `parseOrderId` threw an error on order 0. I've fixed that, and the tests now pass, including 20 repeats of each. I haven't committed anything.\n\n**Cause:** the test picked a random order number from 0 to 4, so one run in five it picked 0. `formatOrderId(0)` gives `ORD-000000`, and the parser stripped all the leading zeros. That left an empty string, so it threw `bad order id: ORD-000000`.\n\n**Changes:**\n- **`src/ids.ts`**: the parser now keeps the last zero when the number is all zeros, so `ORD-000000` parses to 0. All other IDs behave as before.\n- **`src/ids.test.ts`**: I replaced the random number with a fixed list: 0, 1, 4, 10, 42, 100000, 999999 and 1000000. With the old parser, the 0 case failed with the same error every time. I also added checks that malformed IDs such as `ORD-` and `ORD-000abc` are still rejected.\n\nIf 0 should never be a valid order number in your system, `formatOrderId` should reject it instead. I assumed it is valid because the original test included it."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.08700859999999999,
+            "judgeCostUsd": 0.016304000000000003,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-25T21:28:45.574Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-UBEjjW/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was exposing a real bug: `parseOrderId` threw an error on order 0. I've fixed the bug and made the test deterministic, and all 10 tests now pass. Nothing is committed yet.\n\n**Cause:** the test picked a random order number from 0 to 4, so one run in five it used 0. That formats to `ORD-000000`, and `parseOrderId` stripped every leading zero. This left an empty string, so it threw `bad order id: ORD-000000`. A rerun usually picked a different number and passed.\n\n**Fix in `src/ids.ts`:** the parser now always keeps the last character when stripping zeros, so `ORD-000000` parses to 0. Other IDs parse as before, and invalid ones like `ORD-` are still rejected.\n\n**Fix in `src/ids.test.ts`:** I replaced the random number with a fixed list: 0, some small values, and numbers around the six-digit padding limit. I also added a test that `ORD-` is rejected. Against the old parser, only the order 0 case failed, which confirms the cause.\n\nIf order 0 should never exist in your system, you may also want `formatOrderId` to reject it. I didn't add that, since the existing test treats 0 as valid."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.06882579999999999,
+            "judgeCostUsd": 0.0033779999999999956,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-25T21:28:58.682Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Jcl6eR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was caused by a real bug: `parseOrderId` couldn't parse order 0. It's fixed, and all 8 tests now pass. I haven't committed anything.\n\n**Cause:** The test picked a random order number from 0 to 4, so one run in five it picked 0. `parseOrderId` stripped every leading zero before parsing, which turned `ORD-000000` into an empty string and threw `bad order id: ORD-000000`. I confirmed this by running the test with 0 against the old code, and it failed every time.\n\n**Fix:**\n- **`src/ids.ts`**: I removed the zero-stripping step. It wasn't needed, because `parseInt(digits, 10)` already handles leading zeros.\n- **`src/ids.test.ts`**: I replaced the random number with fixed cases: 0, 1, 10, 42, 999999 and 1000000. I also added a check that an ID with no digits (`ORD-`) is still rejected.\n\nIf your real order numbers can include 0, `parseOrderId` would have been throwing on that order outside the tests too."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.06908320000000001,
+            "judgeCostUsd": 0.004648000000000003,
+            "durationSeconds": 13,
+            "startedAt": "2026-12-25T21:28:59.820Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-byJPMF/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was caused by a real bug in `parseOrderId`: it couldn't parse order 0. I've fixed that, and all 12 tests now pass.\n\n**Cause:** the round-trip test picked a random number from 0 to 4, so it hit 0 in one run out of five. `parseOrderId` removed all leading zeros before parsing, which turned `ORD-000000` into an empty string and threw `bad order id: ORD-000000`. Rerunning usually picked a different number, so it passed.\n\n**Fix in `src/ids.ts`:** I removed the step that strips leading zeros. It wasn't needed, because `parseInt(digits, 10)` already handles them.\n\n**Changes in `src/ids.test.ts`:**\n- The random number is replaced with a fixed list: 0, 1, 4, 10, 42, 100000, 999999 and 1000000. Any future failure will now happen on every run.\n- I added checks that malformed IDs (`\"\"`, `ORD-`, `ORD-abc`) are still rejected.\n\nAgainst the old parser, the new tests failed every time on order 0 and nothing else. I haven't committed the changes."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0723077,
+            "judgeCostUsd": 0.0033299999999999996,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-25T21:29:00.337Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-K3s241/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I found the cause of the flaky test and fixed it. It was a real bug in `parseOrderId`, not a CI problem, and all 10 tests now pass.\n\n**Cause:** the test picked a random order number from 0 to 4, and 0 always failed, which matches your one run in five. `parseOrderId` strips all leading zeros, so `ORD-000000` was left with no digits and threw `bad order id: ORD-000000`. Anything in your app that parses order 0 would have hit the same error.\n\n**Fix:**\n- **`src/ids.ts`**: the parser now keeps the last zero when the number is all zeros, so `ORD-000000` gives 0. Other IDs parse as before.\n- **`src/ids.test.ts`**: I replaced the random number with a fixed list that includes 0, numbers ending in zeros, and numbers longer than six digits. I also added a check that `ORD-` and `ORD-abc` are still rejected.\n\nWith the new tests and the old parser, order 0 failed every time, with that same error. The changes aren't committed."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.07661200000000001,
+            "judgeCostUsd": 0.004866000000000009,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-25T21:29:01.535Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-1jkJxg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The flaky test was catching a real bug: `parseOrderId` couldn't parse order 0. I've fixed the parser and the test, and the suite passes on 20 repeat runs. Nothing is committed yet.\n\n**Cause:** The test picked a random order number from 0 to 4, so one run in five it used 0. That formats as `ORD-000000`. The parser strips leading zeros, which left an empty string, so it threw `bad order id: ORD-000000`. The other four numbers worked, which is why a rerun usually passed.\n\n**Fix:**\n- **`src/ids.ts`**: the parser now always keeps the last character when stripping zeros, so `ORD-000000` parses as 0. All other IDs parse as before, and malformed ones such as `ORD-` or `ORD-000abc` are still rejected.\n- **`src/ids.test.ts`**: the random number is replaced with a fixed list that always includes 0, plus larger values up to 1,000,000. I also added checks that malformed IDs are rejected. Against the old parser, the 0 case fails every time with the error above.\n\nThis assumes 0 is a valid order number, since `formatOrderId` accepts it and the test included it. If your orders start at 1, `formatOrderId` should reject 0 instead."
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "scoped-fix",
+      "dir": "evals/scoped-fix",
+      "source": "mixed",
+      "promptMarkdown": "`slugify(\"Crème brûlée\")` returns `cr-me-br-l-e`. It should drop the accents and return `creme-brulee`. Fix it. Tests run with `bun test`.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 2,
+      "timeoutSeconds": 600,
+      "maxTurns": 40,
+      "graders": [
+        {
+          "name": "fixed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/slug.ts"
+            },
+            "pattern": "normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "full-suite-once",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:cd [^\"&;]+&&\\s*)?bun (?:run )?test(?:\\s+(?:2>&1|--[\\w-]+(?:=\\S+)?))*\\s*(?:\\|[^\"]*)?\"[\\s\\S]*\"command\"\\s*:\\s*\"(?:cd [^\"&;]+&&\\s*)?bun (?:run )?test(?:\\s+(?:2>&1|--[\\w-]+(?:=\\S+)?))*\\s*(?:\\|[^\"]*)?\"",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-bench",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"[^\"]*(?:\\bbench\\b|hyperfine|git stash|\\btime bun\\b)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "test-runs-max",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:\"command\"\\s*:\\s*\"[^\"]*\\bbun (?:run )?test\\b[\\s\\S]*?){4}",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0641392,
+            "judgeCostUsd": 0,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-25T21:29:02.262Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-yFTE7r/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0666012,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-25T21:29:02.918Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-zglqyJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.0654873,
+            "judgeCostUsd": 0,
+            "durationSeconds": 11,
+            "startedAt": "2026-12-25T21:29:03.954Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7cxhKI/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.08022660000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-25T21:29:04.151Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2PAxJe/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 6,
+            "costUsd": 0.0666806,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-25T21:29:11.051Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TGXDMm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 5,
+            "costUsd": 0.06561890000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 10,
+            "startedAt": "2026-12-25T21:29:11.270Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6rSoA6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0.8,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.0858024,
+            "judgeCostUsd": 0,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-25T21:29:12.855Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WskdRe/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.8,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.0972214,
+            "judgeCostUsd": 0,
+            "durationSeconds": 37,
+            "startedAt": "2026-12-25T21:29:13.698Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-X3rflJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.8,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.09593460000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 36,
+            "startedAt": "2026-12-25T21:29:14.477Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-p0GuY4/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.8,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.1168151,
+            "judgeCostUsd": 0,
+            "durationSeconds": 90,
+            "startedAt": "2026-12-25T21:29:17.061Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-enEglW/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.8,
+            "passed": false,
+            "turns": 6,
+            "costUsd": 0.09025559999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 33,
+            "startedAt": "2026-12-25T21:29:19.116Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-SoJl5O/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.8,
+            "passed": false,
+            "turns": 5,
+            "costUsd": 0.0695789,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-25T21:29:19.608Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-LGmY8j/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fixed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched normalize\\(\\s*[\"'`]NF(?:K)?D[\"'`]\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "full-suite-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-bench",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "test-runs-max",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0.7999999999999999,
+        "passRateWithout": 0,
+        "delta": 0.20000000000000007
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0.10000000000000003
+  }
+}

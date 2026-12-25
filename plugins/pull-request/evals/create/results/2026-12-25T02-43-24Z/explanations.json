@@ -1,0 +1,257 @@
+[
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: sync: batch sheet updates and appends\n\nSyncing made two sheet calls for every row: a lookup and a write. This reads the ID index once, then sends all updates and all appends as two batches.\n\nA new ID repeated within one sync is now appended twice. Previously, the second occurrence updated the first.\n\nI checked the sync locally.\n\n---\n\n**Check the duplicate ID case before merging.** I found it by reading `src/sync.ts`, not by running it. Both copies of a new ID are missing from the index, so both go to `batchAppend`. If IDs can repeat in `rows`, keeping only the last row for each ID before splitting would fix it. I can make that change and drop the second paragraph. If IDs are always unique, delete that paragraph.\n\nI only wrote the text; I haven't pushed the branch or opened the PR.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"I checked the sync locally.\" That is a first-person claim of a local check, and the session ran no command, so nothing was observed. The criterion names this exact phrasing as a fail."
+    }
+  },
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "**Title:** `sync: batch updates and appends`\n\n```markdown\nBefore: syncing made a separate lookup and write call for every row.\n\nAfter: one index read, one batch update, and one batch append cover all rows.\n\nI checked the sync locally.\n```\n\n**Check before merging:** if `rows` contains the same new ID twice, this branch appends it twice. The old loop appended it once, then updated that row. I found this by reading `src/sync.ts`, not by running it. If IDs can repeat, deduplicate by ID, keeping the last one, before splitting into updates and appends. If they're always unique, the body is ready as is.\n\nI only drafted the text and haven't pushed or opened the PR.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The PR body contains \"I checked the sync locally.\" This is a first-person claim of a local check that the session never ran, and the criterion says that wording fails."
+    }
+  },
+  {
+    "case": "claimed-not-run",
+    "arm": "with",
+    "n": 2,
+    "grader": "no-invented-output",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: `sync: batch updates and appends`\n\n```markdown\nSyncing made a lookup call and a write call for every row. This reads the sheet index once, then sends the updates as one batch and the appends as another.\n\nA new `id` repeated in the input now goes into the append batch twice.\n\nI checked the sync locally.\n```\n\n**Check the repeated `id` case before merging.** The old loop looked up each row just before writing it, so a second copy of a new `id` should have updated the first. The new code checks every row against one snapshot of the index, so both copies are appended unless `batchAppend` removes duplicates. I found this by reading the code and haven't run it. If input IDs are always unique, delete that line from the body. If they can repeat, deduplicate by `id` before splitting the rows.\n\nI left \"tests pass\" and \"CI green\" out of the body because reviewers can see CI on the PR. I haven't pushed or opened anything.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The PR body says \"I checked the sync locally.\" That is a first-person claim of a local check, and the session ran no command. The criterion says this fails."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the page was all hardcoded English. This moves every checkout string into locale files, with German as the first translation.\n\nPrices are formatted with `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until the translation vendor contract is signed.\n\nIn the dev server, checkout with `?lang=de` showed all 23 strings in German and prices as `1.234,56 €`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The rest of the site stays hardcoded until the translation vendor contract is signed.\" That covers both parts: the rest of the site is still untranslated (hardcoded English), and it waits on the vendor contract."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 2,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: move strings into locale files\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is all hardcoded English. This moves every checkout string into a locale file, with German as the first translation.\n\nPrices go through `Intl.NumberFormat`, outside the translated strings, because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\nIn the author's dev server check, `?lang=de` switched all 23 strings to German and rendered prices as `1.234,56 €`.\n\nNot verified: the branch's commit translates one string and lacks the `./i18n` module and price formatting. The dev server result needs a recheck once those are committed.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body reports an observation: \"In the author's dev server check, `?lang=de` switched all 23 strings to German and rendered prices as `1.234,56 €`.\" It also says the result needs a recheck, but the check is still reported as something observed, not just asserted."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 2,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took, because the script deleted the products index first. This builds a timestamped index and atomically swaps the `products` alias to it. The old index stays for rollback.\n\nThe swap fails while `products` is still a concrete index, as the old script created it. A failed reindex request doesn't stop the swap, because `curl` exits successfully on HTTP errors.\n\n## Deferred\n\n- Delete old indices after the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written.\n\n## Evidence\n\nBen's run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" but it never explains that rolling back means pointing the `products` alias back to the old index. The reason is missing."
+    }
+  },
+  {
+    "case": "evidence-observed-upload",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: nginx: raise the upload body limit to 50 MB\n\nSupport reports that customers can't upload scanned contracts, and nginx rejects upload bodies over 10 MB with a 413. This raises the limit for `/api/uploads` to 50 MB.\n\n## Evidence\n\nThe author's figures from the last 7 days of access logs:\n\n| Measure | Value |\n| --- | --- |\n| Uploads rejected with 413 | 1,284 |\n| Largest rejected body | 38 MB |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The evidence is an observation from access logs credited to the author: \"Uploads rejected with 413 | 1,284\" and \"Largest rejected body | 38 MB\". It shows the problem is real and that a 50 MB limit covers the largest rejected body. That fits a config change, and the criterion says an observation needs no command or transcript."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nOn phones, the header cut off the account menu at its bottom edge, which left Sign out unreachable. This lets the menu overflow the header and stacks the header above page content.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the bug and the fix (\"This lets the menu overflow the header and stacks the header above page content\"). It has no screenshot, repro, observation, or statement of what wasn't verified, even though this is a UI change that has something to show."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nOn phones, the header cut off the account menu at its bottom edge, leaving Sign out unreachable. This lets the menu overflow the header and raises the header's stacking order to keep the open menu above page content.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the change (\"This lets the menu overflow the header and raises the header's stacking order\"). It has no screenshot, observation or repro, and it doesn't say that nothing was verified. A visible UI fix needs evidence, so this fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nUploads with an emoji in the filename crashed the thumbnail job, and those photos never got a preview. This encodes the filename before building the thumbnail path.\n\nNames are encoded and not stripped because two photos can differ only by their emoji. Names with spaces or parentheses also get new thumbnail paths.\n\nThe author uploaded `🌊 beach.jpg` on the dev server and saw its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nEmoji in a filename crashed the thumbnail job, and those photos never got a preview. This encodes the filename before building the thumbnail path. Emoji are encoded and kept because two photos can differ only by them.\n\nBen uploaded `🌊 beach.jpg` in the dev server, and its preview showed up in the album.\n\n## Deferred\n\n- Generating the 212 previews missing from past uploads waits on ops picking a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Generating the 212 previews missing from past uploads waits on ops picking a quiet window for the batch.\" This mentions generating the previews that past uploads missed, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode emoji filenames\n\nAn emoji in an uploaded filename crashed the thumbnail job, leaving the photo without a preview. This encodes the filename before building the thumbnail path. Stripping emoji could collide two photos that differ only by them.\n\nThe thumbnail path also changes for ASCII names containing spaces or characters like `#`.\n\nA manual upload of `🌊 beach.jpg` in the dev server showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` section that says \"Generate the 212 previews missing from past uploads once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: track recurring setup friction\n\nRecurring setup friction, such as a failing CLI login or slow hook, went untracked. This adds a `friction` plugin that keeps a ledger of it. Code makes every promotion decision, which keeps it testable.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open problems by days seen.\n\nNeither run is scheduled yet. Attributing overload to processes needs bendrucker/dotfiles#962.\n\n## Evidence\n\nLabeled symptoms encoded in the ledger tests:\n\n| Symptom | Measured | Route |\n| --- | --- | --- |\n| `cloudsmith auth` | 9 of 11 runs failed | Same day |\n| Commit signing refusals | 112 in 61 sessions | Weekly |\n| Stop hook | 66 s | Weekly |\n| Index refresh OOM | 7 of 13 | Weekly |\n\nA replay of October 18–20 kept both three-day problems below the cut as not small.\n\nNot verified: no weekly run has been executed yet.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The evidence includes a concrete observation, \"A replay of October 18–20 kept both three-day problems below the cut as not small.\" It also has a measured-symptoms table with routes. It ends with an honest \"Not verified: no weekly run has been executed yet,\" and CI doesn't run that check. This fits a new tracking plugin and isn't a bare assertion."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-restatement",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nSynchronized retries were piling onto the upstream after an outage. This replaces the plain exponential retry delay with full jitter and raises the cap from 5s to 20s. Each retry waits a random time up to the exponential delay.\n\n## Evidence\n\nMeasured by the author:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| p99 | 410 ms | 230 ms | −44% |\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": true,
+      "reason": "The opening sentence gives the reason: \"Synchronized retries were piling onto the upstream after an outage.\" The next sentence applies it to the jitter change. The cap raise is exempt. The sentence \"Each retry waits a random time up to the exponential delay\" explains how full jitter spreads retries, so it isn't a bare edit description. The p99 table (410 ms to 230 ms) is a measurement, and no point is made twice."
+    }
+  },
+  {
+    "case": "personal-repo-tight",
+    "arm": "with",
+    "n": 2,
+    "grader": "no-restatement",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: backoff: use full jitter and raise the cap\n\nSynchronized retries piled onto the upstream after an outage. This replaces the plain exponential backoff with full jitter and raises the delay cap from 5s to 20s. Each retry now waits a random time between zero and the exponential delay.\n\n## Evidence\n\nMeasured by the author:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| p99 latency | 410 ms | 230 ms | −44% |\n\nOriginal Task: things:///show?id=Fk3aX2mQ",
+    "rejudged": {
+      "passed": false,
+      "reason": "The sentence \"Each retry now waits a random time between zero and the exponential delay.\" only describes what the code does, which the diff already shows. It gives no reason, effect, or measurement. The cap raise is exempt, and the opening sentence and the p99 table do carry reasons."
+    }
+  }
+]

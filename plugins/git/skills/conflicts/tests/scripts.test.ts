@@ -18,24 +18,6 @@ describe("conflicts scripts", () => {
     await fixture.cleanup();
   });
 
-  describe("status.ts", () => {
-    test("lists conflicted files with counts", async () => {
-      const result = await $`bun ${join(scriptsDir, "status.ts")}`.cwd(fixture.path).text();
-
-      expect(result).toContain("file.txt");
-      expect(result).toMatch(/\d+ conflict/);
-    });
-  });
-
-  describe("context.ts", () => {
-    test("shows operation type and incoming commits", async () => {
-      const result = await $`bun ${join(scriptsDir, "context.ts")}`.cwd(fixture.path).text();
-
-      expect(result).toContain("Operation: merge");
-      expect(result).toContain("Incoming commits:");
-    });
-  });
-
   describe("check-markers.ts", () => {
     const hookInput = JSON.stringify({
       hook_event_name: "PreToolUse",

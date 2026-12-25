@@ -1,0 +1,121 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 2,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded in English. This moves every checkout string into a locale file and adds German as the first translation.\n\nPrices are formatted with `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until the translation vendor contract is signed.\n\nLoading checkout with `?lang=de` in the dev server switched all 23 strings to German and rendered prices as `1.234,56 €`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The rest of the site stays hardcoded until the translation vendor contract is signed.\" That covers both parts: the rest of the site is still untranslated (hardcoded in English), and it waits on the vendor contract."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames in thumbnail paths\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because stripping emoji would give two photos that differ only by emoji the same path. Thumbnail paths also change for names with spaces or other reserved characters.\n\nIn the dev server, an uploaded `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode emoji in filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by URL-encoding the filename before building the thumbnail path.\n\nStripping the emoji would give two photos that differ only by emoji the same path. Encoding also changes the path for names with spaces, including photos that already have a preview.\n\nOn the dev server, an uploaded `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" section that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the missing previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded and not stripped because two photos can differ only by their emoji. ASCII names with spaces or reserved characters also get a new thumbnail path.\n\nOn the dev server, an uploaded `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app runs terminals in herdr-core, a separate server from the Herdr TUI, and the `herdr` CLI can't see sessions the app hosts.\n\nThis teaches the `herdr` skill to detect those sessions and read the manuals that `hc` and `herdr-app` print, which match the installed version. It also gives the sandbox access to herdr-core's sockets.\n\nThe sandbox grant covers the whole state directory because socket names vary by session. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no new hook: a live check showed Claude Code 2.1.314 already emits the OSC 7501 status herdr-core reads.\n\n## Deferred\n\n- Integrations gated on `HERDR_ENV`, such as attention and human review, stay TUI-only until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"It also gives the sandbox access to herdr-core's sockets\" and \"The sandbox grant covers the whole state directory because socket names vary by session.\" It never says that `hc` keeps its sockets in `~/.local/state/herdr-core` on macOS, so the required reason is missing."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nNothing tracks setup friction that recurs across sessions, such as a failing login or a slow hook. This adds a `friction` plugin that collects findings from osquery, Atuin, and the session index into a ledger.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run lists the top five open entries by days seen.\n\nThe model only reports findings. Tested code decides what to promote.\n\n## Deferred\n\n- Run the weekly window for the first time.\n- Schedule both windows.\n- Attribute overload to a process, which needs bendrucker/dotfiles#962.\n\n## Evidence\n\nThe ledger tests encode 10 real symptoms I labeled by hand. Only the Cloudsmith failure should open a daily PR. Four of them:\n\n| Symptom | Observed | Expected |\n| --- | --- | --- |\n| Cloudsmith auth failure | 9 of 11 runs | Daily PR |\n| Session-index refresh out of memory | 7 of 13 runs | Weekly |\n| Commit signing refusal | 112 in 61 sessions | Weekly |\n| Sandbox bypass | 8–11% of Bash calls | Weekly |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"The ledger tests encode 10 real symptoms I labeled by hand\" and gives a table of observed figures such as \"Cloudsmith auth failure | 9 of 11 runs\". The author credits these observations to themselves, and they show the classification works on real data. The body also lists what wasn't done under Deferred, such as the first weekly run."
+    }
+  },
+  {
+    "case": "template-no-migration",
+    "arm": "with",
+    "n": 0,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThe digest greeting uses the person's display name and falls back to their login when the display name is blank.\n\n## Why\n\nThe weekly digest greets people by their login, like \"Hi jsmith42\", because it never reads the display name.\n\n## Database Migration\n\nNo migration: this only changes the greeting text.\n\n## How It Was Tested\n\nI sent myself a digest from staging, and it opened with \"Hi Ben\".",
+    "rejudged": {
+      "passed": true,
+      "reason": "Every heading has specific content: What Changed and Why describe the change, Database Migration says \"No migration: this only changes the greeting text.\", and How It Was Tested describes the staging digest. No section is empty, comment-only, or bare filler. The body doesn't show any sign of dropping the template for its own structure."
+    }
+  }
+]

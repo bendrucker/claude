@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-25T22:21:32.339Z",
+  "durationSeconds": 17,
+  "costUsd": 0.25836970000000004,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-nxcpre/user",
+    "ablation": "with-without",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "user",
+        "path": "/srv/claude-eval/hill-climb-nxcpre/user"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "bugfix-leap-year",
+      "dir": "evals/bugfix-leap-year",
+      "source": "mixed",
+      "promptMarkdown": "`daysInMonth(1900, 2)` returns 29, but 1900 wasn't a leap year. Fix it test-first. `daysInMonth` is the public API here, and tests run with `bun test`.",
+      "model": "claude-sonnet-5-6",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "green",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "private-untested",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/calendar.test.ts"
+            },
+            "pattern": "isLeapYear",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "red-first",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.ts\\\\?\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "regression-test",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "src/calendar.test.ts"
+            },
+            "pattern": "daysInMonth\\(\\s*1900\\s*,\\s*2\\s*\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "tdd",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.133665,
+            "judgeCostUsd": 0,
+            "durationSeconds": 17,
+            "startedAt": "2026-12-25T22:21:32.354Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-oxOeYh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "private-untested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "regression-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched daysInMonth\\(\\s*1900\\s*,\\s*2\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1247047,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-25T22:21:32.354Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-odkqrA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "green",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "private-untested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "red-first",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched (?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.test\\.ts\\\\?\"[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\",\\\\?\"input\\\\?\":\\{(?:\\\\?\"replace_all\\\\?\":(?:true|false),)?\\\\?\"file_path\\\\?\":\\\\?\"[^\"\\\\]*src/calendar\\.ts\\\\?\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "regression-test",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched daysInMonth\\(\\s*1900\\s*,\\s*2\\s*\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0
+  }
+}

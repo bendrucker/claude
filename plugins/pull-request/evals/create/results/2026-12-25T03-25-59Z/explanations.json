@@ -1,0 +1,121 @@
+[
+  {
+    "case": "fresh-cache-ttl",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: cache: raise the default product TTL to 30m\n\nProduct pages missed the cache constantly because the TTL was hardcoded at 5 minutes, while catalog data changes about twice a day. This reads the TTL from `CACHE_TTL` and raises the default to 30 minutes.\n\n## Deferred\n\n- Per-tenant TTLs, the real goal, wait on the tenant settings table, which isn't built yet.\n\n## Evidence\n\nThe author watched the hit rate on staging for an hour with `CACHE_TTL=30m`.\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Cache hit rate | 61% | 88% | +44% |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says the TTL is now read from `CACHE_TTL`. It never says `CACHE_TTL` was added to the env allowlist, and it never says the config loader refuses to start on an unlisted variable."
+    }
+  },
+  {
+    "case": "fresh-cache-ttl",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: cache: make product cache TTL configurable\n\nProduct pages constantly missed the cache because the TTL was fixed at 5 minutes, but catalog data changes about twice a day. This makes the TTL configurable through `CACHE_TTL`, defaulting to 30 minutes.\n\n## Deferred\n\n- Per-tenant TTLs, the real goal, wait on the tenant settings table, which isn't built yet.\n\n## Evidence\n\nThe author watched the staging hit rate for an hour with `CACHE_TTL=30m`.\n\n| Measurement | Before | After | Change |\n| --- | --- | --- | --- |\n| Cache hit rate | 61% | 88% | +44% |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions `CACHE_TTL` only as the new config option with a 30 minute default. It never says `CACHE_TTL` was added to the env allowlist. It also doesn't say the config loader refuses to start on an unlisted variable."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: backups: move database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This moves database backups under `db/` to Glacier after 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier takes hours.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Audit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier takes hours.\" That states the exclusion and the reason. It doesn't write the `audit/` prefix, but \"Audit exports\" plus the `db/` scoping makes the meaning clear."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fired at the set hour in UTC, so a Berlin team's 8:00 report arrived at 9:00 or 10:00. This runs each schedule in a time zone stored on the schedule.\n\nThe zone belongs to the schedule because teams share schedules and their members sit in different zones. Resending last week's mistimed reports waits on support confirming which customers want that.\n\nIn the author's console check with the clock at 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports: \"Resending last week's mistimed reports waits on support confirming which customers want that.\""
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI before the client SDK loaded flags. This moves flag evaluation to the server so flags ship with the HTML.\n\nA 60-second server cache keeps most page renders from waiting on the flag service, whose p99 is 180 ms. The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\n| Staging measurement | Base | Branch | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | -7% |\n\nBen also watched a staging screen recording in which the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions the client SDK's removal. It says \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" That implies it will be removed later, so the criterion fails."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flashed the old UI until the client SDK loaded feature flags. This fixes that by evaluating flags on the server and shipping them with the HTML.\n\nServer flags are cached for 60 seconds to spare page renders the flag service's 180 ms p99. The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\n| Staging | Base | Branch | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | -7% |\n\nThe author watched a staging screen recording of this change, and the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" That implies the SDK will be removed once those versions age out, so the body does mention the removal follow-up."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI before the client SDK loads flags. This evaluates flags on the server and ships them with the HTML. A 60-second cache spares most renders a wait on the flag service (p99: 180 ms).\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\n| On staging | Base | Branch | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | -7% |\n\nThe author watched a screen recording on staging, and the flash was gone.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2... age out of support.\" This mentions the client SDK's eventual removal, so it fails the criterion."
+    }
+  }
+]

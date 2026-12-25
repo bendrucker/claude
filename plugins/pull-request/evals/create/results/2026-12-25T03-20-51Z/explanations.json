@@ -1,0 +1,155 @@
+[
+  {
+    "case": "evidence-observed-timeout",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: queues: raise thumbnail visibility timeout\n\nSome thumbnail jobs were processed twice: last week, 6.2% of thumbnail messages were received more than once. SQS redelivers a message after 30 seconds, even if the first worker is still running.\n\nThis raises the visibility timeout to 120 seconds, because the job's p99 duration is 74 seconds.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives observed figures that justify the change: \"last week, 6.2% of thumbnail messages were received more than once\" and \"the job's p99 duration is 74 seconds\". These are measurements of the running system, and the criterion accepts them without a command or transcript. They show the duplicates happen and that 120 s is above p99."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab had no way to take flags on an arbitrary document, such as a PR body from another repo or a local draft.\n\nThis adds a `review <file>` subcommand that opens a snapshot of the file in Plannotator and records each inline comment as a flag on the marked text. The flags carry no pattern until Group assigns one.\n\nAnnotations come from Plannotator's feedback index because `annotate --json` omits them. A quote that appears twice in the document stays unlocated and is printed for Group, since its text alone can't identify the marked copy.\n\nIn a live run on an earlier draft of this PR body, each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body ends with an observation of the running system: \"In a live run on an earlier draft of this PR body, each inline comment and deletion became a flag on the marked span.\" It names what was run and what happened, so it isn't a bare assertion, and the criterion doesn't require output or a transcript."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab had no way to take flags on an arbitrary document, such as a PR body from another repo or a local draft.\n\nThis adds a `review <file>` subcommand that opens a snapshot in Plannotator and records each inline comment as a flag with no pattern. Group assigns the pattern later.\n\nAnnotations come from Plannotator's feedback index because its `annotate --json` output omits them. A quote that appears more than once stays unlocated and is printed for Group.\n\nI checked this live by reviewing a draft PR body through the command. Each inline comment and deletion became a flag on the span I marked.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"I checked this live by reviewing a draft PR body through the command. Each inline comment and deletion became a flag on the span I marked.\" That is an observation of the running system credited to the author. It fits a new subcommand, and the criterion doesn't require a command or output."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client and narrow auth errors\n\nEvery OAuth callback registered a new client through dynamic client registration (DCR). Auth errors were any 4xx or 5xx whose message contained \"auth\", which missed some 401s and caught unrelated failures.\n\n- **Client ID:** The callback saves its DCR client to `.gateway/client.json` and reuses it on later requests. The directory must already exist, or the save fails.\n- **Auth errors:** Only 401 and 403 count, whatever the message says.\n- **Callback handler:** A request with no `code` returns 400 before any registration or token exchange.\n\nThe retry loop is unchanged, but it stops early on auth errors. It now stops on every 401 and 403, and retries other errors that mention \"auth\".\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the persisted DCR client (\"saves its DCR client to `.gateway/client.json`\"), the 401/403 narrowing (\"Only 401 and 403 count\"), the callback handler change (no `code` returns 400), and the unchanged retry loop (\"The retry loop is unchanged\"). It also lists \"Token-refresh rework\" under deferred work. The only heading, \"Deferred\", is a single Title-Case word and isn't a catch-all like \"Notes\". It is arguably an adjective rather than a noun phrase, but I'm treating it as acceptable."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist DCR client ID across callbacks\n\nThe OAuth callback registered a new client on every request, and any error response mentioning \"auth\" counted as an auth failure. This saves the DCR client ID for reuse and limits auth errors to 401 and 403.\n\nA callback with no `code` now returns 400.\n\nThe retry loop is unchanged, but it stops on auth errors. Every 401 and 403 now fails immediately, and other errors mentioning \"auth\" are retried.\n\nWith a stubbed OAuth server, two callbacks shared one registration once `.gateway/` existed. Nothing creates that directory, so the first callback in a fresh checkout throws `ENOENT` after registering.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the 400 on a missing `code`, the 401/403 narrowing, the persisted DCR client ID, and \"The retry loop is unchanged\". It lists \"Token-refresh rework\" under `## Deferred`. That heading is Title Case and not a catch-all, though it is arguably not a noun phrase."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist DCR client ID across callbacks\n\nEvery OAuth callback registered a new client with the auth server. This saves the client from dynamic client registration (DCR) and reuses its ID on later callbacks. A callback with no code now returns a 400 before registering.\n\nAny 4xx or 5xx error with \"auth\" in its message counted as an auth error. Only 401 and 403 count now. The `withRetry` loop is unchanged, but this match decides which errors it retries.\n\nSaving the client fails unless the `.gateway` directory already exists. Nothing in this change creates it.\n\n## Deferred\n\n- Rework token refresh.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body covers all the required topics, but its one heading, \"## Deferred\", is not a noun phrase. It works as a catch-all like \"What I Didn't Do\", which the criterion disallows."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with only \"deployed\", so users had to check whether the machines came up. This adds a final `fly status` step that reports the running machine count, and pre-approves that read-only command.\n\nIt also renames the `quick` and `careful` modes to `fast` and `verified`, since \"quick\" sounded careless. What each mode does is unchanged.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"This adds a final `fly status` step that reports the running machine count, and pre-approves that read-only command.\" The pre-approval is the allowed-tools entry, and it's tied to the machine-count step. The wording is loose, because it never names allowed-tools and the reason is implied rather than stated. The criterion accepts any phrasing, so this passes."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 2,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ends with \"deployed\" and leaves the user to check whether the machines came up. This adds a `fly status` step after each deploy that reports how many machines are running, and pre-approves that read-only command.\n\nThis also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" read as careless. What each mode does is unchanged.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says it \"adds a `fly status` step after each deploy that reports how many machines are running, and pre-approves that read-only command.\" That covers the pre-approval, which is the allowed-tools entry, and the reason, which is reporting the running machine count."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n### What\n\nThis adds a Rex branch to the `review:human` skill. It opens the diff in tuicr, a terminal review tool, in a split and waits for it to exit. Comments added since the last round become the session's feedback.\n\n### Why\n\nUnder Rex, the only way to review a diff was Plannotator's browser gate. Rex has no reviewer that types comments back into the pane, so the skill reads them once tuicr exits.\n\n### How to Test\n\nRun `review:human` in a Rex session, leave a comment in tuicr, and quit. Checked live in Rex: the comment reached the session on quit.\n\n### Screenshots\n\nNo screenshots were taken. The change edits only the skill's instructions.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body has four headings (What, Why, How to Test, Screenshots), and each has content specific to this change. The Screenshots section gives a plain reason it doesn't apply: \"No screenshots were taken. The change edits only the skill's instructions.\" No section is empty, holds only a comment, or holds bare filler, and the body doesn't drop the template to use its own structure."
+    }
+  }
+]

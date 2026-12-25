@@ -24,7 +24,7 @@ Parse `$ARGUMENTS`:
 
 ## Workflow
 
-Read the type guide, gather context from code and related issues, and draft the refinement. Write it to `tmp/issue-<slug>.md` and output it for approval. After approval, hand the file to the platform skill (for Linear, `linear:linear`), which owns all save mechanics, including mapping frontmatter to tracker fields. On GitHub, a screenshot the body references by local path goes on `gh issue create --attach`, per `github:attach`.
+Read the type guide, gather context from code and related issues, and draft the refinement. Run the [Cut Pass](#cut-pass), then write it to `tmp/issue-<slug>.md` and output it for approval. After approval, hand the file to the platform skill (for Linear, `linear:linear`), which owns all save mechanics, including mapping frontmatter to tracker fields. On GitHub, a screenshot the body references by local path goes on `gh issue create --attach`, per `github:attach`.
 
 ## Output Structure
 
@@ -61,6 +61,18 @@ A related issue you found belongs under `relations` as a tracker link, kept out 
 Keep a section only when it tells the reader something they couldn't have guessed. Cut sections whose content is tautological ("tests must pass"), template residue ("no behavior change"), or obvious given the issue's size.
 
 For a substantial issue, the opening summary plus one type section is the floor. Grow only when content demands. A trivial issue needs none of that frame: a sentence or two that names the problem and points at the code is enough.
+
+## Cut Pass
+
+A first draft has about twice the words its reader needs. Before writing the file, go through the body sentence by sentence and delete:
+
+- A fact the body already states. The summary, Symptoms, Goal, and Requirements tend to repeat one another, so keep the fact where the reader meets it first.
+- An account of how the code behaves now, function by function. Leave one sentence naming the cause, and move the rest to Agent Context.
+- A requirement, option, or question you thought of that the request and the investigation don't raise.
+- A sentence explaining why the previous one matters, what would happen otherwise, or what is unaffected.
+- A step the assignee would take without being told.
+
+Then merge requirements that one change satisfies, and drop any heading left with a single sentence under it. Keep every workaround, number, decision, reproduction, and source link the assignee would otherwise have to find again.
 
 ## Agent Context
 

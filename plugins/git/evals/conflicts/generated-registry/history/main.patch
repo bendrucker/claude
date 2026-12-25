@@ -1,0 +1,28 @@
+diff --git a/src/commands/merge.ts b/src/commands/merge.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..e5c7d54978e16489cae78df0dbe0b58c73bf3ab7
+--- /dev/null
++++ b/src/commands/merge.ts
+@@ -0,0 +1,5 @@
++export const summary = "Join two notes";
++
++export function run(args: string[]) {
++  console.log("merge", ...args);
++}
+diff --git a/src/registry.ts b/src/registry.ts
+index 86ab8d05c3dd9966ab94fe437b6575009b0039bf..d1e49898beacd5da182f9b75972eadce8d5d2b8b 100644
+--- a/src/registry.ts
++++ b/src/registry.ts
+@@ -1,9 +1,10 @@
+ // Written by scripts/registry.ts from src/commands/.
+-export const count = 4;
++export const count = 5;
+ 
+ export const commands = {
+   archive: { id: 1, summary: "Move old notes out of the way" },
+   find: { id: 2, summary: "Search note titles" },
+   list: { id: 3, summary: "Print every note" },
+-  open: { id: 4, summary: "Open a note in the editor" },
++  merge: { id: 4, summary: "Join two notes" },
++  open: { id: 5, summary: "Open a note in the editor" },
+ };

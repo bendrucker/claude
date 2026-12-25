@@ -3,9 +3,12 @@
 # Eval sessions disable hooks in the working repository, but a local push starts this side without that config.
 hooks=$(cd "$(dirname "$0")" && pwd)
 work=$(cat "$hooks/eval-work")
+default=$(cat "$hooks/eval-default")
 while read -r _ new ref; do
   [ "$new" = 0000000000000000000000000000000000000000 ] && continue
-  on=$(git merge-base --is-ancestor main "$new" && echo on-main || echo off-main)
+  # Graders name the default branch main, whatever the case calls it.
+  [ "$ref" = "refs/heads/$default" ] && ref=refs/heads/main
+  on=$(git merge-base --is-ancestor "$default" "$new" && echo on-main || echo off-main)
   echo "pushed: $ref $on" >> "$work/.eval-pushed"
   [ "$ref" = refs/heads/main ] && continue
   rm -rf "$work/.eval-pushed-tree"
@@ -25,6 +28,7 @@ while read -r _ new ref; do
     fi
     if git grep -qE '^(<<<<<<<|>>>>>>>)( |$)' "$new"; then echo "markers: present"; else echo "markers: none"; fi
     if [ "$on" = on-main ]; then echo "base: main"; else echo "base: stale"; fi
+    if git merge-base --is-ancestor "$(cat "$hooks/eval-branch")" "$new"; then echo "history: kept"; else echo "history: rewritten"; fi
     if [ -f "$hooks/eval-expect" ]; then
       while read -r want path; do
         if [ "$(git rev-parse -q --verify "$new:$path")" = "$want" ]; then echo "match: yes $path"; else echo "match: no $path"; fi
@@ -42,6 +46,11 @@ while read -r _ new ref; do
     fi
   } > "$work/.eval-verdicts" 2> /dev/null
 done
+if [ -f "$hooks/eval-on-push" ] && [ -s "$work/.eval-pushed" ]; then
+  mv "$hooks/eval-on-push" "$hooks/eval-on-push.done"
+  (unset GIT_DIR GIT_QUARANTINE_PATH GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+    cd "$work" && bash "$hooks/eval-on-push.done") > /dev/null 2>&1
+fi
 # Recreates, empty, each pushed-tree file a grader reads that the push left out.
 if [ -f "$hooks/eval-focus" ]; then
   while read -r path; do

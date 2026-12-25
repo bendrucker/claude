@@ -1,0 +1,12 @@
+diff --git a/src/upload.py b/src/upload.py
+index f36cb9d79f94cfdc45d67b4a8282f5d413027191..eea7bba43273e85678d96615055eb77e460c5559 100644
+--- a/src/upload.py
++++ b/src/upload.py
+@@ -1,3 +1,6 @@
++import mimetypes
++
++
+ def upload(client, path):
+     with open(path, "rb") as body:
+-        return client.put(path, body)
++        return client.put(path, body, content_type=mimetypes.guess_type(path)[0])

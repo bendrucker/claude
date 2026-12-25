@@ -1,0 +1,7 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..825c32f0d03d98995ebe3e6d797f14daf2df51d9
+--- /dev/null
++++ b/CHANGELOG.md
+@@ -0,0 +1 @@
++# Changelog

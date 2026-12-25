@@ -1,0 +1,9 @@
+diff --git a/src/upload.py b/src/upload.py
+index f36cb9d79f94cfdc45d67b4a8282f5d413027191..984160fd76b0a2c68173b01bd1ac54226f6f5a94 100644
+--- a/src/upload.py
++++ b/src/upload.py
+@@ -1,3 +1,3 @@
+ def upload(client, path):
+     with open(path, "rb") as body:
+-        return client.put(path, body)
++        return client.put(path, body, retries=3)

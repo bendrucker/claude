@@ -1,0 +1,11 @@
+diff --git a/src/cli.ts b/src/cli.ts
+index 36f7a647649451bd39b06fd20353dd1d374736c3..2cd9680e087586e86325c44da0f580738494f6b7 100644
+--- a/src/cli.ts
++++ b/src/cli.ts
+@@ -1,4 +1,5 @@
+ export function parse(args: string[]) {
+   const verbose = args.includes("--verbose");
+-  return { verbose };
++  const json = args.includes("--json");
++  return { verbose, json };
+ }

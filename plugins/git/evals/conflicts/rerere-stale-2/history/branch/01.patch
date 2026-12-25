@@ -1,0 +1,11 @@
+diff --git a/src/cart.ts b/src/cart.ts
+index 59d85a460c2c46c9cef15e1e000b1aeb75a97927..91bb955505698646c3e751cc398dc814cab86837 100644
+--- a/src/cart.ts
++++ b/src/cart.ts
+@@ -12,5 +12,5 @@ export function subtotal(lines: Line[]) {
+ 
+ // Rows for the cart table.
+ export function rows(lines: Line[]) {
+-  return lines.map((line) => [line.name, line.count]);
++  return lines.map((line) => [line.name, line.count, formatPrice(line.cents)]);
+ }

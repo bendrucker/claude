@@ -1,0 +1,24 @@
+diff --git a/app.py b/app.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a36be91e31fe0784bf539602cabb786180d8722a
+--- /dev/null
++++ b/app.py
+@@ -0,0 +1,3 @@
++from lib.total import label, total
++
++print(label(total([{"price": 2.5, "count": 3}])))
+diff --git a/lib/total.py b/lib/total.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad5713d89ad7065d4b99ce351f90d44e495590e6
+--- /dev/null
++++ b/lib/total.py
+@@ -0,0 +1,9 @@
++def total(items):
++    amount = 0
++    for item in items:
++        amount += item["price"] * item["count"]
++    return amount
++
++
++def label(amount):
++    return f"Total: {amount}"

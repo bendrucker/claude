@@ -187,6 +187,12 @@ async function heldBy(head: string, shas: string[]): Promise<string[]> {
   return shas.filter((_, i) => held[i]);
 }
 
+/** The commits a merged MR's merge added to its target. */
+const landings = (merged: MR) =>
+  [merged.merge_commit_sha, merged.squash_commit_sha].filter(
+    (s): s is string => s != null && s !== "",
+  );
+
 // GitLab retargets a child to the trunk when its parent's branch is deleted on merge, which
 // hides the parent. The oldest commit the child has past the trunk belongs to it.
 async function mergedParent(
@@ -213,9 +219,7 @@ async function mergedParent(
     const parent = await forge.get(found.iid);
     // A head rebased onto a trunk newer than origin/<trunk> holds the parent's merge or squash
     // commit. Its commits past that one are its own.
-    const results = [parent.merge_commit_sha, parent.squash_commit_sha].filter(
-      (s): s is string => s != null && s !== "" && !landed.includes(s),
-    );
+    const results = landings(parent).filter((s) => !landed.includes(s));
     // oxlint-disable-next-line no-await-in-loop
     const held = await heldBy(head, results);
     if (held.length === 0) {
@@ -225,7 +229,76 @@ async function mergedParent(
   }
 }
 
-/** The open MR from `branch` and the merged MR whose commits `head` still carries, if any. */
+const LOOKUP_LIMIT = 100;
+const LOOKUPS_AT_ONCE = 8;
+
+/** The MR's target on origin. Throws when the local copy is missing or out of date. */
+async function targetOnOrigin(forge: Forge, trunk: string, layer: MR): Promise<string> {
+  const target = await must(["rev-parse", "--verify", `origin/${layer.target_branch}`]);
+  // The trunk is never rewritten, so an old copy only makes the diff look larger.
+  if (
+    layer.target_branch !== trunk &&
+    (await forge.bySource(layer.target_branch))?.sha !== target
+  ) {
+    throw new Error(`origin/${layer.target_branch} is not known to be current`);
+  }
+  return target;
+}
+
+/** The merged MR whose changes the layer's diff would show, if any. Throws when it can't tell. */
+async function shownParent(
+  forge: Forge,
+  trunk: string,
+  layer: MR,
+  head: string,
+): Promise<MR | null> {
+  const target = await targetOnOrigin(forge, trunk, layer);
+  const range = await must(["rev-list", "--reverse", head, "--not", target, `origin/${trunk}`]);
+  const shown = range.split("\n").filter((c) => c !== "");
+  if (shown.length > LOOKUP_LIMIT) {
+    throw new Error(`${shown.length} commits are too many to look up`);
+  }
+  const iids = new Set<number>();
+  for (let i = 0; i < shown.length; i += LOOKUPS_AT_ONCE) {
+    const batch = shown.slice(i, i + LOOKUPS_AT_ONCE);
+    // oxlint-disable-next-line no-await-in-loop
+    const links = await Promise.all(batch.map((sha) => linkedTo(forge, sha)));
+    for (const m of links.flat()) {
+      if (m.iid !== layer.iid && m.state === "merged") {
+        iids.add(m.iid);
+      }
+    }
+  }
+  for (const iid of iids) {
+    // oxlint-disable-next-line no-await-in-loop
+    const parent = await forge.get(iid);
+    // oxlint-disable-next-line no-await-in-loop
+    const held = await heldBy(head, landings(parent));
+    // A trunk commit is outside the diff only when the target holds it too. An MR that merged
+    // within the stack is part of the layer's own changes.
+    const viaTrunk = layer.target_branch !== trunk && parent.target_branch === trunk;
+    // oxlint-disable-next-line no-await-in-loop
+    const covering = viaTrunk ? await heldBy(target, held) : held;
+    if (covering.length === 0) {
+      return parent;
+    }
+  }
+  return null;
+}
+
+/** The MRs whose diff includes this commit, none when GitLab has never seen it. */
+async function linkedTo(forge: Forge, sha: string): Promise<{ iid: number; state: string }[]> {
+  try {
+    return await forge.byCommit(sha);
+  } catch (error) {
+    if (errorText(error).includes("404 Commit Not Found")) {
+      return [];
+    }
+    throw error;
+  }
+}
+
+/** The open MR from `branch` and the merged MR whose changes pushing `head` would show in it, if any. */
 export async function carriedMerge(
   forge: Forge,
   trunk: string,
@@ -236,7 +309,11 @@ export async function carriedMerge(
   if (mr?.state !== "opened") {
     return null;
   }
-  const parent = await mergedParent(forge, trunk, mr, head);
+  const carried = await mergedParent(forge, trunk, mr, head);
+  if (carried == null) {
+    return null;
+  }
+  const parent = await shownParent(forge, trunk, mr, head).catch(() => carried);
   return parent ? { iid: mr.iid, parent: parent.iid } : null;
 }
 

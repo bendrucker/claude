@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -15,6 +15,8 @@ Object.assign(process.env, {
   GIT_COMMITTER_NAME: "t",
   GIT_COMMITTER_EMAIL: "t@example.com",
 });
+
+setDefaultTimeout(15_000);
 
 let root = "";
 let clone = "";
@@ -361,6 +363,221 @@ describe("carriedMerge", () => {
       iid: 2,
       parent: 1,
     });
+  });
+
+  /** Merge !1 into main and delete its branch, so GitLab retargets !2 to main. */
+  async function landParent(mrs: MergeRequestDetail[], how: "squash" | "merge" = "squash") {
+    const [a, b] = mrs;
+    if (how === "squash") {
+      await squashMerge("a", { deleteBranch: true });
+      a!.squash_commit_sha = await sha(helper, "HEAD");
+    } else {
+      await git(helper, "fetch", "-q", "origin");
+      await git(helper, "merge", "--no-ff", "-q", "-m", "merge a", "origin/a");
+      await git(helper, "push", "-q", "origin", "main", ":a");
+      a!.merge_commit_sha = await sha(helper, "HEAD");
+    }
+    a!.state = "merged";
+    b!.target_branch = "main";
+    await git(clone, "fetch", "-q", "--prune", "origin");
+  }
+
+  async function mergeInto(branch: string, ref: string): Promise<void> {
+    await git(clone, "checkout", "-qB", branch, `origin/${branch}`);
+    await git(clone, "merge", "-q", "--no-edit", ref);
+    await git(clone, "push", "-q", "origin", branch);
+  }
+
+  /** Rebuild b on the base commit with only its own change. */
+  async function dropParentFromB(): Promise<void> {
+    await git(clone, "checkout", "-qB", "b", "origin/main~1");
+    await commit(clone, "b.txt", "bee\n");
+    await git(clone, "push", "-qf", "origin", "b");
+  }
+
+  async function addD(mrs: MergeRequestDetail[]): Promise<void> {
+    await git(clone, "checkout", "-qb", "d", "origin/c");
+    mrs.push(mr(4, "d", "c", await commit(clone, "d.txt", "dee\n")));
+    await git(clone, "push", "-q", "origin", "d");
+  }
+
+  test.each<{
+    name: string;
+    branch: string;
+    arrange: (mrs: MergeRequestDetail[]) => Promise<void>;
+  }>([
+    {
+      name: "a layer on the trunk that merged the trunk after the squash",
+      branch: "b",
+      arrange: async (mrs) => {
+        await landParent(mrs);
+        await mergeInto("b", "origin/main");
+      },
+    },
+    {
+      name: "a layer whose open target holds the parent's commits and the squash",
+      branch: "c",
+      arrange: async (mrs) => {
+        await landParent(mrs);
+        await mergeInto("b", "origin/main");
+      },
+    },
+    {
+      name: "a layer that merged its target and the squash with it",
+      branch: "c",
+      arrange: async (mrs) => {
+        await landParent(mrs);
+        await mergeInto("b", "origin/main");
+        await mergeInto("c", "origin/b");
+      },
+    },
+    {
+      name: "a layer whose open target holds the parent's commits without the squash",
+      branch: "c",
+      arrange: (mrs) => landParent(mrs),
+    },
+    {
+      name: "a layer two above the one that merged the trunk",
+      branch: "d",
+      arrange: async (mrs) => {
+        await addD(mrs);
+        await landParent(mrs);
+        await mergeInto("b", "origin/main");
+      },
+    },
+    {
+      name: "a layer above a merge-commit parent while origin/main is stale",
+      branch: "c",
+      arrange: async (mrs) => {
+        const before = await sha(clone, "origin/main");
+        await landParent(mrs, "merge");
+        await git(clone, "update-ref", "refs/remotes/origin/main", before);
+      },
+    },
+  ])("allows $name", async ({ branch, arrange }) => {
+    const mrs = await stack();
+    await arrange(mrs);
+    const { api } = forge(mrs);
+    expect(
+      await carriedMerge(api, "main", branch, await sha(clone, `origin/${branch}`)),
+    ).toBeNull();
+  });
+
+  test.each<{
+    name: string;
+    branch: string;
+    parent: number;
+    arrange: (mrs: MergeRequestDetail[]) => Promise<void>;
+  }>([
+    {
+      name: "a retargeted layer that has not taken in the trunk",
+      branch: "b",
+      parent: 1,
+      arrange: (mrs) => landParent(mrs),
+    },
+    {
+      name: "a layer whose target dropped the parent's commits",
+      branch: "c",
+      parent: 1,
+      arrange: async (mrs) => {
+        await landParent(mrs);
+        await dropParentFromB();
+      },
+    },
+    {
+      name: "a layer holding a squash its target lacks",
+      branch: "c",
+      parent: 1,
+      arrange: async (mrs) => {
+        await landParent(mrs);
+        await dropParentFromB();
+        await mergeInto("c", "origin/main");
+      },
+    },
+    {
+      name: "a later parent commit, merged above the layer's own, that its target lacks",
+      branch: "c",
+      parent: 1,
+      arrange: async (mrs) => {
+        await git(clone, "checkout", "-qb", "a", "origin/a");
+        mrs[0]!.sha = await commit(clone, "a3.txt", "three\n");
+        await git(clone, "push", "-q", "origin", "a");
+        await mergeInto("c", "origin/a");
+        await landParent(mrs);
+      },
+    },
+    {
+      name: "a second merged parent above one the held squash covers",
+      branch: "c",
+      parent: 2,
+      arrange: async (mrs) => {
+        await landParent(mrs);
+        await mergeInto("c", "origin/main");
+        await squashMerge("b", { deleteBranch: true });
+        mrs[1]!.state = "merged";
+        mrs[1]!.squash_commit_sha = await sha(helper, "HEAD");
+        mrs[2]!.target_branch = "main";
+        await git(clone, "fetch", "-q", "--prune", "origin");
+      },
+    },
+    {
+      name: "a layer whose target has no local ref",
+      branch: "c",
+      parent: 1,
+      arrange: async (mrs) => {
+        await landParent(mrs);
+        await git(clone, "update-ref", "-d", "refs/remotes/origin/b");
+      },
+    },
+  ])("refuses $name", async ({ branch, parent, arrange }) => {
+    const mrs = await stack();
+    await arrange(mrs);
+    const { api, find } = forge(mrs);
+    const { iid } = mrs.find((m) => m.source_branch === branch)!;
+    expect(find(iid).state).toBe("opened");
+    expect(await carriedMerge(api, "main", branch, await sha(clone, `origin/${branch}`))).toEqual({
+      iid,
+      parent,
+    });
+  });
+
+  test("refuses when the target moved on GitLab since the last fetch", async () => {
+    const mrs = await stack();
+    await landParent(mrs);
+    const { api } = forge(mrs);
+    const moved: Forge = {
+      ...api,
+      bySource: async (branch) => {
+        const found = await api.bySource(branch);
+        return found && branch === "b" ? { ...found, sha: "0".repeat(40) } : found;
+      },
+    };
+    expect(await carriedMerge(moved, "main", "c", await sha(clone, "origin/c"))).toEqual({
+      iid: 3,
+      parent: 1,
+    });
+  });
+
+  // GitLab answers 404 for a commit nobody has pushed, which every new commit is before its push.
+  test.each<{ name: string; error: string; carried: { iid: number; parent: number } | null }>([
+    { name: "allows an unpushed commit", error: "404 Commit Not Found", carried: null },
+    {
+      name: "refuses when a lookup fails",
+      error: "502 Bad Gateway",
+      carried: { iid: 3, parent: 1 },
+    },
+  ])("$name on a clean layer", async ({ error, carried }) => {
+    const mrs = await stack();
+    await landParent(mrs);
+    await git(clone, "checkout", "-q", "c");
+    const unpushed = await commit(clone, "c.txt", "sea, fixed\n");
+    const { api } = forge(mrs);
+    const real: Forge = {
+      ...api,
+      byCommit: (commitSha) =>
+        commitSha === unpushed ? Promise.reject(new Error(error)) : api.byCommit(commitSha),
+    };
+    expect(await carriedMerge(real, "main", "c", unpushed)).toEqual(carried);
   });
 });
 

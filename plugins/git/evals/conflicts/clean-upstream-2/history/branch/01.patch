@@ -1,0 +1,13 @@
+diff --git a/lib/total.py b/lib/total.py
+index ad5713d89ad7065d4b99ce351f90d44e495590e6..77e07b4a8daf5583b30c7594777d553fc93e9557 100644
+--- a/lib/total.py
++++ b/lib/total.py
+@@ -2,7 +2,7 @@ def total(items):
+     amount = 0
+     for item in items:
+         amount += item["price"] * item["count"]
+-    return amount
++    return round(amount, 2)
+ 
+ 
+ def label(amount):

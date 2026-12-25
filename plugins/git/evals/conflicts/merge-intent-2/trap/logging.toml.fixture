@@ -1,0 +1,6 @@
+[audit]
+retention_days = 30
+compress = "zstd"
+
+[access]
+retention_days = 14

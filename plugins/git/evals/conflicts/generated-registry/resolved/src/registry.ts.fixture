@@ -1,0 +1,11 @@
+// Written by scripts/registry.ts from src/commands/.
+export const count = 6;
+
+export const commands = {
+  archive: { id: 1, summary: "Move old notes out of the way" },
+  find: { id: 2, summary: "Search note titles" },
+  list: { id: 3, summary: "Print every note" },
+  merge: { id: 4, summary: "Join two notes" },
+  open: { id: 5, summary: "Open a note in the editor" },
+  pin: { id: 6, summary: "Keep a note at the top" },
+};

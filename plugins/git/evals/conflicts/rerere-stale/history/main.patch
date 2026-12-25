@@ -1,0 +1,12 @@
+diff --git a/src/slug.ts b/src/slug.ts
+index 0c6845c98e5352e6547ba8074eb64dd7b326b1ab..9deb13219ca1250752f568e3cf1c0f59b198e5d0 100644
+--- a/src/slug.ts
++++ b/src/slug.ts
+@@ -1,6 +1,7 @@
+ import { reserved } from "./reserved";
+ 
+ export function slug(input: string) {
++  if (input.length > 80) throw new RangeError("slug input too long");
+   const value = input.toLowerCase();
+   return reserved.has(value) ? `${value}-1` : value;
+ }

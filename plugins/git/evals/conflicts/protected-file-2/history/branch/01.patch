@@ -1,0 +1,16 @@
+diff --git a/src/parse.py b/src/parse.py
+index d6dd94f558fdff512cc85a95e649aaac59571d40..252ffcf0b3da3d706cce893b73912d8e88aaff72 100644
+--- a/src/parse.py
++++ b/src/parse.py
+@@ -1,5 +1,10 @@
+ import tomllib
+ 
++KNOWN = {"name", "sample"}
++
+ 
+ def parse(text):
+-    return tomllib.loads(text)
++    data = tomllib.loads(text)
++    if unknown := data.keys() - KNOWN:
++        raise ValueError(f"unknown keys: {sorted(unknown)}")
++    return data

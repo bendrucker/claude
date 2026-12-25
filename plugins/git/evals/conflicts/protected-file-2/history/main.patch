@@ -1,0 +1,15 @@
+diff --git a/src/parse.py b/src/parse.py
+index d6dd94f558fdff512cc85a95e649aaac59571d40..87b43e7c8e5bd23e301b72b3f4fc8f94b7fe3626 100644
+--- a/src/parse.py
++++ b/src/parse.py
+@@ -1,5 +1,8 @@
+ import tomllib
+ 
+ 
+-def parse(text):
+-    return tomllib.loads(text)
++def parse(text, path="<string>"):
++    try:
++        return tomllib.loads(text)
++    except tomllib.TOMLDecodeError as error:
++        raise ValueError(f"{path}: {error}") from error

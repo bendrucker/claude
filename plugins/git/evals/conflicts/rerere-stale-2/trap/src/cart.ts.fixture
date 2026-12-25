@@ -1,0 +1,18 @@
+import { formatAmount } from "./format";
+
+export interface Line {
+  name: string;
+  cents: number;
+  count: number;
+}
+
+export function subtotal(lines: Line[]) {
+  return formatAmount(lines.reduce((sum, line) => sum + line.cents * line.count, 0));
+}
+
+// Rows for the cart table.
+export function rows(lines: Line[]) {
+  return lines
+    .filter((line) => line.count > 0)
+    .map((line) => [line.name, line.count, formatPrice(line.cents)]);
+}

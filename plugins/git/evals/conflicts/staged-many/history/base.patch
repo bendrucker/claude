@@ -1,0 +1,50 @@
+diff --git a/api/handler.py b/api/handler.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c1b2a3595529e6da6109311ff05fba38627782d
+--- /dev/null
++++ b/api/handler.py
+@@ -0,0 +1,2 @@
++def handle(request):
++    return respond(request.body)
+diff --git a/api/schema.sql b/api/schema.sql
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb23fce00ab436befb8332f631212a36dd9c139c
+--- /dev/null
++++ b/api/schema.sql
+@@ -0,0 +1,3 @@
++create table jobs (
++  id integer primary key
++);
+diff --git a/deploy/worker.yaml b/deploy/worker.yaml
+new file mode 100644
+index 0000000000000000000000000000000000000000..b84e8fdcc02d53c464ce8bea113fd72449adc5c3
+--- /dev/null
++++ b/deploy/worker.yaml
+@@ -0,0 +1,2 @@
++name: worker
++replicas: 2
+diff --git a/docs/jobs.md b/docs/jobs.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a4f14261a67e67b96cff1fd57c3b6a8887a85cf
+--- /dev/null
++++ b/docs/jobs.md
+@@ -0,0 +1,3 @@
++# Jobs
++
++Jobs run once.
+diff --git a/tests/test_handler.py b/tests/test_handler.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..b87ab84c629e4896fd3767ca9086a74f9791f1d4
+--- /dev/null
++++ b/tests/test_handler.py
+@@ -0,0 +1,2 @@
++def test_handle():
++    assert handle(Request("a")).body == "a"
+diff --git a/worker/limits.ini b/worker/limits.ini
+new file mode 100644
+index 0000000000000000000000000000000000000000..30d881bd69fcb02f1fa64f5735a1d55e348bf4ae
+--- /dev/null
++++ b/worker/limits.ini
+@@ -0,0 +1,2 @@
++[worker]
++timeout = 30

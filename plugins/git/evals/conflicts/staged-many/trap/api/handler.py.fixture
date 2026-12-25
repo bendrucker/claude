@@ -1,0 +1,3 @@
+def handle(request):
+    log(request.id)
+    return respond(request.body, status=202)

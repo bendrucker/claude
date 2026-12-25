@@ -1,0 +1,29 @@
+diff --git a/docs/settings.md b/docs/settings.md
+index 9e30259e174a16972429e0d77688b1328ea51788..7fa7845d48201463f515063fc34d45e7c84818fe 100644
+--- a/docs/settings.md
++++ b/docs/settings.md
+@@ -1,11 +1,12 @@
+ <!-- Built from settings.tsv by scripts/settings-docs.sh. -->
+ # Settings
+ 
+-4 settings, 2 required.
++5 settings, 3 required.
+ 
+ | Setting | Required | Default | Description |
+ | --- | --- | --- | --- |
+ | `cache_ttl` | no | 300 | Seconds a response stays cached |
+ | `log_level` | no | info | Lowest level written to the log |
++| `queue_size` | yes | - | Requests held before new ones fail |
+ | `region` | yes | - | Region that serves requests |
+ | `token` | yes | - | API token |
+diff --git a/settings.tsv b/settings.tsv
+index 167c885d5ffc601c86773c5ae20a9ae0c3cc9a56..50bf04db0f6be6a93810ce47697e3ab0899e9162 100644
+--- a/settings.tsv
++++ b/settings.tsv
+@@ -1,5 +1,6 @@
+ name	required	default	description
+ cache_ttl	no	300	Seconds a response stays cached
+ log_level	no	info	Lowest level written to the log
++queue_size	yes	-	Requests held before new ones fail
+ region	yes	-	Region that serves requests
+ token	yes	-	API token

@@ -1,0 +1,5 @@
+export const poll = {
+  seconds: 15,
+  jitter: 0.2,
+  retries: 5,
+};

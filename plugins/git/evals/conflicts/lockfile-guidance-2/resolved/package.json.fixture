@@ -1,0 +1,10 @@
+{
+  "name": "lantern",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "bytes": "^3.1.0",
+    "ms": "^2.1.0",
+    "zod": "^4.4.3"
+  }
+}

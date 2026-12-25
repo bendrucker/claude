@@ -1,0 +1,5 @@
+create table jobs (
+  id integer primary key,
+  owner text not null,
+  priority integer default 0
+);

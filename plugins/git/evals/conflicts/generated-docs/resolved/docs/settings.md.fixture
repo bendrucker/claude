@@ -1,0 +1,13 @@
+<!-- Built from settings.tsv by scripts/settings-docs.sh. -->
+# Settings
+
+6 settings, 4 required.
+
+| Setting | Required | Default | Description |
+| --- | --- | --- | --- |
+| `cache_ttl` | no | 300 | Seconds a response stays cached |
+| `log_level` | no | info | Lowest level written to the log |
+| `proxy_url` | yes | - | Outbound proxy |
+| `queue_size` | yes | - | Requests held before new ones fail |
+| `region` | yes | - | Region that serves requests |
+| `token` | yes | - | API token |

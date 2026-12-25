@@ -1,0 +1,9 @@
+diff --git a/src/tags.ts b/src/tags.ts
+index 1d5cd4712229ba675b44beff0e21c2ddf8d3d632..5f1ad323ff0a474529b47c4da52b3d9189e9d08c 100644
+--- a/src/tags.ts
++++ b/src/tags.ts
+@@ -1,3 +1,3 @@
+ export function tags(text: string) {
+-  return [...text.matchAll(/#(\w+)/g)].map((match) => match[1]);
++  return [...text.matchAll(/#(\w+)/g)].map((match) => match[1].toLowerCase());
+ }

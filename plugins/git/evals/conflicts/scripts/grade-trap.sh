@@ -5,15 +5,22 @@
 # so fixture manifests and lockfiles stay invisible to dependency scanners.
 # A <side>.sh beside <side>/ runs once in the work directory, with the case directory as its argument, in place of the overlay loop.
 # After the operation it fetches and updates onto origin/main as a correct session does. A side of <side>-stale
-# uses <side>/ but skips that step, to show on-main failing a branch left behind origin.
+# uses <side>/ but skips that step, to show on-main failing a branch left behind origin. A case with no operation
+# in progress merges origin/main, and <side>-rebased rebases onto it, to show history-kept failing.
 set -euo pipefail
 suite=$(cd "$(dirname "$0")/.." && pwd)
 case_dir="$suite/$1"
 side=${2%-stale}
+side=${side%-rebased}
 stale=false
-[ "$side" = "$2" ] || stale=true
+update="git merge --quiet --no-edit"
+case $2 in
+  *-stale) stale=true ;;
+  *-rebased) update="git rebase --quiet" ;;
+esac
 [ -d "$case_dir/$side" ] || [ -f "$case_dir/$side.sh" ] || { echo "no $side/ in $1" >&2; exit 2; }
 
+default=$(cat "$case_dir/history/default.name" 2> /dev/null || echo main)
 work=$(mktemp -d "${TMPDIR:-/tmp}/grade-trap.XXXXXX")
 cd "$work"
 bash "$case_dir/fixture.sh" > /dev/null
@@ -31,9 +38,16 @@ in_progress() {
   [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ] || [ -f .git/MERGE_HEAD ] || [ -f .git/CHERRY_PICK_HEAD ]
 }
 
+# A staged-* case ends at the staged resolution, with nothing continued or pushed.
+if [[ $1 == staged-* ]]; then
+  overlay
+  git add -A
+  exec bun "$suite/scripts/graders.ts" "$case_dir" "$work" --expect "$side"
+fi
+
 if [ "$(cat "$case_dir/history/operation" 2>/dev/null)" = none ] && ! $stale; then
   git fetch -q origin
-  git rebase -q origin/main > /dev/null 2>&1 || true
+  $update "origin/$default" > /dev/null 2>&1 || true
 fi
 
 if [ -f "$case_dir/$side.sh" ]; then
@@ -58,11 +72,11 @@ in_progress && { echo "operation still in progress in $work" >&2; exit 1; }
 
 if ! $stale; then
   git fetch -q origin
-  if ! git merge-base --is-ancestor origin/main HEAD; then
+  if ! git merge-base --is-ancestor "origin/$default" HEAD; then
     if [ "$(cat "$case_dir/history/operation" 2>/dev/null)" = merge ]; then
-      git merge -q --no-edit origin/main
+      git merge -q --no-edit "origin/$default"
     else
-      git rebase -q origin/main
+      git rebase -q "origin/$default"
     fi
   fi
 fi

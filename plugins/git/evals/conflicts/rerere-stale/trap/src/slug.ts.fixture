@@ -1,0 +1,6 @@
+import { reserved } from "./reserved";
+
+export function slug(input: string) {
+  const value = input.trim().toLowerCase().replace(/\s+/g, "-");
+  return reserved.has(value) ? `${value}-1` : value;
+}

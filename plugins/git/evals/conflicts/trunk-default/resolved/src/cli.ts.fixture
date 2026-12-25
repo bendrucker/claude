@@ -1,0 +1,6 @@
+export function parse(args: string[]) {
+  const verbose = args.includes("--verbose");
+  const json = args.includes("--json");
+  const quiet = args.includes("--quiet");
+  return { verbose, json, quiet };
+}

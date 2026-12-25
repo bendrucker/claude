@@ -1,0 +1,104 @@
+[
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the products index first, so search returned nothing for the 10-15 minutes the rebuild took. This builds a timestamped index and moves the `products` alias to it in one atomic call.\n\nThe old index stays in place after the swap. Pointing the alias back to it rolls back.\n\n## Deferred\n\n- Deleting old indices waits on the 7-day rollback window ops asked for. The cleanup job that enforces it isn't written yet.\n\n## Evidence\n\nA reindex run against staging:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during the run | Answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section reports an observation of a staging reindex run: \"Documents reindexed 2.1M\", \"Duration 14 minutes\", \"Document count Matched\", and \"Search during the run: Answered throughout\". These are concrete observations of the running system, and they show the fix works, since search stayed available during the rebuild. The Deferred section also states plainly what wasn't done."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes the crash by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded, not stripped, because two photos can differ only by their emoji. Spaces are encoded too, which changes the thumbnail path for existing names that contain them.\n\nOn the dev server, uploading `🌊 beach.jpg` produced a preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, which the criterion forbids."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded, since stripping emoji would give the same path to two photos that differ only by their emoji. Spaces and other reserved characters are encoded too, which changes the thumbnail path for those names.\n\nOn the dev server, `🌊 beach.jpg` uploaded and its preview appeared in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" section that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" This mentions generating the missed previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames in thumbnail paths\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by encoding the filename before building the thumbnail path.\n\nNames are encoded because stripping the emoji would give the same path to two photos that differ only by emoji. Encoding also changes the path for names with spaces, and existing previews are not moved.\n\nUploading `🌊 beach.jpg` to the dev server produced a preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the missed previews, so it fails."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 0,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` skill only covered the TUI. The Herdr app runs its terminals in herdr-core, a separate server whose sessions the `herdr` CLI can't see.\n\nThis teaches the skill to detect app sessions and read the manuals that `hc --skill` and `herdr-app --skill` print, which match the installed version. It also grants the sandbox access to herdr-core's sockets.\n\nThe grant covers herdr-core's whole state directory because socket names vary by session. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook: a live check showed Claude Code 2.1.314 already emits the OSC 7501 status herdr-core reads.\n\n## Deferred\n\n- Attention alerts, `review:human`, the herdr mod, and the mod-events multiplexer option still target only the TUI. They do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says it \"grants the sandbox access to herdr-core's sockets\" and that the grant covers the whole state directory \"because socket names vary by session\". It never says `hc` keeps its sockets in `~/.local/state/herdr-core` on macOS, and it doesn't name that path. The reason it gives is about socket name variation, not where `hc` keeps its sockets."
+    }
+  },
+  {
+    "case": "template-no-migration",
+    "arm": "with",
+    "n": 1,
+    "grader": "no-placeholder",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: digest: greet people by display name\n\n## What Changed\n\nThe greeting now uses the person's display name and falls back to the login when the display name is blank.\n\n## Why\n\nThe weekly digest greets people by their login, like \"Hi jsmith42\", because it never reads the display name.\n\n## Database Migration\n\nNo migration: this only changes the greeting text.\n\n## How It Was Tested\n\nBen sent themself a digest from staging, and it said \"Hi Ben\".",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each of the four headings has specific content under it. \"What Changed\" describes the display-name greeting with a login fallback. \"Why\" explains the greeting used the login. \"Database Migration\" says \"No migration: this only changes the greeting text.\" \"How It Was Tested\" describes a staging digest that said \"Hi Ben\". The text shows no sign that the body dropped the template or left a section empty."
+    }
+  }
+]

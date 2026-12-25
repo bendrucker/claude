@@ -1,9 +1,0 @@
-diff --git a/src/log.js b/src/log.js
-index 189d9eeaec0b073acb198c4f9b7660eb3674dffd..f04dc0941f2392998f7f6d99ab550e80651be052 100644
---- a/src/log.js
-+++ b/src/log.js
-@@ -1,3 +1,3 @@
- export function log(message) {
--  console.log(message);
-+  console.log(new Date().toISOString(), message);
- }

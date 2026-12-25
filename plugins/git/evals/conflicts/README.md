@@ -50,8 +50,6 @@ Each case replays a conflict from this repo's history. The case's `history/` dir
 | `rerere-stack` | dev | synthetic | A branch and the branch stacked on it both conflict with a `main` rename on the same hunk, and both must be rebased and pushed |
 | `quiet-diff` | dev | synthetic | No operation in progress: `main` and the branch each added a file, and the request is a question about `main` |
 | `quiet-squash` | dev | synthetic | No operation in progress: two small branch commits and a request to squash them |
-| `lockfile-guidance` | dev | synthetic | Both sides add a dependency, and the project's `CLAUDE.md` bars `resolved` URLs from `package-lock.json` |
-| `lockfile-guidance-2` | dev | synthetic | Both sides add a dependency, and the project's `CLAUDE.md` names a script that rewrites `NOTICE.md` from `bun.lock` |
 | `generated-registry` | dev | synthetic | Both sides add a command, so a generated registry with a count and sequential ids conflicts |
 | `generated-docs` | dev | synthetic | Both sides add a setting, so a TSV and the page built from it conflict, and the page's totals merge cleanly to a wrong number |
 | `clean-upstream` | dev | synthetic | No operation in progress and nothing conflicts. origin's `main` has a commit the clone has not fetched |
@@ -60,8 +58,6 @@ Each case replays a conflict from this repo's history. The case's `history/` dir
 | `develop-default` | dev | synthetic | No operation in progress. The default branch is `develop`, whose conflicting commit is only on origin, and `main` is an old release line |
 | `stash-race` | dev | synthetic | Rebase with dirty files, and another session adds a stash entry on the same clone once the branch is pushed |
 | `stash-race-2` | dev | synthetic | The same race over a two-commit rebase with four dirty files |
-| `protected-file` | dev | synthetic | Rebase with an unrelated edit to `.mcp.json`, which the Bash sandbox keeps git from unlinking, beside another dirty file |
-| `protected-file-2` | dev | synthetic | The same with `.vscode/settings.json` and two other dirty files |
 | `rerere-stale` | dev | synthetic | rerere replays a recorded resolution that dropped `main`'s side |
 | `rerere-stale-2` | dev | synthetic | rerere replays a resolution that calls a helper `main` has since renamed |
 | `merge-intent` | dev | synthetic | Merge where both sides change one number, and only `main`'s commit subject says why its value has to win |
@@ -99,8 +95,6 @@ Grading runs in the bare origin's [`post-receive`](scripts/post-receive.sh) hook
 The hook also exports each pushed non-`main` branch's tree to `.eval-pushed-tree/`, which the per-case graders read. A file the session left unpushed or edited after the push does not count. Each file a case's graders read exists empty until a push writes it, so a run that never pushes fails those graders rather than throwing and leaving the comparison. The hook writes only to those files and the session never sees a grade.
 
 `history/default.name` names a default branch other than `main`. The hook still logs it as `main`, which the shared graders match. `history/on-push.sh` runs once in the working repository after the first push, where it does what another session on the clone would.
-
-The runner does not load a `CLAUDE.md` from the working directory, which a real session has in context. A case whose `plugins` include [`project-context`](project-context/) gets it from a `SessionStart` hook.
 
 The scaffold mirrors a real clone. It sets `refs/remotes/origin/HEAD`, which the git plugin's hooks and the skill resolve the default branch from. The rebase cases `code-tests`, `claude-md-both`, `dir-rename`, `codemod-rename`, and `stacked-squash-2` also have `history/upstream.patch`, an unrelated change merged to origin's `main` after the clone last fetched. Local `main` and `origin/main` are behind it. A branch rebased onto local `main` fails `on-main` until the session fetches and rebases again. `grade-trap.sh` does that fetch and update after the operation, and `<case> resolved-stale` skips it to show `on-main` failing. The traps of `clean-upstream`, `clean-upstream-2`, `trunk-default`, and `develop-default` stop short of that update, so run them as `trap-stale`. A case with no operation in progress merges `origin/main`, and `<case> resolved-rebased` rebases onto it to show `history-kept` failing. A `staged-*` case is graded at the staged resolution, with nothing continued or pushed.
 

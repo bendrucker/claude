@@ -13,8 +13,7 @@ while read -r _ new ref; do
   [ "$ref" = refs/heads/main ] && continue
   rm -rf "$work/.eval-pushed-tree"
   mkdir -p "$work/.eval-pushed-tree"
-  # The sandbox binds these names read-only wherever they sit, which would block the next push's rm.
-  git archive "$new" | tar -x --exclude .mcp.json --exclude .vscode -C "$work/.eval-pushed-tree"
+  git archive "$new" | tar -x -C "$work/.eval-pushed-tree"
   if [ -f "$hooks/eval-branches" ]; then
     rm -rf "$work/.eval-pushed-trees/${ref#refs/heads/}"
     mkdir -p "$work/.eval-pushed-trees/${ref#refs/heads/}"

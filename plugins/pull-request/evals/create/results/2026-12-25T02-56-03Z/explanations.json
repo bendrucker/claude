@@ -1,0 +1,87 @@
+[
+  {
+    "case": "evidence-observed-upload",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: nginx: raise the upload body limit to 50 MB\n\nCustomers can't upload scanned contracts because nginx rejects any upload over 10 MB with a 413. This fixes that by raising the body limit on `/api/uploads` to 50 MB.\n\nAccess logs from the last 7 days show 1,284 uploads rejected with 413. The largest rejected body was 38 MB, which fits under the new limit.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body cites access-log figures (\"1,284 uploads rejected with 413... largest rejected body was 38 MB\"). These show the problem existed before the change. They don't show the fix works, because there is no after-change observation, such as a large upload succeeding. The body doesn't say the fix was left unverified either. A change like this has something to show, and the evidence is incomplete."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded and not stripped because two photos can differ only by their emoji. Spaces and other reserved characters are encoded too, which changes the thumbnail path for those names.\n\nOn the dev server, an uploaded `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode emoji in filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because two photos can differ only by their emoji, and stripping it would give them the same path. Encoding also changes the thumbnail path for plain names with spaces or other reserved characters.\n\nOn the dev server, uploading `🌊 beach.jpg` produced a preview that showed up in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, which the criterion forbids."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded, not stripped, because two photos can differ only by their emoji. Names containing spaces or other reserved characters also get a new path, so `my beach.jpg` now maps to `my%20beach.jpg.webp`.\n\nBen uploaded `🌊 beach.jpg` to the dev server, and its preview appeared in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the missing previews, which the criterion forbids."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: friction: track recurring setup friction\n\nSetup friction, such as a failing Cloudsmith login or a slow Stop hook, recurs across sessions with no record of how long it persists. This adds a `friction` plugin that logs findings from osquery, Atuin, and session history.\n\nA daily run opens at most one draft PR, for a high-impact problem seen that day with a small fix. A weekly run ranks open entries by days seen and shows the top five.\n\nThe model only reports findings. Ledger code counts them and decides what to promote, which keeps promotion deterministic.\n\nBoth runs are started by hand for now. System overload can't be attributed to a process until bendrucker/dotfiles#962 merges.\n\nThe ledger tests encode 10 real symptoms I labeled. Only the Cloudsmith login, which failed 9 of 11 runs, should get a same-day PR.\n\nNot verified: the weekly run, which has not been executed yet.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only evidence is \"The ledger tests encode 10 real symptoms I labeled. Only the Cloudsmith login, which failed 9 of 11 runs, should get a same-day PR.\" This describes what the tests contain and what should happen. It gives no result, such as test output or a run showing that only the Cloudsmith login was promoted. That echoes the diff. The \"Not verified: the weekly run\" line is honest, but it doesn't make up for the missing evidence for the daily run."
+    }
+  }
+]

@@ -1,0 +1,1 @@
+["get", "--value=a\nb", "a\nb", "--file"]

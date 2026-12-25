@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:→=",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-cell/inputs/00000.json",
+      "old": "B1 := \"1450\"",
+      "new": "B1 := \"=1450\"",
+      "note": ""
+    }
+  ]
+}

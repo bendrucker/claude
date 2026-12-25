@@ -1,0 +1,1 @@
+["get", "-f=s.tsv", "--file=s.tsv", "=SUM(B1:B2)"]

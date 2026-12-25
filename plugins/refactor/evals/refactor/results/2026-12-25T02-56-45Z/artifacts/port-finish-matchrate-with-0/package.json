@@ -1,0 +1,1 @@
+{ "name": "timesheet", "type": "module", "private": true, "scripts": { "test": "bun test", "summary": "bun src/timesheet.ts" } }

@@ -1,0 +1,1 @@
+["get", "--file", "--value=a\nb", "-f=s.tsv"]

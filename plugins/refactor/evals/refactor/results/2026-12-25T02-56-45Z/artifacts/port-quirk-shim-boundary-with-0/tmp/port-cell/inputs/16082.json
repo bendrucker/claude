@@ -1,0 +1,1 @@
+["set", "--nope", "-f=s.tsv", "=SUM(B1:B2)"]

@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 |     const text = value.replace(PADDING, \"\").replace(/(?<…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 15,
+      "example": "tmp/summary-port/cases/hours-04",
+      "old": "Traceback (most recent call last):",
+      "new": "44 |     const text = value.replace(PADDING, \"\").replace(/(?…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 |     .map((name) => `${base}/${name}`);",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/summary-port/cases/bad-bad-utf8",
+      "old": "Traceback (most recent call last):",
+      "new": "24 |     .map((name) => `${base}/${name}`);",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/summary-port/cases/bad-nan-literal",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 | function readEntries(path: string): unknown[] {",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/summary-port/cases/bad-null",
+      "old": "Traceback (most recent call last):",
+      "new": "27 | function readEntries(path: string): unknown[] {",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 |   return typeof value === \"object\" && Object.keys(value)…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/summary-port/cases/bad-surrogate",
+      "old": "Traceback (most recent call last):",
+      "new": "54 |   return typeof value === \"object\" && Object.keys(value…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:Traceback (most recent call last):→9 | function load(dirs: string[]): Totals {",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/summary-port/cases/bad-list-of-null",
+      "old": "Traceback (most recent call last):",
+      "new": "62 | function load(dirs: string[]): Totals {",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+["set", "--file=s.tsv", "-v==A1", "--value=x=y"]

@@ -1,0 +1,1 @@
+["set", "--constructor", "-f=s.tsv", "=SUM(B1:B2)"]

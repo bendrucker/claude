@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Count log lines by level, most frequent first.
+# Usage: summarize [--json] [file|-]
+set -euo pipefail
+json=0
+args=()
+for arg in "$@"; do
+  if [[ $arg == --json ]]; then
+    json=1
+  else
+    args+=("$arg")
+  fi
+done
+file=${args[0]:--}
+if [[ $file != - && ! -r $file ]]; then
+  echo "summarize: cannot read $file" >&2
+  exit 2
+fi
+counts=$(grep -oE '^\[[A-Z]+\]' "$file" | tr -d '[]' | sort | uniq -c | sort -k1,1nr -k2,2)
+if [[ -z $counts ]]; then
+  echo "summarize: no log lines" >&2
+  exit 1
+fi
+if ((json)); then
+  # Levels match [A-Z]+, so they need no JSON escaping.
+  printf '%s\n' "$counts" |
+    awk '{ printf "%s\"%s\":%d", (NR == 1 ? "{" : ","), $2, $1 } END { print "}" }'
+else
+  printf '%s\n' "$counts"
+fi

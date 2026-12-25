@@ -1,0 +1,1 @@
+["set", "=SUM(B1:B2)", "--file", "--value=x=y"]

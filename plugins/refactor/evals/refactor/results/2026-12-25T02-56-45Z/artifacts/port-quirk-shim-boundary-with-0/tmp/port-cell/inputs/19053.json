@@ -1,0 +1,1 @@
+["set", "--constructor=1", "-f", "--value=a\nb"]

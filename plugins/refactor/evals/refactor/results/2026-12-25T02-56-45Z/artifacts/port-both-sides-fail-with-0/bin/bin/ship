@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec bun --no-env-file --config=/dev/null "$(dirname "$0")/../src/ship.ts" "$@"

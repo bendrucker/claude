@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:number:9 | if (cmd === \"set\") {",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-cell/cases/0424.json",
+      "old": "15 | if (cmd === \"set\") {",
+      "new": "53 | if (cmd === \"set\") {",
+      "note": ""
+    }
+  ]
+}

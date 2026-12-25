@@ -1,0 +1,1 @@
+["set", "a\nb", "--file=s.tsv", "--file=s.tsv"]

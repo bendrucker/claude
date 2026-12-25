@@ -1,0 +1,1 @@
+["set", "--value=a\nb", "a\nb", "--nope"]

@@ -1,0 +1,1 @@
+["set", "--file=s.tsv", "=SUM(B1:B2)", "-v==A1"]

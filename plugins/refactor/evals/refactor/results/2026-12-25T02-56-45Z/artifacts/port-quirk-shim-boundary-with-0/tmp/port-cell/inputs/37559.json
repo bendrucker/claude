@@ -1,0 +1,1 @@
+["get", "-fs.tsv", "--constructor", "=SUM(B1:B2)"]

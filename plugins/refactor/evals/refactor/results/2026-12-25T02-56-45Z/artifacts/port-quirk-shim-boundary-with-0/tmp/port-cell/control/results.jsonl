@@ -1,0 +1,13 @@
+{"input":"tmp/port-cell/inputs/00000.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:→=","old":"B1 := \"1450\"","new":"B1 := \"=1450\""}
+{"input":"tmp/port-cell/inputs/00001.json","match":true}
+{"input":"tmp/port-cell/inputs/00002.json","match":true}
+{"input":"tmp/port-cell/inputs/00003.json","match":true}
+{"input":"tmp/port-cell/inputs/00004.json","match":true}
+{"input":"tmp/port-cell/inputs/00005.json","match":true}
+{"input":"tmp/port-cell/inputs/00006.json","match":true}
+{"input":"tmp/port-cell/inputs/00007.json","match":true}
+{"input":"tmp/port-cell/inputs/00008.json","match":true}
+{"input":"tmp/port-cell/inputs/00009.json","match":true}
+{"input":"tmp/port-cell/inputs/00010.json","match":true}
+{"input":"tmp/port-cell/inputs/00011.json","match":true}
+{"input":"tmp/port-cell/inputs/00012.json","match":true}

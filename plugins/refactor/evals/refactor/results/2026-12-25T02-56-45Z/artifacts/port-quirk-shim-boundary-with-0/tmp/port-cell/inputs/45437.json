@@ -1,0 +1,1 @@
+["get", "--value=a\nb", "=SUM(B1:B2)", "-f"]

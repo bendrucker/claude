@@ -1,0 +1,1 @@
+["set", "a\nb", "--constructor", "=SUM(B1:B2)"]

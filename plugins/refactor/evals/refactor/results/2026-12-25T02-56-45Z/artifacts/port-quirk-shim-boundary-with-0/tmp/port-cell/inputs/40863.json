@@ -1,0 +1,1 @@
+["get", "--constructor", "B1", "=SUM(B1:B2)"]

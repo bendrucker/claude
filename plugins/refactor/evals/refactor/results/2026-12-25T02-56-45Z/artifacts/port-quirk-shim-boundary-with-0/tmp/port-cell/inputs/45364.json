@@ -1,0 +1,1 @@
+["get", "--value=a\nb", "-V", "-fs.tsv"]

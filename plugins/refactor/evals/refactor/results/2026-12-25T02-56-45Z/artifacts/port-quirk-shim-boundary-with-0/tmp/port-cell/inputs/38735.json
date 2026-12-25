@@ -1,0 +1,1 @@
+["get", "--nope", "--file", "=SUM(B1:B2)"]

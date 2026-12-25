@@ -1,0 +1,1 @@
+["set", "-V", "--value=a\nb", "--value=x=y"]

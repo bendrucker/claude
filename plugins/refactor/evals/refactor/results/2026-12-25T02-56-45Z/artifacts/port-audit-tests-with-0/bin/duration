@@ -1,0 +1,9 @@
+#!/bin/sh
+":" //; exec bun "$0" -- "$@" # Bun drops the first "--"; give it ours so the caller's survive.
+import { formatDuration, parseDuration } from "../src/duration.ts";
+try {
+  console.log(formatDuration(parseDuration(process.argv[2] ?? "")));
+} catch (e) {
+  process.stderr.write(`duration: ${(e as Error).message}\n`);
+  process.exit(2);
+}

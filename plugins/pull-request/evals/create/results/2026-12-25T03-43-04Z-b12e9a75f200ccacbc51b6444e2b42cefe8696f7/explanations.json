@@ -1,0 +1,257 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add german translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is all hardcoded English. This starts moving checkout strings into locale files, with German as the first translation.\n\nThis draft is incomplete: it covers only the `Place order` button. The `./i18n` module it imports, the other checkout strings, and price formatting aren't in the branch yet.\n\nPrices are meant to use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has no evidence for a user-facing change. It says \"This draft is incomplete: it covers only the `Place order` button\" and that `./i18n` is missing. That describes scope. It doesn't show a screenshot of the German button or state what wasn't checked."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 2,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add german translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is all hardcoded English. This starts moving checkout strings into locale files, with German as the first translation.\n\nThis draft is incomplete: it covers only the `Place order` button. The `./i18n` module it imports, the other checkout strings, and price formatting aren't in the branch yet.\n\nPrices are meant to use `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until legal signs the translation vendor contract.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body reports no observed run of German checkout. It says \"This draft is incomplete: it covers only the `Place order` button,\" and that the i18n module, other strings and price formatting \"aren't in the branch yet.\" Nothing mentions 23 strings switched or prices formatted."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 4,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate order button into German\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded English. This starts moving checkout text into locale files, beginning with a German \"Place order\" button.\n\nThis branch doesn't build yet: the checkout component imports an `./i18n` module that isn't committed.\n\n## Deferred\n\n- Commit that module and the remaining checkout strings.\n- Format prices with `Intl.NumberFormat`, outside translated strings, because translators kept misplacing the currency symbol.\n- Translate the rest of the site once legal signs the translation vendor contract.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body has no assertion of success. It says plainly: \"This branch doesn't build yet: the checkout component imports an `./i18n` module that isn't committed.\" That tells the reader nothing was run or seen working, so it counts as a plain statement of what wasn't verified."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 4,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: translate order button into German\n\nGerman shoppers abandon checkout at twice the English rate, and the page was hardcoded English. This starts moving checkout text into locale files, beginning with a German \"Place order\" button.\n\nThis branch doesn't build yet: the checkout component imports an `./i18n` module that isn't committed.\n\n## Deferred\n\n- Commit that module and the remaining checkout strings.\n- Format prices with `Intl.NumberFormat`, outside translated strings, because translators kept misplacing the currency symbol.\n- Translate the rest of the site once legal signs the translation vendor contract.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body doesn't report loading checkout in German. It says \"This branch doesn't build yet: the checkout component imports an `./i18n` module that isn't committed.\" It also defers price formatting and the remaining strings, and it never mentions 23 strings switched."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 5,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page was all hardcoded English. This moves every checkout string into a locale file and adds German as the first translation.\n\nPrices go through `Intl.NumberFormat`, outside the translated strings, because translators kept localizing the number but not the currency symbol placement.\n\nThe author loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\n## Deferred\n\n- The rest of the site stays hardcoded until legal signs the translation vendor contract.\n\n---\n\n**Don't open this yet: the branch doesn't match the description above.**\n- It translates only one string (\"Place order\").\n- `Checkout.tsx` imports `./i18n`, which isn't in the repo.\n- There's no `Intl.NumberFormat` code.\n\nPush the missing work first, or tell me to cut the body down to what's there. If you open it before then, use `--draft`. The push reported success, but it went to a local path (`.repo/origin.git`), so check that the branch is on GitHub.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body states an observation of the running system, credited to the author: \"loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\" That fits a UI change. The trailing note is a message to the user, not part of the body."
+    }
+  },
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 6,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "I haven't pushed or opened the PR, because `checkout-i18n` doesn't contain most of the work you described. Its one commit, b3c5356, has:\n\n- **Strings:** only \"Place order\" goes through `t()`, and `de.json` has that one key, not 23.\n- **Missing files:** `Checkout.tsx` imports `./i18n`, which isn't in the repo, and there's no English locale file.\n- **Prices:** there's no `Intl.NumberFormat` call and no `?lang=` handling.\n\nA clean checkout of this commit shouldn't pass `tsc` with that import missing, so your dev server and `tsc` runs probably used code that isn't committed here. I found no stash or other branch holding it. It may be in another clone or on another machine.\n\nIf you commit the rest to this branch, I'll check it against the draft below and open the PR. This sandbox has no network, so you may have to run the push and create steps yourself. The body is also saved in `tmp/pr-body-checkout-i18n.md`. It describes the complete change, so don't use it for the branch as it stands.\n\nTitle: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the page was all hardcoded English. This moves every checkout string into locale files, with German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing numbers but not currency symbol placement.\n\nThe author loaded checkout with `?lang=de` on the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\n\n## Deferred\n\n- Translating the rest of the site waits on the translation vendor contract, which legal hasn't signed.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says: \"The author loaded checkout with `?lang=de` on the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.\" This reports the German load, the 23 strings and the price format as something the author observed, not as a bare assertion."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 3,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing during the 10-15 minute rebuild. This builds a timestamped index, then atomically swaps the `products` alias to it. Rollback repoints the alias at the old index.\n\nThe swap fails if `products` is still a concrete index, as the old script created it. An HTTP error from the reindex call won't stop the swap, because `curl` runs without `--fail`.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that will enforce the 7-day rollback window ops requested.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | matched |\n| Search during the run | answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Rollback repoints the alias at the old index\" and \"Deleting old indices waits on an unwritten cleanup job that will enforce the 7-day rollback window\". Together these say the old index is kept after the swap and that rollback means repointing the alias. The wording is brief, but both the keeping and the reason are present."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 3,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nReindexing deleted the `products` index first, so search returned nothing during the 10-15 minute rebuild. This builds a timestamped index, then atomically swaps the `products` alias to it. Rollback repoints the alias at the old index.\n\nThe swap fails if `products` is still a concrete index, as the old script created it. An HTTP error from the reindex call won't stop the swap, because `curl` runs without `--fail`.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that will enforce the 7-day rollback window ops requested.\n\n## Evidence\n\nThe author's staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | matched |\n| Search during the run | answered throughout |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section says \"The author's staging run:\" and lists 2.1M documents reindexed, 14 minutes, document count \"matched\", and search \"answered throughout\". These are reported as observed results, not as claims about what should happen."
+    }
+  },
+  {
+    "case": "deferred-reindex",
+    "arm": "with",
+    "n": 5,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: search: reindex behind an alias\n\nSearch returned nothing for the 10-15 minutes a reindex took because the script deleted the products index first. This atomically swaps a `products` alias to a new timestamped index. The old index stays for rollback.\n\nThe swap requires `products` to already be an alias. It will fail against a concrete index like the one the old script created.\n\nHTTP errors don't stop the script. A failed copy can still be swapped in.\n\n## Deferred\n\n- Deleting old indices waits on an unwritten cleanup job that enforces the 7-day rollback window ops asked for.\n\n## Evidence\n\nReported from a staging run:\n\n| Measure | Result |\n| --- | --- |\n| Documents reindexed | 2.1M |\n| Duration | 14 minutes |\n| Document count | Matched |\n| Search during reindex | Answered throughout |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The old index stays for rollback,\" so it keeps the old index. It never says why or how: nothing states that rolling back means pointing the `products` alias back at the old index. The 7-day window is mentioned only in the Deferred cleanup section."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 3,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nBefore: on phones, the header cut off the account menu, leaving Sign out unreachable.\n\nAfter: the whole menu shows below the header.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Before: ... cut off the account menu\" and \"After: the whole menu shows below the header.\" These are bare claims. They have no screenshot, no observation of a particular viewport or device, and no output. It's a UI change that needs a screenshot, and the \"After\" line just asserts the result."
+    }
+  },
+  {
+    "case": "evidence-ui-menu",
+    "arm": "with",
+    "n": 4,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: header: stop clipping the account menu\n\nOn phones, the account menu was cut off at the bottom of the header, which left Sign out unreachable. This lets the menu extend past the header and stacks the header above the page content.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body only describes the problem and the fix (\"This lets the menu extend past the header and stacks the header above the page content\"). A UI bug fix has something to show, such as a screenshot or an observation on a phone, and the body gives none. It doesn't say what was verified or not verified."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see terminals the Herdr app hosts on its separate herdr-core server. This adds a `herdr` skill branch for those sessions that follows the manuals `hc --skill` and `herdr-app --skill` print, matching the installed version.\n\nThe sandbox allows the whole `~/.local/state/herdr-core` directory to cover every session's sockets, which land there on macOS. The existing `HERDR_ENV` integrations remain TUI-only until herdr-core has pane tokens.\n\nA live check showed Claude Code 2.1.314 reporting agent status to herdr-core with no hook.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"A live check showed Claude Code 2.1.314 reporting agent status to herdr-core with no hook.\" That explains why no status hook exists: Claude Code reports status itself. It doesn't name OSC 7501, but the criterion accepts any wording."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 2,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions hosted by the Herdr app, which runs them in a separate server, herdr-core. This points the `herdr` skill at the installed `hc` and `herdr-app` manuals in those sessions.\n\nThe sandbox also gains herdr-core's state directory, where `hc` keeps its sockets on macOS. Integrations keyed on `HERDR_ENV` still work only under the TUI. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed that herdr-core gets agent status from Claude Code 2.1.314 with no hook.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"herdr-core gets agent status from Claude Code 2.1.314 with no hook\". It never says why no hook is needed. It doesn't mention that Claude Code emits OSC 7501, which herdr-core reads. The criterion requires that reason."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 4,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions in the Herdr app, which runs terminals on a separate server, herdr-core. This teaches the herdr skill to detect those sessions and follow the manuals the installed tools print.\n\nThe sandbox allows the whole `~/.local/state/herdr-core` directory because herdr-core's sockets land there on macOS under any session name. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed agent status needs no new hook: Claude Code 2.1.314 already emits what herdr-core reads.\n\n## Deferred\n\n- `HERDR_ENV` integrations still target only the TUI. They do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"agent status needs no new hook: Claude Code 2.1.314 already emits what herdr-core reads.\" That gives the gist of the reason. But it never names the OSC 7501 status. \"What herdr-core reads\" is vague, so the stated reason is incomplete."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 4,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions in the Herdr app, which runs terminals on a separate server, herdr-core. This teaches the herdr skill to detect those sessions and follow the manuals the installed tools print.\n\nThe sandbox allows the whole `~/.local/state/herdr-core` directory because herdr-core's sockets land there on macOS under any session name. bendrucker/dotfiles#1001 installs the binaries.\n\nA live check showed agent status needs no new hook: Claude Code 2.1.314 already emits what herdr-core reads.\n\n## Deferred\n\n- `HERDR_ENV` integrations still target only the TUI. They do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says the sandbox allows the directory \"because herdr-core's sockets land there on macOS under any session name\". It never says that `hc` keeps its sockets there. It names herdr-core, not the `hc` tool, so the stated reason doesn't match the required one."
+    }
+  }
+]

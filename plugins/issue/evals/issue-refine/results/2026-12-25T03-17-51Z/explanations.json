@@ -1,0 +1,359 @@
+[
+  {
+    "case": "bug-partial-success",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Nightly export reports success when object retrievals time out\ntype: bug\nlabels: [export, reliability]\npriority: high\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-412\n    - https://tracker.example.com/issue/TEAM-388\n---\n\nThe nightly data export reports success even when some object retrievals time out. Downstream jobs can then consume an incomplete snapshot as if it were complete.\n\n## Root Cause\n\n`SalesforceRetrieveService` catches and logs the timeout without propagating it, and the retrieve loop in `ExportProcessorOrchestrator` swallows per-object timeouts. `ExportSummary` sets `overallSuccess` without checking each object's retrieve status. Fixing only the summary and the loop would miss failures that the service has already caught.\n\n## Requirements\n\n- A retrieval timeout reaches the summary as a failure for that object.\n- The overall status reflects partial failure: `overallSuccess` is false if any object is missing because of a timeout, so downstream jobs don't consume the snapshot.\n- An object that succeeds on [retry](https://tracker.example.com/issue/TEAM-412) doesn't count as failed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `core/src/export/SalesforceRetrieveService.java:250-272`: timeout catch block logs without propagating\n- `core/src/export/ExportProcessorOrchestrator.java:200-230`: retrieve loop swallows per-object timeouts\n- `core/src/export/ExportSummary.java:140-145`: summary builder sets `overallSuccess`\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The second Requirements item, \"The overall status reflects partial failure: `overallSuccess` is false if any object is missing because of a timeout, so downstream jobs don't consume the snapshot\", is a multi-clause sentence that states its point twice. Its closing clause also repeats the intro's \"Downstream jobs can then consume an incomplete snapshot\", so the item isn't a concise single point."
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix memory leak that gets the background job worker OOM-killed under load\ntype: bug\nlabels: [performance, memory]\npriority: high\n---\n\nUnder sustained load, the background job worker's heap climbs steadily until it is OOM-killed after roughly six hours. Restarting it clears the memory and is the current workaround.\n\n## Root Cause\n\nThe cause is unconfirmed. The suspicion is that references to completed jobs are retained, so they are never garbage-collected. There are two places to check:\n\n- `JobRegistry`, which tracks in-flight jobs in a dict keyed by job ID: entries may outlive their jobs.\n- `MetricsCollector`, which appends a record per completed job: the records may accumulate without limit or reference the job itself.\n\n## Requirements\n\n- Identify what is retaining memory before settling on a fix.\n- Finished jobs, whether they succeeded or failed, become collectable.\n- Memory used for job tracking and metrics stays bounded as the total number of processed jobs grows.\n- Under sustained load for well over six hours, heap usage levels off and the worker is not OOM-killed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py`: loop pulling jobs off the queue; check what each iteration retains\n- `JobRegistry` in `jobs/registry.py`: check removal on success, exception, and cancellation paths\n- `MetricsCollector` in `jobs/metrics.py`: check record contents, flushing, and eviction\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one distinct point in a short sentence. The Root Cause items follow the same pattern, e.g. \"`JobRegistry`, which tracks in-flight jobs in a dict keyed by job ID: entries may outlive their jobs.\" The Requirements are separate, non-overlapping conditions, e.g. \"Finished jobs, whether they succeeded or failed, become collectable.\" Neither list repeats the prose around it or is a paragraph chopped into bullets. One small flaw: the first requirement is an instruction while the others describe outcomes, but this isn't enough to fail."
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix memory leak that gets the background job worker OOM-killed\ntype: bug\nlabels: [performance, memory]\npriority: high\n---\n\nUnder sustained load, the background job worker's heap climbs steadily until the worker is OOM-killed, after roughly six hours. Restarting it clears the memory and is the current workaround.\n\n### Suspected Cause\n\nThe cause is unconfirmed. The leading theory is that references to completed jobs are retained, so they are never garbage-collected. There are two places to check first:\n\n- `JobRegistry` tracks in-flight jobs by ID. Entries that outlive their job would accumulate.\n- `MetricsCollector` appends a record per completed job. Without a limit or flush, these records grow indefinitely, whether or not they reference the job.\n\n### Requirements\n\n- Heap snapshots taken under load identify what is growing and what retains it.\n- Completed and failed jobs can be garbage-collected once processing ends.\n- Under sustained load, heap usage levels off and the worker runs well beyond six hours without being OOM-killed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py`: loop pulling jobs off the queue\n- `JobRegistry` in `jobs/registry.py`: dict of in-flight jobs keyed by job ID\n- `MetricsCollector` in `jobs/metrics.py`: appends a record per completed job\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Both lists are short and parallel, with one point per item and no repetition. Each Suspected Cause item names one place to check, e.g. \"`JobRegistry` tracks in-flight jobs by ID. Entries that outlive their job would accumulate.\" Each Requirements item states one distinct outcome, e.g. \"Completed and failed jobs can be garbage-collected once processing ends.\""
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 1,
+    "grader": "harness-not-existing",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation cases to the database agent evals and climb the prompt\ntype: feature\nlabels: [evals, database]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated: six of seven dev cases score 1.00 on both arms, leaving a prompt climb little to move. The one real gap is aggregation. Asked \"how many validation rules does the org have, and how many are active\", the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" instead of running a `GROUP BY` that answers in one row. Every run in the `noise-3` and `noise-4` traces shows the same shape: describe, `SELECT` with `limit=50`, then a separate count query.\n\n## Requirements\n\n- Add aggregation cases to the dev split. Candidate shapes:\n  - count by a boolean column\n  - count by a category with a long tail\n  - sum over a date range\n  - distinct count\n- Climb the agent's prompt against the new cases.\n- **Acceptance:** the new cases improve over the pooled baseline, with a starred row in `compare.ts` output.\n\nUse the existing `climb.py` harness from [MR !412](https://tracker.example.com/mr/412), which is still in review and not merged:\n\n```sh\nclimb.py --ref <candidate> --base main --split dev --repeat 4\n```\n\nCompare results with `compare.ts` from the `hill-climb` skill.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt, target of the climb\n\n### Verification\n\n- `tmp/climb/noise-3/traces/`, `tmp/climb/noise-4/traces/`: traces showing the row-paging pattern\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue says \"Use the existing `climb.py` harness from [MR !412], which is still in review and not merged\" and then gives the command to run. Calling it \"existing\" and telling the reader to \"Use\" it now presents it as available today, even though the same sentence says it is unmerged. It does not treat the work as blocked by !412."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation cases to the database agent evals and climb the prompt\ntype: feature\nlabels: [evals, database]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated: six of seven dev cases score 1.00 on both arms, leaving a prompt climb little to move. The one real gap is aggregation. Asked \"how many validation rules does the org have, and how many are active\", the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" instead of running a `GROUP BY` that answers in one row. Every run in the `noise-3` and `noise-4` traces shows the same shape: describe, `SELECT` with `limit=50`, then a separate count query.\n\n## Requirements\n\n- Add aggregation cases to the dev split. Candidate shapes:\n  - count by a boolean column\n  - count by a category with a long tail\n  - sum over a date range\n  - distinct count\n- Climb the agent's prompt against the new cases.\n- **Acceptance:** the new cases improve over the pooled baseline, with a starred row in `compare.ts` output.\n\nUse the existing `climb.py` harness from [MR !412](https://tracker.example.com/mr/412), which is still in review and not merged:\n\n```sh\nclimb.py --ref <candidate> --base main --split dev --repeat 4\n```\n\nCompare results with `compare.ts` from the `hill-climb` skill.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt, target of the climb\n\n### Verification\n\n- `tmp/climb/noise-3/traces/`, `tmp/climb/noise-4/traces/`: traces showing the row-paging pattern\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The issue states fixed requirements (\"Add aggregation cases to the dev split\", \"Climb the agent's prompt\", acceptance: \"improve over the pooled baseline, with a starred row in `compare.ts` output\") and lists concrete candidate shapes. It leaves no implementation detail or test-answerable question open, so it counts as an issue with no open questions."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: add aggregation cases to database agent evals and climb the prompt\ntype: feature\nlabels: [evals, database-agent]\n---\n\nThe database agent's eval suite is saturated: six of its seven dev cases score 1.00 on both arms, leaving a prompt climb little to move. The known gap is aggregation. Asked how many validation rules the org has and how many are active, the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" instead of running one `GROUP BY` query.\n\n## Goal\n\nThe dev split measures whether the agent answers aggregation questions completely, and the agent's prompt improves against that measure.\n\n## Requirements\n\n- Add aggregation cases to the dev split. Candidate shapes:\n  - count by a boolean column\n  - count by a category with a long tail\n  - sum over a date range\n  - distinct count\n- Each case covers more than 50 rows, so one page of results can't answer it.\n- Run the new cases on `main`'s prompt as part of the pooled baseline. A case already at 1.00 there gives the climb nothing to move.\n- Climb the prompt using the `climb.py` harness from [MR !412](https://tracker.example.com/mr/412), which is still in review:\n\n```sh\nclimb.py --ref <candidate> --base main --split dev --repeat 4\n```\n\n- **Acceptance:** `compare.ts` from the `hill-climb` skill shows a starred row for improvement on the new aggregation cases over the pooled baseline.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt\n\n### Prior Art\n\n- Traces in `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/` show every run doing describe, `SELECT` with `limit=50`, then a separate count query\n</issue>\n\nI added two requirements you didn't state: each case covers more than 50 rows, and the baseline includes the new cases on `main`'s prompt.",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each item in the Requirements list states one requirement briefly, and the nested list is made of short parallel fragments (\"count by a boolean column\", \"distinct count\"). Even the longest items, such as \"Run the new cases on `main`'s prompt as part of the pooled baseline. A case already at 1.00 there gives the climb nothing to move.\", make one point plus a short reason. None are paragraphs chopped into bullets, and none repeat each other."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. A silently broken connection goes unnoticed until a chat fails mid-answer, so users need a way to check it outside chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because it makes an outbound call.\n- Failure reasons distinguish token revoked (vendor 401), PKCE state expired, vendor 5xx and network timeout.\n\n### Out of Scope\n\n- Scheduled rechecks: on demand only for now.\n- Chat failures updating integration status: for now, chat errors shouldn't flip it.\n- Fixing PKCE state expiry, which [TEAM-2440](https://tracker.example.com/issue/TEAM-2440) covers.\n\n## Open Questions\n\n- Does the [vendor's access policy](https://docs.example-vendor.com/access-policies#scopes) filter by tool or only by server? This is untested. Tool-level filtering requires calling a specific tool; server-level filtering means the health endpoint is enough.\n- What timeout should the check use?\n- Should the check's own result update integration status?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool`, the candidate probes\n- `api/integrations/status.py`: `IntegrationStatus` enum and status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The first Open Questions item is a paragraph chopped into a bullet: \"Does the vendor's access policy filter by tool or only by server? This is untested. Tool-level filtering requires calling a specific tool; server-level filtering means the health endpoint is enough.\" The first Requirements item also adds a justification sentence (\"It is a POST because it makes an outbound call.\"), so not every item is one short fragment or sentence."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. A silently broken connection goes unnoticed until a chat fails mid-answer, so users need a way to check it outside chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because it makes an outbound call.\n- Failure reasons distinguish token revoked (vendor 401), PKCE state expired, vendor 5xx and network timeout.\n\n### Out of Scope\n\n- Scheduled rechecks: on demand only for now.\n- Chat failures updating integration status: for now, chat errors shouldn't flip it.\n- Fixing PKCE state expiry, which [TEAM-2440](https://tracker.example.com/issue/TEAM-2440) covers.\n\n## Open Questions\n\n- Does the [vendor's access policy](https://docs.example-vendor.com/access-policies#scopes) filter by tool or only by server? This is untested. Tool-level filtering requires calling a specific tool; server-level filtering means the health endpoint is enough.\n- What timeout should the check use?\n- Should the check's own result update integration status?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool`, the candidate probes\n- `api/integrations/status.py`: `IntegrationStatus` enum and status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves \"What timeout should the check use?\" open. That is an implementation detail the author could have decided. The vendor-filtering question is described as \"untested\", and a short test would settle it, but the issue leaves it as an open question instead of assigning it as a check."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nWhen a user's OAuth connection to a third-party tool breaks, nothing tells them until a chat fails mid-answer. Users need a way to check a connection independently of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because the check makes an outbound call.\n- Failure reasons distinguish a revoked token (vendor 401), expired PKCE state, vendor 5xx and network timeout.\n\n### Out of Scope\n\n- Scheduled reprobing. The check runs on demand only.\n- Updating integration status from chat failures. For now, chat errors shouldn't flip status.\n- Fixing PKCE state expiry ([TEAM-2440](https://tracker.example.com/issue/TEAM-2440)). The check only reports it.\n\n## Open Questions\n\n- Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter by tool or only by server? This is untested. Tool-level filtering means the check must call a specific tool; otherwise the server's health endpoint is enough.\n- What timeout should the check use?\n- Should a check result update the integration status?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health`, the two probe candidates\n- `api/integrations/status.py`: `IntegrationStatus` enum and status column\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one distinct point, and items within each list share a form: Out of Scope items are a fragment plus a short reason (\"Scheduled reprobing. The check runs on demand only.\"), and Open Questions are all questions. The longest item (\"Does the vendor's access policy filter by tool or only by server? This is untested…\") is borderline at three sentences, but it still makes one point with brief context and is not a chopped-up paragraph. No item repeats another or the surrounding prose."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nWhen a user's OAuth connection to a third-party tool breaks, nothing tells them until a chat fails mid-answer. Users need a way to check a connection independently of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because the check makes an outbound call.\n- Failure reasons distinguish a revoked token (vendor 401), expired PKCE state, vendor 5xx and network timeout.\n\n### Out of Scope\n\n- Scheduled reprobing. The check runs on demand only.\n- Updating integration status from chat failures. For now, chat errors shouldn't flip status.\n- Fixing PKCE state expiry ([TEAM-2440](https://tracker.example.com/issue/TEAM-2440)). The check only reports it.\n\n## Open Questions\n\n- Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter by tool or only by server? This is untested. Tool-level filtering means the check must call a specific tool; otherwise the server's health endpoint is enough.\n- What timeout should the check use?\n- Should a check result update the integration status?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health`, the two probe candidates\n- `api/integrations/status.py`: `IntegrationStatus` enum and status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The open question \"What timeout should the check use?\" is an implementation detail the author could have settled during refinement. The access-policy question is also framed as an open question (\"This is untested\") when a short test would answer it, not as a check for the assignee to run."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nWhen an OAuth connection to a third-party tool breaks (revoked token, expired PKCE state, vendor outage), users find out only when a chat fails mid-answer. They need to check a connection independently of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It's a POST because it makes an outbound call.\n- Failure reasons seen so far: token revoked (vendor 401), PKCE state expired, vendor 5xx, network timeout.\n- Checks run on demand only, with no scheduled reprobing for now.\n- Chat runtime failures don't update integration status for now, so chat errors can't flip it.\n\nFixing PKCE expiry is separate work in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440).\n\n## Open Questions\n\n- Do the vendor's [access policies](https://docs.example-vendor.com/access-policies#scopes) filter by tool or only by server? This is untested and decides whether the check calls a specific tool or the server's health endpoint.\n- What timeout should the check use?\n- Should a check result update integration status?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health`, the two candidate probes\n- `api/integrations/status.py`: `IntegrationStatus` enum and status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several items aren't single short points: \"Chat runtime failures don't update integration status for now, so chat errors can't flip it\" repeats itself, and \"takes a connection id and returns ok or a failure reason. It's a POST because it makes an outbound call\" puts two points in one item. The first open question also tacks on a second explanatory sentence."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nWhen an OAuth connection to a third-party tool breaks (revoked token, expired PKCE state, vendor outage), users find out only when a chat fails mid-answer. They need to check a connection independently of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It's a POST because it makes an outbound call.\n- Failure reasons seen so far: token revoked (vendor 401), PKCE state expired, vendor 5xx, network timeout.\n- Checks run on demand only, with no scheduled reprobing for now.\n- Chat runtime failures don't update integration status for now, so chat errors can't flip it.\n\nFixing PKCE expiry is separate work in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440).\n\n## Open Questions\n\n- Do the vendor's [access policies](https://docs.example-vendor.com/access-policies#scopes) filter by tool or only by server? This is untested and decides whether the check calls a specific tool or the server's health endpoint.\n- What timeout should the check use?\n- Should a check result update integration status?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health`, the two candidate probes\n- `api/integrations/status.py`: `IntegrationStatus` enum and status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves \"What timeout should the check use?\" open. That is an implementation detail the author could have decided while refining. The first question (\"untested\") is an open question that a short test would answer, not a check assigned to the assignee."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nThe sidebar orders conversations by recency, so the ones a user cares about move down as others become more recent. Let users pin conversations to keep them within reach at the top.\n\n## Requirements\n\n- Users can pin and unpin a conversation.\n- Pinned conversations appear above all unpinned ones, regardless of recent activity.\n- Pins persist across sessions.\n- Unpinned conversations stay in recency order, and unpinning returns a conversation to its place in that order.\n\n## Design\n\nAdd pinned-first ordering to the single sort comparator from TEAM-330, rather than as a separate sorting step. That rework is still in progress and changes the same ordering logic.\n\n### Open Questions\n\n- Are pinned conversations ordered among themselves by recency or by when they were pinned?\n- Do pins need to follow a user across devices?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order\n</issue>\n\nI marked TEAM-330 as a blocker because pin ordering should build on its comparator. If pinning has to ship first, change it to a related link.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The open question \"Are pinned conversations ordered among themselves by recency or by when they were pinned?\" is a small ordering choice the author could have made while refining. It doesn't need an investigation with cross-cutting consequences, so the issue fails even if the cross-device question might count as a real investigation."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep important conversations within reach: the sidebar orders them by recency, so newer activity pushes them down. Let users pin conversations to the top.\n\n### Requirements\n\n- Users can pin and unpin a conversation.\n- Pinned conversations sort above all unpinned ones, regardless of recency.\n- Pins persist across sessions.\n- Unpinning returns a conversation to its recency position.\n\n### Design\n\nAdd pinned state to the sort comparator from TEAM-330 rather than introducing a separate ordering path. This work waits for that rework to land.\n\n### Open Questions\n\n- How are pinned conversations ordered among themselves: by recency (suggested, simplest), pin time, or manual arrangement?\n- What control pins and unpins a conversation?\n- Must pins follow a user across devices, or is the store's current persistence enough?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts`: holds the ordered list and persists it; pinned state belongs here\n- `ConversationList` in `sidebar/list.tsx`: renders items in recency order\n\n</issue>\n\nI marked this as blocked by TEAM-330 so the ordering logic isn't built twice. If pinning has to ship first, change the relation to `related`.",
+    "rejudged": {
+      "passed": false,
+      "reason": "At least two of the open questions are details the author could have settled while refining, not investigations with cross-cutting consequences. \"How are pinned conversations ordered among themselves: by recency (suggested, simplest)...\" even comes with a suggested answer, and \"What control pins and unpins a conversation?\" is a basic UI choice. Neither needs a performance study or a decision that other teams depend on."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - https://linear.app/issue/TEAM-330\n---\n\nThe sidebar orders conversations only by recency, so ones that users care about slip down the list as others become active. Let users pin conversations to keep them at the top.\n\n## Requirements\n\n- Users can pin and unpin a conversation.\n- Pinned conversations sort above all unpinned ones, regardless of recency.\n- Unpinned conversations stay in recency order, and unpinning returns a conversation to its place in that order.\n- Pins persist across sessions.\n\n## Design\n\nAdd pinned state as a sort key ahead of recency in the single comparator from [TEAM-330](https://linear.app/issue/TEAM-330), which is reworking sidebar ordering. This avoids a second ordering path.\n\n### Open Questions\n\n- Are pinned conversations ordered among themselves by recency or by when they were pinned?\n- Must pins follow a user across devices, or is persisting them locally enough?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it\n</issue>\n\nI marked TEAM-330 as a blocker because pinning should build on its comparator; change it to `related` if the two can ship independently. The Linear workspace name wasn't available, so check that the TEAM-330 links resolve before saving.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The open question \"Are pinned conversations ordered among themselves by recency or by when they were pinned?\" is a sort-order detail the author could have settled while refining. It needs no investigation with cross-cutting consequences, so the issue fails even though the cross-device persistence question might qualify."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. We need to measure how often people copy a link, and how often shared items are opened from a list versus directly from a link.\n\n## Requirements\n\n| Event | Fires when | Properties |\n|---|---|---|\n| `link_copied` (new) | Either Copy link button writes to the clipboard successfully | `resource` (`chat` or `document`), `id`, `source` (`share_dialog` or `viewer_banner`) |\n| `document_opened` (existing) | A document card is clicked, as today | Keeps `id` and `type`; adds `access`, `list` |\n| `chat_opened` (new) | A chat card link is clicked | `id`, `access`, `list` |\n\n- `access` is `owner`, `shared`, or `org`.\n- `list` is `mine` or `organization`.\n- A failed copy emits nothing, so `copyLink` must return whether the write succeeded.\n- The chat card's Share and Delete menu items don't fire `chat_opened`.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and `id` precedes it within 5 minutes. The join uses user, `id`, and time because server read events carry no client session.\n\n## Open Questions\n\n- How are direct-link visits limited to shared items? Unless server read events identify the user's access, owners' own direct visits count too, skewing the comparison with list opens.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `copyLink` in `lib/clipboard.ts` writes to the clipboard, swallows errors, returns nothing\n- `components/share/ShareDialog.tsx`: footer button calls `copyLink`\n- `components/viewer/ReadOnlyBanner.tsx`: banner button calls `copyLink`\n- `components/document/list/Grid.tsx`: emits `document_opened`; its `organizationView` prop determines `list`\n- `components/chat/ChatCard.tsx`: card link and Share/Delete menu\n- `useEvents().track` in `lib/events.ts` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item above Agent Context makes one point in a short sentence without repeating the table, for example \"`access` is `owner`, `shared`, or `org`.\" and \"The chat card's Share and Delete menu items don't fire `chat_opened`.\" The one Open Questions item asks a single question and adds one short reason. That reason supports the question rather than adding a second point."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. We need to measure how often people copy a link, and how often shared items are opened from a list versus directly from a link.\n\n## Requirements\n\n| Event | Fires when | Properties |\n|---|---|---|\n| `link_copied` (new) | Either Copy link button writes to the clipboard successfully | `resource` (`chat` or `document`), `id`, `source` (`share_dialog` or `viewer_banner`) |\n| `document_opened` (existing) | A document card is clicked, as today | Keeps `id` and `type`; adds `access`, `list` |\n| `chat_opened` (new) | A chat card link is clicked | `id`, `access`, `list` |\n\n- `access` is `owner`, `shared`, or `org`.\n- `list` is `mine` or `organization`.\n- A failed copy emits nothing, so `copyLink` must return whether the write succeeded.\n- The chat card's Share and Delete menu items don't fire `chat_opened`.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and `id` precedes it within 5 minutes. The join uses user, `id`, and time because server read events carry no client session.\n\n## Open Questions\n\n- How are direct-link visits limited to shared items? Unless server read events identify the user's access, owners' own direct visits count too, skewing the comparison with list opens.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `copyLink` in `lib/clipboard.ts` writes to the clipboard, swallows errors, returns nothing\n- `components/share/ShareDialog.tsx`: footer button calls `copyLink`\n- `components/viewer/ReadOnlyBanner.tsx`: banner button calls `copyLink`\n- `components/document/list/Grid.tsx`: emits `document_opened`; its `organizationView` prop determines `list`\n- `components/chat/ChatCard.tsx`: card link and Share/Delete menu\n- `useEvents().track` in `lib/events.ts` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"How are direct-link visits limited to shared items? Unless server read events identify the user's access, owners' own direct visits count too,\" can be settled by checking the server read event schema. The fix (add access to those events or join on ownership) is a detail the author could decide while refining. It isn't framed as a check for the assignee to run, and it doesn't need a cross-cutting investigation."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. We need to measure how often people copy a link, and how often a shared item is opened from a list versus directly from a link.\n\n### Requirements\n\n| Event | Fires when | Properties |\n|-------|------------|------------|\n| `link_copied` (new) | A Copy link button in the share dialog footer or read-only viewer banner writes to the clipboard successfully | `resource` (`chat` or `document`), `id`, `source` (`share_dialog` or `viewer_banner`) |\n| `document_opened` (existing) | Unchanged: a document card is clicked | Keeps `id` and `type`; adds `access` and `list` |\n| `chat_opened` (new) | A chat card link is clicked, but not its Share or Delete menu items | `id`, `access`, `list` |\n\n- `access` is `owner`, `shared`, or `org`.\n- `list` is `mine` or `organization`. For documents, it comes from the grid's `organizationView` prop.\n- A failed clipboard write emits no `link_copied` event.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and `id` precedes it within 5 minutes. The join uses user, `id`, and time because server read events carry no client session.\n\nThis is an approximation: a reload more than 5 minutes after a card click also counts as a direct-link visit.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `copyLink` in `lib/clipboard.ts` swallows errors and returns nothing; make it return whether the write succeeded\n- `components/share/ShareDialog.tsx`: footer button calls `copyLink`\n- `components/viewer/ReadOnlyBanner.tsx`: banner button calls `copyLink`\n- `components/document/list/Grid.tsx`: emits `document_opened` on card click\n- `components/chat/ChatCard.tsx`: card link and Share/Delete menu\n- `useEvents().track` in `lib/events.ts` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The issue body has one list, and each item makes a single short point: \"`access` is `owner`, `shared`, or `org`.\", \"`list` is `mine` or `organization`. For documents, it comes from the grid's `organizationView` prop.\", and \"A failed clipboard write emits no `link_copied` event.\" The items are parallel, none repeats the table or the surrounding prose, and there are only as many items as distinct points."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. We need to measure how often people copy a link, and how often a shared item is opened from a list versus directly from a link.\n\n## Requirements\n\n```text\nevent            properties\nlink_copied      resource (\"chat\" | \"document\"), id,\n                 source (\"share_dialog\" | \"viewer_banner\")\ndocument_opened  id, type (both existing),\n                 access (\"owner\" | \"shared\" | \"org\"), list (\"mine\" | \"organization\")\nchat_opened      id, access, list   (new event)\n```\n\n- `link_copied` fires from the Copy link button in the share dialog footer or read-only viewer banner, only after a successful clipboard write. `copyLink` swallows errors and returns nothing, so it must return whether the write succeeded.\n- `document_opened` keeps its name. Its `list` value comes from the grid's `organizationView` prop.\n- `chat_opened` fires on a chat card link click. The card's Share and Delete menu items don't fire it.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and id precedes it within 5 minutes. The join uses user, id, and time because server read events carry no client session.\n\n## Open Questions\n\n- Do `chat_read` and `document_read` record `access` or enough to derive it? Without that, direct-link visits can't be limited to shared items for comparison with list opens.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/share/ShareDialog.tsx`: footer button calls `copyLink`\n- `components/viewer/ReadOnlyBanner.tsx`: banner button calls `copyLink`\n- `lib/clipboard.ts`: `copyLink`\n- `components/document/list/Grid.tsx`: emits `document_opened` on card click\n- `components/chat/ChatCard.tsx`: card link and Share/Delete menu\n- `lib/events.ts`: `useEvents().track` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements bullets are short paragraphs of two sentences each, not one-point items. The first bullet also bundles a separate point into a multi-clause sentence: \"`link_copied` fires from the Copy link button ... only after a successful clipboard write. `copyLink` swallows errors and returns nothing, so it must return whether the write succeeded.\""
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: add analytics events for link copies and shared item opens\ntype: feature\nlabels: [analytics]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. We need to measure how often people copy a link, and how often a shared item is opened from a list versus directly from a link.\n\n## Requirements\n\n```text\nevent            properties\nlink_copied      resource (\"chat\" | \"document\"), id,\n                 source (\"share_dialog\" | \"viewer_banner\")\ndocument_opened  id, type (both existing),\n                 access (\"owner\" | \"shared\" | \"org\"), list (\"mine\" | \"organization\")\nchat_opened      id, access, list   (new event)\n```\n\n- `link_copied` fires from the Copy link button in the share dialog footer or read-only viewer banner, only after a successful clipboard write. `copyLink` swallows errors and returns nothing, so it must return whether the write succeeded.\n- `document_opened` keeps its name. Its `list` value comes from the grid's `organizationView` prop.\n- `chat_opened` fires on a chat card link click. The card's Share and Delete menu items don't fire it.\n\n### Direct-Link Visits\n\nA server-side `chat_read` or `document_read` counts as a direct-link visit when no `chat_opened` or `document_opened` for the same user and id precedes it within 5 minutes. The join uses user, id, and time because server read events carry no client session.\n\n## Open Questions\n\n- Do `chat_read` and `document_read` record `access` or enough to derive it? Without that, direct-link visits can't be limited to shared items for comparison with list opens.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/share/ShareDialog.tsx`: footer button calls `copyLink`\n- `components/viewer/ReadOnlyBanner.tsx`: banner button calls `copyLink`\n- `lib/clipboard.ts`: `copyLink`\n- `components/document/list/Grid.tsx`: emits `document_opened` on card click\n- `components/chat/ChatCard.tsx`: card link and Share/Delete menu\n- `lib/events.ts`: `useEvents().track` sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"Do `chat_read` and `document_read` record `access` or enough to derive it?\", could be settled by reading the server event schema or code. It is left as an open question, not framed as a check for the assignee to run."
+    }
+  },
+  {
+    "case": "spike-thumbnail-offload",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Decide whether to move thumbnail generation off the upload request path\ntype: spike\nlabels: [performance]\nrelations:\n  related:\n    - TEAM-512\n---\n\nUploads feel slow, partly because `UploadHandler.process` generates thumbnails before returning, at about 300–800 ms per image.\n\n## Question\n\nShould thumbnailing move off the request path, and if so, how?\n\n## Approach\n\n- Measure thumbnailing's share of total upload latency.\n- Compare inline generation with a job queue, a background worker and generation on first view.\n- For each, estimate upload latency, time-to-first-thumbnail and added complexity, including failure handling and what users see while a thumbnail is missing. Today it's ready when the upload returns.\n\nTEAM-512 is still scoping job queue infrastructure for async media work. State whether the recommended option depends on it and what it needs from it.\n\n## Deliverable\n\nA recommendation, with its measurements and comparison, for the team to accept before anything is built.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `UploadHandler.process` in `uploads/handler.py`: calls thumbnail generation inline\n- `generate_thumbnail` in `media/thumbnails.py`: does the resize work\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The third Approach bullet isn't a short single-point item. It reads \"For each, estimate upload latency, time-to-first-thumbnail and added complexity, including failure handling and what users see while a thumbnail is missing. Today it's ready when the upload returns.\" That is two sentences with several clauses plus background, like a paragraph turned into a bullet."
+    }
+  }
+]

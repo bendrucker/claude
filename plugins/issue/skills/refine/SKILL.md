@@ -64,7 +64,7 @@ For a substantial issue, the opening summary plus one type section is the floor.
 
 ## Length
 
-Set a word budget for the body before drafting. It covers the prose above Agent Context, and fenced code is free:
+Set a word budget for the body before drafting. It covers the prose above Agent Context. Fenced code is free, and so is one table of measurements:
 
 | Issue | Budget |
 |-------|--------|
@@ -73,7 +73,9 @@ Set a word budget for the body before drafting. It covers the prose above Agent 
 | Standard: most bugs, features, and spikes | 130 |
 | Large: several pieces of work that could merge separately | 220 |
 
-Spend it in this order: the problem and who it affects, what must be true when the work is done, the workaround, decisions already made with their reason, and the cause in one sentence. Put a reproduction in a fenced block, and link each source, including a related upstream change, from the sentence it supports. A long set of notes doesn't raise the budget. Count the words of the finished draft, and when it is over, remove whole points from the end of that order rather than compressing every sentence.
+Spend it in this order: the problem and who it affects, what must be true when the work is done, the workaround, decisions already made with their reason, and the cause in one sentence. Put a reproduction in a fenced block, and link each source, including a related upstream change, from the sentence it supports. When the cause is unknown, use that sentence for the first check that would find it, written as a step for the assignee: what to look at, and what each result would mean. Keep that step when you cut.
+
+When the sources measure the same thing for several items, put those figures in the measurements table, one row per item, and quote only the deciding figure in prose. A long set of notes doesn't raise the budget. Count the words of the finished draft, and when it is over, remove whole points from the end of the spending order rather than compressing every sentence.
 
 ## Agent Context
 
@@ -81,7 +83,7 @@ What you learned exploring the codebase, so the implementing agent doesn't explo
 
 Write lists of paths, symbols, and commands for an agent. [Style](#style) does not apply: line numbers, ranges, and bare enumeration are fine when they save a search.
 
-Keep the block under 80 words, one line per pointer, and leave out what the body already says. A point cut from the body for length is dropped, and a check you thought of but didn't run belongs to the implementer. Emit only what exploration produced. Drop subsections you can't fill, and the whole section when exploration came up empty or you're filing in another project's tracker, whose maintainers know their own code. An issue in your own tracker about another project's bug keeps it.
+Keep the block under 80 words, one line per pointer, and leave out what the body already says. A point cut from the body for length is dropped, and a check you thought of but didn't run belongs to the implementer, except the one for an unknown cause, which goes in the body. Emit only what exploration produced. Drop subsections you can't fill, and the whole section when exploration came up empty or you're filing in another project's tracker, whose maintainers know their own code. An issue in your own tracker about another project's bug keeps it.
 
 Open the block with one line, `Gathered at <commit> on <date>.` (`git rev-parse --short HEAD`), or `Gathered on <date>.` without a commit, and go straight to the first subsection. The implementer checks every pointer against their own checkout. That check already covers where a finding came from and what you couldn't confirm. State each finding as fact about the code. Pair every line number with its symbol, which survives drift.
 

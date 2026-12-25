@@ -8,7 +8,7 @@ What the user or system observes. Error messages, unexpected behavior, failed op
 
 ### Root Cause
 
-Why this happens. Link to the responsible code. Skip when unknown or self-evident from Symptoms plus a code link.
+Why this happens. Link to the responsible code. When unknown, give the first check that would find it. Skip when self-evident from Symptoms plus a code link.
 
 ### Reproduction
 

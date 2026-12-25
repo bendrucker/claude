@@ -1,0 +1,53 @@
+[
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "I drafted this as a refactor, since build output must not change. I worked from your notes only: the listed files aren't in this directory, and I didn't open the CI cache reference. I added two points you didn't raise: exact-key restores, and inputs the hash might miss.\n\n<issue>\n---\ntitle: key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build cache is keyed on the commit SHA, so nothing is ever restored. On a trial branch, keying each package on its own inputs cut runner time per push from 40.6 to 16.0 minutes.\n\n## Scope\n\n- Each package's key is a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same.\n- Splitting the `mobile` native step, whose inputs change on most pushes, is separate work.\n\n## Input Coverage\n\nA restore must never reuse a build made from different inputs. Check the CI's [key matching rules](https://docs.example-ci.com/cache/keys#matching) for partial matches, and check whether anything outside the hash affects output, such as toolchain version, build scripts or another package's source.\n\n## Validation\n\nRestored output matches a clean build of the same commit, byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Trial branch: a docs-only push restored the other four packages\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list above Agent Context is Scope, with three items that each make one point in one short sentence, e.g. \"Build output stays byte for byte the same.\" The items are not paragraphs broken into bullets and none repeats another. The mixed in-scope and out-of-scope items and the overlap with Validation are minor."
+    }
+  },
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 2,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's build cache on its inputs instead of the commit SHA\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build step keys its cache on the commit SHA. A key never repeats, so nothing is restored. On a trial branch, keying each package on a hash of its own inputs cut total runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\n- Key each package's cache on a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same. Restore only on an exact [key match](https://docs.example-ci.com/cache/keys#matching), and include in the key anything else that can change a package's output.\n- Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile improves less (14.9 to 9.7 median minutes).\n\n## Validation\n\n- A docs-only push restores the other four packages. This passed a manual check on the branch.\n- Each package's restored output matches a clean build byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Median build minutes over 50 pushes to `main`, now → branch: web 11.4 → 2.1, api 7.8 → 1.6, worker 5.2 → 1.4, docs 1.3 → 1.2\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>\n\nI couldn't open the CI cache reference, so check that it supports exact-match restores. The exact-match rule and the coverage of other inputs are my additions, drawn from your byte-for-byte requirement.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The criterion \"Each package's restored output matches a clean build byte for byte\" restates the Scope requirement \"Build output stays byte for byte the same.\" It adds no specific action or case beyond what the requirement already says, so the issue fails. The docs-only push criterion is fine on its own."
+    }
+  },
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's build cache on its inputs instead of the commit SHA\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build step keys its cache on the commit SHA. A key never repeats, so nothing is restored. On a trial branch, keying each package on a hash of its own inputs cut total runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\n- Key each package's cache on a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same. Restore only on an exact [key match](https://docs.example-ci.com/cache/keys#matching), and include in the key anything else that can change a package's output.\n- Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile improves less (14.9 to 9.7 median minutes).\n\n## Validation\n\n- A docs-only push restores the other four packages. This passed a manual check on the branch.\n- Each package's restored output matches a clean build byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Median build minutes over 50 pushes to `main`, now → branch: web 11.4 → 2.1, api 7.8 → 1.6, worker 5.2 → 1.4, docs 1.3 → 1.2\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>\n\nI couldn't open the CI cache reference, so check that it supports exact-match restores. The exact-match rule and the coverage of other inputs are my additions, drawn from your byte-for-byte requirement.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several list items hold more than one point across multiple sentences. For example: \"Build output stays byte for byte the same. Restore only on an exact key match, and include in the key anything else that can change a package's output.\" and \"Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile improves less (14.9 to 9.7 median minutes).\" That is prose broken into bullets, not one short point per item."
+    }
+  }
+]

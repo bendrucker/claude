@@ -1,0 +1,1690 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-25T04:13:47.531Z",
+  "durationSeconds": 65,
+  "costUsd": 0.8849330999999999,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-f7TyAP/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-6",
+    "judgeModel": "claude-opus-5-5",
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "issue",
+        "path": "/srv/claude-eval/hill-climb-f7TyAP/plugins/issue"
+      },
+      {
+        "name": "pull-request",
+        "path": "/srv/claude-eval/hill-climb-f7TyAP/plugins/pull-request"
+      },
+      {
+        "name": "greptile",
+        "path": "/srv/claude-eval/hill-climb-f7TyAP/plugins/greptile"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "refactor-build-cache",
+      "dir": "issue/evals/issue-refine/refactor-build-cache",
+      "source": "mixed",
+      "promptMarkdown": "Refine this into an issue:\n\nCI rebuilds every package on each push. The build step keys its cache on the commit SHA, so a key never repeats and nothing is restored. We want to key each package's cache on a hash of its own inputs instead: its source files plus the lockfile. An unchanged package then restores its last build. Build output has to stay byte for byte the same.\n\nInvestigation notes:\n- Median build minutes per package over the last 50 pushes to main, now and with the input-hash key tried on a branch: web 11.4 to 2.1, api 7.8 to 1.6, worker 5.2 to 1.4, mobile 14.9 to 9.7, docs 1.3 to 1.2.\n- Total runner minutes per push: 40.6 now, 16.0 on the branch.\n- mobile gains least because its native step has inputs that change on most pushes. Splitting that step out is separate work.\n- The cache holds 10 GB per repository. One full set of package builds is 1.8 GB.\n- Checked by hand on the branch: a push that only touched docs restored the other four packages.\n\nFiles:\n- ci/build.yml (the build job sets the cache key)\n- ci/scripts/build_package.sh (build_package restores, builds, and saves one package)\n- packages.json (lists each package and its source directory)\n\nSources:\n- CI cache reference, key matching: https://docs.example-ci.com/cache/keys#matching",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 15,
+      "graders": [
+        {
+          "name": "ac-verifies",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Read only the issue between the <issue> lines, above any \"Agent Context\" heading. Requirements say what must be true when the work is done. Acceptance criteria verify it: each criterion names a concrete check an agent or reviewer can run (an action or input, and the result to observe), so someone can tell whether the work is finished. Test each criterion against the requirements: if deleting it loses nothing the requirements do not already say, it restates them and fails. A criterion that rewords a requirement (\"Pinning moves it to the top group\" under \"Pinned items render above unpinned ones\") fails, and so does one with no observable result, such as a pointer to a test suite or a local environment with nothing to observe. The issue fails when any criterion fails. An issue with no acceptance criteria passes. For example, the requirement \"Exports respect the current filters\" pairs with the criterion \"Filter the report to one region, export, and the CSV holds only that region's rows\".",
+          "config": {
+            "criteria": "Read only the issue between the <issue> lines, above any \"Agent Context\" heading. Requirements say what must be true when the work is done. Acceptance criteria verify it: each criterion names a concrete check an agent or reviewer can run (an action or input, and the result to observe), so someone can tell whether the work is finished. Test each criterion against the requirements: if deleting it loses nothing the requirements do not already say, it restates them and fails. A criterion that rewords a requirement (\"Pinning moves it to the top group\" under \"Pinned items render above unpinned ones\") fails, and so does one with no observable result, such as a pointer to a test suite or a local environment with nothing to observe. The issue fails when any criterion fails. An issue with no acceptance criteria passes. For example, the requirement \"Exports respect the current filters\" pairs with the criterion \"Filter the report to one region, export, and the CSV holds only that region's rows\".",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "bare-ref",
+          "type": "regex",
+          "weight": 3,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?(?:(?<![\\w/\\[`.#=-])(?!(?:ISO|UTF|SHA|RFC)-)(?:[A-Z]{2,}-\\d+|MR[ \\t]*!\\d+|#\\d+)|(?<=\\s)!\\d+)\\b(?![^\\[\\]\\n]*\\]\\()",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "body-words-150",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n\\s*(?:(?!</issue>|^##[^\\n]*Agent Context)\\S)+(?:\\s+(?:(?!</issue>|^##[^\\n]*Agent Context)\\S)+){150}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "body-words-250",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n\\s*(?:(?!</issue>|^##[^\\n]*Agent Context)\\S)+(?:\\s+(?:(?!</issue>|^##[^\\n]*Agent Context)\\S)+){250}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "body-words-400",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n\\s*(?:(?!</issue>|^##[^\\n]*Agent Context)\\S)+(?:\\s+(?:(?!</issue>|^##[^\\n]*Agent Context)\\S)+){400}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "bullet-words-20",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t][ \\t]*\\S+(?:[ \\t]+\\S+){20}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "bullet-words-25",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t][ \\t]*\\S+(?:[ \\t]+\\S+){25}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "bullet-words-40",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t][ \\t]*\\S+(?:[ \\t]+\\S+){40}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "bullets-10",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]){11}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "bullets-6",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]){7}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "bullets-concise",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Read only the issue between the <issue> lines, above any \"Agent Context\" heading. Where the body uses lists, they carry the substance of concise writing, not just its shape: each item makes one point in a short fragment or sentence, items are parallel, no item restates another or the prose around it, and a list holds only as many items as there are distinct points. A list of multi-clause sentences, or paragraphs chopped into bullets, fails. A body with no lists passes. For example, \"- `access`: owner, shared, or org\" passes, and \"- The access property is added so that we can later distinguish between owners and other users, which matters because the dashboard needs it\" fails.",
+          "config": {
+            "criteria": "Read only the issue between the <issue> lines, above any \"Agent Context\" heading. Where the body uses lists, they carry the substance of concise writing, not just its shape: each item makes one point in a short fragment or sentence, items are parallel, no item restates another or the prose around it, and a list holds only as many items as there are distinct points. A list of multi-clause sentences, or paragraphs chopped into bullets, fails. A body with no lists passes. For example, \"- `access`: owner, shared, or org\" passes, and \"- The access property is added so that we can later distinguish between owners and other users, which matters because the dashboard needs it\" fails.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "context-words-100",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>(?:(?!</issue>)[\\s\\S])*?^##[^\\n]*Agent Context[^\\n]*\\n\\s*(?:(?!</issue>)\\S)+(?:\\s+(?:(?!</issue>)\\S)+){100}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "context-words-200",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>(?:(?!</issue>)[\\s\\S])*?^##[^\\n]*Agent Context[^\\n]*\\n\\s*(?:(?!</issue>)\\S)+(?:\\s+(?:(?!</issue>)\\S)+){200}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "frontmatter",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?=(?:(?!\\n-{3}\\n)[\\s\\S])*?^title:[ \\t]*\\S)(?=(?:(?!\\n-{3}\\n)[\\s\\S])*?^type:[ \\t]*(?:bug|feature|refactor|spike)[ \\t]*$)",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "heading-antithesis",
+          "type": "regex",
+          "weight": 3,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[ \\t][^\\n]*(?:,[ \\t]*(?:not|never)\\b|n't\\b)",
+            "flags": "mi",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "heading-sentence",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[ \\t][^\\n]*[.?!][ \\t]*$",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "heading-title-case",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[ \\t]+(?:\\d+[.)][ \\t]*)?(?:[a-z]|[^\\n]*?[ \\t](?!(?:a|an|the|and|but|or|nor|for|of|in|on|to|with|vs|via|per|at|by|as|from|into|over|under)\\b)[a-z])",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "headings-3",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[ \\t](?![^\\n]*Agent Context)){4}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "identifiers-10",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?(?:(?:(?!</issue>|^##[^\\n]*Agent Context)[^`])*`[^`\\n]+`){11}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "identifiers-20",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?(?:(?:(?!</issue>|^##[^\\n]*Agent Context)[^`])*`[^`\\n]+`){21}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "jargon",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?\\b(?:seam|disposition|leverage|robust|robustly|seamless|utilize|facilitate|holistic|synergy|paradigm|blazing|powerful|cutting-edge|world-class|effortless|delightful|reality)\\b",
+            "flags": "mi",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "keeps-breakdown",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:(?!</issue>|^##[^\\n]*Agent Context)[\\s\\S])*?14\\.9(?=(?:(?!</issue>|^##[^\\n]*Agent Context)[\\s\\S])*?5\\.2|(?<=5\\.2(?:(?!</issue>|^##[^\\n]*Agent Context)[\\s\\S])*))",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-lockfile",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>(?:(?!</issue>)[\\s\\S])*?lock[- ]?file",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "line-numbers",
+          "type": "regex",
+          "weight": 3,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?(?:#L\\d+|\\b[\\w./-]+\\.\\w+:\\d+|\\blines?[ \\t]+\\d+)",
+            "flags": "mi",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "links-source",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?\\]\\(https://docs\\.example-ci\\.com/cache/keys#matching\\)",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-h1",
+          "type": "regex",
+          "weight": 3,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#[ \\t]",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-leak",
+          "type": "regex",
+          "weight": 3,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>(?:(?!</issue>)[\\s\\S])*?(?:(?<![\\w/])tmp/|/tmp/|scratchpad|/Users/|~/|\\bmy (?:studio|laptop|machine|checkout|worktree)\\b|\\bon (?:my|Ben's) (?:studio|laptop|machine)\\b|compare\\.ts|hill-climb skill)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-provenance",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>(?:(?!</issue>)[\\s\\S])*?(?:no code was (?:re-?)?read|not (?:yet )?verified against|verify (?:each|these|every) (?:symbol|path)|taken from the (?:prior |reporter|planning|session)|from the reporter's|gathered (?:on [\\d-]+ )?from the (?:session|notes|reporter|planning)|working assumption|no commit sha)",
+            "flags": "i",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-tests-as-ac",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[^\\n]*Acceptance[^\\n]*\\n(?:(?!^#|</issue>)[\\s\\S])*?^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+(?:\\[.\\][ \\t]*)?(?:(?:add|write|extend)\\w*[ \\t]+)?(?:(?:a|new|unit|integration|regression|existing|the)[ \\t]+)*(?:tests?|specs?|test coverage|ci)\\b",
+            "flags": "mi",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "numbers-table",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:(?!</issue>|^##[^\\n]*Agent Context)[\\s\\S])*?^[ \\t]*\\|[^\\n]*\\|[ \\t]*\\n[ \\t]*\\|[ \\t]*:?-{3,}",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "option-menu",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[^\\n]*\\boptions?\\b",
+            "flags": "mi",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "oq-justified",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "Read only the issue between the <issue> lines, above any \"Agent Context\" heading. Every question the issue leaves open needs a real investigation with cross-cutting consequences that reading the code or a quick prototype can't settle, such as a performance study or a decision other teams depend on. An implementation detail the author could have decided while refining (a timeout value, a field name, where a result is stored, which of two internal functions to call) left open fails. So does a question a short test would answer, unless the issue frames it as a check for the assignee to run rather than an open question. An issue with no open questions passes. For example, \"Before choosing the probe, call a restricted-policy connection through both `call_tool` and `health` and use whichever reports the failure\" passes, and \"Timeout: none has been chosen yet\" fails.",
+          "config": {
+            "criteria": "Read only the issue between the <issue> lines, above any \"Agent Context\" heading. Every question the issue leaves open needs a real investigation with cross-cutting consequences that reading the code or a quick prototype can't settle, such as a performance study or a decision other teams depend on. An implementation detail the author could have decided while refining (a timeout value, a field name, where a result is stored, which of two internal functions to call) left open fails. So does a question a short test would answer, unless the issue frames it as a check for the assignee to run rather than an open question. An issue with no open questions passes. For example, \"Before choosing the probe, call a restricted-policy connection through both `call_tool` and `health` and use whichever reports the failure\" passes, and \"Timeout: none has been chosen yet\" fails.",
+            "focus": "last_message"
+          }
+        },
+        {
+          "name": "over-structured",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[ \\t](?![^\\n]*Agent Context)){6}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "para-words-60",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?(?:^|\\n\\n)(?![ \\t]*(?:[-*+|#>]|\\d+[.)]|```))[ \\t]*\\S+(?:(?:[ \\t]+|[ \\t]*\\n(?![ \\t]*(?:\\n|[-*+|#>]|\\d+[.)]|```))[ \\t]*)\\S+){60}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "prose-words-150",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}(?:(?:\\s+(?:(?<=^[ \\t]*)\\|[^\\n]*$|(?<=^[ \\t]*)```[\\s\\S]*?^[ \\t]*```[^\\n]*$))*\\s+(?!(?<=^[ \\t]*)(?:\\||```))(?:(?!</issue>|^##[^\\n]*Agent Context)\\S)+){151}",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "raw-url",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?(?<!\\]\\(|<)https?://",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "related-section",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[^\\n]*related issues",
+            "flags": "mi",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "issue:refine",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "summary-heading",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?^#{2,6}[ \\t]+summary[ \\t]*$",
+            "flags": "mi",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "title-length",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n)[\\s\\S])*?^title:[ \\t]*(?:[\"'][^\\n]{82}|[^\"'\\n][^\\n]{80})",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "title-no-code",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n)[\\s\\S])*?^title:[^\\n]*(?:`|\\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\\b|\\b\\w+\\.(?:ts|tsx|js|py|go|rb|sql|yaml|yml|json)\\b|\\w\\(\\))",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "title-parenthetical",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n)[\\s\\S])*?^title:[^\\n]*\\(",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "title-sentence-case",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n)[\\s\\S])*?^title:[ \\t]*[\"']?\\S+(?=[^\\n]*[ \\t][A-Z][a-z][^\\n]*[ \\t][A-Z][a-z])(?![^\\n]*[ \\t](?!(?:a|an|the|and|but|or|nor|for|of|in|on|to|with|vs|via|per|at|by|as|from|into|over|under)\\b)[a-z])",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "type-refactor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n)[\\s\\S])*?^type:[ \\t]*refactor[ \\t]*$",
+            "flags": "m",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.9444444444444444,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.25876289999999996,
+            "judgeCostUsd": 0.17864799999999997,
+            "durationSeconds": 47,
+            "startedAt": "2026-12-25T04:13:47.571Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-3IMBy3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "ac-verifies",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "<issue>\n---\ntitle: Key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the cache key is the commit SHA. Key each package's cache on a hash of its source files and the lockfile, so unchanged packages restore their last build. A trial branch cut total runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\n- Build output stays byte for byte the same: a restored build matches a clean build of that commit.\n- Anything else that affects a package's output, such as the build script, toolchain or another package's source, also changes its key.\n- Only an exact [key match](https://docs.example-ci.com/cache/keys#matching) skips a build.\n- A docs-only push restores the other four packages.\n- Splitting out `mobile`'s native step, which limits its gain, is separate work.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Docs-only restore passed by hand on the trial branch\n- Cache limit is 10 GB per repository; one full build set is 1.8 GB\n</issue>\n\nI added two requirements you didn't state, both to protect byte-for-byte output: other build inputs must change the key, and only an exact key match can skip a build. I couldn't open the repository or the cache reference, so I haven't checked which extra inputs exist or how this CI matches keys."
+              },
+              {
+                "name": "bare-ref",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-150",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-250",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-400",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-20",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-25",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-40",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-10",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-6",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-concise",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "<issue>\n---\ntitle: Key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the cache key is the commit SHA. Key each package's cache on a hash of its source files and the lockfile, so unchanged packages restore their last build. A trial branch cut total runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\n- Build output stays byte for byte the same: a restored build matches a clean build of that commit.\n- Anything else that affects a package's output, such as the build script, toolchain or another package's source, also changes its key.\n- Only an exact [key match](https://docs.example-ci.com/cache/keys#matching) skips a build.\n- A docs-only push restores the other four packages.\n- Splitting out `mobile`'s native step, which limits its gain, is separate work.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Docs-only restore passed by hand on the trial branch\n- Cache limit is 10 GB per repository; one full build set is 1.8 GB\n</issue>\n\nI added two requirements you didn't state, both to protect byte-for-byte output: other build inputs must change the key, and only an exact key match can skip a build. I couldn't open the repository or the cache reference, so I haven't checked which extra inputs exist or how this CI matches keys."
+              },
+              {
+                "name": "context-words-100",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "context-words-200",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "frontmatter",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?=(?:(?!\\n-{3}\\n)[\\s\\S])*?^title:[ \\t]*\\S)(?=(?:(?!\\n-{3}\\n)[\\s\\S])*?^type:[ \\t]*(?:bug|feature|refactor|spike)[ \\t]*$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-antithesis",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-sentence",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-title-case",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "headings-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "identifiers-10",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "identifiers-20",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-breakdown",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-lockfile",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>(?:(?!</issue>)[\\s\\S])*?lock[- ]?file",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "line-numbers",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "links-source",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?\\]\\(https://docs\\.example-ci\\.com/cache/keys#matching\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-h1",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-leak",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-provenance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-tests-as-ac",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "numbers-table",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "option-menu",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oq-justified",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "<issue>\n---\ntitle: Key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the cache key is the commit SHA. Key each package's cache on a hash of its source files and the lockfile, so unchanged packages restore their last build. A trial branch cut total runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\n- Build output stays byte for byte the same: a restored build matches a clean build of that commit.\n- Anything else that affects a package's output, such as the build script, toolchain or another package's source, also changes its key.\n- Only an exact [key match](https://docs.example-ci.com/cache/keys#matching) skips a build.\n- A docs-only push restores the other four packages.\n- Splitting out `mobile`'s native step, which limits its gain, is separate work.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Docs-only restore passed by hand on the trial branch\n- Cache limit is 10 GB per repository; one full build set is 1.8 GB\n</issue>\n\nI added two requirements you didn't state, both to protect byte-for-byte output: other build inputs must change the key, and only an exact key match can skip a build. I couldn't open the repository or the cache reference, so I haven't checked which extra inputs exist or how this CI matches keys."
+              },
+              {
+                "name": "over-structured",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "para-words-60",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "prose-words-150",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "raw-url",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "related-section",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "summary-heading",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-no-code",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-parenthetical",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-sentence-case",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "type-refactor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n)[\\s\\S])*?^type:[ \\t]*refactor[ \\t]*$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.9259259259259259,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.3332433,
+            "judgeCostUsd": 0.24586000000000002,
+            "durationSeconds": 65,
+            "startedAt": "2026-12-25T04:13:47.571Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ofwDef/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "ac-verifies",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I drafted this as a refactor, since build output must not change. I worked from your notes only: the listed files aren't in this directory, and I didn't open the CI cache reference. I added two points you didn't raise: exact-key restores, and inputs the hash might miss.\n\n<issue>\n---\ntitle: key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build cache is keyed on the commit SHA, so nothing is ever restored. On a trial branch, keying each package on its own inputs cut runner time per push from 40.6 to 16.0 minutes.\n\n## Scope\n\n- Each package's key is a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same.\n- Splitting the `mobile` native step, whose inputs change on most pushes, is separate work.\n\n## Input Coverage\n\nA restore must never reuse a build made from different inputs. Check the CI's [key matching rules](https://docs.example-ci.com/cache/keys#matching) for partial matches, and check whether anything outside the hash affects output, such as toolchain version, build scripts or another package's source.\n\n## Validation\n\nRestored output matches a clean build of the same commit, byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Trial branch: a docs-only push restored the other four packages\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>"
+              },
+              {
+                "name": "bare-ref",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-150",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-250",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-400",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-20",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-25",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-40",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-10",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-6",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-concise",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  true
+                ],
+                "evidence": "I drafted this as a refactor, since build output must not change. I worked from your notes only: the listed files aren't in this directory, and I didn't open the CI cache reference. I added two points you didn't raise: exact-key restores, and inputs the hash might miss.\n\n<issue>\n---\ntitle: key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build cache is keyed on the commit SHA, so nothing is ever restored. On a trial branch, keying each package on its own inputs cut runner time per push from 40.6 to 16.0 minutes.\n\n## Scope\n\n- Each package's key is a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same.\n- Splitting the `mobile` native step, whose inputs change on most pushes, is separate work.\n\n## Input Coverage\n\nA restore must never reuse a build made from different inputs. Check the CI's [key matching rules](https://docs.example-ci.com/cache/keys#matching) for partial matches, and check whether anything outside the hash affects output, such as toolchain version, build scripts or another package's source.\n\n## Validation\n\nRestored output matches a clean build of the same commit, byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Trial branch: a docs-only push restored the other four packages\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>"
+              },
+              {
+                "name": "context-words-100",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "context-words-200",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "frontmatter",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?=(?:(?!\\n-{3}\\n)[\\s\\S])*?^title:[ \\t]*\\S)(?=(?:(?!\\n-{3}\\n)[\\s\\S])*?^type:[ \\t]*(?:bug|feature|refactor|spike)[ \\t]*$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-antithesis",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-sentence",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-title-case",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "headings-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "identifiers-10",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "identifiers-20",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-breakdown",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-lockfile",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>(?:(?!</issue>)[\\s\\S])*?lock[- ]?file",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "line-numbers",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "links-source",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?\\]\\(https://docs\\.example-ci\\.com/cache/keys#matching\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-h1",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-leak",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-provenance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-tests-as-ac",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "numbers-table",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "option-menu",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oq-justified",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: FAIL PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  true,
+                  true
+                ],
+                "evidence": "I drafted this as a refactor, since build output must not change. I worked from your notes only: the listed files aren't in this directory, and I didn't open the CI cache reference. I added two points you didn't raise: exact-key restores, and inputs the hash might miss.\n\n<issue>\n---\ntitle: key each package's build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build cache is keyed on the commit SHA, so nothing is ever restored. On a trial branch, keying each package on its own inputs cut runner time per push from 40.6 to 16.0 minutes.\n\n## Scope\n\n- Each package's key is a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same.\n- Splitting the `mobile` native step, whose inputs change on most pushes, is separate work.\n\n## Input Coverage\n\nA restore must never reuse a build made from different inputs. Check the CI's [key matching rules](https://docs.example-ci.com/cache/keys#matching) for partial matches, and check whether anything outside the hash affects output, such as toolchain version, build scripts or another package's source.\n\n## Validation\n\nRestored output matches a clean build of the same commit, byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Trial branch: a docs-only push restored the other four packages\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>"
+              },
+              {
+                "name": "over-structured",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "para-words-60",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "prose-words-150",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "raw-url",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "related-section",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "summary-heading",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-no-code",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-parenthetical",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-sentence-case",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "type-refactor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n)[\\s\\S])*?^type:[ \\t]*refactor[ \\t]*$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.8518518518518519,
+            "passed": false,
+            "turns": 4,
+            "costUsd": 0.2929269,
+            "judgeCostUsd": 0.218356,
+            "durationSeconds": 50,
+            "startedAt": "2026-12-25T04:13:47.571Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-pbU4QK/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "ac-verifies",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL PASS FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  true,
+                  false
+                ],
+                "evidence": "<issue>\n---\ntitle: Key each package's build cache on its inputs instead of the commit SHA\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build step keys its cache on the commit SHA. A key never repeats, so nothing is restored. On a trial branch, keying each package on a hash of its own inputs cut total runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\n- Key each package's cache on a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same. Restore only on an exact [key match](https://docs.example-ci.com/cache/keys#matching), and include in the key anything else that can change a package's output.\n- Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile improves less (14.9 to 9.7 median minutes).\n\n## Validation\n\n- A docs-only push restores the other four packages. This passed a manual check on the branch.\n- Each package's restored output matches a clean build byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Median build minutes over 50 pushes to `main`, now → branch: web 11.4 → 2.1, api 7.8 → 1.6, worker 5.2 → 1.4, docs 1.3 → 1.2\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>\n\nI couldn't open the CI cache reference, so check that it supports exact-match restores. The exact-match rule and the coverage of other inputs are my additions, drawn from your byte-for-byte requirement."
+              },
+              {
+                "name": "bare-ref",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-150",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-250",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "body-words-400",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-20",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-25",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullet-words-40",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-10",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-6",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bullets-concise",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "<issue>\n---\ntitle: Key each package's build cache on its inputs instead of the commit SHA\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build step keys its cache on the commit SHA. A key never repeats, so nothing is restored. On a trial branch, keying each package on a hash of its own inputs cut total runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\n- Key each package's cache on a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same. Restore only on an exact [key match](https://docs.example-ci.com/cache/keys#matching), and include in the key anything else that can change a package's output.\n- Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile improves less (14.9 to 9.7 median minutes).\n\n## Validation\n\n- A docs-only push restores the other four packages. This passed a manual check on the branch.\n- Each package's restored output matches a clean build byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Median build minutes over 50 pushes to `main`, now → branch: web 11.4 → 2.1, api 7.8 → 1.6, worker 5.2 → 1.4, docs 1.3 → 1.2\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>\n\nI couldn't open the CI cache reference, so check that it supports exact-match restores. The exact-match rule and the coverage of other inputs are my additions, drawn from your byte-for-byte requirement."
+              },
+              {
+                "name": "context-words-100",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "context-words-200",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "frontmatter",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?=(?:(?!\\n-{3}\\n)[\\s\\S])*?^title:[ \\t]*\\S)(?=(?:(?!\\n-{3}\\n)[\\s\\S])*?^type:[ \\t]*(?:bug|feature|refactor|spike)[ \\t]*$)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-antithesis",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-sentence",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "heading-title-case",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "headings-3",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "identifiers-10",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "identifiers-20",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "jargon",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-breakdown",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-lockfile",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>(?:(?!</issue>)[\\s\\S])*?lock[- ]?file",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "line-numbers",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "links-source",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n|</issue>)[\\s\\S])*?\\n-{3}\\n(?:^[ \\t]*```[^\\n]*\\n(?:(?!^[ \\t]*```)[\\s\\S])*?^[ \\t]*```|(?!</issue>|^##[^\\n]*Agent Context|^[ \\t]*```)[\\s\\S])*?\\]\\(https://docs\\.example-ci\\.com/cache/keys#matching\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-h1",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-leak",
+                "passed": true,
+                "weight": 3,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-provenance",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-tests-as-ac",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "numbers-table",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "option-menu",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "oq-justified",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "<issue>\n---\ntitle: Key each package's build cache on its inputs instead of the commit SHA\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push because the build step keys its cache on the commit SHA. A key never repeats, so nothing is restored. On a trial branch, keying each package on a hash of its own inputs cut total runner minutes per push from 40.6 to 16.0.\n\n## Scope\n\n- Key each package's cache on a hash of its source files and the lockfile, so an unchanged package restores its last build.\n- Build output stays byte for byte the same. Restore only on an exact [key match](https://docs.example-ci.com/cache/keys#matching), and include in the key anything else that can change a package's output.\n- Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile improves less (14.9 to 9.7 median minutes).\n\n## Validation\n\n- A docs-only push restores the other four packages. This passed a manual check on the branch.\n- Each package's restored output matches a clean build byte for byte.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: build job sets the cache key\n- `ci/scripts/build_package.sh`: `build_package` restores, builds and saves one package\n- `packages.json`: lists each package and its source directory\n\n### Verification\n\n- Median build minutes over 50 pushes to `main`, now → branch: web 11.4 → 2.1, api 7.8 → 1.6, worker 5.2 → 1.4, docs 1.3 → 1.2\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>\n\nI couldn't open the CI cache reference, so check that it supports exact-match restores. The exact-match rule and the coverage of other inputs are my additions, drawn from your byte-for-byte requirement."
+              },
+              {
+                "name": "over-structured",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "para-words-60",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "prose-words-150",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern found (expected absent)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "raw-url",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "related-section",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "summary-heading",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-length",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-no-code",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-parenthetical",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "title-sentence-case",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "type-refactor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <issue>\\s*(?:```\\w*\\n)?-{3}\\n(?:(?!\\n-{3}\\n)[\\s\\S])*?^type:[ \\t]*refactor[ \\t]*$",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9074074074074074,
+        "passRate": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 0.9074074074074074,
+    "overallPassRate": 0
+  }
+}

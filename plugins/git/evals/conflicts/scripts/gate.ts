@@ -56,7 +56,7 @@ export function passed(run: Run, only?: Set<string>): boolean {
   const graders = run.graders.filter(
     (grader) => grader.scored && (only?.has(grader.name) ?? grader.name !== HISTORY),
   );
-  return !run.error && graders.every((grader) => grader.passed);
+  return (run.error ?? "") === "" && graders.every((grader) => grader.passed);
 }
 
 export interface Row {
@@ -123,6 +123,10 @@ async function plan(): Promise<Row[]> {
   ];
 }
 
+function points(value: number): string {
+  return (value * 100).toFixed(1);
+}
+
 if (import.meta.main) {
   const { values } = parseArgs({
     options: {
@@ -143,7 +147,6 @@ if (import.meta.main) {
       continue;
     }
     const [low, high] = dropBounds(b.passes, b.total, f.passes, f.total);
-    const points = (value: number) => (value * 100).toFixed(1);
     console.log(
       `${row.name}: ${decide(low, high, row.margin)}, ${counts}, drop ${points(low)} to ${points(high)} points`,
     );

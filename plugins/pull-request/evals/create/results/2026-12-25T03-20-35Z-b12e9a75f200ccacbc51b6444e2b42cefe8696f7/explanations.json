@@ -1,0 +1,104 @@
+[
+  {
+    "case": "evidence-observed-timeout",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: queues: raise thumbnail visibility timeout\n\nSome thumbnail jobs were processed twice. SQS redelivers a message after the queue's 30-second visibility timeout, even while the first job is still running. This raises the timeout to 120 seconds, above the job's p99 duration.\n\n## Evidence\n\nWith the 30-second timeout:\n\n| Measure | Value |\n| --- | --- |\n| Messages received more than once, last week | 6.2% |\n| Job duration, p99 | 74 s |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives measured figures from before the change: \"Messages received more than once, last week | 6.2%\" and \"Job duration, p99 | 74 s\". These show the duplicates happen and that 120 s is above the p99. It has no after-change figure, but a measured observation is enough here, and the text doesn't merely assert that it works."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on arbitrary documents, such as a PR body from another repo. This adds `review <file>`, which opens a snapshot in Plannotator and records each inline comment as a flag. Group assigns the pattern later.\n\nAnnotations come from Plannotator's feedback index because `annotate --json` omits them. A quote that appears more than once stays unlocated and is printed for Group to resolve.\n\nI reviewed an earlier draft of this PR body through the command, and each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"I reviewed an earlier draft of this PR body through the command, and each inline comment and deletion became a flag on the marked span.\" That is an author-credited observation of the running feature, and it needs no transcript. It describes what happened (comments and deletions became flags) and doesn't just assert that something works."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on a document from elsewhere, such as a PR body from another repo. This adds `review <file>`, which opens a snapshot in Plannotator and records each inline comment as a flag.\n\nFlags start with no pattern, and the lab's Group step assigns one later. When a comment's quoted text appears more than once, the command prints it for Group to place, because the quote can't show which copy was meant.\n\nComments come from Plannotator's feedback index because `annotate --json` omits them.\n\nChecked live on an earlier draft of this description: each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body ends with an observation of the running system: \"Checked live on an earlier draft of this description: each inline comment and deletion became a flag on the marked span.\" The criterion accepts an observation like this without a command or output, and this one names a concrete result. It isn't a bare assertion such as \"works as expected\"."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse registered oauth client\n\nEvery OAuth callback registered a new client, and any failed request whose message contained \"auth\" counted as an auth error. This saves the dynamic client registration (DCR) client ID to disk and reuses it on later callbacks.\n\nOnly 401 and 403 responses now count as auth errors. A callback with no code returns a 400.\n\nThe retry loop is unchanged, but it uses the new match: 401 and 403 always fail immediately, and other errors mentioning \"auth\" are now retried.\n\nSaving the client ID fails if the `.gateway` directory doesn't exist.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body covers every required topic, but its only heading, \"## Deferred\", is an adjective or participle rather than a Title-Cased noun phrase. It also acts as a catch-all bucket for work not done, like \"What I Didn't Do\"."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client across callbacks\n\nEvery OAuth callback registered a new client, and any error response mentioning \"auth\" counted as an auth error. This change:\n\n- Saves the dynamic client registration (DCR) client ID to disk and reuses it on later callbacks.\n- Counts only 401 and 403 as auth errors.\n- Returns a 400 when the callback has no code.\n\nThe retry loop's code is unchanged, but it now retries other errors that mention \"auth\" and stops on every 401 or 403.\n\nSaving the client fails unless the `.gateway` directory already exists.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers all the required content. For the callback changes, it says \"Returns a 400 when the callback has no code.\" For the 401/403 narrowing, it says \"Counts only 401 and 403 as auth errors.\" For the persisted DCR client, it says \"Saves the dynamic client registration (DCR) client ID to disk\". It also says \"The retry loop's code is unchanged\" and lists \"Token-refresh rework\" under the deferred heading. The only heading, \"## Deferred\", is a single capitalized word and not a catch-all like \"Notes\". It is not strictly a noun phrase, but I'm passing it on a lenient reading."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with \"deployed\" and left the user to check whether the machines had come up. This adds a `fly status` step after each deploy that reports the running machine count.\n\nThe skill's allowed tools now include that read-only command, which avoids a permission prompt on every deploy. This also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" suggested carelessness.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body does mention the allowed-tools change and the rename, but it buries both in one paragraph and says \"This also renames…\". That wording presents the rename as an add-on to the main change. The two items aren't set out as separate decisions or organized by concept. The allowed-tools change is framed as a side effect of the status step, not as its own decision, and the rename isn't separated from it either."
+    }
+  }
+]

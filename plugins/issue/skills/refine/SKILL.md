@@ -62,6 +62,19 @@ Keep a section only when it tells the reader something they couldn't have guesse
 
 For a substantial issue, the opening summary plus one type section is the floor. Grow only when content demands. A trivial issue needs none of that frame: a sentence or two that names the problem and points at the code is enough.
 
+## Length
+
+Set a word budget for the body before drafting, counting everything above Agent Context:
+
+| Issue | Budget |
+|-------|--------|
+| Trivial: the fix is obvious from the problem | 40 |
+| Small: one problem, one place to change | 75 |
+| Standard: most bugs, features, and spikes | 130 |
+| Large: several pieces of work that could land separately | 220 |
+
+Spend it in this order: the problem and who it affects, what must be true when the work is done, decisions already made with their reason, the workaround, the reproduction, and links to sources. A long set of notes doesn't raise the budget. Count the words of the finished draft, and when it is over, remove whole points from the end of that order rather than compressing every sentence.
+
 ## Agent Context
 
 What you learned exploring the codebase, so the implementing agent doesn't explore it again. Last in the body, under a `## 🤖 Agent Context` heading, which the platform skill turns into a collapsible. Where no platform skill covers the tracker, wrap it in GFM `<details>` at save time.

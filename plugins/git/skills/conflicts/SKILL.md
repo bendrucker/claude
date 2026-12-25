@@ -35,7 +35,7 @@ hooks:
 
 # Git Conflicts
 
-Resolve each conflicted file, then `git add` it. Leave the commit, the continue, and the push to the user.
+Resolve each conflicted file, then `git add` it. Resolving is done when every conflicted file is staged and `git diff --cached --check` reports no conflict markers. Leave the commit, the continue, and the push to the user.
 
 ## Completing the Operation
 

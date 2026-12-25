@@ -1,0 +1,19 @@
+[
+  {
+    "case": "pr-verification-evidence",
+    "arm": "with",
+    "n": 1,
+    "grader": "httpfs-apart",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<rewrite>\nReworks the loader to stream instead of buffer.\n\nThe LEFT JOIN assumes `external_id` is unique. This holds on a real org: 1,852 rows in, 1,852 rows out, zero fan-out.\n\nDuckDB's httpfs cache is off by default.\n</rewrite>\n\nWhat I cut:\n- **Change evolution:** \"During the work I found\", \"I ran it\", \"I also learned\" and \"which surprised me\".\n- **Past states:** the remark about what the old comment could only assert.\n\nI moved the streaming change to the top so the body opens on what the PR does. I couldn't run the Vale lint because the shell command was denied.\n\nCheck the cache line before you post it. As far as I recall, newer DuckDB versions turn the external file cache on by default, while the HTTP metadata cache is off. Name the specific setting you mean, or drop the line if it doesn't affect this change.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite ends with \"DuckDB's httpfs cache is off by default.\" as its own short paragraph. It is separate from the \"Reworks the loader to stream instead of buffer\" change, so it is a set-apart aside."
+    }
+  }
+]

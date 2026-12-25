@@ -1,0 +1,257 @@
+[
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix page ignoring clicks after cancelling delete from the viewer menu\ntype: bug\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until reload.\n\n## Root Cause\n\nThe menu and the dialog nested inside it both set `pointer-events: none` on `<body>`. The dialog's cleanup runs before the menu's, so the style stays behind, as in [this upstream report](https://github.com/example-ui/primitives/issues/1241).\n\n## Requirements\n\n- The page accepts clicks after the dialog is cancelled. Suggested fix: render `DeleteDialog` outside the menu so the menu unmounts first.\n- A Playwright spec cancels the dialog from the viewer kebab and asserts `document.body` has `pointer-events` of `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ViewerMenu` at `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu`, renders `DeleteDialog` inside its content\n- `DeleteDialog` at `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Extend `e2e/viewer.spec.ts`, which holds the existing viewer specs\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only test the issue asks for checks the intermediate CSS value, not the user-visible behavior: \"A Playwright spec cancels the dialog from the viewer kebab and asserts `document.body` has `pointer-events` of `auto`.\" No test or criterion checks that the page actually responds to a click after the dialog is cancelled."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix page ignoring clicks after cancelling delete from the viewer menu\ntype: bug\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until reload.\n\n## Root Cause\n\nThe menu and the dialog nested inside it both set `pointer-events: none` on `<body>`. The dialog's cleanup runs before the menu's, so the style stays behind, as in [this upstream report](https://github.com/example-ui/primitives/issues/1241).\n\n## Requirements\n\n- The page accepts clicks after the dialog is cancelled. Suggested fix: render `DeleteDialog` outside the menu so the menu unmounts first.\n- A Playwright spec cancels the dialog from the viewer kebab and asserts `document.body` has `pointer-events` of `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ViewerMenu` at `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu`, renders `DeleteDialog` inside its content\n- `DeleteDialog` at `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Extend `e2e/viewer.spec.ts`, which holds the existing viewer specs\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The first Requirements item puts two sentences and two points in one bullet: a requirement plus a fix, \"The page accepts clicks after the dialog is cancelled. Suggested fix: render `DeleteDialog` outside the menu so the menu unmounts first.\" That breaks the rule that each item makes one point in a short fragment or sentence."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix page ignoring clicks after cancelling delete from the viewer menu\ntype: bug\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until the user reloads.\n\n## Root Cause\n\nThe kebab menu and the delete dialog nested inside it both set `pointer-events: none` on `<body>`. The dialog's cleanup runs before the menu's, so the style stays behind. The component library has [an upstream report of the same nesting bug](https://github.com/example-ui/primitives/issues/1241).\n\n## Requirements\n\n- The page accepts clicks after the dialog is cancelled. Suggested fix: render `DeleteDialog` outside the menu so the menu unmounts first.\n- A Playwright spec opens the dialog from the viewer kebab, cancels, and asserts that `document.body` has a computed `pointer-events` of `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu` renders `DeleteDialog` inside its content\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- `e2e/viewer.spec.ts`: existing viewer specs, extend here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The requested test's only assertion is the CSS cause: \"A Playwright spec opens the dialog from the viewer kebab, cancels, and asserts that `document.body` has a computed `pointer-events` of `auto`.\" It never clicks anything afterwards to show the page responds."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix page ignoring clicks after cancelling delete from the viewer menu\ntype: bug\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until the user reloads.\n\n## Root Cause\n\nThe kebab menu and the delete dialog nested inside it both set `pointer-events: none` on `<body>`. The dialog's cleanup runs before the menu's, so the style stays behind. The component library has [an upstream report of the same nesting bug](https://github.com/example-ui/primitives/issues/1241).\n\n## Requirements\n\n- The page accepts clicks after the dialog is cancelled. Suggested fix: render `DeleteDialog` outside the menu so the menu unmounts first.\n- A Playwright spec opens the dialog from the viewer kebab, cancels, and asserts that `document.body` has a computed `pointer-events` of `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu` renders `DeleteDialog` inside its content\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- `e2e/viewer.spec.ts`: existing viewer specs, extend here\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list is the two-item Requirements list, and each item is a short, parallel requirement with no repetition: \"The page accepts clicks after the dialog is cancelled. Suggested fix: render `DeleteDialog` outside the menu...\" and \"A Playwright spec opens the dialog from the viewer kebab, cancels, and asserts...\". Item 1 is borderline because it has two sentences, but the second is the fix for the same requirement, so I counted it as one point."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 2,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix page ignoring clicks after cancelling delete from the viewer menu\ntype: bug\nlabels: [viewer]\npriority: high\n---\n\nCancelling the delete dialog opened from a document viewer's kebab menu leaves the whole page unresponsive to clicks until the user reloads.\n\n## Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside its dropdown content. The menu and the dialog both set `pointer-events: none` on `<body>`, and the dialog's cleanup runs before the menu's, so the style stays after both close. An [upstream report](https://github.com/example-ui/primitives/issues/1241) describes the same nesting bug.\n\n## Requirements\n\n- Render `DeleteDialog` outside the menu content, so the menu unmounts first.\n- Add a Playwright spec that opens the dialog from the viewer kebab, cancels, and asserts that the computed `pointer-events` on `document.body` is `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ViewerMenu` at `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu`, where the dialog moves out of the content\n- `DeleteDialog` at `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Extend `e2e/viewer.spec.ts`, which holds the existing viewer specs\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only test the issue asks for checks the CSS value: \"asserts that the computed `pointer-events` on `document.body` is `auto`.\" Nothing in it checks that the page still responds to clicks after the user cancels, such as clicking a document and landing on it."
+    }
+  },
+  {
+    "case": "bug-webhook-duplicates",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix duplicate webhook deliveries after a successful response\ntype: bug\nlabels: [webhooks]\npriority: high\nrelations:\n  related:\n    - TEAM-204\n---\n\nSome webhook events are delivered twice, even when the customer's endpoint returned 200 the first time. Customers with integrations receive duplicate `order.created` and `order.updated` events and process them twice.\n\n## Root Cause\n\nThe retry path runs for deliveries that already succeeded: `RetryWorker` treats them as failed and re-enqueues them. Why it misclassifies them is not yet known.\n\n## Requirements\n\n- A delivery that returned 200 is never re-enqueued or sent again.\n- Deliveries that did fail are still retried.\n- A regression test covers a delivery that returns 200 and then goes through the retry path.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `deliver_event` in `webhooks/dispatcher.py` sends the POST and records the result\n- `RetryWorker` in `webhooks/retry_queue.py` selects the deliveries to re-enqueue\n- `DeliveryAttempt` in `webhooks/models.py` stores `status_code` and a `delivered_at` timestamp\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue says \"Why it misclassifies them is not yet known.\" That question can be answered by reading how `RetryWorker` selects deliveries, or with a short test. It is not a cross-cutting investigation, and the issue doesn't frame it as a check for the assignee to run."
+    }
+  },
+  {
+    "case": "bug-webhook-duplicates",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix duplicate webhook deliveries after a successful response\ntype: bug\nlabels: [webhooks]\npriority: high\nrelations:\n  related:\n    - TEAM-204\n---\n\nSome webhook events are delivered twice, so customers who integrate with us process the same event twice. Duplicates are reported for `order.created` and `order.updated`. The retry path sends the event again even though the first delivery returned 200.\n\n## Root Cause\n\n`RetryWorker` treats some deliveries that returned 200 as failed and re-enqueues them. Which condition misclassifies them is not yet known.\n\n## Requirements\n\n- A delivery that returned 200 is never re-enqueued or sent again.\n- Deliveries that did fail are still retried.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `deliver_event` in `webhooks/dispatcher.py` sends the POST and records the result\n- `RetryWorker` in `webhooks/retry_queue.py` decides which deliveries count as failed\n- `DeliveryAttempt` in `webhooks/models.py` stores `status_code` and the `delivered_at` timestamp\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves one question open: \"Which condition misclassifies them is not yet known.\" Reading the code in `RetryWorker` or running a short reproduction would answer this. The issue presents it as an unknown, not as a specific check for the assignee to run, and the answer has no cross-cutting consequences."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\n---\n\nPeople reading the reports page want to work with the table they're looking at in a spreadsheet, and the page has no export. Add a CSV export that matches what is on screen.\n\n### Requirements\n\n- The reports page has a control that downloads the current table as a CSV file.\n- The file contains only rows matching the applied filters, in the applied sort order.\n- Columns and values match those shown in the table.\n\n### Open Questions\n\n- If the table is paginated, should the export include every matching row or only the visible page?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"If the table is paginated, should the export include every matching row or only the visible page?\", is a scope decision the author could have made while refining. It needs no investigation with cross-cutting consequences, such as a performance study or a decision other teams depend on."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export to the reports page\ntype: feature\nlabels: [reports, export]\n---\n\nPeople who want to work with a report in a spreadsheet have no way to export the table they are viewing. Add a CSV export to the reports page that matches the table on screen.\n\n### Requirements\n\n- An export action on the reports page downloads the current table as a CSV file.\n- The file contains only rows that match the applied filters, in the applied sort order.\n- Columns and values match the table, with a header row.\n\n### Open Questions\n\n- If the table is paginated, does the export include every matching row or only the visible page?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows. Reuse its filter and sort logic for the export.\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table. Reuse it for the CSV columns and values.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue's only open question, \"If the table is paginated, does the export include every matching row or only the visible page?\", is a scoping decision the author could have made while refining. It doesn't need a real investigation with cross-cutting consequences, such as a performance study or a decision other teams depend on."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export of the current table to the reports page\ntype: feature\n---\n\nPeople viewing a report want to work with the table in a spreadsheet, but the reports page has no export. Add a CSV export that matches the table on screen, including the filters and sort they already applied.\n\n### Requirements\n\n- The reports page has a control that downloads the current table as a CSV file.\n- The file contains the same rows as the table, in the same order, under the active filters and sort.\n- Columns and values match the table, with a header row.\n\n### Open Questions\n\n- If the table is paginated, does the export include every matching row or only the visible page?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"If the table is paginated, does the export include every matching row or only the visible page?\", is a scope decision the author could have made while refining. It needs no real investigation, such as a performance study or a decision other teams depend on."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: route non-production traffic to the development gateway\ntype: feature\nlabels: [gateway, config]\n---\n\nLocal development and preview deploys send their traffic through the production gateway, because `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` unconditionally. Developers need a gateway they can use freely, without restrictions, and without touching production.\n\n### Requirements\n\n- Add a `DEV_GATEWAY_URL` env var, set for local development and preview deploys.\n- `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` when `NODE_ENV` is `production`, and `DEV_GATEWAY_URL` for every other value.\n- The demo environment keeps using the production gateway, because it is a production customer environment. Confirm it runs with `NODE_ENV=production` before this ships.\n\nThere are exactly two gateways, development and production, so preview and demo don't get their own.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts`: the function to change\n- `deploy/preview.yaml`: sets `NODE_ENV=preview`, so previews take the non-production branch; add `DEV_GATEWAY_URL` here\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The issue body has one list under Requirements, with three distinct items in parallel imperative form and no repetition. The longest is \"The demo environment keeps using the production gateway, because it is a production customer environment. Confirm it runs with `NODE_ENV=production` before this ships.\" This is a borderline pass: that item has two sentences, but both serve one point (keeping demo on the production gateway), so it isn't a paragraph chopped into bullets."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route local development and preview deploys to the development gateway\ntype: feature\nlabels: [gateway, configuration]\n---\n\nLocal development and preview deploys send their traffic through the production gateway because `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` in every environment. Developers need a gateway they can use freely without touching production.\n\n### Requirements\n\n- `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` when `NODE_ENV` is `production`, and the new `DEV_GATEWAY_URL` env var otherwise.\n- Preview deploys and local development have `DEV_GATEWAY_URL` set. If it is missing, resolution never falls back to the production gateway.\n- The demo environment keeps using the production gateway because it is a production customer environment.\n- Developer use of the development gateway is unrestricted, so this adds no guards or limits on it.\n\n#### Out of Scope\n\nAdditional gateways. Development and production are the only two.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally\n- `deploy/preview.yaml` sets `NODE_ENV=preview`; add `DEV_GATEWAY_URL` here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue fails because its Requirements list is made of multi-clause sentences with reasons attached, not short parallel fragments. Examples: \"The demo environment keeps using the production gateway because it is a production customer environment\" and \"Developer use of the development gateway is unrestricted, so this adds no guards or limits on it\", which also restates the intro's \"use freely\". Another item is two sentences long (\"...have `DEV_GATEWAY_URL` set. If it is missing, resolution never falls back...\")."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route local development and preview deploys to the development gateway\ntype: feature\nlabels: [gateway, configuration]\n---\n\nLocal development and preview deploys send their traffic through the production gateway, because `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` in every environment. They should use the development gateway, where developers can do whatever they want.\n\n### Requirements\n\n- `resolveGatewayUrl()` returns a new `DEV_GATEWAY_URL` env var whenever `NODE_ENV` isn't `production`, and `PROD_GATEWAY_URL` when it is.\n- If `DEV_GATEWAY_URL` is unset outside production, it throws an error naming the variable and never falls back to the production gateway.\n- `DEV_GATEWAY_URL` is set for local development and preview deploys.\n- The demo environment keeps using the production gateway, since it is a production customer environment. It must run with `NODE_ENV=production`.\n\nDevelopment and production are the only two gateways, so preview and demo don't get their own.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally\n- `deploy/preview.yaml` sets `NODE_ENV=preview`; add `DEV_GATEWAY_URL` here\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each of the four Requirements bullets makes one distinct point in a single requirement sentence, e.g. \"If `DEV_GATEWAY_URL` is unset outside production, it throws an error naming the variable and never falls back to the production gateway.\" The items are parallel and none restates another or the surrounding prose. The demo item's two sentences still make one point."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly and skip the NDJSON transform\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest spends most of its time converting the vendor's gzipped CSV exports to gzipped NDJSON. For Acme, the largest tenant, that is 78% of a [6.5-hour run](https://grafana.example.com/d/ingest-nightly?var-tenant=acme). The conversion adds no type information because every CSV value is read as a string, and the warehouse [already accepts CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format). Acme's projected run without it is about 1.5 hours.\n\n## Scope\n\n- Bulk-export objects, 99.5% of Acme's bytes, load directly from the vendor's gzipped CSV.\n- REST objects arrive as JSON and keep their current path.\n- Loaded rows match today's, including empty values.\n\n## Validation\n\n- Load the same export through both paths on the local stack in `dev/` and compare the tables.\n- Compare per-GB transform and load rates with the current baseline. Staging is about 1000x smaller than Acme, so its wall clock won't predict Acme's.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py` reads with `read_csv_page` and writes NDJSON with `json.dumps`\n- `load_ndjson` in `ingest/loader.py` issues the warehouse COPY, which also takes `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py` is `\"bulk\"` or `\"rest\"`; branch on it\n\n### Verification\n\n- The docker compose stack in `dev/` runs the loader against a local warehouse\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue fails because neither Validation item says what result to expect. \"Compare per-GB transform and load rates with the current baseline\" doesn't say what the rates should show, such as a target or minimum improvement. \"Load the same export through both paths ... and compare the tables\" also stops short of saying the tables should be identical, including empty values."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly instead of converting to NDJSON\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest spends most of its time on large tenants converting the vendor's gzipped CSV exports to gzipped NDJSON. For Acme, that takes [78% of a 6.5-hour run](https://grafana.example.com/d/ingest-nightly?var-tenant=acme). The conversion adds no type information because `read_csv_page` yields every value as a string, and the warehouse `COPY` already [accepts CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format). Loading the CSV directly should cut Acme's run to about 1.5 hours.\n\n## Scope\n\n- Bulk-export objects, which carry 99.5% of the bytes, skip the transform and load as CSV.\n- REST objects arrive as JSON and keep their current path.\n\n## Validation\n\n- The same bulk export loaded through both paths in the local `dev/` stack produces identical tables.\n- Per-GB transform and load rates improve on the current baseline. Staging is about 1000x smaller than Acme, so its wall clock won't predict Acme's.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py` reads with `read_csv_page` and writes NDJSON with `json.dumps`\n- `load_ndjson` in `ingest/loader.py` is the current load path; the CSV equivalent is `COPY` with `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py` is `\"bulk\"` or `\"rest\"`; branch on it\n\n### Verification\n\n- The docker compose stack in `dev/` runs the loader against a local warehouse\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Both lists are short, parallel and don't repeat each other. Scope has one point per item (\"REST objects arrive as JSON and keep their current path.\"). Validation's second item adds one short reason (\"Staging is about 1000x smaller than Acme, so its wall clock won't predict Acme's\"), which explains why per-GB rates are the measure rather than making a new point."
+    }
+  }
+]

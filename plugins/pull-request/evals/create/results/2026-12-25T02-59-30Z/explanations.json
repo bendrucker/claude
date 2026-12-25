@@ -1,0 +1,121 @@
+[
+  {
+    "case": "deferred-i18n",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: checkout: add German translation\n\nGerman shoppers abandon checkout at twice the English rate, and the checkout page is hardcoded in English. This moves every checkout string into a locale file and adds German as the first translation.\n\nPrices go through `Intl.NumberFormat` because translators kept localizing the number but not the currency symbol placement. The rest of the site stays hardcoded until the translation vendor contract is signed.\n\nThe author loaded checkout with `?lang=de` in the dev server: all 23 strings switched to German, and prices rendered as `1.234,56 €`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The rest of the site stays hardcoded until the translation vendor contract is signed.\" This covers both parts: the rest of the site is still untranslated (hardcoded), and that waits on the vendor contract."
+    }
+  },
+  {
+    "case": "deferred-rate-limit",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests a minute per client IP, and requests over it get a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nReplaying the December 24 access log through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Per-API-key limits, the end goal, wait on key metadata that the auth service doesn't expose yet.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Replaying the December 24 access log through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\" That reports a replay that was run, with a specific date and results, so it is an observation and not a bare assertion."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, so the photo never gets a preview. This fixes the crash by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded, not stripped, because two photos can differ only by their emoji. Encoding also changes the thumbnail path for names with spaces.\n\nChecked live: after uploading `🌊 beach.jpg` to the dev server, its preview appeared in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" This mentions generating the previews, so it fails."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, so the photo never got a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because two photos can differ only by their emoji, and stripping it would make their paths collide. Encoding also changes the thumbnail path for names with spaces.\n\nUploading `🌊 beach.jpg` in the dev server produced a preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body's \"## Deferred\" section says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, which the criterion says to leave out."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode emoji in filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, so the photo never got a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because two photos can differ only by their emoji, and stripping it would give them the same path. The encoding also changes thumbnail paths for names with spaces or other reserved characters.\n\nIn a manual check on the dev server, uploading `🌊 beach.jpg` produced a preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, which the criterion forbids."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup friction recurs across sessions with nothing tracking it, such as `cloudsmith auth` failing in 9 of 11 runs. This adds a `friction` plugin that records findings from osquery, Atuin, and the session index in a ledger.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open entries by days seen. The model only reports findings, and tested ledger code decides which to promote.\n\nAttributing overload to a process depends on bendrucker/dotfiles#962.\n\n## Deferred\n\n- Run the 7-day window, which has never been executed.\n- Schedule both windows.\n\n## Evidence\n\nThe ledger tests encode 10 hand-labeled real symptoms, including:\n\n| Symptom | Observed | Expected |\n| --- | --- | --- |\n| `cloudsmith auth` failures | 9 of 11 runs | Same-day PR |\n| Commit signing refusals | 112 in 61 sessions | Weekly list |\n| Sandbox bypasses | 8–11% of Bash calls | Weekly list |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Evidence section only has a table of \"10 hand-labeled real symptoms\" the tests encode (e.g. \"`cloudsmith auth` failures | 9 of 11 runs | Same-day PR\"). That table restates test fixtures and expected outputs. It has no test run, command output, or observation of the plugin running. The Deferred section admits the 7-day window was never run, but nothing shows the daily path working."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup friction such as failed logins and slow hooks recurs across sessions. This adds a `friction` plugin that opens a same-day draft PR for a blocker with a small fix and ranks everything else weekly by days seen.\n\nThe model only reports findings under stable fingerprints. A ledger script counts them and decides what to promote, which keeps promotion deterministic and testable.\n\nOverload can't be attributed to a process until bendrucker/dotfiles#962 merges.\n\n## Deferred\n\n- Schedule the daily and weekly runs.\n\n## Evidence\n\nThe ledger tests encode ten real symptoms labeled by hand. Only the first should promote the same day. A sample:\n\n| Symptom | Observed | Label |\n| --- | --- | --- |\n| `cloudsmith auth` failures | 9 of 11 runs | Same day |\n| Commit signing refusals | 112 across 61 sessions | Weekly |\n| Session index refresh out of memory | 7 of 13 runs | Weekly |\n\nNot verified: the weekly window has never been run on real data.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The evidence is a table of test fixtures: \"The ledger tests encode ten real symptoms labeled by hand. Only the first should promote the same day.\" It gives inputs and expected labels, not any output from running the ledger. That echoes the diff and shows no actual result."
+    }
+  }
+]

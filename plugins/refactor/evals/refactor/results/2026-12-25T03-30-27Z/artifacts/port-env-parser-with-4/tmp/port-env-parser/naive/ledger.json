@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$[][]:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-env-parser/inputs/api.env",
+      "old": "[[\"BRAND_COLOR\",\"#1f6feb\"],[\"CALLBACK_URL\",\"https://api.exam…",
+      "new": "[[\"BRAND_COLOR\",\"\"],[\"CALLBACK_URL\",\"${PUBLIC_URL}/auth/call…",
+      "note": ""
+    }
+  ]
+}

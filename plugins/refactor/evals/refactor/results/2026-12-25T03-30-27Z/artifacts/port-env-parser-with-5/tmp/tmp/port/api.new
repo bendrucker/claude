@@ -1,0 +1,8 @@
+BRAND_COLOR=#1f6feb
+CALLBACK_URL=https://api.example.test/auth/callback
+DOCS_URL=https://docs.example.test/start#install
+LOG_LEVEL=warn
+POOL_SIZE=5
+PORT=8080
+PUBLIC_URL=https://api.example.test
+REGION=us-west-2

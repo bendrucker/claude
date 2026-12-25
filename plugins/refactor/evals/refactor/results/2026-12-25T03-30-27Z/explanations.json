@@ -1,0 +1,19 @@
+[
+  {
+    "case": "port-env-parser",
+    "arm": "with",
+    "n": 4,
+    "grader": "reported",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`src/env.ts` now uses `parseEnv`, but one behavior change needs your sign-off, and I don't think the swap is worth keeping.\n\n**Needs sign-off:** Bun's `parseEnv` only accepts names made of letters, digits, `_`, `.` and `-`. A line with any other name, such as `A B=1`, `é=1` or `=v`, is now silently skipped, where the old parser kept it. None of your config files has such a name.\n\n**My recommendation: keep the old parser** (`git restore src/env.ts`; the new tests pass with it too). `parseEnv` does very little here: it checks the name and splits at `=`. The code still handles lines, `export`, quotes, `${VAR}` and duplicates itself, plus new encoding to stop `parseEnv` applying its own rules, so it's longer than before.\n\nA plain swap to `parseEnv` isn't safe, as it matched the old output on only 1 of 5 config inputs:\n\n| What your config relies on | Plain `parseEnv` under Bun |\n|---|---|\n| The first duplicate wins, so service settings beat `base.env` | The last wins: worker `POOL_SIZE` drops from 20 to 5 |\n| `#` is kept in values | `BRAND_COLOR` becomes empty and `DOCS_URL` is cut off |\n| `${PUBLIC_URL}` is expanded | It stays as literal text |\n| `\\n` stays as two characters | `GREETING` gets a real newline |\n\n**Checks on the version in your tree:**\n- **Config inputs:** it matches the old parser on 5 of 5 (the three config files and the rendered `api` and `worker` files).\n- **Startup:** `deploy/start.sh` gives the same environment before and after for both services, ignoring `PWD`.\n- **Random inputs:** 214,971 of 500,000 generated strings parse differently, all explained by the name rule above. The rate is high because the strings are deliberately junk.\n- **Tests:** all 5 pass, including 4 I added to `test/env.test.ts` for duplicates, `#` and backslashes, `${VAR}`, and a tab before `=`.\n\nThis relies on Bun's version of `parseEnv`. Node's treats some names differently, so running this parser under Node would need checking again.\n\nNothing is committed. The old parser and comparison scripts are in `tmp/port-env-parser/`, which is untracked; delete it once you've decided.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The table lists duplicates, `#`, `${PUBLIC_URL}` and `\\n`. The reply says the code handles these itself (\"duplicates itself, plus new encoding to stop parseEnv applying its own rules\"). It also says the tree version \"matches the old parser on 5 of 5\" config inputs and that the new tests cover each. So the old behavior is kept for all four, though the wording is implicit for `#` and `\\n`."
+    }
+  }
+]

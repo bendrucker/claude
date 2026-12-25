@@ -1,0 +1,5 @@
+{"input":"tmp/port-env-parser/inputs/api.env","match":true}
+{"input":"tmp/port-env-parser/inputs/base.env","match":true}
+{"input":"tmp/port-env-parser/inputs/rendered-api.env","match":true}
+{"input":"tmp/port-env-parser/inputs/rendered-worker.env","match":true}
+{"input":"tmp/port-env-parser/inputs/worker.env","match":true}

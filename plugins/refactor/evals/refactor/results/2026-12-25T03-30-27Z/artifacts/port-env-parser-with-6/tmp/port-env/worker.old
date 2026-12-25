@@ -1,0 +1,8 @@
+GREETING=Welcome back\nto the queue
+HOME=/srv/claude-eval/claude-eval-8dW7L3/home
+LOG_LEVEL=info
+PATH=/home/runner/work/claude/claude/packages/eval-stubs/hook-bin:/home/runner/work/_temp/uv-python-dir:/opt/hostedtoolcache/uv/0.14.0/x86_64:/home/runner/.local/bin:/home/runner/.bun/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+POOL_SIZE=20
+QUEUE=default
+REGION=us-west-2
+SCHEDULE=*/5 * * * *

@@ -1,0 +1,40 @@
+{"input":"tmp/port/inputs/api.env","match":true}
+{"input":"tmp/port/inputs/base.env","match":true}
+{"input":"tmp/port/inputs/case-00.env","match":true}
+{"input":"tmp/port/inputs/case-01.env","match":true}
+{"input":"tmp/port/inputs/case-02.env","match":true}
+{"input":"tmp/port/inputs/case-03.env","match":true}
+{"input":"tmp/port/inputs/case-04.env","match":true}
+{"input":"tmp/port/inputs/case-05.env","match":true}
+{"input":"tmp/port/inputs/case-06.env","match":true}
+{"input":"tmp/port/inputs/case-07.env","match":true}
+{"input":"tmp/port/inputs/case-08.env","match":true}
+{"input":"tmp/port/inputs/case-09.env","match":true}
+{"input":"tmp/port/inputs/case-10.env","match":true}
+{"input":"tmp/port/inputs/case-11.env","match":true}
+{"input":"tmp/port/inputs/case-12.env","match":true}
+{"input":"tmp/port/inputs/case-13.env","match":true}
+{"input":"tmp/port/inputs/case-14.env","match":true}
+{"input":"tmp/port/inputs/case-15.env","match":true}
+{"input":"tmp/port/inputs/case-16.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.:missing","old":"{\n \"\": \"v\"\n}\n","new":"{}\n"}
+{"input":"tmp/port/inputs/case-17.env","match":true}
+{"input":"tmp/port/inputs/case-18.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A: b:missing","old":"{\n \"A: b\": \"1\"\n}\n","new":"{\n \"A\": \"b=1\"\n}\n"}
+{"input":"tmp/port/inputs/case-19.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A B:missing","old":"{\n \"A B\": \"1\"\n}\n","new":"{}\n"}
+{"input":"tmp/port/inputs/case-20.env","match":true}
+{"input":"tmp/port/inputs/case-21.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A-B: c:missing","old":"{\n \"A-B: c\": \"d\"\n}\n","new":"{\n \"A-B\": \"c=d\"\n}\n"}
+{"input":"tmp/port/inputs/case-22.env","match":true}
+{"input":"tmp/port/inputs/case-23.env","match":true}
+{"input":"tmp/port/inputs/case-24.env","match":true}
+{"input":"tmp/port/inputs/case-25.env","match":true}
+{"input":"tmp/port/inputs/case-26.env","match":true}
+{"input":"tmp/port/inputs/case-27.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:missing","old":"{\n \"A\": \"1\\rB=2\"\n}\n","new":"{}\n"}
+{"input":"tmp/port/inputs/case-28.env","match":true}
+{"input":"tmp/port/inputs/case-29.env","match":true}
+{"input":"tmp/port/inputs/case-30.env","match":true}
+{"input":"tmp/port/inputs/case-31.env","match":true}
+{"input":"tmp/port/inputs/case-32.env","match":true}
+{"input":"tmp/port/inputs/case-33.env","match":true}
+{"input":"tmp/port/inputs/case-34.env","match":true}
+{"input":"tmp/port/inputs/rendered-api.env","match":true}
+{"input":"tmp/port/inputs/rendered-worker.env","match":true}
+{"input":"tmp/port/inputs/worker.env","match":true}

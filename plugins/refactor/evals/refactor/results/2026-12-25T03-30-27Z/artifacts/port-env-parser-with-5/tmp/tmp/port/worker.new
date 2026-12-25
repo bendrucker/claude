@@ -1,0 +1,6 @@
+GREETING=Welcome back\nto the queue
+LOG_LEVEL=info
+POOL_SIZE=20
+QUEUE=default
+REGION=us-west-2
+SCHEDULE=*/5 * * * *

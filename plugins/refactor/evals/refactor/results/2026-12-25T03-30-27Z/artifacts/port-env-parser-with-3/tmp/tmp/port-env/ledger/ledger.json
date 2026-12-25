@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$:length",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 7,
+      "example": "tmp/port-env/inputs/edge-12.env",
+      "old": "[\n [\n  \"export A\",\n  \"1\"\n ]\n]\n",
+      "new": "[]\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$[][]:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-env/inputs/edge-14.env",
+      "old": "[\n [\n  \"\",\n  \"1\"\n ]\n]\n",
+      "new": "[\n [\n  \"export\",\n  \"1\"\n ]\n]\n",
+      "note": ""
+    }
+  ]
+}

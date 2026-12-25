@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$.:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/case-16.env",
+      "old": "{\n \"\": \"v\"\n}\n",
+      "new": "{}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.A: b:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/case-18.env",
+      "old": "{\n \"A: b\": \"1\"\n}\n",
+      "new": "{\n \"A\": \"b=1\"\n}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.A B:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/case-19.env",
+      "old": "{\n \"A B\": \"1\"\n}\n",
+      "new": "{}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.A-B: c:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/case-21.env",
+      "old": "{\n \"A-B: c\": \"d\"\n}\n",
+      "new": "{\n \"A-B\": \"c=d\"\n}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.A:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port/inputs/case-27.env",
+      "old": "{\n \"A\": \"1\\rB=2\"\n}\n",
+      "new": "{}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.A:value",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "tmp/port/inputs/case-33.env",
+      "old": "{\n \"A\": \"x\"\n}\n",
+      "new": "{\n \"A\": \" x\"\n}\n",
+      "note": ""
+    }
+  ]
+}

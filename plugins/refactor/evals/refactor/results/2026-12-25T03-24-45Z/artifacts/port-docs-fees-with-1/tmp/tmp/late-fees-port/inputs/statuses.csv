@@ -1,0 +1,10 @@
+id,amount,days_late,status
+INV-540,500,45,open
+INV-541,500,45,paid
+INV-542,500,45,disputed
+INV-543,500,45,PAID
+INV-544,500,45, paid
+INV-545,500,45,paid 
+INV-546,500,45,paid
+INV-547,500,45,open
+INV-548,500,45,

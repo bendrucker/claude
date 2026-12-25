@@ -1,0 +1,21 @@
+id,amount,days_late,status
+INV-60,8.34,,open
+INV-61,8.34,-5,open
+INV-62,8.34,0,open
+INV-63,8.34,8,open
+INV-64,8.34,10,open
+INV-65,8.34,10.5,open
+INV-66,8.34,11,open
+INV-67,8.34,39,open
+INV-68,8.34,40,open
+INV-69,8.34,41,open
+INV-70,8.34,69,open
+INV-71,8.34,70,open
+INV-72,8.34,219,open
+INV-73,8.34,220,open
+INV-74,8.34,250,open
+INV-75,8.34,1000,open
+INV-76,8.34,abc,open
+INV-77,8.34, 45 ,open
+INV-78,8.34,+inf,open
+INV-79,8.34,1e400,open

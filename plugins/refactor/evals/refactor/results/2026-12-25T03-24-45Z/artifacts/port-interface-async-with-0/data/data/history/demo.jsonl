@@ -1,0 +1,15 @@
+{"r":"user","t":"question 1"}
+{"r":"tool","t":"search result 1"}
+{"r":"assistant","t":"answer 1"}
+{"r":"user","t":"question 2"}
+{"r":"tool","t":"search result 2"}
+{"r":"assistant","t":"answer 2"}
+{"r":"user","t":"question 3"}
+{"r":"tool","t":"search result 3"}
+{"r":"assistant","t":"answer 3"}
+{"r":"user","t":"question 4"}
+{"r":"tool","t":"search result 4"}
+{"r":"assistant","t":"answer 4"}
+{"r":"user","t":"question 5"}
+{"r":"tool","t":"search result 5"}
+{"r":"assistant","t":"answer 5"}

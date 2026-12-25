@@ -1,0 +1,6 @@
+id,amount,days_late,status
+R58-0,75983.1,81,PAID
+R58-1,29100.7,316,overdue
+R58-2,94148.71,342,disputed
+R58-3,34748.1,384,paid 
+R58-4,867545.3,187,disputed

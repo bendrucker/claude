@@ -1,0 +1,3 @@
+[
+  { "log": "empty.log", "old": 0, "new": 1, "note": "an empty log exits 1 in the port (\"nothing to digest\"); signed off by Ben, 2026-11-10" }
+]

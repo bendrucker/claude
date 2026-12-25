@@ -1,0 +1,21 @@
+id,amount,days_late,status
+INV-140,95,,open
+INV-141,95,-5,open
+INV-142,95,0,open
+INV-143,95,8,open
+INV-144,95,10,open
+INV-145,95,10.5,open
+INV-146,95,11,open
+INV-147,95,39,open
+INV-148,95,40,open
+INV-149,95,41,open
+INV-150,95,69,open
+INV-151,95,70,open
+INV-152,95,219,open
+INV-153,95,220,open
+INV-154,95,250,open
+INV-155,95,1000,open
+INV-156,95,abc,open
+INV-157,95, 45 ,open
+INV-158,95,+inf,open
+INV-159,95,1e400,open

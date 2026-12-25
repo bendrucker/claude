@@ -1,0 +1,1 @@
+{ "name": "assistant", "type": "module", "private": true, "scripts": { "prompt": "bun src/prompt.ts", "repl": "bun src/repl.ts", "test": "bun test" } }

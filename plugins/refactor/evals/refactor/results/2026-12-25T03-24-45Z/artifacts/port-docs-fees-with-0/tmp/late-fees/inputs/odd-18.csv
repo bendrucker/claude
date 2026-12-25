@@ -1,0 +1,5 @@
+id,amount,days_late,status
+A,$50,45,open
+B,1200,$50,open
+C,1200,45,$50
+$50,1200,45,open

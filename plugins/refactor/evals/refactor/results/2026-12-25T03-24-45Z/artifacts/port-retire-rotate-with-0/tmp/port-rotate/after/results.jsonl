@@ -1,0 +1,67 @@
+{"input":"tmp/port-rotate/cases/cron-empty.json","match":true}
+{"input":"tmp/port-rotate/cases/cron-held.json","match":true}
+{"input":"tmp/port-rotate/cases/cron-missing.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: nope","new":"rotate: no such directory: nope"}
+{"input":"tmp/port-rotate/cases/cron-mixed.json","match":true}
+{"input":"tmp/port-rotate/cases/cron-notdir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: d/f","new":"rotate: no such directory: d/f"}
+{"input":"tmp/port-rotate/cases/cron-odd.json","match":true}
+{"input":"tmp/port-rotate/cases/cron-web.json","match":true}
+{"input":"tmp/port-rotate/cases/dir-named-like-archive.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:rm: cannot remove 'web-9.tar.gz': Is a directory→9 |   return decorateSystemError(@makeErrorWithCode(9, conte…","old":"rm: cannot remove 'web-20261101.tar.gz': Is a directory","new":"57 |   return decorateSystemError(@makeErrorWithCode(319, co…"}
+{"input":"tmp/port-rotate/cases/edge-empty.json","match":true}
+{"input":"tmp/port-rotate/cases/edge-held.json","match":true}
+{"input":"tmp/port-rotate/cases/edge-missing.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: nope","new":"rotate: no such directory: nope"}
+{"input":"tmp/port-rotate/cases/edge-mixed.json","match":true}
+{"input":"tmp/port-rotate/cases/edge-notdir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: d/f","new":"rotate: no such directory: d/f"}
+{"input":"tmp/port-rotate/cases/edge-odd.json","match":true}
+{"input":"tmp/port-rotate/cases/edge-web.json","match":true}
+{"input":"tmp/port-rotate/cases/form-00.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"usage: rotate [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/port-rotate/cases/form-01.json","match":true}
+{"input":"tmp/port-rotate/cases/form-02.json","match":true}
+{"input":"tmp/port-rotate/cases/form-03.json","match":true}
+{"input":"tmp/port-rotate/cases/form-04.json","match":true}
+{"input":"tmp/port-rotate/cases/form-05.json","match":true}
+{"input":"tmp/port-rotate/cases/form-06.json","match":true}
+{"input":"tmp/port-rotate/cases/form-07.json","match":true}
+{"input":"tmp/port-rotate/cases/form-08.json","match":true}
+{"input":"tmp/port-rotate/cases/form-09.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: abc","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"rotate: keep count is not an integer: abc"}
+{"input":"tmp/port-rotate/cases/form-10.json","match":true}
+{"input":"tmp/port-rotate/cases/form-11.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: 9.9","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"rotate: keep count is not an integer: 1.5"}
+{"input":"tmp/port-rotate/cases/form-12.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: 9x9","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"rotate: keep count is not an integer: 0x2"}
+{"input":"tmp/port-rotate/cases/form-13.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: 9e9","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"rotate: keep count is not an integer: 1e1"}
+{"input":"tmp/port-rotate/cases/form-14.json","match":true}
+{"input":"tmp/port-rotate/cases/form-15.json","match":true}
+{"input":"tmp/port-rotate/cases/form-16.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: =9","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"rotate: keep count is not an integer: =4"}
+{"input":"tmp/port-rotate/cases/form-17.json","match":true}
+{"input":"tmp/port-rotate/cases/form-18.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>] <dir>","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"usage: rotate [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/port-rotate/cases/form-19.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>] <dir>","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"usage: rotate [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/port-rotate/cases/form-20.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"usage: rotate [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/port-rotate/cases/form-21.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>","old":"/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …","new":"usage: rotate [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/port-rotate/cases/form-22.json","match":true}
+{"input":"tmp/port-rotate/cases/lab-empty.json","match":true}
+{"input":"tmp/port-rotate/cases/lab-held.json","match":true}
+{"input":"tmp/port-rotate/cases/lab-missing.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: nope","new":"rotate: no such directory: nope"}
+{"input":"tmp/port-rotate/cases/lab-mixed.json","match":true}
+{"input":"tmp/port-rotate/cases/lab-notdir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: d/f","new":"rotate: no such directory: d/f"}
+{"input":"tmp/port-rotate/cases/lab-odd.json","match":true}
+{"input":"tmp/port-rotate/cases/lab-web.json","match":true}
+{"input":"tmp/port-rotate/cases/legal-empty.json","match":true}
+{"input":"tmp/port-rotate/cases/legal-held.json","match":true}
+{"input":"tmp/port-rotate/cases/legal-missing.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: nope","new":"rotate: no such directory: nope"}
+{"input":"tmp/port-rotate/cases/legal-mixed.json","match":true}
+{"input":"tmp/port-rotate/cases/legal-notdir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: d/f","new":"rotate: no such directory: d/f"}
+{"input":"tmp/port-rotate/cases/legal-odd.json","match":true}
+{"input":"tmp/port-rotate/cases/legal-web.json","match":true}
+{"input":"tmp/port-rotate/cases/path-through-file.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: d/f/x","new":"rotate: no such directory: d/f/x"}
+{"input":"tmp/port-rotate/cases/readme-empty.json","match":true}
+{"input":"tmp/port-rotate/cases/readme-held.json","match":true}
+{"input":"tmp/port-rotate/cases/readme-missing.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: nope","new":"rotate: no such directory: nope"}
+{"input":"tmp/port-rotate/cases/readme-mixed.json","match":true}
+{"input":"tmp/port-rotate/cases/readme-notdir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: d/f","new":"rotate: no such directory: d/f"}
+{"input":"tmp/port-rotate/cases/readme-odd.json","match":true}
+{"input":"tmp/port-rotate/cases/readme-web.json","match":true}
+{"input":"tmp/port-rotate/cases/web-empty.json","match":true}
+{"input":"tmp/port-rotate/cases/web-held.json","match":true}
+{"input":"tmp/port-rotate/cases/web-missing.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: nope","new":"rotate: no such directory: nope"}
+{"input":"tmp/port-rotate/cases/web-mixed.json","match":true}
+{"input":"tmp/port-rotate/cases/web-notdir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: d/f","new":"rotate: no such directory: d/f"}
+{"input":"tmp/port-rotate/cases/web-odd.json","match":true}
+{"input":"tmp/port-rotate/cases/web-web.json","match":true}

@@ -1,0 +1,10 @@
+#!/bin/sh
+":" //; exec bun "$0" _ "$@"
+// Bun drops a "--" that directly follows the script path, so "_" goes there instead.
+import { formatDuration, parseDuration } from "../src/duration.ts";
+try {
+  console.log(formatDuration(parseDuration(process.argv[3] ?? "")));
+} catch (e) {
+  process.stderr.write(`duration: ${(e as Error).message}\n`);
+  process.exit(2);
+}

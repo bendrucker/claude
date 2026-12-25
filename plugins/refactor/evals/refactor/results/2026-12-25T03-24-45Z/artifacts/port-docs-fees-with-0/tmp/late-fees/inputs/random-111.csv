@@ -1,0 +1,6 @@
+id,amount,days_late,status
+R111-0,9016.236,10,paid
+R111-1,6138201,245,disputed
+R111-2,783842,31,open
+R111-3,21795.5,393,open
+R111-4,525774,356,PAID

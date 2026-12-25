@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:set needs -v <text>→unknown option --constructor",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-cell/inputs/00060-empty.json",
+      "old": "cell: set needs -v <text>",
+      "new": "cell: unknown option --constructor",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→2",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-cell/inputs/00061-seeded.json",
+      "old": "0",
+      "new": "2",
+      "note": ""
+    }
+  ]
+}

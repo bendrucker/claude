@@ -1,0 +1,4 @@
+id,amount,days_late,status
+R56-0,585.207,162,
+R56-1,4916.124,471,overdue
+R56-2,9556.808,471,paid

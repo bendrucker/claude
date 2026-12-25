@@ -1,0 +1,7 @@
+id,amount,days_late,status
+R15-0,859912.9,7,disputed
+R15-1,3002198,328,paid 
+R15-2,53854.1,48,paid
+R15-3,8940139,224,open
+R15-4,9919294,431,paid 
+R15-5,394092.7,479,overdue

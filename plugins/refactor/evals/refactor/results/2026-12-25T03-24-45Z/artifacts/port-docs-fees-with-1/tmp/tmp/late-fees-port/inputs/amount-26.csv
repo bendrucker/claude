@@ -1,0 +1,21 @@
+id,amount,days_late,status
+INV-520,1e400,,open
+INV-521,1e400,-5,open
+INV-522,1e400,0,open
+INV-523,1e400,8,open
+INV-524,1e400,10,open
+INV-525,1e400,10.5,open
+INV-526,1e400,11,open
+INV-527,1e400,39,open
+INV-528,1e400,40,open
+INV-529,1e400,41,open
+INV-530,1e400,69,open
+INV-531,1e400,70,open
+INV-532,1e400,219,open
+INV-533,1e400,220,open
+INV-534,1e400,250,open
+INV-535,1e400,1000,open
+INV-536,1e400,abc,open
+INV-537,1e400, 45 ,open
+INV-538,1e400,+inf,open
+INV-539,1e400,1e400,open

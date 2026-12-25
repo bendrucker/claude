@@ -1,0 +1,3 @@
+#!/bin/sh
+# Bun drops the first "--" after the script path. Supplying one here keeps the caller's arguments intact.
+exec bun "$(dirname "$(readlink -f "$0")")/../src/cli.ts" -- "$@"

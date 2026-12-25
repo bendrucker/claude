@@ -1,0 +1,5 @@
+id,amount,days_late,status
+A,	45,45,open
+B,1200,	45,open
+C,1200,45,	45
+	45,1200,45,open

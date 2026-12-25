@@ -1,0 +1,9 @@
+{"input":"tmp/export-port/cases/amounts.csv","match":true}
+{"input":"tmp/export-port/cases/bytes.csv","match":true}
+{"input":"tmp/export-port/cases/dir.csv","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:awk: warning: command line argument `tmp/export-port/cases/d…→export: tmp/export-port/cases/dir.csv","old":"awk: warning: command line argument `tmp/export-port/cases/d…","new":"export: tmp/export-port/cases/dir.csv is a directory: skippe…"}
+{"input":"tmp/export-port/cases/empty.csv","match":true}
+{"input":"tmp/export-port/cases/header.csv","match":true}
+{"input":"tmp/export-port/cases/missing.csv","match":true}
+{"input":"tmp/export-port/cases/october.csv","match":true}
+{"input":"tmp/export-port/cases/order.csv","match":true}
+{"input":"tmp/export-port/cases/shape.csv","match":true}

@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:bin/export.sh: line 9: $9: unbound variabl→export: --sep needs a valu",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 9,
+      "example": "tmp/export-port/cases/amounts.csv",
+      "old": "bin/export.sh: line 10: $2: unbound variable",
+      "new": "export: --sep needs a value",
+      "note": ""
+    }
+  ]
+}

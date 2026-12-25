@@ -1,0 +1,6 @@
+{"input":"config/api.env","match":true}
+{"input":"config/base.env","match":true}
+{"input":"config/worker.env","match":true}
+{"input":"tmp/env-port/api.rendered.env","match":true}
+{"input":"tmp/env-port/test-fixture.env","match":true}
+{"input":"tmp/env-port/worker.rendered.env","match":true}

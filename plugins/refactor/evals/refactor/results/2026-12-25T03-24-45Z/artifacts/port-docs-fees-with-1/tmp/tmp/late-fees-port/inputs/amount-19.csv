@@ -1,0 +1,21 @@
+id,amount,days_late,status
+INV-380,0x1A,,open
+INV-381,0x1A,-5,open
+INV-382,0x1A,0,open
+INV-383,0x1A,8,open
+INV-384,0x1A,10,open
+INV-385,0x1A,10.5,open
+INV-386,0x1A,11,open
+INV-387,0x1A,39,open
+INV-388,0x1A,40,open
+INV-389,0x1A,41,open
+INV-390,0x1A,69,open
+INV-391,0x1A,70,open
+INV-392,0x1A,219,open
+INV-393,0x1A,220,open
+INV-394,0x1A,250,open
+INV-395,0x1A,1000,open
+INV-396,0x1A,abc,open
+INV-397,0x1A, 45 ,open
+INV-398,0x1A,+inf,open
+INV-399,0x1A,1e400,open

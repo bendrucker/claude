@@ -1,0 +1,1 @@
+{"argv":["set","B2","-v","=B1*0.3","-f","data/sheet.tsv"],"seed":true}

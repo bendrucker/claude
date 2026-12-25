@@ -1,0 +1,8 @@
+id,amount,days_late,status
+R59-0,855121.5,8, paid
+R59-1,545.505,274, paid
+R59-2,57892.11,40,disputed
+R59-3,4093.527,471,open
+R59-4,3407958,340,disputed
+R59-5,5463652,100,paid
+R59-6,18012.02,167,open

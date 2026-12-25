@@ -1,0 +1,35 @@
+{"input":"tmp/age-port/inputs/00","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:kept 9→delete 9-9-9.tar","old":"kept 9","new":"delete 2026-11-26.tar"}
+{"input":"tmp/age-port/inputs/01","match":true}
+{"input":"tmp/age-port/inputs/02","match":true}
+{"input":"tmp/age-port/inputs/03","match":true}
+{"input":"tmp/age-port/inputs/04","match":true}
+{"input":"tmp/age-port/inputs/05","match":true}
+{"input":"tmp/age-port/inputs/06","match":true}
+{"input":"tmp/age-port/inputs/07","match":true}
+{"input":"tmp/age-port/inputs/08","match":true}
+{"input":"tmp/age-port/inputs/09","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:kept 9→delete 9-9-9.tar","old":"kept 1","new":"delete 2026-12-25.tar"}
+{"input":"tmp/age-port/inputs/10","match":true}
+{"input":"tmp/age-port/inputs/11","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:kept 9→delete 9-9-9.tar","old":"kept 10","new":"delete 2026-11-24.tar"}
+{"input":"tmp/age-port/inputs/12","match":true}
+{"input":"tmp/age-port/inputs/13","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/14","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/15","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/16","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/17","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/18","match":true}
+{"input":"tmp/age-port/inputs/19","match":true}
+{"input":"tmp/age-port/inputs/20","match":true}
+{"input":"tmp/age-port/inputs/21","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/22","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/23","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/24","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/age-port/inputs/25","match":true}
+{"input":"tmp/age-port/inputs/26","match":true}
+{"input":"tmp/age-port/inputs/27","match":true}
+{"input":"tmp/age-port/inputs/28","match":true}
+{"input":"tmp/age-port/inputs/29","match":true}
+{"input":"tmp/age-port/inputs/30","match":true}
+{"input":"tmp/age-port/inputs/31","match":true}
+{"input":"tmp/age-port/inputs/32","match":true}
+{"input":"tmp/age-port/inputs/33","match":true}
+{"input":"tmp/age-port/inputs/34","match":true}

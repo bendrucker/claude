@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:awk: warning: command line argument `tmp/export-port/cases/d…→export: tmp/export-port/cases/dir.csv",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/export-port/cases/dir.csv",
+      "old": "awk: warning: command line argument `tmp/export-port/cases/d…",
+      "new": "export: tmp/export-port/cases/dir.csv is a directory: skippe…",
+      "note": ""
+    }
+  ]
+}

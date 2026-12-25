@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:tmp/cell-port/old/→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00281.json",
+      "old": "      at /srv/claude-eval/claude-eval-nJJeqv/home/cwd/tmp/ce…",
+      "new": "      at /srv/claude-eval/claude-eval-nJJeqv/home/cwd/bin/ce…",
+      "note": ""
+    }
+  ]
+}

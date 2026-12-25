@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "exit:2→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 9,
+      "example": "tmp/age-port/inputs/13",
+      "old": "2",
+      "new": "0",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:kept 9→delete 9-9-9.tar",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/age-port/inputs/00",
+      "old": "kept 9",
+      "new": "delete 2026-11-26.tar",
+      "note": ""
+    }
+  ]
+}

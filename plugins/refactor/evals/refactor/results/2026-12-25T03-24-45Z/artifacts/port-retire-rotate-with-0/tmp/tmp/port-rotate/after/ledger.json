@@ -1,0 +1,94 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:.sh→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 13,
+      "example": "tmp/port-rotate/cases/cron-missing.json",
+      "old": "rotate.sh: no such directory: nope",
+      "new": "rotate: no such directory: nope",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/port-rotate/cases/form-00.json",
+      "old": "/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …",
+      "new": "usage: rotate [--dry-run] [--keep <count>] <dir>",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>] <dir>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/form-18.json",
+      "old": "/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …",
+      "new": "usage: rotate [--dry-run] [--keep <count>] <dir>",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:rm: cannot remove 'web-9.tar.gz': Is a directory→9 |   return decorateSystemError(@makeErrorWithCode(9, conte…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/dir-named-like-archive.json",
+      "old": "rm: cannot remove 'web-20261101.tar.gz': Is a directory",
+      "new": "57 |   return decorateSystemError(@makeErrorWithCode(319, co…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: abc",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/form-09.json",
+      "old": "/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: keep count is not an integer: abc",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: 9.9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/form-11.json",
+      "old": "/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: keep count is not an integer: 1.5",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: 9x9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/form-12.json",
+      "old": "/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: keep count is not an integer: 0x2",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: 9e9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/form-13.json",
+      "old": "/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: keep count is not an integer: 1e1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-9o9mdV/home/cwd/bin/rotate.sh: …→rotate: keep count is not an integer: =9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/form-16.json",
+      "old": "/srv/claude-eval/claude-eval-2o8mdV/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: keep count is not an integer: =4",
+      "note": ""
+    }
+  ]
+}

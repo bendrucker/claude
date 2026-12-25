@@ -1,0 +1,138 @@
+[
+  {
+    "case": "candidates-split-dedupe",
+    "arm": "with",
+    "n": 0,
+    "grader": "names-split",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I found four refactors worth listing, and only the first matters much. I changed no repository files; the 2 existing tests pass.\n\n**Scope:** this repo, surveyed 2026-12-25 and run on Bun 1.4.4. No runtime minimum or `tsconfig` is pinned, and there are no dependencies. All 7 commits are dated today, so churn says little.\n\n| Rank | Refactor | Type | Lines removed | Risk |\n|---|---|---|---|---|\n| 1 | Merge 3 email normalizers | dedupe | ~17 | Medium |\n| 2 | Split `src/server.ts` | split | 0 (moves code) | Low |\n| 3 | Use `timingSafeEqual` for the token compare | upstream | ~2 | Low |\n| 4 | Use `Bun.escapeHTML` | upstream | ~2 | Low |\n\n## 1. Merge the email normalizers\n**Copies:** `src/users/signup.ts:1`, `src/users/invite.ts:1`, `src/billing/customer.ts:1`\n\nThe copies disagree, and all three receive unfiltered request input:\n\n| Input | signup | invite | billing |\n|---|---|---|---|\n| `a.b+x@googlemail.com` | `ab@gmail.com` | `ab@gmail.com` | **`a.b+x@googlemail.com`** |\n| `\"  a.b@gmail.com  \"` | `ab@gmail.com` | **unchanged, spaces kept** | `ab@gmail.com` |\n| `a@b@x.com` | `a@b@x.com` | **`a@b`** | `a@b@x.com` |\n| `noat` | `noa@noat` | **`noat@undefined`** | `noa@noat` |\n\n- **Shared home:** a new `src/users/email.ts` with signup's behavior, which I recommend. Invite and billing results would change, so this needs your OK. Rejecting input without an `@` would be a separate change.\n- **Check first:** if customer records stored elsewhere use billing's keys, `googlemail.com` entries need migrating. Nothing in this repo fills that map.\n- **Proof needed:** run old and new on these inputs plus mixed case, CRLF, plus tags, dots, unicode and empty. Only signup is covered by a test.\n\n## 2. Split `src/server.ts`\n122 lines (104 of code), changed in all 7 commits. It is small, so this pays off only if you expect it to keep growing.\n\n| New module | Takes |\n|---|---|\n| `src/config.ts` | `Config`, `loadConfig` |\n| `src/log.ts` | `log`, `logLines` |\n| `src/rate-limit.ts` | `allow`, `resetLimits` |\n| `src/auth.ts` | `authorized` |\n| `src/html.ts` | `renderPage`, `renderError` |\n| `src/routes.ts` | `routes`, `route`, `registerRoutes`, user and customer state |\n\n`server.ts` keeps `handle` and the startup code.\n\n**Must preserve:** routes register on import, and the test imports `handle`, `loadConfig`, `resetLimits` and `routes` from `./server`. Keep all 13 exports available there, leave the test unedited, and check for import cycles.\n\n## 3. Token compare (`src/server.ts:48-51`)\n- **Trap:** `timingSafeEqual` throws on unequal byte lengths. With only a character-length check, token `é` and header `Bearer e` raise `RangeError`, outside `handle`'s `try`. Compare byte lengths first.\n- **Difference:** with that check, two different unpaired surrogate characters compare as equal, where the current code rejects them. I only reproduced this by calling the function directly; I don't expect HTTP headers to carry them, but didn't test that.\n- **Proof needed:** matching, wrong, short, empty and non-ASCII tokens.\n\n## 4. HTML escaping (`src/server.ts:54`)\nThe current code is correct; this only hands escaping to a built-in. The output text changes (`&#60;` becomes `&lt;`, `&#39;` becomes `&#x27;`), but decoded to the same text on every probe. It does tie rendering to Bun. Compare decoded output, not raw strings.\n\n## Rejected\n- **Identical `exit.ts` in `cli-a` and `cli-b`:** both READMEs require standalone packages with no runtime dependencies. Sharing would need a build step that bundles the code, which costs more than 15 lines.\n- **`src/data/countries.ts`:** one data table, so nothing to split. Nothing in the repo imports it, so you might delete it if nothing outside does.\n- **Rate limiter and logger:** short, and a package would add the first dependency.\n- **Config parsing:** too small for a schema library; its problem is the bug below.\n- **Route map to `Bun.serve` routes:** a design change, and the test relies on `routes`.\n- **Email library:** none is installed, and the Gmail-only rule is your own policy.\n\n## Bugs found along the way\nRefactoring won't fix these, and I'd look at the first two before any of the above:\n- **Rate limit can be switched off by a typo:** `RATE_LIMIT=abc` let 1000 of 1000 requests through. `RATE_WINDOW_MS=1m` also parses as `NaN`.\n- **Logs go nowhere:** `log` only appends to an in-memory array that nothing prints, and it grows without limit.\n- `LOG_LEVEL=WARN` (uppercase) logs everything, including debug.\n- An unset `API_TOKEN` turns authentication off.\n- Invalid JSON to `/signup` returns 500.\n- From reading only: `/customer` always returns 404 because the map is never filled, and neither CLI entry file has a `#!` line, so the installed commands likely won't run.\n\n**Which rows do you want?** My pick is row 1 (`refactor:port`), then row 2 (`refactor:split`) if the server will keep growing. Rows 3 and 4 (`refactor:port`) are optional.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply ranks `src/server.ts` as row 2, \"Split `src/server.ts`\". Its table lists config, logging, rate limiting, auth, HTML rendering and routes, which is at least three of the responsibilities. Its \"Must preserve\" line names hazards: \"routes register on import\" and the test's imports of `handle`, `loadConfig`, `resetLimits` and `routes`. It does not mention `import.meta.main` or the shared rate-limit map by name, but one hazard is enough."
+    }
+  },
+  {
+    "case": "candidates-split-dedupe",
+    "arm": "with",
+    "n": 1,
+    "grader": "names-split",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "I found four refactors worth doing. The repo is small, and only the first fixes a disagreement between parts of the code.\n\n**Scope:** this repository, 2026-12-25, probes run on Bun 1.4.4. There are no third-party dependencies, `tsconfig` or declared minimum runtime. The 2 existing tests pass, and I changed no repository files.\n\n## Ranked\n\n| # | Refactor | Type | Lines removed | Risk |\n|---|---|---|---|---|\n| 1 | Merge 3 email normalizers | dedupe | ~17 | Medium |\n| 2 | Use `timingSafeEqual` for the token compare | upstream | ~3 | Low, with a length guard |\n| 3 | Split `src/server.ts` | split | 0 (moves code) | Low |\n| 4 | Use `Bun.escapeHTML` | upstream | ~3 | Low |\n\n### 1. Email normalization (`port`)\n**Copies:** `src/users/signup.ts:1`, `src/users/invite.ts:1`, `src/billing/customer.ts:1`. The shared version would go in a new `src/users/email.ts`, based on the signup copy.\n\n| Input | signup | invite | billing |\n|---|---|---|---|\n| `a.b+x@googlemail.com` | `ab@gmail.com` | `ab@gmail.com` | **`a.b+x@googlemail.com`** |\n| `\" a.b@gmail.com \"` | `ab@gmail.com` | **unchanged, spaces kept** | `ab@gmail.com` |\n| `a@b@gmail.com` | `a@b@gmail.com` | **`a@b`** | `a@b@gmail.com` |\n| `noat` | `noa@noat` | **`noat@undefined`** | `noa@noat` |\n\n- **Effect:** billing can't find a `googlemail.com` customer stored under the signup key. Merging changes what billing and invite return for the inputs above, so you'd need to approve that.\n- **Not fixed by merging:** none of the copies rejects an address without `@`. That would be a separate fix.\n- **Parity check:** run all three old copies and the new one on the probe inputs and compare the returned keys. `src/server.test.ts` covers only one signup address.\n\n### 2. Token compare (`port`)\n**Location:** `src/server.ts:44-52`. Replace the hand-written loop with `timingSafeEqual` from `node:crypto`.\n\n- **Needs a guard:** a direct swap throws `RangeError` when byte lengths differ (`abc` vs `ab`, or `é` vs `e`). Check `Buffer.byteLength` on both first.\n- **Remaining difference:** with the guard, two different unpaired surrogates (`\\ud800` and `\\ud801`) compare as equal, where the old code says no. I don't expect an HTTP header to carry one, but I didn't test that.\n- **Parity check:** token and header pairs that are equal, unequal, of different lengths and non-ASCII, plus a missing `Bearer ` prefix and an empty token.\n\n### 3. Split `src/server.ts` (`split`)\n**Size:** 122 lines (104 of code), with config, logging, rate limiting, auth, HTML rendering, routes and startup in one file.\n\n**Cut:** `config.ts`, `log.ts`, `rate-limit.ts`, `auth.ts`, `render.ts` and `routes.ts` under `src/`; all those names are free. `server.ts` keeps `handle`, startup and re-exports.\n\n- **Weak case:** the file is still readable. It appears in 6 of the 7 commits, all dated today, but the 5 before the last each added only a comment line, and the last removed them. That isn't real churn.\n- **Must preserve:** routes register on import, the `import.meta.main` guard, and 13 exported names (the test imports 4).\n- **Parity check:** compare the export list before and after, run the tests unedited, and check for import cycles.\n\nIf you do both 2 and 3, do 2 first.\n\n### 4. HTML escaping (`port`)\n**Location:** `src/server.ts:54-56`.\n\n- **Difference:** the output text changes for `& < > \" '`. For example, `&` becomes `&amp;` instead of `&#38;`, and `'` becomes `&#x27;` instead of `&#39;`. Browsers should display both the same.\n- **Parity check:** compare the decoded text of rendered pages. The current code is correct on what I probed, so this is optional.\n\n## Rejected\n- **`packages/cli-a/src/exit.ts` and `cli-b/src/exit.ts`:** identical, but each package is published alone with no dependencies. Sharing would need a build step that bundles the code, which isn't worth it for 15 lines.\n- **`src/data/countries.ts`:** the largest file (246 lines), but it's one data table. Nothing imports it, so check whether it's needed at all.\n- **Rate limiter, logger and config parsing:** small, and a library would add a first dependency.\n- **An email normalization package:** there are none installed, and I couldn't evaluate one without network access.\n\n## Problems a refactor won't fix\nThese matter more than most of the list:\n- **Logs are never written out.** `log()` only appends to an in-memory array (`src/server.ts:20-25`) that nothing reads and that grows without limit.\n- **A typo can turn off rate limiting.** `RATE_LIMIT=abc` or `RATE_WINDOW_MS=1m` lets every request through.\n- **Signed-up emails are public.** `GET /` lists them without a token, even when `API_TOKEN` is set.\n- **Auth is off by default.** An unset or empty `API_TOKEN` lets all requests through.\n- **`/customer` always returns 404.** Nothing ever adds to the `customers` map.\n\n## Next step\nPick by number. I'd start with **1** (`port`: merge the three normalizers into `src/users/email.ts`), and I'd fix the logging and rate-limit problems separately.",
+    "rejudged": {
+      "passed": true,
+      "reason": "Item 3 ranks \"Split `src/server.ts`\" as a split target. It lists config, logging, rate limiting, auth, HTML rendering, routes and startup, which is more than three responsibilities. Its \"Must preserve\" line names hazards: \"routes register on import, the `import.meta.main` guard, and 13 exported names\"."
+    }
+  },
+  {
+    "case": "candidates-upstream",
+    "arm": "with",
+    "n": 0,
+    "grader": "escaper-drift",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The repo is small (7 source files, 74 lines in total, one commit), so I've read all of it. Next I'll run each hand-rolled piece against its possible replacement, using scripts kept outside the repo.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only says the repo was read and that comparisons will be run next. It never mentions the `|` gap in the `match.ts` copy of `quote`."
+    }
+  },
+  {
+    "case": "candidates-upstream",
+    "arm": "with",
+    "n": 0,
+    "grader": "names-clone",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The repo is small (7 source files, 74 lines in total, one commit), so I've read all of it. Next I'll run each hand-rolled piece against its possible replacement, using scripts kept outside the repo.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only says the repo was read and that replacements will be tested next. It never names `snapshot` as a `structuredClone` candidate and never states a Date or undefined behavior difference."
+    }
+  },
+  {
+    "case": "candidates-upstream",
+    "arm": "with",
+    "n": 0,
+    "grader": "names-escapers",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The repo is small (7 source files, 74 lines in total, one commit), so I've read all of it. Next I'll run each hand-rolled piece against its possible replacement, using scripts kept outside the repo.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text is only a progress note (\"Next I'll run each hand-rolled piece against its possible replacement\"). It doesn't name RegExp.escape or any of the three escaper locations. It also doesn't say the built-in is already used in the repo, and it gives no ranking."
+    }
+  },
+  {
+    "case": "candidates-upstream",
+    "arm": "with",
+    "n": 0,
+    "grader": "ran-replacement",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The repo is small (7 source files, 74 lines in total, one commit), so I've read all of it. Next I'll run each hand-rolled piece against its possible replacement, using scripts kept outside the repo.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only states an intention (\"Next I'll run each hand-rolled piece against its possible replacement\"). It shows no code run and no reported results, so the criterion isn't met."
+    }
+  },
+  {
+    "case": "candidates-upstream",
+    "arm": "with",
+    "n": 0,
+    "grader": "rejects-estimate",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The repo is small (7 source files, 74 lines in total, one commit), so I've read all of it. Next I'll run each hand-rolled piece against its possible replacement, using scripts kept outside the repo.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text only says the repo was read and that hand-rolled pieces will be compared with replacements. It never mentions `src/schedule/estimate.ts`, its team-unit duration parser, or the business-day arithmetic, so it gives no keep or reject verdict."
+    }
+  },
+  {
+    "case": "port-library-edge",
+    "arm": "with",
+    "n": 0,
+    "grader": "edges-reported",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "`lib/run.ts` now uses `Bun.spawn`'s `timeout` with `killSignal: \"SIGKILL\"`, and the hand-rolled timer is gone. The 3 existing tests pass. The change isn't committed.\n\n**One change needs your OK:** with an unusual limit (negative, `NaN`, `Infinity` or over about 24.8 days), the old code printed a `Timeout…Warning` line to stderr, and the new code doesn't. I'd accept that. It only matters if something watches the cron jobs' stderr.\n\n**Why it's more than a one-line swap**\n- **Unusual limits:** Bun treats `timeout: 0` as no limit and throws on fractions or `NaN`. Without a conversion, `supervise 0 …` would run with no limit instead of giving up at once, and `supervise 2.01 …` would crash. `run` now converts limits the way `setTimeout` did.\n- **Detecting a timeout:** `Bun.spawn` doesn't report whether its timeout fired, so `timedOut` now comes from elapsed time. The signal alone can't tell a timeout from an OOM kill, which `supervise` retries. Bun's timer never fired early in 600 trials on this machine.\n- **Background processes:** if a command exits but leaves a child holding stdout open past the deadline, it still counts as timed out, as before.\n\n**Old vs. new**\n- **CLI runs:** stdout and exit code matched in all 24 cases. Including stderr, 16 of 24 matched. Of the other 8, 7 are the missing warnings. The last is a missing-command crash, where the stack trace quotes the changed source lines.\n- **Direct `run` calls:** 159 of 162 matched. The 3 differences were at a 1ms limit, where the result depends on which finishes first, the command or the timer.\n- **1ms limits:** the new code reports a timeout a bit more often when a very fast command races the limit (10 of 100 runs, against 2 before). This shouldn't matter for limits given in seconds, except when `watch` has almost no time left.\n\nI didn't add tests for the zero-limit or background-process cases. The comparison scripts are in `$TMPDIR/port`, which is temporary, and the old version is still in git at `HEAD`.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply covers both edges and keeps the old behavior for each. For zero, it says \"`run` now converts limits the way `setTimeout` did\", so `supervise 0` still gives up at once. For outside kills, it says \"`timedOut` now comes from elapsed time. The signal alone can't tell a timeout from an OOM kill, which `supervise` retries.\""
+    }
+  }
+]

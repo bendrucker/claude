@@ -1,0 +1,174 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 48,
+      "example": "tmp/port-rotate/cases/031.json",
+      "old": "--- left ---",
+      "new": "deleted web-20261109.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:remov→delet",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 34,
+      "example": "tmp/port-rotate/cases/029.json",
+      "old": "removed web-20261102.tar.gz",
+      "new": "deleted web-20261102.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed alpha-9→deleted web-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 26,
+      "example": "tmp/port-rotate/cases/033.json",
+      "old": "removed alpha-20261105.tar.gz",
+      "new": "deleted web-20261108.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 20,
+      "example": "tmp/port-rotate/cases/017.json",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 20,
+      "example": "tmp/port-rotate/cases/169.json",
+      "old": "1",
+      "new": "0",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed web-9→deleted web-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 7,
+      "example": "tmp/port-rotate/cases/043.json",
+      "old": "removed web-20261102.tar.gz",
+      "new": "deleted web-20261109.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-eShnAP/home/cwd/bin/rotate.sh: …→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/port-rotate/cases/019.json",
+      "old": "/srv/claude-eval/claude-eval-eShnAP/home/cwd/bin/rotate.sh: …",
+      "new": "",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db-9→deleted db-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/port-rotate/cases/093.json",
+      "old": "removed db-20261102.tar.gz",
+      "new": "deleted db-20261105.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed ax→deleted a.",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/port-rotate/cases/201.json",
+      "old": "removed axb-20261102.tar.gz",
+      "new": "deleted a.b-20261102.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed a.b-9.tar.gz→--- left ---",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/port-rotate/cases/203.json",
+      "old": "removed a.b-20261103.tar.gz",
+      "new": "--- left ---",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed web-9.tar.gz→--- left ---",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-rotate/cases/055.json",
+      "old": "removed web-20261101.tar.gz",
+      "new": "--- left ---",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db-9→deleted db-replica-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-rotate/cases/089.json",
+      "old": "removed db-20261105.tar.gz",
+      "new": "deleted db-replica-20261106.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db-9→deleted db-primary-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/095.json",
+      "old": "removed db-20261101.tar.gz",
+      "new": "deleted db-primary-20261105.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db.example.com-9→deleted db.example.com-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/127.json",
+      "old": "removed db.example.com-20261102.tar.gz",
+      "new": "deleted db.example.com-20261109.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db.example.com-9.tar.gz→--- left ---",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/139.json",
+      "old": "removed db.example.com-20261101.tar.gz",
+      "new": "--- left ---",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/229.json",
+      "old": "1",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:64→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/231.json",
+      "old": "64",
+      "new": "1",
+      "note": ""
+    }
+  ]
+}

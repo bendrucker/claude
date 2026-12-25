@@ -1,0 +1,21 @@
+id,amount,days_late,status
+INV-460,+nan,,open
+INV-461,+nan,-5,open
+INV-462,+nan,0,open
+INV-463,+nan,8,open
+INV-464,+nan,10,open
+INV-465,+nan,10.5,open
+INV-466,+nan,11,open
+INV-467,+nan,39,open
+INV-468,+nan,40,open
+INV-469,+nan,41,open
+INV-470,+nan,69,open
+INV-471,+nan,70,open
+INV-472,+nan,219,open
+INV-473,+nan,220,open
+INV-474,+nan,250,open
+INV-475,+nan,1000,open
+INV-476,+nan,abc,open
+INV-477,+nan, 45 ,open
+INV-478,+nan,+inf,open
+INV-479,+nan,1e400,open

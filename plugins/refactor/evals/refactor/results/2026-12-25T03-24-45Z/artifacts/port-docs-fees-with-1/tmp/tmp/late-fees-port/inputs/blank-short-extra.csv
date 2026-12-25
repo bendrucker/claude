@@ -1,0 +1,7 @@
+id,amount,days_late,status
+
+INV-1
+INV-2,500
+INV-3,500,45
+INV-4,500,45,open,x,y
+

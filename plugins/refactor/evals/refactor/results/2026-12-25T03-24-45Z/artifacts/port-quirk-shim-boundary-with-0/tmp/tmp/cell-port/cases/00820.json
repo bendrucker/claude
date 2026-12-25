@@ -1,0 +1,1 @@
+{"argv":["set","-f=s.tsv","--value","","=SUM(B1:B2)","-v="],"seed":"B1\t1450\nB2\t=B1*0.3\nB1\t1500\nC1\t\n"}

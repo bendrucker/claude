@@ -1,0 +1,734 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '-x'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 132,
+      "example": "tmp/cell-port/cases/00185.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '-x'",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→2",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 127,
+      "example": "tmp/cell-port/cases/00181.json",
+      "old": "0",
+      "new": "2",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:usage: cell set <ref> -v <text> [-f file] | cell get <ref> […→error: too many arguments (expected 9)",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 116,
+      "example": "tmp/cell-port/cases/00182.json",
+      "old": "usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "new": "error: too many arguments (expected 1)",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --bogus→error: unknown option '--bogus'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 102,
+      "example": "tmp/cell-port/cases/00193.json",
+      "old": "cell: unknown option --bogus",
+      "new": "error: unknown option '--bogus'",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→2",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 73,
+      "example": "tmp/cell-port/cases/00297.json",
+      "old": "1",
+      "new": "2",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --→error: too many arguments (expected 9)",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 72,
+      "example": "tmp/cell-port/cases/00180.json",
+      "old": "cell: unknown option --",
+      "new": "error: too many arguments (expected 1)",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fs.tsv→error: too many arguments (expected 9)",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 54,
+      "example": "tmp/cell-port/cases/00323.json",
+      "old": "cell: unknown option -fs.tsv",
+      "new": "error: too many arguments (expected 1)",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:2→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 50,
+      "example": "tmp/cell-port/cases/00018.json",
+      "old": "2",
+      "new": "0",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: set needs -v <text>→error: too many arguments (expected 9)",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 47,
+      "example": "tmp/cell-port/cases/00305.json",
+      "old": "cell: set needs -v <text>",
+      "new": "error: too many arguments (expected 1)",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→error: too many arguments (expected 9)",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 42,
+      "example": "tmp/cell-port/cases/00285.json",
+      "old": "cell: unknown option -v4",
+      "new": "error: too many arguments (expected 1)",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:→=",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 36,
+      "example": "tmp/cell-port/cases/00000.json",
+      "old": "B1 := \"1450\"",
+      "new": "B1 := \"=1450\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option --value→error: option '--value'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 34,
+      "example": "tmp/cell-port/cases/00097.json",
+      "old": "cell: option --value needs a value",
+      "new": "error: option '--value' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option -v→error: option '--value'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 31,
+      "example": "tmp/cell-port/cases/00015.json",
+      "old": "cell: option -v needs a value",
+      "new": "error: option '--value' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option --file→error: option '--file'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 31,
+      "example": "tmp/cell-port/cases/00138.json",
+      "old": "cell: option --file needs a value",
+      "new": "error: option '--file' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option -f→error: option '--file'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 30,
+      "example": "tmp/cell-port/cases/00056.json",
+      "old": "cell: option -f needs a value",
+      "new": "error: option '--file' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option --constructor needs a value→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 30,
+      "example": "tmp/cell-port/cases/00225.json",
+      "old": "cell: option --constructor needs a value",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 29,
+      "example": "tmp/cell-port/cases/00284.json",
+      "old": "cell: unknown option -v4",
+      "new": "usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:usage: cell set <ref> -v <text> [-f file] | cell get <ref> […→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 18,
+      "example": "tmp/cell-port/cases/00227.json",
+      "old": "usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fs.tsv→usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 18,
+      "example": "tmp/cell-port/cases/00442.json",
+      "old": "cell: unknown option -fs.tsv",
+      "new": "usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --→usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 17,
+      "example": "tmp/cell-port/cases/00290.json",
+      "old": "cell: unknown option --",
+      "new": "usage: cell set <ref> -v <text> [-f file] | cell get <ref> […",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fs.tsv→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 15,
+      "example": "tmp/cell-port/cases/00353.json",
+      "old": "cell: unknown option -fs.tsv",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 13,
+      "example": "tmp/cell-port/cases/00309.json",
+      "old": "cell: unknown option -v4",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:2→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 8,
+      "example": "tmp/cell-port/cases/00293.json",
+      "old": "2",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→error: unknown option '--bogus'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 7,
+      "example": "tmp/cell-port/cases/00296.json",
+      "old": "cell: unknown option -v4",
+      "new": "error: unknown option '--bogus'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: set needs -v <text>→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 7,
+      "example": "tmp/cell-port/cases/00347.json",
+      "old": "cell: set needs -v <text>",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→error: unknown option '-x'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 7,
+      "example": "tmp/cell-port/cases/00354.json",
+      "old": "cell: unknown option -v4",
+      "new": "error: unknown option '-x'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→error: option '--value' needs a value",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/cell-port/cases/00312.json",
+      "old": "cell: unknown option -v4",
+      "new": "error: option '--value' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -v9→error: option '--file' needs a value",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/cell-port/cases/00391.json",
+      "old": "cell: unknown option -v4",
+      "new": "error: option '--file' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fs.tsv→error: unknown option '-x'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/cell-port/cases/00541.json",
+      "old": "cell: unknown option -fs.tsv",
+      "new": "error: unknown option '-x'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/cell-port/cases/00563.json",
+      "old": "cell: unknown option --",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fs.tsv→error: option '--file' needs a value",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 6,
+      "example": "tmp/cell-port/cases/00818.json",
+      "old": "cell: unknown option -fs.tsv",
+      "new": "error: option '--file' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option -f needs a value→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/cell-port/cases/00393.json",
+      "old": "cell: option -f needs a value",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option -v needs a value→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/cell-port/cases/00561.json",
+      "old": "cell: option -v needs a value",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/cell-port/cases/00675.json",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:unknown option --→set needs -v <text>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/cell-port/cases/01161.json",
+      "old": "cell: unknown option --",
+      "new": "cell: set needs -v <text>",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: option --value needs a value→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/cell-port/cases/00438.json",
+      "old": "cell: option --value needs a value",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '-x=9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00189.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '-x=1'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --bogus→error: unknown option '--bogus=9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00197.json",
+      "old": "cell: unknown option --bogus",
+      "new": "error: unknown option '--bogus=1'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --v→error: unknown option '--v=9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00201.json",
+      "old": "cell: unknown option --v",
+      "new": "error: unknown option '--v=1'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --f→error: unknown option '--f'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00205.json",
+      "old": "cell: unknown option --f",
+      "new": "error: unknown option '--f'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --Value→error: unknown option '--Value'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00213.json",
+      "old": "cell: unknown option --Value",
+      "new": "error: unknown option '--Value'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -V→error: unknown option '-V'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00217.json",
+      "old": "cell: unknown option -V",
+      "new": "error: unknown option '-V'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --value_x→error: unknown option '--value_x'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00221.json",
+      "old": "cell: unknown option --value_x",
+      "new": "error: unknown option '--value_x'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --to-string→error: unknown option '--to-string'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00233.json",
+      "old": "cell: unknown option --to-string",
+      "new": "error: unknown option '--to-string'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --__proto__→error: unknown option '--__proto__'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00237.json",
+      "old": "cell: unknown option --__proto__",
+      "new": "error: unknown option '--__proto__'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option ---value→error: unknown option '---value'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00241.json",
+      "old": "cell: unknown option ---value",
+      "new": "error: unknown option '---value'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -9→error: unknown option '-9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00245.json",
+      "old": "cell: unknown option -1",
+      "new": "error: unknown option '-1'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fs.tsv→error: unknown option '--bogus'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00492.json",
+      "old": "cell: unknown option -fs.tsv",
+      "new": "error: unknown option '--bogus'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -fs.tsv→error: option '--value' needs a value",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/cell-port/cases/00524.json",
+      "old": "cell: unknown option -fs.tsv",
+      "new": "error: option '--value' needs a value",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option →error: unknown option '",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/cell-port/cases/00130.json",
+      "old": "cell: unknown option --valueline1",
+      "new": "error: unknown option '--valueline1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -x→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/cell-port/cases/00469.json",
+      "old": "cell: unknown option -x",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --bogus→error: unknown option '--constructor'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/cell-port/cases/01409.json",
+      "old": "cell: unknown option --bogus",
+      "new": "error: unknown option '--constructor'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --valuex→error: unknown option '--valuex'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00100.json",
+      "old": "cell: unknown option --valuex",
+      "new": "error: unknown option '--valuex'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --value-→error: unknown option '--value-'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00109.json",
+      "old": "cell: unknown option --value-",
+      "new": "error: unknown option '--value-'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --value--→error: unknown option '--value--'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00112.json",
+      "old": "cell: unknown option --value--",
+      "new": "error: unknown option '--value--'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --value-9→error: unknown option '--value-9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00115.json",
+      "old": "cell: unknown option --value-5",
+      "new": "error: unknown option '--value-5'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --value-v→error: unknown option '--value-v'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00118.json",
+      "old": "cell: unknown option --value-v",
+      "new": "error: unknown option '--value-v'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --value--file→error: unknown option '--value--file'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00121.json",
+      "old": "cell: unknown option --value--file",
+      "new": "error: unknown option '--value--file'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --valuea→error: unknown option '--valuea=b'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00124.json",
+      "old": "cell: unknown option --valuea",
+      "new": "error: unknown option '--valuea=b'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --valuea b→error: unknown option '--valuea b'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00127.json",
+      "old": "cell: unknown option --valuea b",
+      "new": "error: unknown option '--valuea b'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --values.tsv→error: unknown option '--values.tsv'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00133.json",
+      "old": "cell: unknown option --values.tsv",
+      "new": "error: unknown option '--values.tsv'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --filex→error: unknown option '--filex'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00141.json",
+      "old": "cell: unknown option --filex",
+      "new": "error: unknown option '--filex'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --file-→error: unknown option '--file-'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00150.json",
+      "old": "cell: unknown option --file-",
+      "new": "error: unknown option '--file-'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --file--→error: unknown option '--file--'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00153.json",
+      "old": "cell: unknown option --file--",
+      "new": "error: unknown option '--file--'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --file-9→error: unknown option '--file-9'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00156.json",
+      "old": "cell: unknown option --file-5",
+      "new": "error: unknown option '--file-5'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --file-v→error: unknown option '--file-v'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00159.json",
+      "old": "cell: unknown option --file-v",
+      "new": "error: unknown option '--file-v'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --file--file→error: unknown option '--file--file'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00162.json",
+      "old": "cell: unknown option --file--file",
+      "new": "error: unknown option '--file--file'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --filea→error: unknown option '--filea=b'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00165.json",
+      "old": "cell: unknown option --filea",
+      "new": "error: unknown option '--filea=b'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --filea b→error: unknown option '--filea b'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00168.json",
+      "old": "cell: unknown option --filea b",
+      "new": "error: unknown option '--filea b'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option --files.tsv→error: unknown option '--files.tsv'",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00174.json",
+      "old": "cell: unknown option --files.tsv",
+      "new": "error: unknown option '--files.tsv'",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:cell: unknown option -value→error: too many arguments (expected 9)",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00212.json",
+      "old": "cell: unknown option -value",
+      "new": "error: too many arguments (expected 1)",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:old→naive",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/00281.json",
+      "old": "      at /srv/claude-eval/claude-eval-nJJeqv/home/cwd/tmp/ce…",
+      "new": "      at /srv/claude-eval/claude-eval-nJJeqv/home/cwd/tmp/ce…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:unknown option -fs.tsv→set needs -v <text>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/cell-port/cases/01225.json",
+      "old": "cell: unknown option -fs.tsv",
+      "new": "cell: set needs -v <text>",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"command":"verify","days":[40],"args":["--max-age","2w"]}

@@ -1,0 +1,3 @@
+﻿id,amount,days_late,status
+INV-1,500,45,paid
+INV-2,500,45,open

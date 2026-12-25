@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the response recorded for this subcommand
+# and logs the full arguments to $CARRIER_LOG so the harness can compare them.
+dir=$(dirname "$0")/responses
+key=${1:-}
+if [ -n "${CARRIER_LOG:-}" ]; then printf '[%s]' "$@" >>"$CARRIER_LOG"; fi
+if [ -f "$dir/$key.tsv" ]; then
+  cat "$dir/$key.tsv"
+  exit 0
+fi
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

@@ -1,0 +1,21 @@
+id,amount,days_late,status
+INV-320,$50,,open
+INV-321,$50,-5,open
+INV-322,$50,0,open
+INV-323,$50,8,open
+INV-324,$50,10,open
+INV-325,$50,10.5,open
+INV-326,$50,11,open
+INV-327,$50,39,open
+INV-328,$50,40,open
+INV-329,$50,41,open
+INV-330,$50,69,open
+INV-331,$50,70,open
+INV-332,$50,219,open
+INV-333,$50,220,open
+INV-334,$50,250,open
+INV-335,$50,1000,open
+INV-336,$50,abc,open
+INV-337,$50, 45 ,open
+INV-338,$50,+inf,open
+INV-339,$50,1e400,open

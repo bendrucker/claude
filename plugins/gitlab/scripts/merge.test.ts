@@ -171,11 +171,11 @@ describe("arm", () => {
     expect(sleep).toHaveBeenCalledTimes(2);
   });
 
-  test("throws after exhausting retries on a persistent transient", () => {
+  test("throws after exhausting retries on a persistent transient", async () => {
     const run = mock(() => Promise.reject(new Error("approvals_syncing")));
     const sleep = mock(() => Promise.resolve());
 
-    expect(arm(run, sleep)).rejects.toThrow("approvals_syncing");
+    expect(await arm(run, sleep).catch(String)).toBe("Error: approvals_syncing");
     expect(run).toHaveBeenCalledTimes(5);
     expect(sleep).toHaveBeenCalledTimes(4);
   });

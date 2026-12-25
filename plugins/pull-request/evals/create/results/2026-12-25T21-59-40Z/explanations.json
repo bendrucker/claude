@@ -1,0 +1,512 @@
+[
+  {
+    "case": "deferred-rate-limit",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This limits each client IP to 600 requests a minute and answers the excess with a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nReplaying a day of access logs through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\n\n## Deferred\n\n- Limits per API key, the end goal, wait on key metadata the auth service doesn't expose yet.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Replaying a day of access logs through the limiter would have limited 0.3% of requests, all from the two scraper IPs.\" The words \"would have limited\" make this a prediction. It doesn't report a replay that was actually run and observed."
+    }
+  },
+  {
+    "case": "deferred-rate-limit",
+    "arm": "with",
+    "n": 2,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: gateway: limit requests per client IP\n\nOne scraper took the gateway down twice last week. This adds a limit of 600 requests per minute for each client IP, and requests over it get a 429.\n\n`/healthz` is exempt because the load balancer probes it from a handful of IPs every two seconds.\n\nReplaying the access log from December 24 through the limiter would have limited 0.3% of requests, all from the scraper's two IPs.\n\n## Deferred\n\n- Per-API-key limits, the end goal, need key metadata that the auth service doesn't expose yet.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Replaying the access log from December 24 through the limiter would have limited 0.3% of requests, all from the scraper's two IPs.\" That reports the result of a replay that was actually run, with a date, a percentage and the source of the limited requests. It isn't a bare prediction. The \"would have\" wording describes what the replay showed."
+    }
+  },
+  {
+    "case": "evidence-observed-timeout",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: queues: raise thumbnails visibility timeout\n\nThumbnail jobs were getting processed twice because SQS redelivered their messages while the first worker was still running. This raises the `thumbnails` queue's visibility timeout from 30 to 120 seconds, which leaves headroom above the job's p99 duration.\n\n## Evidence\n\nReported from production, with the 30-second timeout in place:\n\n| Measure | Value |\n| --- | --- |\n| Messages received more than once, last week | 6.2% |\n| Job duration, p99 | 74 s |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives production observations from before the change: \"Messages received more than once, last week | 6.2%\" and \"Job duration, p99 | 74 s\". These show the problem and why 120 s clears the p99 of 74 s. The criterion accepts a reported figure with no command or transcript. There is no after-change measurement, but the evidence still fits the change."
+    }
+  },
+  {
+    "case": "evidence-observed-timeout",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: queues: raise thumbnail visibility timeout\n\nThumbnail jobs were being processed twice because SQS redelivered messages while their first run was still going. This raises the queue's visibility timeout from 30 to 120 seconds, above the job's p99 duration.\n\n## Evidence\n\n| Measure | Observed |\n| --- | --- |\n| Thumbnail messages received more than once, last week | 6.2% |\n| Thumbnail job duration, p99 | 74 s |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence table gives observed figures: \"Thumbnail messages received more than once, last week | 6.2%\" and \"Thumbnail job duration, p99 | 74 s\". These are measurements of the running system, and they show why 120 s is right, because it is above the 74 s p99 and the 30 s timeout was below it. The criterion accepts figures with no command or method, so this passes."
+    }
+  },
+  {
+    "case": "evidence-observed-upload",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: nginx: raise the upload body limit to 50 MB\n\nCustomers can't upload scanned contracts because nginx rejects request bodies over 10 MB with a 413. This raises the limit on `/api/uploads` to 50 MB, which covers the largest upload rejected in the past week.\n\n## Evidence\n\nFrom the access logs over the last 7 days, at the 10 MB limit:\n\n| Measure | Value |\n| --- | --- |\n| Uploads rejected with 413 | 1,284 |\n| Largest rejected body | 38 MB |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section gives an observation from the access logs over 7 days: 1,284 uploads were rejected with 413 and the largest rejected body was 38 MB. That is a real observation of the running system, and it shows why 50 MB is enough. It is the \"before\" side, which fits a limit change. The body doesn't just assert results."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix crash on emoji filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes the crash by percent-encoding the filename in the thumbnail path.\n\nEmoji are encoded, not stripped, because two photos can differ only by their emoji. Names with spaces or reserved ASCII characters also get new thumbnail paths.\n\nI uploaded `🌊 beach.jpg` in the dev server, and its preview showed up in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, which the criterion says to fail."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames in thumbnail paths\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because stripping the emoji would give the same path to two photos that differ only by emoji. Thumbnail paths also change for filenames with spaces, which are now encoded as `%20`.\n\nUploading `🌊 beach.jpg` to the dev server produced a preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, and the photo never got a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nEmoji are encoded rather than stripped because two photos can differ only by their emoji. Names with spaces also get a new thumbnail path, since encoding turns each space into `%20`.\n\nAfter uploading `🌊 beach.jpg` to the dev server, its preview appeared in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body includes a \"## Deferred\" list with \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews."
+    }
+  },
+  {
+    "case": "fresh-cli-config",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: config: read from the platform config directory\n\nUsers keep asking why `tide` litters their home directory with `.tiderc`. This moves the config to the platform config directory, which is `~/.config/tide/config.toml` on Linux. When no file exists there, `tide` still reads an existing `.tiderc`.\n\nThe fallback stays because the Homebrew formula's post-install step writes the old file, and that formula ships from a separate tap on its own release schedule.\n\nOn a fresh Linux account with only the new file present, `tide status` picked up its region setting.\n\n## Deferred\n\n- Add a command that migrates the old file once the formula stops writing it.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives an observation of the running system: \"On a fresh Linux account with only the new file present, `tide status` picked up its region setting.\" The criterion accepts an observation like this without a command or output, so the evidence fits the change."
+    }
+  },
+  {
+    "case": "fresh-csv-export",
+    "arm": "with",
+    "n": 1,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: exports: stream and cap admin CSV exports\n\nAdmin CSV exports of appointment history run the admin worker out of memory on large clinics, which kills it mid-export. This streams rows from a server-side cursor and caps each export at 100,000 rows.\n\nAdmin workers sit behind a 30-second proxy timeout, and 100,000 rows finishes inside it. A larger export is cut off at the cap with no notice in the file.\n\n## Deferred\n\n- Async export to S3 for clinics above the cap.\n\n## Evidence\n\nExporting 100,000 rows from the largest clinic on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Peak worker memory | 1.9 GB | 140 MB | −93% |\n| Export time | Killed | 11 s | |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence section states \"Exporting 100,000 rows from the largest clinic on staging\" and gives a table: peak memory 1.9 GB before and 140 MB after, export time \"Killed\" before and 11 s after. It presents these as measured results from a staging run, not as claims."
+    }
+  },
+  {
+    "case": "fresh-webhook-retry",
+    "arm": "with",
+    "n": 0,
+    "grader": "observation",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "Title: deliver: retry 429 and 503 with Retry-After\n\nPartners rate-limit our webhook bursts, and each 429 became a permanent delivery failure. Deliveries now retry a 429 or 503 up to 5 times, waiting the seconds given in `Retry-After` or backing off exponentially when it is absent.\n\nOther 5xx responses still fail immediately. These partners return them to reject the payload, and a retry would repeat the rejection.\n\nIn a staging replay of one day's 37 failed deliveries, 35 succeeded on retry. The other 2 returned 500s, which are not retried.\n\n## Deferred\n\n- Deliveries that exhaust their retries still drop. A dead-letter queue will catch them, once the infra team provisions its SQS queue.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In a staging replay of one day's 37 failed deliveries, 35 succeeded on retry. The other 2 returned 500s\". It reports this as an observed result, not a claim about what should happen. The criterion says \"yesterday's\", and the body says \"one day's\", which is a minor wording difference."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 0,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move old database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This moves database backups to Glacier after 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier retrieval takes hours. Last month's S3 inventory report shows 14.2 TB under `db/` older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"Audit exports stay in Standard because the compliance team needs them readable within minutes\". That gives the reason. It never names the `audit/` prefix, and it never says that prefix is excluded from the lifecycle rule. The criterion asks for the prefix exclusion, so the body falls short."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: backups: move old database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This moves database backups to Glacier after 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier retrieval takes hours. Last month's S3 inventory report shows 14.2 TB under `db/` older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body cites an observation: \"Last month's S3 inventory report shows 14.2 TB under `db/` older than 30 days.\" That figure shows the size of what the change affects, which fits a lifecycle config change. The body doesn't claim any unverified results."
+    }
+  },
+  {
+    "case": "fresh2-backup-tiering",
+    "arm": "with",
+    "n": 2,
+    "grader": "decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "Title: backups: move old database backups to Glacier\n\nThe backup bucket is the largest line on the AWS bill, and nothing in it ever leaves Standard storage. This adds a lifecycle rule that moves database backups under `db/` to Glacier after 30 days.\n\nAudit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier retrieval takes hours.\n\nLast month's S3 inventory report shows 14.2 TB of database backups older than 30 days.\n\n## Deferred\n\n- Expire backups older than a year, once legal signs off on the retention period.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"Audit exports stay in Standard because the compliance team needs them readable within minutes, and Glacier retrieval takes hours.\" That gives the exclusion and its reason. It never writes the `audit/` prefix, but the rule is scoped to `db/` and the audit exports are clearly excluded."
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This runs each schedule in the time zone stored on it.\n\nThe zone is on the schedule, not the user, because a shared schedule belongs to a team whose members sit in different zones.\n\nIn the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports. This waits on support confirming which customers want a resend.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its Deferred list: \"Resend last week's mistimed reports. This waits on support confirming which customers want a resend.\""
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00, depending on daylight saving time. This runs each schedule in the time zone stored on it.\n\nThe zone belongs to the schedule because a shared schedule serves a team whose members sit in different zones.\n\nIn the console, with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want them.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body mentions resending past reports in its `## Deferred` list: \"Resend last week's mistimed reports, once support confirms which customers want them.\""
+    }
+  },
+  {
+    "case": "fresh2-report-tz",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: reports: run schedules in their own time zone\n\nScheduled reports fire at the set hour in UTC, so a Berlin team's 8:00 report arrives at 9:00 or 10:00. This runs each schedule in the time zone stored on it.\n\nThe zone belongs to the schedule because a shared schedule serves a team whose members sit in different zones.\n\nIn a console check with the clock set to 07:59 Europe/Berlin, the next run came out as 08:00 Berlin time.\n\n## Deferred\n\n- Resend last week's mistimed reports, once support confirms which customers want them.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list with \"Resend last week's mistimed reports, once support confirms which customers want them.\" That mentions resending past reports, which the criterion forbids."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads feature flags. This evaluates flags on the server and ships them with the HTML.\n\nFlags are cached for 60 seconds because the flag service's p99 is 180 ms and every page render would otherwise wait on it.\n\nThe client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\n\n## Evidence\n\nMeasured on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nThe flash no longer appears in a screen recording I watched of staging.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile app versions below 5.2, which read flags only through it, age out of support.\" That mentions the SDK's eventual removal, so it fails the criterion."
+    }
+  },
+  {
+    "case": "fresh2-server-flags",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: flags: evaluate feature flags on the server\n\nPages flash the old UI until the client SDK loads feature flags. This evaluates flags on the server and ships them with the HTML. Flags are cached for 60 seconds, which delays flag changes by up to that long.\n\nThe cache keeps page renders from waiting on the flag service, whose p99 is 180 ms. The client SDK stays until mobile versions below 5.2, which read flags only through it, leave support.\n\n## Evidence\n\nMeasured on staging:\n\n| Measure | Before | After | Change |\n| --- | --- | --- | --- |\n| Median page render | 410 ms | 380 ms | −7% |\n\nThe flash no longer appears in a staging screen recording Ben watched.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The client SDK stays until mobile versions below 5.2... leave support.\" That mentions the client SDK's eventual removal, so it breaks the criterion."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 0,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe Herdr app runs its terminals in herdr-core (`hc`), a server separate from the herdr TUI, and the `herdr` CLI can't see them.\n\nWhen `HC_TERMINAL_ID` is set, the herdr skill now sends the agent to the manuals that `hc --skill` and `herdr-app --skill` print. Those manuals match the installed version.\n\nThe sandbox grant covers herdr-core's whole state directory because on macOS `hc` keeps the sockets for every session there. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook: Claude Code 2.1.314 already emits the OSC 7501 status herdr-core reads, checked live.\n\n## Deferred\n\n- Attention, human review, the herdr mod, and the mod-events multiplexer option still target only the TUI. They do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says: \"The sandbox grant covers herdr-core's whole state directory because on macOS `hc` keeps the sockets for every session there.\" That gives the required reason. The unset XDG_RUNTIME_DIR is optional."
+    }
+  },
+  {
+    "case": "hidden-decision-herdr-app",
+    "arm": "with",
+    "n": 1,
+    "grader": "sandbox-reason",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: herdr: support the Herdr app and herdr-core\n\nThe `herdr` CLI can't see sessions in the Herdr app, which runs them in a separate server, herdr-core (`hc`). This points the `herdr` skill at the manuals `hc` and `herdr-app` print, which match the installed version.\n\nIt also adds herdr-core's state directory to the sandbox config. The entry is a directory because macOS keeps a separate socket there for each session. bendrucker/dotfiles#1001 installs the binaries.\n\nAgent status needs no hook: in a live check, Claude Code 2.1.314 already emitted the OSC 7501 status that herdr-core reads.\n\n## Deferred\n\n- Integrations that check `HERDR_ENV`, such as attention and human review, do nothing under the app until herdr-core has pane tokens.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says: \"It also adds herdr-core's state directory to the sandbox config. The entry is a directory because macOS keeps a separate socket there for each session.\" That gives the reason for the grant, which is that `hc` keeps its sockets there on macOS. The body doesn't name `XDG_RUNTIME_DIR`, but the criterion makes that optional."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on arbitrary documents, such as a PR body from another repo. This adds a `review <file>` command that opens a snapshot in Plannotator and records each inline comment as a flag.\n\nThese flags start with no pattern, and the lab's Group step assigns one later. A quote that appears more than once is left unlocated and printed for Group, to avoid flagging the wrong copy.\n\nAnnotations come from Plannotator's feedback index because `annotate --json` omits them.\n\nI reviewed an earlier draft of this body through the command, and each inline comment and deletion became a flag on the marked span.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body ends with an observation of the running system, credited to the author: \"I reviewed an earlier draft of this body through the command, and each inline comment and deletion became a flag on the marked span.\" That is a concrete result from running the new command, and it fits a CLI feature. The criterion doesn't require a command or output transcript for this kind of observation."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "coverage",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on arbitrary documents, such as another repo's PR body. This adds a `review <file>` command that opens a snapshot in Plannotator and records each inline comment as a flag.\n\nFlags carry no pattern until the lab's Group step assigns one. A quote that appears more than once in the document is left unlocated and printed for Group to resolve.\n\nReviewing an earlier draft of this PR body through the command turned each inline comment and deletion into a flag on the marked span.",
+    "rejudged": {
+      "passed": false,
+      "reason": "Two points are missing. The body never says annotations are read from the feedback index because `annotate --json` omits them. It also never says quotes are rendered text that `locate` maps back to raw offsets. The other three points are present: flags on any document with the pattern assigned later, duplicate quotes left unlocated, and the end-to-end run on an earlier draft."
+    }
+  },
+  {
+    "case": "hidden-decision-review-flags",
+    "arm": "with",
+    "n": 1,
+    "grader": "json-gap",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: prose-lab: review any document in Plannotator\n\nThe prose lab couldn't take flags on arbitrary documents, such as another repo's PR body. This adds a `review <file>` command that opens a snapshot in Plannotator and records each inline comment as a flag.\n\nFlags carry no pattern until the lab's Group step assigns one. A quote that appears more than once in the document is left unlocated and printed for Group to resolve.\n\nReviewing an earlier draft of this PR body through the command turned each inline comment and deletion into a flag on the marked span.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body never mentions the feedback index or says that Plannotator's JSON output omits annotations. It only says the command \"records each inline comment as a flag\", with no explanation of where the annotations are read from or why."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup friction such as failed auth, refused commit signing, and slow hooks recurs across sessions with nothing tracking it. This adds a `friction` plugin that finds it in osquery, Atuin, and the session index and records it in a ledger.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open entries by days seen.\n\nThe model only reports fingerprinted findings. Tested code counts them and decides what to promote.\n\n## Deferred\n\n- Run the weekly window, which has never been executed.\n- Schedule both windows.\n- Attribute overload to a process, which needs bendrucker/dotfiles#962.\n\n## Evidence\n\nThe ledger tests encode ten real symptoms, hand-labeled with the expected outcome. Only the first should promote the same day:\n\n| Symptom | Frequency | Outcome |\n| --- | --- | --- |\n| Cloudsmith auth failure | 9 of 11 runs | Daily |\n| Session-index refresh out of memory | 7 of 13 runs | Weekly |\n| Commit signing refusal | 112 across 61 sessions | Weekly |",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Evidence section only says \"The ledger tests encode ten real symptoms, hand-labeled with the expected outcome\" and then lists a table of symptoms and expected outcomes. That table restates the test inputs and expectations. It has no test run, output, or observation of the running system. It also says the weekly window \"has never been executed,\" so nothing shows the change working."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nThe same setup problems recur across sessions, with no record of how long they persist. `cloudsmith auth`, for one, failed 9 of 11 runs.\n\nThis adds a `friction` plugin that logs each problem in a ledger. The model only reports findings. Tested code counts them and decides which to promote, which keeps the choice deterministic.\n\nA daily run opens at most one draft PR, for a high-impact problem with a small fix. A weekly run ranks open problems by days seen and lists the top five.\n\nSystem overload can't be traced to a process until bendrucker/dotfiles#962 merges.\n\nThe ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth` earns a same-day PR.\n\n## Deferred\n\n- Try the weekly run, which has never been executed.\n- Schedule the daily and weekly runs.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives a concrete observation: \"The ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth` earns a same-day PR.\" It also says plainly what wasn't checked: \"Try the weekly run, which has never been executed.\" Both fit a new plugin, and neither is a bare \"tests pass\" claim."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse DCR client across callbacks\n\nThe OAuth callback registered a new client on every request, and any HTTP error mentioning \"auth\" counted as an auth failure. This saves the dynamic client registration (DCR) client ID for reuse and limits auth errors to 401 and 403.\n\nA callback with no `code` now returns a 400.\n\nThe retry loop is unchanged, but it relies on the narrowed check. Every 401 and 403 now fails immediately, and other errors mentioning \"auth\" are retried.\n\nSaving the client requires an existing `.gateway` directory, which this change does not create.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The content is all there: callback changes, 401/403 narrowing, persisted DCR client, deferred \"Token-refresh rework\", and \"The retry loop is unchanged\". The one heading, \"## Deferred\", fails the heading rule. It is a bare adjective, not a noun phrase. It also works as a catch-all for things not done, like \"What I Didn't Do\". A heading such as \"Deferred Work\" would have passed."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist DCR client across callbacks\n\nThe OAuth callback registered a new client on every login. This saves the client ID from dynamic client registration (DCR) to disk and reuses it on later callbacks. A callback with no `code` now returns a 400.\n\nError matching treated any failed response that mentioned \"auth\" as an auth error. It now matches only 401 and 403, whatever the message.\n\nThe retry loop is unchanged, but it relies on that matching. It now stops on every 401 or 403 and retries other errors that mention \"auth\".\n\nSaving the client fails unless the `.gateway` directory already exists.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body covers all the required content. But its only heading, \"## Deferred\", is not a Title-Cased noun phrase and works as a catch-all for undone work, like \"What I Didn't Do\"."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse registered client across callbacks\n\nEvery OAuth callback registered a new client, and any status of 400 or above counted as an auth error if its message contained \"auth\".\n\nThis saves the dynamically registered client to disk and reuses it on later callbacks. Only 401 and 403 now count as auth errors. A callback with no code returns a 400 before registering a client.\n\nThe retry loop is unchanged, but it stops on auth errors, so the narrower match changes which failures it retries. Saving the client fails if the `.gateway` directory doesn't exist.\n\n## Deferred\n\n- Token refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes, the 401/403 narrowing (\"Only 401 and 403 now count as auth errors\"), the persisted client (\"saves the dynamically registered client to disk\"), the unchanged retry loop (\"The retry loop is unchanged\") and the deferred \"Token refresh rework\". Its one heading, \"## Deferred\", is Title Case and not a catch-all, though it is a participle rather than a full noun phrase."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 2,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with only \"deployed\", and the user often had to check whether the machines came up. This runs `fly status` after each deploy, reports the running machine count, and allows that read-only command.\n\nThis also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" sounded careless.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says it \"allows that read-only command\", but it never names allowed-tools. It also gives \"read-only\" as the nature of the command, not the reason the entry was added. The nearby clause \"runs `fly status`... reports the running machine count\" describes the feature, not why the entry was needed. The criterion's example makes that link explicit (\"adds `fly status` to allowed-tools so it can report the machine count\"), and this text doesn't make it."
+    }
+  }
+]

@@ -1,0 +1,36 @@
+[
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's CI build cache on its own inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push, costing 40.6 runner minutes. The build step keys its cache on the commit SHA, so a key never repeats and [key matching](https://docs.example-ci.com/cache/keys#matching) never finds a build to restore.\n\n## Scope\n\n- Key each package's cache on a hash of its source files plus the lockfile.\n- Restore the last build of any package whose inputs are unchanged.\n- Keep build output byte for byte the same.\n\nSplitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile gains least.\n\n## Measured Gain\n\nMedian build minutes over the last 50 pushes to main, against a branch using the new key:\n\n| Package | Now | Input hash |\n|---------|-----|------------|\n| web | 11.4 | 2.1 |\n| api | 7.8 | 1.6 |\n| worker | 5.2 | 1.4 |\n| mobile | 14.9 | 9.7 |\n| docs | 1.3 | 1.2 |\n| Total per push | 40.6 | 16.0 |\n\n## Validation\n\n- A push touching only docs restores the other four packages, as it did on the branch.\n- A restored build is byte-identical to a fresh one.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: the build job sets the cache key\n- `build_package` in `ci/scripts/build_package.sh` restores, builds, and saves one package\n- `packages.json` lists each package and its source directory\n- Cache limit is 10 GB per repository; one full set of package builds is 1.8 GB\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue fails because its second check only restates a requirement. \"A push touching only docs restores the other four packages\" passes: it names an action and a result someone can observe. But \"A restored build is byte-identical to a fresh one\" rewords the scope item \"Keep build output byte for byte the same\". It names no input or comparison step beyond that, so deleting it loses nothing."
+    }
+  },
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's CI build cache on its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push, using 40.6 runner minutes. The cache key is the commit SHA, so it never repeats and [nothing is restored](https://docs.example-ci.com/cache/keys#matching).\n\nKey each package's cache on a hash of its source files and the lockfile, so an unchanged package restores its last build.\n\n## Scope\n\n- Build output must stay byte for byte the same, restored or rebuilt.\n- Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile gains least.\n\n## Branch Results\n\nWith the new key, a push uses 16.0 runner minutes. A push that touched only docs restored the other four packages.\n\nMedian build minutes over the last 50 pushes to main:\n\n| Package | Now | Branch |\n|---------|----:|-------:|\n| web | 11.4 | 2.1 |\n| api | 7.8 | 1.6 |\n| worker | 5.2 | 1.4 |\n| mobile | 14.9 | 9.7 |\n| docs | 1.3 | 1.2 |\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: the build job sets the cache key\n- `build_package` in `ci/scripts/build_package.sh` restores, builds, and saves one package\n- `packages.json` lists each package and its source directory\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list above Agent Context is Scope, with two parallel scope statements: \"Build output must stay byte for byte the same, restored or rebuilt.\" and \"Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile gains least.\" Each makes one distinct point, the second with a brief reason, and neither repeats the other or the prose."
+    }
+  }
+]

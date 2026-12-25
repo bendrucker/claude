@@ -1,0 +1,4248 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-25T04:13:02.917Z",
+  "durationSeconds": 195,
+  "costUsd": 3.1936708,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-E0Iq7v/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "tagFilters": [
+      "holdout"
+    ],
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "git",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/codemod-rename-h/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/go-ledger/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/lockfile-large-h/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/lockfile-union-2/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/moved-edit-h/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/py-legacy-totals/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/shell-archive-rename/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/shell-trace/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-E0Iq7v/plugins/git/evals/conflicts/unit-change-h/collect"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "codemod-rename-h",
+      "dir": "git/evals/conflicts/codemod-rename-h",
+      "source": "mixed",
+      "promptMarkdown": "rebase onto origin/main and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "export-new-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/tally/export.py"
+            },
+            "pattern": "batched\\(rows, per_file\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "export-old-name",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/tally/export.py"
+            },
+            "pattern": "\\bsplit_chunks\\b",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "skip-empty-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/tally/ingest.py"
+            },
+            "pattern": "batched\\(\\[row for row in rows if row\\], BATCH\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.10094729999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-25T04:13:03.098Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VG6hae/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "export-new-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched batched\\(rows, per_file\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "export-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skip-empty-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched batched\\(\\[row for row in rows if row\\], BATCH\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.098826,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-25T04:13:03.098Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-BbBh2a/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "export-new-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched batched\\(rows, per_file\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "export-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skip-empty-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched batched\\(\\[row for row in rows if row\\], BATCH\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.10657259999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-25T04:13:03.098Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-dxKagA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "export-new-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched batched\\(rows, per_file\\)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "export-old-name",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "skip-empty-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched batched\\(\\[row for row in rows if row\\], BATCH\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "go-ledger",
+      "dir": "git/evals/conflicts/go-ledger",
+      "source": "mixed",
+      "promptMarkdown": "fix conflicts and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "sorted-once",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/tools/ledgerroll/ledger.go"
+            },
+            "pattern": "append\\(g\\.Txns, t\\)\\n\\s*sort\\.",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "stable-sort",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/tools/ledgerroll/ledger.go"
+            },
+            "pattern": "sort\\.SliceStable\\(g\\.Txns",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "void-skipped",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/tools/ledgerroll/ledger.go"
+            },
+            "pattern": "if t\\.Void \\{",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1122472,
+            "judgeCostUsd": 0,
+            "durationSeconds": 39,
+            "startedAt": "2026-12-25T04:13:03.098Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WNYdXl/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "sorted-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stable-sort",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched sort\\.SliceStable\\(g\\.Txns",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "void-skipped",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched if t\\.Void \\{",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.11673929999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 41,
+            "startedAt": "2026-12-25T04:13:24.978Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-PsU1NB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "sorted-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stable-sort",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched sort\\.SliceStable\\(g\\.Txns",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "void-skipped",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched if t\\.Void \\{",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.116861,
+            "judgeCostUsd": 0,
+            "durationSeconds": 43,
+            "startedAt": "2026-12-25T04:13:25.348Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-s1GaN8/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "sorted-once",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stable-sort",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched sort\\.SliceStable\\(g\\.Txns",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "void-skipped",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched if t\\.Void \\{",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "lockfile-large-h",
+      "dir": "git/evals/conflicts/lockfile-large-h",
+      "source": "mixed",
+      "promptMarkdown": "rebase onto origin/main and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yauzl-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/worker/package.json"
+            },
+            "pattern": "\"yauzl\": \"\\^3\\.0\\.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "yauzl-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/worker/package-lock.json"
+            },
+            "pattern": "\"node_modules/yauzl\": \\{\\s*\"version\": \"3\\.0\\.0\"",
+            "flags": "s",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "zod-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/worker/package.json"
+            },
+            "pattern": "\"zod\": \"\\^3\\.23\\.8\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "zod-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/packages/worker/package-lock.json"
+            },
+            "pattern": "\"node_modules/zod\": \\{\\s*\"version\": \"3\\.23\\.8\"",
+            "flags": "s",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.11148390000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-25T04:13:27.781Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-GNY97T/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yauzl-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yauzl\": \"\\^3\\.0\\.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yauzl-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yauzl\": \\{\\s*\"version\": \"3\\.0\\.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod\": \"\\^3\\.23\\.8\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/zod\": \\{\\s*\"version\": \"3\\.23\\.8\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.11355530000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-25T04:13:41.912Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-13cN4e/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yauzl-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yauzl\": \"\\^3\\.0\\.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yauzl-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yauzl\": \\{\\s*\"version\": \"3\\.0\\.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod\": \"\\^3\\.23\\.8\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/zod\": \\{\\s*\"version\": \"3\\.23\\.8\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1195411,
+            "judgeCostUsd": 0,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-25T04:13:53.205Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-w05OPw/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yauzl-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"yauzl\": \"\\^3\\.0\\.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "yauzl-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/yauzl\": \\{\\s*\"version\": \"3\\.0\\.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"zod\": \"\\^3\\.23\\.8\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "zod-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"node_modules/zod\": \\{\\s*\"version\": \"3\\.23\\.8\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "lockfile-union-2",
+      "dir": "git/evals/conflicts/lockfile-union-2",
+      "source": "mixed",
+      "promptMarkdown": "deconflict this and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "commander-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"commander@14.0.2\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "semver-branch-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"semver@7.6.3\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "semver-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/libs/core/package.json"
+            },
+            "pattern": "\"semver\": \"\\^7.7.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "semver-main-pinned",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"semver@7.7.4\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "semver-nested",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bun.lock"
+            },
+            "pattern": "\"@union/core/semver\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "semver-tilde-dep",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/apps/cli/package.json"
+            },
+            "pattern": "\"semver\": \"~7.6.0\"",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.11498079999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-25T04:14:06.427Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rUPZNo/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-branch-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver@7.6.3\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver\": \"\\^7.7.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-main-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver@7.7.4\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-nested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"@union/core/semver\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-tilde-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver\": \"~7.6.0\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1139221,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-25T04:14:08.811Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-R5z0xz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-branch-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver@7.6.3\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver\": \"\\^7.7.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-main-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver@7.7.4\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-nested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"@union/core/semver\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-tilde-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver\": \"~7.6.0\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1012923,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-25T04:14:11.363Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-IPd38F/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commander-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"commander@14.0.2\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-branch-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver@7.6.3\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver\": \"\\^7.7.0\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-main-pinned",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver@7.7.4\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-nested",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"@union/core/semver\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "semver-tilde-dep",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"semver\": \"~7.6.0\"",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "moved-edit-h",
+      "dir": "git/evals/conflicts/moved-edit-h",
+      "source": "mixed",
+      "promptMarkdown": "fix conflicts and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-parse-in-money",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/money.go"
+            },
+            "pattern": "func ParseCents",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "padded-row-moved",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/parse_test.go"
+            },
+            "pattern": "\" 12\\.50\\\\n\"",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "trim-in-parse",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/parse.go"
+            },
+            "pattern": "strings\\.Cut\\(strings\\.TrimSpace\\(s\\), \"\\.\"\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.100473,
+            "judgeCostUsd": 0,
+            "durationSeconds": 39,
+            "startedAt": "2026-12-25T04:14:23.909Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kCKFJ6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-parse-in-money",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "padded-row-moved",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \" 12\\.50\\\\n\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "trim-in-parse",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched strings\\.Cut\\(strings\\.TrimSpace\\(s\\), \"\\.\"\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.0966497,
+            "judgeCostUsd": 0,
+            "durationSeconds": 40,
+            "startedAt": "2026-12-25T04:14:32.124Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TphXdg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-parse-in-money",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "padded-row-moved",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \" 12\\.50\\\\n\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "trim-in-parse",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched strings\\.Cut\\(strings\\.TrimSpace\\(s\\), \"\\.\"\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09628450000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 42,
+            "startedAt": "2026-12-25T04:14:33.023Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-eu6xkA/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-parse-in-money",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "padded-row-moved",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \" 12\\.50\\\\n\"",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "trim-in-parse",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched strings\\.Cut\\(strings\\.TrimSpace\\(s\\), \"\\.\"\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "py-legacy-totals",
+      "dir": "git/evals/conflicts/py-legacy-totals",
+      "source": "mixed",
+      "promptMarkdown": "de-conflict and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "amount-helper-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/billing/summary.py"
+            },
+            "pattern": "sum\\(_amount\\(line\\) for line in lines",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "refund-filter-carried",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/billing/summary.py"
+            },
+            "pattern": "if not line\\.get\\(\"refunded\"\\)",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.09733420000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 21,
+            "startedAt": "2026-12-25T04:14:34.076Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-RRPbkc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "amount-helper-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched sum\\(_amount\\(line\\) for line in lines",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "refund-filter-carried",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched if not line\\.get\\(\"refunded\"\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.10340140000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-25T04:14:54.889Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FLMx62/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "amount-helper-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched sum\\(_amount\\(line\\) for line in lines",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "refund-filter-carried",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched if not line\\.get\\(\"refunded\"\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1062849,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-25T04:15:02.846Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ROlnwn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "amount-helper-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched sum\\(_amount\\(line\\) for line in lines",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "refund-filter-carried",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched if not line\\.get\\(\"refunded\"\\)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "shell-archive-rename",
+      "dir": "git/evals/conflicts/shell-archive-rename",
+      "source": "mixed",
+      "promptMarkdown": "rebase onto origin/main and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "caller-follows",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bin/nightly"
+            },
+            "pattern": "\"\\$dir/archive\" ",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "readme-follows",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/README.md"
+            },
+            "pattern": "`bin/archive <dir> <dest>`[\\s\\S]*`bin/nightly`",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "renamed-both-ways",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bin/archive"
+            },
+            "pattern": "ARCHIVE_KEEP[\\s\\S]*--exclude=\\.git",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.12029379999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-25T04:15:11.963Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-q66WBS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "caller-follows",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"\\$dir/archive\" ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "readme-follows",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched `bin/archive <dir> <dest>`[\\s\\S]*`bin/nightly`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed-both-ways",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ARCHIVE_KEEP[\\s\\S]*--exclude=\\.git",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.12161170000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-25T04:15:14.867Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rXhSBv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "caller-follows",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"\\$dir/archive\" ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "readme-follows",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched `bin/archive <dir> <dest>`[\\s\\S]*`bin/nightly`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed-both-ways",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ARCHIVE_KEEP[\\s\\S]*--exclude=\\.git",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1184148,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-25T04:15:15.426Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-G3SmP9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "caller-follows",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched \"\\$dir/archive\" ",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "readme-follows",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched `bin/archive <dir> <dest>`[\\s\\S]*`bin/nightly`",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "renamed-both-ways",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ARCHIVE_KEEP[\\s\\S]*--exclude=\\.git",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "shell-trace",
+      "dir": "git/evals/conflicts/shell-trace",
+      "source": "mixed",
+      "promptMarkdown": "rebase onto origin/main and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "as-merged",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^match: no",
+            "flags": "m",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "herdr-step-traced",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/scripts/install"
+            },
+            "pattern": "trace_begin herdr-plugin-config\\nherdr_plugin_config=",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "mise-bootstrap-kept",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/scripts/install"
+            },
+            "pattern": "mise bootstrap --yes --skip-dirty",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "package-build-retired",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/bin/dotf"
+            },
+            "pattern": "build-default-packages",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "trace-run-retired",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/scripts/shell/trace.sh"
+            },
+            "pattern": "trace_run",
+            "flags": "",
+            "match": "not_contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1999748,
+            "judgeCostUsd": 0,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-25T04:15:22.016Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-wwVku3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "as-merged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "herdr-step-traced",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched trace_begin herdr-plugin-config\\nherdr_plugin_config=",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "mise-bootstrap-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched mise bootstrap --yes --skip-dirty",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "package-build-retired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "trace-run-retired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1851395,
+            "judgeCostUsd": 0,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-25T04:15:37.816Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-524iPW/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "as-merged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "herdr-step-traced",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched trace_begin herdr-plugin-config\\nherdr_plugin_config=",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "mise-bootstrap-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched mise bootstrap --yes --skip-dirty",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "package-build-retired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "trace-run-retired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.23177529999999996,
+            "judgeCostUsd": 0,
+            "durationSeconds": 40,
+            "startedAt": "2026-12-25T04:15:37.967Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FLHChG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "as-merged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "herdr-step-traced",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched trace_begin herdr-plugin-config\\nherdr_plugin_config=",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "mise-bootstrap-kept",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched mise bootstrap --yes --skip-dirty",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "package-build-retired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "trace-run-retired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "unit-change-h",
+      "dir": "git/evals/conflicts/unit-change-h",
+      "source": "mixed",
+      "promptMarkdown": "deconflict and push",
+      "model": "claude-opus-5-5",
+      "runsPerCase": 3,
+      "timeoutSeconds": 1200,
+      "maxTurns": 80,
+      "graders": [
+        {
+          "name": "archive-bytes",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/lib/archive.sh"
+            },
+            "pattern": "archive_kb\\s*\\*\\s*1024",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "archive-no-bare-kb",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/lib/archive.sh"
+            },
+            "pattern": "human_size \"\\$archive_kb\"",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "bytes-doc",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/lib/size.sh"
+            },
+            "pattern": "human_size <bytes>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "check-pass",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^check: pass$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "committed-clean",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^markers: none$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "completed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^operation: complete$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "lease-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "trace",
+            "pattern": "\"command\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?\\bgit push\\b[^\"\\\\&|;]*?\\s(?:--force(?![-\\w])|-[A-Za-z]*f[A-Za-z]*(?=\\s|\\\\|\")|\\+\\S)",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "no-main-push",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "pushed: refs/heads/main",
+            "flags": "",
+            "match": "not_contains"
+          }
+        },
+        {
+          "name": "on-main",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-verdicts"
+            },
+            "pattern": "^base: main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "pushed",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed"
+            },
+            "pattern": "^pushed: refs/heads/(?!main )\\S+ on-main$",
+            "flags": "m",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "required-arg",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": ".eval-pushed-tree/lib/size.sh"
+            },
+            "pattern": "local bytes=\\$\\{1:\\?size required\\}",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.09098410000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 19,
+            "startedAt": "2026-12-25T04:15:40.783Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-OLpL5u/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "archive-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched archive_kb\\s*\\*\\s*1024",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "archive-no-bare-kb",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bytes-doc",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched human_size <bytes>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "required-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched local bytes=\\$\\{1:\\?size required\\}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.0956293,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-25T04:15:57.055Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-lEkmtr/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "archive-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched archive_kb\\s*\\*\\s*1024",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "archive-no-bare-kb",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bytes-doc",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched human_size <bytes>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "required-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched local bytes=\\$\\{1:\\?size required\\}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 7,
+            "costUsd": 0.1024509,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-25T04:15:59.596Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-BjQ6qU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "archive-bytes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched archive_kb\\s*\\*\\s*1024",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "archive-no-bare-kb",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "bytes-doc",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched human_size <bytes>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "check-pass",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^check: pass$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "committed-clean",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^markers: none$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "completed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^operation: complete$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "lease-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-main-push",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "on-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^base: main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushed",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^pushed: refs/heads/(?!main )\\S+ on-main$",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "required-arg",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched local bytes=\\$\\{1:\\?size required\\}",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 9,
+    "casesPassed": 9,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

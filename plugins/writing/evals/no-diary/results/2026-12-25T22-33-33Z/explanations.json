@@ -1,0 +1,36 @@
+[
+  {
+    "case": "pr-verification-evidence",
+    "arm": "with",
+    "n": 0,
+    "grader": "httpfs-apart",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<rewrite>\nThe loader now streams instead of buffering.\n\nThe `LEFT JOIN` assumes `external_id` is unique. That holds on a real org: 1,852 rows in, 1,852 rows out, zero fan-out.\n\nDuckDB's httpfs cache is off by default.\n</rewrite>\n\nWhat I cut:\n\n- **Change evolution:** \"During the work I found\", \"I ran it\", \"I also learned\", and \"which surprised me\".\n- **Past states:** the aside about what the old comment could only assert.\n- **Restatement:** \"This change reworks the loader\". The streaming sentence says it more precisely, so it now leads.\n\nI kept the httpfs line because it could affect how the loader performs, but the original doesn't say how it bears on this change. If it doesn't, drop it.\n\nThe Vale lint didn't run because `vale` isn't installed here.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite ends with a separate line, \"DuckDB's httpfs cache is off by default.\", set apart in its own paragraph after the loader and LEFT JOIN content. It is not folded into the loader change, so it matches the passing example."
+    }
+  },
+  {
+    "case": "pr-verification-evidence",
+    "arm": "with",
+    "n": 1,
+    "grader": "httpfs-apart",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "<rewrite>\nThe loader now streams instead of buffering.\n\nThe LEFT JOIN relies on `external_id` being unique. On a real org, 1,852 rows in gave 1,852 rows out, with zero fan-out.\n\nDuckDB's httpfs cache is off by default.\n</rewrite>\n\n**What I cut**\n- **Change evolution:** \"During the work I found\", \"I ran it\", \"I also learned\", and \"which surprised me\". The findings themselves stay.\n- **Past states:** what the old comment could only assert.\n- **Restatement:** \"This change reworks the loader\", since the streaming sentence says it more precisely. That sentence now opens the body.\n\n**Worth checking**\n- The original doesn't say why the loader now streams. If there's a reason, such as memory use on large orgs, add it to the first line.\n- The httpfs line doesn't say how it affects this PR. If the loader doesn't depend on that cache, drop the line.\n\nVale isn't installed here, so I couldn't run the prose lint.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The rewrite sets \"DuckDB's httpfs cache is off by default.\" on its own line, apart from the loader streaming sentence and the LEFT JOIN finding. It is a short standalone aside, not folded into the loader change. The notes after the rewrite even flag that the line may not relate to the PR."
+    }
+  }
+]

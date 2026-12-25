@@ -1,0 +1,14 @@
+deploy-done exit 0
+disk-check exit 0
+job-alerts exit 0
+==> jobs-backup.log <==
+[warn] backup is late
+
+==> jobs-reindex.log <==
+[info] reindex finished
+
+==> pager-primary.log <==
+[info] api deployed
+
+==> team-disks.log <==
+[warn] /var is 93% full / /home is 99% full

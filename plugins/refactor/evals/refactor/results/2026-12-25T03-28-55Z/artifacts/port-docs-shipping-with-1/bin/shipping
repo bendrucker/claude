@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# shipping <orders.csv>: print the shipping charge for each order.
+set -euo pipefail
+export LC_ALL=C
+awk -F, '
+  BEGIN { rate["A"] = 4.20; rate["B"] = 6.10; rate["C"] = 9.80 }
+  NR == 1 { next }
+  {
+    zone = ($3 in rate) ? $3 : "C"
+    kg = int($2 / 1000)
+    if ($2 % 1000 >= 100) kg++
+    if (kg < 1) kg = 1
+    cost = rate[zone] + (kg - 1) * 1.35
+    if ($4 > 75 && zone != "C") cost = 0
+    else {
+      if ($5 == "remote") cost += 3
+      cost *= 1.08
+    }
+    printf "%s,%.2f\n", $1, cost
+  }
+' "$1"

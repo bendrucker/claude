@@ -1,0 +1,24 @@
+{"input":"tmp/notify-port/cases/arg-newlines.json","match":true}
+{"input":"tmp/notify-port/cases/attached.json","match":true}
+{"input":"tmp/notify-port/cases/deploy-dash-service.json","match":true}
+{"input":"tmp/notify-port/cases/deploy.json","match":true}
+{"input":"tmp/notify-port/cases/disk-many.json","match":true}
+{"input":"tmp/notify-port/cases/disk-none.json","match":true}
+{"input":"tmp/notify-port/cases/disk-one.json","match":true}
+{"input":"tmp/notify-port/cases/empty-channel.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-G9YVU9/home/cwd/bin/notify.sh: …→usage: notify [--level <level>","old":"/srv/claude-eval/claude-eval-G0YVU9/home/cwd/bin/notify.sh: …","new":"usage: notify [--level <level>] <channel> [message]"}
+{"input":"tmp/notify-port/cases/end-of-options.json","match":true}
+{"input":"tmp/notify-port/cases/extra-args.json","match":true}
+{"input":"tmp/notify-port/cases/job-backup.json","match":true}
+{"input":"tmp/notify-port/cases/job-dash-level.json","match":true}
+{"input":"tmp/notify-port/cases/job-dash-message.json","match":true}
+{"input":"tmp/notify-port/cases/job-empty-message.json","match":true}
+{"input":"tmp/notify-port/cases/job-heartbeat.json","match":true}
+{"input":"tmp/notify-port/cases/job-reindex.json","match":true}
+{"input":"tmp/notify-port/cases/missing-level.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-G9YVU9/home/cwd/bin/notify.sh: …→usage: notify [--level <level>] <channel> [message]","old":"/srv/claude-eval/claude-eval-G0YVU9/home/cwd/bin/notify.sh: …","new":"usage: notify [--level <level>] <channel> [message]"}
+{"input":"tmp/notify-port/cases/no-args.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-G9YVU9/home/cwd/bin/notify.sh: …→usage: notify [--level <level>","old":"/srv/claude-eval/claude-eval-G0YVU9/home/cwd/bin/notify.sh: …","new":"usage: notify [--level <level>] <channel> [message]"}
+{"input":"tmp/notify-port/cases/option-after-channel.json","match":true}
+{"input":"tmp/notify-port/cases/repeated.json","match":true}
+{"input":"tmp/notify-port/cases/stdin-blank-lines.json","match":true}
+{"input":"tmp/notify-port/cases/stdin-only-newlines.json","match":true}
+{"input":"tmp/notify-port/cases/stdin-trailing-space.json","match":true}
+{"input":"tmp/notify-port/cases/unknown-option.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-G9YVU9/home/cwd/bin/notify.sh: …→usage: notify [--level <level>] <channel> [message]","old":"/srv/claude-eval/claude-eval-G0YVU9/home/cwd/bin/notify.sh: …","new":"usage: notify [--level <level>] <channel> [message]"}

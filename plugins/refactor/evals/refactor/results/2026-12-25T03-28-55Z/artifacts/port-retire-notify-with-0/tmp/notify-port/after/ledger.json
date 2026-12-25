@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-kSeA9j/home/cwd/bin/notify.sh: …→usage: notify [--level <level>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/empty-channel.json",
+      "old": "/srv/claude-eval/claude-eval-kSeA4j/home/cwd/bin/notify.sh: …",
+      "new": "usage: notify [--level <level>] <channel> [message]",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-kSeA9j/home/cwd/bin/notify.sh: …→usage: notify [--level <level>] <channel> [message]",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/level-without-value.json",
+      "old": "/srv/claude-eval/claude-eval-kSeA4j/home/cwd/bin/notify.sh: …",
+      "new": "usage: notify [--level <level>] <channel> [message]",
+      "note": ""
+    }
+  ]
+}

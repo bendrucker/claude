@@ -1,0 +1,154 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:no spool→builds.log \"[info] \\n\"",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/blank-stdin.json",
+      "old": "no spool",
+      "new": "builds.log \"[info] \\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/empty-channel.json",
+      "old": "1",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:64→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/level-without-value.json",
+      "old": "64",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text: / b\\r→\\nb",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/crlf.json",
+      "old": "builds.log \"[info] a\\r / b\\r\\n\"",
+      "new": "builds.log \"[info] a\\r\\nb\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/dash-message.json",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:pager-primary→oncall",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/deploy.json",
+      "old": "pager-primary.log \"[info] api deployed\\n\"",
+      "new": "oncall.log \"[info] api deployed\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:team-disks.log \"[warn] /var is 9% full / →storage.log \"[warn] /var is 9% full\\n",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/disk-many.json",
+      "old": "team-disks.log \"[warn] /var is 93% full / /home is 99% full\\…",
+      "new": "storage.log \"[warn] /var is 93% full\\n/home is 99% full\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:no spool→storage.log \"[warn] \\n\"",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/disk-none.json",
+      "old": "no spool",
+      "new": "storage.log \"[warn] \\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:team-disks→storage",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/disk-one.json",
+      "old": "team-disks.log \"[warn] /var is 93% full\\n\"",
+      "new": "storage.log \"[warn] /var is 93% full\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:no spool→jobs-heartbeat.log \"[off] still running\\n\"",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/job-heartbeat.json",
+      "old": "no spool",
+      "new": "jobs-heartbeat.log \"[off] still running\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:info→",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/job-reindex.json",
+      "old": "jobs-reindex.log \"[info] reindex finished\\n\"",
+      "new": "jobs-reindex.log \"[] reindex finished\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text: / b / →\\nb",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/multiline-arg.json",
+      "old": "builds.log \"[info] a / b / \\n\"",
+      "new": "builds.log \"[info] a\\nb\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:ÿ→ï¿½",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/non-utf8-stdin.json",
+      "old": "builds.log \"[info] /mnt/ÿ is full\\n\"",
+      "new": "builds.log \"[info] /mnt/ï¿½ is full\\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:info] -l→warn] ",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/option-after-channel.json",
+      "old": "builds.log \"[info] -l\\n\"",
+      "new": "builds.log \"[warn] \\n\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:whitespace:  →",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/trailing-space.json",
+      "old": "builds.log \"[info]   red  \\n\"",
+      "new": "builds.log \"[info]   red\\n\"",
+      "note": ""
+    }
+  ]
+}

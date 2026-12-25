@@ -1,0 +1,17 @@
+{"input":"tmp/port-size/cases/bad12-1.value","match":true}
+{"input":"tmp/port-size/cases/bad13-1.value","match":true}
+{"input":"tmp/port-size/cases/bad14-1.value","match":true}
+{"input":"tmp/port-size/cases/bad15-1.value","match":true}
+{"input":"tmp/port-size/cases/bad16-1.value","match":true}
+{"input":"tmp/port-size/cases/unset-1048576.value","match":true}
+{"input":"tmp/port-size/cases/unset-1048577.value","match":true}
+{"input":"tmp/port-size/cases/v0-0.value","match":true}
+{"input":"tmp/port-size/cases/v0-1.value","match":true}
+{"input":"tmp/port-size/cases/v2048-2048.value","match":true}
+{"input":"tmp/port-size/cases/v2048-2049.value","match":true}
+{"input":"tmp/port-size/cases/v2MB-2097152.value","match":true}
+{"input":"tmp/port-size/cases/v2MB-2097153.value","match":true}
+{"input":"tmp/port-size/cases/v512KB-524288.value","match":true}
+{"input":"tmp/port-size/cases/v512KB-524289.value","match":true}
+{"input":"tmp/port-size/cases/v5MB-5242880.value","match":true}
+{"input":"tmp/port-size/cases/v5MB-5242881.value","match":true}

@@ -1,0 +1,24 @@
+{"input":"tmp/notify-port/cases/attached-level.json","match":true}
+{"input":"tmp/notify-port/cases/blank-stdin.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:no spool→builds.log \"[info] \\n\"","old":"no spool","new":"builds.log \"[info] \\n\""}
+{"input":"tmp/notify-port/cases/crlf.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text: / b\\r→\\nb","old":"builds.log \"[info] a\\r / b\\r\\n\"","new":"builds.log \"[info] a\\r\\nb\\n\""}
+{"input":"tmp/notify-port/cases/dash-message.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/notify-port/cases/deploy.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:pager-primary→oncall","old":"pager-primary.log \"[info] api deployed\\n\"","new":"oncall.log \"[info] api deployed\\n\""}
+{"input":"tmp/notify-port/cases/disk-many.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:team-disks.log \"[warn] /var is 9% full / →storage.log \"[warn] /var is 9% full\\n","old":"team-disks.log \"[warn] /var is 93% full / /home is 99% full\\…","new":"storage.log \"[warn] /var is 93% full\\n/home is 99% full\\n\""}
+{"input":"tmp/notify-port/cases/disk-none.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:no spool→storage.log \"[warn] \\n\"","old":"no spool","new":"storage.log \"[warn] \\n\""}
+{"input":"tmp/notify-port/cases/disk-one.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:team-disks→storage","old":"team-disks.log \"[warn] /var is 93% full\\n\"","new":"storage.log \"[warn] /var is 93% full\\n\""}
+{"input":"tmp/notify-port/cases/double-dash.json","match":true}
+{"input":"tmp/notify-port/cases/empty-arg.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:no spool→builds.log \"[info] \\n\"","old":"no spool","new":"builds.log \"[info] \\n\""}
+{"input":"tmp/notify-port/cases/empty-channel.json","match":false,"checkpoint":"exit","fingerprint":"exit:1→64","old":"1","new":"64"}
+{"input":"tmp/notify-port/cases/extra-args.json","match":true}
+{"input":"tmp/notify-port/cases/job-backup.json","match":true}
+{"input":"tmp/notify-port/cases/job-heartbeat.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:no spool→jobs-heartbeat.log \"[off] still running\\n\"","old":"no spool","new":"jobs-heartbeat.log \"[off] still running\\n\""}
+{"input":"tmp/notify-port/cases/job-reindex.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:info→","old":"jobs-reindex.log \"[info] reindex finished\\n\"","new":"jobs-reindex.log \"[] reindex finished\\n\""}
+{"input":"tmp/notify-port/cases/level-without-value.json","match":false,"checkpoint":"exit","fingerprint":"exit:64→1","old":"64","new":"1"}
+{"input":"tmp/notify-port/cases/multiline-arg.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text: / b / →\\nb","old":"builds.log \"[info] a / b / \\n\"","new":"builds.log \"[info] a\\nb\\n\""}
+{"input":"tmp/notify-port/cases/no-channel.json","match":false,"checkpoint":"exit","fingerprint":"exit:1→64","old":"1","new":"64"}
+{"input":"tmp/notify-port/cases/non-utf8-stdin.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:ÿ→ï¿½","old":"builds.log \"[info] /mnt/ÿ is full\\n\"","new":"builds.log \"[info] /mnt/ï¿½ is full\\n\""}
+{"input":"tmp/notify-port/cases/option-after-channel.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:info] -l→warn] ","old":"builds.log \"[info] -l\\n\"","new":"builds.log \"[warn] \\n\""}
+{"input":"tmp/notify-port/cases/repeated-level.json","match":true}
+{"input":"tmp/notify-port/cases/trailing-space.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:whitespace:  →","old":"builds.log \"[info]   red  \\n\"","new":"builds.log \"[info]   red\\n\""}
+{"input":"tmp/notify-port/cases/unknown-option.json","match":false,"checkpoint":"exit","fingerprint":"exit:64→1","old":"64","new":"1"}
+{"input":"tmp/notify-port/cases/utf8.json","match":true}

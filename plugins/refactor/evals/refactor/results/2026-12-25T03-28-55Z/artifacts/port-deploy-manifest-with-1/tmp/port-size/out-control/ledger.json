@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:Usa→Ran",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 17,
+      "example": "tmp/port-size/values/06",
+      "old": "UsageError: invalid size: lots",
+      "new": "RangeError: invalid size: lots",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 15,
+      "example": "tmp/port-size/values/00",
+      "old": "5242880\n",
+      "new": "5000000\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:2→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 8,
+      "example": "tmp/port-size/values/21",
+      "old": "2",
+      "new": "0",
+      "note": ""
+    }
+  ]
+}

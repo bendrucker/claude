@@ -1,0 +1,3 @@
+backup|warn|backup is late
+reindex||reindex finished
+heartbeat|off|still running

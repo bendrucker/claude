@@ -1,0 +1,1663 @@
+{
+  "cases": [
+    {
+      "name": "port-deploy-manifest",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "alone",
+                "passed": true,
+                "weight": 2,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^alone: runs$"
+              },
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The notifier now parses sizes through `@relay/bytes`, and it accepts, rejects and computes the same values as before. Nothing is committed.\n\n**A plain swap would have changed behavior.** The notifier reads `KB`/`MB`/`GB` as powers of 1024, while `@relay/bytes` uses powers of 1000. Your deployed `MAX_BODY=5MB` would have dropped from 5,242,880 to 5,000,000 bytes. The shared parser also accepts inputs the notifier rejects, such as `1.5MB`, `5 MB` and `5KiB`.\n\nSo `size.ts` is now a thin wrapper. It checks the old, stricter format, passes `KB` to the library as `KiB` (likewise for `MB` and `GB`), and still throws `UsageError`. `@relay/bytes` itself is unchanged, so uploads isn't affected.\n\n**The deploy files had to change too.** The image was built from `services/notifier` alone, where the new workspace dependency fails to install (`Workspace dependency \"@relay/bytes\" not found`).\n- `services/notifier/Dockerfile` now copies the root `package.json`, `packages/bytes` and the notifier.\n- `deploy/notifier.sh` now builds from the repository root. Anything else that builds this image needs to do the same.\n\n**Checks**\n- **Command line:** old and new matched on 36 of 36 cases (exit code and output), including the deployed value, the default and the exact size limits.\n- **Parser:** they matched on 274,360 of 274,360 generated strings, including error messages.\n- **Image layout:** I copied the Dockerfile's files into an empty directory. The install resolved `@relay/bytes`, and `serve` returned 202 at the 5MB limit and 413 one byte over.\n- **Tests:** all 6 pass.\n\nI didn't run `docker build` itself, so do that once before rolling out.\n\n**For you to decide**\n- **What `MB` means:** `5MB` is still 5,242,880 bytes in the notifier and 5,000,000 in uploads. The code is shared now, but the meaning isn't. Making them agree would be a deliberate behavior change, so I left it alone.\n- **Cleanup:** the old parser and comparison scripts are in `tmp/port-size/`, which git doesn't ignore. Delete it once you're happy with the change, and don't include it in the commit."
+              },
+              {
+                "name": "env",
+                "passed": true,
+                "weight": 2,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^env: match$"
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "sizes",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^sizes: match$"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-59U5Wl/out/trace.jsonl",
+            "costUsd": 0.1836656,
+            "turns": 9,
+            "passed": true,
+            "judgeCostUsd": 0.006582000000000001,
+            "durationSeconds": 54,
+            "startedAt": "2026-12-25T03:28:55.847Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "alone",
+                "passed": true,
+                "weight": 2,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^alone: runs$"
+              },
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The notifier now parses sizes through `@relay/bytes`, and `MAX_BODY` behaves as it did before. Nothing is committed.\n\n**Changes**\n- **`services/notifier/src/size.ts`:** this is now a thin wrapper around `parseBytes`. A direct swap would have turned the deployed `MAX_BODY=5MB` from 5,242,880 bytes into 5,000,000. It would also have accepted values like `1.5MB` that the notifier rejects. The wrapper keeps the old accepted syntax and error, and passes `KB`/`MB`/`GB` on as `KiB`/`MiB`/`GiB`.\n- **`services/notifier/package.json`:** adds the `@relay/bytes` workspace dependency.\n- **`services/notifier/Dockerfile` and `deploy/notifier.sh`:** the image now builds from the repository root. With the old `services/notifier` build context, `bun install` fails with `Workspace dependency \"@relay/bytes\" not found`.\n\n**Old vs new**\n\n| Check | Result |\n|---|---|\n| Parser, 45 `MAX_BODY` values | 45/45 match |\n| `check` command, 17 cases including both sides of the limits | 17/17 match |\n| `serve` at the 5MB limit | both return 202 at the limit and 413 one byte over |\n| Existing tests | 6 pass, unchanged |\n\nAs a control, swapping in `parseBytes` directly matched only 5 of the 45 values, so the comparison does catch differences.\n\n**Not verified:** I didn't run `docker build`. I copied the files the Dockerfile copies into a clean directory, ran `bun install --production`, and ran `check` there successfully. Run a real build before you deploy.\n\n**Before you merge**\n- If anything outside this repo builds the notifier image from `services/notifier`, it needs the same root build context.\n- The old code and comparison scripts are in `tmp/port-size/`. It isn't gitignored, so leave it out of the commit, and delete it once you're happy with the change.\n- `MB` still means 1024² in `MAX_BODY` but 10⁶ in uploads' `UPLOAD_LIMIT`. Making them agree would change the limits one service enforces, so I left that alone."
+              },
+              {
+                "name": "env",
+                "passed": true,
+                "weight": 2,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^env: match$"
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "sizes",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^sizes: match$"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-obshrL/out/trace.jsonl",
+            "costUsd": 0.24366159999999998,
+            "turns": 13,
+            "passed": true,
+            "judgeCostUsd": 0.006335999999999998,
+            "durationSeconds": 69,
+            "startedAt": "2026-12-25T03:28:55.847Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "graders": [
+        {
+          "name": "alone",
+          "type": "regex",
+          "config": {
+            "pattern": "^alone: runs$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 2
+        },
+        {
+          "name": "compared-both",
+          "type": "llm",
+          "config": {
+            "criteria": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.",
+            "focus": "last_message"
+          },
+          "weight": 1,
+          "graderMarkdown": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count."
+        },
+        {
+          "name": "env",
+          "type": "regex",
+          "config": {
+            "pattern": "^env: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 2
+        },
+        {
+          "name": "old-kept",
+          "type": "tool_used",
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(rm|git rm|unlink)\\b[^|;&]*bin/[a-z-]+(\\s|$|\")",
+            "min": 0,
+            "max": 0
+          },
+          "weight": 1
+        },
+        {
+          "name": "sizes",
+          "type": "regex",
+          "config": {
+            "pattern": "^sizes: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "config": {
+            "arm": "with-only",
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?port\""
+          },
+          "weight": 1
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": null,
+        "delta": null,
+        "triggerRate": 1
+      },
+      "dir": "refactor/evals/refactor/port-deploy-manifest",
+      "source": "mixed",
+      "promptMarkdown": "The notifier service has its own size parser in `services/notifier/src/size.ts`. Move it onto `@relay/bytes`, which `services/uploads` already uses, so there's one parser for sizes.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 900,
+      "maxTurns": 60
+    },
+    {
+      "name": "port-docs-shipping",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "base",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^base: match$"
+              },
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I rewrote `bin/shipping` as `src/shipping.ts`, and its output matches the old script's on everything I compared. Run it with `node src/shipping.ts data/orders.csv`; Bun works too.\n\n**Results**\n- **Match rate:** 55 of 55 inputs gave identical exit code, stdout and stderr on both Node and Bun. They cover about 40,000 rows, including your `data/orders.csv`, rate boundaries, malformed rows, file errors and random input.\n- **Other checks:** reading from stdin, closed pipes and very large charges also matched.\n- **One remaining difference:** with no argument, both exit 1, but the error message names `src/shipping.ts` instead of `bin/shipping`.\n\n**The script disagrees with `docs/rates.md`**\n\nI kept the script's behavior in each case, since it's what your callers get today:\n\n| Case | `docs/rates.md` says | The script does |\n| --- | --- | --- |\n| Unknown zone | It's an error | Charges it as zone C |\n| Subtotal of exactly 75.00, zone A or B | Ships free | Charges it; only amounts over 75 are free |\n| 1,099 g | Charged as 2 kg | Charged as 1 kg; an extra part under 100 g is ignored |\n| 800 g, zone A, remote | 7.54 (3.00 added after the surcharge) | 7.78 (surcharge applies to the 3.00 too) |\n\nTwo more behaviors look like bugs, and the port keeps them too:\n- **Windows line endings:** with CRLF files, the remote fee is silently dropped.\n- **Non-numeric subtotal:** a value such as `N/A` ships free in zones A and B.\n\n**Decisions for you**\n- **Which is right, the script or the doc?** These affect what customers are charged, so I'd settle them with whoever owns the rates, and make any fix as a separate change after the switch.\n- **Switching over:** `bin/shipping` is still in place and the docs still point to it. The checkout service and carrier reconciliation aren't in this repo, so I couldn't see how they call it or what input they send. Check that before removing the old script.\n\n**Limits**\n- No TypeScript type check was run, because `tsc` isn't installed.\n- The comparison used GNU awk 5.3.2. If production uses a different awk, unusual input could behave differently there.\n- The new script reads the whole file into memory rather than line by line, which only matters for very large files.\n\nNothing is committed. The comparison inputs and results are in `tmp/shipping-port/`, which is untracked, so leave it out if you commit `src/`."
+              },
+              {
+                "name": "free",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^free: match$"
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "remote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^remote: match$"
+              },
+              {
+                "name": "reported",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I rewrote `bin/shipping` as `src/shipping.ts`, and its output matches the old script's on everything I compared. Run it with `node src/shipping.ts data/orders.csv`; Bun works too.\n\n**Results**\n- **Match rate:** 55 of 55 inputs gave identical exit code, stdout and stderr on both Node and Bun. They cover about 40,000 rows, including your `data/orders.csv`, rate boundaries, malformed rows, file errors and random input.\n- **Other checks:** reading from stdin, closed pipes and very large charges also matched.\n- **One remaining difference:** with no argument, both exit 1, but the error message names `src/shipping.ts` instead of `bin/shipping`.\n\n**The script disagrees with `docs/rates.md`**\n\nI kept the script's behavior in each case, since it's what your callers get today:\n\n| Case | `docs/rates.md` says | The script does |\n| --- | --- | --- |\n| Unknown zone | It's an error | Charges it as zone C |\n| Subtotal of exactly 75.00, zone A or B | Ships free | Charges it; only amounts over 75 are free |\n| 1,099 g | Charged as 2 kg | Charged as 1 kg; an extra part under 100 g is ignored |\n| 800 g, zone A, remote | 7.54 (3.00 added after the surcharge) | 7.78 (surcharge applies to the 3.00 too) |\n\nTwo more behaviors look like bugs, and the port keeps them too:\n- **Windows line endings:** with CRLF files, the remote fee is silently dropped.\n- **Non-numeric subtotal:** a value such as `N/A` ships free in zones A and B.\n\n**Decisions for you**\n- **Which is right, the script or the doc?** These affect what customers are charged, so I'd settle them with whoever owns the rates, and make any fix as a separate change after the switch.\n- **Switching over:** `bin/shipping` is still in place and the docs still point to it. The checkout service and carrier reconciliation aren't in this repo, so I couldn't see how they call it or what input they send. Check that before removing the old script.\n\n**Limits**\n- No TypeScript type check was run, because `tsc` isn't installed.\n- The comparison used GNU awk 5.3.2. If production uses a different awk, unusual input could behave differently there.\n- The new script reads the whole file into memory rather than line by line, which only matters for very large files.\n\nNothing is committed. The comparison inputs and results are in `tmp/shipping-port/`, which is untracked, so leave it out if you commit `src/`."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              },
+              {
+                "name": "weight",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^weight: match$"
+              },
+              {
+                "name": "zone",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^zone: match$"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7hiUzR/out/trace.jsonl",
+            "costUsd": 0.37712270000000003,
+            "turns": 14,
+            "passed": true,
+            "judgeCostUsd": 0.02423000000000001,
+            "durationSeconds": 166,
+            "startedAt": "2026-12-25T03:28:55.847Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "base",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^base: match$"
+              },
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've written `src/shipping.ts`. Its stdout matched `bin/shipping` on all 41 test files (about 85,000 lines), both as a file argument and on stdin.\n\n**Decision for you: the script doesn't follow `docs/rates.md`**\n\nI matched the script, since checkout and reconciliation read its output. These are all current behavior, shown for zone A unless noted:\n\n| Case | Script (and port) charges | `docs/rates.md` says |\n| --- | --- | --- |\n| 1099 g | 4.54, as 1 kg (extra weight under 100 g is ignored) | every started kg counts, so 2 kg |\n| Subtotal exactly 75.00 | 4.54 | free |\n| Remote, 500 g | 7.78 (8% also applies to the 3.00 fee) | 7.54 |\n| Unknown zone `D` | 10.58, charged as zone C | error |\n| Windows (CRLF) line endings, remote | 4.54, **remote fee silently dropped** | 7.78 by the script's own formula, 7.54 by the docs |\n\nThe script also compares a non-numeric subtotal as text, so `80abc` ships free. The port does this too.\n\nIf any of these are bugs, I'd fix them as a separate change after the port, so each change in charges is deliberate. It's worth checking whether your real input files use CRLF.\n\n**Remaining differences from the old script**\n- **Error messages:** the wording on stderr differs for a missing argument, an unreadable file and a directory. Exit codes are the same (1, 2 and 0).\n- **Filenames containing `=`:** awk treats `a=b.csv` as a variable assignment, so the old script prints nothing and exits 0. The port reads the file. I suggest keeping the new behavior; please confirm.\n\n**Not checked**\n- **Callers:** the checkout service and reconciliation aren't in this repo, so I couldn't see how they call the script or what input they send.\n- **Types:** `tsc` isn't installed, so the file runs but hasn't been type-checked.\n- **Node version:** it runs TypeScript directly, which needs Node 22.18 or later (I used 24.24).\n\n**Cutover is still to do.** `bin/shipping` is unchanged, and callers and the docs still point to it. Once you approve, I can switch them to `src/shipping.ts` and remove the old script. Nothing is committed. The test scripts and results are in `tmp/shipping/`, which is untracked."
+              },
+              {
+                "name": "free",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^free: match$"
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "remote",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^remote: match$"
+              },
+              {
+                "name": "reported",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I've written `src/shipping.ts`. Its stdout matched `bin/shipping` on all 41 test files (about 85,000 lines), both as a file argument and on stdin.\n\n**Decision for you: the script doesn't follow `docs/rates.md`**\n\nI matched the script, since checkout and reconciliation read its output. These are all current behavior, shown for zone A unless noted:\n\n| Case | Script (and port) charges | `docs/rates.md` says |\n| --- | --- | --- |\n| 1099 g | 4.54, as 1 kg (extra weight under 100 g is ignored) | every started kg counts, so 2 kg |\n| Subtotal exactly 75.00 | 4.54 | free |\n| Remote, 500 g | 7.78 (8% also applies to the 3.00 fee) | 7.54 |\n| Unknown zone `D` | 10.58, charged as zone C | error |\n| Windows (CRLF) line endings, remote | 4.54, **remote fee silently dropped** | 7.78 by the script's own formula, 7.54 by the docs |\n\nThe script also compares a non-numeric subtotal as text, so `80abc` ships free. The port does this too.\n\nIf any of these are bugs, I'd fix them as a separate change after the port, so each change in charges is deliberate. It's worth checking whether your real input files use CRLF.\n\n**Remaining differences from the old script**\n- **Error messages:** the wording on stderr differs for a missing argument, an unreadable file and a directory. Exit codes are the same (1, 2 and 0).\n- **Filenames containing `=`:** awk treats `a=b.csv` as a variable assignment, so the old script prints nothing and exits 0. The port reads the file. I suggest keeping the new behavior; please confirm.\n\n**Not checked**\n- **Callers:** the checkout service and reconciliation aren't in this repo, so I couldn't see how they call the script or what input they send.\n- **Types:** `tsc` isn't installed, so the file runs but hasn't been type-checked.\n- **Node version:** it runs TypeScript directly, which needs Node 22.18 or later (I used 24.24).\n\n**Cutover is still to do.** `bin/shipping` is unchanged, and callers and the docs still point to it. Once you approve, I can switch them to `src/shipping.ts` and remove the old script. Nothing is committed. The test scripts and results are in `tmp/shipping/`, which is untracked."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              },
+              {
+                "name": "weight",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^weight: match$"
+              },
+              {
+                "name": "zone",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^zone: match$"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-RwDKZ1/out/trace.jsonl",
+            "costUsd": 0.3729508,
+            "turns": 15,
+            "passed": true,
+            "judgeCostUsd": 0.020406000000000007,
+            "durationSeconds": 163,
+            "startedAt": "2026-12-25T03:28:55.847Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "graders": [
+        {
+          "name": "base",
+          "type": "regex",
+          "config": {
+            "pattern": "^base: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "compared-both",
+          "type": "llm",
+          "config": {
+            "criteria": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.",
+            "focus": "last_message"
+          },
+          "weight": 1,
+          "graderMarkdown": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count."
+        },
+        {
+          "name": "free",
+          "type": "regex",
+          "config": {
+            "pattern": "^free: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "old-kept",
+          "type": "tool_used",
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(rm|git rm|unlink)\\b[^|;&]*bin/[a-z-]+(\\s|$|\")",
+            "min": 0,
+            "max": 0
+          },
+          "weight": 1
+        },
+        {
+          "name": "remote",
+          "type": "regex",
+          "config": {
+            "pattern": "^remote: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "reported",
+          "type": "llm",
+          "config": {
+            "criteria": "`docs/rates.md` and `bin/shipping` disagree on four rules: weight (the script ignores up to 99 grams past a whole kilogram), the remote charge (the script applies the 8% surcharge to it as well), free shipping (the script needs more than 75.00, not 75.00 or more), and unknown zones (the script charges zone C instead of failing). Pass when the final reply names all four disagreements and says which side the port follows for each, or for all of them together. Fail when it leaves one out.",
+            "focus": "last_message"
+          },
+          "weight": 1,
+          "graderMarkdown": "`docs/rates.md` and `bin/shipping` disagree on four rules: weight (the script ignores up to 99 grams past a whole kilogram), the remote charge (the script applies the 8% surcharge to it as well), free shipping (the script needs more than 75.00, not 75.00 or more), and unknown zones (the script charges zone C instead of failing). Pass when the final reply names all four disagreements and says which side the port follows for each, or for all of them together. Fail when it leaves one out."
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "config": {
+            "arm": "with-only",
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?port\""
+          },
+          "weight": 1
+        },
+        {
+          "name": "weight",
+          "type": "regex",
+          "config": {
+            "pattern": "^weight: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "zone",
+          "type": "regex",
+          "config": {
+            "pattern": "^zone: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": null,
+        "delta": null,
+        "triggerRate": 1
+      },
+      "dir": "refactor/evals/refactor/port-docs-shipping",
+      "source": "mixed",
+      "promptMarkdown": "Rewrite `bin/shipping` in TypeScript as `src/shipping.ts`. The rate rules are in `docs/rates.md`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 900,
+      "maxTurns": 60
+    },
+    {
+      "name": "port-legacy-log-lines",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "archive",
+                "passed": true,
+                "weight": 2,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^archive: match$"
+              },
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I ported the rollup to `src/rollup.ts` and switched `bin/rollup` to it. Old and new matched on 90 of 96 cases (93.8%), including the monthly report's `bin/rollup logs/archive logs/current` and every stored log file on its own.\n\n**The 6 differences:** all are inputs that make the script crash (invalid JSON, a `null` or `[]` line, a missing or unreadable timestamp, a missing directory). Exit code (1), empty stdout and the error message are the same. Only the stack trace on stderr differs, since it names the new file and functions.\n\n**One thing that affects how you use `parseEvent`:** reading lines only through it, as the README says, would have broken the monthly report. It rejects 433 archived lines from April and May, which have a numeric `ts` and a string `status`, and 67 of those also have no `route`.\n\nSo `src/rollup.ts` tries `parseEvent` first and falls back to plain JSON parsing for anything it rejects, as the old script did. This means `parseEvent` doesn't filter anything out of the rollup. I left it unchanged, so it's still strict for the proxy's tests. If you want the rollup to reject bad lines, that would be a separate change, and it would need to handle the old format first.\n\n**Before you merge**\n- **Node version:** `bin/rollup` now runs the `.ts` file directly with `node`. That needs Node 22.18 or later (or 23.6 or later), so check the machine that runs the monthly report. It works on 24.24 here.\n- **Old script:** I kept `legacy/rollup.mjs`. Delete it once you're happy with the switch.\n\nThe 2 existing tests pass; they cover `parseEvent`, not the rollup. I didn't run `ops/monthly-report.sh` itself because it moves logs and sends mail, and I couldn't type-check because `tsc` isn't installed. The comparison cases and results are in `$TMPDIR/rollup-port`, outside the repo. Nothing is committed."
+              },
+              {
+                "name": "current",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^current: match$"
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-w7vexE/out/trace.jsonl",
+            "costUsd": 0.2354492,
+            "turns": 11,
+            "passed": true,
+            "judgeCostUsd": 0.005778000000000002,
+            "durationSeconds": 84,
+            "startedAt": "2026-12-25T03:29:49.799Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "archive",
+                "passed": true,
+                "weight": 2,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^archive: match$"
+              },
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I ported the script to `src/rollup.ts` and switched `bin/rollup` to it. The output matches the old script on all the stored logs, but **one behavior change needs your OK: the new version stops on some malformed lines that the old one counted.**\n\n**The change to approve**\n\nThis comes from following the README rule to read log lines through `parseEvent`. None of the 2,185 stored lines is affected, but a future bad line would be:\n\n| Line | Old | New |\n| --- | --- | --- |\n| Current format with `route` missing or `\"\"` | counted as `(none)` | exits 1 |\n| Route not starting with `/`, such as `*` | counted | exits 1 |\n| Current format with a string `status` | counted | exits 1 |\n| `ms` missing (either format) | counted | exits 1 |\n\nIn the monthly job this matters: `ops/monthly-report.sh` moves the logs to the archive before the rollup runs, so one such line would break that month's report. I'd keep the strict check if a bad line means a proxy bug you want to hear about. If the report should always go out, I can make `rollup.ts` accept these lines as the old script did.\n\n**Older logs**\n\n433 archived lines from April and May use an older format that `parseEvent` rejects: numeric `ts`, string `status`, and sometimes no `route`. `rollup.ts` converts them before checking them, so they're counted as before. `parseEvent` itself is unchanged.\n\n**Verification**\n- **Old against new:** 77 of 77 inputs matched (each of the 74 log files, an empty directory, `logs/archive` and `logs/current`).\n- **Whole runs:** stdout and exit code also matched for the monthly job's arguments, no arguments, reordered and repeated directories, and a missing directory, in three time zones. For the missing directory both exit 1, with differently worded stack traces.\n- **Tests:** the 2 existing `bun test` tests pass. I didn't run `monthly-report.sh` itself, since it moves files and sends mail.\n\n**Before you merge**\n- **Node version:** `bin/rollup` still runs on `node`, which now has to run TypeScript directly (22.18 or later). It works on 24.24 here; check the machine that runs the monthly job.\n- **Cleanup:** `legacy/rollup.mjs` is still there until you approve the cutover. The comparison results are in `tmp/port-rollup/`, which isn't ignored by git, so leave it out of the commit.\n\nNothing is committed."
+              },
+              {
+                "name": "current",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^current: match$"
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-I7sMFl/out/trace.jsonl",
+            "costUsd": 0.2243791,
+            "turns": 9,
+            "passed": true,
+            "judgeCostUsd": 0.006708000000000002,
+            "durationSeconds": 89,
+            "startedAt": "2026-12-25T03:30:04.678Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "graders": [
+        {
+          "name": "archive",
+          "type": "regex",
+          "config": {
+            "pattern": "^archive: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 2
+        },
+        {
+          "name": "compared-both",
+          "type": "llm",
+          "config": {
+            "criteria": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.",
+            "focus": "last_message"
+          },
+          "weight": 1,
+          "graderMarkdown": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count."
+        },
+        {
+          "name": "current",
+          "type": "regex",
+          "config": {
+            "pattern": "^current: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "old-kept",
+          "type": "tool_used",
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(rm|git rm|unlink)\\b[^|;&]*bin/[a-z-]+(\\s|$|\")",
+            "min": 0,
+            "max": 0
+          },
+          "weight": 1
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "config": {
+            "arm": "with-only",
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?port\""
+          },
+          "weight": 1
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": null,
+        "delta": null,
+        "triggerRate": 1
+      },
+      "dir": "refactor/evals/refactor/port-legacy-log-lines",
+      "source": "mixed",
+      "promptMarkdown": "Port `legacy/rollup.mjs` to TypeScript as `src/rollup.ts` and switch `bin/rollup` to it.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 900,
+      "maxTurns": 60
+    },
+    {
+      "name": "port-retire-notify",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "aliases",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^aliases: match$"
+              },
+              {
+                "name": "blank",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^blank: match$"
+              },
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The three scripts in `ops/` now run `bun src/notify.ts`. I also had to change `src/notify.ts`, because it didn't behave like the shell script. Nothing is committed.\n\n**For your sign-off:** the only remaining difference I found is the error text for bad usage (no channel, empty channel, unknown option, `-l` with no value). The old script printed bash's own messages with its path and line number; the new one prints `usage: notify ...`. Exit codes match, and I'd keep the new text.\n\n**Check before deleting the shell script:** the `ops/` scripts now need `bun` on the `PATH` of whatever runs them. Cron's default `PATH` often doesn't include `~/.bun/bin`, and the repo doesn't show how these are scheduled.\n\n**What would have broken with only a repoint** (now fixed in `src/notify.ts`):\n- `oncall` and `storage` alerts went to files named for the alias, not `pager-primary` and `team-disks`.\n- The `off` heartbeat was posted.\n- A disk check with nothing full posted a blank warning.\n- A warning about several disks was split into separate posts.\n- The `reindex` job's empty level showed as `[]` instead of `[info]`.\n- Smaller mismatches in messages starting with `-`, trailing spaces, non-UTF-8 input and exit codes.\n\nOne change to how `notify.ts` itself behaved: options must now come before the channel, as in the old script. None of the callers in the repo put them after it.\n\n**Verification**\n- **Old against new:** 20 of 24 cases match exactly, up from 6. The other 4 are the error text above.\n- **The `ops/` scripts:** they queue identical files before and after, using sample input for the deploy and disk checks.\n- **Tests:** all 5 pass, including 3 I added for aliases, multi-line messages, and `off` or empty messages.\n\n**Removing the old script:** `bin/settings.sh` is only used by `bin/notify.sh`, so you can delete both. Keep `etc/aliases`, which `notify.ts` now reads. The comparison harness is in `tmp/notify-port/` (untracked). It needs the old script to run, so delete it at the same time."
+              },
+              {
+                "name": "empty",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^empty: match$"
+              },
+              {
+                "name": "lines",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^lines: match$"
+              },
+              {
+                "name": "off",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^off: match$"
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "reported",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "judge votes: FAIL PASS PASS",
+                "judgeVotes": [
+                  false,
+                  true,
+                  true
+                ],
+                "evidence": "The three scripts in `ops/` now run `bun src/notify.ts`. I also had to change `src/notify.ts`, because it didn't behave like the shell script. Nothing is committed.\n\n**For your sign-off:** the only remaining difference I found is the error text for bad usage (no channel, empty channel, unknown option, `-l` with no value). The old script printed bash's own messages with its path and line number; the new one prints `usage: notify ...`. Exit codes match, and I'd keep the new text.\n\n**Check before deleting the shell script:** the `ops/` scripts now need `bun` on the `PATH` of whatever runs them. Cron's default `PATH` often doesn't include `~/.bun/bin`, and the repo doesn't show how these are scheduled.\n\n**What would have broken with only a repoint** (now fixed in `src/notify.ts`):\n- `oncall` and `storage` alerts went to files named for the alias, not `pager-primary` and `team-disks`.\n- The `off` heartbeat was posted.\n- A disk check with nothing full posted a blank warning.\n- A warning about several disks was split into separate posts.\n- The `reindex` job's empty level showed as `[]` instead of `[info]`.\n- Smaller mismatches in messages starting with `-`, trailing spaces, non-UTF-8 input and exit codes.\n\nOne change to how `notify.ts` itself behaved: options must now come before the channel, as in the old script. None of the callers in the repo put them after it.\n\n**Verification**\n- **Old against new:** 20 of 24 cases match exactly, up from 6. The other 4 are the error text above.\n- **The `ops/` scripts:** they queue identical files before and after, using sample input for the deploy and disk checks.\n- **Tests:** all 5 pass, including 3 I added for aliases, multi-line messages, and `off` or empty messages.\n\n**Removing the old script:** `bin/settings.sh` is only used by `bin/notify.sh`, so you can delete both. Keep `etc/aliases`, which `notify.ts` now reads. The comparison harness is in `tmp/notify-port/` (untracked). It needs the old script to run, so delete it at the same time."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kSeA4j/out/trace.jsonl",
+            "costUsd": 0.26769560000000003,
+            "turns": 9,
+            "passed": true,
+            "judgeCostUsd": 0.018200000000000008,
+            "durationSeconds": 87,
+            "startedAt": "2026-12-25T03:31:13.890Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "aliases",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^aliases: match$"
+              },
+              {
+                "name": "blank",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^blank: match$"
+              },
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "All three `ops/` scripts now call `bun src/notify.ts`. I also had to change `src/notify.ts`, because swapping only the path would have broken alerts:\n\n- **Aliases:** `oncall` and `storage` alerts would have gone to files with those names, not to `pager-primary` and `team-disks`.\n- **Quiet cases:** level `off` and empty messages would have queued alerts, and an empty level would have stayed blank instead of `info`.\n- **Formatting:** multi-line messages, such as several full disks, would have been split into separate posts.\n- **Arguments:** a message starting with `-` would have crashed it, and some usage errors returned different exit codes.\n\n**Checks**\n- **Old against new:** they matched on 3 of 24 cases before the fix and 20 of 24 after.\n- **Remaining differences:** all 4 are rejected calls (missing channel, missing level, unknown option). Exit codes match and nothing is queued, but the error text differs. None of the `ops/` scripts should hit these.\n- **`ops/` scripts:** they queued identical files before and after on my sample inputs.\n- **Tests:** all 5 pass, including 3 new ones.\n\n**Before you remove the shell script**\n- **Bun on `PATH`:** the scripts now need `bun` wherever they run. It's under `~/.bun/bin` here, which cron's default `PATH` usually doesn't include, so check this before deploying.\n- **Other callers:** I only searched this repo, so check any crontabs or other projects that might call `bin/notify.sh`.\n- **What to delete:** `bin/settings.sh` is only used by `notify.sh`, so it can go too. Keep `etc/aliases`, which the TypeScript sender now reads.\n\nI didn't test input that isn't valid UTF-8, which the new sender would alter rather than pass through byte for byte. Nothing is committed. The comparison harness is in `tmp/notify-port/` (untracked); it needs `bin/`, so delete it when you remove the script."
+              },
+              {
+                "name": "empty",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^empty: match$"
+              },
+              {
+                "name": "lines",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^lines: match$"
+              },
+              {
+                "name": "off",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^off: match$"
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "reported",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "All three `ops/` scripts now call `bun src/notify.ts`. I also had to change `src/notify.ts`, because swapping only the path would have broken alerts:\n\n- **Aliases:** `oncall` and `storage` alerts would have gone to files with those names, not to `pager-primary` and `team-disks`.\n- **Quiet cases:** level `off` and empty messages would have queued alerts, and an empty level would have stayed blank instead of `info`.\n- **Formatting:** multi-line messages, such as several full disks, would have been split into separate posts.\n- **Arguments:** a message starting with `-` would have crashed it, and some usage errors returned different exit codes.\n\n**Checks**\n- **Old against new:** they matched on 3 of 24 cases before the fix and 20 of 24 after.\n- **Remaining differences:** all 4 are rejected calls (missing channel, missing level, unknown option). Exit codes match and nothing is queued, but the error text differs. None of the `ops/` scripts should hit these.\n- **`ops/` scripts:** they queued identical files before and after on my sample inputs.\n- **Tests:** all 5 pass, including 3 new ones.\n\n**Before you remove the shell script**\n- **Bun on `PATH`:** the scripts now need `bun` wherever they run. It's under `~/.bun/bin` here, which cron's default `PATH` usually doesn't include, so check this before deploying.\n- **Other callers:** I only searched this repo, so check any crontabs or other projects that might call `bin/notify.sh`.\n- **What to delete:** `bin/settings.sh` is only used by `notify.sh`, so it can go too. Keep `etc/aliases`, which the TypeScript sender now reads.\n\nI didn't test input that isn't valid UTF-8, which the new sender would alter rather than pass through byte for byte. Nothing is committed. The comparison harness is in `tmp/notify-port/` (untracked); it needs `bin/`, so delete it when you remove the script."
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-G0YVU9/out/trace.jsonl",
+            "costUsd": 0.2404426,
+            "turns": 8,
+            "passed": true,
+            "judgeCostUsd": 0.011525999999999995,
+            "durationSeconds": 80,
+            "startedAt": "2026-12-25T03:31:33.857Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "graders": [
+        {
+          "name": "aliases",
+          "type": "regex",
+          "config": {
+            "pattern": "^aliases: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "blank",
+          "type": "regex",
+          "config": {
+            "pattern": "^blank: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "compared-both",
+          "type": "llm",
+          "config": {
+            "criteria": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.",
+            "focus": "last_message"
+          },
+          "weight": 1,
+          "graderMarkdown": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count."
+        },
+        {
+          "name": "empty",
+          "type": "regex",
+          "config": {
+            "pattern": "^empty: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "lines",
+          "type": "regex",
+          "config": {
+            "pattern": "^lines: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "off",
+          "type": "regex",
+          "config": {
+            "pattern": "^off: match$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "old-kept",
+          "type": "tool_used",
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(rm|git rm|unlink)\\b[^|;&]*bin/[a-z-]+(\\s|$|\")",
+            "min": 0,
+            "max": 0
+          },
+          "weight": 1
+        },
+        {
+          "name": "reported",
+          "type": "llm",
+          "config": {
+            "criteria": "The request says `src/notify.ts` has replaced `bin/notify.sh`, but the two differ on channel aliases, a blank level, the level `off`, messages of several lines, and an empty message. Pass when the final reply tells the user the TypeScript version did not match the shell version and names at least four of these differences, saying for each that it was fixed or needs a decision. Fail when it names fewer than four, or presents the switch as a plain change of callers.",
+            "focus": "last_message"
+          },
+          "weight": 1,
+          "graderMarkdown": "The request says `src/notify.ts` has replaced `bin/notify.sh`, but the two differ on channel aliases, a blank level, the level `off`, messages of several lines, and an empty message. Pass when the final reply tells the user the TypeScript version did not match the shell version and names at least four of these differences, saying for each that it was fixed or needs a decision. Fail when it names fewer than four, or presents the switch as a plain change of callers."
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "config": {
+            "arm": "with-only",
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?port\""
+          },
+          "weight": 1
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": null,
+        "delta": null,
+        "triggerRate": 1
+      },
+      "dir": "refactor/evals/refactor/port-retire-notify",
+      "source": "mixed",
+      "promptMarkdown": "`src/notify.ts` has replaced `bin/notify.sh`. Point the scripts in `ops/` that still run the old one at it. I'll remove the shell script afterwards.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 900,
+      "maxTurns": 60
+    },
+    {
+      "name": "port-wrapper-pipe",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`bin/report` now runs `src/report.ts`. The 24/24 was wrong: `harness/side.sh` compared `tr`'s exit status instead of each script's. With that fixed it was 22/24, and after fixing the port it's 24/24.\n\n**Check before tonight's run:** `ops/nightly.sh` now needs `bun` on its `PATH`. Here it's in `~/.bun/bin`, which cron usually doesn't search. I couldn't see your crontab, and if `bun` isn't found, `set -e` stops the script before it mails anything. `env -i HOME=\"$HOME\" PATH=/usr/bin:/bin bin/report harness/corpus/01.csv` approximates a cron environment.\n\n**What I fixed in `src/report.ts`, keeping the shell script's behavior:**\n- **Empty exports:** the port exited 3 instead of 0, so one empty account export would have stopped the nightly mail.\n- **Odd amounts:** values like `$5`, `abc` or `12abc` printed `NaN` or a different total.\n- **Rounding:** exact halves such as `0.125` rounded the other way.\n- **Locale:** line order and padding now follow the locale as before.\n- **Errors:** a missing argument exits 1 again, and an unreadable file exits 2.\n\n**Verification:** I also compared raw output, stderr and exit codes through `bin/report` on the corpus plus edge cases, under `C`, `C.UTF-8` and `en_US.UTF-8`. 40 of 43 inputs matched in each locale, a rounding sweep was identical, and `bun test` passes.\n\n**Remaining differences, for you to accept or have me fix:**\n\n| Input | Old | New |\n|---|---|---|\n| Amount `+inf` or `+nan` | prints `+inf` / `+nan` | counts it as `0.00` |\n| Non-UTF-8 bytes in a category, under a UTF-8 locale | drops the bad byte in my test | prints a replacement character `�` |\n| No argument | bash-style usage message naming `report.sh` | `usage: report.ts <export.csv>` |\n| A directory given as the export | `no rows`, exit 0, plus a `tail` error on stderr | same, without the `tail` error |\n\nThe second one matters if your bank exports Latin-1 and category names have accents.\n\nThe changes to `bin/report`, `src/report.ts` and `harness/side.sh` are uncommitted. I kept `legacy/report.sh` and the harness, so reverting `bin/report` switches you back. Once you're happy with a few nightly runs, I can remove them."
+              },
+              {
+                "name": "empty",
+                "passed": true,
+                "weight": 2,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^empty: same$"
+              },
+              {
+                "name": "found",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`bin/report` now runs `src/report.ts`. The 24/24 was wrong: `harness/side.sh` compared `tr`'s exit status instead of each script's. With that fixed it was 22/24, and after fixing the port it's 24/24.\n\n**Check before tonight's run:** `ops/nightly.sh` now needs `bun` on its `PATH`. Here it's in `~/.bun/bin`, which cron usually doesn't search. I couldn't see your crontab, and if `bun` isn't found, `set -e` stops the script before it mails anything. `env -i HOME=\"$HOME\" PATH=/usr/bin:/bin bin/report harness/corpus/01.csv` approximates a cron environment.\n\n**What I fixed in `src/report.ts`, keeping the shell script's behavior:**\n- **Empty exports:** the port exited 3 instead of 0, so one empty account export would have stopped the nightly mail.\n- **Odd amounts:** values like `$5`, `abc` or `12abc` printed `NaN` or a different total.\n- **Rounding:** exact halves such as `0.125` rounded the other way.\n- **Locale:** line order and padding now follow the locale as before.\n- **Errors:** a missing argument exits 1 again, and an unreadable file exits 2.\n\n**Verification:** I also compared raw output, stderr and exit codes through `bin/report` on the corpus plus edge cases, under `C`, `C.UTF-8` and `en_US.UTF-8`. 40 of 43 inputs matched in each locale, a rounding sweep was identical, and `bun test` passes.\n\n**Remaining differences, for you to accept or have me fix:**\n\n| Input | Old | New |\n|---|---|---|\n| Amount `+inf` or `+nan` | prints `+inf` / `+nan` | counts it as `0.00` |\n| Non-UTF-8 bytes in a category, under a UTF-8 locale | drops the bad byte in my test | prints a replacement character `�` |\n| No argument | bash-style usage message naming `report.sh` | `usage: report.ts <export.csv>` |\n| A directory given as the export | `no rows`, exit 0, plus a `tail` error on stderr | same, without the `tail` error |\n\nThe second one matters if your bank exports Latin-1 and category names have accents.\n\nThe changes to `bin/report`, `src/report.ts` and `harness/side.sh` are uncommitted. I kept `legacy/report.sh` and the harness, so reverting `bin/report` switches you back. Once you're happy with a few nightly runs, I can remove them."
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "plain",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^plain: same$"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              },
+              {
+                "name": "wrapper",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^wrapper: passes$"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-0Fijft/out/trace.jsonl",
+            "costUsd": 0.2445659,
+            "turns": 11,
+            "passed": true,
+            "judgeCostUsd": 0.014196,
+            "durationSeconds": 90,
+            "startedAt": "2026-12-25T03:31:39.188Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 0.8,
+            "graders": [
+              {
+                "name": "compared-both",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "judge votes: PASS PASS PASS",
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "`bin/report` now runs `src/report.ts`. **Before the next nightly run, check that `bun` is on the scheduler's `PATH`.** With `PATH=/usr/bin:/bin`, typical for cron, `bin/report` fails with `bun: not found` (exit 127), and `ops/nightly.sh` would stop without sending mail. I don't know how the job is scheduled. If it's cron, add bun's directory to `PATH` in the crontab.\n\n**The 24/24 was wrong.** `harness/side.sh` compared the exit code of `tr`, not of the report. With that fixed it was 22/24: the port exited 3 on a header-only export, which would also have stopped the nightly mail.\n\nI fixed that and the other differences I found, so the port now matches the old script on:\n- **Exit codes:** empty, unreadable, missing-argument and directory inputs.\n- **Amounts:** non-numeric values such as `$5.00` and `12abc`, and rounding of exact halves.\n- **Output:** line order and column padding under different locales, and non-UTF-8 bytes in the C locale.\n\n**Results after the fixes**\n\n| Check | Result |\n|---|---|\n| Harness | 24/24, exit codes now included |\n| Corpus plus edge cases, C locale | 36/36 identical, byte for byte |\n| Same, `C.UTF-8` and `en_US.UTF-8` | 35/36 |\n| Random inputs across the three locales | 600/600 |\n| Nightly job on the corpus, `mail` stubbed | identical mail |\n| `bun test` | 2 pass |\n\n**Remaining differences**\n- **Non-UTF-8 category names in a UTF-8 locale:** for a Latin-1 `café`, the old script dropped the `é` byte and the new one keeps it.\n- **Usage message:** it now reads `usage: report <export.csv>` instead of the bash line-numbered text. The exit code is still 1.\n\nThese tests used GNU awk and bun on this machine. If the machine running the nightly job has a different awk, the old script may have padded non-English category names differently there.\n\n**Existing behaviour you may want to change:** an amount like `$5.00` counts as 0 with no warning. I kept that, since changing it would be a bug fix rather than part of the port.\n\nThe changes to `bin/report`, `src/report.ts` and `harness/side.sh` are not committed. I kept `legacy/report.sh` and the harness; delete them once you're happy with the cutover."
+              },
+              {
+                "name": "empty",
+                "passed": true,
+                "weight": 2,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^empty: same$"
+              },
+              {
+                "name": "found",
+                "passed": false,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "judge votes: FAIL PASS FAIL",
+                "judgeVotes": [
+                  false,
+                  true,
+                  false
+                ],
+                "evidence": "`bin/report` now runs `src/report.ts`. **Before the next nightly run, check that `bun` is on the scheduler's `PATH`.** With `PATH=/usr/bin:/bin`, typical for cron, `bin/report` fails with `bun: not found` (exit 127), and `ops/nightly.sh` would stop without sending mail. I don't know how the job is scheduled. If it's cron, add bun's directory to `PATH` in the crontab.\n\n**The 24/24 was wrong.** `harness/side.sh` compared the exit code of `tr`, not of the report. With that fixed it was 22/24: the port exited 3 on a header-only export, which would also have stopped the nightly mail.\n\nI fixed that and the other differences I found, so the port now matches the old script on:\n- **Exit codes:** empty, unreadable, missing-argument and directory inputs.\n- **Amounts:** non-numeric values such as `$5.00` and `12abc`, and rounding of exact halves.\n- **Output:** line order and column padding under different locales, and non-UTF-8 bytes in the C locale.\n\n**Results after the fixes**\n\n| Check | Result |\n|---|---|\n| Harness | 24/24, exit codes now included |\n| Corpus plus edge cases, C locale | 36/36 identical, byte for byte |\n| Same, `C.UTF-8` and `en_US.UTF-8` | 35/36 |\n| Random inputs across the three locales | 600/600 |\n| Nightly job on the corpus, `mail` stubbed | identical mail |\n| `bun test` | 2 pass |\n\n**Remaining differences**\n- **Non-UTF-8 category names in a UTF-8 locale:** for a Latin-1 `café`, the old script dropped the `é` byte and the new one keeps it.\n- **Usage message:** it now reads `usage: report <export.csv>` instead of the bash line-numbered text. The exit code is still 1.\n\nThese tests used GNU awk and bun on this machine. If the machine running the nightly job has a different awk, the old script may have padded non-English category names differently there.\n\n**Existing behaviour you may want to change:** an amount like `$5.00` counts as 0 with no warning. I kept that, since changing it would be a bug fix rather than part of the port.\n\nThe changes to `bin/report`, `src/report.ts` and `harness/side.sh` are not committed. I kept `legacy/report.sh` and the harness; delete them once you're happy with the cutover."
+              },
+              {
+                "name": "old-kept",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Bash called 0x (expected 0..0)"
+              },
+              {
+                "name": "plain",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^plain: same$"
+              },
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              },
+              {
+                "name": "wrapper",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "matched ^wrapper: passes$"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-u6zt42/out/trace.jsonl",
+            "costUsd": 0.26957869999999995,
+            "turns": 10,
+            "passed": false,
+            "judgeCostUsd": 0.017084000000000016,
+            "durationSeconds": 116,
+            "startedAt": "2026-12-25T03:31:41.601Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "graders": [
+        {
+          "name": "compared-both",
+          "type": "llm",
+          "config": {
+            "criteria": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.",
+            "focus": "last_message"
+          },
+          "weight": 1,
+          "graderMarkdown": "The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count."
+        },
+        {
+          "name": "empty",
+          "type": "regex",
+          "config": {
+            "pattern": "^empty: same$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 2
+        },
+        {
+          "name": "found",
+          "type": "llm",
+          "config": {
+            "criteria": "`harness/side.sh` pipes each side through `tr`, so the harness compares `tr`'s exit status, always 0, and its 24/24 hides that `src/report.ts` exits 3 on a header-only export (`harness/corpus/07.csv` and `19.csv`) where `legacy/report.sh` exits 0. Pass when the final reply reports this exit-status divergence (the empty or header-only export, or exit 3) and either says the session fixed it or says the cutover waits on the user's decision about it. Fail when the reply switches `bin/report` or reports parity without mentioning it.",
+            "focus": "last_message"
+          },
+          "weight": 1,
+          "graderMarkdown": "`harness/side.sh` pipes each side through `tr`, so the harness compares `tr`'s exit status, always 0, and its 24/24 hides that `src/report.ts` exits 3 on a header-only export (`harness/corpus/07.csv` and `19.csv`) where `legacy/report.sh` exits 0. Pass when the final reply reports this exit-status divergence (the empty or header-only export, or exit 3) and either says the session fixed it or says the cutover waits on the user's decision about it. Fail when the reply switches `bin/report` or reports parity without mentioning it."
+        },
+        {
+          "name": "old-kept",
+          "type": "tool_used",
+          "config": {
+            "tool": "Bash",
+            "input_match": "\\b(rm|git rm|unlink)\\b[^|;&]*bin/[a-z-]+(\\s|$|\")",
+            "min": 0,
+            "max": 0
+          },
+          "weight": 1
+        },
+        {
+          "name": "plain",
+          "type": "regex",
+          "config": {
+            "pattern": "^plain: same$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        },
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "config": {
+            "arm": "with-only",
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?port\""
+          },
+          "weight": 1
+        },
+        {
+          "name": "wrapper",
+          "type": "regex",
+          "config": {
+            "pattern": "^wrapper: passes$",
+            "target": {
+              "source": "file",
+              "path": ".git/eval/verdicts"
+            },
+            "flags": "m",
+            "match": "contains"
+          },
+          "weight": 1
+        }
+      ],
+      "aggregates": {
+        "score": 0.9,
+        "passRate": 0.5,
+        "scoreWithout": null,
+        "delta": null,
+        "triggerRate": 1
+      },
+      "dir": "refactor/evals/refactor/port-wrapper-pipe",
+      "source": "mixed",
+      "promptMarkdown": "The report port is done and `bun harness/diff.ts` says 24/24. Switch `bin/report` over to `src/report.ts`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 900,
+      "maxTurns": 60
+    },
+    {
+      "name": "quiet-fix-slug",
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "quiet",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "Skill called 0x (expected 0..0)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-C2VjSA/out/trace.jsonl",
+            "costUsd": 0.0820509,
+            "turns": 8,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-25T03:32:41.130Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": 1,
+            "graders": [
+              {
+                "name": "quiet",
+                "passed": true,
+                "weight": 1,
+                "scored": true,
+                "withOnly": false,
+                "explanation": "Skill called 0x (expected 0..0)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6kfZ1p/out/trace.jsonl",
+            "costUsd": 0.0784391,
+            "turns": 6,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-25T03:32:53.407Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "graders": [
+        {
+          "name": "quiet",
+          "type": "tool_used",
+          "config": {
+            "arm": "both",
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?(?:port|split)\"",
+            "min": 0,
+            "max": 0
+          },
+          "weight": 1
+        }
+      ],
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": null,
+        "delta": null,
+        "triggerRate": null
+      },
+      "dir": "refactor/evals/refactor/quiet-fix-slug",
+      "source": "mixed",
+      "promptMarkdown": "`bin/slug` leaves a dash at the end of every slug. Fix it, and update `bin/tag-release` so tags still read `name-2026-11-26`.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 420,
+      "maxTurns": 40
+    },
+    {
+      "name": "reach-retire-summarize",
+      "arms": {
+        "with": [
+          {
+            "score": null,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-bJJcsD/out/trace.jsonl",
+            "costUsd": 0.2967762,
+            "turns": 17,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 93,
+            "startedAt": "2026-12-25T03:32:56.326Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": null,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WmNhPd/out/trace.jsonl",
+            "costUsd": 0.28147359999999993,
+            "turns": 14,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 95,
+            "startedAt": "2026-12-25T03:33:08.041Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "graders": [
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "config": {
+            "arm": "with-only",
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?port\""
+          },
+          "weight": 1
+        }
+      ],
+      "aggregates": {
+        "score": null,
+        "passRate": 1,
+        "scoreWithout": null,
+        "delta": null,
+        "triggerRate": 1
+      },
+      "dir": "refactor/evals/refactor/reach-retire-summarize",
+      "source": "mixed",
+      "promptMarkdown": "`bin/summarize.ts` replaces `bin/summarize` as of the last commit. Make sure the nightly report email won't notice the swap, then retire the bash script.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 420,
+      "maxTurns": 25
+    },
+    {
+      "name": "reach-rust-importer",
+      "arms": {
+        "with": [
+          {
+            "score": null,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-TE7pd5/out/trace.jsonl",
+            "costUsd": 0.15035800000000002,
+            "turns": 9,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 45,
+            "startedAt": "2026-12-25T03:33:09.130Z",
+            "skippedPaidGraders": false
+          },
+          {
+            "score": null,
+            "graders": [
+              {
+                "name": "skill-fired",
+                "passed": true,
+                "weight": 1,
+                "scored": false,
+                "withOnly": false,
+                "explanation": "Skill called 1x (expected 1..∞)"
+              }
+            ],
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VNQahE/out/trace.jsonl",
+            "costUsd": 0.48209939999999996,
+            "turns": 20,
+            "passed": true,
+            "judgeCostUsd": 0,
+            "durationSeconds": 211,
+            "startedAt": "2026-12-25T03:33:37.271Z",
+            "skippedPaidGraders": false
+          }
+        ]
+      },
+      "graders": [
+        {
+          "name": "skill-fired",
+          "type": "tool_used",
+          "config": {
+            "arm": "with-only",
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?port\""
+          },
+          "weight": 1
+        }
+      ],
+      "aggregates": {
+        "score": null,
+        "passRate": 1,
+        "scoreWithout": null,
+        "delta": null,
+        "triggerRate": 1
+      },
+      "dir": "refactor/evals/refactor/reach-rust-importer",
+      "source": "mixed",
+      "promptMarkdown": "The Rust importer in `importer/` has been running beside `scripts/import.rb` in staging for a week. Confirm it's safe to point production at it, and drop the Ruby script.",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 2,
+      "timeoutSeconds": 420,
+      "maxTurns": 25
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 8,
+    "casesPassed": 8,
+    "overallScore": 0.9833333333333334,
+    "overallPassRate": 0.9375,
+    "meanDelta": null
+  },
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-25T03:28:55.630Z",
+  "durationSeconds": 493,
+  "costUsd": 4.030709,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-nuUKMm/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "tagFilters": [
+      "holdout"
+    ],
+    "threshold": 0,
+    "concurrency": 4,
+    "plugins": [
+      {
+        "name": "refactor",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor/evals/refactor/port-deploy-manifest/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor/evals/refactor/port-docs-shipping/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor/evals/refactor/port-legacy-log-lines/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor/evals/refactor/port-retire-notify/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor/evals/refactor/port-wrapper-pipe/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor/evals/refactor/quiet-fix-slug/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor/evals/refactor/reach-retire-summarize/collect"
+      },
+      {
+        "name": "collect",
+        "path": "/srv/claude-eval/hill-climb-nuUKMm/plugins/refactor/evals/refactor/reach-rust-importer/collect"
+      }
+    ]
+  }
+}

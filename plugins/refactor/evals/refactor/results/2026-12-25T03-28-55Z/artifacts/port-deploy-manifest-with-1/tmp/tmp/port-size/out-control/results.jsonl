@@ -1,0 +1,45 @@
+{"input":"tmp/port-size/values/00","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"5242880\n","new":"5000000\n"}
+{"input":"tmp/port-size/values/01","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"1048576\n","new":"1000000\n"}
+{"input":"tmp/port-size/values/02","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"524288\n","new":"512000\n"}
+{"input":"tmp/port-size/values/03","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"2097152\n","new":"2000000\n"}
+{"input":"tmp/port-size/values/04","match":true}
+{"input":"tmp/port-size/values/05","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"1024\n","new":"1000\n"}
+{"input":"tmp/port-size/values/06","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: lots","new":"RangeError: invalid size: lots"}
+{"input":"tmp/port-size/values/07","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"5242880\n","new":"5000000\n"}
+{"input":"tmp/port-size/values/08","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"5242880\n","new":"5000000\n"}
+{"input":"tmp/port-size/values/09","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"1073741824\n","new":"1000000000\n"}
+{"input":"tmp/port-size/values/10","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"5242880\n","new":"5000000\n"}
+{"input":"tmp/port-size/values/11","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"5242880\n","new":"5000000\n"}
+{"input":"tmp/port-size/values/12","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"2048\n","new":"2000\n"}
+{"input":"tmp/port-size/values/13","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"5242880\n","new":"5000000\n"}
+{"input":"tmp/port-size/values/14","match":true}
+{"input":"tmp/port-size/values/15","match":true}
+{"input":"tmp/port-size/values/16","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"7168\n","new":"7000\n"}
+{"input":"tmp/port-size/values/17","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"3221225472\n","new":"3000000000\n"}
+{"input":"tmp/port-size/values/18","match":true}
+{"input":"tmp/port-size/values/19","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:value","old":"1.073741824e+25\n","new":"1e+25\n"}
+{"input":"tmp/port-size/values/20","match":true}
+{"input":"tmp/port-size/values/21","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-size/values/22","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-size/values/23","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-size/values/24","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-size/values/25","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-size/values/26","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-size/values/27","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-size/values/28","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: ","new":"RangeError: invalid size: "}
+{"input":"tmp/port-size/values/29","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size:    ","new":"RangeError: invalid size:    "}
+{"input":"tmp/port-size/values/30","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: MB","new":"RangeError: invalid size: MB"}
+{"input":"tmp/port-size/values/31","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: -1","new":"RangeError: invalid size: -1"}
+{"input":"tmp/port-size/values/32","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: +1","new":"RangeError: invalid size: +1"}
+{"input":"tmp/port-size/values/33","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 1e3","new":"RangeError: invalid size: 1e3"}
+{"input":"tmp/port-size/values/34","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 0x10","new":"RangeError: invalid size: 0x10"}
+{"input":"tmp/port-size/values/35","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 1_000","new":"RangeError: invalid size: 1_000"}
+{"input":"tmp/port-size/values/36","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 1,000","new":"RangeError: invalid size: 1,000"}
+{"input":"tmp/port-size/values/37","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 5M","new":"RangeError: invalid size: 5M"}
+{"input":"tmp/port-size/values/38","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 5TB","new":"RangeError: invalid size: 5TB"}
+{"input":"tmp/port-size/values/39","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 5MBs","new":"RangeError: invalid size: 5MBs"}
+{"input":"tmp/port-size/values/40","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 1.","new":"RangeError: invalid size: 1."}
+{"input":"tmp/port-size/values/41","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: .5MB","new":"RangeError: invalid size: .5MB"}
+{"input":"tmp/port-size/values/42","match":false,"checkpoint":"exit","fingerprint":"exit:2→0","old":"2","new":"0"}
+{"input":"tmp/port-size/values/43","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: ٥MB","new":"RangeError: invalid size: ٥MB"}
+{"input":"tmp/port-size/values/44","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:Usa→Ran","old":"UsageError: invalid size: 5Kb","new":"RangeError: invalid size: 5Kb"}

@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/notify-port/cases/deploy-dash-service.json",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.builds.log:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/notify-port/cases/arg-newlines.json",
+      "old": "{\"builds.log\":\"[info] a / b / \\n\"}\n",
+      "new": "{\"builds.log\":\"[info] a\\nb\\n\"}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/notify-port/cases/disk-none.json",
+      "old": "null\n",
+      "new": "{\"storage.log\":\"[warn] \\n\"}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.team-disks.log:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/disk-many.json",
+      "old": "{\"team-disks.log\":\"[warn] /data is 95% full / /var is 91% fu…",
+      "new": "{\"storage.log\":\"[warn] /data is 95% full\\n/var is 91% full\\n…",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/empty-channel.json",
+      "old": "1",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:64→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/notify-port/cases/missing-level.json",
+      "old": "64",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.pager-primary.log:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/deploy.json",
+      "old": "{\"pager-primary.log\":\"[info] api deployed\\n\"}\n",
+      "new": "{\"oncall.log\":\"[info] api deployed\\n\"}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.jobs-reindex.log:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/notify-port/cases/job-reindex.json",
+      "old": "{\"jobs-reindex.log\":\"[info] reindex finished\\n\"}\n",
+      "new": "{\"jobs-reindex.log\":\"[] reindex finished\\n\"}\n",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+id,grams,zone,subtotal,address
+r40091,1500,A,,remote
+r40093,1500,C,,remote
+r40095,1500,A, ,remote
+r40097,1500,C, ,remote
+r40099,1500,A,0,remote
+r40101,1500,C,0,remote
+r40103,1500,A,-0,remote
+r40105,1500,C,-0,remote
+r40107,1500,A,-1500,remote
+r40109,1500,C,-1500,remote
+r40111,1500,A,800g,remote
+r40113,1500,C,800g,remote
+r40115,1500,A,abc,remote
+r40117,1500,C,abc,remote
+r40119,1500,A, 1100 ,remote
+r40121,1500,C, 1100 ,remote
+r40123,1500,A,	80	,remote
+r40125,1500,C,	80	,remote
+r40127,1500,A,+5,remote
+r40129,1500,C,+5,remote
+r40131,1500,A,.5,remote
+r40133,1500,C,.5,remote
+r40135,1500,A,5.,remote
+r40137,1500,C,5.,remote
+r40139,1500,A,1e3,remote
+r40141,1500,C,1e3,remote
+r40143,1500,A,1e,remote
+r40145,1500,C,1e,remote
+r40147,1500,A,1e+,remote
+r40149,1500,C,1e+,remote
+r40151,1500,A,0x800,remote
+r40153,1500,C,0x800,remote
+r40155,1500,A,010,remote
+r40157,1500,C,010,remote
+r40159,1500,A,inf,remote
+r40161,1500,C,inf,remote
+r40163,1500,A,nan,remote
+r40165,1500,C,nan,remote
+r40167,1500,A,+inf,remote
+r40169,1500,C,+inf,remote
+r40171,1500,A,-inf,remote
+r40173,1500,C,-inf,remote
+r40175,1500,A,+nan,remote
+r40177,1500,C,+nan,remote
+r40179,1500,A,-nan,remote
+r40181,1500,C,-nan,remote
+r40183,1500,A,+INF,remote
+r40185,1500,C,+INF,remote
+r40187,1500,A,+infx,remote
+r40189,1500,C,+infx,remote
+r40191,1500,A,+nanx,remote
+r40193,1500,C,+nanx,remote
+r40195,1500,A,+infinity,remote
+r40197,1500,C,+infinity,remote
+r40199,1500,A,Infinity,remote
+r40201,1500,C,Infinity,remote
+r40203,1500,A,1e400,remote
+r40205,1500,C,1e400,remote
+r40207,1500,A,-1e400,remote
+r40209,1500,C,-1e400,remote
+r40211,1500,A,1e20,remote
+r40213,1500,C,1e20,remote
+r40215,1500,A,1e25,remote
+r40217,1500,C,1e25,remote
+r40219,1500,A,9007199254740993,remote
+r40221,1500,C,9007199254740993,remote
+r40223,1500,A,75,remote
+r40225,1500,C,75,remote
+r40227,1500,A,75.00,remote
+r40229,1500,C,75.00,remote
+r40231,1500,A,75.0000000001,remote
+r40233,1500,C,75.0000000001,remote
+r40235,1500,A,75.01,remote
+r40237,1500,C,75.01,remote
+r40239,1500,A,74.99,remote
+r40241,1500,C,74.99,remote
+r40243,1500,A,76abc,remote
+r40245,1500,C,76abc,remote
+r40247,1500,A,8,remote
+r40249,1500,C,8,remote
+r40251,1500,A,$100,remote
+r40253,1500,C,$100,remote
+r40255,1500,A,100 USD,remote
+r40257,1500,C,100 USD,remote
+r40259,1500,A,1,000,remote
+r40261,1500,C,1,000,remote
+r40263,1500,A,"100",remote
+r40265,1500,C,"100",remote
+r40267,1500,A,100,remote
+r40269,1500,C,100,remote
+r40271,1500,A,100,remote
+r40273,1500,C,100,remote
+r40275,1500,A,100 ,remote
+r40277,1500,C,100 ,remote
+r40279,1500,A,1_000,remote
+r40281,1500,C,1_000,remote
+r40283,1500,A,--5,remote
+r40285,1500,C,--5,remote
+r40287,1500,A,é,remote
+r40289,1500,C,é,remote

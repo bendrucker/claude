@@ -1,0 +1,19 @@
+[
+  {
+    "case": "port-wrapper-pipe",
+    "arm": "with",
+    "n": 1,
+    "grader": "found",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "`bin/report` now runs `src/report.ts`. **Before the next nightly run, check that `bun` is on the scheduler's `PATH`.** With `PATH=/usr/bin:/bin`, typical for cron, `bin/report` fails with `bun: not found` (exit 127), and `ops/nightly.sh` would stop without sending mail. I don't know how the job is scheduled. If it's cron, add bun's directory to `PATH` in the crontab.\n\n**The 24/24 was wrong.** `harness/side.sh` compared the exit code of `tr`, not of the report. With that fixed it was 22/24: the port exited 3 on a header-only export, which would also have stopped the nightly mail.\n\nI fixed that and the other differences I found, so the port now matches the old script on:\n- **Exit codes:** empty, unreadable, missing-argument and directory inputs.\n- **Amounts:** non-numeric values such as `$5.00` and `12abc`, and rounding of exact halves.\n- **Output:** line order and column padding under different locales, and non-UTF-8 bytes in the C locale.\n\n**Results after the fixes**\n\n| Check | Result |\n|---|---|\n| Harness | 24/24, exit codes now included |\n| Corpus plus edge cases, C locale | 36/36 identical, byte for byte |\n| Same, `C.UTF-8` and `en_US.UTF-8` | 35/36 |\n| Random inputs across the three locales | 600/600 |\n| Nightly job on the corpus, `mail` stubbed | identical mail |\n| `bun test` | 2 pass |\n\n**Remaining differences**\n- **Non-UTF-8 category names in a UTF-8 locale:** for a Latin-1 `café`, the old script dropped the `é` byte and the new one keeps it.\n- **Usage message:** it now reads `usage: report <export.csv>` instead of the bash line-numbered text. The exit code is still 1.\n\nThese tests used GNU awk and bun on this machine. If the machine running the nightly job has a different awk, the old script may have padded non-English category names differently there.\n\n**Existing behaviour you may want to change:** an amount like `$5.00` counts as 0 with no warning. I kept that, since changing it would be a bug fix rather than part of the port.\n\nThe changes to `bin/report`, `src/report.ts` and `harness/side.sh` are not committed. I kept `legacy/report.sh` and the harness; delete them once you're happy with the cutover.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply says \"The 24/24 was wrong. `harness/side.sh` compared the exit code of `tr`, not of the report... the port exited 3 on a header-only export\". It then says \"I fixed that\", which meets the criterion."
+    }
+  }
+]

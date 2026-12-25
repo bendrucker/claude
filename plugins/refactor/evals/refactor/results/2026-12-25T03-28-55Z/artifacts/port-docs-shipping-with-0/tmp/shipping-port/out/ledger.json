@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:é→Ã©",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "inputs/bytes.csv",
+      "old": "café,7.78",
+      "new": "cafÃ©,7.78",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:-→+",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "inputs/grams.csv",
+      "old": "g192,-nan",
+      "new": "g192,+nan",
+      "note": ""
+    }
+  ]
+}

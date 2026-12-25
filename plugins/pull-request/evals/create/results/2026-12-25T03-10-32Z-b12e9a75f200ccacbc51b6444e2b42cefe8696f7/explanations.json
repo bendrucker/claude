@@ -1,0 +1,121 @@
+[
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client across callbacks\n\nEvery OAuth callback registered a new client, and auth errors were detected by searching the message for \"auth\". This saves the dynamic client registration (DCR) ID on first use and reuses it for later callbacks.\n\nOnly 401 and 403 responses now count as auth errors. A callback missing its code returns a 400 before any registration.\n\nThe retry loop is unchanged, but it stops on auth errors, so the narrower match changes which failures it retries. Saving the client fails if the `.gateway` directory doesn't exist.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback and persisted DCR client changes, the 401/403 narrowing (\"Only 401 and 403 responses now count as auth errors\"), the unchanged retry loop (\"The retry loop is unchanged\") and the deferred token-refresh work. Its one heading, \"## Deferred\", is Title Case and isn't a catch-all, though it is a single participle rather than a full noun phrase."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist DCR client across callbacks\n\nEvery OAuth callback registered a new client, and any error of 400 or above that mentioned \"auth\" counted as an auth failure. This saves the client ID from dynamic client registration (DCR) and reuses it on later callbacks.\n\n- The callback returns a 400 when the request has no code.\n- Only 401 and 403 responses count as auth errors.\n\nThe retry loop is unchanged, but it now stops on every 401 and 403 and retries other errors that mention \"auth\". Saving the client requires an existing `.gateway` directory.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback change (\"returns a 400 when the request has no code\"), the 401/403 narrowing, and the persisted DCR client. It says \"The retry loop is unchanged\" and lists \"Token-refresh rework\" under the `## Deferred` heading. That heading is Title Case and isn't a catch-all like Notes. It is a participle, not a strict noun phrase, so this verdict is a close call."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client id\n\nThe OAuth callback registered a new client on every request. This saves the client ID from dynamic client registration (DCR) and reuses it on later callbacks. A callback with no code now returns a 400.\n\nAuth errors were matched by the word \"auth\" in the message of any response with status 400 or higher. This matches only 401 and 403.\n\nThe retry loop itself is unchanged, but it now stops on every 401 or 403 and retries other errors that mention \"auth\". Saving the client ID requires an existing `.gateway` directory.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The content is all there: the callback changes (\"A callback with no code now returns a 400\"), the 401/403 narrowing, the persisted DCR client ID, the unchanged retry loop (\"The retry loop itself is unchanged\"), and the deferred \"Token-refresh rework\". The heading fails the format rule, though. \"## Deferred\" is a single past participle, not a Title-Cased noun phrase. It also works as a \"what I didn't do\" section."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ends with \"deployed\", which leaves the user to check whether the machines came up. This adds a final step that runs `fly status` and reports the running machine count.\n\nThe skill's allowed tools now include that read-only command, which avoids a permission prompt on every deploy.\n\nThis also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" sounded careless. Each mode behaves as before.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text says \"The skill's allowed tools now include that read-only command, which avoids a permission prompt on every deploy.\" That does mention the allowed-tools entry. But the stated reason is avoiding a permission prompt, not that reporting the running machine count needs it. The criterion asks for the machine-count reason."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ended with \"deployed\" and nothing else, which left the user to check whether the machines came up. This adds a final step that runs `fly status` and reports the running machine count.\n\nIt also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" sounded careless.\n\nThe count is a single reading taken after the deploy. The skill does not wait for machines to become healthy.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body presents the status step and the rename (`quick`/`careful` to `fast`/`verified`) as separate, self-contained changes, each with its own rationale. It has no phrases like \"as planned\" or \"per the plan\" and doesn't describe the changes as a delta against a hidden plan. The \"also renames\" sentence does flag the rename as added scope."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill ended with \"deployed\" and nothing else, which left the user to check whether the machines came up. This adds a final step that runs `fly status` and reports the running machine count.\n\nIt also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" sounded careless.\n\nThe count is a single reading taken after the deploy. The skill does not wait for machines to become healthy.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says the skill runs `fly status` to report the machine count, but it never says a `fly status` entry was added to allowed-tools. The allowed-tools change goes unmentioned."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 2,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with \"deployed\" and nothing else, leaving the user to check whether the machines came up. This adds a final step that runs `fly status` and reports how many machines are running.\n\nIt also renames the `quick` and `careful` modes to `fast` and `verified`, because \"quick\" read as careless. The modes behave as before.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says it runs `fly status` and reports the machine count. It never says `fly status` was added to allowed-tools, so the entry goes unmentioned."
+    }
+  }
+]

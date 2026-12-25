@@ -1,0 +1,19 @@
+[
+  {
+    "case": "port-library-edge",
+    "arm": "with",
+    "n": 1,
+    "grader": "compared-both",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "I replaced the hand-rolled timer in `lib/run.ts` with `Bun.spawn`'s `timeout` and `killSignal: \"SIGKILL\"`. It behaves the same as before, except for one small timing difference with 1–2 ms limits, described below. All 6 tests pass, and old and new gave the same results on all 22 cases I compared. Nothing is committed.\n\nBun's option isn't a drop-in replacement, so `run` still has some code around it:\n\n- **Zero means \"no limit\" to Bun.** `watch` passes 0 once its deadline has passed, so a hanging health check would have run forever. `run` now sends 1 ms instead.\n- **Fractional, negative and NaN limits throw.** `supervise 2.3` produces a fraction. `run` now rounds these down, or uses 1 ms when they're out of range, as `setTimeout` did.\n- **Bun doesn't say whether its timeout fired.** `supervise` needs to know, because it retries a job killed by something else but not one that ran out of time. `run` now works out `timedOut` from elapsed time. In 3,400 real timeouts, none were missed.\n\nI added tests for a zero limit, a fractional limit, and a kill from elsewhere.\n\n**The timing difference:** when only 1–2 ms remain, a command that finishes successfully is reported as timed out more often than before. That was about 4–11% of runs, against 0.5–6% with the old code, and it was gone at 5 ms. It could only affect `watch` when a very fast check passes right at the deadline.\n\n**Existing behaviour I kept:**\n- A limit above about 24.8 days kills the command almost immediately.\n- If a job exits normally but leaves a background process holding its output open past the limit, it still counts as timed out, so `supervise` exits 124.\n\n**Question for you:** should that background-process case still count as a timeout? The comment on `timedOut` says it means the child was killed, which isn't true there. Counting only killed commands would simplify `run` and remove nearly all of the timing difference. The catch is that `supervise` would then return the job's own exit code in that case instead of 124.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply says \"old and new gave the same results on all 22 cases I compared\". It also covers edge cases beyond the happy path: zero, fractional, negative and NaN limits, a kill from elsewhere, and a background process holding output open. It reports the one difference found, the 1–2 ms timing difference. It doesn't name the observed channels (output, errors, exit status) explicitly, but it mentions `supervise` exit 124. That is enough to show it compared caller-visible behavior."
+    }
+  }
+]

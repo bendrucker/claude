@@ -1,0 +1,14 @@
+E1	ok	2026-11-24T1	250
+E2	ok	2026-11-24T1	1250
+E3	ok	2026-11-24T1	1750
+E4	ok		
+E5	ok	x	12kg
+E6	ok	x	n/a
+E7	ok	x	0x7d0
+E8	ok	x
+E9	ok	x	1	2
+E10	ok	x	-1250
+E11	ok	x	1350
+E12	ok	x	1e3
+E13	cancelled 	x	5
+E14	ok	éééééé	2210

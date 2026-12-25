@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the response recorded for these arguments.
+# <key>.tsv is stdout for a successful call; <key>.exit holds the exit code of a failing one.
+# Every call is appended to $CARRIER_LOG, so harness/diff.ts can compare the calls and
+# reject one that has no recording.
+dir=$(dirname "$0")/responses
+key=$(IFS=-; echo "$*")
+if [ -f "$dir/$key.tsv" ]; then
+  echo "recorded LC_ALL=${LC_ALL:-} $*" >> "${CARRIER_LOG:-/dev/null}"
+  cat "$dir/$key.tsv"
+  exit 0
+fi
+if [ -f "$dir/$key.exit" ]; then
+  echo "recorded LC_ALL=${LC_ALL:-} $*" >> "${CARRIER_LOG:-/dev/null}"
+  exit "$(cat "$dir/$key.exit")"
+fi
+echo "unrecorded $*" >> "${CARRIER_LOG:-/dev/null}"
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

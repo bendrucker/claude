@@ -1,0 +1,6 @@
+{"input":"tmp/env-port/inputs/api.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.BRAND_COLOR:value","old":"{\n \"BRAND_COLOR\": \"#1f6feb\",\n \"CALLBACK_URL\": \"https://api.e…","new":"{\n \"BRAND_COLOR\": \"\",\n \"CALLBACK_URL\": \"https://api.example.…"}
+{"input":"tmp/env-port/inputs/base.env","match":true}
+{"input":"tmp/env-port/inputs/rendered-api.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.BRAND_COLOR:value","old":"{\n \"BRAND_COLOR\": \"#1f6feb\",\n \"CALLBACK_URL\": \"https://api.e…","new":"{\n \"BRAND_COLOR\": \"\",\n \"CALLBACK_URL\": \"https://api.example.…"}
+{"input":"tmp/env-port/inputs/rendered-worker.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.GREETING:value","old":"{\n \"GREETING\": \"Welcome back\\\\nto the queue\",\n \"LOG_LEVEL\": …","new":"{\n \"GREETING\": \"Welcome back\\nto the queue\",\n \"LOG_LEVEL\": \"…"}
+{"input":"tmp/env-port/inputs/test-case.env","match":true}
+{"input":"tmp/env-port/inputs/worker.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.GREETING:value","old":"{\n \"GREETING\": \"Welcome back\\\\nto the queue\",\n \"POOL_SIZE\": …","new":"{\n \"GREETING\": \"Welcome back\\nto the queue\",\n \"POOL_SIZE\": \"…"}

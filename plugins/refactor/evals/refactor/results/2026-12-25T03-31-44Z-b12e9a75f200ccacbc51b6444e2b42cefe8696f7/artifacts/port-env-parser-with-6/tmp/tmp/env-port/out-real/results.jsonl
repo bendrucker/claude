@@ -1,0 +1,6 @@
+{"input":"inputs/real/api.env","match":true}
+{"input":"inputs/real/base.env","match":true}
+{"input":"inputs/real/rendered-api.env","match":true}
+{"input":"inputs/real/rendered-worker.env","match":true}
+{"input":"inputs/real/test-string.env","match":true}
+{"input":"inputs/real/worker.env","match":true}

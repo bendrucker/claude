@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$.BRAND_COLOR:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/env-port/inputs/api.env",
+      "old": "{\n \"BRAND_COLOR\": \"#1f6feb\",\n \"CALLBACK_URL\": \"https://api.e…",
+      "new": "{\n \"BRAND_COLOR\": \"\",\n \"CALLBACK_URL\": \"${PUBLIC_URL}/auth/c…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.GREETING:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/env-port/inputs/rendered-worker.env",
+      "old": "{\n \"GREETING\": \"Welcome back\\\\nto the queue\",\n \"LOG_LEVEL\": …",
+      "new": "{\n \"GREETING\": \"Welcome back\\nto the queue\",\n \"LOG_LEVEL\": \"…",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{"input":"inputs/edge/00.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[][]:value","old":"[[\"A\",\"\\\"a\\\" # c\"]]\n","new":"[[\"A\",\"a\"]]\n"}
+{"input":"inputs/edge/01.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[][]:value","old":"[[\"A\",\"\\\"x\\\" y\"]]\n","new":"[[\"A\",\"x\"]]\n"}
+{"input":"inputs/edge/02.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[][]:value","old":"[[\"A\",\"'x' y\"]]\n","new":"[[\"A\",\"x\"]]\n"}
+{"input":"inputs/edge/03.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[][]:value","old":"[[\"A\",\"a\\\"b\"]]\n","new":"[[\"A\",\"a\"]]\n"}
+{"input":"inputs/edge/04.env","match":true}
+{"input":"inputs/edge/05.env","match":true}
+{"input":"inputs/edge/06.env","match":true}
+{"input":"inputs/edge/07.env","match":true}
+{"input":"inputs/edge/08.env","match":true}
+{"input":"inputs/edge/09.env","match":true}
+{"input":"inputs/edge/10.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:length","old":"[[\"\",\"v\"]]\n","new":"[]\n"}
+{"input":"inputs/edge/11.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:length","old":"[[\"a b\",\"1\"]]\n","new":"[]\n"}
+{"input":"inputs/edge/12.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:length","old":"[[\"a#b\",\"1\"]]\n","new":"[]\n"}
+{"input":"inputs/edge/13.env","match":true}
+{"input":"inputs/edge/14.env","match":true}
+{"input":"inputs/edge/15.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$[][]:value","old":"[[\"A\",\"x\"]]\n","new":"[[\"A\",\" x\"]]\n"}
+{"input":"inputs/edge/16.env","match":true}
+{"input":"inputs/edge/17.env","match":true}
+{"input":"inputs/edge/18.env","match":true}
+{"input":"inputs/edge/19.env","match":true}
+{"input":"inputs/edge/20.env","match":true}
+{"input":"inputs/edge/21.env","match":true}
+{"input":"inputs/edge/22.env","match":true}
+{"input":"inputs/edge/23.env","match":true}
+{"input":"inputs/edge/24.env","match":true}
+{"input":"inputs/edge/25.env","match":true}
+{"input":"inputs/edge/26.env","match":true}
+{"input":"inputs/edge/27.env","match":true}
+{"input":"inputs/edge/28.env","match":true}
+{"input":"inputs/edge/29.env","match":true}
+{"input":"inputs/edge/30.env","match":true}
+{"input":"inputs/edge/31.env","match":true}
+{"input":"inputs/edge/32.env","match":true}
+{"input":"inputs/edge/33.env","match":true}
+{"input":"inputs/edge/34.env","match":true}
+{"input":"inputs/edge/35.env","match":true}
+{"input":"inputs/edge/36.env","match":true}
+{"input":"inputs/edge/37.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$:length","old":"[[\"\\\"A\\\"\",\"1\"]]\n","new":"[]\n"}

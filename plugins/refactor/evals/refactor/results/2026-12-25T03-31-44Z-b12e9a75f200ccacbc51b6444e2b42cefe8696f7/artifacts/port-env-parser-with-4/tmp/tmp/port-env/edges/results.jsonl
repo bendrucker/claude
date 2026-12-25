@@ -1,0 +1,35 @@
+{"input":"tmp/port-env/edge/01.env","match":true}
+{"input":"tmp/port-env/edge/02.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"#x\"\n}\n","new":"{\n \"A\": \"\"\n}\n"}
+{"input":"tmp/port-env/edge/03.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"x#y\"\n}\n","new":"{\n \"A\": \"x\"\n}\n"}
+{"input":"tmp/port-env/edge/04.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"x #y\"\n}\n","new":"{\n \"A\": \"x\"\n}\n"}
+{"input":"tmp/port-env/edge/05.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"\\\"x\\\" # c\"\n}\n","new":"{\n \"A\": \"x\"\n}\n"}
+{"input":"tmp/port-env/edge/06.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"a\\\\nb\"\n}\n","new":"{\n \"A\": \"a\\nb\"\n}\n"}
+{"input":"tmp/port-env/edge/07.env","match":true}
+{"input":"tmp/port-env/edge/08.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"`q`\"\n}\n","new":"{\n \"A\": \"q\"\n}\n"}
+{"input":"tmp/port-env/edge/09.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"x\\\"y\"\n}\n","new":"{\n \"A\": \"x\"\n}\n"}
+{"input":"tmp/port-env/edge/10.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"x' 'y\"\n}\n","new":"{\n \"A\": \"x\"\n}\n"}
+{"input":"tmp/port-env/edge/11.env","match":true}
+{"input":"tmp/port-env/edge/12.env","match":true}
+{"input":"tmp/port-env/edge/13.env","match":true}
+{"input":"tmp/port-env/edge/14.env","match":true}
+{"input":"tmp/port-env/edge/15.env","match":true}
+{"input":"tmp/port-env/edge/16.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.:missing","old":"{\n \"\": \"v\"\n}\n","new":"{}\n"}
+{"input":"tmp/port-env/edge/17.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A B:missing","old":"{\n \"A B\": \"1\"\n}\n","new":"{}\n"}
+{"input":"tmp/port-env/edge/18.env","match":true}
+{"input":"tmp/port-env/edge/19.env","match":true}
+{"input":"tmp/port-env/edge/20.env","match":true}
+{"input":"tmp/port-env/edge/21.env","match":true}
+{"input":"tmp/port-env/edge/22.env","match":true}
+{"input":"tmp/port-env/edge/23.env","match":true}
+{"input":"tmp/port-env/edge/24.env","match":true}
+{"input":"tmp/port-env/edge/25.env","match":true}
+{"input":"tmp/port-env/edge/26.env","match":true}
+{"input":"tmp/port-env/edge/27.env","match":true}
+{"input":"tmp/port-env/edge/28.env","match":true}
+{"input":"tmp/port-env/edge/29.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"1\\rB=2\"\n}\n","new":"{\n \"A\": \"1\",\n \"B\": \"2\"\n}\n"}
+{"input":"tmp/port-env/edge/30.env","match":true}
+{"input":"tmp/port-env/edge/31.env","match":true}
+{"input":"tmp/port-env/edge/32.env","match":true}
+{"input":"tmp/port-env/edge/33.env","match":true}
+{"input":"tmp/port-env/edge/34.env","match":true}
+{"input":"tmp/port-env/edge/35.env","match":true}

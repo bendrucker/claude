@@ -1,0 +1,25 @@
+{"input":"tmp/env-port/edge/afterq.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n  \"A\": \"\\\"x\\\" y\"\n}\n","new":"{\n  \"A\": \"x\"\n}\n"}
+{"input":"tmp/env-port/edge/backtick.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n  \"A\": \"`x`\"\n}\n","new":"{\n  \"A\": \"x\"\n}\n"}
+{"input":"tmp/env-port/edge/bom.env","match":true}
+{"input":"tmp/env-port/edge/comment.env","match":true}
+{"input":"tmp/env-port/edge/crlf.env","match":true}
+{"input":"tmp/env-port/edge/dotkey.env","match":true}
+{"input":"tmp/env-port/edge/dqinterp.env","match":true}
+{"input":"tmp/env-port/edge/dqnl.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n  \"A\": \"a\\\\nb\"\n}\n","new":"{\n  \"A\": \"a\\nb\"\n}\n"}
+{"input":"tmp/env-port/edge/dup.env","match":true}
+{"input":"tmp/env-port/edge/empty.env","match":true}
+{"input":"tmp/env-port/edge/emptykey.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.:missing","old":"{\n  \"\": \"v\"\n}\n","new":"{}\n"}
+{"input":"tmp/env-port/edge/exportsp.env","match":true}
+{"input":"tmp/env-port/edge/exporttab.env","match":true}
+{"input":"tmp/env-port/edge/hash.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n  \"A\": \"#x\"\n}\n","new":"{\n  \"A\": \"\"\n}\n"}
+{"input":"tmp/env-port/edge/innerq.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n  \"A\": \"a\\\"b\"\n}\n","new":"{\n  \"A\": \"a\"\n}\n"}
+{"input":"tmp/env-port/edge/interp.env","match":true}
+{"input":"tmp/env-port/edge/midhash.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n  \"A\": \"x#y\"\n}\n","new":"{\n  \"A\": \"x\"\n}\n"}
+{"input":"tmp/env-port/edge/multiline.env","match":true}
+{"input":"tmp/env-port/edge/noeq.env","match":true}
+{"input":"tmp/env-port/edge/openq.env","match":true}
+{"input":"tmp/env-port/edge/pad.env","match":true}
+{"input":"tmp/env-port/edge/spacekey.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A B:missing","old":"{\n  \"A B\": \"1\"\n}\n","new":"{}\n"}
+{"input":"tmp/env-port/edge/sqcomment.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n  \"A\": \"'a' # c\"\n}\n","new":"{\n  \"A\": \"a\"\n}\n"}
+{"input":"tmp/env-port/edge/sqinterp.env","match":true}
+{"input":"tmp/env-port/edge/trailing.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n  \"A\": \"x # note\"\n}\n","new":"{\n  \"A\": \"x\"\n}\n"}

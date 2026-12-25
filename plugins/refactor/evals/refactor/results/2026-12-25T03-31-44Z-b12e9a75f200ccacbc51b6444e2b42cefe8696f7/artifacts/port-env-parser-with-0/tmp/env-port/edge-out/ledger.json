@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$.A:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 8,
+      "example": "tmp/env-port/edge/afterq.env",
+      "old": "{\n  \"A\": \"\\\"x\\\" y\"\n}\n",
+      "new": "{\n  \"A\": \"x\"\n}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/env-port/edge/emptykey.env",
+      "old": "{\n  \"\": \"v\"\n}\n",
+      "new": "{}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.A B:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/env-port/edge/spacekey.env",
+      "old": "{\n  \"A B\": \"1\"\n}\n",
+      "new": "{}\n",
+      "note": ""
+    }
+  ]
+}

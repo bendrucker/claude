@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$[][]:value",
+      "checkpoint": "stdout",
+      "status": "proposed",
+      "count": 5,
+      "example": "inputs/edge/00.env",
+      "old": "[[\"A\",\"\\\"a\\\" # c\"]]\n",
+      "new": "[[\"A\",\"a\"]]\n",
+      "note": "quoted value with trailing text, or Unicode space inside the value; awaiting sign-off"
+    },
+    {
+      "fingerprint": "stdout:json:$:length",
+      "checkpoint": "stdout",
+      "status": "proposed",
+      "count": 4,
+      "example": "inputs/edge/10.env",
+      "old": "[[\"\",\"v\"]]\n",
+      "new": "[]\n",
+      "note": "Bun parseEnv drops keys outside [A-Za-z0-9_.-]; awaiting sign-off"
+    }
+  ]
+}

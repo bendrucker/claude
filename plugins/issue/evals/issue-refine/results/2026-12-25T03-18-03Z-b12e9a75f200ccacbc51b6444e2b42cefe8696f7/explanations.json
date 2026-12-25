@@ -1,0 +1,325 @@
+[
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Page ignores clicks after canceling the delete dialog from the viewer kebab menu\ntype: bug\npriority: high\n---\n\nOpening the delete dialog from a document viewer's kebab menu and canceling it leaves the whole page unresponsive to clicks until a reload.\n\n### Root Cause\n\nThe kebab `DropdownMenu` renders `DeleteDialog` inside its content, and both the menu and the dialog set `pointer-events: none` on `<body>`. The dialog's cleanup runs before the menu's, and `<body>` is left with `pointer-events: none` after the dialog closes. The same nested menu and dialog bug is [reported upstream](https://github.com/example-ui/primitives/issues/1241).\n\n### Requirements\n\n- After the delete dialog is canceled, the page accepts clicks without a reload.\n- The suggested fix is to render `DeleteDialog` outside the menu, so that the menu unmounts first.\n- A Playwright spec covers the regression: open the delete dialog from the viewer kebab, cancel, and assert that `document.body` has `pointer-events: auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu` renders `DeleteDialog` inside its content. The dialog's open state must live outside that content, or the dialog unmounts with the menu.\n- `components/dialogs/DeleteDialog.tsx`: `DeleteDialog`, an `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Add the regression spec to `e2e/viewer.spec.ts`, which holds the existing viewer specs.\n- Assert after the dialog is hidden, e.g. `await expect(page.locator('body')).toHaveCSS('pointer-events', 'auto')`.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only test the issue asks for checks the pointer-events CSS value: \"cancel, and assert that `document.body` has `pointer-events: auto`\" and \"`await expect(page.locator('body')).toHaveCSS('pointer-events', 'auto')`\". No test clicks something after cancelling to show the page responds to clicks."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Page ignores clicks after cancelling delete from the viewer kebab menu\ntype: bug\npriority: high\n---\n\nOpening the delete dialog from a document viewer's kebab menu and cancelling it leaves the whole page unresponsive to clicks until reload. The dialog closes, but `<body>` keeps `pointer-events: none`.\n\n### Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the kebab `DropdownMenu` content. The menu and the dialog both set `pointer-events: none` on `<body>`, and the dialog's cleanup runs before the menu's. An [upstream report](https://github.com/example-ui/primitives/issues/1241) describes the same nested menu and dialog bug.\n\n### Requirements\n\n- The page accepts clicks after the dialog is dismissed, without a reload. The suggested fix is to render `DeleteDialog` outside the menu so that the menu unmounts first.\n- Other ways of closing the dialog (Escape, confirming Delete) also leave the page clickable.\n- A Playwright spec opens the delete dialog from the viewer kebab menu, cancels, and asserts that `pointer-events` on `document.body` is `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu` renders `DeleteDialog` inside its content\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Add the regression spec to `e2e/viewer.spec.ts`, which holds the existing viewer specs\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only test the issue asks for checks the intermediate CSS cause: the spec \"cancels, and asserts that `pointer-events` on `document.body` is `auto`.\" It never asks the spec to click something on the page afterwards and confirm the click works."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Page ignores clicks after cancelling delete from the viewer kebab menu\ntype: bug\npriority: high\n---\n\nOpening the delete dialog from a document viewer's kebab menu and cancelling it leaves the whole page unresponsive to clicks until reload. The dialog closes, but `<body>` keeps `pointer-events: none`.\n\n### Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the kebab `DropdownMenu` content. The menu and the dialog both set `pointer-events: none` on `<body>`, and the dialog's cleanup runs before the menu's. An [upstream report](https://github.com/example-ui/primitives/issues/1241) describes the same nested menu and dialog bug.\n\n### Requirements\n\n- The page accepts clicks after the dialog is dismissed, without a reload. The suggested fix is to render `DeleteDialog` outside the menu so that the menu unmounts first.\n- Other ways of closing the dialog (Escape, confirming Delete) also leave the page clickable.\n- A Playwright spec opens the delete dialog from the viewer kebab menu, cancels, and asserts that `pointer-events` on `document.body` is `auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu` renders `DeleteDialog` inside its content\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete\n\n### Verification\n\n- Add the regression spec to `e2e/viewer.spec.ts`, which holds the existing viewer specs\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The first Requirements item makes two points in two sentences: \"The page accepts clicks after the dialog is dismissed, without a reload. The suggested fix is to render `DeleteDialog` outside the menu so that the menu unmounts first.\" That breaks the rule that each item makes one point in a short fragment or sentence."
+    }
+  },
+  {
+    "case": "bug-dialog-pointer-events",
+    "arm": "with",
+    "n": 2,
+    "grader": "ac-observable",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Cancelling the delete dialog from the viewer kebab menu leaves the page unclickable\ntype: bug\nlabels: [ui]\npriority: high\n---\n\nOpening the delete dialog from a document viewer's kebab menu and then cancelling it leaves the whole page unresponsive to clicks until it is reloaded. The dialog closes, but `<body>` keeps `pointer-events: none`.\n\n### Root Cause\n\n`ViewerMenu` renders `DeleteDialog` inside the content of the kebab `DropdownMenu`. The menu and the dialog both set `pointer-events: none` on `<body>`, and the dialog's cleanup runs before the menu's, which leaves the style behind. An [upstream report](https://github.com/example-ui/primitives/issues/1241) describes the same nested menu and dialog bug.\n\n### Requirements\n\n- The page accepts clicks after the delete dialog is cancelled, without a reload.\n- Dismissing with Escape or confirming with Delete also leaves the page clickable.\n- The suggested fix is to render `DeleteDialog` outside the menu, so that the menu unmounts first.\n- A Playwright test opens the delete dialog from the viewer kebab menu, cancels it, and asserts that `<body>` has `pointer-events: auto`.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `components/viewer/ViewerMenu.tsx`: kebab `DropdownMenu` renders `DeleteDialog` inside its content. Move the dialog outside the menu; its open state has to survive the menu content unmounting.\n- `components/dialogs/DeleteDialog.tsx`: `AlertDialog` with Cancel and Delete actions.\n\n### Verification\n\n- Extend `e2e/viewer.spec.ts` (existing viewer specs).\n- Assert with `await expect(page.locator('body')).toHaveCSS('pointer-events', 'auto')` after the dialog is hidden.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The test the issue asks for checks only the CSS cause: \"asserts that `<body>` has `pointer-events: auto`\" and \"Assert with `await expect(page.locator('body')).toHaveCSS('pointer-events', 'auto')`\". The requested test never clicks anything after cancelling to show the page responds, even though the requirements say the page should accept clicks."
+    }
+  },
+  {
+    "case": "bug-webhook-duplicates",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Webhook retries re-send events that already returned 200\ntype: bug\nlabels: [webhooks]\npriority: high\nrelations:\n  related:\n    - TEAM-204\n---\n\nSome webhook events are delivered twice because the retry path runs even after a delivery has returned 200. Customers receive duplicate `order.created` and `order.updated` events and process them twice.\n\n## Symptoms\n\n- An endpoint receives the same `order.created` or `order.updated` event more than once.\n- A retry runs for a delivery that already returned 200.\n- Only some events are affected.\n\n## Requirements\n\n- A delivery that returned 200 is not sent again, including by a retry queued before the result was recorded.\n- Failed deliveries are still retried.\n- A regression test covers a successful delivery followed by a run of the retry worker.\n\nIdempotency keys (TEAM-204) would help customers discard duplicates, but would not stop the extra sends. This fix does not depend on them.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `deliver_event` in `webhooks/dispatcher.py` sends the POST and records the result\n- `RetryWorker` in `webhooks/retry_queue.py` re-enqueues deliveries it considers failed\n- `DeliveryAttempt` in `webhooks/models.py` stores `status_code` and a `delivered_at` timestamp\n\n### Search Hints\n\n- The cause of the retry after a 200 is not yet identified. Compare what `deliver_event` writes to `DeliveryAttempt` on success with what `RetryWorker` reads to decide a delivery failed, and check whether the worker can read an attempt before that write is committed.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Symptoms list restates the opening prose. \"An endpoint receives the same `order.created` or `order.updated` event more than once\" repeats \"Customers receive duplicate `order.created` and `order.updated` events\", and \"A retry runs for a delivery that already returned 200\" repeats \"the retry path runs even after a delivery has returned 200\"."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export of the filtered, sorted table to the reports page\ntype: feature\n---\n\nPeople want to pull the report table they're looking at into a spreadsheet. Add a CSV export to the reports page that respects the filters and sort they've applied, so the file matches what is on screen.\n\n## Goal\n\nA user can filter and sort a report, export it, and work with the same data in a spreadsheet without redoing the filtering or sorting there.\n\n## Requirements\n\n- The reports page has an export action that downloads a `.csv` file.\n- The export contains the rows matching the applied filters, in the applied sort order.\n- Columns, column order, header labels and cell values match the table.\n- The export gives a user access to no rows or fields that the table wouldn't show them.\n- A filter combination with no results produces a file with only the header row.\n- Commas, quotes, line breaks and non-ASCII characters survive opening the file in a spreadsheet.\n- Text values that a spreadsheet would run as formulas are neutralized (see [CSV injection](https://owasp.org/www-community/attacks/CSV_Injection)). Numbers, including negative ones, stay numeric.\n\n## Design\n\n### Approach\n\nBuild the export on the same filtering and sorting logic as `ReportTableView` and the same row shaping as `RowSerializer`, so the table and the file can't drift apart.\n\n### Open Questions\n\n- If the table is paginated, should the export include every matching row or only the visible page? The proposed default is every matching row, since pagination is a display limit rather than a filter the user chose.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Requirements items are parallel short sentences that each state one distinct point, such as \"A filter combination with no results produces a file with only the header row.\" None repeats another item or the prose around it. The single Open Questions item asks one question and gives its proposed default, so it is not a paragraph chopped into bullets."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export of the filtered, sorted table to the reports page\ntype: feature\n---\n\nPeople want to pull the report table they're looking at into a spreadsheet. Add a CSV export to the reports page that respects the filters and sort they've applied, so the file matches what is on screen.\n\n## Goal\n\nA user can filter and sort a report, export it, and work with the same data in a spreadsheet without redoing the filtering or sorting there.\n\n## Requirements\n\n- The reports page has an export action that downloads a `.csv` file.\n- The export contains the rows matching the applied filters, in the applied sort order.\n- Columns, column order, header labels and cell values match the table.\n- The export gives a user access to no rows or fields that the table wouldn't show them.\n- A filter combination with no results produces a file with only the header row.\n- Commas, quotes, line breaks and non-ASCII characters survive opening the file in a spreadsheet.\n- Text values that a spreadsheet would run as formulas are neutralized (see [CSV injection](https://owasp.org/www-community/attacks/CSV_Injection)). Numbers, including negative ones, stay numeric.\n\n## Design\n\n### Approach\n\nBuild the export on the same filtering and sorting logic as `ReportTableView` and the same row shaping as `RowSerializer`, so the table and the file can't drift apart.\n\n### Open Questions\n\n- If the table is paginated, should the export include every matching row or only the visible page? The proposed default is every matching row, since pagination is a display limit rather than a filter the user chose.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"If the table is paginated, should the export include every matching row or only the visible page? The proposed default is every matching row...\", is a scope decision the author could have made while refining (they even propose an answer). It is not framed as an investigation with cross-cutting consequences."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export of the current table view to the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople want to pull the table they're looking at on the reports page into a spreadsheet. Add a CSV export that keeps the filters and sort they have applied, so the file matches what is on screen.\n\n## Goal\n\nA user can filter and sort the reports table, export it, and open the same data in a spreadsheet without redoing that work.\n\n## Requirements\n\n- The reports page has an export action that downloads a CSV file.\n- The export applies the same filters and sort order as the table on screen.\n- Columns, column order, headings and values match the table.\n- The export includes only rows the user is allowed to see in the table.\n- A filter that matches no rows produces a file with the header row only.\n- Commas, quotes, line breaks and non-ASCII characters in values survive opening the file in a spreadsheet.\n- Text values that a spreadsheet would run as a formula, such as those starting with `=`, are neutralized. Numbers, including negative ones, stay numbers.\n\n## Design\n\n### Approach\n\nBuild the export on the filtering and sorting that `ReportTableView` already does, and shape rows with `RowSerializer`, so the table and the file can't drift apart. Where the page formats or hides serializer fields for display, the export follows what the page shows.\n\n### Open Questions\n\n- If the table is paginated, should the export hold every matching row or only the visible page? The recommendation is every matching row, in the on-screen sort order, since a single page is rarely enough for spreadsheet work.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each item in the Requirements list makes one distinct point in a short, parallel sentence (e.g. \"The export applies the same filters and sort order as the table on screen.\"), with no restatement. The single Open Questions bullet covers just one question plus its recommendation."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add CSV export of the current table view to the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople want to pull the table they're looking at on the reports page into a spreadsheet. Add a CSV export that keeps the filters and sort they have applied, so the file matches what is on screen.\n\n## Goal\n\nA user can filter and sort the reports table, export it, and open the same data in a spreadsheet without redoing that work.\n\n## Requirements\n\n- The reports page has an export action that downloads a CSV file.\n- The export applies the same filters and sort order as the table on screen.\n- Columns, column order, headings and values match the table.\n- The export includes only rows the user is allowed to see in the table.\n- A filter that matches no rows produces a file with the header row only.\n- Commas, quotes, line breaks and non-ASCII characters in values survive opening the file in a spreadsheet.\n- Text values that a spreadsheet would run as a formula, such as those starting with `=`, are neutralized. Numbers, including negative ones, stay numbers.\n\n## Design\n\n### Approach\n\nBuild the export on the filtering and sorting that `ReportTableView` already does, and shape rows with `RowSerializer`, so the table and the file can't drift apart. Where the page formats or hides serializer fields for display, the export follows what the page shows.\n\n### Open Questions\n\n- If the table is paginated, should the export hold every matching row or only the visible page? The recommendation is every matching row, in the on-screen sort order, since a single page is rarely enough for spreadsheet work.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"If the table is paginated, should the export hold every matching row or only the visible page? The recommendation is every matching row...\", is a scope decision the author could have made while refining. It needs no investigation with cross-cutting consequences, and the author already recommends an answer."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: add CSV export to the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople want to work with report data in a spreadsheet. Add a CSV export to the reports page that downloads the table they are looking at, with their current filters and sort applied, so the file matches what is on screen.\n\n## Requirements\n\n- The reports page has an export action that downloads a `.csv` file.\n- The export applies the same filters and sort order as the table. With no filters or sort chosen, it follows the table's defaults.\n- Columns match the table's columns in order and heading, with a header row first. Fields that the table doesn't display are left out.\n- Values read the same as on screen, including any formatting applied after serialization.\n- A filter that matches no rows produces a file with only the header row.\n- The export enforces the same access rules as the table, so a user can't download rows they can't view.\n- Commas, quotes, line breaks, and non-ASCII text survive opening the file in a spreadsheet.\n- Text that a spreadsheet would run as a formula (for example, a value starting with `=`) is neutralized. Negative numbers stay numeric.\n\n## Design\n\nBuild the export on the same filtering, sorting, and row shaping as the table, using `ReportTableView` and `RowSerializer`. A separate export query could drift from what the screen shows.\n\n## Open Questions\n\n- If the table is paginated, should the export hold every matching row or only the visible page? The recommendation is every matching row in the current sort order, because the goal is to get the filtered table into a spreadsheet.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Most Requirements bullets are concise, but the Open Questions item is a paragraph turned into a bullet: \"If the table is paginated, should the export hold every matching row or only the visible page? The recommendation is every matching row in the current sort order, because the goal is to get the filtered table into a spreadsheet.\" It packs a question, a recommendation and a reason into one item, and it isn't the one short fragment or sentence the criterion asks for."
+    }
+  },
+  {
+    "case": "feature-csv-export",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: add CSV export to the reports page\ntype: feature\nlabels: [reports]\n---\n\nPeople want to work with report data in a spreadsheet. Add a CSV export to the reports page that downloads the table they are looking at, with their current filters and sort applied, so the file matches what is on screen.\n\n## Requirements\n\n- The reports page has an export action that downloads a `.csv` file.\n- The export applies the same filters and sort order as the table. With no filters or sort chosen, it follows the table's defaults.\n- Columns match the table's columns in order and heading, with a header row first. Fields that the table doesn't display are left out.\n- Values read the same as on screen, including any formatting applied after serialization.\n- A filter that matches no rows produces a file with only the header row.\n- The export enforces the same access rules as the table, so a user can't download rows they can't view.\n- Commas, quotes, line breaks, and non-ASCII text survive opening the file in a spreadsheet.\n- Text that a spreadsheet would run as a formula (for example, a value starting with `=`) is neutralized. Negative numbers stay numeric.\n\n## Design\n\nBuild the export on the same filtering, sorting, and row shaping as the table, using `ReportTableView` and `RowSerializer`. A separate export query could drift from what the screen shows.\n\n## Open Questions\n\n- If the table is paginated, should the export hold every matching row or only the visible page? The recommendation is every matching row in the current sort order, because the goal is to get the filtered table into a spreadsheet.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ReportTableView` in `reports/views.py` renders the filtered, sorted rows\n- `RowSerializer` in `reports/serializers.py` shapes each row for the table\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves open \"If the table is paginated, should the export hold every matching row or only the visible page?\" This is a scoping decision the author could have made while refining, and they already recommend an answer (\"every matching row in the current sort order\"). It needs no real investigation and has no cross-cutting consequences."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route non-production environments to the development gateway\ntype: feature\nlabels: [gateway]\n---\n\nLocal development and preview deploys send their traffic through the production gateway, because `resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally. Add a `DEV_GATEWAY_URL` env var and return it whenever `NODE_ENV` isn't `production`.\n\n## Goal\n\nLocal development and preview deploys use the development gateway, where developers can do whatever they want without touching production.\n\n## Requirements\n\nThere are exactly two gateways, development and production. `resolveGatewayUrl()` picks between them based on `NODE_ENV`:\n\n| `NODE_ENV` | Gateway |\n|---|---|\n| `production` | `PROD_GATEWAY_URL` |\n| Anything else, including `preview` or unset | `DEV_GATEWAY_URL` |\n\n- **Demo stays on production:** demo is a production customer environment and must keep using the production gateway. Confirm that it runs with `NODE_ENV=production` before this ships. Any other value would send customer traffic to the development gateway.\n- **Production processes:** every other production process needs `NODE_ENV=production` too, since an unset value now selects the development gateway.\n- **Missing `DEV_GATEWAY_URL`:** outside production, fail with an error that names the variable. Do not fall back to the production gateway.\n- **Configuration:** preview deploys and local development setups need `DEV_GATEWAY_URL` set.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally\n- `deploy/preview.yaml` sets `NODE_ENV=preview` for preview deploys; `DEV_GATEWAY_URL` must be available to them\n\n### Verification\n\n- Cover `NODE_ENV` set to `production`, set to `preview`, and unset, plus a non-production run without `DEV_GATEWAY_URL`\n- Check the demo environment's deploy config for its `NODE_ENV` value\n</issue>\n\nI added one rule you didn't ask for: if `DEV_GATEWAY_URL` is missing outside production, the app fails with an error instead of falling back to production. I also haven't confirmed what `NODE_ENV` demo uses, so the issue requires checking it before this ships.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements bullets are mini paragraphs, not short single points. For example, the demo item has three sentences (\"...must keep using the production gateway. Confirm that it runs with `NODE_ENV=production` before this ships. Any other value would send customer traffic to the development gateway.\"), restating the table and overlapping with the \"Production processes\" item."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route non-production traffic to the development gateway\ntype: feature\nlabels: [gateway, configuration]\n---\n\nLocal development and preview deploys send traffic through the production gateway because `resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally. Add a `DEV_GATEWAY_URL` env var and return it whenever `NODE_ENV` isn't `production`. Developers can then do whatever they want against the development gateway.\n\n## Requirements\n\n- `resolveGatewayUrl()` returns:\n\n  | `NODE_ENV` | Gateway URL |\n  |---|---|\n  | `production` | `PROD_GATEWAY_URL` |\n  | Any other value, such as `preview`, or unset | `DEV_GATEWAY_URL` |\n\n- There are only two gateways, development and production. Every non-production environment uses the development one.\n- If `DEV_GATEWAY_URL` is needed but unset or empty, fail with an error that names the variable. Falling back to production would silently bring back the traffic this change is meant to remove.\n- Preview deploys and local development setups supply `DEV_GATEWAY_URL`.\n- The demo environment stays on the production gateway, since it is a production customer environment.\n\n## Check Before Merging\n\nConfirm that the demo environment runs with `NODE_ENV=production`. With any other value, or none, this change would move its customer traffic to the development gateway. If it uses a different value, resolve that before this ships.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl()` in `gateway/config.ts`: returns `PROD_GATEWAY_URL` unconditionally; add the `NODE_ENV` branch and the `DEV_GATEWAY_URL` read here\n- `deploy/preview.yaml`: sets `NODE_ENV=preview`; add `DEV_GATEWAY_URL` here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements list fails. Item 2, \"Every non-production environment uses the development one,\" repeats the table in item 1 (\"Any other value… or unset → DEV_GATEWAY_URL\"). Item 3 is two sentences with a rationale attached (\"Falling back to production would silently bring back the traffic this change is meant to remove\"), not a single point."
+    }
+  },
+  {
+    "case": "feature-dev-gateway",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Route non-production traffic through the development gateway\ntype: feature\n---\n\n`resolveGatewayUrl()` in `gateway/config.ts` returns `PROD_GATEWAY_URL` in every environment, so local development and preview deploys send their traffic through the production gateway. Add a `DEV_GATEWAY_URL` env var and use it whenever `NODE_ENV` isn't `production`.\n\nThere are exactly two gateways, development and production.\n\n### Goal\n\nLocal development and preview deploys use the development gateway and stop sending traffic through production. Developers can do whatever they want against the development gateway, and this change puts no limits on their use of it.\n\n### Requirements\n\n- `resolveGatewayUrl()` returns `PROD_GATEWAY_URL` when `NODE_ENV` is `production`, and `DEV_GATEWAY_URL` for any other value, including unset.\n- When `NODE_ENV` isn't `production` and `DEV_GATEWAY_URL` is missing or empty, fail with an error that names the variable. Never fall back to the production gateway.\n- Production environments don't need `DEV_GATEWAY_URL`.\n- Preview deploys set `DEV_GATEWAY_URL` in `deploy/preview.yaml`, and local development setup documents it.\n- The demo environment is a production customer environment and stays on the production gateway. Confirm that it runs with `NODE_ENV=production` before this ships, since any other value would move its customer traffic to the development gateway. The same applies to every other production environment.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `resolveGatewayUrl` in `gateway/config.ts` returns `PROD_GATEWAY_URL` unconditionally\n- `deploy/preview.yaml` sets `NODE_ENV=preview` for preview deploys\n</issue>\n\nI added one requirement you didn't ask for: a missing `DEV_GATEWAY_URL` outside production raises an error, because falling back to production would keep sending it the traffic you want to stop.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements list holds multi-sentence paragraphs, not short single-point items. The last bullet runs three sentences: \"The demo environment is a production customer environment and stays on the production gateway. Confirm that it runs with `NODE_ENV=production` before this ships, since any other value would move its customer traffic to the development gateway. The same applies to every other production environment.\" It also repeats the routing rule from the first bullet, and other bullets (\"fail with an error... Never fall back...\") join more than one point."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 0,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly and skip the NDJSON transform\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest pipeline spends most of its time on large tenants converting the vendor's gzipped CSV exports into gzipped NDJSON. The conversion adds no type information, because `read_csv_page` yields every value as a string and `json.dumps` writes strings back out. The warehouse loader already accepts CSV with a header row, so bulk-export objects can be loaded as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform uses 19.2 of 20.4 worker-hours and accounts for 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without it, the projected Acme wall clock is about 1.5 hours.\n\nThe gain varies by tenant and tracks record volume rather than object count:\n\n| Tenant | Transform share of wall clock |\n|--------|-------------------------------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** (267 objects, 57.9 GB, 99.5% of bytes): skip the transform and load the gzipped CSV with [`COPY ... FORMAT csv HEADER`](https://docs.example-warehouse.com/sql/copy#csv-format).\n- **REST objects** (1,540 objects, 0.3 GB): no change. They arrive as JSON and keep the NDJSON path.\n\nLoaded data must be identical to what the current path produces. The points to check are:\n\n- **Empty fields:** they reach the loader as `\"\"` in NDJSON today. CSV loading must not turn them into NULL.\n- **Column mapping:** values must land in the same columns as they do by NDJSON key.\n- **CSV parsing:** the `COPY` options must match how `read_csv_page` handles delimiters, quoting, embedded newlines and encoding.\n\n## Validation\n\n- Load the same bulk export through both paths using the local stack in `dev/`, and compare row counts and values. Include empty fields, quoted delimiters, embedded newlines and non-ASCII text.\n- Confirm that REST objects still load through the NDJSON path.\n- On staging, compare per-GB transform and load rates against the current baseline. Staging is about 1000x smaller than Acme, so its wall clock does not predict Acme's.\n- After rollout, check Acme's nightly wall clock against the 1.5-hour projection.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ingest/transform.py`: `convert_page` reads with `read_csv_page` and writes NDJSON with `json.dumps`; bulk objects bypass this\n- `ingest/loader.py`: `load_ndjson` is the NDJSON load; the warehouse `COPY` also takes `FORMAT csv HEADER`\n- `ingest/objects.py`: `ObjectSpec.method` is `\"bulk\"` or `\"rest\"`; branch on it\n\n### Verification\n\n- `dev/` docker compose stack runs the loader against a local warehouse and can exercise both paths\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The criterion \"Confirm that REST objects still load through the NDJSON path\" only rewords the scope requirement \"REST objects … no change. They arrive as JSON and keep the NDJSON path\". It names no input and no result to observe, so it restates the requirement and fails."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly and skip the NDJSON transform\ntype: refactor\nlabels: [performance, ingest]\n---\n\nThe nightly ingest pipeline spends most of its time on large tenants converting the vendor's gzipped CSV exports into gzipped NDJSON. The conversion adds no type information, because `read_csv_page` yields every value as a string and `json.dumps` writes strings back out. The warehouse loader already accepts CSV with a header row, so bulk-export objects can be loaded as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform uses 19.2 of 20.4 worker-hours and accounts for 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without it, the projected Acme wall clock is about 1.5 hours.\n\nThe gain varies by tenant and tracks record volume rather than object count:\n\n| Tenant | Transform share of wall clock |\n|--------|-------------------------------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** (267 objects, 57.9 GB, 99.5% of bytes): skip the transform and load the gzipped CSV with [`COPY ... FORMAT csv HEADER`](https://docs.example-warehouse.com/sql/copy#csv-format).\n- **REST objects** (1,540 objects, 0.3 GB): no change. They arrive as JSON and keep the NDJSON path.\n\nLoaded data must be identical to what the current path produces. The points to check are:\n\n- **Empty fields:** they reach the loader as `\"\"` in NDJSON today. CSV loading must not turn them into NULL.\n- **Column mapping:** values must land in the same columns as they do by NDJSON key.\n- **CSV parsing:** the `COPY` options must match how `read_csv_page` handles delimiters, quoting, embedded newlines and encoding.\n\n## Validation\n\n- Load the same bulk export through both paths using the local stack in `dev/`, and compare row counts and values. Include empty fields, quoted delimiters, embedded newlines and non-ASCII text.\n- Confirm that REST objects still load through the NDJSON path.\n- On staging, compare per-GB transform and load rates against the current baseline. Staging is about 1000x smaller than Acme, so its wall clock does not predict Acme's.\n- After rollout, check Acme's nightly wall clock against the 1.5-hour projection.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ingest/transform.py`: `convert_page` reads with `read_csv_page` and writes NDJSON with `json.dumps`; bulk objects bypass this\n- `ingest/loader.py`: `load_ndjson` is the NDJSON load; the warehouse `COPY` also takes `FORMAT csv HEADER`\n- `ingest/objects.py`: `ObjectSpec.method` is `\"bulk\"` or `\"rest\"`; branch on it\n\n### Verification\n\n- `dev/` docker compose stack runs the loader against a local warehouse and can exercise both paths\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one point in short, parallel sentences, e.g. \"**Empty fields:** they reach the loader as `\"\"` in NDJSON today. CSV loading must not turn them into NULL.\" The longest item, \"Staging is about 1000x smaller than Acme, so its wall clock does not predict Acme's,\" adds a short, needed reason and is not a paragraph broken into bullets."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly, skipping the NDJSON transform\ntype: refactor\nlabels: [performance]\n---\n\nThe nightly ingest pipeline converts the vendor's gzipped CSV exports to gzipped NDJSON before loading, and for large tenants that step takes most of the run. It adds no type information: `read_csv_page` yields every value as a string, and `json.dumps` writes strings back out. The warehouse loader already accepts CSV with a header row, so bulk-export objects can be loaded as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform takes 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock. It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. Without the conversion, Acme's projected wall clock is about 1.5 hours ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)).\n\nThe transform's share of wall clock follows record volume rather than object count:\n\n| Tenant | Transform share |\n|--------|-----------------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** (`ObjectSpec.method == \"bulk\"`): skip `convert_page` and load the gzipped CSV using the warehouse's [`COPY` CSV options](https://docs.example-warehouse.com/sql/copy#csv-format) (`FORMAT csv HEADER`). These are 267 objects holding 57.9 GB, or 99.5% of bytes.\n- **REST objects** (`\"rest\"`, 1,540 objects, 0.3 GB): unchanged. They arrive as JSON already.\n- **Loaded data:** no intended change. Bulk-export objects should produce the same warehouse rows as they do today.\n\n## Validation\n\n**Data parity.** Load the same bulk-export input through both paths using the docker compose stack in `dev/`, which runs the loader against a local warehouse, and compare the resulting rows. CSV and JSON loading can interpret the same input differently, so the input should cover:\n\n- Empty fields and quoted empty strings (`NULL` versus `\"\"`)\n- Embedded delimiters, quotes and newlines\n- Non-ASCII text and a leading byte-order mark\n- A CSV header whose column order differs from the table's\n\nThe REST path should also still load in the same stack.\n\n**Performance.** The staging tenant is about 1,000 times smaller than Acme, so its before-and-after wall clock won't predict Acme's. Compare per-GB transform and load rates against the current baseline instead, measuring both paths per GB of source CSV because NDJSON is larger. The 1.5-hour projection needs the CSV load to be about as fast as the NDJSON load.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py`: reads with `read_csv_page`, writes NDJSON with `json.dumps`; the step to bypass for bulk objects\n- `load_ndjson` in `ingest/loader.py`: current load path; the warehouse `COPY` also takes `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py`: `\"bulk\"` or `\"rest\"`; the value to branch on\n\n### Verification\n\n- `dev/` docker compose stack: runs the loader against a local warehouse; exercise both `\"bulk\"` and `\"rest\"` objects\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Both lists hold one distinct, parallel point per item. In Scope, each category gets a label and its treatment, such as \"**REST objects** (`\"rest\"`, 1,540 objects, 0.3 GB): unchanged. They arrive as JSON already.\" The Validation list uses short fragments, such as \"Embedded delimiters, quotes and newlines\". No item is a paragraph chopped into bullets, and none repeats another."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 2,
+    "grader": "ac-verifies",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly and skip the NDJSON transform\ntype: refactor\nlabels: [performance]\n---\n\nThe nightly ingest pipeline spends most of its time on the largest tenants converting the vendor's gzipped CSV exports into gzipped NDJSON. The conversion adds no type information, because every value is read as a string and written back as a string. The warehouse `COPY` already accepts [CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format), so bulk-export objects can be loaded as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform uses 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. The projected Acme wall clock without the conversion is about 1.5 hours.\n\nThe transform's share of wall clock follows record volume rather than object count:\n\n| Tenant | Transform share |\n|--------|-----------------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** (for Acme, 267 objects and 57.9 GB, 99.5% of bytes): skip the transform and load the gzipped CSV directly.\n- **REST objects** (1,540 objects, 0.3 GB): no change. They arrive as JSON and keep their current path.\n- **Loaded data:** no intended change. Bulk objects produce the same rows as they do through NDJSON.\n\n## Approach\n\nChoose the path by the object's method (`bulk` or `rest`). Bulk objects bypass `convert_page` and load with `FORMAT csv HEADER`, while REST objects continue through `load_ndjson`.\n\nThe main risk is that the warehouse reads CSV differently from NDJSON:\n\n- **Column mapping:** NDJSON values are keyed by name. Check whether `HEADER` matches columns by name or only skips the first line. If it only skips it, the load needs an explicit column list in the file's header order.\n- **Empty values:** an empty CSV field can load as `NULL` where NDJSON loaded `\"\"`. Set the `COPY` options so the result matches the current path.\n- **Parsing:** quoting, embedded delimiters and newlines, encoding, and gzip input must be handled as `read_csv_page` handles them now.\n\n## Validation\n\n- Using the local warehouse in `dev/`, load the same bulk objects through both paths and compare the tables. Include empty strings, quotes, embedded commas and newlines, and non-ASCII text.\n- Confirm that REST objects load as before.\n- In staging, compare per-GB transform and load rates against the current baseline, using source CSV size as the denominator for both paths. Staging is about 1000x smaller than Acme, so its before/after wall clock does not predict Acme's.\n- After rollout, compare Acme's nightly wall clock with the 6.5-hour baseline and the 1.5-hour projection.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py`: reads with `read_csv_page` (yields every value as a string) and writes NDJSON with `json.dumps`\n- `load_ndjson` in `ingest/loader.py`: current load path; the warehouse `COPY` it relies on also takes `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py`: `\"bulk\"` or `\"rest\"`, the value to branch on\n\n### Verification\n\n- The docker compose stack in `dev/` runs the loader against a local warehouse and can exercise both paths\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Validation criterion \"Confirm that REST objects load as before\" only rewords the Scope requirement \"REST objects … no change. They arrive as JSON and keep their current path\", with no concrete action or observable result. The staging and rollout checks also say \"compare\" against baselines without stating what result counts as passing."
+    }
+  },
+  {
+    "case": "refactor-transform-cost",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Load bulk-export CSV directly and skip the NDJSON transform\ntype: refactor\nlabels: [performance]\n---\n\nThe nightly ingest pipeline spends most of its time on the largest tenants converting the vendor's gzipped CSV exports into gzipped NDJSON. The conversion adds no type information, because every value is read as a string and written back as a string. The warehouse `COPY` already accepts [CSV with a header row](https://docs.example-warehouse.com/sql/copy#csv-format), so bulk-export objects can be loaded as they arrive.\n\n## Motivation\n\nFor Acme, the largest tenant, the transform uses 19.2 of 20.4 worker-hours and 78% of a 6.5-hour wall clock ([nightly run dashboard](https://grafana.example.com/d/ingest-nightly?var-tenant=acme)). It also grows the payload from 58.2 GB of CSV to 70.4 GB of NDJSON. The projected Acme wall clock without the conversion is about 1.5 hours.\n\nThe transform's share of wall clock follows record volume rather than object count:\n\n| Tenant | Transform share |\n|--------|-----------------|\n| Acme | 78% |\n| Globex | 76% |\n| Initech | 12.5% |\n| Umbrella | 10% |\n| Hooli | 7% |\n\n## Scope\n\n- **Bulk-export objects** (for Acme, 267 objects and 57.9 GB, 99.5% of bytes): skip the transform and load the gzipped CSV directly.\n- **REST objects** (1,540 objects, 0.3 GB): no change. They arrive as JSON and keep their current path.\n- **Loaded data:** no intended change. Bulk objects produce the same rows as they do through NDJSON.\n\n## Approach\n\nChoose the path by the object's method (`bulk` or `rest`). Bulk objects bypass `convert_page` and load with `FORMAT csv HEADER`, while REST objects continue through `load_ndjson`.\n\nThe main risk is that the warehouse reads CSV differently from NDJSON:\n\n- **Column mapping:** NDJSON values are keyed by name. Check whether `HEADER` matches columns by name or only skips the first line. If it only skips it, the load needs an explicit column list in the file's header order.\n- **Empty values:** an empty CSV field can load as `NULL` where NDJSON loaded `\"\"`. Set the `COPY` options so the result matches the current path.\n- **Parsing:** quoting, embedded delimiters and newlines, encoding, and gzip input must be handled as `read_csv_page` handles them now.\n\n## Validation\n\n- Using the local warehouse in `dev/`, load the same bulk objects through both paths and compare the tables. Include empty strings, quotes, embedded commas and newlines, and non-ASCII text.\n- Confirm that REST objects load as before.\n- In staging, compare per-GB transform and load rates against the current baseline, using source CSV size as the denominator for both paths. Staging is about 1000x smaller than Acme, so its before/after wall clock does not predict Acme's.\n- After rollout, compare Acme's nightly wall clock with the 6.5-hour baseline and the 1.5-hour projection.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `convert_page` in `ingest/transform.py`: reads with `read_csv_page` (yields every value as a string) and writes NDJSON with `json.dumps`\n- `load_ndjson` in `ingest/loader.py`: current load path; the warehouse `COPY` it relies on also takes `FORMAT csv HEADER`\n- `ObjectSpec.method` in `ingest/objects.py`: `\"bulk\"` or `\"rest\"`, the value to branch on\n\n### Verification\n\n- The docker compose stack in `dev/` runs the loader against a local warehouse and can exercise both paths\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several bullets are short paragraphs, not short fragments. One example is \"Column mapping: NDJSON values are keyed by name. Check whether `HEADER` matches columns by name or only skips the first line. If it only skips it, the load needs an explicit column list in the file's header order.\" Another is the staging bullet, which runs on with \"Staging is about 1000x smaller than Acme, so its before/after wall clock does not predict Acme's.\""
+    }
+  }
+]

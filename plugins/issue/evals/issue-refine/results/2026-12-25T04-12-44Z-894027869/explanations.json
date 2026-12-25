@@ -1,0 +1,19 @@
+[
+  {
+    "case": "refactor-build-cache",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Key each package's CI build cache on a hash of its inputs\ntype: refactor\nlabels: [ci, performance]\n---\n\nCI rebuilds every package on each push, using 40.6 runner minutes. The build step keys its cache on the commit SHA, so a key never repeats and [key matching](https://docs.example-ci.com/cache/keys#matching) finds nothing to restore.\n\nKey each package's cache on a hash of its source files plus the lockfile, so an unchanged package restores its last build. On a trial branch, this cut the total to 16.0 minutes.\n\nMedian build minutes over 50 pushes to main:\n\n| Package | Now | Input hash |\n|---|---|---|\n| web | 11.4 | 2.1 |\n| api | 7.8 | 1.6 |\n| worker | 5.2 | 1.4 |\n| mobile | 14.9 | 9.7 |\n| docs | 1.3 | 1.2 |\n\n## Scope\n\n- Build output stays byte for byte the same.\n- Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile gains least.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ci/build.yml`: the build job sets the cache key\n- `build_package` in `ci/scripts/build_package.sh` restores, builds, and saves one package\n- `packages.json` lists each package and its source directory\n\n### Verification\n\n- Push a docs-only change: the other four packages restore, as they did on the trial branch\n- Cache limit is 10 GB per repository; one full set of builds is 1.8 GB\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body's only list, under Scope, has two items. Each makes one distinct point without restating the surrounding prose: \"Build output stays byte for byte the same.\" and \"Splitting out mobile's native step is separate work. Its inputs change on most pushes, so mobile gains least.\" The second item's brief reason backs its own out-of-scope point, so it does not read as a paragraph chopped into bullets."
+    }
+  }
+]

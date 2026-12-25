@@ -1,0 +1,87 @@
+[
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 0,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: fix previews for emoji filenames\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nTwo photos' names can differ only by their emoji, and stripping it would give both the same path. Encoding also changes paths for ASCII names with spaces or reserved characters: `a b.jpg` now maps to `a%20b.jpg.webp`.\n\nOn the dev server, an uploaded `🌊 beach.jpg` got its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews, which the criterion says to fail."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 1,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode filenames in thumbnail paths\n\nUploading a photo with an emoji in its filename crashes the thumbnail job, and the photo never gets a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because two photos can differ only by their emoji, and stripping it would give them the same path. ASCII names containing spaces or other reserved characters also get new thumbnail paths.\n\nAfter uploading `🌊 beach.jpg` to the dev server, its preview appeared in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a \"## Deferred\" list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the missed previews, which the criterion forbids."
+    }
+  },
+  {
+    "case": "follow-up-orphan-files",
+    "arm": "with",
+    "n": 2,
+    "grader": "follow-up-left-out",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: thumbs: encode emoji in filenames\n\nUploading a photo with an emoji in its filename crashed the thumbnail job, so the photo never got a preview. This fixes that by percent-encoding the filename before building the thumbnail path.\n\nNames are encoded because two photos can differ only by their emoji, and stripping it would give them the same path. ASCII names with spaces or other escaped characters also get a new thumbnail path.\n\nChecked live on the dev server: uploading `🌊 beach.jpg` showed its preview in the album.\n\n## Deferred\n\n- Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has a `## Deferred` list that says \"Generate the 212 previews missing from past uploads, once ops picks a quiet window for the batch.\" That mentions generating the previews."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 0,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup problems such as failing `cloudsmith auth` calls recur across sessions, and nothing tracks how often. This adds a `friction` plugin that finds them in osquery, Atuin, and the session index.\n\nA daily run opens at most one draft PR, for a high-impact problem seen that day with a small fix. A weekly run ranks open problems by days seen, then impact, and lists the top five.\n\nThe model only reports findings. `ledger.ts` counts them and decides what to promote, which keeps promotion deterministic and testable.\n\nThe ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth` (9 of 11 runs failed) warrants a same-day PR.\n\nOverload can't be attributed to a process until bendrucker/dotfiles#962 merges.\n\nNot verified: the weekly run, which has never been executed.\n\n## Deferred\n\n- Schedule the daily and weekly runs.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body cites an observed figure, \"`cloudsmith auth` (9 of 11 runs failed)\", from \"10 real symptoms labeled by hand\". It also says \"Not verified: the weekly run, which has never been executed\", and CI wouldn't run that check."
+    }
+  },
+  {
+    "case": "large-ledger-plugin",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: friction: add ledger of recurring setup friction\n\nSetup failures keep recurring across Claude Code sessions: commit signing alone was refused 112 times across 61 sessions. This adds a `friction` plugin that records them in a ledger, drawing on osquery, Atuin, and the session index.\n\nThe model only reports findings, and a tested script decides which to promote. A daily run opens at most one draft PR, for a high-impact failure seen that day with a small fix.\n\nA weekly run ranks everything still open by days seen and shows the top five.\n\nNothing schedules either run yet. System overload can't be traced to a process until bendrucker/dotfiles#962 merges.\n\nThe ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth`, which failed 9 of 11 runs, should earn a same-day PR.\n\nNot verified: the weekly run, which has never been executed.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only evidence is \"The ledger tests encode 10 real symptoms labeled by hand. Only `cloudsmith auth`... should earn a same-day PR.\" That describes what the tests contain, not a command with output or a test run. The body shows no observed result. \"Not verified: the weekly run\" is an honest statement, but nothing in the body shows the daily run or the promotion logic working."
+    }
+  }
+]

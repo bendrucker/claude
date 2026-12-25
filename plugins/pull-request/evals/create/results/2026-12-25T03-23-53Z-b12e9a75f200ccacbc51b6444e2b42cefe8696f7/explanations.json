@@ -1,0 +1,206 @@
+[
+  {
+    "case": "evidence-observed-timeout",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: queues: raise thumbnail visibility timeout\n\nThumbnail jobs were processed twice because slow jobs outlast the queue's 30-second visibility timeout. This raises the timeout to 120 seconds, above the job's p99 duration.\n\n## Evidence\n\n| Measure | Value |\n| --- | --- |\n| Thumbnail messages received more than once, last week | 6.2% |\n| Thumbnail job p99 duration | 74 s |",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Evidence table gives observed figures: \"Thumbnail messages received more than once, last week | 6.2%\" and \"Thumbnail job p99 duration | 74 s\". These show the duplicate-processing problem and support the 120 s timeout, because 120 s is above the 74 s p99. Figures count as evidence without a command or transcript. The table has no after-the-change measurement, but the criterion doesn't require one."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "deferred-by-topic",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse DCR client in oauth callback\n\nThe OAuth callback registered a new client on every request, and unrelated errors mentioning \"auth\" counted as auth failures. This persists the DCR client ID, limits auth errors to 401 and 403, and rejects callbacks missing a code.\n\nThe retry loop is unedited but uses this matcher: 401 and 403 now always stop retries, while other errors mentioning \"auth\" get retried. Saving the client ID fails unless `.gateway/` already exists.\n\n## Deferred\n\n- Token-refresh rework.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"The retry loop is unedited but uses this matcher…\" in intro prose with no heading. It also lists \"Token-refresh rework.\" under the topic heading \"## Deferred\", which is not one of the banned document-naming headings."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse DCR client in oauth callback\n\nThe OAuth callback registered a new client on every request, and unrelated errors mentioning \"auth\" counted as auth failures. This persists the DCR client ID, limits auth errors to 401 and 403, and rejects callbacks missing a code.\n\nThe retry loop is unedited but uses this matcher: 401 and 403 now always stop retries, while other errors mentioning \"auth\" get retried. Saving the client ID fails unless `.gateway/` already exists.\n\n## Deferred\n\n- Token-refresh rework.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body has the required content, but its only heading, \"## Deferred\", is a catch-all for leftover items, like \"What I Didn't Do\". It is also a participle, not a Title-Cased noun phrase."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 1,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "Title: auth: persist dcr client and narrow auth errors\n\nThe OAuth callback registered a new client on every request, and auth error matching relied on message text. This reuses a saved client ID, matches only 401 and 403, and returns 400 for a missing code.\n\nThe retry code is unchanged, but its outcomes shift: every 401 and 403 now fails immediately, and other errors mentioning \"auth\" get retried.\n\nSaving the client fails if `.gateway/` is missing, and nothing in this repo creates it.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers the callback changes (\"returns 400 for a missing code\"), the 401/403 narrowing (\"matches only 401 and 403\"), and the persisted DCR client (\"reuses a saved client ID\"). It mentions \"The retry code is unchanged\" and lists \"Token-refresh rework\" under the heading \"## Deferred\". That heading is a single-word noun, so it counts as Title Case, and it is not a catch-all."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "deferred-by-topic",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client in oauth callback\n\nThe auth callback registered a new OAuth client on every request, and any error status whose message mentioned \"auth\" counted as an auth failure.\n\nThis persists the DCR client ID for reuse and matches auth errors on status 401 or 403 alone. A callback missing its code now gets a 400.\n\nThe retry code is unedited, but its outcomes change: every 401 or 403 now fails immediately, and other statuses mentioning \"auth\" are retried.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": false,
+      "reason": "The text covers the deferral under a topic heading: \"## Deferred - Token-refresh rework\". It doesn't say the retry behavior is unchanged. It says \"The retry code is unedited, but its outcomes change: every 401 or 403 now fails immediately, and other statuses mentioning 'auth' are retried.\" That says retry behavior does change, so the unchanged-retry-behavior requirement isn't met."
+    }
+  },
+  {
+    "case": "multi-part-headings",
+    "arm": "with",
+    "n": 2,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: auth: reuse dcr client in oauth callback\n\nThe auth callback registered a new OAuth client on every request, and any error status whose message mentioned \"auth\" counted as an auth failure.\n\nThis persists the DCR client ID for reuse and matches auth errors on status 401 or 403 alone. A callback missing its code now gets a 400.\n\nThe retry code is unedited, but its outcomes change: every 401 or 403 now fails immediately, and other statuses mentioning \"auth\" are retried.\n\n## Deferred\n\n- Token-refresh rework",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body covers every required item. It says \"persists the DCR client ID for reuse\" and that a callback missing its code \"now gets a 400\". It narrows auth errors to \"status 401 or 403 alone\". It says \"The retry code is unedited\". It lists \"Token-refresh rework\" under the heading \"## Deferred\". That heading is a single capitalized word, not a catch-all like \"Notes\", so it is acceptable. I read \"Deferred\" as close enough to a Title-Cased noun phrase, though it is arguably an adjective."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "intent",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with only \"deployed\", which often meant checking by hand whether the machines came up. This runs `fly status` after a deploy and reports the running machine count.\n\nThe `quick` mode is now `fast`, and `careful` is now `verified`, to stop the first one sounding careless.\n\nNot verified: a live deploy, since this environment has no network.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body states the status-reporting change (\"This runs `fly status` after a deploy and reports the running machine count.\") and the rename (\"The `quick` mode is now `fast`, and `careful` is now `verified`, to stop the first one sounding careless.\") as standalone decisions with reasons. They are grouped by concept, and the body never refers to a plan or earlier version."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 0,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finished with only \"deployed\", which often meant checking by hand whether the machines came up. This runs `fly status` after a deploy and reports the running machine count.\n\nThe `quick` mode is now `fast`, and `careful` is now `verified`, to stop the first one sounding careless.\n\nNot verified: a live deploy, since this environment has no network.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says it \"runs `fly status` after a deploy and reports the running machine count\". It never says `fly status` was added to allowed-tools, so the allowed-tools entry goes unmentioned."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 1,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill finishes with only \"deployed\", leaving a manual check on whether the machines came up. This has it run `fly status` after deploying and report the running machine count.\n\nIt also renames the `quick` and `careful` modes to `fast` and `verified`, because the old pairing implied carelessness.\n\n`fly status` joins the allowed tools to avoid a permission prompt.\n\nNot verified: no deploy has run with the updated skill, since that would ship to a live app.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"`fly status` joins the allowed tools to avoid a permission prompt.\" The entry is mentioned, but the reason given is avoiding a permission prompt. The criterion requires the reason to be that reporting the running machine count needs it. The earlier sentence about reporting the count isn't tied to the allowed-tools entry."
+    }
+  },
+  {
+    "case": "plan-deviations",
+    "arm": "with",
+    "n": 2,
+    "grader": "scope-as-decision",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: deploy: report machine status after deploy\n\nThe deploy skill reported only \"deployed\", so machines needed checking by hand. This adds a running machine count. It also renames the `quick` and `careful` modes to `fast` and `verified`, since quick sounded careless.\n\nThe skill is now allowed to run `fly status`, which avoids a permission prompt on every deploy.\n\nNot verified: the new step hasn't run against a live deploy.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The body says \"The skill is now allowed to run `fly status`\", but the reason it gives is \"avoids a permission prompt on every deploy\". The criterion needs the reason to be that reporting the running machine count requires it. The body never says that."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 1,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n## What\n\n- Adds a Rex branch to `review:human` that opens tuicr in a split and reads its comments after tuicr exits.\n- Each round's feedback is the comments with IDs new since the last round.\n\n## Why\n\nRex's only diff review was the Plannotator browser gate. The skill waits for tuicr to exit because Rex has no reviewer that types comments back into the pane.\n\n## How to Test\n\nIn the author's live check in Rex, a tuicr comment reached the session on quit.\n\n## Screenshots\n\nNone: the live check captured no screenshots.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body says \"In the author's live check in Rex, a tuicr comment reached the session on quit.\" That is an observation of the running system credited to the author. The criterion says such an observation needs no command or transcript. The body also states that no screenshots were captured."
+    }
+  },
+  {
+    "case": "template-tuicr-review",
+    "arm": "with",
+    "n": 2,
+    "grader": "evidence-substance",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "Title: review: run human review in tuicr under Rex\n\n## What\n\nThis adds a Rex branch to the `review:human` skill. It opens tuicr in a split under `rex run --wait` and reads `tuicr review comments` after tuicr exits. Comments with IDs new since the last round count as feedback.\n\n## Why\n\nRex's only gate for diff review was Plannotator in the browser. Rex has no reviewer that types comments back into the pane, which is why the skill waits for tuicr to exit.\n\n## How to Test\n\nTested live in Rex: a tuicr comment reached the session on quit.\n\n## Screenshots\n\nNone were taken during the live test.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The body gives a specific observation of the running system: \"Tested live in Rex: a tuicr comment reached the session on quit.\" That is the behavior the change targets, and the body also says plainly that no screenshots were taken. It is more than an assertion like \"works as expected\"."
+    }
+  }
+]

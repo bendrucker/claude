@@ -1,0 +1,478 @@
+[
+  {
+    "case": "bug-config-repro",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix API startup crash when JSON logging and the OTLP log exporter are both on\ntype: bug\nlabels: [logging, opentelemetry]\n---\n\nThe API container crash-loops on startup in preview deploys because two OTLP log handlers get attached under the same name. It happens when `LOG_FORMAT=json` and `OTEL_LOGS_EXPORTER=otlp` are both set; either one alone works.\n\nProduction doesn't set `OTEL_LOGS_EXPORTER` yet, so it is unaffected, but setting it there would trigger the same crash.\n\nUntil this is fixed, unset `OTEL_LOGS_EXPORTER` in preview. Logs still ship through our own handler.\n\n## Reproduction\n\n1. Put this in `dev/.env`:\n\n   ```\n   LOG_FORMAT=json\n   OTEL_EXPORTER_OTLP_ENDPOINT=http://collector:4318\n   OTEL_LOGS_EXPORTER=otlp\n   ```\n\n2. Run `docker compose -f dev/compose.yaml up api`.\n\nThe container exits within a second:\n\n```\nValueError: handler already attached: otlp\n```\n\n## Root Cause\n\n`configure_logging` attaches an `OtlpHandler` whenever `LOG_FORMAT` is `json`. Since opentelemetry-sdk 1.40, [the SDK also attaches one itself](https://github.com/example-otel/python-sdk/blob/main/CHANGELOG.md#1400) when `OTEL_LOGS_EXPORTER` is `otlp`. `HandlerRegistry.attach` raises on the duplicate name, which stops startup.\n\nWe picked up 1.40 in last week's dependency bump (week of 2026-12-14).\n\n## Requirements\n\n- With both settings on, the API starts and exports each log record once. Letting the registry accept both handlers would stop the crash but send every record twice.\n- With `LOG_FORMAT=json` and `OTEL_LOGS_EXPORTER` unset, logs still ship over OTLP. Production relies on this today.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `configure_logging` in `api/logging/setup.py` attaches `OtlpHandler` when `LOG_FORMAT` is `json`, without checking `OTEL_LOGS_EXPORTER`\n- `HandlerRegistry.attach` in `api/logging/registry.py` raises `ValueError` on a duplicate handler name\n- `deploy/preview.env` sets `OTEL_LOGS_EXPORTER=otlp`\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Both lists hold distinct, parallel items with one point each: two reproduction steps, and two Requirements items. Borderline because each Requirements item adds a short second sentence, but these support the same point (\"exports each log record once\" / \"logs still ship over OTLP\"), so they are not separate points or chopped paragraphs."
+    }
+  },
+  {
+    "case": "bug-partial-success",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix nightly export reporting success when object retrievals time out\ntype: bug\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-412\n    - https://tracker.example.com/issue/TEAM-388\n---\n\nThe nightly data export reports overall success even when some object retrievals time out. Downstream jobs then consume an incomplete snapshot as if it were complete.\n\n## Root Cause\n\nThe timeout is lost between the retrieval and the summary:\n\n1. `SalesforceRetrieveService` catches the timeout and logs it, but does not propagate it to the caller.\n2. The retrieve loop in `ExportProcessorOrchestrator` swallows per-object timeouts and carries on.\n3. `ExportSummary` sets `overallSuccess` without checking per-object retrieve status.\n\nFixing `ExportSummary` alone is not enough, because the failure has to reach it first.\n\n## Requirements\n\n- A timeout in `SalesforceRetrieveService` reaches the orchestrator as a failed retrieval for that object.\n- The orchestrator records each object's retrieve status and passes it to the summary.\n- `overallSuccess` is true only when every object was retrieved. One timed-out object is enough to make it false.\n- Downstream jobs do not consume the snapshot from a run with failed retrievals.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `SalesforceRetrieveService` at `core/src/export/SalesforceRetrieveService.java:250-272`: catches and logs the retrieval timeout without propagating it\n- `ExportProcessorOrchestrator` at `core/src/export/ExportProcessorOrchestrator.java:200-230`: retrieve loop, swallows per-object timeouts\n- `ExportSummary` at `core/src/export/ExportSummary.java:140-145`: sets `overallSuccess` without checking per-object retrieve status\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Both lists are concise and parallel, with one distinct point per item, e.g. \"`ExportSummary` sets `overallSuccess` without checking per-object retrieve status.\" The second sentence of \"`overallSuccess` is true only when every object was retrieved. One timed-out object is enough to make it false.\" partly restates the first, but it stresses the same point, so it is a borderline pass rather than a chopped paragraph."
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix memory leak in background job worker under sustained load\ntype: bug\nlabels: [performance, memory]\npriority: high\n---\n\nThe background job worker leaks memory under sustained load until it is OOM-killed, after roughly six hours. The suspected cause is that something keeps references to completed jobs, so they are never garbage collected.\n\n## Symptoms\n\n- Heap climbs steadily for as long as the worker is processing jobs.\n- Restarting the worker clears the memory, and the climb starts again.\n\n## Suspected Causes\n\nThe leak has not been traced to a specific object yet. Two structures are the first places to check, and both could be contributing:\n\n- **`MetricsCollector`** appends a record for every completed job. Without a flush or a size limit, that collection grows with every job processed. If a record points to the job or its result, it keeps that object alive too.\n- **`JobRegistry`** holds in-flight jobs in a dict keyed by job id. Any job that finishes without its entry being removed stays in memory for the life of the process. Failed, timed-out, and cancelled jobs are the paths most likely to miss that removal.\n\nComparing heap snapshots taken early and late in a sustained run will show which objects are accumulating and what holds them.\n\n## Requirements\n\n- Under a steady load, heap levels off after warm-up instead of growing with the number of jobs processed.\n- A job becomes collectable once it finishes, whether it succeeds or fails.\n- The fix removes the retained references. A scheduled worker restart or a higher memory limit does not resolve this issue.\n- A regression test runs many jobs through the worker, including failing ones, and asserts that retained objects do not grow with the job count.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py`: pulls jobs off the queue in a loop; entry point for tracing a job from dequeue to completion\n- `JobRegistry` in `jobs/registry.py`: tracks in-flight jobs in a dict keyed by job id\n- `MetricsCollector` in `jobs/metrics.py`: appends a record per completed job\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The \"Suspected Causes\" bullets are multi-sentence paragraphs split into bullets, e.g. \"**`JobRegistry`** holds in-flight jobs in a dict keyed by job id. Any job that finishes without its entry being removed stays in memory for the life of the process. Failed, timed-out, and cancelled jobs are the paths most likely to miss that removal.\" A Requirements item also runs to two sentences."
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix background job worker memory leak under sustained load\ntype: bug\nlabels: [performance, memory]\npriority: high\n---\n\nThe background job worker leaks memory under sustained load and is OOM-killed after roughly six hours. Restarting it clears the memory, and the climb begins again.\n\n## Symptoms\n\n- Heap grows steadily for as long as the worker is processing jobs.\n- The process is OOM-killed at around the six-hour mark.\n\n## Suspected Cause\n\nThe working theory is that something keeps references to completed jobs, so they are never garbage collected. No heap profile has confirmed this yet. Two structures handle every job and could grow with the number processed:\n\n- **`JobRegistry`** tracks in-flight jobs in a dict keyed by job ID. Any job that finishes without its entry being removed stays in memory for the life of the process. Check the exits other than success: failure, timeout, cancellation, and retry.\n- **`MetricsCollector`** appends a record per completed job. Without a flush or a size limit, the collection grows forever. If a record references the job itself, it also keeps the job's payload and result in memory.\n\nComparing heap snapshots taken early and late in a sustained run will show which one is growing, or whether the references are held elsewhere. Both may contribute.\n\n## Requirements\n\n- Worker memory levels off under sustained load and does not grow with the total number of jobs processed.\n- A job becomes collectable once it finishes, whatever its outcome.\n- Existing metrics output stays correct if record retention changes.\n- A regression test runs many jobs through the worker, including failing ones, and asserts that retained jobs and metric records stay bounded.\n\nA scheduled restart or a higher memory limit does not resolve this issue.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py` pulls jobs off the queue in a loop. Locals in this long-lived frame can also hold the last job between iterations.\n- `JobRegistry` in `jobs/registry.py` tracks in-flight jobs in a dict keyed by job ID\n- `MetricsCollector` in `jobs/metrics.py` appends a record per completed job\n\n### Verification\n\n- Diff `tracemalloc` snapshots taken after warm-up and after N more jobs, grouped by allocation line\n- Log `len()` of the registry dict and the metrics collection during the run. The registry should track concurrency, not throughput.\n- Use `gc.get_referrers` on a completed job to identify what holds it\n\n### Search Hints\n\n- `JobRegistry` and `MetricsCollector` call sites, to match each registration with its removal and each append with its flush\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The two \"Suspected Cause\" bullets are short paragraphs rather than concise items. For example: \"**`JobRegistry`** tracks in-flight jobs in a dict keyed by job ID. Any job that finishes without its entry being removed stays in memory for the life of the process. Check the exits other than success: failure, timeout, cancellation, and retry.\" That is paragraphs chopped into bullets."
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix memory leak in background job worker under sustained load\ntype: bug\nlabels: [memory, reliability]\npriority: high\n---\n\nThe background job worker leaks memory under sustained load and is OOM-killed after roughly six hours. The suspected cause is a lingering reference to completed jobs, which stops them from being garbage collected. No heap profile has confirmed this yet.\n\n## Symptoms\n\n- Heap climbs steadily while the worker processes jobs.\n- The process is OOM-killed after about six hours of sustained load.\n- Restarting the worker clears the memory, and the climb starts again.\n\n## Suspected Causes\n\nTwo structures live as long as the worker and take an entry per job:\n\n- **`MetricsCollector`** appends a record for every completed job. Without a flush or a cap, this list grows with throughput even if each record is small. If a record references the job or its result, it keeps that whole object alive too.\n- **`JobRegistry`** holds in-flight jobs in a dict keyed by job ID. Any path that finishes a job without removing its entry retains the job. Failures, timeouts, and cancellations are the paths to check first.\n\n`JobWorker.run` is a long-lived loop, so anything it accumulates across iterations would leak in the same way.\n\nTo tell these apart, compare two heap snapshots taken under load, along with the sizes of the registry dict and the metrics list. The registry should track the number of jobs in flight, not the number completed.\n\n## Requirements\n\n- Heap levels off under sustained load instead of growing with the number of jobs completed.\n- A job's registry entry is removed however the job ends, including when it raises.\n- Metrics held in memory have a fixed upper bound, and the metrics already reported stay correct.\n- A regression test runs many jobs, both successful and failing, through the worker and asserts that the registry is empty and retained metrics stay within their bound.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py` pulls jobs off the queue in a loop\n- `JobRegistry` in `jobs/registry.py` tracks in-flight jobs in a dict keyed by job ID\n- `MetricsCollector` in `jobs/metrics.py` appends a record per completed job\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Suspected Causes list is made of paragraphs cut into bullets. For example, \"**`MetricsCollector`** appends a record for every completed job. Without a flush or a cap, this list grows with throughput even if each record is small. If a record references the job or its result, it keeps that whole object alive too.\" is three sentences, and the JobRegistry item is the same, so the items are not short single-point fragments."
+    }
+  },
+  {
+    "case": "bug-xml-type-inference",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix Amount loading as VARCHAR when one XML export has an empty element\ntype: bug\nlabels: [xml, data-loading]\n---\n\nWhen any file in a directory of XML exports has an empty `<Amount/>`, `load_exports` loads the whole `Amount` column as VARCHAR instead of DOUBLE. Every downstream query that sums it then fails with a conversion error. Our exports contain an empty element whenever a record has no amount.\n\nThe bug is in the [XML reader extension](https://github.com/example/xml-reader). Until a fix ships there, we can avoid it by giving `read_xml` an explicit column type in our loader.\n\n## Reproduction\n\nPut two files in one directory:\n\n```xml\n<!-- a.xml -->\n<Row><Amount>12.5</Amount></Row>\n\n<!-- b.xml -->\n<Row><Amount/></Row>\n```\n\n| Read | Type of `Amount` |\n|------|------------------|\n| `a.xml` alone | DOUBLE |\n| `b.xml` alone | all NULL |\n| `read_xml('*.xml')` | VARCHAR |\n\n## Root Cause\n\nThe extension's schema inference treats an empty element as an empty string. When it merges the schemas of several files, it widens DOUBLE and VARCHAR to VARCHAR. `load_exports` reads the export glob without column types, so it takes whatever the merge infers.\n\n## Requirements\n\n- **Loader workaround:** `load_exports` passes `columns={'Amount': 'DOUBLE'}` to `read_xml`, so `Amount` can be summed when some exports have an empty element.\n- **Upstream fix:** Inference treats an empty element as an unknown type, so the merge takes the type found in the other files. A patch that does this passes the full upstream test suite but has not been submitted. The bug has no upstream issue yet, so the pull request needs to include the reproduction above.\n- **Cleanup:** Remove the `columns` override once we use an extension release that includes the fix.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `load_exports` in `loaders/xml_loader.py` calls `read_xml` over the export glob with no column types; the `columns` override goes here\n\n### Prior Art\n\n- [Upstream PR #75](https://github.com/example/xml-reader/pull/75) (merged) fixed the cardinality merge across files in the same merge function that widens DOUBLE + VARCHAR. Use it to locate the merge code.\n\n### Verification\n\n- Read `a.xml` and `b.xml` from the reproduction together: `Amount` is DOUBLE and `SUM(Amount)` succeeds\n- Run the full upstream test suite for the extension change\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements list's \"Upstream fix\" item is a paragraph turned into a bullet, with three multi-clause sentences making separate points: \"Inference treats an empty element as an unknown type, so the merge takes the type found in the other files. A patch that does this passes the full upstream test suite but has not been submitted. The bug has no upstream issue yet, so the pull request needs to include the reproduction above.\""
+    }
+  },
+  {
+    "case": "bug-xml-type-inference",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix Amount column loading as VARCHAR when an XML export has an empty element\ntype: bug\n---\n\nWhen any XML export in a directory contains an empty `<Amount/>`, `load_exports` loads the whole `Amount` column as VARCHAR instead of DOUBLE. Every downstream query that sums the column then fails with a conversion error. Our exports trigger this whenever a record has no amount.\n\nThe bug is in the [XML reader extension](https://github.com/example/xml-reader), and no upstream issue covers it. Declaring the column type in our loader avoids it until a fix ships upstream.\n\n## Reproduction\n\nPut two files in one directory:\n\n```xml\n<!-- a.xml -->\n<Row><Amount>12.5</Amount></Row>\n\n<!-- b.xml -->\n<Row><Amount/></Row>\n```\n\n`read_xml('*.xml')` types `Amount` as VARCHAR. It should be DOUBLE, with NULL for the row from `b.xml`. Read alone, `a.xml` gives DOUBLE and `b.xml` gives an all-NULL column.\n\n## Root Cause\n\nThe extension's schema inference treats an empty element as an empty string, so `b.xml` contributes VARCHAR for `Amount`. The merge across files then widens DOUBLE and VARCHAR to VARCHAR.\n\n`load_exports` in `loaders/xml_loader.py` calls `read_xml` over the export glob with no column types, so it takes whatever the merge produces.\n\n## Requirements\n\n- `load_exports` passes `columns={'Amount': 'DOUBLE'}` to `read_xml`, so `Amount` stays DOUBLE and empty elements load as NULL.\n- The fix is submitted upstream: inference treats an empty element as an unknown type, so the merge takes the type found in the other files. A patch with this change passes the full upstream test suite and loses no rows, but it has not been pushed or submitted.\n- The explicit column type is removed from the loader once we run an extension release that includes the fix.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `load_exports` in `loaders/xml_loader.py`: calls `read_xml` over the export glob with no `columns` argument; the workaround goes here\n\n### Prior Art\n\n- [Upstream PR #75, cardinality merge across files](https://github.com/example/xml-reader/pull/75): merged; changes the same cross-file merge function that widens DOUBLE and VARCHAR to VARCHAR. Use it to locate the merge code. It does not fix the empty-element case.\n\n### Verification\n\n- Load the `a.xml` and `b.xml` pair from Reproduction through `load_exports`; assert `Amount` is DOUBLE, the `b.xml` row is NULL, and `SUM(Amount)` returns 12.5\n- For the upstream change, add the same pair as a multi-file inference test and run the full upstream suite\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements bullets are multi-clause sentences, not single short points. One item reads \"The fix is submitted upstream: inference treats an empty element as an unknown type, so the merge takes the type found in the other files. A patch with this change passes the full upstream test suite and loses no rows, but it has not been pushed or submitted.\", which is a paragraph chopped into a bullet."
+    }
+  },
+  {
+    "case": "bug-xml-type-inference",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix XML export columns loading as VARCHAR when one file has an empty element\ntype: bug\n---\n\nWhen any file in an XML export directory has an empty `<Amount/>`, `load_exports` loads the whole `Amount` column as VARCHAR instead of DOUBLE. Every downstream query that sums the column then fails with a conversion error. Our exports trigger this whenever a record has no amount.\n\nThe bug is in the [XML reader extension](https://github.com/example/xml-reader), and no upstream issue covers it. Setting the column type in our loader avoids it until a fix ships upstream.\n\n## Reproduction\n\nPut two files in one directory:\n\n```xml\n<!-- a.xml -->\n<Row><Amount>12.5</Amount></Row>\n\n<!-- b.xml -->\n<Row><Amount/></Row>\n```\n\nRead them together:\n\n```sql\nDESCRIBE SELECT * FROM read_xml('*.xml');\n```\n\n`Amount` comes back as VARCHAR; it should be DOUBLE. Read alone, `a.xml` gives DOUBLE and `b.xml` gives an all-NULL column.\n\n## Root Cause\n\nThe extension's schema inference treats an empty element as an empty string, so `b.xml` contributes VARCHAR for `Amount`. The merge across files then widens DOUBLE and VARCHAR to VARCHAR. `load_exports` calls `read_xml` over the export glob with no column types, so it takes whatever the merge produces.\n\n## Requirements\n\n**Loader**\n\n- `load_exports` passes `columns={'Amount': 'DOUBLE'}` to `read_xml`, and the other export columns still load.\n- A test loads one file with a numeric amount and one with an empty amount, then sums `Amount`.\n\n**Upstream**\n\n- Submit a fix that treats an empty element as unknown type during inference, so the merge takes the type found in the other files. A patch written this way passes the full upstream test suite and loses no rows in a before-and-after row count comparison. It has not been pushed or submitted.\n- Include the two-file reproduction as a regression test.\n- Remove the explicit `Amount` type from the loader once we run a release containing the fix.\n\nThe merge function was last changed for a different problem, cardinality across files, in [upstream PR #75](https://github.com/example/xml-reader/pull/75). That merged change does not fix this bug.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `load_exports` in `loaders/xml_loader.py` calls `read_xml` over the export glob with no column types; add the `columns` argument here\n\n### Prior Art\n\n- https://github.com/example/xml-reader/pull/75 (merged) changed the same cross-file merge function for cardinality; use it to locate the merge code\n\n### Verification\n\n- Loader: read the two reproduction files through `load_exports`; `Amount` is DOUBLE and `SUM(Amount)` returns 12.5\n- Upstream: run the full extension test suite plus the two-file regression test\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The first Upstream bullet is a paragraph of three multi-clause sentences, not one concise point: \"Submit a fix that treats an empty element as unknown type during inference, so the merge takes the type found in the other files. A patch written this way passes the full upstream test suite and loses no rows in a before-and-after row count comparison. It has not been pushed or submitted.\""
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation eval cases for the database agent and improve its prompt against them\ntype: feature\nlabels: [evals, database-agent]\nrelations:\n  blocked-by:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent answers counting questions by paging through rows. Asked \"how many validation rules does the org have, and how many are active\", it reports \"first 50 of 336, use offset pagination for the rest\" when a single aggregate query would answer both parts.\n\nThe eval suite has almost no room to measure a fix: six of its seven dev cases already score 1.00 for both the baseline and the candidate. Add aggregation cases that expose the problem, then revise the agent's prompt until those cases improve.\n\n## Requirements\n\nAdd cases to the dev split in `basic.yaml` covering these question shapes:\n\n| Shape | What the agent should do |\n|-------|--------------------------|\n| Count by a boolean column | Return the total and the active count, as in the validation rules question |\n| Count by a category with a long tail | Count each category across all rows, including the rare ones a first page would miss |\n| Sum over a date range | Compute the sum in the query |\n| Distinct count | Count distinct values in the query |\n\n- A case passes when the agent gives the complete answer from an aggregate query. A page of rows with a pagination hint fails.\n- The new cases score below 1.00 with the current prompt. A case that already passes every time can't show an improvement.\n- With the revised `prompt.md`, the aggregation cases improve over the pooled baseline, shown as a starred row in the `compare.ts` output.\n\n## Design\n\n1. Add the cases and leave the prompt unchanged.\n2. Run the current prompt against the expanded suite and pool those runs as the baseline. Earlier runs don't include the new cases, so they can't serve as the baseline for them.\n3. Revise the prompt so the agent uses aggregate queries for counts, sums, and distinct counts. Run each candidate with four repeats and compare it to the pooled baseline.\n\nSteps 2 and 3 need `climb.py`, the script that runs a candidate prompt against a base ref. It isn't on `main` yet; [the MR that adds it](https://tracker.example.com/mr/412) is still in review. Step 1 can start now.\n\nThe comparison script, `compare.ts`, comes from the requester's hill-climb skill, so whoever runs step 3 needs that skill.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases; add the aggregation cases here\n- `agents/database/prompt.md`: the agent's system prompt; the file to revise\n- `tmp/climb/noise-3/traces/`, `tmp/climb/noise-4/traces/`: local run output. Every run has the same sequence: describe, `SELECT` with `limit=50`, then a separate count query\n\n### Prior Art\n\n- https://tracker.example.com/mr/412 adds `climb.py`; open, not merged\n\n### Verification\n\n- Run a candidate: `climb.py --ref <candidate> --base main --split dev --repeat 4`\n- Compare the result to the pooled baseline with `compare.ts` from the hill-climb skill; look for a starred improvement on the aggregation cases\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one distinct point in one or two short sentences, e.g. \"A case passes when the agent gives the complete answer from an aggregate query. A page of rows with a pagination hint fails.\" The Design steps are parallel imperatives (\"Add the cases and leave the prompt unchanged.\") that don't repeat each other, and no item is a long multi-clause paragraph cut into a bullet."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      true
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation cases to the database agent evals and climb its prompt\ntype: feature\nlabels: [evals, database-agent]\nrelations:\n  blocked-by:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent answers counting questions by paging through rows. Asked \"how many validation rules does the org have, and how many are active\", it reports \"first 50 of 336, use offset pagination for the rest\", when one `GROUP BY` query would answer in a single row. Every trace from two baseline runs shows the same sequence: describe the table, `SELECT` with `limit=50`, then run a separate count query.\n\nThe eval suite can't measure a fix. Six of its seven dev cases score 1.00 on both arms, so a better prompt has almost no room to show improvement. Add aggregation cases that expose the gap, then climb the agent's prompt against them.\n\n## Requirements\n\n### Aggregation Cases\n\n- Add cases to the dev split whose answer is an aggregate. Candidate shapes:\n  - count by a boolean column, such as active and inactive validation rules\n  - count by a category with a long tail\n  - sum over a date range\n  - distinct count\n- Query data with more than 50 matching rows, so the agent's usual first page can't produce the answer.\n- Grade on the complete aggregate answer. A partial page with advice to paginate fails.\n- Confirm that the current prompt scores below 1.00 on the new cases. A case it already passes gives the climb nothing to move.\n\n### Prompt Climb\n\n- Change the agent's system prompt so it answers aggregate questions with an aggregate query.\n- The new aggregation cases improve over the pooled baseline with a starred row in `compare.ts` output. A higher score without the star doesn't meet the bar.\n\n## Approach\n\n1. Add the cases and settle their grading before editing the prompt, so both arms are scored on the same cases.\n2. Run the unchanged prompt on the expanded suite and pool those runs as the baseline. Earlier runs don't include the new cases, so they can't serve as the baseline for them.\n3. Run each prompt candidate with the climb harness, then compare it with the pooled baseline using `compare.ts`:\n\n   ```sh\n   climb.py --ref <candidate> --base main --split dev --repeat 4\n   ```\n\n`climb.py` isn't on `main` yet. It arrives with [Add climb.py hill-climb harness for agent evals](https://tracker.example.com/mr/412), which is still in review. The cases can be written before it merges, but the climb depends on it.\n\n`compare.ts` comes from the issue author's personal hill-climb skill, so anyone else running the comparison needs a copy of that skill.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases; reference for the scenario format\n- `agents/database/prompt.md`: the agent's system prompt, the target of the climb\n- `tmp/climb/noise-3/traces/`, `tmp/climb/noise-4/traces/`: local run output showing describe → `SELECT` with `limit=50` → separate count query on every run\n\n### Verification\n\n- Harness: `climb.py --ref <candidate> --base main --split dev --repeat 4` (from MR !412)\n- Comparison: `compare.ts` from the hill-climb skill, candidate against the pooled baseline; look for a starred row on the aggregation cases\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one point in short sentences. The nested candidates are short parallel fragments, such as \"count by a boolean column, such as active and inactive validation rules\" and \"distinct count\". The requirement items add at most one brief justification, as in \"Grade on the complete aggregate answer. A partial page with advice to paginate fails.\" The Approach steps are distinct points in sequence, not chopped-up paragraphs, and none repeats another item or the surrounding prose."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. When a connection breaks, because of a revoked token or a vendor outage for example, nothing tells them until a chat fails mid-answer. Add an endpoint that checks whether a connection still works, independent of chats.\n\n## Requirements\n\n`POST /api/oauth/connection/check` takes a connection id, contacts the vendor, and returns either ok or a failure reason. It is a POST because each check makes an outbound call.\n\nThe response distinguishes the failures seen so far:\n\n| Failure | Detected by |\n|---------|-------------|\n| Token revoked | Vendor returns 401 |\n| PKCE state expired | The OAuth flow's PKCE state is past its expiry |\n| Vendor error | Vendor returns 5xx |\n| Network timeout | No vendor response within the check's timeout |\n\n### Out of Scope\n\n- Scheduled checks. The check runs only when the endpoint is called.\n- Updating the integration status from chat errors. A failure during a chat leaves the status unchanged.\n- Fixing PKCE state expiry. The check reports it, and [TEAM-2440](https://tracker.example.com/issue/TEAM-2440) covers the fix.\n\n## Open Questions\n\n- **Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter individual tools, or only the whole server?** Nobody has tested this, and it decides which call the check makes. If it filters only the server, `VendorClient.health` is enough. If it filters tools, a health call can pass while a tool is blocked, so the check has to use `VendorClient.call_tool` with a specific tool. To find out, block one tool in a test policy, then call both methods.\n- **What timeout should the check use?** No value has been discussed. It sets how long a caller waits before getting the network timeout reason.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet, add it here\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool`, the two candidate calls for the check\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column; chat failures do not write here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The first Open Questions bullet is a paragraph inside a list item: \"Nobody has tested this, and it decides which call the check makes. If it filters only the server, `VendorClient.health` is enough. If it filters tools, a health call can pass while a tool is blocked, so the check has to use `VendorClient.call_tool`... To find out, block one tool in a test policy, then call both methods.\" That is several multi-clause sentences, not one short point."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. When a connection breaks, because of a revoked token or a vendor outage for example, nothing tells them until a chat fails mid-answer. Add an endpoint that checks whether a connection still works, independent of chats.\n\n## Requirements\n\n`POST /api/oauth/connection/check` takes a connection id, contacts the vendor, and returns either ok or a failure reason. It is a POST because each check makes an outbound call.\n\nThe response distinguishes the failures seen so far:\n\n| Failure | Detected by |\n|---------|-------------|\n| Token revoked | Vendor returns 401 |\n| PKCE state expired | The OAuth flow's PKCE state is past its expiry |\n| Vendor error | Vendor returns 5xx |\n| Network timeout | No vendor response within the check's timeout |\n\n### Out of Scope\n\n- Scheduled checks. The check runs only when the endpoint is called.\n- Updating the integration status from chat errors. A failure during a chat leaves the status unchanged.\n- Fixing PKCE state expiry. The check reports it, and [TEAM-2440](https://tracker.example.com/issue/TEAM-2440) covers the fix.\n\n## Open Questions\n\n- **Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter individual tools, or only the whole server?** Nobody has tested this, and it decides which call the check makes. If it filters only the server, `VendorClient.health` is enough. If it filters tools, a health call can pass while a tool is blocked, so the check has to use `VendorClient.call_tool` with a specific tool. To find out, block one tool in a test policy, then call both methods.\n- **What timeout should the check use?** No value has been discussed. It sets how long a caller waits before getting the network timeout reason.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet, add it here\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool`, the two candidate calls for the check\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column; chat failures do not write here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The open questions include \"What timeout should the check use? No value has been discussed.\" That is an implementation detail the author could have settled while refining the issue, which the criterion names as a failure. The access-policy question is acceptable because it is framed as a test for the assignee to run."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. When a connection breaks, because of a revoked token or a vendor outage for example, nothing tells them until a chat fails mid-answer. Add an endpoint that checks whether a connection still works, independent of any chat.\n\n## Requirements\n\n`POST /api/oauth/connection/check` takes a connection id and returns either ok or a failure reason. It is a POST because the check makes an outbound call to the vendor.\n\nThe endpoint distinguishes these failures, all of which we have seen:\n\n| Failure | Cause |\n|---------|-------|\n| Token revoked | Vendor returns 401 |\n| PKCE state expired | The state expired before the user finished consent |\n| Vendor error | Vendor returns 5xx |\n| Network timeout | Vendor does not respond within the check's timeout |\n\n### Out of Scope\n\n- **Scheduled checks:** the check runs only when the endpoint is called.\n- **Status updates from chats:** a runtime failure during a chat does not change the integration status, because we don't want chat errors flipping it.\n- **Fixing PKCE state expiry:** the check only reports it. The fix belongs to [TEAM-2440](https://tracker.example.com/issue/TEAM-2440).\n\n## Open Questions\n\n- **Does the vendor's access policy filter individual tools, or only the server?** This decides what the check calls, and nobody has tested it. If the policy filters only the server, `VendorClient.health` is enough. If it filters tools, the check needs to call a specific tool through `VendorClient.call_tool`, and we need to choose which one. To settle it, block one tool in a test connection's [access policy](https://docs.example-vendor.com/access-policies#scopes), then compare the results of both calls.\n- **What timeout should the check use?** This has not been discussed. It sets how long a caller waits before a slow vendor is reported as a network timeout.\n- **Does the check write its result to the integration status?** The decision against status updates covers only chat failures.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet, add it here\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool`, the two candidate calls for the check\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Open Questions list holds paragraphs chopped into bullets. The first item runs five sentences: \"This decides what the check calls, and nobody has tested it. If the policy filters only the server, `VendorClient.health` is enough. If it filters tools, ... To settle it, block one tool...\", which is not one point in a short fragment."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. When a connection breaks, because of a revoked token or a vendor outage for example, nothing tells them until a chat fails mid-answer. Add an endpoint that checks whether a connection still works, independent of any chat.\n\n## Requirements\n\n`POST /api/oauth/connection/check` takes a connection id and returns either ok or a failure reason. It is a POST because the check makes an outbound call to the vendor.\n\nThe endpoint distinguishes these failures, all of which we have seen:\n\n| Failure | Cause |\n|---------|-------|\n| Token revoked | Vendor returns 401 |\n| PKCE state expired | The state expired before the user finished consent |\n| Vendor error | Vendor returns 5xx |\n| Network timeout | Vendor does not respond within the check's timeout |\n\n### Out of Scope\n\n- **Scheduled checks:** the check runs only when the endpoint is called.\n- **Status updates from chats:** a runtime failure during a chat does not change the integration status, because we don't want chat errors flipping it.\n- **Fixing PKCE state expiry:** the check only reports it. The fix belongs to [TEAM-2440](https://tracker.example.com/issue/TEAM-2440).\n\n## Open Questions\n\n- **Does the vendor's access policy filter individual tools, or only the server?** This decides what the check calls, and nobody has tested it. If the policy filters only the server, `VendorClient.health` is enough. If it filters tools, the check needs to call a specific tool through `VendorClient.call_tool`, and we need to choose which one. To settle it, block one tool in a test connection's [access policy](https://docs.example-vendor.com/access-policies#scopes), then compare the results of both calls.\n- **What timeout should the check use?** This has not been discussed. It sets how long a caller waits before a slow vendor is reported as a network timeout.\n- **Does the check write its result to the integration status?** The decision against status updates covers only chat failures.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet, add it here\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool`, the two candidate calls for the check\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The open questions include \"What timeout should the check use? This has not been discussed.\" That is an implementation detail the author could have decided while refining, matching the \"Timeout: none has been chosen yet\" fail example. \"Does the check write its result to the integration status?\" is also an internal decision that was left open."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. When a connection breaks because of a revoked token or a vendor outage, for example, nothing tells them until a chat fails mid-answer. Add an endpoint that checks whether a connection still works, independent of any chat.\n\n## Requirements\n\n`POST /api/oauth/connection/check` takes a connection id, contacts the vendor, and returns either ok or a failure reason. It is a POST because each check makes an outbound call.\n\nThe failure reasons to distinguish are the ones already seen:\n\n| Reason | Condition |\n|--------|-----------|\n| Token revoked | Vendor returns 401 |\n| PKCE state expired | The state saved for the OAuth consent flow expired |\n| Vendor error | Vendor returns 5xx |\n| Network timeout | Vendor does not respond within the check's timeout |\n\n### Out of Scope\n\n- **Scheduled checks:** the check runs only when the endpoint is called.\n- **Status updates from chats:** a failure during a chat does not change the integration status, so chat errors can't flip it.\n- **Fixing PKCE state expiry:** the check only reports it. The fix belongs to [TEAM-2440](https://tracker.example.com/issue/TEAM-2440).\n\n## Open Questions\n\n- **Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter individual tools, or only the server as a whole?** Nobody has tested this, and it decides which call the check makes. If only the server is filtered, `VendorClient.health` is enough. If tools are filtered, the health call can succeed while a tool is blocked, so the check has to call a specific tool through `VendorClient.call_tool`. Test this against the vendor with a restricted policy before building the check.\n- **What timeout should the check use?** This hasn't been discussed. The caller waits this long when a vendor is unresponsive, but too short a limit reports slow vendors as broken.\n- **Should the check save its result to the integration status?** The decision against status updates covered chat failures only, not this endpoint.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet, add it here\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool`, the two candidate calls for the check\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column; chat failures must not write here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Open Questions bullets are paragraphs chopped into list items. The first runs to several multi-clause sentences: \"Nobody has tested this, and it decides which call the check makes. If only the server is filtered, `VendorClient.health` is enough. If tools are filtered, the health call can succeed while a tool is blocked, so the check has to call a specific tool...\" In Out of Scope, \"does not change the integration status, so chat errors can't flip it\" also restates itself."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth. When a connection breaks because of a revoked token or a vendor outage, for example, nothing tells them until a chat fails mid-answer. Add an endpoint that checks whether a connection still works, independent of any chat.\n\n## Requirements\n\n`POST /api/oauth/connection/check` takes a connection id, contacts the vendor, and returns either ok or a failure reason. It is a POST because each check makes an outbound call.\n\nThe failure reasons to distinguish are the ones already seen:\n\n| Reason | Condition |\n|--------|-----------|\n| Token revoked | Vendor returns 401 |\n| PKCE state expired | The state saved for the OAuth consent flow expired |\n| Vendor error | Vendor returns 5xx |\n| Network timeout | Vendor does not respond within the check's timeout |\n\n### Out of Scope\n\n- **Scheduled checks:** the check runs only when the endpoint is called.\n- **Status updates from chats:** a failure during a chat does not change the integration status, so chat errors can't flip it.\n- **Fixing PKCE state expiry:** the check only reports it. The fix belongs to [TEAM-2440](https://tracker.example.com/issue/TEAM-2440).\n\n## Open Questions\n\n- **Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter individual tools, or only the server as a whole?** Nobody has tested this, and it decides which call the check makes. If only the server is filtered, `VendorClient.health` is enough. If tools are filtered, the health call can succeed while a tool is blocked, so the check has to call a specific tool through `VendorClient.call_tool`. Test this against the vendor with a restricted policy before building the check.\n- **What timeout should the check use?** This hasn't been discussed. The caller waits this long when a vendor is unresponsive, but too short a limit reports slow vendors as broken.\n- **Should the check save its result to the integration status?** The decision against status updates covered chat failures only, not this endpoint.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet, add it here\n- `api/oauth/client.py`: `VendorClient.health` and `VendorClient.call_tool`, the two candidate calls for the check\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column; chat failures must not write here\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves an implementation detail open: \"What timeout should the check use? This hasn't been discussed.\" That matches the criterion's own failing example. \"Should the check save its result to the integration status?\" is also a decision the author could have made while refining the issue."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - https://linear.app/issue/TEAM-330\n---\n\nThe sidebar lists conversations strictly by recency, so a conversation someone returns to often sinks as newer ones arrive. Let users pin conversations so they stay at the top of the list, including after a reload or restart.\n\n### Requirements\n\n- Users can pin and unpin a conversation from its item in the sidebar, and pinned items are visually distinguishable from the rest.\n- Pinned conversations sort above all unpinned ones. Each group is ordered by recency, so new activity in an unpinned conversation never moves it above a pinned one.\n- Pinning or unpinning reorders the list immediately. An unpinned conversation returns to its normal recency position.\n- Pinned state persists across sessions. Conversations saved before this feature load as unpinned.\n\n#### Out of Scope\n\n- Manual or drag-and-drop ordering of pinned conversations\n\n### Design\n\nStore pinned state on each conversation in `conversationStore`, saved with the data it already persists. `ConversationList` renders the order it is given and adds the pin control.\n\n[TEAM-330](https://linear.app/issue/TEAM-330) is replacing the sidebar's ordering logic with a single sort comparator. Add pinning to that comparator as the first sort key, ahead of recency. Building it on the current ordering would add a second sorting rule that the rework then has to remove.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order; add the pin control and pinned styling here\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it; add pinned state and the pin/unpin action here\n\n### Prior Art\n\n- TEAM-330 (in progress) introduces the single sort comparator that the pinned sort key extends\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements bullets are multi-clause, multi-sentence items rather than one short point each, e.g. \"Pinned conversations sort above all unpinned ones. Each group is ordered by recency, so new activity in an unpinned conversation never moves it above a pinned one.\" and \"Users can pin and unpin a conversation from its item in the sidebar, and pinned items are visually distinguishable from the rest.\""
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nThe sidebar orders conversations only by recency, so a conversation someone returns to often sinks as newer ones become active. Let users pin conversations so they stay at the top of the list.\n\n### Requirements\n\n- A user can pin and unpin any conversation from the sidebar.\n- Pinned conversations appear above all unpinned ones, however old their last activity is.\n- New activity in an unpinned conversation never moves it above a pinned one.\n- Unpinning returns a conversation to its normal place by recency.\n- Pins survive a reload and a new session.\n- Conversations saved before this change load as unpinned.\n\n### Approach\n\nStore the pinned state in `conversationStore` and persist it with the list. Order by pinned state first, then by recency.\n\nThe sidebar's ordering is already being moved into a single sort comparator. Add the pinned rule to that comparator once it lands. Adding it to `ConversationList` now would create a second place that decides order, which is what the rework removes.\n\n### Open Questions\n\n- How are pinned conversations ordered among themselves? Default to recency, which needs no extra stored state. Ordering by pin time would require storing a timestamp instead of a flag.\n- Should pins follow the user across devices? Default to whatever `conversationStore` persistence already covers.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order; add the pin/unpin control here\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it; add the pinned state and pin/unpin actions here\n\n### Prior Art\n\n- TEAM-330 (in progress) reworks sidebar ordering to a single sort comparator; extend that comparator with the pinned rule\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Requirements items are short, parallel, one-point sentences (e.g. \"Pins survive a reload and a new session.\"). This is a borderline pass: the Open Questions items run longer, the first being three sentences (\"How are pinned conversations ordered among themselves? Default to recency... Ordering by pin time would require storing a timestamp instead of a flag.\"), but each still covers one distinct question with its default and doesn't repeat the other items or the prose."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nThe sidebar orders conversations only by recency, so a conversation someone returns to often sinks as newer ones become active. Let users pin conversations so they stay at the top of the list.\n\n### Requirements\n\n- A user can pin and unpin any conversation from the sidebar.\n- Pinned conversations appear above all unpinned ones, however old their last activity is.\n- New activity in an unpinned conversation never moves it above a pinned one.\n- Unpinning returns a conversation to its normal place by recency.\n- Pins survive a reload and a new session.\n- Conversations saved before this change load as unpinned.\n\n### Approach\n\nStore the pinned state in `conversationStore` and persist it with the list. Order by pinned state first, then by recency.\n\nThe sidebar's ordering is already being moved into a single sort comparator. Add the pinned rule to that comparator once it lands. Adding it to `ConversationList` now would create a second place that decides order, which is what the rework removes.\n\n### Open Questions\n\n- How are pinned conversations ordered among themselves? Default to recency, which needs no extra stored state. Ordering by pin time would require storing a timestamp instead of a flag.\n- Should pins follow the user across devices? Default to whatever `conversationStore` persistence already covers.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order; add the pin/unpin control here\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it; add the pinned state and pin/unpin actions here\n\n### Prior Art\n\n- TEAM-330 (in progress) reworks sidebar ordering to a single sort comparator; extend that comparator with the pinned rule\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Both open questions are details the author could have decided while refining, not investigations: \"How are pinned conversations ordered among themselves? Default to recency…\" and \"Should pins follow the user across devices? Default to whatever `conversationStore` persistence already covers.\" Each already has a default, so neither needs to stay open."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - https://linear.app/issue/TEAM-330\n---\n\nThe sidebar lists conversations only by recency, so one a user returns to often sinks as newer ones arrive. Let users pin conversations so they stay at the top of the list.\n\n### Requirements\n\n- Users can pin and unpin a conversation from the sidebar.\n- Pinned conversations appear above all unpinned ones, however old their last activity is.\n- New activity in an unpinned conversation never moves it above a pinned one.\n- Unpinning returns a conversation to its normal place by recency.\n- Pins survive a reload and a new session. Sidebar data saved before this feature loads with nothing pinned.\n\n### Design\n\nStore the pinned state in `conversationStore`, alongside the list it already persists. `ConversationList` renders the order it is given and adds the pin control.\n\n[TEAM-330](https://linear.app/issue/TEAM-330) is replacing the sidebar's ordering logic with a single sort comparator. Add pinning there as the first sort key, ahead of recency. Building it before that lands would add a second ordering path that the rework then has to remove.\n\n#### Open Questions\n\n- How should pinned conversations be ordered among themselves? Recency is the suggested default: it reuses the existing sort and needs only a pinned flag. Ordering by pin time keeps positions fixed but requires storing a timestamp.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order; add the pin/unpin control here\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it; add pinned state and pin/unpin actions here\n\n### Prior Art\n\n- TEAM-330 (in progress): single sort comparator for sidebar ordering; extend it with the pinned key\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Open Questions bullet is a multi-sentence paragraph in list form, not a short fragment: \"How should pinned conversations be ordered among themselves? Recency is the suggested default: it reuses the existing sort and needs only a pinned flag. Ordering by pin time keeps positions fixed but requires storing a timestamp.\" The Requirements item \"Pins survive a reload and a new session. Sidebar data saved before this feature loads with nothing pinned.\" also puts two points in one bullet."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - https://linear.app/issue/TEAM-330\n---\n\nThe sidebar lists conversations only by recency, so one a user returns to often sinks as newer ones arrive. Let users pin conversations so they stay at the top of the list.\n\n### Requirements\n\n- Users can pin and unpin a conversation from the sidebar.\n- Pinned conversations appear above all unpinned ones, however old their last activity is.\n- New activity in an unpinned conversation never moves it above a pinned one.\n- Unpinning returns a conversation to its normal place by recency.\n- Pins survive a reload and a new session. Sidebar data saved before this feature loads with nothing pinned.\n\n### Design\n\nStore the pinned state in `conversationStore`, alongside the list it already persists. `ConversationList` renders the order it is given and adds the pin control.\n\n[TEAM-330](https://linear.app/issue/TEAM-330) is replacing the sidebar's ordering logic with a single sort comparator. Add pinning there as the first sort key, ahead of recency. Building it before that lands would add a second ordering path that the rework then has to remove.\n\n#### Open Questions\n\n- How should pinned conversations be ordered among themselves? Recency is the suggested default: it reuses the existing sort and needs only a pinned flag. Ordering by pin time keeps positions fixed but requires storing a timestamp.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order; add the pin/unpin control here\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it; add pinned state and pin/unpin actions here\n\n### Prior Art\n\n- TEAM-330 (in progress): single sort comparator for sidebar ordering; extend it with the pinned key\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"How should pinned conversations be ordered among themselves? Recency is the suggested default... Ordering by pin time keeps positions fixed but requires storing a timestamp,\" is a choice between two sort keys that the author could have made while refining. It needs no cross-cutting investigation."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics for link copies and shared item opens\ntype: feature\nlabels: [analytics, sharing]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. Add product analytics events that show how often people copy a link, and how often they open a shared chat or document from a list versus directly from a link.\n\n## Requirements\n\n| Event | Status | Fires when | Properties |\n|---|---|---|---|\n| `link_copied` | New | Either Copy link button writes to the clipboard successfully | `resource`, `id`, `source` |\n| `chat_opened` | New | A chat card's link is clicked | `id`, `access`, `list` |\n| `document_opened` | Existing | A document card is clicked, as today | `id` and `type` (unchanged), plus `access` and `list` |\n\nProperty values:\n\n- `resource`: `\"chat\"` or `\"document\"`\n- `source`: `\"share_dialog\"` for the button in the share dialog footer, `\"viewer_banner\"` for the one in the read-only viewer banner\n- `access`: `\"owner\"`, `\"shared\"`, or `\"org\"`\n- `list`: `\"mine\"` or `\"organization\"`. For documents, it comes from the grid's `organizationView` prop.\n\nA failed clipboard write doesn't emit `link_copied`. `copyLink` currently swallows errors and returns nothing, so it needs to return whether the write succeeded.\n\nClicking Share or Delete in a chat card's menu doesn't emit `chat_opened`.\n\n### Direct-Link Visits\n\nDirect visits need no new event. They are derived from the server-side `chat_read` and `document_read` events: a read counts as a direct-link visit when no matching `chat_opened` or `document_opened` precedes it within 5 minutes. Server read events carry no client session, so events match on user and `id`, plus the time window.\n\n## Open Questions\n\n- How should the direct-visit count exclude owners opening their own items? The rule above counts any read without a recent list open, whoever made it. List opens can be filtered by `access`, so the two counts are only comparable if reads can be filtered the same way.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `copyLink` in `lib/clipboard.ts`: writes to the clipboard, swallows errors, returns nothing\n- `components/share/ShareDialog.tsx`: footer Copy link button calls `copyLink`; `source: \"share_dialog\"`\n- `components/viewer/ReadOnlyBanner.tsx`: banner Copy link button calls `copyLink`; `source: \"viewer_banner\"`\n- `components/document/list/Grid.tsx`: emits `document_opened` with `id` and `type` on card click; `organizationView` prop determines `list`\n- `components/chat/ChatCard.tsx`: card link, plus a menu with Share and Delete; `chat_opened` belongs on the link\n- `useEvents().track` in `lib/events.ts`: sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The property-values list is concise and parallel (e.g. \"`access`: `\\\"owner\\\"`, `\\\"shared\\\"`, or `\\\"org\\\"`\"). The Open Questions bullet is a multi-sentence paragraph, though: \"How should the direct-visit count exclude owners opening their own items? The rule above counts any read without a recent list open, whoever made it. List opens can be filtered by `access`, so the two counts are only comparable if reads can be filtered the same way.\" That is a paragraph chopped into a bullet, not a short fragment."
+    }
+  },
+  {
+    "case": "feature-share-events",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add analytics for link copies and shared item opens\ntype: feature\nlabels: [analytics, sharing]\n---\n\nLink sharing has shipped, but we can't tell how shared links get used. Add product analytics events that show how often people copy a link, and how often they open a shared chat or document from a list versus directly from a link.\n\n## Requirements\n\n| Event | Status | Fires when | Properties |\n|---|---|---|---|\n| `link_copied` | New | Either Copy link button writes to the clipboard successfully | `resource`, `id`, `source` |\n| `chat_opened` | New | A chat card's link is clicked | `id`, `access`, `list` |\n| `document_opened` | Existing | A document card is clicked, as today | `id` and `type` (unchanged), plus `access` and `list` |\n\nProperty values:\n\n- `resource`: `\"chat\"` or `\"document\"`\n- `source`: `\"share_dialog\"` for the button in the share dialog footer, `\"viewer_banner\"` for the one in the read-only viewer banner\n- `access`: `\"owner\"`, `\"shared\"`, or `\"org\"`\n- `list`: `\"mine\"` or `\"organization\"`. For documents, it comes from the grid's `organizationView` prop.\n\nA failed clipboard write doesn't emit `link_copied`. `copyLink` currently swallows errors and returns nothing, so it needs to return whether the write succeeded.\n\nClicking Share or Delete in a chat card's menu doesn't emit `chat_opened`.\n\n### Direct-Link Visits\n\nDirect visits need no new event. They are derived from the server-side `chat_read` and `document_read` events: a read counts as a direct-link visit when no matching `chat_opened` or `document_opened` precedes it within 5 minutes. Server read events carry no client session, so events match on user and `id`, plus the time window.\n\n## Open Questions\n\n- How should the direct-visit count exclude owners opening their own items? The rule above counts any read without a recent list open, whoever made it. List opens can be filtered by `access`, so the two counts are only comparable if reads can be filtered the same way.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `copyLink` in `lib/clipboard.ts`: writes to the clipboard, swallows errors, returns nothing\n- `components/share/ShareDialog.tsx`: footer Copy link button calls `copyLink`; `source: \"share_dialog\"`\n- `components/viewer/ReadOnlyBanner.tsx`: banner Copy link button calls `copyLink`; `source: \"viewer_banner\"`\n- `components/document/list/Grid.tsx`: emits `document_opened` with `id` and `type` on card click; `organizationView` prop determines `list`\n- `components/chat/ChatCard.tsx`: card link, plus a menu with Share and Delete; `chat_opened` belongs on the link\n- `useEvents().track` in `lib/events.ts`: sends events to the analytics SDK\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"How should the direct-visit count exclude owners opening their own items? ... the two counts are only comparable if reads can be filtered the same way,\" is a design choice the author could settle while refining. The options are to add `access` to the server read events or to join reads against ownership data. The issue doesn't present it as an investigation with cross-cutting consequences or as a check for the assignee to run."
+    }
+  },
+  {
+    "case": "spike-ndjson-contract",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Measure whether consolidated NDJSON metadata files speed up warehouse reads\ntype: spike\nlabels: [performance, connector, warehouse]\n---\n\nThe CRM connector writes object metadata (describe output, field definitions, picklists) as one small JSON file per object, and the warehouse spends most of its metadata read time opening those files. The largest tenant has about 9,000 of them. Fewer, larger files should help, but nobody has measured by how much.\n\n## Question\n\nDoes writing one NDJSON file per metadata table cut warehouse read time enough to justify changing the connector and the reader together?\n\n## Background\n\n`MetadataWriter.write_object` writes each object to its own file, and the warehouse loads them with `read_json` over `metadata/**/*.json`. We own both sides, so the format is ours to change. The cost is a coordinated release: the reader's glob and the connector's output have to change in step.\n\nNDJSON is the leading candidate because the connector can stream it and needs no schema up front. The alternatives:\n\n- **Compaction job between connector and warehouse:** leaves the connector alone, but adds a job to run and monitor. This is the fallback if changing the connector proves impractical.\n- **Parquet from the connector:** needs a schema up front.\n- **Merging on read in the warehouse:** still opens every small file, so it doesn't address the cost in question.\n\n## Approach\n\nThe measurement needs no connector change:\n\n1. Copy the largest tenant's metadata to storage equivalent to what the warehouse reads in production, since file-open cost depends on it.\n2. Time the current read, separating file opening from parsing where the query profile allows.\n3. Convert the copy to one NDJSON file per metadata table with a throwaway script, then time the equivalent read.\n4. Repeat both reads with cold caches, and confirm they return the same rows.\n5. Repeat on a typical tenant to see whether the gain extends beyond the largest one.\n\n## Deliverable\n\nA comment on this issue with the before and after timings for both tenants and a recommendation to proceed or close. If the recommendation is to proceed, also file a follow-up issue covering the connector and reader changes and their release order.\n\n## Timebox\n\nStop once both tenants have comparable timings. If NDJSON shows no meaningful saving on the largest tenant, close this without testing the other formats.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `MetadataWriter.write_object` in `connector/metadata/writer.py` writes one JSON file per object\n- `warehouse/metadata/reader.sql` calls `read_json` over `metadata/**/*.json`; this glob does not match a `.ndjson` extension\n\n### Search Hints\n\n- `write_object` finds the connector write path\n- `read_json` and `metadata/**/*.json` find the warehouse read path\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Both lists have short, parallel, non-repeating items, e.g. \"**Parquet from the connector:** needs a schema up front.\" and \"Repeat on a typical tenant to see whether the gain extends beyond the largest one.\" The compaction bullet is the borderline case because its extra fallback sentence adds a second point, but it is still brief and not prose chopped into bullets."
+    }
+  },
+  {
+    "case": "spike-ndjson-contract",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Measure whether consolidating CRM metadata files speeds up warehouse reads\ntype: spike\nlabels: [performance]\n---\n\nThe CRM connector writes object metadata (describe output, field definitions, picklists) as one small JSON file per object. The warehouse reads them all with `read_json` over `metadata/**/*.json`, about 9,000 files on the largest tenant. Opening the files appears to take most of the read time, but nobody has measured how much a consolidated format would save. Measure that before changing the connector.\n\n## Question\n\nDoes writing one NDJSON file per metadata table cut the warehouse's metadata read time enough to justify a coordinated connector and reader change?\n\n## Approach\n\nThe test needs no connector change:\n\n1. Copy the largest tenant's metadata files to a scratch location on the same kind of storage the warehouse reads in production.\n2. Time the current `read_json` query against the copy, separating file opening from parsing where the query profile allows it.\n3. Convert the copy to one NDJSON file per metadata table with a throwaway script, then time the equivalent query.\n4. Check that both queries return the same rows and column types, and repeat each timing under the same cache conditions.\n\nNDJSON is the candidate because the connector can stream it and needs no schema up front. Parquet needs that schema. A compaction job between the two sides would leave the connector alone but add a step to operate, so it is the fallback if changing the connector proves impractical. Merging on read with a glob and a union still opens every file, as the reader does today, so it doesn't need its own test.\n\n## Deliverable\n\nA comment on this issue with both timings, the file counts and total size, and a recommendation to proceed or stop.\n\n- **Proceed:** open a follow-up issue for the connector and reader change, including the rollout order. We own both sides, but the releases must be coordinated: the current glob matches only `.json`, so it would skip files written as `.ndjson`.\n- **Stop:** close this issue with the numbers, so the idea isn't reopened without new evidence.\n\nThe spike ends once the two layouts have been compared on the largest tenant. Production changes to the connector or reader are out of scope.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `MetadataWriter.write_object` in `connector/metadata/writer.py` writes one JSON file per object; a consolidated format would change this method\n- `warehouse/metadata/reader.sql` runs `read_json` over `metadata/**/*.json`; use this query as the timing baseline\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Deliverable list's \"Proceed\" item is a two-sentence, multi-clause paragraph: \"open a follow-up issue for the connector and reader change, including the rollout order. We own both sides, but the releases must be coordinated: the current glob matches only `.json`, so it would skip files written as `.ndjson`.\" It is a paragraph chopped into a bullet, not one point in a short fragment."
+    }
+  },
+  {
+    "case": "spike-thumbnail-offload",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Evaluate moving thumbnail generation off the upload request path\ntype: spike\nlabels: [performance, uploads]\nrelations:\n  related:\n    - https://linear.app/issue/TEAM-512\n---\n\nUploads feel slow, and part of the wait is thumbnail generation. `UploadHandler.process` calls `generate_thumbnail` inline and returns only after the resize finishes, which adds roughly 300–800 ms per image. Before building anything, we need a recommendation on whether to move that work out of the request and how.\n\n## Question\n\nShould thumbnail generation move off the upload request path, and if so, by which mechanism: a job queue, a background worker, or something else?\n\nThe answer has to weigh the upload time saved against two costs:\n\n- **Complexity:** new infrastructure to run, plus handling for retries, failed jobs, and work lost on a restart or deploy.\n- **Time to first thumbnail:** how long after the upload starts a thumbnail is available. Today it exists by the time the response returns. Once the work is asynchronous, there is a gap in which the upload has succeeded and the thumbnail is missing.\n\n## Approach\n\n1. Measure where upload time goes, split into thumbnailing and everything else, across typical and large images. This sets the most that any option can save.\n2. Find everything that reads thumbnails and record what each does when one is missing. This determines how long a gap is acceptable and what placeholder or polling work an asynchronous option adds.\n3. Compare these options on upload latency, time to first thumbnail (typical and under load), failure behavior, and operational cost:\n   - Keep it inline and make `generate_thumbnail` faster\n   - Run it in a background task inside the application process\n   - Run it in a separate worker fed by a job queue\n   - Generate it on first request and cache the result\n4. Prototype the leading asynchronous option far enough to measure both latencies. The prototype is throwaway.\n\n[TEAM-512](https://linear.app/issue/TEAM-512) is still scoping a job queue for async media work. For the queue option, establish whether that design would cover thumbnailing, and separate the cost of adopting a shared queue from the cost of building one just for this.\n\n## Deliverable\n\nA written recommendation posted on this issue, containing:\n\n- One recommended option, including \"leave it inline\" if the numbers support that\n- The measured upload time breakdown\n- A comparison table of the options, covering upload latency, time to first thumbnail, failure behavior, and added complexity\n- Whether the recommendation depends on TEAM-512, and any requirements that work should take on\n- If the recommendation is to change something, a draft follow-up issue for the implementation\n\n## Timebox\n\nNo time budget has been set. Stop early if the measurements show thumbnailing is too small a share of upload time to justify moving it, and report that as the recommendation. Otherwise, stop once the data supports one option over the others. Production code is out of scope.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `UploadHandler.process` in `uploads/handler.py` generates thumbnails inline before returning; this is the call to time and potentially move\n- `generate_thumbnail` in `media/thumbnails.py` does the resize work, ~300–800 ms per image\n\n### Search Hints\n\n- `generate_thumbnail` for other callers that rely on it being synchronous\n- `UploadHandler` for upload entry points and what they do with the return value of `process`\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Several list items are multi-sentence paragraphs broken into bullets rather than one short point each. The \"Time to first thumbnail\" bullet has three sentences (\"...a thumbnail is available. Today it exists by the time the response returns. Once the work is asynchronous, there is a gap...\"). The Approach steps also add rationale sentences, such as step 2's \"This determines how long a gap is acceptable and what placeholder or polling work an asynchronous option adds.\""
+    }
+  },
+  {
+    "case": "spike-thumbnail-offload",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Decide whether to move thumbnail generation off the upload request path\ntype: spike\nlabels: [performance, uploads, media]\nrelations:\n  related:\n    - https://linear.app/issue/TEAM-512\n---\n\nUploads feel slow, and part of the wait is thumbnail generation. `UploadHandler.process` calls `generate_thumbnail` inline and returns only once the resize finishes, which adds roughly 300–800 ms per image. Moving that work out of the request would shorten uploads, but a thumbnail might not exist yet when the upload returns, and there would be more to operate. We want a recommendation before building anything.\n\n## Question\n\nShould thumbnail generation move off the upload request path, and if so, by which mechanism?\n\nThe answer is one of:\n\n- **Keep it inline**, possibly with a faster resize.\n- **Background worker in the app process.** This needs no new infrastructure, but queued work can be lost on a restart or deploy.\n- **Job queue with separate workers.** Jobs can survive restarts and be retried, but there is a queue and a worker fleet to run.\n- **Generate on first view.** Uploads do no thumbnail work, but the first viewer waits for the resize.\n\n## Approach\n\n1. Measure where upload time goes, split into file transfer, storage, thumbnailing, and everything else, at p50 and p95 for typical and large images. This sets the most that any option can save.\n2. Find everything that reads a thumbnail after upload, and check what each reader does when it is missing. This shows whether we need a placeholder, polling, or a change to the upload response.\n3. Compare the options on:\n   - upload latency saved\n   - time-to-first-thumbnail, from the start of the upload to the thumbnail being available, both under normal load and during a burst of uploads\n   - complexity: new infrastructure, retries and failure handling, monitoring, and client changes\n4. Prototype the leading option far enough to measure its upload latency and time-to-first-thumbnail against the inline baseline. The prototype is throwaway.\n\n[TEAM-512](https://linear.app/issue/TEAM-512) is scoping a job queue for async media work. If the queue option leads, check whether that design meets thumbnailing's needs, and whether thumbnailing should wait for it or ship something simpler first.\n\n## Deliverable\n\nA written recommendation on this issue containing:\n\n- the chosen option and why the others lost\n- the upload latency breakdown and a comparison table covering latency saved, time-to-first-thumbnail, and complexity\n- what users see between upload and thumbnail, and what happens when generation fails\n- whether the choice depends on TEAM-512, and any requirements to add to its scope\n\nIf the recommendation is to make a change, include a draft follow-up issue for the implementation. If the breakdown shows thumbnailing is too small a share of upload time to justify moving it, stop there and report what dominates instead.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `UploadHandler.process` in `uploads/handler.py` generates thumbnails inline before returning\n- `generate_thumbnail` in `media/thumbnails.py` does the resize work, ~300-800ms per image\n\n### Search Hints\n\n- `generate_thumbnail` for other callers that would be affected by a move\n- `thumbnail` across API responses, templates, and client code for readers that assume the thumbnail exists once the upload returns\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one distinct point without repeating another item. The options list pairs each mechanism with its single tradeoff, e.g. \"**Job queue with separate workers.** Jobs can survive restarts and be retried, but there is a queue and a worker fleet to run.\" The Deliverable items are short parallel fragments, e.g. \"the chosen option and why the others lost\". The Approach steps run to one or two short sentences each, which is borderline, but they are not paragraphs chopped into bullets."
+    }
+  },
+  {
+    "case": "spike-thumbnail-offload",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Decide whether to move thumbnail generation off the upload request path\ntype: spike\nlabels: [performance, uploads]\nrelations:\n  related:\n    - https://linear.app/issue/TEAM-512\n---\n\nUploads feel slow, and part of the wait is thumbnail generation. `UploadHandler.process` calls `generate_thumbnail` before it returns, which adds roughly 300-800ms per image to the request. We need a recommendation on whether to move that work elsewhere before anyone builds anything.\n\n## Question\n\nShould thumbnail generation leave the upload request path, and if so, by which mechanism? The answer is one of:\n\n- **Job queue:** the handler enqueues a job and a separate worker generates the thumbnail.\n- **In-process background worker:** the handler hands the work to a thread or process on the same host and returns.\n- **On-demand generation:** the thumbnail is created the first time something requests it.\n- **Stay inline:** the latency saved doesn't justify the added complexity, or making `generate_thumbnail` faster is enough.\n\n## Background\n\nToday a thumbnail exists by the time the upload returns. Any other option creates a period when the upload has succeeded but the thumbnail is missing, and lets thumbnailing fail after the user has been told the upload worked.\n\nThe job queue option depends on [TEAM-512](https://linear.app/issue/TEAM-512), which covers queue infrastructure for async media work and is still being scoped. A recommendation for the queue should say what thumbnailing needs from it, and whether an interim option is worth building first.\n\n## Approach\n\n1. Measure upload latency at p50 and p95 with representative image sizes, and split out the time spent in `generate_thumbnail`. This gives the most that moving it could save.\n2. Find everything that reads thumbnails right after an upload, including clients that expect one in the upload response. Note what each does when the thumbnail is missing.\n3. Prototype the most promising option and measure it against the inline baseline, both at normal load and during a burst of uploads.\n4. Compare all four options on:\n   - upload latency\n   - time to first thumbnail, from the start of the upload request until the thumbnail can be fetched\n   - complexity: new infrastructure, retries, work lost on a deploy or crash, monitoring, and client changes\n\n## Deliverable\n\nA written recommendation posted on this issue, containing:\n\n- the baseline measurements and the share of upload latency due to thumbnailing\n- the comparison of the four options, marking which figures are measured and which are estimated\n- the chosen option, what it costs, and what users see while a thumbnail is pending or after it fails\n- if the recommendation is to build, a draft follow-up issue, including any requirements for TEAM-512\n\n## Timebox\n\nNo time budget has been set; agree one when this is picked up. Stop early if the baseline shows thumbnailing is too small a share of upload latency to matter. In that case, recommend staying inline and report where the time goes instead.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `UploadHandler.process` in `uploads/handler.py` generates thumbnails inline before returning\n- `generate_thumbnail` in `media/thumbnails.py` does the resize work, ~300-800ms per image\n\n### Search Hints\n\n- `generate_thumbnail` for other callers that would be affected by a change\n- `UploadHandler` for the routes and tests that depend on its return value\n- `thumbnail` in client code and serializers for readers that assume it exists\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The lists are concise and parallel, and each item makes one distinct point. Examples are the options (\"**Job queue:** the handler enqueues a job and a separate worker generates the thumbnail.\"), the comparison criteria (\"upload latency\") and the deliverables (\"the baseline measurements and the share of upload latency due to thumbnailing\"). Each Approach step covers one task with at most a short purpose note, so none is a paragraph chopped into bullets."
+    }
+  }
+]

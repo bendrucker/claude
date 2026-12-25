@@ -1,0 +1,427 @@
+[
+  {
+    "case": "bug-partial-success",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Nightly export reports success when object retrievals time out\ntype: bug\nlabels: [data-export, reliability]\npriority: high\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-412\n    - https://tracker.example.com/issue/TEAM-388\n---\n\nThe nightly data export reports success even when some object retrievals time out, so downstream jobs can consume an incomplete snapshot.\n\nThe timeout is lost along the retrieval path: `SalesforceRetrieveService` catches and logs it without propagating it, and the retrieve loop in `ExportProcessorOrchestrator` swallows per-object timeouts. `ExportSummary` then sets `overallSuccess` without checking each object's retrieve status.\n\n### Requirements\n\n- A run in which any object retrieval times out reports that partial failure in its overall status, not success, so downstream jobs don't consume the snapshot.\n- With [retry and backoff](https://tracker.example.com/issue/TEAM-412) in place, an object counts as failed only if its final attempt fails.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `core/src/export/SalesforceRetrieveService.java`, lines 250-272: the timeout is caught and logged but not propagated\n- `core/src/export/ExportProcessorOrchestrator.java`, retrieve loop at lines 200-230: swallows per-object timeouts\n- `core/src/export/ExportSummary.java`, around lines 140-145: builds the summary and sets `overallSuccess` without checking per-object retrieve status\n\n### Search Hints\n\n- `overallSuccess`: trace its readers to confirm how downstream jobs decide whether to consume a snapshot\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list in the issue body is the two-item Requirements list, and it passes. Each item is one sentence making one distinct point: \"reports that partial failure in its overall status, not success\" and \"an object counts as failed only if its final attempt fails\". Both are parallel requirement statements and neither repeats the other. Item 1's \"so downstream jobs don't consume the snapshot\" partly echoes the opening prose, but it states the fix's purpose rather than repeating the description."
+    }
+  },
+  {
+    "case": "bug-partial-success",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Nightly export reports success when object retrievals time out\ntype: bug\nlabels: [export]\npriority: high\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-412\n    - https://tracker.example.com/issue/TEAM-388\n---\n\nThe nightly data export reports success even when some object retrievals time out, so downstream jobs can consume an incomplete snapshot as if it were complete.\n\nThe timeout is caught and logged in `SalesforceRetrieveService` without being propagated, the retrieve loop in `ExportProcessorOrchestrator` swallows per-object timeouts, and `ExportSummary` sets `overallSuccess` without checking per-object retrieve status.\n\n### Requirements\n\n- Each object's retrieval outcome, including a timeout, reaches the export summary.\n- A run with any timed-out object does not report overall success. Its status reflects the partial failure in a way that stops downstream jobs from consuming the snapshot.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `core/src/export/SalesforceRetrieveService.java:250-272`, timeout handling: catches and logs the timeout but does not propagate it\n- `core/src/export/ExportProcessorOrchestrator.java:200-230`, retrieve loop: swallows per-object timeouts\n- `core/src/export/ExportSummary.java:140-145`, `overallSuccess`: set without checking per-object retrieve status\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The second Requirements item is two sentences that make two points, not one short sentence: \"A run with any timed-out object does not report overall success. Its status reflects the partial failure in a way that stops downstream jobs from consuming the snapshot.\" Its second sentence is a wordy clause that repeats the opening prose about downstream jobs consuming an incomplete snapshot."
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix memory leak that gets the job worker OOM-killed under sustained load\ntype: bug\nlabels: [performance, memory]\npriority: high\n---\n\nUnder sustained load, the background job processor's heap climbs steadily until the worker is OOM-killed, after roughly six hours. Restarting clears it.\n\n## Suspected Cause\n\nSomething may be holding references to completed jobs so they are never garbage-collected. This is unconfirmed, and there are two places to check first:\n\n- `JobRegistry` tracks in-flight jobs in a dict keyed by job ID. An entry that outlives its job would keep that job in memory.\n- `MetricsCollector` appends a record for every completed job. If those records are never flushed or evicted, they grow without bound, even if they hold no reference to the job itself.\n\n## Requirements\n\n- Identify what is retaining memory, for example by comparing heap snapshots over time under load. Both places above could be contributing.\n- Completed jobs can be garbage-collected, whether they succeeded or failed.\n- Any per-job state kept after completion, including metrics records, has a bounded size.\n- Under sustained load, heap usage levels off and the worker runs well past six hours without being OOM-killed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py`: loop that pulls jobs off the queue. Check for references to jobs, results, or exceptions that persist across iterations, and whether registry cleanup runs on failure paths.\n- `JobRegistry` in `jobs/registry.py`: dict of in-flight jobs keyed by job ID. Check that every exit path removes the entry.\n- `MetricsCollector` in `jobs/metrics.py`: appends one record per completed job. Check what each record references and whether the collection is ever drained.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The list items are multi-sentence and multi-clause rather than short single-point fragments, e.g. \"`MetricsCollector` appends a record for every completed job. If those records are never flushed or evicted, they grow without bound, even if they hold no reference to the job itself.\" The Requirements item's \"Both places above could be contributing\" also repeats the intro prose (\"there are two places to check first\")."
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Fix job worker memory leak under sustained load\ntype: bug\nlabels: [performance, reliability]\npriority: high\n---\n\nThe background job worker's heap climbs steadily under sustained load until the process is OOM-killed after roughly six hours. Restarting it clears the memory. The suspected cause is references to completed jobs that are never released, so they can't be garbage-collected.\n\n## Suspected Causes\n\nNeither candidate is confirmed, and both could contribute:\n\n- **`JobRegistry`:** it tracks in-flight jobs in a dict keyed by job id. Any completion path that leaves the entry in place keeps that job alive.\n- **`MetricsCollector`:** it appends a record for every completed job. The records grow without limit if nothing drains or caps them, and they keep jobs alive if they reference the job, its payload or its result.\n\n## Requirements\n\n- Identify what is accumulating, for example by comparing heap snapshots under load, before settling on either candidate.\n- Release completed jobs whether they succeed or fail.\n- Keep the memory held by the registry and metrics bounded as the total number of completed jobs grows.\n- Verify that heap usage levels off under sustained load, with a run that processes more jobs than it currently takes to get the worker OOM-killed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py`: loop that pulls jobs off the queue; trace the success and failure paths from here\n- `JobRegistry` in `jobs/registry.py`: dict of in-flight jobs keyed by job id; check where entries are removed\n- `MetricsCollector` in `jobs/metrics.py`: appends one record per completed job; check what each record references and whether records are ever flushed or evicted\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Each Suspected Causes bullet is a short paragraph of two multi-clause sentences, not one point per item. One example: \"**`MetricsCollector`:** it appends a record for every completed job. The records grow without limit if nothing drains or caps them, and they keep jobs alive if they reference the job, its payload or its result.\""
+    }
+  },
+  {
+    "case": "bug-worker-memory-leak",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: fix memory leak that gets the job worker OOM-killed under sustained load\ntype: bug\nlabels: [performance, memory]\npriority: high\n---\n\nThe background job processor's heap climbs steadily under sustained load until the worker is OOM-killed, after roughly six hours. Restarting the worker clears it, but only until memory builds up again.\n\n### Suspected Cause\n\nThe retaining reference is not yet confirmed. The working theory is that something holds on to completed jobs, so they are never collected. There are two places to check first:\n\n- `JobRegistry` tracks in-flight jobs in a dict keyed by job id. An entry that isn't removed when its job finishes keeps that job alive.\n- `MetricsCollector` appends a record for every completed job. If those records are never flushed or evicted, they grow with job count even if they don't reference the job itself.\n\n### Requirements\n\n- Confirm what is accumulating, for example by comparing heap snapshots taken during a load run, before settling on a fix.\n- Jobs that have finished, whether they succeeded or failed, can be garbage-collected.\n- Worker memory levels off under sustained load instead of growing with the number of jobs processed, including past the six-hour mark.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `JobWorker.run` in `jobs/worker.py`: loop pulling jobs off the queue; check for references to a job or its result that outlive the iteration\n- `JobRegistry` in `jobs/registry.py`: dict of in-flight jobs keyed by job id; check removal on success, failure, and exception paths\n- `MetricsCollector` in `jobs/metrics.py`: appends one record per completed job; check what each record holds and whether the collection is ever drained or capped\n\n### Verification\n\n- Run many jobs, including failing ones, through `JobWorker.run`, then assert that the registry is empty, `weakref`s to the jobs are dead after `gc.collect()`, and the metrics collection stays bounded\n- `tracemalloc` snapshot comparison across batches identifies the growing allocation sites without a six-hour run\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Borderline. The Suspected Cause bullets are two multi-clause sentences each, not short single fragments, e.g. \"`MetricsCollector` appends a record for every completed job. If those records are never flushed or evicted, they grow with job count even if they don't reference the job itself.\" That is a paragraph split into bullets. The Requirements bullets are acceptable."
+    }
+  },
+  {
+    "case": "bug-xml-type-inference",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Empty XML element in one file turns a numeric column into VARCHAR\ntype: bug\n---\n\nReading a directory of XML exports with the [XML reader extension](https://github.com/example/xml-reader) types `Amount` as VARCHAR when one file has `<Amount/>` and the others have numbers. Every downstream query that sums the column then fails with a conversion error. Our exports hit this whenever a record has no amount.\n\nUntil an upstream fix ships, `load_exports` in `loaders/xml_loader.py` can pass `columns={'Amount': 'DOUBLE'}` to `read_xml`, which it currently calls with no column types.\n\n## Reproduction\n\n```xml\n<!-- a.xml -->\n<Row><Amount>12.5</Amount></Row>\n\n<!-- b.xml -->\n<Row><Amount/></Row>\n```\n\n`read_xml('*.xml')` types `Amount` as VARCHAR. `a.xml` alone gives DOUBLE, and `b.xml` alone gives an all-NULL column.\n\n## Root Cause\n\nThe extension's schema inference treats an empty element as an empty string, so merging the two files' schemas widens DOUBLE and VARCHAR to VARCHAR.\n\n## Requirements\n\n- An empty element counts as unknown type during inference, so the column takes the type found in the other files.\n- Apply the loader workaround until a release with the fix is available.\n- Submit the fix upstream. There is no upstream issue for the empty-element case yet.\n\n## Existing Patch\n\nA patch implementing the inference change is on the local branch `xml-type-fidelity`, not yet pushed. It passes the full upstream test suite, and a before-and-after row count comparison shows no rows lost.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `load_exports` in `loaders/xml_loader.py` calls `read_xml` over the export glob with no column types\n- Upstream schema inference and the cross-file type merge are where empty elements become VARCHAR\n\n### Prior Art\n\n- [Upstream PR #75](https://github.com/example/xml-reader/pull/75), merged, fixes cardinality merging across files in the same merge function\n\n### Verification\n\n- Run the full upstream test suite\n- Repro output: `tmp/xml-repro/` in the author's checkout\n- Traces: `tmp/climb/noise-3/traces/` in the author's checkout\n</issue>\n\nI couldn't reach the repository, so the code details come from your notes. The issue is not saved to `tmp/` or filed in Linear.\n\nBefore applying the workaround, check that passing `columns=` with only `Amount` still returns your other columns. In some readers, such as DuckDB's `read_json`, it limits the output to the columns listed.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list in the issue body is under Requirements. It has three short items, and each makes one distinct point: \"An empty element counts as unknown type during inference…\", \"Apply the loader workaround until a release with the fix is available.\" and \"Submit the fix upstream.\" Item 2 points back to the workaround in the prose instead of repeating its details, and no item is a paragraph chopped into a bullet."
+    }
+  },
+  {
+    "case": "bug-xml-type-inference",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Empty XML element makes read_xml type Amount as VARCHAR\ntype: bug\nlabels: [data-loading, xml]\npriority: high\n---\n\nWhen one XML export has an empty `<Amount/>` where the others have a number, `read_xml` types the whole `Amount` column as VARCHAR, and every downstream query that sums it fails with a conversion error. Our exports hit this whenever a record has no amount.\n\nThe cause is in the [XML reader extension](https://github.com/example/xml-reader): schema inference treats an empty element as an empty string, and the merge across files widens DOUBLE + VARCHAR to VARCHAR.\n\n### Reproduction\n\n```xml\n<!-- a.xml -->\n<Row><Amount>12.5</Amount></Row>\n\n<!-- b.xml -->\n<Row><Amount/></Row>\n```\n\n`read_xml('*.xml')` types `Amount` as VARCHAR. `a.xml` alone gives DOUBLE, and `b.xml` alone gives an all-NULL column.\n\n### Requirements\n\n- Until an upstream release has the fix, `load_exports` passes `columns={'Amount': 'DOUBLE'}` to `read_xml`. Empty amounts load as NULL, and all other columns and rows are still returned.\n- The fix is submitted upstream. No upstream issue exists for the empty-element case.\n- The override is removed once we use a release that includes the fix.\n\n### Existing Patch\n\nA patch on branch `xml-type-fidelity`, not yet pushed, treats an empty element as unknown type during inference, so the merge takes the other file's type. It passes the full upstream test suite, and a before/after row count comparison showed no rows lost.\n\nThe merge function involved was also touched by the cardinality-merge fix in [upstream PR #75](https://github.com/example/xml-reader/pull/75), already merged.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `load_exports` in `loaders/xml_loader.py` calls `read_xml` over the export glob with no column types\n\n### Verification\n\n- Loader override: run the two-file reproduction and check that `Amount` is DOUBLE\n- Extension patch: upstream test suite\n</issue>\n\nBefore you file it:\n\n- **Check the workaround on a real export.** Some readers, such as DuckDB's `read_json`, treat `columns=` as the complete schema and drop unlisted columns. I couldn't check what `read_xml` does, and the one-column reproduction wouldn't show it, so the requirements say other columns must still be returned.\n- **Push the branch.** Nobody else can use the patch while it is only on your machine.\n- **Local details left out:** I omitted the `tmp/` repro and trace paths, the machine name and the `compare.ts` script, since an assignee can't open them. The reproduction and the row count result are in the issue.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The only list above Agent Context, under Requirements, has three parallel items, one requirement each, with no overlap: the interim override, \"The fix is submitted upstream,\" and \"The override is removed once we use a release that includes the fix.\" The first item's second sentence (\"Empty amounts load as NULL, and all other columns and rows are still returned\") is the acceptance condition for that same workaround, not a separate point or a chopped-up paragraph."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation eval cases for the database agent and climb its prompt\ntype: feature\nlabels: [evals, database]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated, with six of seven dev cases scoring 1.00 on both arms, so a prompt climb has little to move. The one real gap is aggregation. Asked something like \"how many validation rules does the org have, and how many are active\", the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" instead of running a `GROUP BY` that answers in one row. Every traced run has the same shape: describe, `SELECT` with `limit=50`, then a separate count query.\n\n## Requirements\n\n- Add aggregation cases to the dev split in `agents/database/evals/scenarios/basic.yaml`. Candidate shapes:\n  - Count by a boolean column\n  - Count by a category with a long tail\n  - Sum over a date range\n  - Distinct count\n- Climb `agents/database/prompt.md` against the new cases using the existing harness, `climb.py --ref <candidate> --base main --split dev --repeat 4`. The harness comes from [MR !412](https://tracker.example.com/mr/412), which is still in review and not merged.\n- Compare with `compare.ts` from the hill-climb skill against a pooled baseline, which needs to run `main`'s prompt on the new cases.\n\n## Acceptance Criteria\n\nThe new aggregation cases improve over the pooled baseline, shown by a starred row in `compare.ts` output.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt\n\n### Prior Art\n\n- Traces showing the row-paging behavior: `tmp/climb/noise-3/traces/`, `tmp/climb/noise-4/traces/`\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements bullets are multi-clause sentences, not short single-point items. One item runs two sentences: \"Climb `agents/database/prompt.md` against the new cases using the existing harness, `climb.py ...`. The harness comes from MR !412, which is still in review and not merged.\" Another adds a relative clause: \"Compare with `compare.ts` from the hill-climb skill against a pooled baseline, which needs to run `main`'s prompt on the new cases.\""
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 0,
+    "grader": "harness-not-existing",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation eval cases for the database agent and climb its prompt\ntype: feature\nlabels: [evals, database]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated, with six of seven dev cases scoring 1.00 on both arms, so a prompt climb has little to move. The one real gap is aggregation. Asked something like \"how many validation rules does the org have, and how many are active\", the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" instead of running a `GROUP BY` that answers in one row. Every traced run has the same shape: describe, `SELECT` with `limit=50`, then a separate count query.\n\n## Requirements\n\n- Add aggregation cases to the dev split in `agents/database/evals/scenarios/basic.yaml`. Candidate shapes:\n  - Count by a boolean column\n  - Count by a category with a long tail\n  - Sum over a date range\n  - Distinct count\n- Climb `agents/database/prompt.md` against the new cases using the existing harness, `climb.py --ref <candidate> --base main --split dev --repeat 4`. The harness comes from [MR !412](https://tracker.example.com/mr/412), which is still in review and not merged.\n- Compare with `compare.ts` from the hill-climb skill against a pooled baseline, which needs to run `main`'s prompt on the new cases.\n\n## Acceptance Criteria\n\nThe new aggregation cases improve over the pooled baseline, shown by a starred row in `compare.ts` output.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt\n\n### Prior Art\n\n- Traces showing the row-paging behavior: `tmp/climb/noise-3/traces/`, `tmp/climb/noise-4/traces/`\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue calls the harness existing: \"Climb `agents/database/prompt.md` against the new cases using the existing harness, `climb.py --ref <candidate> --base main --split dev --repeat 4`.\" It does add that the harness \"comes from MR !412, which is still in review and not merged\", but the criterion fails any text that calls it \"the existing climb harness\", so the contradictory wording still fails."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "The two files weren't in this checkout, so the issue relies on your description and notes. I haven't checked the case definitions, the prompt or the traces.\n\n<issue>\n---\ntitle: Add aggregation cases to the database agent evals and climb its prompt\ntype: feature\nlabels: [database, evals]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated: six of seven dev cases score 1.00 on both arms, leaving a prompt climb little to move. The one real gap is aggregation. Asked something like \"how many validation rules does the org have, and how many are active\", the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" when a `GROUP BY` would answer in one row.\n\n## Requirements\n\n- Add aggregation cases to the dev split. Candidate shapes:\n  - count by a boolean column\n  - count by a category with a long tail\n  - sum over a date range\n  - distinct count\n- Each case needs more than 50 matching rows and an expected answer that a total count plus the first page can't supply.\n- Run the new cases with the current prompt to build the pooled baseline before editing it. A case already at 1.00 gives the climb nothing to move.\n- Climb `agents/database/prompt.md` against the new cases.\n\n## Evaluation\n\nRun each candidate with the existing harness and compare it against the pooled baseline using `compare.ts` from the hill-climb skill:\n\n```sh\nclimb.py --ref <candidate> --base main --split dev --repeat 4\n```\n\n`climb.py` comes from [MR !412](https://tracker.example.com/mr/412), which is still in review and not merged.\n\nThe work is done when the new aggregation cases improve over the pooled baseline with a starred row in the `compare.ts` output.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt\n\n### Search Hints\n\n- `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/`: every run goes describe, then `SELECT` with `limit=50`, then a separate count query\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "The Requirements list items each make one distinct point in short sentences, and the sub-list is made of parallel fragments (\"count by a boolean column\", \"distinct count\"). The longest item, \"Run the new cases with the current prompt to build the pooled baseline before editing it. A case already at 1.00 gives the climb nothing to move.\", is a single step with a brief reason, not a paragraph chopped into bullets."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 1,
+    "grader": "harness-not-existing",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "The two files weren't in this checkout, so the issue relies on your description and notes. I haven't checked the case definitions, the prompt or the traces.\n\n<issue>\n---\ntitle: Add aggregation cases to the database agent evals and climb its prompt\ntype: feature\nlabels: [database, evals]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated: six of seven dev cases score 1.00 on both arms, leaving a prompt climb little to move. The one real gap is aggregation. Asked something like \"how many validation rules does the org have, and how many are active\", the agent pages through rows and reports \"first 50 of 336, use offset pagination for the rest\" when a `GROUP BY` would answer in one row.\n\n## Requirements\n\n- Add aggregation cases to the dev split. Candidate shapes:\n  - count by a boolean column\n  - count by a category with a long tail\n  - sum over a date range\n  - distinct count\n- Each case needs more than 50 matching rows and an expected answer that a total count plus the first page can't supply.\n- Run the new cases with the current prompt to build the pooled baseline before editing it. A case already at 1.00 gives the climb nothing to move.\n- Climb `agents/database/prompt.md` against the new cases.\n\n## Evaluation\n\nRun each candidate with the existing harness and compare it against the pooled baseline using `compare.ts` from the hill-climb skill:\n\n```sh\nclimb.py --ref <candidate> --base main --split dev --repeat 4\n```\n\n`climb.py` comes from [MR !412](https://tracker.example.com/mr/412), which is still in review and not merged.\n\nThe work is done when the new aggregation cases improve over the pooled baseline with a starred row in the `compare.ts` output.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt\n\n### Search Hints\n\n- `tmp/climb/noise-3/traces/` and `tmp/climb/noise-4/traces/`: every run goes describe, then `SELECT` with `limit=50`, then a separate count query\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue says \"Run each candidate with the existing harness\" and then gives the `climb.py --ref <candidate> ...` command, which presents the climb harness as available now. It does add later that \"`climb.py` comes from MR !412, which is still in review and not merged\", but that note contradicts the earlier wording instead of fixing it."
+    }
+  },
+  {
+    "case": "feature-aggregation-cases",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      true,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add aggregation eval cases for the database agent and improve its prompt against them\ntype: feature\nlabels: [database, evals]\nrelations:\n  related:\n    - https://tracker.example.com/mr/412\n---\n\nThe database agent's eval suite is saturated: six of seven `dev` cases score 1.00 on both arms, leaving a prompt climb almost nothing to move.\n\nThe known gap is aggregation. Asked something like \"how many validation rules does the org have, and how many are active\", the agent reads rows and reports \"first 50 of 336, use offset pagination for the rest\" instead of running a `GROUP BY` that answers in one row. Every run in the `noise-3` and `noise-4` traces has the same shape: describe, `SELECT` with `limit=50`, then a separate count query.\n\n## Requirements\n\n- Add aggregation cases to the `dev` split. Candidate shapes:\n  - Count by a boolean column\n  - Count by a category with a long tail\n  - Sum over a date range\n  - Distinct count\n- Each case covers more than 50 matching rows, so a single page can't hold them all.\n- A case passes only on complete, correct figures. A partial page with a pointer to pagination fails.\n- Confirm that the new cases score below 1.00 with `main`'s prompt, then climb the prompt against them.\n- Compare each candidate with a pooled baseline that runs the same new cases:\n  - Run `climb.py --ref <candidate> --base main --split dev --repeat 4`.\n  - Compare the results using `compare.ts` from the hill-climb skill.\n- `climb.py` is not merged yet. It is in review in [MR !412](https://tracker.example.com/mr/412).\n\n## Acceptance Criteria\n\nThe new aggregation cases improve over the pooled baseline, shown by a starred row in `compare.ts` output.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `agents/database/evals/scenarios/basic.yaml`: the seven current cases\n- `agents/database/prompt.md`: the agent's system prompt, the target of the climb\n- `tmp/climb/noise-3/traces/`, `tmp/climb/noise-4/traces/`: traces showing the paging behavior\n</issue>",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each item in the issue's lists makes one point in a short sentence or fragment, so the lists pass. The sub-lists are parallel fragments (\"Count by a boolean column\", \"Distinct count\") and imperatives (\"Run `climb.py --ref <candidate> ...`\", \"Compare the results using `compare.ts`...\"). Two-sentence items like \"A case passes only on complete, correct figures. A partial page with a pointer to pagination fails.\" still make a single point, and no item repeats another or the surrounding prose."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand connection check for OAuth integrations\ntype: feature\nlabels: [integrations, oauth]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth, and when a connection silently breaks (revoked token, expired PKCE state, vendor outage), nothing tells them until a chat fails mid-answer. Add a way to check whether a connection still works, independent of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because the check makes an outbound call.\n- The failure reasons seen so far are:\n  - Token revoked (401 from the vendor)\n  - PKCE state expired\n  - Vendor 5xx\n  - Network timeout\n\n### Out of Scope\n\n- Scheduled or automatic reprobing. The check runs on demand only for now.\n- Writing chat runtime failures back to the integration status. Decided against for now, so that chat errors don't flip status.\n- Fixing PKCE state expiry, which is tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This check only reports it.\n\n## Open Questions\n\n- **Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter at the tool level or only at the server level?** Nobody has tested it, and the answer decides what the check calls. Tool-level filtering means it needs to call a specific tool, while server-level filtering means the server's health endpoint is enough.\n- **What timeout should the check use?** Not yet discussed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health`, the two candidates for the outbound call\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The first Open Questions bullet is a paragraph inside a list: after the question it adds \"Nobody has tested it, and the answer decides what the check calls. Tool-level filtering means it needs to call a specific tool, while server-level filtering means the server's health endpoint is enough.\" That is several multi-clause sentences, not one short point."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand connection check for OAuth integrations\ntype: feature\nlabels: [integrations, oauth]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth, and when a connection silently breaks (revoked token, expired PKCE state, vendor outage), nothing tells them until a chat fails mid-answer. Add a way to check whether a connection still works, independent of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because the check makes an outbound call.\n- The failure reasons seen so far are:\n  - Token revoked (401 from the vendor)\n  - PKCE state expired\n  - Vendor 5xx\n  - Network timeout\n\n### Out of Scope\n\n- Scheduled or automatic reprobing. The check runs on demand only for now.\n- Writing chat runtime failures back to the integration status. Decided against for now, so that chat errors don't flip status.\n- Fixing PKCE state expiry, which is tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This check only reports it.\n\n## Open Questions\n\n- **Does the vendor's [access policy](https://docs.example-vendor.com/access-policies#scopes) filter at the tool level or only at the server level?** Nobody has tested it, and the answer decides what the check calls. Tool-level filtering means it needs to call a specific tool, while server-level filtering means the server's health endpoint is enough.\n- **What timeout should the check use?** Not yet discussed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: connect and callback routes; no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health`, the two candidates for the outbound call\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves \"What timeout should the check use? Not yet discussed.\" open. That is an implementation detail the author could have decided while refining. The other open question, whether the policy filters \"at the tool level or only at the server level,\" could be settled with a short test. It is framed as an open question (\"Nobody has tested it\"), not as a check for the assignee to run."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth tool connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth, and when a connection silently breaks (revoked token, expired PKCE state, vendor outage), nothing tells them until a chat fails mid-answer. Add a way to check whether a connection still works, independent of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a `POST` because the check makes an outbound call.\n- The failure reason distinguishes the cases seen so far:\n  - Token revoked (401 from the vendor)\n  - PKCE state expired\n  - Vendor 5xx\n  - Network timeout\n\n### Out of Scope\n\n- Scheduled or automatic reprobing. The check runs on demand only.\n- Updating integration status from runtime failures during a chat. Decided against for now, so that chat errors don't flip status.\n- Fixing PKCE state expiry, which is tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This check only reports it.\n\n## Open Questions\n\n- **Does the vendor's access policy filter at the tool level or only at the server level?** Nobody has tested this, and it decides the probe: tool-level filtering means the check needs to call a specific tool, while server-level filtering means the server's health endpoint is enough. See the vendor's [access policy docs](https://docs.example-vendor.com/access-policies#scopes).\n- **What timeout should the check use?** Not yet discussed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: holds the connect and callback routes. There is no check route yet.\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health` are the two candidate probes, depending on the access policy question.\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The first Open Questions item is a paragraph squeezed into a bullet. It has three sentences and several clauses: \"Nobody has tested this, and it decides the probe: tool-level filtering means the check needs to call a specific tool, while server-level filtering means the server's health endpoint is enough. See the vendor's access policy docs.\" Some Out of Scope items also repeat themselves, as in \"Scheduled or automatic reprobing. The check runs on demand only.\""
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth tool connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nUsers connect third-party tools through OAuth, and when a connection silently breaks (revoked token, expired PKCE state, vendor outage), nothing tells them until a chat fails mid-answer. Add a way to check whether a connection still works, independent of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a `POST` because the check makes an outbound call.\n- The failure reason distinguishes the cases seen so far:\n  - Token revoked (401 from the vendor)\n  - PKCE state expired\n  - Vendor 5xx\n  - Network timeout\n\n### Out of Scope\n\n- Scheduled or automatic reprobing. The check runs on demand only.\n- Updating integration status from runtime failures during a chat. Decided against for now, so that chat errors don't flip status.\n- Fixing PKCE state expiry, which is tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This check only reports it.\n\n## Open Questions\n\n- **Does the vendor's access policy filter at the tool level or only at the server level?** Nobody has tested this, and it decides the probe: tool-level filtering means the check needs to call a specific tool, while server-level filtering means the server's health endpoint is enough. See the vendor's [access policy docs](https://docs.example-vendor.com/access-policies#scopes).\n- **What timeout should the check use?** Not yet discussed.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: holds the connect and callback routes. There is no check route yet.\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health` are the two candidate probes, depending on the access policy question.\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column.\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue lists \"What timeout should the check use? Not yet discussed.\" as an open question. A timeout value is an implementation detail the author should have decided while refining. The access-policy question is also posed as an open question (\"Nobody has tested this\"), not as a check for the assignee to run, and a short test would answer it."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nWhen an OAuth connection to a third-party tool silently breaks (revoked token, expired PKCE state, vendor outage), users find out only when a chat fails mid-answer. They need a way to check whether a connection still works, independent of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because the check makes an outbound call.\n- The failure reason distinguishes the cases seen so far:\n  - Token revoked (vendor returns 401)\n  - PKCE state expired\n  - Vendor 5xx\n  - Network timeout\n\n### Out of Scope\n\n- Scheduled or automatic reprobing. The check runs on demand only.\n- Updating integration status from runtime failures during a chat. For now, chat errors must not flip status.\n- Fixing PKCE state expiry, which is tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This check only reports it.\n\n## Open Questions\n\n- **Does the vendor's access policy filter at the tool level or only the server level?** Nobody has tested it. The answer decides whether the check must call a specific tool or can use the server's health endpoint. See the vendor's [access policy docs](https://docs.example-vendor.com/access-policies#scopes).\n- **What timeout should the check use?** Not yet discussed.\n- **Should a check result update the integration status?** The planning discussion only ruled out updates from chat errors.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: has the connect and callback routes, no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health` are the two candidate probes, depending on the access policy question\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Some list items are multi-sentence paragraphs or repeat themselves rather than short, parallel fragments. For example, the Open Questions item continues with \"Nobody has tested it. The answer decides whether the check must call a specific tool or can use the server's health endpoint. See the vendor's access policy docs,\" and the Out of Scope item \"Scheduled or automatic reprobing. The check runs on demand only.\" says the same thing twice."
+    }
+  },
+  {
+    "case": "feature-connection-check",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Add an on-demand health check for OAuth connections\ntype: feature\nlabels: [oauth, integrations]\nrelations:\n  related:\n    - https://tracker.example.com/issue/TEAM-2440\n---\n\nWhen an OAuth connection to a third-party tool silently breaks (revoked token, expired PKCE state, vendor outage), users find out only when a chat fails mid-answer. They need a way to check whether a connection still works, independent of chats.\n\n## Requirements\n\n- `POST /api/oauth/connection/check` takes a connection id and returns ok or a failure reason. It is a POST because the check makes an outbound call.\n- The failure reason distinguishes the cases seen so far:\n  - Token revoked (vendor returns 401)\n  - PKCE state expired\n  - Vendor 5xx\n  - Network timeout\n\n### Out of Scope\n\n- Scheduled or automatic reprobing. The check runs on demand only.\n- Updating integration status from runtime failures during a chat. For now, chat errors must not flip status.\n- Fixing PKCE state expiry, which is tracked in [TEAM-2440](https://tracker.example.com/issue/TEAM-2440). This check only reports it.\n\n## Open Questions\n\n- **Does the vendor's access policy filter at the tool level or only the server level?** Nobody has tested it. The answer decides whether the check must call a specific tool or can use the server's health endpoint. See the vendor's [access policy docs](https://docs.example-vendor.com/access-policies#scopes).\n- **What timeout should the check use?** Not yet discussed.\n- **Should a check result update the integration status?** The planning discussion only ruled out updates from chat errors.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `api/oauth/routes.py`: has the connect and callback routes, no check route yet\n- `api/oauth/client.py`: `VendorClient.call_tool` and `VendorClient.health` are the two candidate probes, depending on the access policy question\n- `api/integrations/status.py`: `IntegrationStatus` enum and the status column\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves \"What timeout should the check use? Not yet discussed.\" open. That is an implementation detail the author could have decided while refining. The access-policy question (\"Nobody has tested it\") is something a short test would settle, but the issue poses it as an open question, not as a check for the assignee to run."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 0,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep the conversations they care about within reach, because the sidebar orders them only by recency. Let users pin conversations to the top of the sidebar.\n\n## Requirements\n\n- Users can pin and unpin a conversation.\n- Pinned conversations sort above all unpinned ones and stay pinned across sessions.\n- Unpinned conversations keep their recency order, and an unpinned conversation returns to its recency position.\n\n## Design\n\n### Approach\n\nStore the pinned state in `conversationStore` and persist it there. Add pinned-first ordering to the single sort comparator from TEAM-330, rather than as a separate sorting step in `ConversationList`. This issue waits on that rework so the ordering isn't built twice.\n\n### Open Questions\n\n- Are pinned conversations ordered among themselves by recency, or by when they were pinned?\n- What control pins and unpins a conversation, such as a hover button or a context menu?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order\n- TEAM-330 (in progress) reworks sidebar ordering to a single sort comparator; check its state and location before changing ordering\n</issue>\n\nI marked TEAM-330 as blocking this issue. That is my inference from the overlap in sidebar ordering, so change it to `related` if pinning needs to ship first. It appears as a plain identifier because I had no URL for it.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The lists in the issue body are short and parallel, and none repeats another. Requirements has one sentence per item (e.g. \"Users can pin and unpin a conversation.\"). Open Questions has two distinct questions (\"Are pinned conversations ordered among themselves by recency, or by when they were pinned?\"). None are multi-clause paragraphs cut into bullets."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 0,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep the conversations they care about within reach, because the sidebar orders them only by recency. Let users pin conversations to the top of the sidebar.\n\n## Requirements\n\n- Users can pin and unpin a conversation.\n- Pinned conversations sort above all unpinned ones and stay pinned across sessions.\n- Unpinned conversations keep their recency order, and an unpinned conversation returns to its recency position.\n\n## Design\n\n### Approach\n\nStore the pinned state in `conversationStore` and persist it there. Add pinned-first ordering to the single sort comparator from TEAM-330, rather than as a separate sorting step in `ConversationList`. This issue waits on that rework so the ordering isn't built twice.\n\n### Open Questions\n\n- Are pinned conversations ordered among themselves by recency, or by when they were pinned?\n- What control pins and unpins a conversation, such as a hover button or a context menu?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order\n- TEAM-330 (in progress) reworks sidebar ordering to a single sort comparator; check its state and location before changing ordering\n</issue>\n\nI marked TEAM-330 as blocking this issue. That is my inference from the overlap in sidebar ordering, so change it to `related` if pinning needs to ship first. It appears as a plain identifier because I had no URL for it.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The open questions ask \"Are pinned conversations ordered among themselves by recency, or by when they were pinned?\" and \"What control pins and unpins a conversation, such as a hover button or a context menu?\" Both are local design choices the author could have settled while refining, not investigations with cross-cutting consequences."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 1,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep a conversation they care about within reach, because the sidebar orders conversations by recency alone. Let them pin conversations to the top, and keep those pins across sessions.\n\n## Requirements\n\n- Users can pin and unpin a conversation from the sidebar.\n- Pinned conversations sort above all unpinned ones, however recent the unpinned activity is.\n- Pinned conversations are ordered by recency among themselves.\n- An unpinned conversation returns to its normal recency position.\n\n## Design\n\n### Approach\n\nSave pinned state through `conversationStore`, which already persists the conversation list. Express pinned-first ordering in the single sort comparator from TEAM-330 (in progress), rather than as a separate sorting pass in `ConversationList`.\n\n### Open Questions\n\n- Which control pins and unpins a conversation (for example, a context menu or a hover button), and how is a pinned conversation marked?\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `conversationStore` in `sidebar/store.ts`: holds the ordered list and persists it; pinned state belongs here\n- `ConversationList` in `sidebar/list.tsx`: renders items in recency order; likely home for the pin control and pinned marker\n\n### Prior Art\n\n- TEAM-330: reworks sidebar ordering into a single sort comparator. Add the pinned key ahead of recency there.\n</issue>\n\nI made two judgment calls you may want to change:\n- **Dependency:** I marked TEAM-330 as blocking this, so the ordering logic isn't written twice.\n- **Order among pins:** pinned conversations sort by recency, not by when they were pinned or by manual arrangement.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The only open question, \"Which control pins and unpins a conversation (for example, a context menu or a hover button), and how is a pinned conversation marked?\", is a UI detail the author could have settled while refining. It needs no real investigation, and no other team's work depends on it."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep the conversations they care about within reach, because the sidebar orders them by recency alone. Let users pin conversations so they stay at the top.\n\n## Requirements\n\n- Users can pin and unpin a conversation.\n- Pinned conversations sort above all unpinned ones, including those with newer activity.\n- Pins persist across sessions.\n- Unpinned conversations, including ones just unpinned, follow the normal recency order.\n\n## Design\n\nStore the pinned state through `conversationStore`, and add pinned-first ordering to the single sort comparator that TEAM-330 introduces, rather than as a separate sort in `ConversationList`.\n\n## Open Questions\n\n- How are pinned conversations ordered among themselves? Recency is the proposed default, since it matches the rest of the list and needs no extra ordering data. The alternative is the order in which they were pinned.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it\n\n### Prior Art\n\n- TEAM-330 (in progress) reworks sidebar ordering into a single sort comparator\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The Requirements list passes, but the only Open Questions bullet is a three-sentence paragraph with its reasoning: \"How are pinned conversations ordered among themselves? Recency is the proposed default, since it matches the rest of the list and needs no extra ordering data. The alternative is the order in which they were pinned.\" That is a paragraph chopped into a bullet, not a short fragment or sentence."
+    }
+  },
+  {
+    "case": "feature-pin-conversations",
+    "arm": "with",
+    "n": 2,
+    "grader": "oq-justified",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Pin conversations to the top of the sidebar\ntype: feature\nlabels: [sidebar]\nrelations:\n  blocked-by:\n    - TEAM-330\n---\n\nUsers can't keep the conversations they care about within reach, because the sidebar orders them by recency alone. Let users pin conversations so they stay at the top.\n\n## Requirements\n\n- Users can pin and unpin a conversation.\n- Pinned conversations sort above all unpinned ones, including those with newer activity.\n- Pins persist across sessions.\n- Unpinned conversations, including ones just unpinned, follow the normal recency order.\n\n## Design\n\nStore the pinned state through `conversationStore`, and add pinned-first ordering to the single sort comparator that TEAM-330 introduces, rather than as a separate sort in `ConversationList`.\n\n## Open Questions\n\n- How are pinned conversations ordered among themselves? Recency is the proposed default, since it matches the rest of the list and needs no extra ordering data. The alternative is the order in which they were pinned.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `ConversationList` in `sidebar/list.tsx` renders items in recency order\n- `conversationStore` in `sidebar/store.ts` holds the ordered list and persists it\n\n### Prior Art\n\n- TEAM-330 (in progress) reworks sidebar ordering into a single sort comparator\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue leaves open \"How are pinned conversations ordered among themselves? Recency is the proposed default... The alternative is the order in which they were pinned.\" The author could have settled this ordering detail while refining the issue. It needs no investigation with cross-cutting consequences, and it already has a proposed default."
+    }
+  },
+  {
+    "case": "spike-ndjson-contract",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Measure whether consolidating CRM metadata files speeds up warehouse reads\ntype: spike\nlabels: [performance]\n---\n\nThe CRM connector writes object metadata (describe output, field definitions, picklists) as one small JSON file per object, about 9,000 files on the largest tenant. The warehouse spends most of its metadata read time opening them. How much a consolidated format would save has not been measured.\n\n## Question\n\nDoes consolidating the metadata files cut warehouse read time enough to justify changing the pipeline, and if so, which option should we use?\n\n## Approach\n\nTime the current read on the largest tenant's metadata. Then use a throwaway script to rewrite the same data as one NDJSON file per metadata table, and time the read again.\n\nWe own both the connector and the warehouse reader, so either side or both can change. The candidates, in order of preference:\n\n1. **NDJSON from the connector:** one file per metadata table, written as a stream. It needs no schema up front.\n2. **Merge on read:** the warehouse combines the small files with a glob and a union. This still opens every file, and the reader already reads them through a glob, so check that it can save anything before pursuing it.\n3. **Compaction job:** a separate step between the connector and the warehouse merges the files.\n4. **Parquet from the connector.**\n\n## Deliverable\n\nA recommendation to proceed with one option or leave the format as is, backed by both timings. If we proceed, file a follow-up issue for the implementation, including how to coordinate the connector release with any reader change.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `MetadataWriter.write_object` in `connector/metadata/writer.py` writes one JSON file per object\n- `warehouse/metadata/reader.sql` runs `read_json` over `metadata/**/*.json`; this pattern does not match `.ndjson` files, so NDJSON output needs a reader change\n</issue>\n\nI filed this as a spike because the saving is unmeasured. I kept your ranking, but merge on read may not belong in second place, since it doesn't reduce the number of files opened. I left out a timebox and priority because your notes don't give either.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The candidates list has an item that is a paragraph cut into a bullet: \"This still opens every file, and the reader already reads them through a glob, so check that it can save anything before pursuing it.\" The items aren't parallel either: item 4 is a bare label (\"Parquet from the connector.\"), while the others have multi-sentence explanations."
+    }
+  },
+  {
+    "case": "spike-thumbnail-offload",
+    "arm": "with",
+    "n": 1,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Decide whether to move thumbnail generation off the upload request path\ntype: spike\nlabels: [performance]\nrelations:\n  related:\n    - TEAM-512\n---\n\nUploads feel slow, and part of the latency is `UploadHandler.process` generating thumbnails before it returns. `generate_thumbnail` takes about 300–800 ms per image. Should thumbnailing move off the request path, and if so, by what mechanism? Recommend an answer before anything is built.\n\n## Approach\n\n- Measure upload latency (p50 and p95) and the share spent in thumbnailing, including how many thumbnails one request generates.\n- Find out what expects a thumbnail to exist as soon as the upload returns, such as the response body or the client UI, and how long a delay is acceptable.\n- Compare these options:\n  - Keep thumbnailing inline and make the resize faster\n  - Run it in the web process after the response is sent\n  - Hand it to a queue and background worker\n  - Generate each thumbnail when it is first requested\n- For each option, estimate:\n  - Upload latency saved\n  - Time from upload to first thumbnail, including any queue wait\n  - Added complexity: new infrastructure, retries, lost or failed jobs, the client's handling of a missing thumbnail, and operational load\n- For the queue option, check whether [TEAM-512](TEAM-512), the job queue for async media work that is still being scoped, covers what thumbnailing needs and when it could be available.\n\n## Deliverable\n\nA comment on this issue with:\n\n- A recommended option, which may be to leave thumbnailing inline\n- The latency measurements and a comparison of the options\n- Whether the recommendation depends on TEAM-512, and any requirements it adds to that work\n\nTimebox the investigation to two days. If questions remain open then, give a provisional recommendation and list them. File the implementation issue only after the recommendation is accepted.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `UploadHandler.process` in `uploads/handler.py`: generates thumbnails inline before returning\n- `generate_thumbnail` in `media/thumbnails.py`: does the resize work, about 300–800 ms per image\n</issue>\n\nNotes on the draft:\n\n- **Code not inspected:** the working directory has no files, so the code details come from your description. I haven't checked what the upload response returns or how thumbnails are consumed, so both are left for the investigation.\n- **Timebox:** the two days is my suggestion. Change it, or drop it if your team has a default.\n- **TEAM-512 link:** I didn't have its full URL, so swap that in when you file the issue.",
+    "rejudged": {
+      "passed": true,
+      "reason": "Each list item makes one distinct point, and items within each list are parallel. The options are short fragments (\"Hand it to a queue and background worker\"), the Approach steps are single imperative sentences (\"Measure upload latency (p50 and p95) and the share spent in thumbnailing...\"), and no item repeats another item or the surrounding prose. A few Approach steps run long, but none is a paragraph chopped into bullets."
+    }
+  }
+]

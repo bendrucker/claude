@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:E,+nan→H,+inf",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "/srv/claude-eval/claude-eval-4WTmbQ/tmp/claude-1001/inputs/special.csv",
+      "old": "E,+nan",
+      "new": "H,+inf",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:awk: warning: command line argument `src' is a directory: sk…→late-fees: cannot read src: EISDIR: illegal operation on a d…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "src",
+      "old": "awk: warning: command line argument `src' is a directory: sk…",
+      "new": "late-fees: cannot read src: EISDIR: illegal operation on a d…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:C,+inf→H,Infinity",
+      "checkpoint": "stdout",
+      "status": "fixed",
+      "count": 0,
+      "example": "/srv/claude-eval/claude-eval-4WTmbQ/tmp/claude-1001/inputs/special.csv",
+      "old": "C,+inf",
+      "new": "H,Infinity",
+      "note": ""
+    }
+  ]
+}

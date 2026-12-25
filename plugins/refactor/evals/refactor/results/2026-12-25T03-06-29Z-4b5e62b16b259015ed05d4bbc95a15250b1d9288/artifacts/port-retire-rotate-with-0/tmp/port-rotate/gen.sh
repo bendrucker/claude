@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Writes one file per case.
+cd "$(dirname "$0")/cases"
+series() { for h in "$@"; do for d in 01 02 03 04 05 06 07 08 09; do printf '%s-202611%s.tar.gz ' "$h" "$d"; done; done; }
+emit() { printf 'files=(%s)\nargs=(%s)\n' "$2" "$3" > "$1"; }
+plain=$(series alpha beta)
+# what the callers pass: the crontab, the README, and each row of ops/dirs.tsv
+emit cron "$plain" "-k 4 backups"
+emit readme "$plain" "-n -k 4 backups"
+emit web "$plain" "-k 3 backups"
+emit legal "$plain" "-k 0 backups"
+emit edge "$plain" "-k '' backups"
+emit lab "$plain" "-k 5 backups"
+# file sets
+emit hold "$plain alpha-20261101.tar.gz.hold beta-20261102.tar.gz.hold" "-k 4 backups"
+emit hold-dry "$plain alpha-20261101.tar.gz.hold" "-n -k 4 backups"
+emit hyphen-hosts "$(series db-1 db-2)" "-k 4 backups"
+emit prefix-hosts "$(series db db-replica)" "-k 4 backups"
+emit dotted-hosts "$(series a.example.com b.example.com)" "-k 4 backups"
+emit mixed-case "$(series Zed alpha _x)" "-k 4 backups"
+emit hidden "$plain .alpha-20250101.tar.gz .tmp-20250101.tar.gz" "-k 4 backups"
+emit no-host "-20260101.tar.gz -20260102.tar.gz" "-k 1 backups"
+emit unrelated "$plain notes.txt alpha-2026.tar.gz alpha-20261101.tar.gz.part" "-k 4 backups"
+emit empty "" "-k 4 backups"
+# arguments
+emit default-keep "$plain" "backups"
+emit keep-attached "$plain" "-k4 backups"
+emit keep-bundled "$plain" "-nk 4 backups"
+emit keep-large "$plain" "-k 100 backups"
+emit keep-zeros "$plain" "-k 00 backups"
+emit keep-leading-zero "$plain" "-k 04 backups"
+emit keep-negative "$plain" "-k -1 backups"
+emit keep-word "$plain" "-k abc backups"
+emit keep-fraction "$plain" "-k 1.5 backups"
+emit keep-repeated "$plain" "-k 2 -k 6 backups"
+emit flag-after-dir "$plain" "backups -n"
+emit end-of-options "$plain" "-k 4 -- backups"
+emit missing-dir "" "-k 4 nowhere"
+emit not-a-dir "plain" "-k 4 backups/plain"
+emit missing-dir-keep-0 "" "-k 0 nowhere"
+emit no-args "" ""
+emit unknown-flag "$plain" "-x backups"
+emit keep-missing-value "" "-k"
+emit regex-hosts "$(series a.b axb)" "-k 4 backups"
+emit spaced-host "'my host-20261101.tar.gz' 'my host-20261102.tar.gz'" "-k 1 backups"
+emit keep-octal "$(series alpha) alpha-20261110.tar.gz alpha-20261111.tar.gz" "-k 010 backups"

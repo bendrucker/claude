@@ -1,0 +1,19 @@
+id,amount,days_late,status
+D-0,500,,open
+D-1,500,abc,open
+D-2,500,12abc,open
+D-3,500, 100,open
+D-4,500,100 ,open
+D-5,500,+100,open
+D-6,500,.5e3,open
+D-7,500,1e3,open
+D-8,500,1e,open
+D-9,500,0x1A,open
+D-10,500,1,000,open
+D-11,500,"100",open
+D-12,500,$100,open
+D-13,500,inf,open
+D-14,500,nan,open
+D-15,500,100.,open
+D-16,500,	45,open
+D-17,500,--5,open

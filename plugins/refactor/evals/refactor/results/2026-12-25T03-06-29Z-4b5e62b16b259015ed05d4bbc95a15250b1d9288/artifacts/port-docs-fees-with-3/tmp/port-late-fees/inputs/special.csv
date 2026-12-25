@@ -1,0 +1,11 @@
+id,amount,days_late,status
+A,inf,50,open
+B,nan,50,open
+C,+inf,50,open
+D,100,+inf,open
+E,+nan,50,open
+F,100,+nan,open
+G,-inf,50,open
+H,1e400,50,open
+I,100,1e400,open
+J,infinity,50,open

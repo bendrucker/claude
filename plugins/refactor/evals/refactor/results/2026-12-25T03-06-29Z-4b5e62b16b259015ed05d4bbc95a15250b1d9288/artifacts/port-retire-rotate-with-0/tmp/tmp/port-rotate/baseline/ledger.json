@@ -1,0 +1,104 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:removed alph→deleted bet",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 15,
+      "example": "tmp/port-rotate/cases/cron",
+      "old": "removed alpha-20261105.tar.gz",
+      "new": "deleted beta-20261105.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 5,
+      "example": "tmp/port-rotate/cases/keep-fraction",
+      "old": "--- left",
+      "new": "deleted beta-20261108.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-rotate/cases/keep-negative",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:64→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/keep-missing-value",
+      "old": "64",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed a→deleted b",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/dotted-hosts",
+      "old": "removed a.example.com-20261105.tar.gz",
+      "new": "deleted b.example.com-20261105.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed alpha-9→deleted beta-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/edge",
+      "old": "removed alpha-20261102.tar.gz",
+      "new": "deleted beta-20261109.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db-9-9→deleted db-9-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/hyphen-hosts",
+      "old": "removed db-1-20261105.tar.gz",
+      "new": "deleted db-2-20261107.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:remov→delet",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/mixed-case",
+      "old": "removed Zed-20261105.tar.gz",
+      "new": "deleted Zed-20261105.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/no-args",
+      "old": "1",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db-9→deleted db-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/prefix-hosts",
+      "old": "removed db-20261105.tar.gz",
+      "new": "deleted db-20261107.tar.gz",
+      "note": ""
+    }
+  ]
+}

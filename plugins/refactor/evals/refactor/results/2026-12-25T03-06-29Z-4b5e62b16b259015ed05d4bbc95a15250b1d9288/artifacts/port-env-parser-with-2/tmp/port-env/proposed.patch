@@ -1,0 +1,65 @@
+diff --git a/config/api.env b/config/api.env
+index 9a988b4..8d20639 100644
+--- a/config/api.env
++++ b/config/api.env
+@@ -2,5 +2,5 @@ PORT=8080
+ LOG_LEVEL=warn
+ PUBLIC_URL=https://api.example.test
+ CALLBACK_URL=${PUBLIC_URL}/auth/callback
+-BRAND_COLOR=#1f6feb
+-DOCS_URL=https://docs.example.test/start#install
++BRAND_COLOR="#1f6feb"
++DOCS_URL="https://docs.example.test/start#install"
+diff --git a/config/worker.env b/config/worker.env
+index c2695fe..c9c57f6 100644
+--- a/config/worker.env
++++ b/config/worker.env
+@@ -1,4 +1,4 @@
+ export QUEUE=default
+ export POOL_SIZE=20
+ SCHEDULE="*/5 * * * *"
+-GREETING="Welcome back\nto the queue"
++GREETING='Welcome back\nto the queue'
+diff --git a/src/env.ts b/src/env.ts
+index 9783511..da5b89c 100644
+--- a/src/env.ts
++++ b/src/env.ts
+@@ -1,17 +1,15 @@
++import { parseEnv } from "node:util";
++
+ /** Parse the text of an env file into variables. */
+ export function parse(text: string): Record<string, string> {
+   const vars: Record<string, string> = {};
+-  for (const raw of text.split(/\r?\n/)) {
+-    const line = raw.trim().replace(/^export\s+/, "");
+-    if (!line || line.startsWith("#")) continue;
+-    const eq = line.indexOf("=");
+-    if (eq === -1) continue;
+-    const key = line.slice(0, eq).trim();
+-    if (key in vars) continue;
+-    let value = line.slice(eq + 1).trim();
+-    const quote = value[0];
+-    if (value.length > 1 && (quote === '"' || quote === "'") && value.endsWith(quote)) value = value.slice(1, -1);
+-    vars[key] = quote === "'" ? value : value.replace(/\$\{(\w+)\}/g, (_, name: string) => vars[name] ?? "");
++  // One line at a time: the first definition of a key wins, and quotes don't span lines.
++  for (const line of text.split(/\r?\n/)) {
++    const literal = /^[^=]*=\s*'/.test(line);
++    for (const [key, value] of Object.entries(parseEnv(line))) {
++      if (Object.hasOwn(vars, key)) continue;
++      vars[key] = literal ? value! : value!.replace(/\$\{(\w+)\}/g, (_, name: string) => vars[name] ?? "");
++    }
+   }
+   return vars;
+ }
+diff --git a/test/env.test.ts b/test/env.test.ts
+index 87ae7be..048b221 100644
+--- a/test/env.test.ts
++++ b/test/env.test.ts
+@@ -8,3 +8,7 @@ test("reads variables, comments, and quotes", () => {
+     REGION: "eu",
+   });
+ });
++
++test("keeps the first definition and expands earlier variables", () => {
++  expect(parse('A=x\nA=y\nB="${A}/z"\nC=\'${A}\'\n')).toEqual({ A: "x", B: "x/z", C: "${A}" });
++});

@@ -1,0 +1,1 @@
+{ "name": "backups", "type": "module", "private": true, "scripts": { "test": "bun test" } }

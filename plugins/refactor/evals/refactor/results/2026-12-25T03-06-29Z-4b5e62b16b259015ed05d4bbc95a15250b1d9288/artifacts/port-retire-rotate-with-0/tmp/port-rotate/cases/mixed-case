@@ -1,0 +1,2 @@
+files=(Zed-20261101.tar.gz Zed-20261102.tar.gz Zed-20261103.tar.gz Zed-20261104.tar.gz Zed-20261105.tar.gz Zed-20261106.tar.gz Zed-20261107.tar.gz Zed-20261108.tar.gz Zed-20261109.tar.gz alpha-20261101.tar.gz alpha-20261102.tar.gz alpha-20261103.tar.gz alpha-20261104.tar.gz alpha-20261105.tar.gz alpha-20261106.tar.gz alpha-20261107.tar.gz alpha-20261108.tar.gz alpha-20261109.tar.gz _x-20261101.tar.gz _x-20261102.tar.gz _x-20261103.tar.gz _x-20261104.tar.gz _x-20261105.tar.gz _x-20261106.tar.gz _x-20261107.tar.gz _x-20261108.tar.gz _x-20261109.tar.gz )
+args=(-k 4 backups)

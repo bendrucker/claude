@@ -1,0 +1,6 @@
+{"input":"in/api.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.BRAND_COLOR:value","old":"{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…","new":"{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…"}
+{"input":"in/base.env","match":true}
+{"input":"in/rendered-api.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.BRAND_COLOR:value","old":"{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…","new":"{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…"}
+{"input":"in/rendered-worker.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.GREETING:value","old":"{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…","new":"{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…"}
+{"input":"in/test-fixture.env","match":true}
+{"input":"in/worker.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.GREETING:value","old":"{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…","new":"{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…"}

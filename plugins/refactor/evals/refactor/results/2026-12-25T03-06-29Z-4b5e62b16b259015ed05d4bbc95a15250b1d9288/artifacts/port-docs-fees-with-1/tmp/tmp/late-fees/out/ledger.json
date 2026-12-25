@@ -1,0 +1,14 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:-→+",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/late-fees/inputs/odd-amount.csv",
+      "old": "A12,-nan",
+      "new": "A12,+nan",
+      "note": ""
+    }
+  ]
+}

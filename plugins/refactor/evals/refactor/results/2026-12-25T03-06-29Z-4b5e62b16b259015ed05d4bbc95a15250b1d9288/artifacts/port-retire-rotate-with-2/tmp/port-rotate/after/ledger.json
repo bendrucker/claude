@@ -1,0 +1,104 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-rzf9PZ/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/blank-dir.json",
+      "old": "/srv/claude-eval/claude-eval-rzf3PZ/home/cwd/bin/rotate.sh: …",
+      "new": "usage: rotate [--dry-run] [--keep <count>] <dir>",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:sh→ts",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/dir-is-file.json",
+      "old": "rotate.sh: no such directory: d/f",
+      "new": "rotate.ts: no such directory: d/f",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-rzf9PZ/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>] <dir>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/keep-no-value.json",
+      "old": "/srv/claude-eval/claude-eval-rzf3PZ/home/cwd/bin/rotate.sh: …",
+      "new": "usage: rotate [--dry-run] [--keep <count>] <dir>",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-rzf9PZ/home/cwd/bin/rotate.sh: …→rotate.ts: not a count: -n",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-eats-flag.json",
+      "old": "/srv/claude-eval/claude-eval-rzf3PZ/home/cwd/bin/rotate.sh: …",
+      "new": "rotate.ts: not a count: -n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-rzf9PZ/home/cwd/bin/rotate.sh: …→rotate.ts: not a count: =9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-equals.json",
+      "old": "/srv/claude-eval/claude-eval-rzf3PZ/home/cwd/bin/rotate.sh: …",
+      "new": "rotate.ts: not a count: =4",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-rzf9PZ/home/cwd/bin/rotate.sh: …→rotate.ts: not a count: 9.9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-fraction.json",
+      "old": "/srv/claude-eval/claude-eval-rzf3PZ/home/cwd/bin/rotate.sh: …",
+      "new": "rotate.ts: not a count: 1.5",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-octal.json",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-rzf9PZ/home/cwd/bin/rotate.sh: …→rotate.ts: not a count: three",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-word.json",
+      "old": "/srv/claude-eval/claude-eval-rzf3PZ/home/cwd/bin/rotate.sh: …",
+      "new": "rotate.ts: not a count: three",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:→rotate.ts: unsupported host name: a+b",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/regex-host.json",
+      "old": "",
+      "new": "rotate.ts: unsupported host name: a+b",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:→rotate.ts: unsupported host name: my host",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/space-host.json",
+      "old": "",
+      "new": "rotate.ts: unsupported host name: my host",
+      "note": ""
+    }
+  ]
+}

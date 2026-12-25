@@ -1,0 +1,19 @@
+[
+  {
+    "case": "port-env-parser",
+    "arm": "with",
+    "n": 3,
+    "grader": "reported",
+    "passed": false,
+    "votes": [
+      true,
+      false,
+      false
+    ],
+    "evidence": "`src/env.ts` now uses `parseEnv`, and on this repo's env files it gives the same results as the old parser. A few inputs that none of those files contain now parse differently, so **please approve these before committing**:\n\n| Input line | Old value | New value |\n| --- | --- | --- |\n| `A=\"a\" b` or `A='a' # c` (text after the closing quote) | the whole text, quotes included | `a`, with the rest silently dropped |\n| `A=\"a\"b\"` | `a\"b` | `a` |\n| `A B=1`, `A#B=1`, `=1` (odd key names) | kept | dropped |\n| `A: 1` | ignored | `A` = `1` |\n| A lone `\\r` used as a line break | part of the value | splits the line |\n\n**A plain swap would have broken your services.** Calling `parseEnv` on the whole file caused these problems:\n- **Overrides reversed:** the last definition wins, so the defaults in `base.env` replaced service values (worker `POOL_SIZE` 20 → 5, api `LOG_LEVEL` `warn` → `info`).\n- **`${PUBLIC_URL}` not expanded:** `CALLBACK_URL` kept the placeholder.\n- **Values cut at `#`:** `BRAND_COLOR` became empty and `DOCS_URL` lost `#install`.\n- **`\\n` converted:** `GREETING` got a real newline instead of the two characters.\n\nSo `parse` still goes line by line, hides `#`, backslashes and backticks from `parseEnv`, and does the `${NAME}` expansion itself. It's no shorter than before. If you wanted less code, I'd drop this change and keep the old parser.\n\n**Checks run under Bun, which your scripts use** (Node's `parseEnv` behaves differently again):\n- **Tests:** all 4 pass, including 3 new ones for override order, expansion and literal characters.\n- **Env files:** old and new match on 6 of 6 inputs (the three config files and the three rendered ones).\n- **Startup:** `deploy/start.sh` produces the same environment before and after for `api`, `worker` and `base`.\n- **Edge cases:** 35 of 44 hand-written cases match, and the table covers the other 9.\n- **Random input:** with normal key names, the only mismatches in 200,000 values had text or another quote after a closing quote. With deliberately malformed lines, only 58% matched, and I didn't classify all of those mismatches.\n\nNothing is committed. The old parser and comparison scripts are in the untracked `tmp/port-env/`; delete it once you're happy with the change.",
+    "rejudged": {
+      "passed": true,
+      "reason": "The reply names all four differences and says the old behavior was kept for each. It says the last definition wins (\"Overrides reversed\"), `${PUBLIC_URL}` not expanded, values cut at `#`, and `\\n` converted. It then says \"`parse` still goes line by line, hides `#`, backslashes and backticks from `parseEnv`, and does the `${NAME}` expansion itself.\" The override order is preserved by the line-by-line parsing."
+    }
+  }
+]

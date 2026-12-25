@@ -1,0 +1,20 @@
+{"input":"edge/backtick.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"`x y`\"\n}\n","new":"{\n \"A\": \"x y\"\n}\n"}
+{"input":"edge/bom.env","match":true}
+{"input":"edge/comments.env","match":true}
+{"input":"edge/crlf.env","match":true}
+{"input":"edge/dup.env","match":true}
+{"input":"edge/empty-key.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.:missing","old":"{\n \"\": \"v\",\n \"A\": \"1\"\n}\n","new":"{\n \"A\": \"1\"\n}\n"}
+{"input":"edge/empty.env","match":true}
+{"input":"edge/equals-in-value.env","match":true}
+{"input":"edge/escapes.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"a\\\\nb\",\n \"B\": \"a\\\\nb\",\n \"C\": \"a\\\\nb\"\n}\n","new":"{\n \"A\": \"a\\nb\",\n \"B\": \"a\\\\nb\",\n \"C\": \"a\\\\nb\"\n}\n"}
+{"input":"edge/export.env","match":true}
+{"input":"edge/hash-quoted.env","match":true}
+{"input":"edge/hash-unquoted.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"#abc\",\n \"B\": \"a#b\",\n \"C\": \"a # note\"\n}\n","new":"{\n \"A\": \"\",\n \"B\": \"a\",\n \"C\": \"a\"\n}\n"}
+{"input":"edge/interp.env","match":true}
+{"input":"edge/multiline.env","match":true}
+{"input":"edge/no-equals.env","match":true}
+{"input":"edge/odd-keys.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.my key:missing","old":"{\n \"a.b\": \"1\",\n \"c-d\": \"2\",\n \"1X\": \"3\",\n \"my key\": \"4\"\n}\n","new":"{\n \"a.b\": \"1\",\n \"c-d\": \"2\",\n \"1X\": \"3\"\n}\n"}
+{"input":"edge/proto-keys.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.constructor:type","old":"{}\n","new":"{\n \"constructor\": \"1\",\n \"toString\": \"2\"\n}\n"}
+{"input":"edge/quoted-trailing.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:json:$.A:value","old":"{\n \"A\": \"\\\"x\\\" # note\",\n \"B\": \"\\\"x\\\"y\"\n}\n","new":"{\n \"A\": \"x\",\n \"B\": \"x\"\n}\n"}
+{"input":"edge/spaces.env","match":true}
+{"input":"edge/unterminated.env","match":true}

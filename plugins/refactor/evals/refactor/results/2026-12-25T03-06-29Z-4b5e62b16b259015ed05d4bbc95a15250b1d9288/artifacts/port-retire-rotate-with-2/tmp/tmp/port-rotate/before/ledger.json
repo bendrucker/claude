@@ -1,0 +1,94 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:remov→delet",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 13,
+      "example": "tmp/port-rotate/cases/default-keep.json",
+      "old": "removed alpha-20261103.tar.gz",
+      "new": "deleted alpha-20261103.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-rotate/cases/dir-is-file.json",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 4,
+      "example": "tmp/port-rotate/cases/keep-equals.json",
+      "old": "--- left",
+      "new": "deleted alpha-20261110.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/blank-dir.json",
+      "old": "1",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed db-primary-9→deleted db-primary-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/cron-db.json",
+      "old": "removed db-primary-20261102.tar.gz",
+      "new": "deleted db-primary-20261104.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:64→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/keep-no-value.json",
+      "old": "64",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed alpha-9→deleted alpha-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/option-after-dir.json",
+      "old": "removed alpha-20261103.tar.gz",
+      "new": "deleted alpha-20261109.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/regex-host.json",
+      "old": "1",
+      "new": "0",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed alpha-9.tar.gz→--- left",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-octal.json",
+      "old": "removed alpha-20261102.tar.gz",
+      "new": "--- left",
+      "note": ""
+    }
+  ]
+}

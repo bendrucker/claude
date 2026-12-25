@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$.A:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 4,
+      "example": "edge/backtick.env",
+      "old": "{\n \"A\": \"`x y`\"\n}\n",
+      "new": "{\n \"A\": \"x y\"\n}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "edge/empty-key.env",
+      "old": "{\n \"\": \"v\",\n \"A\": \"1\"\n}\n",
+      "new": "{\n \"A\": \"1\"\n}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.my key:missing",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "edge/odd-keys.env",
+      "old": "{\n \"a.b\": \"1\",\n \"c-d\": \"2\",\n \"1X\": \"3\",\n \"my key\": \"4\"\n}\n",
+      "new": "{\n \"a.b\": \"1\",\n \"c-d\": \"2\",\n \"1X\": \"3\"\n}\n",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.constructor:type",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "edge/proto-keys.env",
+      "old": "{}\n",
+      "new": "{\n \"constructor\": \"1\",\n \"toString\": \"2\"\n}\n",
+      "note": ""
+    }
+  ]
+}

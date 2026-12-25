@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:remov→delet",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 10,
+      "example": "tmp/rotate-port/cases/attached.json",
+      "old": "removed alpha-20261106.tar.gz",
+      "new": "deleted alpha-20261106.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed alpha-9→deleted alpha-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/rotate-port/cases/caller-edge.json",
+      "old": "removed alpha-20261103.tar.gz",
+      "new": "deleted alpha-20261110.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/rotate-port/cases/caller-legal.json",
+      "old": "--- left",
+      "new": "deleted alpha-20261110.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/rotate-port/cases/caller-missing-dir.json",
+      "old": "0",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:64→1",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/rotate-port/cases/keep-no-value.json",
+      "old": "64",
+      "new": "1",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:removed web-9→deleted web-a-9",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/hyphen-hosts.json",
+      "old": "removed web-20261103.tar.gz",
+      "new": "deleted web-a-20261105.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/no-dir.json",
+      "old": "1",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/spaced-host.json",
+      "old": "1",
+      "new": "0",
+      "note": ""
+    }
+  ]
+}

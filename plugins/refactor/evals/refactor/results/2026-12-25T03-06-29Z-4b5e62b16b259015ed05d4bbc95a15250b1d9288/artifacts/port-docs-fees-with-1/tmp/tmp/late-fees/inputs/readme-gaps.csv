@@ -1,0 +1,6 @@
+id,amount,days_late,status
+CAP,1000,400,open
+DISPUTED,1000,45,disputed
+ROUND,833.33,12,open
+ONE-DOLLAR,66.67,12,open
+DAY-40,1000,40,open

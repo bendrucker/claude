@@ -1,0 +1,12 @@
+id,amount,days_late,status
+
+,,,
+A
+B,1000
+C,1000,45
+D,1000,45,open,extra
+"E,x",1000,45,open
+F,"1,200.00",45,open
+G,1000,45, paid
+H,1000,45,PAID
+I,1000,45,disputed

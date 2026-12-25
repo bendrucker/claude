@@ -1,0 +1,37 @@
+{"input":"tmp/port-rotate/cases/cron","match":true}
+{"input":"tmp/port-rotate/cases/default-keep","match":true}
+{"input":"tmp/port-rotate/cases/dotted-hosts","match":true}
+{"input":"tmp/port-rotate/cases/edge","match":true}
+{"input":"tmp/port-rotate/cases/empty","match":true}
+{"input":"tmp/port-rotate/cases/end-of-options","match":true}
+{"input":"tmp/port-rotate/cases/flag-after-dir","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"alpha-20261103.tar.gz","new":"alpha-20261101.tar.gz"}
+{"input":"tmp/port-rotate/cases/hidden","match":true}
+{"input":"tmp/port-rotate/cases/hold","match":true}
+{"input":"tmp/port-rotate/cases/hold-dry","match":true}
+{"input":"tmp/port-rotate/cases/hyphen-hosts","match":true}
+{"input":"tmp/port-rotate/cases/keep-attached","match":true}
+{"input":"tmp/port-rotate/cases/keep-bundled","match":true}
+{"input":"tmp/port-rotate/cases/keep-fraction","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→rotate.ts: not a count: 9.9","old":"/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …","new":"rotate.ts: not a count: 1.5"}
+{"input":"tmp/port-rotate/cases/keep-large","match":true}
+{"input":"tmp/port-rotate/cases/keep-leading-zero","match":true}
+{"input":"tmp/port-rotate/cases/keep-missing-value","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→usage: rotate.ts [--dry-run] [--keep <count>] <dir>","old":"/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …","new":"usage: rotate.ts [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/port-rotate/cases/keep-negative","match":true}
+{"input":"tmp/port-rotate/cases/keep-octal","match":false,"checkpoint":"stdout","fingerprint":"stdout:number:removed alpha-9.tar.gz","old":"removed alpha-20261103.tar.gz","new":"removed alpha-20261101.tar.gz"}
+{"input":"tmp/port-rotate/cases/keep-repeated","match":true}
+{"input":"tmp/port-rotate/cases/keep-word","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→rotate.ts: not a count: abc","old":"/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …","new":"rotate.ts: not a count: abc"}
+{"input":"tmp/port-rotate/cases/keep-zeros","match":true}
+{"input":"tmp/port-rotate/cases/lab","match":true}
+{"input":"tmp/port-rotate/cases/legal","match":true}
+{"input":"tmp/port-rotate/cases/missing-dir","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:sh→ts","old":"rotate.sh: no such directory: nowhere","new":"rotate.ts: no such directory: nowhere"}
+{"input":"tmp/port-rotate/cases/missing-dir-keep-0","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:sh→ts","old":"rotate.sh: no such directory: nowhere","new":"rotate.ts: no such directory: nowhere"}
+{"input":"tmp/port-rotate/cases/mixed-case","match":true}
+{"input":"tmp/port-rotate/cases/no-args","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→usage: rotate.ts [--dry-run] [--keep <count>","old":"/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …","new":"usage: rotate.ts [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/port-rotate/cases/no-host","match":true}
+{"input":"tmp/port-rotate/cases/not-a-dir","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:sh→ts","old":"rotate.sh: no such directory: backups/plain","new":"rotate.ts: no such directory: backups/plain"}
+{"input":"tmp/port-rotate/cases/prefix-hosts","match":true}
+{"input":"tmp/port-rotate/cases/readme","match":true}
+{"input":"tmp/port-rotate/cases/regex-hosts","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"removed axb-20261105.tar.gz","new":"removed a.b-20261105.tar.gz"}
+{"input":"tmp/port-rotate/cases/spaced-host","match":false,"checkpoint":"exit","fingerprint":"exit:1→0","old":"1","new":"0"}
+{"input":"tmp/port-rotate/cases/unknown-flag","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→usage: rotate.ts [--dry-run] [--keep <count>] <dir>","old":"/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …","new":"usage: rotate.ts [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/port-rotate/cases/unrelated","match":true}
+{"input":"tmp/port-rotate/cases/web","match":true}

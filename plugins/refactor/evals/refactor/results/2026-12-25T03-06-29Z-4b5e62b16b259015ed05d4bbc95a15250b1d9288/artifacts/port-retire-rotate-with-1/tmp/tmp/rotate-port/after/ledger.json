@@ -1,0 +1,94 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:.sh→",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/rotate-port/cases/caller-missing-dir.json",
+      "old": "rotate.sh: no such directory: <root>/backups/nope",
+      "new": "rotate: no such directory: <root>/backups/nope",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→rotate: keep count is not a whole number: 9.9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-decimal.json",
+      "old": "/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: keep count is not a whole number: 1.5",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:number:removed alpha-9.tar.gz",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-leading-zero.json",
+      "old": "removed alpha-20261104.tar.gz",
+      "new": "removed alpha-20261102.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:0→64",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-negative.json",
+      "old": "0",
+      "new": "64",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→rotate: Option '-k, --keep <value>' argument missing",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-no-value.json",
+      "old": "/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: Option '-k, --keep <value>' argument missing",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→rotate: keep count is not a whole number: all",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/keep-word.json",
+      "old": "/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: keep count is not a whole number: all",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/no-dir.json",
+      "old": "/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …",
+      "new": "usage: rotate [--dry-run] [--keep <count>] <dir>",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/option-after-dir.json",
+      "old": "removed alpha-20261103.tar.gz",
+      "new": "removed alpha-20261109.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→rotate: Unknown option '-x'. To specify a positional argumen…",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/rotate-port/cases/unknown-option.json",
+      "old": "/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …",
+      "new": "rotate: Unknown option '-x'. To specify a positional argumen…",
+      "note": ""
+    }
+  ]
+}

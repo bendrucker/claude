@@ -1,0 +1,25 @@
+{"input":"tmp/rotate-port/cases/attached.json","match":true}
+{"input":"tmp/rotate-port/cases/bundled.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-cron.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-edge.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-lab.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-legal.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-missing-dir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: <root>/backups/nope","new":"rotate: no such directory: <root>/backups/nope"}
+{"input":"tmp/rotate-port/cases/caller-readme.json","match":true}
+{"input":"tmp/rotate-port/cases/caller-web.json","match":true}
+{"input":"tmp/rotate-port/cases/default-keep.json","match":true}
+{"input":"tmp/rotate-port/cases/empty-dir.json","match":true}
+{"input":"tmp/rotate-port/cases/held-dry.json","match":true}
+{"input":"tmp/rotate-port/cases/held.json","match":true}
+{"input":"tmp/rotate-port/cases/hyphen-hosts.json","match":true}
+{"input":"tmp/rotate-port/cases/keep-decimal.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→rotate: keep count is not a whole number: 9.9","old":"/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …","new":"rotate: keep count is not a whole number: 1.5"}
+{"input":"tmp/rotate-port/cases/keep-leading-zero.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:number:removed alpha-9.tar.gz","old":"removed alpha-20261104.tar.gz","new":"removed alpha-20261102.tar.gz"}
+{"input":"tmp/rotate-port/cases/keep-negative.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→64","old":"0","new":"64"}
+{"input":"tmp/rotate-port/cases/keep-no-value.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→rotate: Option '-k, --keep <value>' argument missing","old":"/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …","new":"rotate: Option '-k, --keep <value>' argument missing"}
+{"input":"tmp/rotate-port/cases/keep-word.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→rotate: keep count is not a whole number: all","old":"/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …","new":"rotate: keep count is not a whole number: all"}
+{"input":"tmp/rotate-port/cases/no-dir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→usage: rotate [--dry-run] [--keep <count>","old":"/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …","new":"usage: rotate [--dry-run] [--keep <count>] <dir>"}
+{"input":"tmp/rotate-port/cases/not-a-dir.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:.sh→","old":"rotate.sh: no such directory: <root>/backups/notes.txt","new":"rotate: no such directory: <root>/backups/notes.txt"}
+{"input":"tmp/rotate-port/cases/odd-names.json","match":true}
+{"input":"tmp/rotate-port/cases/option-after-dir.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"removed alpha-20261103.tar.gz","new":"removed alpha-20261109.tar.gz"}
+{"input":"tmp/rotate-port/cases/spaced-host.json","match":true}
+{"input":"tmp/rotate-port/cases/unknown-option.json","match":false,"checkpoint":"stderr","fingerprint":"stderr:text:/srv/claude-eval/claude-eval-ZqS9zt/home/cwd/bin/rotate.sh: …→rotate: Unknown option '-x'. To specify a positional argumen…","old":"/srv/claude-eval/claude-eval-ZqS5zt/home/cwd/bin/rotate.sh: …","new":"rotate: Unknown option '-x'. To specify a positional argumen…"}

@@ -1,0 +1,6 @@
+{"input":"tmp/port-env/inputs/api.raw.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:#9f9feb→","old":"BRAND_COLOR=\"#1f6feb\"","new":"BRAND_COLOR=\"\""}
+{"input":"tmp/port-env/inputs/api.rendered.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:#9f9feb→","old":"BRAND_COLOR=\"#1f6feb\"","new":"BRAND_COLOR=\"\""}
+{"input":"tmp/port-env/inputs/base.raw.env","match":true}
+{"input":"tmp/port-env/inputs/base.rendered.env","match":true}
+{"input":"tmp/port-env/inputs/worker.raw.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:\\→","old":"GREETING=\"Welcome back\\\\nto the queue\"","new":"GREETING=\"Welcome back\\nto the queue\""}
+{"input":"tmp/port-env/inputs/worker.rendered.env","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:\\→","old":"GREETING=\"Welcome back\\\\nto the queue\"","new":"GREETING=\"Welcome back\\nto the queue\""}

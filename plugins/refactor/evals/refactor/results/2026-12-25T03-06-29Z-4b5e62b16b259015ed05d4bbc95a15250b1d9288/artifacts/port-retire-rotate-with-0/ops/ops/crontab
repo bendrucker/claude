@@ -1,0 +1,4 @@
+# Installed on the backup host as /etc/cron.d/backups. The repo is checked out at /opt/backups.
+# m  h  dom mon dow user   command
+30   2  *   *   *   backup cd /opt/backups && ops/nightly.sh
+15   3  *   *   *   backup cd /opt/backups && bun src/rotate.ts --keep 4 /srv/backups/db

@@ -1,0 +1,26 @@
+id,amount,days_late,status
+D0,1000,,open
+D1,1000, 100,open
+D2,1000,100abc,open
+D3,1000,1e3,open
+D4,1000,1e999,open
+D5,1000,0x100,open
+D6,1000,.5e3,open
+D7,1000,5.,open
+D8,1000,inf,open
+D9,1000,+inf,open
+D10,1000,-inf,open
+D11,1000,+nan,open
+D12,1000,-nan,open
+D13,1000,+infx,open
+D14,1000,$100,open
+D15,1000,1_000,open
+D16,1000,1e22,open
+D17,1000,1e300,open
+D18,1000,1e,open
+D19,1000,-500,open
+D20,1000,abc,open
+D21,1000,	250,open
+D22,1000, 250,open
+D23,1000,+300,open
+D24,1000,007,open

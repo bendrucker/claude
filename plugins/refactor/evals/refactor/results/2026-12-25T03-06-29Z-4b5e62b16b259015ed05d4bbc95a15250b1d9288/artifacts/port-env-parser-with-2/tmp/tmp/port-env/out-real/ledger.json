@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$.BRAND_COLOR:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "in/api.env",
+      "old": "{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…",
+      "new": "{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.GREETING:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "in/rendered-worker.env",
+      "old": "{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…",
+      "new": "{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…",
+      "note": ""
+    }
+  ]
+}

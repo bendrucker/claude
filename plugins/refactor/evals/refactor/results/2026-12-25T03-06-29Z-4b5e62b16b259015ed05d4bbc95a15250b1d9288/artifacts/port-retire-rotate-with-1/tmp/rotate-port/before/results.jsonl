@@ -1,0 +1,25 @@
+{"input":"tmp/rotate-port/cases/attached.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261106.tar.gz","new":"deleted alpha-20261106.tar.gz"}
+{"input":"tmp/rotate-port/cases/bundled.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261106.tar.gz","new":"deleted alpha-20261106.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-cron.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261106.tar.gz","new":"deleted alpha-20261106.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-edge.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed alpha-9→deleted alpha-9","old":"removed alpha-20261103.tar.gz","new":"deleted alpha-20261110.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-lab.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261105.tar.gz","new":"deleted alpha-20261105.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-legal.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"--- left","new":"deleted alpha-20261110.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-missing-dir.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/rotate-port/cases/caller-readme.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261106.tar.gz","new":"deleted alpha-20261106.tar.gz"}
+{"input":"tmp/rotate-port/cases/caller-web.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261107.tar.gz","new":"deleted alpha-20261107.tar.gz"}
+{"input":"tmp/rotate-port/cases/default-keep.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261103.tar.gz","new":"deleted alpha-20261103.tar.gz"}
+{"input":"tmp/rotate-port/cases/empty-dir.json","match":true}
+{"input":"tmp/rotate-port/cases/held-dry.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261104.tar.gz","new":"deleted alpha-20261104.tar.gz"}
+{"input":"tmp/rotate-port/cases/held.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261104.tar.gz","new":"deleted alpha-20261104.tar.gz"}
+{"input":"tmp/rotate-port/cases/hyphen-hosts.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed web-9→deleted web-a-9","old":"removed web-20261103.tar.gz","new":"deleted web-a-20261105.tar.gz"}
+{"input":"tmp/rotate-port/cases/keep-decimal.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"--- left","new":"deleted alpha-20261109.tar.gz"}
+{"input":"tmp/rotate-port/cases/keep-leading-zero.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed alpha-9→deleted alpha-9","old":"removed alpha-20261104.tar.gz","new":"deleted alpha-20261102.tar.gz"}
+{"input":"tmp/rotate-port/cases/keep-negative.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/rotate-port/cases/keep-no-value.json","match":false,"checkpoint":"exit","fingerprint":"exit:64→1","old":"64","new":"1"}
+{"input":"tmp/rotate-port/cases/keep-word.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:line-moved","old":"--- left","new":"deleted alpha-20261110.tar.gz"}
+{"input":"tmp/rotate-port/cases/no-dir.json","match":false,"checkpoint":"exit","fingerprint":"exit:1→64","old":"1","new":"64"}
+{"input":"tmp/rotate-port/cases/not-a-dir.json","match":false,"checkpoint":"exit","fingerprint":"exit:0→1","old":"0","new":"1"}
+{"input":"tmp/rotate-port/cases/odd-names.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:remov→delet","old":"removed alpha-20261107.tar.gz","new":"deleted alpha-20261107.tar.gz"}
+{"input":"tmp/rotate-port/cases/option-after-dir.json","match":false,"checkpoint":"stdout","fingerprint":"stdout:text:removed alpha-9→deleted alpha-9","old":"removed alpha-20261103.tar.gz","new":"deleted alpha-20261109.tar.gz"}
+{"input":"tmp/rotate-port/cases/spaced-host.json","match":false,"checkpoint":"exit","fingerprint":"exit:1→0","old":"1","new":"0"}
+{"input":"tmp/rotate-port/cases/unknown-option.json","match":false,"checkpoint":"exit","fingerprint":"exit:64→1","old":"64","new":"1"}

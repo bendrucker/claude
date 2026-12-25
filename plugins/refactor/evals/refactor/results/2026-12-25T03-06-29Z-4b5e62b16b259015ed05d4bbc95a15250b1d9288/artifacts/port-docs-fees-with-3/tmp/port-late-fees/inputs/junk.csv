@@ -1,0 +1,11 @@
+id,amount,days_late,status
+A,abc,50,open
+B,100abc,50xyz,open
+C,$100,50,open
+D, 100 , 50 ,open
+E,	100,	50,open
+F,1e3,5e1,open
+G,0x64,50,open
+H,.5e3,+50,open
+I,100.,50.,open
+J,1e,50,open

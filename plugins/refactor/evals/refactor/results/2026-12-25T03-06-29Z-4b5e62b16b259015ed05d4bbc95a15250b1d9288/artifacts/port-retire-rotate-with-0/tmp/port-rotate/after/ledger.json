@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stderr:text:sh→ts",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 3,
+      "example": "tmp/port-rotate/cases/missing-dir",
+      "old": "rotate.sh: no such directory: nowhere",
+      "new": "rotate.ts: no such directory: nowhere",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:line-moved",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/flag-after-dir",
+      "old": "alpha-20261103.tar.gz",
+      "new": "alpha-20261101.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→usage: rotate.ts [--dry-run] [--keep <count>] <dir>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-rotate/cases/keep-missing-value",
+      "old": "/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …",
+      "new": "usage: rotate.ts [--dry-run] [--keep <count>] <dir>",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→rotate.ts: not a count: 9.9",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-fraction",
+      "old": "/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …",
+      "new": "rotate.ts: not a count: 1.5",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:number:removed alpha-9.tar.gz",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-octal",
+      "old": "removed alpha-20261103.tar.gz",
+      "new": "removed alpha-20261101.tar.gz",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→rotate.ts: not a count: abc",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/keep-word",
+      "old": "/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …",
+      "new": "rotate.ts: not a count: abc",
+      "note": ""
+    },
+    {
+      "fingerprint": "stderr:text:/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …→usage: rotate.ts [--dry-run] [--keep <count>",
+      "checkpoint": "stderr",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/no-args",
+      "old": "/srv/claude-eval/claude-eval-ZJpKAu/home/cwd/bin/rotate.sh: …",
+      "new": "usage: rotate.ts [--dry-run] [--keep <count>] <dir>",
+      "note": ""
+    },
+    {
+      "fingerprint": "exit:1→0",
+      "checkpoint": "exit",
+      "status": "open",
+      "count": 1,
+      "example": "tmp/port-rotate/cases/spaced-host",
+      "old": "1",
+      "new": "0",
+      "note": ""
+    }
+  ]
+}

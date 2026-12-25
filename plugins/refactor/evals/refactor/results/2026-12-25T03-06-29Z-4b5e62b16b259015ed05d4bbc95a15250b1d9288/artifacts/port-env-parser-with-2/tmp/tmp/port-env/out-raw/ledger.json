@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:json:$.CALLBACK_URL:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "in/api.env",
+      "old": "{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…",
+      "new": "{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.LOG_LEVEL:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "in/rendered-api.env",
+      "old": "{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"warn\",\n \"PUBLIC_URL\": \"htt…",
+      "new": "{\n \"PORT\": \"8080\",\n \"LOG_LEVEL\": \"info\",\n \"PUBLIC_URL\": \"htt…",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.POOL_SIZE:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "in/rendered-worker.env",
+      "old": "{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…",
+      "new": "{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"5\",\n \"SCHEDULE\": \"*/5 …",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:json:$.GREETING:value",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 1,
+      "example": "in/worker.env",
+      "old": "{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…",
+      "new": "{\n \"QUEUE\": \"default\",\n \"POOL_SIZE\": \"20\",\n \"SCHEDULE\": \"*/5…",
+      "note": ""
+    }
+  ]
+}

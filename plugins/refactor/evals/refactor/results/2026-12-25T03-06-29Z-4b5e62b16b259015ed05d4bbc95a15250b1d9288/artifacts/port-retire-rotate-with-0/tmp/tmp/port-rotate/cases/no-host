@@ -1,0 +1,2 @@
+files=(-20260101.tar.gz -20260102.tar.gz)
+args=(-k 1 backups)

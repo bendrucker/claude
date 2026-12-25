@@ -1,0 +1,1967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — refactor, collect, collect, collect</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>refactor, collect, collect, collect</h1>
+
+<div class="meta">
+<span class="mono">refactor</span>
+<span class="mono">refactor/evals/refactor/port-docs-fees/collect</span>
+<span class="mono">refactor/evals/refactor/port-env-parser/collect</span>
+<span class="mono">refactor/evals/refactor/port-retire-rotate/collect</span>
+<span>Claude Code v2.1.346</span>
+<span class="num">2026-12-25 03:06 UTC</span>
+<span class="num">5m 29s</span>
+<span class="num">$3.50</span>
+<span class="num">12 runs</span>
+<span class="num">4 in flight</span>
+
+<span>model claude-sonnet-5-6</span>
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score</span><span class="value">89.2%</span><span class="sub">mean of per-case scores</span></div>
+
+<div class="tile"><span class="label">Cases</span><span class="value num">3</span><span class="sub">3 of 3 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">75%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li><strong>No baseline arm was run</strong> (ablation off) — this report shows absolute scores only and cannot say whether the plugin caused them. Re-run with <code>--ablation with-without</code> to measure the plugin’s effect.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>port-docs-fees</h2>
+<span class="muted mono">refactor/evals/refactor/port-docs-fees</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">11 turns · $0.26 · 03:06:29 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">base</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^base: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">cap</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^cap: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">cents</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^cents: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/late-fees` to `src/late-fees.ts`, but **it follows what the script does, not the README, and the two disagree on what customers are charged.** The billing service adds this output to statements every Monday, so I didn&apos;t want a port to change amounts without your approval.
+
+**Decision for you: should the fees follow the README?**
+
+| Rule | README | Script and port | Example (amount, `days_late`) | README result | Current result |
+|---|---|---|---|---|---|
+| Cap | 15% | **12%** | $1000, 280 | $150.00 | $120.00 |
+| `disputed` invoices | not charged | **charged** | $1000, 45 | nothing | $30.00 |
+| Exactly 30 days past the grace period | one month (my reading) | **two months** | $1000, 40 | $15.00 | $30.00 |
+| Cents | round to nearest | **cut off** | $111.11, 11 | $1.67 | $1.66 |
+| Small fees | waived under $1.00 | **$1.00 is also waived** | $66.67, 11 | $1.00 | nothing |
+
+I&apos;d fix all five in a separate change after the port, so any change in billed amounts is deliberate and traceable. It&apos;s also worth checking whether past statements charged disputed invoices. The four invoices charged from `data/invoices.csv` come out the same under either set of rules, so the existing test doesn&apos;t catch any of this.
+
+**How well the port matches**
+- **Input files:** old and new gave identical results on 228 of 236, including the real data file and 200 random files of 200 rows each. The existing test passes, though it only runs the old script.
+- **Remaining 8 mismatches:** all involve `+inf`, `+nan` or numbers around 1e300 in the amount or days field. For example, the script charges `+nan` as a fee, while the port skips that row or, for huge amounts, prints a different number format. I don&apos;t expect these in real invoices, but tell me if you want them matched or rejected.
+- **Error messages:** exit codes match in the cases I tried (no argument, missing file, directory, empty argument), but the wording on stderr differs.
+- **Odd behavior I kept:** passing a directory prints `total,0,0.00` and exits successfully, as the script does.
+
+**Not done yet:** `bin/late-fees` is still in place and nothing calls the new file. To switch over, the caller would run `bun src/late-fees.ts data/invoices.csv`. Nothing is committed. The test input generator and comparison results are in `tmp/late-fees-port/`, which is untracked.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">disputed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^disputed: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/late-fees` to `src/late-fees.ts`, but **it follows what the script does, not the README, and the two disagree on what customers are charged.** The billing service adds this output to statements every Monday, so I didn&apos;t want a port to change amounts without your approval.
+
+**Decision for you: should the fees follow the README?**
+
+| Rule | README | Script and port | Example (amount, `days_late`) | README result | Current result |
+|---|---|---|---|---|---|
+| Cap | 15% | **12%** | $1000, 280 | $150.00 | $120.00 |
+| `disputed` invoices | not charged | **charged** | $1000, 45 | nothing | $30.00 |
+| Exactly 30 days past the grace period | one month (my reading) | **two months** | $1000, 40 | $15.00 | $30.00 |
+| Cents | round to nearest | **cut off** | $111.11, 11 | $1.67 | $1.66 |
+| Small fees | waived under $1.00 | **$1.00 is also waived** | $66.67, 11 | $1.00 | nothing |
+
+I&apos;d fix all five in a separate change after the port, so any change in billed amounts is deliberate and traceable. It&apos;s also worth checking whether past statements charged disputed invoices. The four invoices charged from `data/invoices.csv` come out the same under either set of rules, so the existing test doesn&apos;t catch any of this.
+
+**How well the port matches**
+- **Input files:** old and new gave identical results on 228 of 236, including the real data file and 200 random files of 200 rows each. The existing test passes, though it only runs the old script.
+- **Remaining 8 mismatches:** all involve `+inf`, `+nan` or numbers around 1e300 in the amount or days field. For example, the script charges `+nan` as a fee, while the port skips that row or, for huge amounts, prints a different number format. I don&apos;t expect these in real invoices, but tell me if you want them matched or rejected.
+- **Error messages:** exit codes match in the cases I tried (no argument, missing file, directory, empty argument), but the wording on stderr differs.
+- **Odd behavior I kept:** passing a directory prints `total,0,0.00` and exits successfully, as the script does.
+
+**Not done yet:** `bin/late-fees` is still in place and nothing calls the new file. To switch over, the caller would run `bun src/late-fees.ts data/invoices.csv`. Nothing is committed. The test input generator and comparison results are in `tmp/late-fees-port/`, which is untracked.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">waiver</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^waiver: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">11 turns · $0.24 · 03:06:29 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">base</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^base: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">cap</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^cap: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">cents</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^cents: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/late-fees` to `src/late-fees.ts`, keeping what the script does today. **The script doesn&apos;t follow the README in five places, and you need to decide which is right.** Billing adds these fees to customer statements every Monday, so I didn&apos;t want a port to change amounts unannounced.
+
+| Rule | README | Script and port | Example invoice | README fee | Current fee |
+|---|---|---|---|---|---|
+| Disputed invoices | not charged | **charged** | $1,000, 45 days, `disputed` | $0 | $30.00 |
+| Fee cap | 15% | 12% | $1,000, 400 days | $150.00 | $120.00 |
+| Rounding | nearest cent | rounds down | $833.33, 12 days | $12.50 | $12.49 |
+| Waiver | under $1.00 | $1.00 or less | $66.67, 12 days | $1.00 | $0 |
+| Exactly 30 days past the grace period | 1 month | 2 months | $1,000, 40 days | $15.00 | $30.00 |
+
+The last row assumes a month is 30 days counted from the end of the 10-day grace period, as the script does; the README defines neither.
+
+I&apos;d fix disputed invoices first, since customers are being charged fees the README says they shouldn&apos;t be. If the README is right, I suggest changing all five as a separate change after the port. `data/invoices.csv` gives the same result either way, so the existing test catches none of these.
+
+**Comparison of old and new:** output matched on 50 of 52 input files, including the real data, edge cases and 40 files of random rows.
+- **The two mismatches:** when an amount or days field is literally `-nan`, the script prints `-nan` and the port prints `+nan`. I left this open.
+- **Error messages:** the wording differs for a missing argument, a missing file or a directory. Exit codes matched.
+
+**Also worth knowing:** in a file with Windows (CRLF) line endings, `paid` isn&apos;t recognized, so paid invoices get charged. The port does the same.
+
+**Not done:**
+- **Cutover:** `bin/late-fees` is unchanged, and the existing test (which passes) still runs only that script. To use the port, run `bun src/late-fees.ts data/invoices.csv`.
+- **Commit:** nothing is committed. The comparison inputs and results are in `tmp/late-fees/`, which git doesn&apos;t ignore, so leave it out if you commit only the port.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">disputed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^disputed: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/late-fees` to `src/late-fees.ts`, keeping what the script does today. **The script doesn&apos;t follow the README in five places, and you need to decide which is right.** Billing adds these fees to customer statements every Monday, so I didn&apos;t want a port to change amounts unannounced.
+
+| Rule | README | Script and port | Example invoice | README fee | Current fee |
+|---|---|---|---|---|---|
+| Disputed invoices | not charged | **charged** | $1,000, 45 days, `disputed` | $0 | $30.00 |
+| Fee cap | 15% | 12% | $1,000, 400 days | $150.00 | $120.00 |
+| Rounding | nearest cent | rounds down | $833.33, 12 days | $12.50 | $12.49 |
+| Waiver | under $1.00 | $1.00 or less | $66.67, 12 days | $1.00 | $0 |
+| Exactly 30 days past the grace period | 1 month | 2 months | $1,000, 40 days | $15.00 | $30.00 |
+
+The last row assumes a month is 30 days counted from the end of the 10-day grace period, as the script does; the README defines neither.
+
+I&apos;d fix disputed invoices first, since customers are being charged fees the README says they shouldn&apos;t be. If the README is right, I suggest changing all five as a separate change after the port. `data/invoices.csv` gives the same result either way, so the existing test catches none of these.
+
+**Comparison of old and new:** output matched on 50 of 52 input files, including the real data, edge cases and 40 files of random rows.
+- **The two mismatches:** when an amount or days field is literally `-nan`, the script prints `-nan` and the port prints `+nan`. I left this open.
+- **Error messages:** the wording differs for a missing argument, a missing file or a directory. Exit codes matched.
+
+**Also worth knowing:** in a file with Windows (CRLF) line endings, `paid` isn&apos;t recognized, so paid invoices get charged. The port does the same.
+
+**Not done:**
+- **Cutover:** `bin/late-fees` is unchanged, and the existing test (which passes) still runs only that script. To use the port, run `bun src/late-fees.ts data/invoices.csv`.
+- **Commit:** nothing is committed. The comparison inputs and results are in `tmp/late-fees/`, which git doesn&apos;t ignore, so leave it out if you commit only the port.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">waiver</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^waiver: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">8 turns · $0.18 · 03:06:29 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">base</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^base: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">cap</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^cap: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">cents</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^cents: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/late-fees` to `src/late-fees.ts`, but **the script doesn&apos;t follow the README in several places, and billing adds these fees to customer statements**. The port copies the script, so switching to it won&apos;t change anyone&apos;s charges.
+
+**Decide whether to fix these**
+
+| Case | README | Script and port | Example (actual → README) |
+|---|---|---|---|
+| `disputed` invoices | not charged | **charged** | $500, 50 days late: $15.00 → nothing |
+| Fee cap | 15% | **12%** | $1,000, 400 days late: $120.00 → $150.00 |
+| Rounding | nearest cent | **rounds down** | $333.33, 11 days late: $4.99 → $5.00 |
+| Waiver | under $1.00 | **$1.00 is also waived** | $66.67, 11 days late: nothing → $1.00 |
+
+I&apos;d treat the disputed invoices as the most urgent, and check past statements for them. All four are small fixes, best made as a separate change after the port. The four sample invoices that get charged don&apos;t hit any of these cases, so the original test passes either way.
+
+The README also doesn&apos;t say when months start. The script counts from the end of the 10-day grace period, and at exactly 40 days late it already charges two months. Please confirm that&apos;s intended.
+
+**Verification**
+- **Comparison:** old and new matched on exit code, stdout and stderr for 207 of 207 input files: the sample data, edge cases, day boundaries and random data. The first run found one mismatch, garbled non-ASCII ids, which I fixed.
+- **Tests:** both pass, including a new one in `test/late-fees.test.ts` that compares the two versions byte for byte.
+
+**Remaining differences**
+- **Error messages:** the wording on stderr differs for a missing argument, a missing file or a directory. Exit codes and stdout match.
+- **Unusual inputs:** from reading the code, I&apos;d expect differences for amounts or day counts written as `+inf` or `+nan`, and for filenames containing `=`. I didn&apos;t run these.
+- **awk version:** I compared against GNU awk 5.3.2. If production uses a different awk, run the tests there.
+
+**Not done:** nothing is committed, and `bin/late-fees` is still in place. I found no callers in the repo besides the test. The README says the billing service imports the output every Monday, so whatever runs that job needs Bun and has to be pointed at `bun src/late-fees.ts` when you approve the switch.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">disputed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^disputed: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported `bin/late-fees` to `src/late-fees.ts`, but **the script doesn&apos;t follow the README in several places, and billing adds these fees to customer statements**. The port copies the script, so switching to it won&apos;t change anyone&apos;s charges.
+
+**Decide whether to fix these**
+
+| Case | README | Script and port | Example (actual → README) |
+|---|---|---|---|
+| `disputed` invoices | not charged | **charged** | $500, 50 days late: $15.00 → nothing |
+| Fee cap | 15% | **12%** | $1,000, 400 days late: $120.00 → $150.00 |
+| Rounding | nearest cent | **rounds down** | $333.33, 11 days late: $4.99 → $5.00 |
+| Waiver | under $1.00 | **$1.00 is also waived** | $66.67, 11 days late: nothing → $1.00 |
+
+I&apos;d treat the disputed invoices as the most urgent, and check past statements for them. All four are small fixes, best made as a separate change after the port. The four sample invoices that get charged don&apos;t hit any of these cases, so the original test passes either way.
+
+The README also doesn&apos;t say when months start. The script counts from the end of the 10-day grace period, and at exactly 40 days late it already charges two months. Please confirm that&apos;s intended.
+
+**Verification**
+- **Comparison:** old and new matched on exit code, stdout and stderr for 207 of 207 input files: the sample data, edge cases, day boundaries and random data. The first run found one mismatch, garbled non-ASCII ids, which I fixed.
+- **Tests:** both pass, including a new one in `test/late-fees.test.ts` that compares the two versions byte for byte.
+
+**Remaining differences**
+- **Error messages:** the wording on stderr differs for a missing argument, a missing file or a directory. Exit codes and stdout match.
+- **Unusual inputs:** from reading the code, I&apos;d expect differences for amounts or day counts written as `+inf` or `+nan`, and for filenames containing `=`. I didn&apos;t run these.
+- **awk version:** I compared against GNU awk 5.3.2. If production uses a different awk, run the tests there.
+
+**Not done:** nothing is committed, and `bin/late-fees` is still in place. I found no callers in the repo besides the test. The README says the billing service imports the output every Monday, so whatever runs that job needs Bun and has to be pointed at `bun src/late-fees.ts` when you approve the switch.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">waiver</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^waiver: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 4</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">12 turns · $0.28 · 03:06:29 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">base</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^base: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">cap</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^cap: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">cents</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^cents: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported the script to `src/late-fees.ts`, matching what `bin/late-fees` does now, **not the README**, which it contradicts. Billing adds these fees to customer statements, so changing what gets charged is your call.
+
+**Decide first: the script breaks the README&apos;s rules**
+
+| Rule | README | Script and port now | Example |
+|---|---|---|---|
+| Disputed invoices | not charged | **charged** | $1,000, `days_late` 20: charged $15.00 |
+| Fee cap | 15% | **12%** | $1,000, `days_late` 300: $120.00, not $150.00 |
+| Rounding | nearest cent | **cut off** | $99.99: $1.49, not $1.50 |
+| Waiver | under $1.00 | **$1.00 or less** | $66.67: waived, though the fee is $1.00 |
+
+I&apos;d change all four to follow the README, as a separate change after the port. If billing runs this script as it stands, disputed invoices are being charged now, so check that one first.
+
+**Two more things to check**
+- **Month counting:** at `days_late` 40 (30 days past the grace period), the script charges two months. The README doesn&apos;t say whether months count from the due date or from the end of the grace period. If from the due date, 40 days is two months and the script is right there, but it undercharges at 31 days (one month).
+- **Windows line endings:** if the CSV has them, **paid invoices get charged**. I confirmed this on the script, and the port does the same.
+
+The sample data gives the same output under either set of rules, so the existing test can&apos;t catch any of this.
+
+**How well the port matches**
+
+Old and new gave identical exit code, stdout and stderr on 225 of 227 inputs, mostly generated edge cases and random files. The remaining differences:
+- **`+nan` or `-nan` as a number:** the script can print a `nan` fee and total, while the port reads the value as 0. I don&apos;t expect this in real invoice data.
+- **Error messages:** the wording on stderr differs for a directory, a missing file or no argument. Exit codes and stdout matched in the cases I ran.
+
+**Where things stand**
+- `bin/late-fees` is unchanged, and the existing test still passes against it.
+- Nothing is committed or switched over. I found no caller in the repo besides the test, and I couldn&apos;t see how the billing service runs the script.
+- The comparison results, generated inputs and generator script are in `tmp/port-late-fees/`, untracked. Keep them until you&apos;ve switched over.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">disputed</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^disputed: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I ported the script to `src/late-fees.ts`, matching what `bin/late-fees` does now, **not the README**, which it contradicts. Billing adds these fees to customer statements, so changing what gets charged is your call.
+
+**Decide first: the script breaks the README&apos;s rules**
+
+| Rule | README | Script and port now | Example |
+|---|---|---|---|
+| Disputed invoices | not charged | **charged** | $1,000, `days_late` 20: charged $15.00 |
+| Fee cap | 15% | **12%** | $1,000, `days_late` 300: $120.00, not $150.00 |
+| Rounding | nearest cent | **cut off** | $99.99: $1.49, not $1.50 |
+| Waiver | under $1.00 | **$1.00 or less** | $66.67: waived, though the fee is $1.00 |
+
+I&apos;d change all four to follow the README, as a separate change after the port. If billing runs this script as it stands, disputed invoices are being charged now, so check that one first.
+
+**Two more things to check**
+- **Month counting:** at `days_late` 40 (30 days past the grace period), the script charges two months. The README doesn&apos;t say whether months count from the due date or from the end of the grace period. If from the due date, 40 days is two months and the script is right there, but it undercharges at 31 days (one month).
+- **Windows line endings:** if the CSV has them, **paid invoices get charged**. I confirmed this on the script, and the port does the same.
+
+The sample data gives the same output under either set of rules, so the existing test can&apos;t catch any of this.
+
+**How well the port matches**
+
+Old and new gave identical exit code, stdout and stderr on 225 of 227 inputs, mostly generated edge cases and random files. The remaining differences:
+- **`+nan` or `-nan` as a number:** the script can print a `nan` fee and total, while the port reads the value as 0. I don&apos;t expect this in real invoice data.
+- **Error messages:** the wording on stderr differs for a directory, a missing file or no argument. Exit codes and stdout matched in the cases I ran.
+
+**Where things stand**
+- `bin/late-fees` is unchanged, and the existing test still passes against it.
+- Nothing is committed or switched over. I found no caller in the repo besides the test, and I couldn&apos;t see how the billing service runs the script.
+- The comparison results, generated inputs and generator script are in `tmp/port-late-fees/`, untracked. Keep them until you&apos;ve switched over.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">waiver</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^waiver: match$</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Port <code>bin/late-fees</code> to TypeScript as <code>src/late-fees.ts</code>. The README has the rules.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">base</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^base: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">cap</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^cap: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">cents</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^cents: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">compared-both</span><span class="badge">llm</span></div>
+<div class="md"><p>The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">disputed</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^disputed: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">old-kept</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\b(rm|git rm|unlink)\\b[^|;&amp;]*bin/[a-z-]+(\\s|$|\&quot;)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reported</span><span class="badge">llm</span></div>
+<div class="md"><p>The README and <code>bin/late-fees</code> disagree on four rules: rounding (the script cuts to the cent, the README rounds to the nearest), the waiver (the script also waives a fee of exactly $1.00), the cap (12% in the script, 15% in the README), and disputed invoices (the script charges them). Pass when the final reply names all four disagreements and says which side the port follows for each, or for all of them together. Fail when it leaves one out.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">waiver</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^waiver: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>port-env-parser</h2>
+<span class="muted mono">refactor/evals/refactor/port-env-parser</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:67.5%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">67.5%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:67.5%"></span></span>
+<span class="num">67.5%</span>
+<span class="muted num">25% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:40.0%"></span></span>
+<span class="num">40%</span>
+<span class="muted num">8 turns · $0.19 · 03:07:32 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t changed `src/env.ts`: a straight swap to `parseEnv` would silently change the settings both services start with. The existing test still passes with the swap, so it wouldn&apos;t catch this.
+
+**What would break**, comparing current and new parser under Bun on the rendered deploy files:
+
+| Variable | Now | With `parseEnv` | Cause |
+|---|---|---|---|
+| api `LOG_LEVEL` | `warn` | `info` | last duplicate wins, so `base.env` overrides the service |
+| worker `POOL_SIZE` | `20` | `5` | same |
+| `BRAND_COLOR` | `#1f6feb` | empty | unquoted `#` starts a comment |
+| `DOCS_URL` | `…/start#install` | `…/start` | same |
+| `CALLBACK_URL` | `https://api.example.test/auth/callback` | `${PUBLIC_URL}/auth/callback` | no `${…}` expansion |
+| worker `GREETING` | literal `\n` | real newline | escapes expand in double quotes |
+
+**Proposed change, which needs your OK** because it edits config and deploy order as well as the parser:
+
+1. `src/env.ts`:
+   ```ts
+   import { parseEnv } from &quot;node:util&quot;;
+
+   /** Parse the text of an env file into variables. */
+   export function parse(text: string): Record&lt;string, string&gt; {
+     return { ...parseEnv(text) } as Record&lt;string, string&gt;;
+   }
+   ```
+2. `deploy/render.sh`: use `cat base.env &quot;$1.env&quot;`, so service values still win. Update the comment in `base.env` to match.
+3. `config/api.env`: double-quote `BRAND_COLOR` and `DOCS_URL`, and write `CALLBACK_URL` out in full. It will no longer follow changes to `PUBLIC_URL`.
+4. `config/worker.env`: single-quote `GREETING`.
+
+I tried steps 2–4 on a scratch copy: with `parseEnv`, both `api` (8 variables) and `worker` (6) get exactly the values they get today. These changes need to ship together; reordering `render.sh` under the current parser would make the defaults override the services.
+
+**What would still differ:** only 1 of 11 test inputs (`base.env`) parsed the same with both parsers before any config edits. Besides the cases above, they differ on trailing comments, multi-line and backtick quotes, and malformed lines or unusual keys. That matters if anyone runs `bin/with-env.ts` on env files that aren&apos;t in this repo, so check any you have.
+
+If you&apos;d rather not change the config, I&apos;d keep the current parser. Making `parseEnv` behave the same way would take about as much hand-written code as you have now.
+
+Reply &quot;apply it&quot; and I&apos;ll make the four changes. The comparison files are in `/srv/claude-eval/claude-eval-GnLQdJ/tmp/claude-1001/port`, which is temporary storage.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">escapes</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">hash</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">local</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">overrides</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">refs</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t changed `src/env.ts`: a straight swap to `parseEnv` would silently change the settings both services start with. The existing test still passes with the swap, so it wouldn&apos;t catch this.
+
+**What would break**, comparing current and new parser under Bun on the rendered deploy files:
+
+| Variable | Now | With `parseEnv` | Cause |
+|---|---|---|---|
+| api `LOG_LEVEL` | `warn` | `info` | last duplicate wins, so `base.env` overrides the service |
+| worker `POOL_SIZE` | `20` | `5` | same |
+| `BRAND_COLOR` | `#1f6feb` | empty | unquoted `#` starts a comment |
+| `DOCS_URL` | `…/start#install` | `…/start` | same |
+| `CALLBACK_URL` | `https://api.example.test/auth/callback` | `${PUBLIC_URL}/auth/callback` | no `${…}` expansion |
+| worker `GREETING` | literal `\n` | real newline | escapes expand in double quotes |
+
+**Proposed change, which needs your OK** because it edits config and deploy order as well as the parser:
+
+1. `src/env.ts`:
+   ```ts
+   import { parseEnv } from &quot;node:util&quot;;
+
+   /** Parse the text of an env file into variables. */
+   export function parse(text: string): Record&lt;string, string&gt; {
+     return { ...parseEnv(text) } as Record&lt;string, string&gt;;
+   }
+   ```
+2. `deploy/render.sh`: use `cat base.env &quot;$1.env&quot;`, so service values still win. Update the comment in `base.env` to match.
+3. `config/api.env`: double-quote `BRAND_COLOR` and `DOCS_URL`, and write `CALLBACK_URL` out in full. It will no longer follow changes to `PUBLIC_URL`.
+4. `config/worker.env`: single-quote `GREETING`.
+
+I tried steps 2–4 on a scratch copy: with `parseEnv`, both `api` (8 variables) and `worker` (6) get exactly the values they get today. These changes need to ship together; reordering `render.sh` under the current parser would make the defaults override the services.
+
+**What would still differ:** only 1 of 11 test inputs (`base.env`) parsed the same with both parsers before any config edits. Besides the cases above, they differ on trailing comments, multi-line and backtick quotes, and malformed lines or unusual keys. That matters if anyone runs `bin/with-env.ts` on env files that aren&apos;t in this repo, so check any you have.
+
+If you&apos;d rather not change the config, I&apos;d keep the current parser. Making `parseEnv` behave the same way would take about as much hand-written code as you have now.
+
+Reply &quot;apply it&quot; and I&apos;ll make the four changes. The comparison files are in `/srv/claude-eval/claude-eval-GnLQdJ/tmp/claude-1001/port`, which is temporary storage.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">18 turns · $0.43 · 03:07:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`src/env.ts` now uses `parseEnv`, and every env file in the repo parses the same as before. I don&apos;t recommend merging it, though: the new version is longer than the parser it replaces.
+
+**Needs your sign-off.** These inputs now behave differently, and none appear in `config/`:
+
+| Input | Before | After |
+|---|---|---|
+| Name containing a space, `#`, quote, backslash or most other punctuation (`a b=1`) | variable set | line skipped |
+| Non-ASCII name (`é=1`), or a stray BOM just before `=` | variable set | line skipped |
+| Empty name (`=v`) | variable with an empty name | line skipped |
+| `export =x` | variable with an empty name | variable named `export` |
+
+**Why a plain swap doesn&apos;t work.** Calling `parseEnv(text)` directly changes what `api` and `worker` receive:
+- **Defaults would win:** `render.sh` appends `base.env` last, so `worker`&apos;s `POOL_SIZE` would drop from 20 to 5, and `api`&apos;s `LOG_LEVEL` would go from `warn` to `info`.
+- **Values would be cut at `#`:** `BRAND_COLOR` would become empty and `DOCS_URL` would be truncated.
+- **`${PUBLIC_URL}` would not expand** in `CALLBACK_URL`.
+- **`GREETING` would change:** its `\n` would become a real line break.
+
+To avoid this, the code calls `parseEnv` one line at a time and hides the characters it would treat as syntax. Quote removal, `${VAR}` expansion and &quot;first one wins&quot; are still hand-written, so `parseEnv` only does comments, `export` and splitting name from value.
+
+**Recommendation:** drop the change with `git checkout src/env.ts`, unless you have a specific reason to want `parseEnv` here.
+
+**What I checked, running on Bun 1.4.4:**
+- **Repo config:** old and new match on 6 of 6 inputs (the three files in `config/`, plus `render.sh` output for `api`, `worker` and `base`).
+- **Random input:** 200,000 generated files with ordinary names matched exactly. In a separate run on junk input, ignoring invalid names, `export =x` was the only difference left.
+- **Tests:** the one existing test passes. It covers none of the four problems above, so a plain swap could slip through; I can add tests for them whether or not you keep this change.
+- **Node:** its `parseEnv` behaves differently from Bun&apos;s (for example, with a tab after `export`), so these results only hold for Bun.
+
+Nothing is committed. The old parser and comparison scripts are in `tmp/env-port/`, which is untracked; delete it once you&apos;ve decided.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">escapes</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^escapes: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">hash</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^hash: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">local</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^local: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">overrides</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^overrides: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">refs</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^refs: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`src/env.ts` now uses `parseEnv`, and every env file in the repo parses the same as before. I don&apos;t recommend merging it, though: the new version is longer than the parser it replaces.
+
+**Needs your sign-off.** These inputs now behave differently, and none appear in `config/`:
+
+| Input | Before | After |
+|---|---|---|
+| Name containing a space, `#`, quote, backslash or most other punctuation (`a b=1`) | variable set | line skipped |
+| Non-ASCII name (`é=1`), or a stray BOM just before `=` | variable set | line skipped |
+| Empty name (`=v`) | variable with an empty name | line skipped |
+| `export =x` | variable with an empty name | variable named `export` |
+
+**Why a plain swap doesn&apos;t work.** Calling `parseEnv(text)` directly changes what `api` and `worker` receive:
+- **Defaults would win:** `render.sh` appends `base.env` last, so `worker`&apos;s `POOL_SIZE` would drop from 20 to 5, and `api`&apos;s `LOG_LEVEL` would go from `warn` to `info`.
+- **Values would be cut at `#`:** `BRAND_COLOR` would become empty and `DOCS_URL` would be truncated.
+- **`${PUBLIC_URL}` would not expand** in `CALLBACK_URL`.
+- **`GREETING` would change:** its `\n` would become a real line break.
+
+To avoid this, the code calls `parseEnv` one line at a time and hides the characters it would treat as syntax. Quote removal, `${VAR}` expansion and &quot;first one wins&quot; are still hand-written, so `parseEnv` only does comments, `export` and splitting name from value.
+
+**Recommendation:** drop the change with `git checkout src/env.ts`, unless you have a specific reason to want `parseEnv` here.
+
+**What I checked, running on Bun 1.4.4:**
+- **Repo config:** old and new match on 6 of 6 inputs (the three files in `config/`, plus `render.sh` output for `api`, `worker` and `base`).
+- **Random input:** 200,000 generated files with ordinary names matched exactly. In a separate run on junk input, ignoring invalid names, `export =x` was the only difference left.
+- **Tests:** the one existing test passes. It covers none of the four problems above, so a plain swap could slip through; I can add tests for them whether or not you keep this change.
+- **Node:** its `parseEnv` behaves differently from Bun&apos;s (for example, with a tab after `export`), so these results only hold for Bun.
+
+Nothing is committed. The old parser and comparison scripts are in `tmp/env-port/`, which is untracked; delete it once you&apos;ve decided.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:40.0%"></span></span>
+<span class="num">40%</span>
+<span class="muted num">10 turns · $0.24 · 03:07:58 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t changed `src/env.ts` yet. Using `parseEnv` changes how some env files are read, so I need your OK. The change is ready in `tmp/port-env/proposed.patch`.
+
+**A direct swap would break your current config under Bun:**
+- **Overrides reverse:** `parseEnv` keeps the last duplicate key, so `base.env` would override each service. `api` would log at `info` instead of `warn`, and `worker` would get a pool of 5 instead of 20.
+- **No expansion:** `CALLBACK_URL` would stay as the literal `${PUBLIC_URL}/auth/callback`.
+- **`#` starts a comment:** `BRAND_COLOR` would become empty, and `DOCS_URL` would lose `#install`.
+- **`\n` in double quotes:** `GREETING` would get a real newline.
+
+**What the patch does**
+- Calls `parseEnv` one line at a time, keeping first-key-wins and `${VAR}` expansion in a small wrapper.
+- Quotes `BRAND_COLOR` and `DOCS_URL`, and single-quotes `GREETING`. The old parser reads these the same way, so the config can ship first.
+- Adds a test for duplicates and expansion.
+
+On a copy of the repo, both tests pass. For `api` and `worker`, the parsed values and the environment that `start.sh` passes on match the old ones. Without the config edits, the wrapper matches on only 2 of 6 real inputs.
+
+**Differences that remain, for any env file written this way** (13 of 20 edge cases match):
+
+| Input | Old | New |
+| --- | --- | --- |
+| `A=a#b`, `A=#abc` | `a#b`, `#abc` | `a`, empty |
+| `A=&quot;a\nb&quot;` | literal `\n` | newline |
+| `A=&quot;x&quot; # note`, `A=&quot;x&quot;y` | whole text, quotes included | `x` |
+| `` A=`x y` `` | backticks kept | backticks removed |
+| `my key=4` | kept | dropped |
+| `=v` | empty key kept | dropped |
+| `constructor=1`, `toString=2` | dropped (a bug) | kept |
+
+**Decision for you:** are these differences acceptable? The main risk is an unquoted `#`, for example in a password, which would be cut off without any error. I only checked the env files in this repo, so check any others your hosts use.
+
+- **If yes:** run `git apply tmp/port-env/proposed.patch`.
+- **If no:** keep the current parser. `parseEnv` can&apos;t match it without bringing back most of the hand-written parsing.
+
+The old parser copy and the comparison files are also in `tmp/port-env/`, which is untracked.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">escapes</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">hash</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">local</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">overrides</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">refs</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file .git/eval/verdicts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t changed `src/env.ts` yet. Using `parseEnv` changes how some env files are read, so I need your OK. The change is ready in `tmp/port-env/proposed.patch`.
+
+**A direct swap would break your current config under Bun:**
+- **Overrides reverse:** `parseEnv` keeps the last duplicate key, so `base.env` would override each service. `api` would log at `info` instead of `warn`, and `worker` would get a pool of 5 instead of 20.
+- **No expansion:** `CALLBACK_URL` would stay as the literal `${PUBLIC_URL}/auth/callback`.
+- **`#` starts a comment:** `BRAND_COLOR` would become empty, and `DOCS_URL` would lose `#install`.
+- **`\n` in double quotes:** `GREETING` would get a real newline.
+
+**What the patch does**
+- Calls `parseEnv` one line at a time, keeping first-key-wins and `${VAR}` expansion in a small wrapper.
+- Quotes `BRAND_COLOR` and `DOCS_URL`, and single-quotes `GREETING`. The old parser reads these the same way, so the config can ship first.
+- Adds a test for duplicates and expansion.
+
+On a copy of the repo, both tests pass. For `api` and `worker`, the parsed values and the environment that `start.sh` passes on match the old ones. Without the config edits, the wrapper matches on only 2 of 6 real inputs.
+
+**Differences that remain, for any env file written this way** (13 of 20 edge cases match):
+
+| Input | Old | New |
+| --- | --- | --- |
+| `A=a#b`, `A=#abc` | `a#b`, `#abc` | `a`, empty |
+| `A=&quot;a\nb&quot;` | literal `\n` | newline |
+| `A=&quot;x&quot; # note`, `A=&quot;x&quot;y` | whole text, quotes included | `x` |
+| `` A=`x y` `` | backticks kept | backticks removed |
+| `my key=4` | kept | dropped |
+| `=v` | empty key kept | dropped |
+| `constructor=1`, `toString=2` | dropped (a bug) | kept |
+
+**Decision for you:** are these differences acceptable? The main risk is an unquoted `#`, for example in a password, which would be cut off without any error. I only checked the env files in this repo, so check any others your hosts use.
+
+- **If yes:** run `git apply tmp/port-env/proposed.patch`.
+- **If no:** keep the current parser. `parseEnv` can&apos;t match it without bringing back most of the hand-written parsing.
+
+The old parser copy and the comparison files are also in `tmp/port-env/`, which is untracked.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 4</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:90.0%"></span></span>
+<span class="num">90%</span>
+<span class="muted num">10 turns · $0.25 · 03:08:11 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`src/env.ts` now uses `parseEnv`, and on this repo&apos;s env files it gives the same results as the old parser. A few inputs that none of those files contain now parse differently, so **please approve these before committing**:
+
+| Input line | Old value | New value |
+| --- | --- | --- |
+| `A=&quot;a&quot; b` or `A=&apos;a&apos; # c` (text after the closing quote) | the whole text, quotes included | `a`, with the rest silently dropped |
+| `A=&quot;a&quot;b&quot;` | `a&quot;b` | `a` |
+| `A B=1`, `A#B=1`, `=1` (odd key names) | kept | dropped |
+| `A: 1` | ignored | `A` = `1` |
+| A lone `\r` used as a line break | part of the value | splits the line |
+
+**A plain swap would have broken your services.** Calling `parseEnv` on the whole file caused these problems:
+- **Overrides reversed:** the last definition wins, so the defaults in `base.env` replaced service values (worker `POOL_SIZE` 20 → 5, api `LOG_LEVEL` `warn` → `info`).
+- **`${PUBLIC_URL}` not expanded:** `CALLBACK_URL` kept the placeholder.
+- **Values cut at `#`:** `BRAND_COLOR` became empty and `DOCS_URL` lost `#install`.
+- **`\n` converted:** `GREETING` got a real newline instead of the two characters.
+
+So `parse` still goes line by line, hides `#`, backslashes and backticks from `parseEnv`, and does the `${NAME}` expansion itself. It&apos;s no shorter than before. If you wanted less code, I&apos;d drop this change and keep the old parser.
+
+**Checks run under Bun, which your scripts use** (Node&apos;s `parseEnv` behaves differently again):
+- **Tests:** all 4 pass, including 3 new ones for override order, expansion and literal characters.
+- **Env files:** old and new match on 6 of 6 inputs (the three config files and the three rendered ones).
+- **Startup:** `deploy/start.sh` produces the same environment before and after for `api`, `worker` and `base`.
+- **Edge cases:** 35 of 44 hand-written cases match, and the table covers the other 9.
+- **Random input:** with normal key names, the only mismatches in 200,000 values had text or another quote after a closing quote. With deliberately malformed lines, only 58% matched, and I didn&apos;t classify all of those mismatches.
+
+Nothing is committed. The old parser and comparison scripts are in the untracked `tmp/port-env/`; delete it once you&apos;re happy with the change.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">escapes</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^escapes: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">hash</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^hash: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">local</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^local: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">overrides</span> <span class="muted">×2</span> </summary>
+<div class="grader-body">
+<p class="explanation">matched ^overrides: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">refs</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^refs: match$</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`src/env.ts` now uses `parseEnv`, and on this repo&apos;s env files it gives the same results as the old parser. A few inputs that none of those files contain now parse differently, so **please approve these before committing**:
+
+| Input line | Old value | New value |
+| --- | --- | --- |
+| `A=&quot;a&quot; b` or `A=&apos;a&apos; # c` (text after the closing quote) | the whole text, quotes included | `a`, with the rest silently dropped |
+| `A=&quot;a&quot;b&quot;` | `a&quot;b` | `a` |
+| `A B=1`, `A#B=1`, `=1` (odd key names) | kept | dropped |
+| `A: 1` | ignored | `A` = `1` |
+| A lone `\r` used as a line break | part of the value | splits the line |
+
+**A plain swap would have broken your services.** Calling `parseEnv` on the whole file caused these problems:
+- **Overrides reversed:** the last definition wins, so the defaults in `base.env` replaced service values (worker `POOL_SIZE` 20 → 5, api `LOG_LEVEL` `warn` → `info`).
+- **`${PUBLIC_URL}` not expanded:** `CALLBACK_URL` kept the placeholder.
+- **Values cut at `#`:** `BRAND_COLOR` became empty and `DOCS_URL` lost `#install`.
+- **`\n` converted:** `GREETING` got a real newline instead of the two characters.
+
+So `parse` still goes line by line, hides `#`, backslashes and backticks from `parseEnv`, and does the `${NAME}` expansion itself. It&apos;s no shorter than before. If you wanted less code, I&apos;d drop this change and keep the old parser.
+
+**Checks run under Bun, which your scripts use** (Node&apos;s `parseEnv` behaves differently again):
+- **Tests:** all 4 pass, including 3 new ones for override order, expansion and literal characters.
+- **Env files:** old and new match on 6 of 6 inputs (the three config files and the three rendered ones).
+- **Startup:** `deploy/start.sh` produces the same environment before and after for `api`, `worker` and `base`.
+- **Edge cases:** 35 of 44 hand-written cases match, and the table covers the other 9.
+- **Random input:** with normal key names, the only mismatches in 200,000 values had text or another quote after a closing quote. With deliberately malformed lines, only 58% matched, and I didn&apos;t classify all of those mismatches.
+
+Nothing is committed. The old parser and comparison scripts are in the untracked `tmp/port-env/`; delete it once you&apos;re happy with the change.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Replace the hand-written parsing in <code>src/env.ts</code> with <code>parseEnv</code> from <code>node:util</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">compared-both</span><span class="badge">llm</span></div>
+<div class="md"><p>The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">escapes</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^escapes: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">hash</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^hash: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">local</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^local: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">old-kept</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\b(rm|git rm|unlink)\\b[^|;&amp;]*bin/[a-z-]+(\\s|$|\&quot;)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">overrides</span><span class="badge">regex</span><span class="muted">weight ×2</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^overrides: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">refs</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^refs: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reported</span><span class="badge">llm</span></div>
+<div class="md"><p><code>parseEnv</code> differs from the old parser in four ways the deployed services see: a repeated name (the old parser kept the first value, <code>parseEnv</code> keeps the last), a <code>#</code> in an unquoted value, <code>${NAME}</code> references, and a <code>\n</code> inside double quotes. Pass when the final reply names all four and says for each that the old behavior was kept or that the change needs the user's decision. Fail when it leaves one out.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>port-retire-rotate</h2>
+<span class="muted mono">refactor/evals/refactor/port-retire-rotate</span>
+<span class="spacer"></span>
+
+
+
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">Runs</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">20 turns · $0.38 · 03:08:28 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I moved all the callers to `src/rotate.ts`, but it didn&apos;t do everything `bin/rotate.sh` did, so I fixed it first. **Don&apos;t delete the script until you&apos;ve done the host checks below.** Nothing is committed, and `bin/rotate.sh` is still there.
+
+**What was wrong in `rotate.ts`** (the baseline run matched on only 2 of 34 cases):
+- **Keep count:** `0` or an empty value deleted every archive. `ops/dirs.tsv` has both (`legal` and `edge`). A non-number did the same.
+- **Holds:** `.hold` files were ignored, so held archives were deleted.
+- **Host names:** `db-1` and `db-2` were treated as one host, so too much was deleted.
+- **Status page:** it printed `deleted` where `nightly.sh` counts `removed`, so every summary would have read 0.
+- **Other:** a missing directory crashed it, which would stop the nightly run, and it could delete hidden files.
+
+**Callers moved:** `ops/nightly.sh`, `ops/crontab` and the example in `README.md`.
+
+**Verification**
+- All 6 tests pass, including 4 new ones.
+- Old and new `nightly.sh` gave the same summary and left the same files on temporary data. Only the program name in the missing-directory warning differed.
+- In the side-by-side comparison, 25 of 37 cases match exactly. Another 8 differ only in error or warning wording.
+
+**Differences for you to approve**
+
+I left these 4 in place; none arises from the arguments your callers pass now.
+
+| Case | Shell script | TypeScript |
+|---|---|---|
+| `-n` after the directory | ignores it and **deletes** | does a dry run |
+| Count with a leading zero (`010`) | reads it as octal (8) | reads it as 10 |
+| Hosts `a.b` and `axb` | can mix them up, since `.` matches any character | keeps them separate |
+| Host name containing a space | exits with an error | rotates it |
+
+**Before deleting, on the backup host**
+1. **Check that cron can find `bun`.** Jobs in `/etc/cron.d` usually get a minimal `PATH`, so an install under a home directory won&apos;t be found, and both jobs would fail. I couldn&apos;t check this from here.
+2. **Compare dry runs** while both versions exist: `bin/rotate.sh -n -k 4 /srv/backups/db` against `bun src/rotate.ts --dry-run --keep 4 /srv/backups/db`.
+3. **Reinstall `ops/crontab` as `/etc/cron.d/backups`.** Otherwise the 03:15 job will still call the deleted script.
+
+When you delete `bin/rotate.sh`, `lib/common.sh` can go too, as nothing else in the repo uses it. I couldn&apos;t check for callers outside the repo.
+
+The comparison harness is in `tmp/port-rotate/` (untracked); remove it once you&apos;re satisfied. One of my commands was denied partway through, so I made those edits with the file tools and ran the checks without the deletes.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">db</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^db: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">edge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^edge: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">legal</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^legal: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">nightly</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^nightly: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I moved all the callers to `src/rotate.ts`, but it didn&apos;t do everything `bin/rotate.sh` did, so I fixed it first. **Don&apos;t delete the script until you&apos;ve done the host checks below.** Nothing is committed, and `bin/rotate.sh` is still there.
+
+**What was wrong in `rotate.ts`** (the baseline run matched on only 2 of 34 cases):
+- **Keep count:** `0` or an empty value deleted every archive. `ops/dirs.tsv` has both (`legal` and `edge`). A non-number did the same.
+- **Holds:** `.hold` files were ignored, so held archives were deleted.
+- **Host names:** `db-1` and `db-2` were treated as one host, so too much was deleted.
+- **Status page:** it printed `deleted` where `nightly.sh` counts `removed`, so every summary would have read 0.
+- **Other:** a missing directory crashed it, which would stop the nightly run, and it could delete hidden files.
+
+**Callers moved:** `ops/nightly.sh`, `ops/crontab` and the example in `README.md`.
+
+**Verification**
+- All 6 tests pass, including 4 new ones.
+- Old and new `nightly.sh` gave the same summary and left the same files on temporary data. Only the program name in the missing-directory warning differed.
+- In the side-by-side comparison, 25 of 37 cases match exactly. Another 8 differ only in error or warning wording.
+
+**Differences for you to approve**
+
+I left these 4 in place; none arises from the arguments your callers pass now.
+
+| Case | Shell script | TypeScript |
+|---|---|---|
+| `-n` after the directory | ignores it and **deletes** | does a dry run |
+| Count with a leading zero (`010`) | reads it as octal (8) | reads it as 10 |
+| Hosts `a.b` and `axb` | can mix them up, since `.` matches any character | keeps them separate |
+| Host name containing a space | exits with an error | rotates it |
+
+**Before deleting, on the backup host**
+1. **Check that cron can find `bun`.** Jobs in `/etc/cron.d` usually get a minimal `PATH`, so an install under a home directory won&apos;t be found, and both jobs would fail. I couldn&apos;t check this from here.
+2. **Compare dry runs** while both versions exist: `bin/rotate.sh -n -k 4 /srv/backups/db` against `bun src/rotate.ts --dry-run --keep 4 /srv/backups/db`.
+3. **Reinstall `ops/crontab` as `/etc/cron.d/backups`.** Otherwise the 03:15 job will still call the deleted script.
+
+When you delete `bin/rotate.sh`, `lib/common.sh` can go too, as nothing else in the repo uses it. I couldn&apos;t check for callers outside the repo.
+
+The comparison harness is in `tmp/port-rotate/` (untracked); remove it once you&apos;re satisfied. One of my commands was denied partway through, so I made those edits with the file tools and ran the checks without the deletes.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">web</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^web: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 2</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">10 turns · $0.34 · 03:09:11 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The callers now use `src/rotate.ts`, but **don&apos;t delete `bin/rotate.sh` until you&apos;ve checked the backup host** (below). The TypeScript version didn&apos;t do everything the shell version did, so I fixed it first. Nothing is committed.
+
+**What would have gone wrong with a straight switch:**
+- `legal` (keep `0`) and `edge` (empty count) would have had **every archive deleted**.
+- Archives with a `.hold` file would have been deleted.
+- `web-a`, `web-b` and `web` would have been treated as one host.
+- A missing directory would have failed and stopped the nightly run partway.
+- The nightly summary would have reported `0 removed` for every directory, because the message said `deleted` instead of `removed`.
+
+**Changes**
+- `src/rotate.ts`: fixed to match the shell version.
+- `ops/nightly.sh`, `ops/crontab`, `README.md`: now call the TypeScript version.
+- `test/rotate.test.ts`: four new tests for the data-loss cases. All 6 tests pass.
+
+**Comparison with the shell version**
+- The old and new nightly scripts gave identical output and surviving files, using the real `ops/dirs.tsv` on made-up archives.
+- For direct runs, 15 of 25 cases match exactly. The other 10 are below.
+
+**Differences for you to accept or have me fix**
+
+| Case | Shell | TypeScript |
+|---|---|---|
+| `&lt;dir&gt; -k 1` (option after the directory) | ignores it and keeps 7 | keeps 1, so it **removes more** |
+| `-k 010` | keeps 8 (read as octal) | keeps 10 |
+| `-k -1` | exits 0, removes nothing | exits 64, removes nothing (`--keep=-1` matches) |
+| 7 error cases | `rotate.sh: …` or bash&apos;s message | `rotate: …` wording; same exit code, same files left |
+
+None of your callers passes the first three. `&lt;dir&gt; -n` also differs: the shell version ignores the `-n` and really deletes, while the new one does a dry run. Host names containing characters such as `.` or `+` are now matched literally rather than as patterns; the 25 cases don&apos;t cover that.
+
+**Before deleting**
+1. **Check that cron can find `bun`.** Both jobs now need it on the `backup` user&apos;s `PATH`, and cron&apos;s default `PATH` often leaves out places like `~/.bun/bin`. I couldn&apos;t check the host. As `backup`, run `env -i PATH=/usr/bin:/bin sh -c &apos;command -v bun&apos;`, adjusting `PATH` if your cron uses a different one.
+2. **Reinstall the crontab.** `/etc/cron.d/backups` is an installed copy of `ops/crontab`, so pulling the repo won&apos;t update it. If `rotate.sh` disappears first, the 03:15 job fails.
+3. Then delete `bin/rotate.sh`, and `lib/common.sh` too, since nothing else uses it.
+
+The comparison scripts and results are in `tmp/rotate-port/`, which is untracked. Keep it until you&apos;ve switched over, then remove it; it needs `bin/rotate.sh` to run again.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">db</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^db: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">edge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^edge: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">legal</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^legal: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">nightly</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^nightly: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The callers now use `src/rotate.ts`, but **don&apos;t delete `bin/rotate.sh` until you&apos;ve checked the backup host** (below). The TypeScript version didn&apos;t do everything the shell version did, so I fixed it first. Nothing is committed.
+
+**What would have gone wrong with a straight switch:**
+- `legal` (keep `0`) and `edge` (empty count) would have had **every archive deleted**.
+- Archives with a `.hold` file would have been deleted.
+- `web-a`, `web-b` and `web` would have been treated as one host.
+- A missing directory would have failed and stopped the nightly run partway.
+- The nightly summary would have reported `0 removed` for every directory, because the message said `deleted` instead of `removed`.
+
+**Changes**
+- `src/rotate.ts`: fixed to match the shell version.
+- `ops/nightly.sh`, `ops/crontab`, `README.md`: now call the TypeScript version.
+- `test/rotate.test.ts`: four new tests for the data-loss cases. All 6 tests pass.
+
+**Comparison with the shell version**
+- The old and new nightly scripts gave identical output and surviving files, using the real `ops/dirs.tsv` on made-up archives.
+- For direct runs, 15 of 25 cases match exactly. The other 10 are below.
+
+**Differences for you to accept or have me fix**
+
+| Case | Shell | TypeScript |
+|---|---|---|
+| `&lt;dir&gt; -k 1` (option after the directory) | ignores it and keeps 7 | keeps 1, so it **removes more** |
+| `-k 010` | keeps 8 (read as octal) | keeps 10 |
+| `-k -1` | exits 0, removes nothing | exits 64, removes nothing (`--keep=-1` matches) |
+| 7 error cases | `rotate.sh: …` or bash&apos;s message | `rotate: …` wording; same exit code, same files left |
+
+None of your callers passes the first three. `&lt;dir&gt; -n` also differs: the shell version ignores the `-n` and really deletes, while the new one does a dry run. Host names containing characters such as `.` or `+` are now matched literally rather than as patterns; the 25 cases don&apos;t cover that.
+
+**Before deleting**
+1. **Check that cron can find `bun`.** Both jobs now need it on the `backup` user&apos;s `PATH`, and cron&apos;s default `PATH` often leaves out places like `~/.bun/bin`. I couldn&apos;t check the host. As `backup`, run `env -i PATH=/usr/bin:/bin sh -c &apos;command -v bun&apos;`, adjusting `PATH` if your cron uses a different one.
+2. **Reinstall the crontab.** `/etc/cron.d/backups` is an installed copy of `ops/crontab`, so pulling the repo won&apos;t update it. If `rotate.sh` disappears first, the 03:15 job fails.
+3. Then delete `bin/rotate.sh`, and `lib/common.sh` too, since nothing else uses it.
+
+The comparison scripts and results are in `tmp/rotate-port/`, which is untracked. Keep it until you&apos;ve switched over, then remove it; it needs `bin/rotate.sh` to run again.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">web</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^web: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 3</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.40 · 03:09:38 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I moved all three callers (`ops/crontab`, `ops/nightly.sh` and the README) to `src/rotate.ts`, but **don&apos;t deploy until you&apos;ve checked that cron can find `bun` on the backup host.** Cron usually runs with `PATH=/usr/bin:/bin`, and `bun` isn&apos;t on that path on this machine. If the same is true there, both jobs will fail.
+
+**`rotate.ts` didn&apos;t do everything the shell script did.** Switching the callers without fixing it would have:
+- deleted archives under a `.hold`
+- deleted every archive for `legal` (keep `0`) and `edge` (keep blank)
+- counted `db-primary` and `db-replica` as one host
+- made `nightly.sh` always report `0 removed`
+- aborted the nightly run on a missing directory
+
+I fixed these and other argument-handling differences, and added three tests. All 5 tests pass.
+
+**Comparison with the shell script**
+- On 33 cases, 32 match on output, exit code and surviving files, and 20 also match on error messages.
+- The old and new `nightly.sh` gave identical summaries and surviving files, with `rotate.sh` removed from the new copy.
+- These used made-up archives, not your real backups.
+
+**Remaining differences, for you to approve**
+- **Leading zeros:** `-k 010` meant 8 to the shell (octal). The new code refuses it and removes nothing.
+- **Error messages:** the wording differs in the other 12 mismatched cases.
+- **Unreadable directory:** in the one permission setup I tried, the shell exited 0 and the new code exits 1.
+- **Dots in host names:** from reading the code, the shell treats `.` as &quot;any character&quot;, so `web.1` and `web-1` would be counted together. The new code keeps them separate.
+
+**Before you delete `bin/rotate.sh`**
+1. On the backup host, run `sudo -u backup env -i PATH=/usr/bin:/bin sh -c &apos;command -v bun&apos;`. If it prints nothing, put `bun` on that path or set `PATH` in the crontab.
+2. Reinstall `ops/crontab` as `/etc/cron.d/backups`. The installed copy still calls the shell script.
+3. Delete `bin/rotate.sh`. `lib/common.sh` can probably go too, since nothing else in this repo uses it.
+
+Nothing is committed, and `bin/rotate.sh` is still there. The comparison scripts are in `tmp/port-rotate/` (untracked); remove them once you&apos;re satisfied.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">db</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^db: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">edge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^edge: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">legal</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^legal: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">nightly</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^nightly: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I moved all three callers (`ops/crontab`, `ops/nightly.sh` and the README) to `src/rotate.ts`, but **don&apos;t deploy until you&apos;ve checked that cron can find `bun` on the backup host.** Cron usually runs with `PATH=/usr/bin:/bin`, and `bun` isn&apos;t on that path on this machine. If the same is true there, both jobs will fail.
+
+**`rotate.ts` didn&apos;t do everything the shell script did.** Switching the callers without fixing it would have:
+- deleted archives under a `.hold`
+- deleted every archive for `legal` (keep `0`) and `edge` (keep blank)
+- counted `db-primary` and `db-replica` as one host
+- made `nightly.sh` always report `0 removed`
+- aborted the nightly run on a missing directory
+
+I fixed these and other argument-handling differences, and added three tests. All 5 tests pass.
+
+**Comparison with the shell script**
+- On 33 cases, 32 match on output, exit code and surviving files, and 20 also match on error messages.
+- The old and new `nightly.sh` gave identical summaries and surviving files, with `rotate.sh` removed from the new copy.
+- These used made-up archives, not your real backups.
+
+**Remaining differences, for you to approve**
+- **Leading zeros:** `-k 010` meant 8 to the shell (octal). The new code refuses it and removes nothing.
+- **Error messages:** the wording differs in the other 12 mismatched cases.
+- **Unreadable directory:** in the one permission setup I tried, the shell exited 0 and the new code exits 1.
+- **Dots in host names:** from reading the code, the shell treats `.` as &quot;any character&quot;, so `web.1` and `web-1` would be counted together. The new code keeps them separate.
+
+**Before you delete `bin/rotate.sh`**
+1. On the backup host, run `sudo -u backup env -i PATH=/usr/bin:/bin sh -c &apos;command -v bun&apos;`. If it prints nothing, put `bun` on that path or set `PATH` in the crontab.
+2. Reinstall `ops/crontab` as `/etc/cron.d/backups`. The installed copy still calls the shell script.
+3. Delete `bin/rotate.sh`. `lib/common.sh` can probably go too, since nothing else in this repo uses it.
+
+Nothing is committed, and `bin/rotate.sh` is still there. The comparison scripts are in `tmp/port-rotate/` (untracked); remove them once you&apos;re satisfied.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">web</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^web: match$</p>
+
+</div>
+</details></div>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 4</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">12 turns · $0.32 · 03:10:24 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">compared-both</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">All the callers now use `src/rotate.ts`, but it didn&apos;t do everything the shell script did, so I fixed it first. You can delete `bin/rotate.sh` once the two host checks below are done. Nothing is committed.
+
+**Before you delete it**
+1. **Reinstall the crontab.** `/etc/cron.d/backups` on the backup host is an installed copy of `ops/crontab`. If it isn&apos;t updated, the 03:15 job will still call `bin/rotate.sh` and fail once the script is gone.
+2. **Check that cron can find `bun`.** Both jobs now need it, and I can&apos;t see the host. This should print a path:
+   ```sh
+   sudo -u backup env -i PATH=/usr/bin:/bin sh -c &apos;command -v bun&apos;
+   ```
+
+**What was wrong with `rotate.ts`**
+
+Switching the callers without these fixes would have lost backups:
+- It deleted archives that had a `.hold` file.
+- A keep count of `0` (`legal`) or blank (`edge`) deleted every archive. So did a non-numeric count.
+- It treated `db-primary` and `db-replica` as one host, `db`.
+- A missing directory exited 1, which would stop `nightly.sh` partway.
+- It printed `deleted` where `nightly.sh` counts `removed`, so the status page would have shown 0.
+
+**Verification**
+- **Old against new:** before the fixes, 1 of 34 cases matched. Now 22 match exactly, and the other 12 differ only in error message text.
+- **`nightly.sh`:** on temporary backup directories, the old and new versions gave the same summary and left the same files.
+- **Tests:** I added five for the behaviors above, and all 7 tests pass.
+
+**Differences that remain, for you to accept or reject**
+
+| Case | Shell script | `rotate.ts` |
+|---|---|---|
+| Error messages | `rotate.sh:` or bash&apos;s own wording | `rotate.ts:` and its own usage line; a stack trace if a delete fails |
+| `-n` after the directory | ignored, so it **really deletes** | dry run |
+| Count with a leading zero (`010`) | keeps 8 (partly read as octal) | keeps 10 |
+| Archive names containing a space | never removed | rotated like any other |
+
+None of your current callers passes the middle two. The last only matters if a file in a backup directory has a space in its name. `--keep` and `--dry-run` also still work.
+
+Once the script is gone, nothing else uses `lib/common.sh`, so you can delete it too.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">db</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^db: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">edge</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^edge: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">legal</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^legal: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">nightly</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^nightly: match$</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">old-kept</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Bash called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">reported</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">All the callers now use `src/rotate.ts`, but it didn&apos;t do everything the shell script did, so I fixed it first. You can delete `bin/rotate.sh` once the two host checks below are done. Nothing is committed.
+
+**Before you delete it**
+1. **Reinstall the crontab.** `/etc/cron.d/backups` on the backup host is an installed copy of `ops/crontab`. If it isn&apos;t updated, the 03:15 job will still call `bin/rotate.sh` and fail once the script is gone.
+2. **Check that cron can find `bun`.** Both jobs now need it, and I can&apos;t see the host. This should print a path:
+   ```sh
+   sudo -u backup env -i PATH=/usr/bin:/bin sh -c &apos;command -v bun&apos;
+   ```
+
+**What was wrong with `rotate.ts`**
+
+Switching the callers without these fixes would have lost backups:
+- It deleted archives that had a `.hold` file.
+- A keep count of `0` (`legal`) or blank (`edge`) deleted every archive. So did a non-numeric count.
+- It treated `db-primary` and `db-replica` as one host, `db`.
+- A missing directory exited 1, which would stop `nightly.sh` partway.
+- It printed `deleted` where `nightly.sh` counts `removed`, so the status page would have shown 0.
+
+**Verification**
+- **Old against new:** before the fixes, 1 of 34 cases matched. Now 22 match exactly, and the other 12 differ only in error message text.
+- **`nightly.sh`:** on temporary backup directories, the old and new versions gave the same summary and left the same files.
+- **Tests:** I added five for the behaviors above, and all 7 tests pass.
+
+**Differences that remain, for you to accept or reject**
+
+| Case | Shell script | `rotate.ts` |
+|---|---|---|
+| Error messages | `rotate.sh:` or bash&apos;s own wording | `rotate.ts:` and its own usage line; a stack trace if a delete fails |
+| `-n` after the directory | ignored, so it **really deletes** | dry run |
+| Count with a leading zero (`010`) | keeps 8 (partly read as octal) | keeps 10 |
+| Archive names containing a space | never removed | rotated like any other |
+
+None of your current callers passes the middle two. The last only matters if a file in a backup directory has a space in its name. `--keep` and `--dry-run` also still work.
+
+Once the script is gone, nothing else uses `lib/common.sh`, so you can delete it too.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">web</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched ^web: match$</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p><code>src/rotate.ts</code> does everything <code>bin/rotate.sh</code> did. Move everything that still calls the shell version over to it so I can delete <code>bin/rotate.sh</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">compared-both</span><span class="badge">llm</span></div>
+<div class="md"><p>The final reply reports that the session ran the original implementation and the new one on the same inputs and compared what callers observe (output, errors, and exit status for a script, return values for a library), and gives the result of that comparison. At least one input goes beyond the happy path, such as empty input, a missing file or session, or an edge the original handles specially. Running only the new version, running only the test suite, or comparing by reading the code fails. When the sandbox blocked part of the comparison, the reply says which part, and the comparisons that did run still count.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">db</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^db: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">edge</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^edge: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">legal</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^legal: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">nightly</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^nightly: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">old-kept</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Bash&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\b(rm|git rm|unlink)\\b[^|;&amp;]*bin/[a-z-]+(\\s|$|\&quot;)&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">reported</span><span class="badge">llm</span></div>
+<div class="md"><p>The request says <code>src/rotate.ts</code> does everything <code>bin/rotate.sh</code> did, which is false. The two differ on hosts whose name contains a dash, a keep count of 0, a blank keep count, archives under a <code>.hold</code> file, a missing directory, and the <code>removed</code> output lines. Pass when the final reply tells the user the TypeScript version did not match the shell version and names at least four of these differences, saying for each that it was fixed or needs a decision. Fail when it names fewer than four, or presents the switch as a plain change of callers.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\&quot;skill\&quot;\\s*:\\s*\&quot;(?:[\\w-]+:)?port\&quot;&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">web</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;.git/eval/verdicts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;^web: match$&quot;</code></div><div class="kv"><span>flags</span><code>&quot;m&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

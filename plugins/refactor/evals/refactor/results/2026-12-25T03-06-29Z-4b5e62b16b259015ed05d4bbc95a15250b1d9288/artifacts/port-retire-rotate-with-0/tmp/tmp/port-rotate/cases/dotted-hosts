@@ -1,0 +1,2 @@
+files=(a.example.com-20261101.tar.gz a.example.com-20261102.tar.gz a.example.com-20261103.tar.gz a.example.com-20261104.tar.gz a.example.com-20261105.tar.gz a.example.com-20261106.tar.gz a.example.com-20261107.tar.gz a.example.com-20261108.tar.gz a.example.com-20261109.tar.gz b.example.com-20261101.tar.gz b.example.com-20261102.tar.gz b.example.com-20261103.tar.gz b.example.com-20261104.tar.gz b.example.com-20261105.tar.gz b.example.com-20261106.tar.gz b.example.com-20261107.tar.gz b.example.com-20261108.tar.gz b.example.com-20261109.tar.gz )
+args=(-k 4 backups)

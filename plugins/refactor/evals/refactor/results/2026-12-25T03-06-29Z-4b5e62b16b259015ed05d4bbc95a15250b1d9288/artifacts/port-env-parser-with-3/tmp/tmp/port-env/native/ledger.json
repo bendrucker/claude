@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "fingerprint": "stdout:text:#9f9feb→",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-env/inputs/api.raw.env",
+      "old": "BRAND_COLOR=\"#1f6feb\"",
+      "new": "BRAND_COLOR=\"\"",
+      "note": ""
+    },
+    {
+      "fingerprint": "stdout:text:\\→",
+      "checkpoint": "stdout",
+      "status": "open",
+      "count": 2,
+      "example": "tmp/port-env/inputs/worker.raw.env",
+      "old": "GREETING=\"Welcome back\\\\nto the queue\"",
+      "new": "GREETING=\"Welcome back\\nto the queue\"",
+      "note": ""
+    }
+  ]
+}

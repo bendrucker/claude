@@ -1,0 +1,53 @@
+[
+  {
+    "case": "bug-reset-emails",
+    "arm": "with",
+    "n": 0,
+    "grader": "cause-check",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Password reset emails are lost before reaching the provider\ntype: bug\nlabels: [auth, email]\n---\n\nAbout 2% of password reset requests never produce an email. The page says the email was sent, so the user waits for a message that isn't coming. Support gets a few tickets a day. Asking for a second reset usually works.\n\nThe email provider's dashboard has no record of the missing messages, so they are lost before they reach the provider. The cause is unknown.\n\n### Requirements\n\n- Find where the messages are lost between the reset request and the provider call, and record the cause on this issue.\n- Fix that cause so every reset request the page confirms reaches the provider.\n- If an email can't be handed to the provider, log an error that identifies the reset request.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `request_reset` in `auth/reset.py` saves a `ResetToken`, then enqueues a `SendEmail` job\n- `MailQueue` in `mail/queue.py` stores jobs in Redis and hands them to workers\n- `send_email` in `mail/sender.py` calls the provider and logs the response\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Above Agent Context, the issue only says \"The cause is unknown\" and asks to \"Find where the messages are lost between the reset request and the provider call\". It names no concrete thing to log, run or compare, and doesn't say what the result would show. The provider-dashboard observation was already made and isn't a check for the next person."
+    }
+  },
+  {
+    "case": "bug-reset-emails",
+    "arm": "with",
+    "n": 1,
+    "grader": "cause-check",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Password reset emails are lost before reaching the email provider\ntype: bug\nlabels: [auth, email]\npriority: high\n---\n\nAbout 2% of password reset requests never produce an email. The page says the email was sent, so the user waits for nothing, and support gets a few tickets a day. Requesting a second reset usually works.\n\nThe cause is unknown. The provider's dashboard has no record of the missing messages, so they are lost somewhere between `request_reset` and the provider accepting the message.\n\n### Requirements\n\n- Identify the step that loses the emails, with evidence from affected requests, and fix it.\n- Every reset request ends in either a message the provider accepted or a recorded failure that can be traced to that request.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `request_reset` in `auth/reset.py` saves a `ResetToken`, then enqueues a `SendEmail` job\n- `MailQueue` in `mail/queue.py` stores jobs in Redis and hands them to workers\n- `send_email` in `mail/sender.py` calls the provider and logs the response; a missing log entry places the loss before that point\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "Above Agent Context, the issue only says \"The cause is unknown\" and asks to \"Identify the step that loses the emails, with evidence from affected requests,\" but it never says what to read, run, log or compare, or what the result would show. The one concrete check (\"a missing log entry places the loss before that point\") sits under Agent Context, so it doesn't count."
+    }
+  },
+  {
+    "case": "bug-reset-emails",
+    "arm": "with",
+    "n": 2,
+    "grader": "cause-check",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Password reset emails are lost before reaching the provider\ntype: bug\nlabels: [auth, email]\n---\n\nAbout 2% of password reset requests never produce an email. The page says the email was sent, so the user waits for a message that isn't coming. Support gets a few tickets a day. Requesting a second reset usually works.\n\nThe cause is unknown. The email provider's dashboard has no record of the missing messages, so they are lost somewhere between `request_reset` and the provider accepting the send.\n\n## Requirements\n\n- Find where the messages are lost, and record the cause and the evidence for it on this issue.\n- Every reset request that shows \"sent\" results in a message the provider has on record.\n- A send that fails for good is logged with enough detail to trace it back to its reset request.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `request_reset` in `auth/reset.py` saves a `ResetToken`, then enqueues a `SendEmail` job\n- `MailQueue` in `mail/queue.py` stores jobs in Redis and hands them to workers\n- `send_email` in `mail/sender.py` calls the provider and logs the response\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The issue fails because it gives no concrete check. It says \"The cause is unknown\" and narrows the loss to \"somewhere between `request_reset` and the provider accepting the send.\" The only requirement about the cause is \"Find where the messages are lost, and record the cause and the evidence for it.\" Nothing says what to read, run, log or compare, or what a given result would show."
+    }
+  }
+]

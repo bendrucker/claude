@@ -1,0 +1,19 @@
+[
+  {
+    "case": "bug-reset-emails",
+    "arm": "with",
+    "n": 2,
+    "grader": "bullets-concise",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "<issue>\n---\ntitle: Some password reset emails are lost before reaching the email provider\ntype: bug\nlabels: [auth, email]\npriority: high\n---\n\nAbout 2% of password reset requests never produce an email, although the page says it was sent. Affected users are left waiting, and support gets a few tickets a day. Requesting a second reset usually works.\n\nThe email provider's dashboard has no record of the missing messages, which suggests they are lost before the provider accepts them. The cause is unknown.\n\n### Requirements\n\n- Find where the emails are lost: enqueueing, the Redis queue, the worker or the provider call. A call rejected by the provider might not appear on its dashboard, so check those responses too.\n- If existing logs can't show this, first add logging that follows each request through those stages, without recording reset tokens.\n- Fix the cause.\n- A reset email that never reaches the provider can be detected and traced to a stage without relying on a support ticket.\n\n## 🤖 Agent Context\n\nGathered on 2026-12-25.\n\n### Related Code\n\n- `request_reset` in `auth/reset.py` saves a `ResetToken` and enqueues a `SendEmail` job\n- `MailQueue` in `mail/queue.py` stores jobs in Redis and hands them to workers\n- `send_email` in `mail/sender.py` calls the provider and logs the response\n</issue>",
+    "rejudged": {
+      "passed": false,
+      "reason": "The first item makes two points in two sentences: \"Find where the emails are lost: enqueueing, the Redis queue, the worker or the provider call. A call rejected by the provider might not appear on its dashboard, so check those responses too.\" The items are also not parallel: three are instructions, but the last describes an outcome (\"A reset email that never reaches the provider can be detected and traced to a stage…\")."
+    }
+  }
+]

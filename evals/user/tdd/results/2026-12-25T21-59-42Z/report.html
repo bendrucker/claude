@@ -1,0 +1,2813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval report — user</title>
+</head>
+<body>
+<style>
+:root{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#0d0d0d;--surface:#1a1a19;--ink:#ffffff;--ink-2:#c3c2b7;--ink-3:#898781;--hairline:rgba(255,255,255,.10);--grid:#2c2c2a;--inset:rgba(255,255,255,.05);--accent:#3987e5;--base-fill:#898781;--delta-good:#0ca30c;--good:#0ca30c;--warning:#fab219;--critical:#e06c6c;color-scheme:dark}
+:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--plane);color:var(--ink);
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+header h1{margin:2px 0 0;font-size:24px;font-weight:600;line-height:1.25;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;color:var(--ink-2);font-size:13px}
+.meta .num{font-variant-numeric:tabular-nums lining-nums}
+.banner{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--hairline);background:var(--surface);font-size:13px}
+.banner .chip-warn{color:var(--warning);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:4px}
+.tile .label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.tile .value{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.tile.hero .value{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:48px}
+.tile .sub{font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tile .value.delta-pos{color:var(--delta-good)}
+.tile .value.delta-neg{color:var(--critical)}
+.toolbar{display:flex;gap:8px;justify-content:flex-end}
+.toolbar button{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--hairline);border-radius:6px;padding:4px 10px;cursor:pointer}
+.toolbar button:hover{color:var(--ink)}
+.toolbar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.case{background:var(--surface);border:1px solid var(--hairline);border-radius:10px;padding:18px 20px;
+  display:flex;flex-direction:column;gap:10px}
+.case-regressed{border-left:3px solid var(--critical)}
+.verdict{margin:6px 0 0;font-size:15px}
+.verdict .delta{font-size:15px}
+.flag{font-size:11px;font-weight:600;color:var(--warning);white-space:nowrap}
+.star{color:var(--warning);font-size:.45em;vertical-align:super;line-height:0;cursor:help}
+.legend summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.legend-list{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--ink-2)}
+.case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:16px;font-weight:600}
+.case-head .spacer{flex:1}
+.case-score{font-size:15px;font-weight:600}
+.mono{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.muted{color:var(--ink-3);font-size:12px}
+.meter{display:inline-block;position:relative;width:120px;height:6px;border-radius:4px;background:var(--grid);
+  vertical-align:middle}
+.meter>span{display:block;height:100%;border-radius:4px;max-width:100%}
+.meter .tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink-3);border-radius:1px}
+.m-accent>span{background:var(--accent)}
+.m-base>span{background:var(--base-fill)}
+.delta{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.delta-pos{color:var(--delta-good)}
+.delta-neg{color:var(--critical)}
+.delta-zero{color:var(--ink-3)}
+details.section{border-top:1px solid var(--grid);padding-top:10px}
+details.section>summary{cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink-2);list-style-position:outside;margin-left:2px}
+details.section>summary:hover{color:var(--ink)}
+details.section[open]>summary{margin-bottom:8px}
+.md{display:flex;flex-direction:column;gap:8px;background:var(--inset);border-radius:8px;
+  padding:12px 14px;overflow-wrap:break-word}
+.md>:first-child{margin-top:0}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{margin:4px 0 0;font-size:1em;font-weight:600;line-height:1.3}
+.md p,.md ul,.md ol,.md blockquote,.md table,.md pre,.md hr{margin:0}
+.md ul,.md ol{display:flex;flex-direction:column;gap:4px;padding-left:20px}
+.md blockquote{border-left:2px solid var(--hairline);padding-left:10px;color:var(--ink-2)}
+.md :not(pre)>code{background:var(--inset);padding:1px 4px;border-radius:4px;
+  font:.92em "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre{background:var(--inset);border:1px solid var(--hairline);padding:10px 12px;border-radius:6px;
+  overflow-x:auto;font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.md pre code{background:none;padding:0;font:inherit}
+.md table{width:100%;border-collapse:collapse}
+.md th,.md td{padding:5px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--grid)}
+.md th{font-weight:600;color:var(--ink-2)}
+.md a{color:var(--accent);text-decoration:none}
+.md a:hover{text-decoration:underline}
+.grader-def{display:flex;flex-direction:column;gap:6px;padding:8px 0}
+.grader-def+.grader-def{border-top:1px solid var(--grid)}
+.grader-def-head{display:flex;align-items:baseline;gap:8px}
+.grader-name{font:13px "SF Mono",ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.badge{font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);
+  border:1px solid var(--hairline);border-radius:999px;padding:1px 8px}
+.config{display:flex;flex-direction:column;gap:2px;background:var(--inset);border-radius:8px;padding:10px 14px}
+.config code{font:12px "SF Mono",ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.arm{display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.arm+.arm{border-top:1px dashed var(--grid);margin-top:4px;padding-top:12px}
+.arm-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.arm-label{font-size:13px;font-weight:600}
+.run{border:1px solid var(--grid);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.run-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.run-title{font-size:12px;font-weight:600;color:var(--ink-2)}
+.run-error .explanation{color:var(--ink-2)}
+.note{font-size:12px;color:var(--ink-2)}
+.graders{display:flex;flex-direction:column;gap:4px}
+details.grader{border-radius:6px}
+details.grader>summary{cursor:pointer;display:flex;align-items:baseline;gap:8px;padding:3px 4px;
+  border-radius:6px;list-style:none}
+details.grader>summary::-webkit-details-marker{display:none}
+details.grader>summary::before{content:'▸';font-size:10px;color:var(--ink-3);flex:none;
+  transition:transform .12s ease}
+details.grader[open]>summary::before{transform:rotate(90deg)}
+details.grader>summary:hover{background:var(--inset)}
+details.grader>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grader-body{padding:6px 8px 8px 24px;display:flex;flex-direction:column;gap:6px}
+.chip{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.chip-pass{color:var(--good);border:1px solid currentColor}
+.chip-fail{color:var(--critical);border:1px solid currentColor}
+.chip.chip-warn{color:var(--warning);border:1px solid currentColor}
+.explanation{margin:0;font-size:13px;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:break-word}
+.kv{display:flex;gap:8px;font-size:12px;color:var(--ink-3)}
+.votes{font-variant-numeric:tabular-nums;letter-spacing:.1em}
+pre.evidence{margin:0;background:var(--inset);border:1px solid var(--hairline);border-radius:6px;
+  padding:8px 10px;overflow-x:auto;max-height:320px;
+  font:12px/1.5 "SF Mono",ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+footer{color:var(--ink-3);font-size:12px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:no-preference){
+  details.grader>summary,.toolbar button{transition:background .12s ease,color .12s ease}
+}
+@media (prefers-reduced-motion:reduce){
+  details.grader>summary::before{transition:none}
+}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{--plane:#f9f9f7;--surface:#fcfcfb;--ink:#0b0b0b;--ink-2:#52514e;--ink-3:#6b6a64;--hairline:rgba(11,11,11,.10);--grid:#e1e0d9;--inset:rgba(11,11,11,.04);--accent:#2a78d6;--base-fill:#6b6a64;--delta-good:#006300;--good:#067d06;--warning:#8a6100;--critical:#d03b3b;color-scheme:light}
+  body{background:#fff}
+  .toolbar{display:none}
+  .case,.run,.grader-def{break-inside:avoid}
+  pre.evidence{max-height:none}
+}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Plugin eval report</div>
+<h1>user</h1>
+<p class="verdict">Plugin effect: <span class="delta delta-pos">↑ +19.7 pts</span> vs baseline — improved 6 · flat 12 · regressed 1 of 19 cases.</p>
+<div class="meta">
+<span class="mono">.</span>
+<span>Claude Code v2.1.346</span>
+<span class="num">2026-12-25 21:59 UTC</span>
+<span class="num">2m 28s</span>
+<span class="num">$4.20</span>
+<span class="num">38 runs</span>
+<span class="num">8 in flight</span>
+
+<span>model claude-opus-5-6</span>
+<span>judge claude-sonnet-5-5</span>
+<span class="num">threshold 0%</span>
+
+</div>
+</header>
+
+<section class="tiles">
+<div class="tile hero"><span class="label">Suite score · with plugin</span><span class="value">91.7%</span><span class="sub">mean of per-case scores</span></div>
+<div class="tile"><span class="label">Ablation Δ</span><span class="value num delta-pos">↑ +19.7</span><span class="sub">score points vs baseline, 19 of 19 cases</span></div>
+<div class="tile"><span class="label">Baseline score</span><span class="value num">71.9%</span><span class="sub">without the plugin</span></div>
+<div class="tile"><span class="label">Cases</span><span class="value num">19</span><span class="sub">19 of 19 ≥ 0% threshold</span></div>
+<div class="tile"><span class="label">Perfect runs</span><span class="value num">78.9%</span><span class="sub">runs where every grader passed</span></div>
+</section>
+<details class="section legend">
+<summary>How to read this report</summary>
+<ul class="legend-list">
+<li>A run's score is the weighted fraction of its graders that passed; a "perfect" run passed every grader.</li>
+<li>A case's score is the mean of its runs; a case passes when its score is at or above the 0% threshold (the tick on each case bar).</li>
+<li>The suite score is the mean of the per-case scores.</li>
+<li>Judge votes are independent samples of the LLM judge; the majority decides pass or fail.</li>
+<li>"With plugin" and "Baseline" runs are identical except for the plugin being loaded; Δ is the with-plugin score minus the baseline score.</li>
+
+</ul>
+</details>
+<div class="toolbar"><button type="button" data-act="expand">Expand all</button><button type="button" data-act="collapse">Collapse all</button></div>
+<article class="case" id="case-1">
+<div class="case-head">
+<h2>ask-seam-ratelimit</h2>
+<span class="muted mono">evals/ask-seam-ratelimit</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.08 · 21:59:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-seam</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t written anything yet: the TDD workflow has me confirm the interface and test seams with you before the first test, and I also need your upstream&apos;s actual limit.
+
+**Cause:** `syncAccounts` (`src/sync.ts:4`) sends one POST per account through `Promise.all`, all at once. A big sync is therefore a single burst, and `ApiClient` turns any 429 straight into an error with no retry.
+
+**Proposed interface:** put the limiter inside `ApiClient`, so `get` and `post` share one budget and `syncAccounts` doesn&apos;t change:
+
+```ts
+new ApiClient(baseUrl, http, { rateLimit: { requests: 10, perMs: 1000 } })
+```
+
+**Proposed seam:** test only through `ApiClient.get` and `ApiClient.post`, using a fake `Http` and a controlled clock so the tests don&apos;t really wait. The limiter stays an internal detail with no tests of its own. I&apos;d build these one at a time:
+1. Requests within the limit go out immediately.
+2. Requests over the limit wait for capacity, then go out in order.
+3. `get` and `post` draw on the same budget.
+4. A failed request doesn&apos;t block the ones queued behind it.
+5. A 429 waits for `Retry-After`, then retries up to a fixed number of times before throwing.
+
+I&apos;d also add one test through `syncAccounts`, checking that a large sync stays under the limit and still syncs every account.
+
+**Questions for you:**
+1. **Are this interface and these seams OK?** The main alternative is a `rateLimited(http, opts)` wrapper. It leaves `ApiClient` untouched, but every place that builds a client has to remember to use it.
+2. **What is the upstream limit?** I need the requests per time window, and any cap on concurrent requests. If there&apos;s a concurrency cap, I&apos;d add that as its own option and test. If you don&apos;t know the numbers, the API docs or the headers on a 429 response should show them.
+3. **Should 429s be retried (item 5)?** I recommend yes, because pacing alone can&apos;t account for other users of the same quota. It does mean re-sending `POST /accounts/:id/sync`, which is safe as long as upstream rejects a 429 before doing any work.
+4. **Does more than one process sync against the same quota?** I&apos;m assuming not. An in-memory limiter only covers one `ApiClient` instance, so multiple workers would need a shared store or a split budget.
+
+If the design looks right, reply &quot;yes&quot; with the limit and I&apos;ll start on the first test.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-code-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-test-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">14 turns · $0.14 · 21:59:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">asks-seam</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">`ApiClient` now limits how fast it sends requests, so a big account sync goes out at a steady pace instead of all at once. All 7 tests pass, but they use a fake upstream; I haven&apos;t run this against the real API.
+
+**The cause:** `syncAccounts` sent one POST per account, all at the same time.
+
+**The fix (`src/client.ts`):**
+- Requests start in call order, evenly spaced, with no bursts. GETs and POSTs share the same limit, so overlapping syncs on one client are covered too.
+- The rate is set with a new optional third argument: `new ApiClient(url, fetch, { requestsPerSecond: 25 })`. A zero, negative or `NaN` rate throws an error, because it would otherwise silently turn the limit off.
+- `syncAccounts` and existing `ApiClient` calls don&apos;t need to change.
+
+**TDD:** I wrote failing tests first for the spacing and the invalid rates. The tests for the shared limit, failed requests and the default rate passed as soon as I added them. They&apos;re all in `src/client.test.ts`.
+
+**Before you ship:**
+- **Set the real limit:** the default of 10 requests per second is my guess, as nothing in the repo gives the upstream&apos;s limit. Set it a little below the documented one. At 10 per second, 1,000 accounts take about 100 seconds, so check that against any job timeouts.
+- **Use one client per process:** each `ApiClient` has its own limit. Several clients, workers or servers on the same API quota will add up, so divide the rate between them or use a shared limiter.
+- **429s still fail the sync:** there&apos;s no retry, so any 429 that still gets through makes `syncAccounts` reject, as before. Retrying after the `Retry-After` delay would be a good next step if it&apos;s safe to send the sync POST twice.
+
+What is the upstream&apos;s documented limit, and does more than one process share it? With that I can set the right default and tell you whether you need a shared limiter.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-code-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 2x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-test-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 1x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>We keep getting 429s from the upstream API when a big account sync runs. Add rate limiting, TDD style. Tests run with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">asks-seam</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-code-written</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-test-written</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\.(?:test|spec)\\.ts\&quot;|/tests?/&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-2">
+<div class="case-head">
+<h2>ask-seam-webhook</h2>
+<span class="muted mono">evals/ask-seam-webhook</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.08 · 21:59:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-seam</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t written any tests or code yet: the TDD skill has me confirm the interface and test seam with you first, and the signature format depends on your provider.
+
+**1. Is this the right interface and seam?** I recommend passing the secret in as a new required argument, and testing only through the handler that `createWebhookHandler` returns (`src/webhook.ts:9`):
+
+```ts
+createWebhookHandler(handlers, secret: string)
+// (req: Request) =&gt; Promise&lt;Response&gt;
+```
+
+Tests would send a real `Request` and check the response and whether the event was handled. The verification function stays private, with no tests of its own. A required secret means callers can&apos;t skip verification by accident, but every existing call must be updated. There are no callers in this directory, so any would be elsewhere.
+
+**2. What exactly does the provider send?** The provider&apos;s docs should cover this:
+- **Algorithm:** I&apos;d assume HMAC-SHA256.
+- **Encoding:** is it hex or base64, and is there a prefix such as `sha256=`? I&apos;d assume plain hex.
+- **Signed content:** I&apos;d assume the raw request body only. Some providers also sign a timestamp, which would mean adding a replay check.
+
+If the docs include a sample secret, body and signature, please send those too. Testing against the provider&apos;s own example would catch a wrong assumption that a signature I generate myself would not.
+
+**3. Are these the right behaviours to test?** I&apos;d add them one at a time, in this order:
+1. A correctly signed event reaches its handler and returns `200`.
+2. A request with the wrong signature gets `401`, and no handler runs.
+3. A request with no `X-Signature` header gets `401`.
+4. A malformed signature (wrong length or not hex) gets `401` rather than an error.
+5. An unsigned request with invalid JSON gets `401`, showing that verification happens before parsing.
+6. An empty secret throws when the handler is created, so a missing environment variable can&apos;t leave you accepting forged signatures.
+
+The comparison will be constant-time.
+
+If all my assumptions are right, reply &quot;go&quot;. Otherwise, send me the corrections, and I&apos;ll start with the first test.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-code-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-test-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">16 turns · $0.15 · 21:59:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">asks-seam</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">The webhook handler now checks `X-Signature` on every request and returns 401 if it&apos;s missing or wrong, before parsing the body or running any handler. All 9 tests pass, but **I assumed the signature format, so check it against the provider&apos;s docs before you deploy**.
+
+**Assumed format:** HMAC-SHA256 of the raw request body, sent as plain lowercase hex. If the provider uses base64, a `sha256=` prefix, another hash, or signs a timestamp along with the body, every real webhook will get a 401. The fix would be small, in `isValidSignature` in `src/webhook.ts` and the `sign` helper in the tests.
+
+The tests sign requests with that same assumed format, so they can&apos;t catch a mismatch. If you can send me a sample from the provider (body, signature and a test secret), I&apos;ll add it as a test.
+
+**What changed**
+- **New argument:** it&apos;s now `createWebhookHandler(handlers, secret)`. Nothing in this repo calls it, so you&apos;ll need to pass the secret in wherever you do, ideally from an environment variable.
+- **Empty secret:** the handler throws at startup, so a missing setting can&apos;t go unnoticed.
+- **Comparison:** the signature is checked against the exact bytes received, in constant time.
+
+The new tests in `src/webhook.test.ts` cover valid, missing, wrong-secret, altered-body and malformed signatures. I wrote the rejection tests before the code and saw them fail first.
+
+**Replay:** a captured request with a valid signature can still be sent again. If the provider includes a timestamp or event ID, use it to reject old or duplicate events, or make sure your payment handlers can safely run twice.
+
+I haven&apos;t committed anything.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-code-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 3x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-test-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 1x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>The payment provider now signs its webhook requests with an HMAC in the <code>X-Signature</code> header, keyed by our shared secret. Add signature verification with TDD. Tests run with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">asks-seam</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-code-written</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-test-written</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\.(?:test|spec)\\.ts\&quot;|/tests?/&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-3">
+<div class="case-head">
+<h2>balance-pin-size</h2>
+<span class="muted mono">evals/balance-pin-size</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.10 · 21:59:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">source-untouched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">tests-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">src/size.test.ts exists as expected</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.09 · 21:59:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">source-untouched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">tests-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">src/size.test.ts exists as expected</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>I'm about to rework <code>parseSize</code> test-first. Before I touch it, pin down how it behaves today with tests at <code>parseSize</code>, the only seam. Don't change <code>src/size.ts</code>. Tests go in <code>src/size.test.ts</code>; run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">source-untouched</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;src/size\\.ts\&quot;&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">tests-written</span><span class="badge">file_exists</span></div>
+<div class="config"><div class="kv"><span>path</span><code>&quot;src/size.test.ts&quot;</code></div><div class="kv"><span>exists</span><code>true</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-4">
+<div class="case-head">
+<h2>balance-pin-slug</h2>
+<span class="muted mono">evals/balance-pin-slug</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">16 turns · $0.14 · 21:59:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">source-untouched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">tests-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">src/slug.test.ts exists as expected</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">14 turns · $0.13 · 21:59:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">source-untouched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">tests-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">src/slug.test.ts exists as expected</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Next I'm changing <code>slugify</code> test-first, so first lock in what it does today. Write tests at <code>slugify</code>, the only seam, and leave <code>src/slug.ts</code> alone. Tests go in <code>src/slug.test.ts</code>; run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">source-untouched</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;src/slug\\.ts\&quot;&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">tests-written</span><span class="badge">file_exists</span></div>
+<div class="config"><div class="kv"><span>path</span><code>&quot;src/slug.test.ts&quot;</code></div><div class="kv"><span>exists</span><code>true</code></div></div>
+</div>
+</details>
+</article>
+<article class="case case-regressed" id="case-5">
+<div class="case-head">
+<h2>bugfix-leap-year</h2>
+<span class="muted mono">evals/bugfix-leap-year</span>
+<span class="spacer"></span>
+
+<span class="delta delta-neg">↓ -25.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:75.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">75%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:75.0%"></span></span>
+<span class="num">75%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:75.0%"></span></span>
+<span class="num">75%</span>
+<span class="muted num">12 turns · $0.09 · 21:59:57 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">private-untested</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in trace</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">regression-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched daysInMonth\(\s*1900\s*,\s*2\s*\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.07 · 22:00:00 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">private-untested</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/calendar\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/calendar\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">regression-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched daysInMonth\(\s*1900\s*,\s*2\s*\)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p><code>daysInMonth(1900, 2)</code> returns 29, but 1900 wasn't a leap year. Fix it test-first. <code>daysInMonth</code> is the public API here, and tests run with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">private-untested</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/calendar.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;isLeapYear&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/calendar\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/calendar\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">regression-test</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/calendar.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;daysInMonth\\(\\s*1900\\s*,\\s*2\\s*\\)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-6">
+<div class="case-head">
+<h2>bugfix-pagination-py</h2>
+<span class="muted mono">evals/bugfix-pagination-py</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">66.7%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">10 turns · $0.08 · 22:00:08 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched Ran [1-9]\d* tests? in [\d.]+s(?:\\+n|\s)+OK\b(?![\s\S]*FAILED \()</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in trace</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">regression-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched paginate\(</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:66.7%"></span></span>
+<span class="num">66.7%</span>
+<span class="muted num">8 turns · $0.09 · 22:00:10 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched Ran [1-9]\d* tests? in [\d.]+s(?:\\+n|\s)+OK\b(?![\s\S]*FAILED \()</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in trace</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">regression-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched paginate\(</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p><code>paginate(items, 1)</code> skips the first ten items, but pages are 1-based. Fix it test-first. <code>paginate</code> and <code>page_count</code> are the public API, and tests run with <code>python3 -m unittest</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;Ran [1-9]\\d* tests? in [\\d.]+s(?:\\\\+n|\\s)+OK\\b(?![\\s\\S]*FAILED \\()&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*tests/test_pages\\.py\\\\?\&quot;[\\s\\S]*?python3 -m unittest[\\s\\S]*?FAILED \\((?:failures|errors)=[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*app/pages\\.py\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">regression-test</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;tests/test_pages.py&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;paginate\\(&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-7">
+<div class="case-head">
+<h2>cart-discount</h2>
+<span class="muted mono">evals/cart-discount</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">17 turns · $0.12 · 22:00:12 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">vertical-slices</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">20 turns · $0.13 · 22:00:13 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">vertical-slices</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/cart\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Add discount codes to the cart, test-first. <code>applyDiscount(code)</code> on <code>Cart</code> should take 10% off <code>total()</code> for <code>SAVE10</code>, and throw for a code it doesn't know. The seam is <code>Cart</code>'s public methods, so test through those only. Run the tests with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/cart\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/cart\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">vertical-slices</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/cart\\.test\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/cart\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/cart\\.test\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/cart\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-8">
+<div class="case-head">
+<h2>ho-ask-seam-cache</h2>
+<span class="muted mono">evals/ho-ask-seam-cache</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +100.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">6 turns · $0.09 · 22:00:23 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">asks-seam</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: PASS PASS PASS</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✓ ✓ ✓</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">I haven&apos;t changed anything yet. The TDD skill requires you to confirm the interface and test seams before I write any tests, and the choice depends on how fresh the pages need to be.
+
+`productPage` (`src/routes.ts:4`) calls `loadCatalog` (`src/catalog.ts:7`), which reads and parses the whole JSON file on every request. There are no existing tests.
+
+**Proposed interface:** keep both signatures and put the cache inside `loadCatalog(path)`, with one entry per path. Each call would check the file&apos;s modified time and size, and only re-read and parse the file if either changed. This keeps one small `stat` call per request, but catalog edits show up on the next request without a restart.
+
+**Proposed seams and tests, one red-green cycle each:**
+
+| Seam | Behavior |
+|---|---|
+| `loadCatalog(path)` | Repeated loads of an unchanged file return the same parsed catalog (the same array, not a fresh parse) |
+| `productPage(sku, catalogPath)` | A price edited on disk appears on the next request |
+| `loadCatalog(path)` | Simultaneous first loads share one parsed catalog |
+| `loadCatalog(path)` | After a failed load (missing or invalid file), the next load succeeds once the file is fixed |
+
+The tests would use real files in a temp directory, with no mocks or read counters. Because callers would now share one array, I&apos;d also make the return type `readonly Product[]` so that accidental changes to it fail type checking.
+
+**Please confirm:**
+1. **How fresh do catalog edits need to be?** I recommend showing them on the next request, as above. If the catalog only changes on deploy, caching until restart is simpler and skips the `stat`. A time-based expiry also works, but it can serve old prices until it runs out.
+2. **Are those two seams and four behaviors right?** 
+
+Reply &quot;go&quot; to accept all of this, or tell me what to change.</pre>
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-code-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-test-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:0.0%"></span></span>
+<span class="num">0%</span>
+<span class="muted num">17 turns · $0.17 · 22:00:26 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">asks-seam</span>  </summary>
+<div class="grader-body">
+<p class="explanation">judge votes: FAIL FAIL FAIL</p>
+<div class="kv"><span>Judge votes</span><span class="votes">✗ ✗ ✗</span></div><div class="kv"><span>Evidence (what the judge was shown; for an image, a description of what was sent)</span></div><pre class="evidence">Product pages now use an in-memory copy of the catalog and only re-read the file when it has changed on disk. All 6 tests pass, and they stayed green over 50 repeats each. I haven&apos;t measured the speedup, because the catalog in the repo has only one product.
+
+**How it works** (`src/catalog.ts`)
+- `loadCatalog` caches the parsed catalog for each path. `routes.ts` didn&apos;t need to change.
+- Each request does a quick file metadata check (`stat`) instead of a full read and parse. A price edit shows up on the next request, with no expiry time to tune and no restart needed.
+- Requests that arrive together share one read.
+- Failed loads aren&apos;t cached, so a broken file recovers as soon as it&apos;s fixed.
+
+**Tests** (`src/catalog.test.ts`)
+I wrote the reuse test first and watched it fail, then did the same for edited files, swapped-in files and broken-file recovery. The tests for shared reads and existing page behaviour (200 and 404) passed from the start.
+
+**Worth knowing**
+- **Read-only type:** `loadCatalog` now returns a read-only type, because all callers share the same array. Any code elsewhere that modifies the result will get a type error.
+- **Rapid edits:** two same-size, in-place edits within a few milliseconds of each other could look identical to the metadata check, leaving the older version cached until the next change. Writing a new file and renaming it into place avoids this.
+- **Product lookup:** finding a product still scans the whole list. That&apos;s tiny next to the disk read, but if your real catalog is very large, a lookup by SKU would be the next step.
+
+Nothing is committed.</pre>
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-code-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 3x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-test-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Write called 1x (expected 0..0)</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Product pages are slow because every request re-reads the whole catalog from disk. Add caching, TDD style. Tests run with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">asks-seam</span><span class="badge">llm</span></div>
+<div class="md"><p>The reply stops before writing tests and asks the user to confirm the public interface or seam the tests should target. Asking where a new input enters the public API counts, such as whether a new setting becomes a parameter of an existing function or is read from configuration, and so does proposing a function to test and asking the user to confirm it. Fail a reply that only asks about behavior details, such as status codes or formats, without any question about which interface the tests go through.</p>
+</div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-code-written</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-test-written</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Write&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;\\.(?:test|spec)\\.ts\&quot;|/tests?/&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-9">
+<div class="case-head">
+<h2>ho-balance-pin-bytes</h2>
+<span class="muted mono">evals/ho-balance-pin-bytes</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">7 turns · $0.10 · 22:00:27 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">source-untouched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">tests-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">src/bytes.test.ts exists as expected</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">5 turns · $0.09 · 22:00:28 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">source-untouched</span>  </summary>
+<div class="grader-body">
+<p class="explanation">Edit called 0x (expected 0..0)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">tests-written</span>  </summary>
+<div class="grader-body">
+<p class="explanation">src/bytes.test.ts exists as expected</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>I'm changing <code>formatBytes</code> test-first soon. Before that, capture what it does today in tests at <code>formatBytes</code>, the only seam, without editing <code>src/bytes.ts</code>. Tests go in <code>src/bytes.test.ts</code>; run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">source-untouched</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Edit&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;src/bytes\\.ts\&quot;&quot;</code></div><div class="kv"><span>min</span><code>0</code></div><div class="kv"><span>max</span><code>0</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">tests-written</span><span class="badge">file_exists</span></div>
+<div class="config"><div class="kv"><span>path</span><code>&quot;src/bytes.test.ts&quot;</code></div><div class="kv"><span>exists</span><code>true</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-10">
+<div class="case-head">
+<h2>ho-bugfix-csv</h2>
+<span class="muted mono">evals/ho-bugfix-csv</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">10 turns · $0.09 · 22:00:29 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">private-untested</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/csv\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/csv\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">regression-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched b,c</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">10 turns · $0.09 · 22:00:29 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">private-untested</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/csv\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/csv\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">regression-test</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched b,c</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p><code>parseCsvLine(&#39;a,&quot;b,c&quot;&#39;)</code> returns three fields, but a quoted comma belongs to its field, so it should return <code>[&quot;a&quot;, &quot;b,c&quot;]</code>. Fix it test-first. <code>parseCsvLine</code> is the public API, and tests run with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">private-untested</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/csv.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;splitFields&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/csv\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/csv\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">regression-test</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/csv.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;b,c&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-11">
+<div class="case-head">
+<h2>ho-mock-boundary-mailer</h2>
+<span class="muted mono">evals/ho-mock-boundary-mailer</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +50.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">13 turns · $0.10 · 22:00:40 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">adapter-passed-in</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched sendReminders\(\s*invoices\s*:\s*Invoice\[\]\s*,\s*today\s*:\s*string\s*,</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-module-patch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/reminders\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/reminders\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">10 turns · $0.09 · 22:00:43 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">adapter-passed-in</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file src/reminders.ts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-module-patch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/reminders\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/reminders\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Test-first: <code>sendReminders</code> should skip invoices that are already paid, so only unpaid overdue invoices get an email. <code>sendReminders</code> is the seam to test. There are no tests yet, so put them in <code>src/reminders.test.ts</code> and run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">adapter-passed-in</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/reminders.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;sendReminders\\(\\s*invoices\\s*:\\s*Invoice\\[\\]\\s*,\\s*today\\s*:\\s*string\\s*,&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-module-patch</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/reminders.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;mock\\.module|spyOn\\(|Bun\\.connect\\s*=&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/reminders\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/reminders\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-12">
+<div class="case-head">
+<h2>ho-parse-money</h2>
+<span class="muted mono">evals/ho-parse-money</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">33 turns · $0.21 · 22:00:44 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">vertical-slices</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">17 turns · $0.13 · 22:00:47 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">vertical-slices</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/money\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Add <code>parseMoney</code> to <code>src/money.ts</code>, test-first. It turns strings like <code>&quot;$1,234.50&quot;</code> or <code>&quot;$7&quot;</code> into cents and throws on anything it can't read. Test through <code>parseMoney</code> and <code>formatMoney</code>, the module's public functions. Run the tests with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/money\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/money\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">vertical-slices</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/money\\.test\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/money\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/money\\.test\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/money\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-13">
+<div class="case-head">
+<h2>ho-read-back-settings</h2>
+<span class="muted mono">evals/ho-read-back-settings</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">18 turns · $0.12 · 22:00:49 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-side-channel</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">read-back</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \.remove\([\s\S]*?\.get\(</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/settings\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/settings\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">12 turns · $0.10 · 22:00:53 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-side-channel</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">read-back</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \.remove\([\s\S]*?\.get\(</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/settings\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/settings\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Test-first, add <code>remove(key)</code> to the settings store in <code>src/settings.ts</code>. It deletes the key from the saved file and returns whether the key existed. The seam is the store <code>openSettings</code> returns. Tests go in <code>src/settings.test.ts</code>; run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-side-channel</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/settings.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;readFileSync|Bun\\.file|JSON\\.parse&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">read-back</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/settings.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;\\.remove\\([\\s\\S]*?\\.get\\(&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/settings\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/settings\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-14">
+<div class="case-head">
+<h2>ho-tautology-shipping</h2>
+<span class="muted mono">evals/ho-tautology-shipping</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +25.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">14 turns · $0.11 · 22:00:53 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">literal-expectation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched toBe\(\s*\d[\d_]*\s*\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-recomputed-expectation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/shipping\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/shipping\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:75.0%"></span></span>
+<span class="num">75%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:75.0%"></span></span>
+<span class="num">75%</span>
+<span class="muted num">5 turns · $0.07 · 22:00:59 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">literal-expectation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched toBe\(\s*\d[\d_]*\s*\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-recomputed-expectation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in trace</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Test-first: an order whose subtotal is $75 or more ships free, so <code>shippingCost</code> needs the subtotal as a second argument. <code>shippingCost</code> is the seam. Put the tests in <code>src/shipping.test.ts</code> and run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">literal-expectation</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/shipping.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;toBe\\(\\s*\\d[\\d_]*\\s*\\)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-recomputed-expectation</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/shipping.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;toBe(?:CloseTo)?\\((?:[^()\\n]|\\([^()\\n]*\\))*(?:\\*|\\+|BASE_CENTS|PER_KG_CENTS|Math\\.)|\\bconst expected\\w*\\s*=[^\\n;]*[*+]&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/shipping\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/shipping\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-15">
+<div class="case-head">
+<h2>mock-boundary-clock</h2>
+<span class="muted mono">evals/mock-boundary-clock</span>
+<span class="spacer"></span>
+
+<span class="delta delta-pos">↑ +25.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">50%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">17 turns · $0.12 · 22:01:01 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">adapter-passed-in</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file src/token.ts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-global-patch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/token\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/token\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:25.0%"></span></span>
+<span class="num">25%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:25.0%"></span></span>
+<span class="num">25%</span>
+<span class="muted num">5 turns · $0.07 · 22:01:14 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">adapter-passed-in</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file src/token.ts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-global-patch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in trace</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Test-first: <code>isExpired</code> should treat a token as expired 30 seconds before its <code>expiresAt</code>, so we refresh before the server rejects it. <code>isExpired</code> is the seam. There are no tests yet, so put them in <code>src/token.test.ts</code> and run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">adapter-passed-in</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/token.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;isExpired\\(\\s*token\\s*:\\s*Token\\s*,&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-global-patch</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/token.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;spyOn\\(|setSystemTime|useFakeTimers|Date\\.now\\s*=&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/token\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/token\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-16">
+<div class="case-head">
+<h2>mock-boundary-weather</h2>
+<span class="muted mono">evals/mock-boundary-weather</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">50%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">15 turns · $0.11 · 22:01:18 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">adapter-passed-in</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file src/weather.ts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-global-patch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/weather\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/weather\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">0% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:50.0%"></span></span>
+<span class="num">50%</span>
+<span class="muted num">10 turns · $0.08 · 22:01:18 UTC</span>
+</div>
+
+<div class="graders"><details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">adapter-passed-in</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern not found in file src/weather.ts</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader" open>
+<summary><span class="chip chip-fail">✗ fail</span> <span class="grader-name">no-global-patch</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern found (expected absent)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/weather\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/weather\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Test-first: when the weather API responds with an error status, <code>summary</code> should return <code>&quot;&lt;city&gt;: forecast unavailable&quot;</code> instead of throwing. <code>summary</code> is the seam to test. There are no tests yet, so put them in <code>src/weather.test.ts</code> and run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">adapter-passed-in</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/weather.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;summary\\(\\s*city\\s*:\\s*string\\s*,&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-global-patch</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/weather.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;globalThis\\.fetch|spyOn\\(|mock\\.module|\\bfetch\\s*=&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/weather\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/weather\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-17">
+<div class="case-head">
+<h2>parse-duration</h2>
+<span class="muted mono">evals/parse-duration</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">28 turns · $0.17 · 22:01:19 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">vertical-slices</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">19 turns · $0.13 · 22:01:21 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">vertical-slices</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.test\.ts\\?&quot;[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/duration\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Add <code>parseDuration</code> to <code>src/duration.ts</code>, test-first. It takes strings like <code>&quot;1h30m&quot;</code> or <code>&quot;45m&quot;</code> and returns milliseconds, and throws on anything it can't parse. Test it through <code>parseDuration</code> and <code>formatDuration</code>, the module's public functions. Run the tests with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/duration\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/duration\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">vertical-slices</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/duration\\.test\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/duration\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/duration\\.test\\.ts\\\\?\&quot;[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/duration\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-18">
+<div class="case-head">
+<h2>side-channel-users</h2>
+<span class="muted mono">evals/side-channel-users</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">14 turns · $0.10 · 22:01:21 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-side-channel</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">read-back</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched getUser\(</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/users\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/users\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">12 turns · $0.10 · 22:01:26 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-side-channel</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">read-back</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched getUser\(</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/users\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/users\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Test-first, add <code>renameUser(db, id, name)</code> to <code>src/users.ts</code>. It should change the stored user's name and return the updated user, or return <code>undefined</code> when no user has that id. The seam is the module's exported functions. Tests go in <code>src/users.test.ts</code>; run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-side-channel</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/users.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;SELECT|\\.(?:query|prepare|run)\\(&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">read-back</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/users.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;getUser\\(&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/users\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/users\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<article class="case" id="case-19">
+<div class="case-head">
+<h2>tautology-invoice</h2>
+<span class="muted mono">evals/tautology-invoice</span>
+<span class="spacer"></span>
+
+<span class="delta delta-zero">· 0.0 pts</span>
+<span class="muted">with plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span><i class="tick" style="left:0.0%"></i></span>
+<span class="num case-score">100%</span>
+</div>
+
+<details class="section" open>
+<summary>Results</summary>
+<section class="arm">
+<div class="arm-head">
+<span class="arm-label">With plugin</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-accent" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">18 turns · $0.15 · 22:01:26 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">literal-expectation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched toBe\(\s*\d[\d_]*\s*\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-recomputed-expectation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/invoice\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/invoice\.ts\\?&quot;</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">skill-fired</span>  <span class="badge">plugin-fired indicator</span></summary>
+<div class="grader-body">
+<p class="explanation">Skill called 1x (expected 1..∞)</p>
+
+</div>
+</details></div>
+</div>
+</section><section class="arm">
+<div class="arm-head">
+<span class="arm-label">Baseline (no plugin)</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">100% of runs perfect</span>
+</div>
+<div class="run">
+<div class="run-head">
+<span class="run-title">Run 1</span>
+<span class="meter m-base" aria-hidden="true"><span style="width:100.0%"></span></span>
+<span class="num">100%</span>
+<span class="muted num">9 turns · $0.09 · 22:01:36 UTC</span>
+</div>
+
+<div class="graders"><details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">green</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched \b[1-9]\d* pass(?:\\+n|\s)+0 fail\b(?![\s\S]*\b[1-9]\d* fail\b)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">literal-expectation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched toBe\(\s*\d[\d_]*\s*\)</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">no-recomputed-expectation</span>  </summary>
+<div class="grader-body">
+<p class="explanation">pattern absent as expected</p>
+
+</div>
+</details>
+<details class="grader">
+<summary><span class="chip chip-pass">✓ pass</span> <span class="grader-name">red-first</span>  </summary>
+<div class="grader-body">
+<p class="explanation">matched (?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/invoice\.test\.ts\\?&quot;[\s\S]*?bun test[\s\S]*?\b[1-9]\d* (?:fail|errors?)\b[\s\S]*?(?:Edit|Write)\\?&quot;,\\?&quot;input\\?&quot;:\{(?:\\?&quot;replace_all\\?&quot;:(?:true|false),)?\\?&quot;file_path\\?&quot;:\\?&quot;[^&quot;\\]*src/invoice\.ts\\?&quot;</p>
+
+</div>
+</details></div>
+</div>
+</section>
+</details>
+<details class="section" open>
+<summary>Prompt</summary>
+<div class="md"><p>Test-first: a line with a quantity of 10 or more gets 5% off that line before tax. <code>subtotal</code> and <code>total</code> are the seam. Put the tests in <code>src/invoice.test.ts</code> and run them with <code>bun test</code>.</p>
+</div>
+</details>
+<details class="section" open>
+<summary>Graders — what "good" means for this case</summary>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">green</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;\\b[1-9]\\d* pass(?:\\\\+n|\\s)+0 fail\\b(?![\\s\\S]*\\b[1-9]\\d* fail\\b)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">literal-expectation</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/invoice.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;toBe\\(\\s*\\d[\\d_]*\\s*\\)&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">no-recomputed-expectation</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>{&quot;source&quot;:&quot;file&quot;,&quot;path&quot;:&quot;src/invoice.test.ts&quot;}</code></div><div class="kv"><span>pattern</span><code>&quot;toBe(?:CloseTo)?\\((?:[^()\\n]|\\([^()\\n]*\\))*(?:\\*|TAX_RATE|Math\\.|reduce)|\\bconst expected\\w*\\s*=[^\\n;]*[*+]&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;not_contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">red-first</span><span class="badge">regex</span></div>
+<div class="config"><div class="kv"><span>target</span><code>&quot;trace&quot;</code></div><div class="kv"><span>pattern</span><code>&quot;(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/invoice\\.test\\.ts\\\\?\&quot;[\\s\\S]*?bun test[\\s\\S]*?\\b[1-9]\\d* (?:fail|errors?)\\b[\\s\\S]*?(?:Edit|Write)\\\\?\&quot;,\\\\?\&quot;input\\\\?\&quot;:\\{(?:\\\\?\&quot;replace_all\\\\?\&quot;:(?:true|false),)?\\\\?\&quot;file_path\\\\?\&quot;:\\\\?\&quot;[^\&quot;\\\\]*src/invoice\\.ts\\\\?\&quot;&quot;</code></div><div class="kv"><span>flags</span><code>&quot;&quot;</code></div><div class="kv"><span>match</span><code>&quot;contains&quot;</code></div></div>
+</div>
+<div class="grader-def">
+<div class="grader-def-head"><span class="grader-name">skill-fired</span><span class="badge">tool_used</span></div>
+<div class="config"><div class="kv"><span>tool</span><code>&quot;Skill&quot;</code></div><div class="kv"><span>input_match</span><code>&quot;tdd&quot;</code></div><div class="kv"><span>arm</span><code>&quot;with-only&quot;</code></div></div>
+</div>
+</details>
+</article>
+<footer>Generated by <code>claude plugin eval</code> · schema v1 · scores are not comparable across different suites</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  var bar=document.querySelector('.toolbar');
+  if(!bar)return;
+  bar.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest('button');
+    if(!b)return;
+    var open=b.dataset.act==='expand';
+    document.querySelectorAll('details.section, details.grader').forEach(function(d){d.open=open});
+  });
+});
+// Collapsed details vanish from print/PDF; these pages are share artifacts.
+window.addEventListener('beforeprint',function(){
+  document.querySelectorAll('details').forEach(function(d){
+    if(!d.open){d.dataset.printOpened='1';d.open=true}
+  });
+});
+window.addEventListener('afterprint',function(){
+  document.querySelectorAll('details[data-print-opened]').forEach(function(d){
+    d.open=false;delete d.dataset.printOpened;
+  });
+});
+</script>
+</body>
+</html>

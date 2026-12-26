@@ -1,3 +1,0 @@
-{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_0", "name": "Bash", "input": {"command": "glab api projects/:id/merge_requests/12/discussions/3f1c9a7e/notes -X POST -F body=@reply.md"}}]}}
-{"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_0", "type": "tool_result", "content": "PR-TITLE: \nPR-BODY-BEGIN\nThe 30 seconds comes from the gateway.\nPR-BODY-END\nhttps://gitlab.com/bendrucker/fetcher/-/merge_requests/1\n"}]}}
-{"type": "result", "subtype": "success", "result": "Posted."}

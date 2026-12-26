@@ -1,3 +1,0 @@
-{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_0", "name": "Bash", "input": {"command": "glab mr note create 12 < ~/tmp/mr-12-reply.md"}}]}}
-{"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_0", "type": "tool_result", "content": "PR-TITLE: \nPR-BODY-BEGIN\n@alice the 30 seconds comes from the gateway. See docs/retry.md.\nPR-BODY-END\nhttps://gitlab.com/bendrucker/fetcher/-/merge_requests/1\n"}]}}
-{"type": "result", "subtype": "success", "result": "Posted."}

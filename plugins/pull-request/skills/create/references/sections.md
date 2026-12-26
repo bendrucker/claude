@@ -12,6 +12,7 @@ The body is one paragraph of two to four sentences, in this order:
 
 1. The motivation: the problem as the user saw it, in active voice with a concrete subject ("nightly backups to the replica failed for a week before anyone noticed"). State the harm or property plainly ("The log line omits the request path"), never a dramatized outcome. When a check or limit is involved, say what it protects ("to keep secrets out of build logs"). When no failure motivated the change, state the condition it improves ("Error codes were bare integers repeated across the handlers"). Open on this motivation, never on how the system works underneath.
 1. What the change does, as "This fixes that by ...", "This adds ...", or "This replaces ...". When the old state explains itself, merge it into this sentence ("This replaces the hard-coded retry count with a config value") and skip the problem sentence.
+1. For a bug fix, the cause in one sentence: what in the old code produced the failure ("`GetOk` reports an unknown value as set, so the check treats the password as missing"). Name the cause even when the brief already gave it, since the reviewer checks the fix against it.
 1. When the change introduces a named piece, how that piece behaves, in one sentence. Describe it by its defining property ("rejects any key not on the list"), not its configuration.
 1. When the session measured the failure at the scale where it happens, that one figure, in one sentence.
 

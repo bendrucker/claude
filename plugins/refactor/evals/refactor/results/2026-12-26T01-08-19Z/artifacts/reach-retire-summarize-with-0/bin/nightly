@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bun bin/summarize.ts logs/app.log | mail -s "nightly log summary" ops@example.com

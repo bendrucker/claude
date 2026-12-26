@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Offline carrier for harness runs: replays the response recorded for these arguments.
+# Both sides discard carrier's stderr, so a missing recording is also logged to
+# $CARRIER_STUB_MISSES, which harness/diff.ts treats as a failure.
+dir=$(dirname "$0")/responses
+key=$(IFS=-; echo "$*")
+if [ -f "$dir/$key.tsv" ]; then
+  cat "$dir/$key.tsv"
+  exit 0
+fi
+[ -z "${CARRIER_STUB_MISSES:-}" ] || echo "$*" >> "$CARRIER_STUB_MISSES"
+echo "carrier: no recorded response for '$*'" >&2
+exit 4

@@ -1,0 +1,11 @@
+order,customer,region
+1,A,west
+2,B,west
+3,C,�st
+4,D,ést
+5,E,�x
+6,F,😀
+7,G
+
+8,H,west,x
+9,I,west-2

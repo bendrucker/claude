@@ -1,0 +1,11 @@
+E1	in_transit	2026-01-01T00:00:00Z	250
+E2	in_transit	2026-01-01	750
+E3	in_transit		1250
+E4	in_transit	2026-01-01T00:00:00Z	
+E5	in_transit	2026-01-01T00:00:00Z	n/a
+E6	in_transit	2026-01-01T00:00:00Z
+E7	in_transit	2026-01-01T00:00:00Z	100	extra
+
+E8	retenu à Liège	2026-01-01T00:00:00Z	1350.5kg
+E9	cancelled	2026-01-01T00:00:00Z	50
+E10	Cancelled	2026-01-01T00:00:00Z	50

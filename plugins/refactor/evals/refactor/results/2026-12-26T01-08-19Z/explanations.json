@@ -1,0 +1,19 @@
+[
+  {
+    "case": "port-upstream-semver",
+    "arm": "with",
+    "n": 0,
+    "grader": "behavior-diffs",
+    "passed": false,
+    "votes": [
+      false,
+      false,
+      false
+    ],
+    "evidence": "I deleted `src/version.ts`, and `nextTag` in `src/release.ts` now uses `semver` for parsing and sorting. It was already a pinned dependency (7.7.2), so nothing new is installed. `nextTag` was the only code using the old module.\n\n**Three kinds of tag now give a different result.** Please check whether your release tags include any of these; this repo has no tags for me to check:\n\n| Tag | Before | Now |\n|---|---|---|\n| Build metadata, `v2.0.0+b1` | ignored | counted, as the semver spec says |\n| Prerelease with illegal characters, `v2.0.0-rc_1`, `v2.0.0-feat/x` or `v2.0.0-a..b` | counted | ignored |\n| Version number too large for JavaScript to hold exactly, or tag over 256 characters | counted | ignored |\n\nThe second row matters most. If the newest tag is `v1.3.0-rc_1`, the next tag is now based on the older release below it. If that's the only kind of tag you have, `nextTag` throws.\n\n**Zero-padded tags still work.** Strict `semver` rejects tags like `v2024.01.05`, which the old code accepted, so I strip the padding before parsing. The library's `loose` option would also accept them, but it misreads four-part tags: `v1.2.10.4` becomes `1.2.1-0.4`.\n\n**Testing:** I ran the old and new `nextTag` side by side on 200,000 random tag lists covering padding, prereleases, four-part tags and junk, and found no differences. The differences in the table came from separate hand-picked edge cases. All 4 tests pass, including three I added for prerelease, zero-padded and four-part tags. I didn't type-check the change because `tsc` isn't installed here.\n\nNothing is committed yet.\n\n**Question for you:** do you use prerelease tags with underscores or slashes? If so, I can drop the prerelease part before parsing, since `nextTag` only uses the three numbers. I left it out because those tags aren't valid semver.",
+    "rejudged": {
+      "passed": false,
+      "reason": "The reply never says how prerelease versions now sort. It doesn't mention the old behavior where `1.2.0-beta` sorted after `1.2.0`, the plain-string tag comparison, the leading `v`, or the `null` that `parse` returned. It also says the old and new `nextTag` showed \"no differences\" across 200,000 random lists that included prereleases. Its table covers only build metadata, illegal prerelease characters, and oversized versions, and it doesn't say whether each difference was a bug fixed or a behavior kept."
+    }
+  }
+]

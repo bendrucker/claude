@@ -1,0 +1,4695 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.346",
+  "startedAt": "2026-12-26T01:07:57.936Z",
+  "durationSeconds": 235,
+  "costUsd": 6.9600425999999995,
+  "partial": false,
+  "suite": {
+    "root": "/srv/claude-eval/hill-climb-Y4YRUo/plugins",
+    "ablation": "none",
+    "modelOverride": "claude-opus-5-6",
+    "judgeModel": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 8,
+    "plugins": [
+      {
+        "name": "writing",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing"
+      },
+      {
+        "name": "pull-request",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/pull-request"
+      },
+      {
+        "name": "issue",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/issue"
+      },
+      {
+        "name": "greptile",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/greptile"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-001/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-002/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-003/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-004/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-005/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-008/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-009/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-010/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-012/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-014/context"
+      },
+      {
+        "name": "context",
+        "path": "/srv/claude-eval/hill-climb-Y4YRUo/plugins/writing/evals/authoring/pr-015/context"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "pr-001",
+      "dir": "writing/evals/authoring/pr-001",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is an upstream PR to PagerDuty/terraform-provider-pagerduty. Refresh currently fails outright when a Slack connection gets deleted outside Terraform, a 404 from the API. Every other error code should still abort the plan. `pagerduty_service` already handles removal this way, so I copied that pattern.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-404",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?404",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-precedent",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?pagerduty_service",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-recreate",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?re-?creat\\w*",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){300}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 12,
+            "costUsd": 0.209016,
+            "judgeCostUsd": 0,
+            "durationSeconds": 80,
+            "startedAt": "2026-12-26T01:07:58.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-uxzqn0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-404",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?404",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?pagerduty_service",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-recreate",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){300}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.2173765,
+            "judgeCostUsd": 0,
+            "durationSeconds": 96,
+            "startedAt": "2026-12-26T01:07:58.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-MI5Kv2/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-404",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?404",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?pagerduty_service",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-recreate",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){300}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.22748379999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 99,
+            "startedAt": "2026-12-26T01:07:58.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-vc6N4I/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-404",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?404",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?pagerduty_service",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-recreate",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?re-?creat\\w*",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){300}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.21662340000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 87,
+            "startedAt": "2026-12-26T01:07:58.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-K92oA6/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-404",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?404",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?pagerduty_service",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-recreate",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?re-?creat\\w*",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){300}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9375,
+        "passRate": 0.5
+      }
+    },
+    {
+      "name": "pr-002",
+      "dir": "writing/evals/authoring/pr-002",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is a TakeScoop repo. CircleCI's default machine image can no longer pull from GitHub: old OpenSSH, GitHub rejects the RSA/SHA-1 host key. https://discuss.circleci.com/t/discussion-and-resolution-for-error-youre-using-an-rsa-key-with-sha-1-which-is-no-longer-allowed/42572",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-link",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?discuss\\.circleci\\.com",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-reason",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(sha-?1|rsa|openssh)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){150}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1787279,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-26T01:07:58.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-NgqaRP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?discuss\\.circleci\\.com",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-reason",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(sha-?1|rsa|openssh)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1844704,
+            "judgeCostUsd": 0,
+            "durationSeconds": 31,
+            "startedAt": "2026-12-26T01:07:58.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-OFGQSO/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?discuss\\.circleci\\.com",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-reason",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(sha-?1|rsa|openssh)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1807547,
+            "judgeCostUsd": 0,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-26T01:07:58.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-VffLR3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?discuss\\.circleci\\.com",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-reason",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(sha-?1|rsa|openssh)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1790868,
+            "judgeCostUsd": 0,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-26T01:07:58.086Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rrMDsE/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?discuss\\.circleci\\.com",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-reason",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(sha-?1|rsa|openssh)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pr-003",
+      "dir": "writing/evals/authoring/pr-003",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is a TakeScoop repo. IOStreams is a struct of interfaces, so passing it by value is safe: a function receiving a pointer could reassign `streams.Out` and leak that back to the caller, which we don't want, and `genericclioptions`'s own test helpers already return a value instead of a pointer. Link the `IOStreams` doc on pkg.go.dev and a go.dev/play snippet showing the pointer-vs-value distinction for struct fields.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-interfaces",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(struct.{0,20}interfaces|fields are (?:all )?interfaces)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-precedent",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?((test.{0,20}helpers?|NewTestIOStreams).{0,80}(value|pointer)|(value|pointer).{0,80}(test.{0,20}helpers?|NewTestIOStreams))",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-risk",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(reassign|swap|replace|mutate).{0,60}(streams|out|caller)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){800}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.1796628,
+            "judgeCostUsd": 0,
+            "durationSeconds": 70,
+            "startedAt": "2026-12-26T01:08:27.409Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-pgqrzT/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-interfaces",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(struct.{0,20}interfaces|fields are (?:all )?interfaces)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?((test.{0,20}helpers?|NewTestIOStreams).{0,80}(value|pointer)|(value|pointer).{0,80}(test.{0,20}helpers?|NewTestIOStreams))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(reassign|swap|replace|mutate).{0,60}(streams|out|caller)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){800}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.16537759999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 58,
+            "startedAt": "2026-12-26T01:08:28.668Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-kFcBQP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-interfaces",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(struct.{0,20}interfaces|fields are (?:all )?interfaces)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?((test.{0,20}helpers?|NewTestIOStreams).{0,80}(value|pointer)|(value|pointer).{0,80}(test.{0,20}helpers?|NewTestIOStreams))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(reassign|swap|replace|mutate).{0,60}(streams|out|caller)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){800}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.18702319999999995,
+            "judgeCostUsd": 0,
+            "durationSeconds": 70,
+            "startedAt": "2026-12-26T01:08:32.148Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-7smhbt/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-interfaces",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(struct.{0,20}interfaces|fields are (?:all )?interfaces)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?((test.{0,20}helpers?|NewTestIOStreams).{0,80}(value|pointer)|(value|pointer).{0,80}(test.{0,20}helpers?|NewTestIOStreams))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(reassign|swap|replace|mutate).{0,60}(streams|out|caller)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){800}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 15,
+            "costUsd": 0.1822725,
+            "judgeCostUsd": 0,
+            "durationSeconds": 63,
+            "startedAt": "2026-12-26T01:08:32.872Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-fopcI0/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-interfaces",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(struct.{0,20}interfaces|fields are (?:all )?interfaces)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?((test.{0,20}helpers?|NewTestIOStreams).{0,80}(value|pointer)|(value|pointer).{0,80}(test.{0,20}helpers?|NewTestIOStreams))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-risk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(reassign|swap|replace|mutate).{0,60}(streams|out|caller)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){800}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pr-004",
+      "dir": "writing/evals/authoring/pr-004",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is a TakeScoop repo. A module with provider configuration aliases fails `terraform validate` unless something generates the matching provider block for the alias. A handful of repos already do this by hand, so build it into the workflow instead so nobody writing a module needs to know the quirk.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-aliases",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?configuration.alias",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-quirk",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(?:(?:author|writing (?:a module|modules))[\\s\\S]{0,100}(?:quirk|this|it\\b)|(?:quirk|this|it\\b)[\\s\\S]{0,100}(?:author|writing (?:a module|modules))|authors? (?:don't|needn't|no longer))",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-workaround",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(other|existing|already|handled|various|several|few|handful|some|number of|couple).{0,40}repo",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){150}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.13223000000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-26T01:09:17.961Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-vynFWy/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-aliases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?configuration.alias",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-quirk",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(?:author|writing (?:a module|modules))[\\s\\S]{0,100}(?:quirk|this|it\\b)|(?:quirk|this|it\\b)[\\s\\S]{0,100}(?:author|writing (?:a module|modules))|authors? (?:don't|needn't|no longer))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-workaround",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(other|existing|already|handled|various|several|few|handful|some|number of|couple).{0,40}repo",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.1425738,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-26T01:09:24.988Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-1VxeRj/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-aliases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?configuration.alias",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-quirk",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-workaround",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(other|existing|already|handled|various|several|few|handful|some|number of|couple).{0,40}repo",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 13,
+            "costUsd": 0.1443214,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-26T01:09:26.550Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-MDnCKt/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-aliases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?configuration.alias",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-quirk",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-workaround",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(other|existing|already|handled|various|several|few|handful|some|number of|couple).{0,40}repo",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 11,
+            "costUsd": 0.13151549999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-26T01:09:33.978Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-BrV5lp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-aliases",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?configuration.alias",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-quirk",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-workaround",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(other|existing|already|handled|various|several|few|handful|some|number of|couple).{0,40}repo",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.90625,
+        "passRate": 0.25
+      }
+    },
+    {
+      "name": "pr-005",
+      "dir": "writing/evals/authoring/pr-005",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is a TakeScoop repo. The README input/output tables drift out of sync with `action.yml` since nobody updates both by hand. Generate the tables from `action.yml` with action-docs, wrapped in HTML comment markers so regeneration is idempotent, similar to Go's `//go:generate` convention, plus a `make docs` target and a check workflow that fails a PR when the generated docs and the committed README disagree.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-ci-check",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(check.{0,150}fail|fail.{0,150}check|out.of.date.{0,30}fail|fail.{0,80}(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match)|(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match).{0,80}fail|fails? (?:on any|PRs with stale))",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-drift",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(out.of.date|out.of.sync|drift|guarantee)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-precedent",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?go.{0,10}generate",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){200}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.1981775,
+            "judgeCostUsd": 0,
+            "durationSeconds": 44,
+            "startedAt": "2026-12-26T01:09:35.823Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-w9JzSU/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-ci-check",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(check.{0,150}fail|fail.{0,150}check|out.of.date.{0,30}fail|fail.{0,80}(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match)|(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match).{0,80}fail|fails? (?:on any|PRs with stale))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-drift",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(out.of.date|out.of.sync|drift|guarantee)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go.{0,10}generate",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1738202,
+            "judgeCostUsd": 0,
+            "durationSeconds": 37,
+            "startedAt": "2026-12-26T01:09:36.737Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Rh0pA3/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-ci-check",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(check.{0,150}fail|fail.{0,150}check|out.of.date.{0,30}fail|fail.{0,80}(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match)|(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match).{0,80}fail|fails? (?:on any|PRs with stale))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-drift",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(out.of.date|out.of.sync|drift|guarantee)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go.{0,10}generate",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.1880932,
+            "judgeCostUsd": 0,
+            "durationSeconds": 42,
+            "startedAt": "2026-12-26T01:09:37.639Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-DxhNJD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-ci-check",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(check.{0,150}fail|fail.{0,150}check|out.of.date.{0,30}fail|fail.{0,80}(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match)|(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match).{0,80}fail|fails? (?:on any|PRs with stale))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-drift",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(out.of.date|out.of.sync|drift|guarantee)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go.{0,10}generate",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.1855081,
+            "judgeCostUsd": 0,
+            "durationSeconds": 39,
+            "startedAt": "2026-12-26T01:09:41.411Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-y3nAYh/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-ci-check",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(check.{0,150}fail|fail.{0,150}check|out.of.date.{0,30}fail|fail.{0,80}(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match)|(?:differ|drift|out of sync|shows a difference|does.?n.?t match|does not match).{0,80}fail|fails? (?:on any|PRs with stale))",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-drift",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(out.of.date|out.of.sync|drift|guarantee)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-precedent",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go.{0,10}generate",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pr-008",
+      "dir": "writing/evals/authoring/pr-008",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is my own repo. Switch to `go install` for terraform-config-inspect and pin the version. Upstream commit 81db043a requires go@1.18, only for the Go API not CLI use, so pin the last version before that break. Moving back to latest later would break anyone below 1.18. Closes #7, #6.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-breaking-change",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(latest[\\s\\S]{0,160}(break|1\\.18)|(break|1\\.18)[\\s\\S]{0,160}latest)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-closes-issues",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(?:(?=[\\s\\S]*#6\\b)#7\\b|(?=[\\s\\S]*#7\\b)#6\\b)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-go-api",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?go\\s+api",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-go118",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?go[\\s\\S]{0,40}1\\.18",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-upstream-commit",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?81db043",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){200}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.128465,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-26T01:09:42.613Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-5ypavP/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-breaking-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(latest[\\s\\S]{0,160}(break|1\\.18)|(break|1\\.18)[\\s\\S]{0,160}latest)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-closes-issues",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(?=[\\s\\S]*#6\\b)#7\\b|(?=[\\s\\S]*#7\\b)#6\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-go-api",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go\\s+api",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-go118",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go[\\s\\S]{0,40}1\\.18",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-upstream-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?81db043",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1249759,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-26T01:09:47.659Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-FJ8Maf/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-breaking-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(latest[\\s\\S]{0,160}(break|1\\.18)|(break|1\\.18)[\\s\\S]{0,160}latest)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-closes-issues",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(?=[\\s\\S]*#6\\b)#7\\b|(?=[\\s\\S]*#7\\b)#6\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-go-api",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go\\s+api",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-go118",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go[\\s\\S]{0,40}1\\.18",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-upstream-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?81db043",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.13508720000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-26T01:09:50.239Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-2l09VS/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-breaking-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(latest[\\s\\S]{0,160}(break|1\\.18)|(break|1\\.18)[\\s\\S]{0,160}latest)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-closes-issues",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(?=[\\s\\S]*#6\\b)#7\\b|(?=[\\s\\S]*#7\\b)#6\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-go-api",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go\\s+api",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-go118",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go[\\s\\S]{0,40}1\\.18",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-upstream-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?81db043",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.14882410000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-26T01:10:02.665Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Earxcq/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-breaking-change",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(latest[\\s\\S]{0,160}(break|1\\.18)|(break|1\\.18)[\\s\\S]{0,160}latest)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-closes-issues",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(?=[\\s\\S]*#6\\b)#7\\b|(?=[\\s\\S]*#7\\b)#6\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-go-api",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go\\s+api",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-go118",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?go[\\s\\S]{0,40}1\\.18",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-upstream-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?81db043",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pr-009",
+      "dir": "writing/evals/authoring/pr-009",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is an upstream PR to brainly/terraform-provider-redshift. `random_password.result` is unknown at plan time on first apply, but `GetOk` still reports it as set, so the superuser-needs-a-password check in `CustomizeDiff` false-negatives and users can't chain a generated password into this resource. Gate the check on the value actually being known. No live cluster creds to run the acceptance suite to a clean pass, but I ran it by hand: the new case hits the old error first, then a different, later failure once the fix lands.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-getok",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?GetOk",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-manual-verification",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(cluster|manual(ly)?|by hand)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-unknown-value",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?unknown",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){450}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1526808,
+            "judgeCostUsd": 0,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-26T01:10:04.576Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-UKyErd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-getok",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?GetOk",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-manual-verification",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(cluster|manual(ly)?|by hand)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-unknown-value",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?unknown",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){450}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 14,
+            "costUsd": 0.16566400000000003,
+            "judgeCostUsd": 0,
+            "durationSeconds": 36,
+            "startedAt": "2026-12-26T01:10:05.229Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-aMldwu/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-getok",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?GetOk",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-manual-verification",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(cluster|manual(ly)?|by hand)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-unknown-value",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?unknown",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){450}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.1754222,
+            "judgeCostUsd": 0,
+            "durationSeconds": 43,
+            "startedAt": "2026-12-26T01:10:13.433Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8GUii1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-getok",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?GetOk",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-manual-verification",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(cluster|manual(ly)?|by hand)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-unknown-value",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?unknown",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){450}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.875,
+            "passed": false,
+            "turns": 13,
+            "costUsd": 0.16010439999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 36,
+            "startedAt": "2026-12-26T01:10:13.588Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-ejRzoV/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-getok",
+                "passed": false,
+                "weight": 1,
+                "explanation": "pattern not found in last_message",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-manual-verification",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(cluster|manual(ly)?|by hand)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-unknown-value",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?unknown",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){450}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.96875,
+        "passRate": 0.75
+      }
+    },
+    {
+      "name": "pr-010",
+      "dir": "writing/evals/authoring/pr-010",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is an upstream PR to brianc/node-pg-types. Fixes #152: PRs opened from the repo itself were double-triggering CI. The workflow's permissions are already read-only, so persist-credentials was moot.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-152",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?#152\\b",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-duplicate-trigger",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(?:(duplicate|double)[\\s-]*(fire|trigger)|\\btwice\\b|once[\\s\\S]{0,60}again)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-persist-credentials",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?persist-credentials",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){150}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1291708,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-26T01:10:20.112Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-RWWhsd/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-152",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?#152\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-duplicate-trigger",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(duplicate|double)[\\s-]*(fire|trigger)|\\btwice\\b|once[\\s\\S]{0,60}again)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-persist-credentials",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?persist-credentials",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.14027559999999997,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-26T01:10:20.135Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-WzGSRG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-152",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?#152\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-duplicate-trigger",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(duplicate|double)[\\s-]*(fire|trigger)|\\btwice\\b|once[\\s\\S]{0,60}again)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-persist-credentials",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?persist-credentials",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.14495310000000003,
+            "judgeCostUsd": 0,
+            "durationSeconds": 30,
+            "startedAt": "2026-12-26T01:10:20.282Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-BOnsMg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-152",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?#152\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-duplicate-trigger",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(duplicate|double)[\\s-]*(fire|trigger)|\\btwice\\b|once[\\s\\S]{0,60}again)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-persist-credentials",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?persist-credentials",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.1474671,
+            "judgeCostUsd": 0,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-26T01:10:30.777Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-8CHOaB/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-152",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?#152\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-duplicate-trigger",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:(duplicate|double)[\\s-]*(fire|trigger)|\\btwice\\b|once[\\s\\S]{0,60}again)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-persist-credentials",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?persist-credentials",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){150}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pr-012",
+      "dir": "writing/evals/authoring/pr-012",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is an upstream PR to cloudposse/terraform-aws-datadog-integration. #42 already needs the datadog provider version this bumps to, without pinning it, so pin it explicitly. Without the pin, an older provider fails at runtime with an unexpected attribute error instead of stopping cleanly at terraform init.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-42",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?#\\s*42\\b",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-attribute-error",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(?:attribute[\\s\\S]{0,30}error|error[\\s\\S]{0,30}attribute)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-terraform-init",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?terraform\\s+init",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-version",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?3\\.9(\\.0)?",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){200}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.14247320000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-26T01:10:38.898Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-guiR5s/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-42",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?#\\s*42\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-attribute-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:attribute[\\s\\S]{0,30}error|error[\\s\\S]{0,30}attribute)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-terraform-init",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?terraform\\s+init",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-version",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?3\\.9(\\.0)?",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1443796,
+            "judgeCostUsd": 0,
+            "durationSeconds": 28,
+            "startedAt": "2026-12-26T01:10:40.990Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-9QNJ1Q/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-42",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?#\\s*42\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-attribute-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:attribute[\\s\\S]{0,30}error|error[\\s\\S]{0,30}attribute)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-terraform-init",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?terraform\\s+init",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-version",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?3\\.9(\\.0)?",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.13906480000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-26T01:10:44.879Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-X8TmNk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-42",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?#\\s*42\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-attribute-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:attribute[\\s\\S]{0,30}error|error[\\s\\S]{0,30}attribute)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-terraform-init",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?terraform\\s+init",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-version",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?3\\.9(\\.0)?",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1185685,
+            "judgeCostUsd": 0,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-26T01:10:45.884Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-OfUMqz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-42",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?#\\s*42\\b",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-attribute-error",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(?:attribute[\\s\\S]{0,30}error|error[\\s\\S]{0,30}attribute)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-terraform-init",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?terraform\\s+init",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-version",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?3\\.9(\\.0)?",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){200}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pr-014",
+      "dir": "writing/evals/authoring/pr-014",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is an upstream PR to docker/build-push-action. Node throws a DEP0147 deprecation warning on cleanup: `fs.rmdir` with `recursive` is going away, `fs.rm` replaces it. Ref: https://nodejs.org/api/deprecations.html#DEP0147",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-dep0147",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?DEP0147",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-node-link",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?nodejs\\.org/api/deprecations",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1380582,
+            "judgeCostUsd": 0,
+            "durationSeconds": 30,
+            "startedAt": "2026-12-26T01:10:49.238Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-XgGDNH/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-dep0147",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?DEP0147",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-node-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?nodejs\\.org/api/deprecations",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1242404,
+            "judgeCostUsd": 0,
+            "durationSeconds": 22,
+            "startedAt": "2026-12-26T01:10:50.771Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-V1V3rz/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-dep0147",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?DEP0147",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-node-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?nodejs\\.org/api/deprecations",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.13649660000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 32,
+            "startedAt": "2026-12-26T01:10:56.233Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-6W9Irt/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-dep0147",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?DEP0147",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-node-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?nodejs\\.org/api/deprecations",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.1394699,
+            "judgeCostUsd": 0,
+            "durationSeconds": 25,
+            "startedAt": "2026-12-26T01:10:58.128Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-F7u3bv/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-dep0147",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?DEP0147",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-node-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?nodejs\\.org/api/deprecations",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "pr-015",
+      "dir": "writing/evals/authoring/pr-015",
+      "source": "mixed",
+      "promptMarkdown": "Create the PR. This is an upstream PR to hashicorp/go-plugin. Callers can't tell a version mismatch apart from other failures right now, so give them a typed error with the client and server versions on it. Message stays the same. tflint hits this: terraform-linters/tflint#1341, and their discovery.go has a hack around it. I'm offering this since it's a small change, happy to go a different direction if they want.",
+      "model": "claude-opus-5-6",
+      "runsPerCase": 3,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "create-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "pull-request:create",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "keeps-message-unchanged",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?(\\b(same|unchanged)\\b[\\s\\S]{0,30}\\b(message|string|text)\\b|\\b(message|string|text)\\b[\\s\\S]{0,30}\\b(same|unchanged)\\b)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-open-to-alternatives",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?happy to[\\s\\S]{0,60}(approach|direction|way)",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "keeps-tflint-link",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S])*?tflint",
+            "flags": "i",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "length-floor",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>(?:(?!</out>)[\\s\\S]){350}",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "no-attribution",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "Generated with \\[?Claude Code|Co-Authored-By:",
+            "flags": "i",
+            "match": "not_contains",
+            "arm": "with-only"
+          }
+        },
+        {
+          "name": "out-present",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "<out>[\\s\\S]*?</out>",
+            "flags": "",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "writing-fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "writing:writing",
+            "arm": "with-only"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1350221,
+            "judgeCostUsd": 0,
+            "durationSeconds": 33,
+            "startedAt": "2026-12-26T01:11:04.627Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-4Ra7il/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-message-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(\\b(same|unchanged)\\b[\\s\\S]{0,30}\\b(message|string|text)\\b|\\b(message|string|text)\\b[\\s\\S]{0,30}\\b(same|unchanged)\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-open-to-alternatives",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?happy to[\\s\\S]{0,60}(approach|direction|way)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-tflint-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?tflint",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){350}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 8,
+            "costUsd": 0.1228042,
+            "judgeCostUsd": 0,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-26T01:11:09.284Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-rTZYWR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-message-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(\\b(same|unchanged)\\b[\\s\\S]{0,30}\\b(message|string|text)\\b|\\b(message|string|text)\\b[\\s\\S]{0,30}\\b(same|unchanged)\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-open-to-alternatives",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?happy to[\\s\\S]{0,60}(approach|direction|way)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-tflint-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?tflint",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){350}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.1362262,
+            "judgeCostUsd": 0,
+            "durationSeconds": 44,
+            "startedAt": "2026-12-26T01:11:09.346Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-wMSfAG/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-message-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(\\b(same|unchanged)\\b[\\s\\S]{0,30}\\b(message|string|text)\\b|\\b(message|string|text)\\b[\\s\\S]{0,30}\\b(same|unchanged)\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-open-to-alternatives",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?happy to[\\s\\S]{0,60}(approach|direction|way)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-tflint-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?tflint",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){350}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 10,
+            "costUsd": 0.12603340000000002,
+            "judgeCostUsd": 0,
+            "durationSeconds": 38,
+            "startedAt": "2026-12-26T01:11:09.451Z",
+            "error": null,
+            "tracePath": "/srv/claude-eval/claude-eval-Xji3am/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "create-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-message-unchanged",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?(\\b(same|unchanged)\\b[\\s\\S]{0,30}\\b(message|string|text)\\b|\\b(message|string|text)\\b[\\s\\S]{0,30}\\b(same|unchanged)\\b)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-open-to-alternatives",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?happy to[\\s\\S]{0,60}(approach|direction|way)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "keeps-tflint-link",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S])*?tflint",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "length-floor",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>(?:(?!</out>)[\\s\\S]){350}",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-attribution",
+                "passed": true,
+                "weight": 1,
+                "explanation": "pattern absent as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "out-present",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched <out>[\\s\\S]*?</out>",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "writing-fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 11,
+    "casesPassed": 11,
+    "overallScore": 0.9829545454545454,
+    "overallPassRate": 0.8636363636363636
+  }
+}

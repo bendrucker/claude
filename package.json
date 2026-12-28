@@ -42,7 +42,7 @@
     "gray-matter": "^4.0.3",
     "mdast-util-from-markdown": "^2.0.2",
     "mdast-util-to-string": "^4.0.0",
-    "oxfmt": "^0.79.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.78.0",
     "oxlint-tsgolint": "^7.0.2001",
     "unist-util-visit": "^5.1.0",

@@ -9,7 +9,7 @@ workflows:
     '.github/workflows/cloud-sessions.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'aws-actions/configure-aws-credentials@v5.1.1'
+        - 'aws-actions/configure-aws-credentials@v6.3.3'
         - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/eval.yml':
         - 'actions/cache@v6.1.0'
@@ -23,20 +23,20 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'oven-sh/setup-bun@v2.2.0'
-    '.github/workflows/session-bench.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.2.0'
-        - 'aws-actions/configure-aws-credentials@v5.1.1'
-        - 'oven-sh/setup-bun@v2.2.0'
-    '.github/workflows/session-lake.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.2.0'
-        - 'aws-actions/configure-aws-credentials@v5.1.1'
-        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
         - 'jdx/mise-action@v5.6.0'
     '.github/workflows/rerun-unacquired.yml': []
+    '.github/workflows/session-bench.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
+        - 'aws-actions/configure-aws-credentials@v6.3.3'
+        - 'oven-sh/setup-bun@v2.2.0'
+    '.github/workflows/session-lake.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.2.0'
+        - 'aws-actions/configure-aws-credentials@v6.3.3'
+        - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/terraform.yml': []
     '.github/workflows/test.yml':
         - 'actions/cache@v6.1.0'
@@ -72,9 +72,9 @@ dependencies:
         commit: 'sha1-68559e99cc807c1eb7e9238fd43a15bba460eec2'
         owner_id: 115962839
         repo_id: 846733598
-    'aws-actions/configure-aws-credentials@v5.1.1':
-        ref: 'v5.1.1'
-        commit: 'sha1-61815dcd50bd041e203e49132bacad1fd04d2708'
+    'aws-actions/configure-aws-credentials@v6.3.3':
+        ref: 'v6.3.3'
+        commit: 'sha1-789683517d297d8e6dae7a179e3ab5483a61a739'
         owner_id: 57468012
         repo_id: 220391287
     'gaurav-nelson/github-action-markdown-link-check@v1':

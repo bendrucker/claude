@@ -33,7 +33,7 @@ export function caseYaml(e: Evidence): string {
     tags: ["decide", e.split, e.harness],
     plugins: ["../../.."],
     execution: {
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       max_turns: 4,
       timeout_seconds: reviews(e) ? 600 : 300,
       allowed_tools: reviews(e) ? ["Skill", "Agent"] : ["Skill"],

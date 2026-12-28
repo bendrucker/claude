@@ -113,7 +113,7 @@ export function caseYaml(c: BucketCase): string {
     tags: ["bucket", c.split],
     plugins: ["../../.."],
     execution: {
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       max_turns: 4,
       timeout_seconds: 300,
       allowed_tools: ["Skill"],

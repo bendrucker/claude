@@ -17,7 +17,7 @@
         "@bendrucker/oxlint-config": "0.1.3",
         "@hegeldev/hegel": "^0.6.0",
         "@nkzw/oxlint-config": "4.2.1",
-        "@oxlint/plugins": "1.87.0",
+        "@oxlint/plugins": "1.98.0",
         "@types/bun": "^1.3.12",
         "@types/mdast": "^4.0.4",
         "gray-matter": "^4.0.3",
@@ -111,7 +111,7 @@
     "packages/oxlint-rules": {
       "name": "@bendrucker/claude-oxlint-rules",
       "dependencies": {
-        "@oxlint/plugins": "1.87.0",
+        "@oxlint/plugins": "1.98.0",
         "zod": "^4.4.3",
       },
     },
@@ -521,7 +521,7 @@
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.78.0", "", { "os": "win32", "cpu": "x64" }, "sha512-Sb5ocmLSuYeOuXd+CFOToGKp/gjXUEWDnvIGwhnh8aq8wY4TMmEnKnvbogSW7RdMZv77JSARduS7/gv+khYEjA=="],
 
-    "@oxlint/plugins": ["@oxlint/plugins@1.87.0", "", {}, "sha512-OtSZ6NxNkS7bkVy7zk9zGnajz2hVIu0uRPP/dJvJesGRaXtimpA4lpxap7FaIJndG2UIoKhnBU4DxyDQIWv6yg=="],
+    "@oxlint/plugins": ["@oxlint/plugins@1.98.0", "", {}, "sha512-yOZ4Fq7szYty3KwAYADr66WhT27kwK41U26WgV08pWkp27WZFtdjuwJSzzgp5bTmSQe/q9DA1MU0W+j+KbXtZw=="],
 
     "@stablelib/base64": ["@stablelib/base64@1.0.1", "", {}, "sha512-1bnPQqSxSuc3Ii6MhBysoWCg58j97aUjuCSZrGSmDxNqtytIi0k8utUenAwTZN4V5mXXYGsVUI9zeBqy+jBOSQ=="],
 

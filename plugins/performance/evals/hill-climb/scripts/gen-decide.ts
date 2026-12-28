@@ -665,7 +665,7 @@ export function caseYaml(c: Pick<Generated, "name" | "split">): string {
     tags: ["decide", c.split],
     plugins: ["../../.."],
     execution: {
-      model: "claude-sonnet-5-5",
+      model: "claude-sonnet-5-6",
       max_turns: 4,
       timeout_seconds: 300,
       allowed_tools: ["Skill"],

@@ -128,7 +128,7 @@
       "source": {
         "source": "github",
         "repo": "schpet/linear-cli",
-        "ref": "v3.1.0"
+        "ref": "v4.2.2"
       }
     },
     "mddog": {
@@ -142,7 +142,7 @@
       "source": {
         "source": "github",
         "repo": "backnotprop/plannotator",
-        "ref": "v0.29.58"
+        "ref": "v0.29.59"
       }
     }
   },

@@ -226,8 +226,6 @@ jobs:
       fail-fast: false
       matrix:
         plugin: ${{ fromJson(needs.plugins-list.outputs.plugins) }}
-    env:
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
@@ -398,8 +396,6 @@ jobs:
 
   context:
     runs-on: ubuntu-latest
-    env:
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
@@ -417,6 +413,8 @@ jobs:
           done
 
       - name: Generate context report
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           mkdir -p tmp
           echo '## Claude Code Context Usage' >> $GITHUB_STEP_SUMMARY

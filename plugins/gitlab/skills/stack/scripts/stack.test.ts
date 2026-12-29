@@ -395,6 +395,20 @@ describe("carriedMerge", () => {
     await git(clone, "push", "-qf", "origin", "b");
   }
 
+  /** Add empty commits to a branch, more than the check may look up, and push it. */
+  async function pushMany(branch: string): Promise<string[]> {
+    const now = Math.floor(Date.now() / 1000);
+    const stream = Array.from(
+      { length: 201 },
+      (_, i) =>
+        `commit refs/heads/many\ncommitter t <t@example.com> ${now} +0000\ndata 0\n${i === 0 ? `from refs/remotes/origin/${branch}^0\n` : ""}\n`,
+    ).join("");
+    await $`git -C ${clone} fast-import --quiet < ${Buffer.from(stream)}`.quiet();
+    const added = await git(clone, "rev-list", `origin/${branch}..many`);
+    await git(clone, "push", "-q", "origin", `many:${branch}`);
+    return added.split("\n");
+  }
+
   async function addD(mrs: MergeRequestDetail[]): Promise<void> {
     await git(clone, "checkout", "-qb", "d", "origin/c");
     mrs.push(mr(4, "d", "c", await commit(clone, "d.txt", "dee\n")));
@@ -410,6 +424,16 @@ describe("carriedMerge", () => {
       name: "a layer on the trunk that merged the trunk after the squash",
       branch: "b",
       arrange: async (mrs) => {
+        await landParent(mrs);
+        await mergeInto("b", "origin/main");
+      },
+    },
+    {
+      name: "a layer that merged the squash of a parent with more commits than the lookup limit",
+      branch: "b",
+      arrange: async (mrs) => {
+        [mrs[0]!.sha] = await pushMany("a");
+        await mergeInto("b", "origin/a");
         await landParent(mrs);
         await mergeInto("b", "origin/main");
       },
@@ -538,6 +562,22 @@ describe("carriedMerge", () => {
     expect(await carriedMerge(api, "main", branch, await sha(clone, `origin/${branch}`))).toEqual({
       iid,
       parent,
+    });
+  });
+
+  test("refuses a layer with more commits of its own than the lookup limit", async () => {
+    const mrs = await stack();
+    await landParent(mrs);
+    await mergeInto("b", "origin/main");
+    const own = new Set(await pushMany("b"));
+    const { api } = forge(mrs);
+    const quick: Forge = {
+      ...api,
+      byCommit: (commitSha) => (own.has(commitSha) ? Promise.resolve([]) : api.byCommit(commitSha)),
+    };
+    expect(await carriedMerge(quick, "main", "b", await sha(clone, "origin/b"))).toEqual({
+      iid: 2,
+      parent: 1,
     });
   });
 

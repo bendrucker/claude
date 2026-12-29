@@ -229,7 +229,9 @@ async function mergedParent(
   }
 }
 
-const LOOKUP_LIMIT = 100;
+// 200 lookups can take four minutes, and a push hook that reaches its ten-minute timeout lets the
+// push through.
+const LOOKUP_LIMIT = 200;
 const LOOKUPS_AT_ONCE = 8;
 
 /** The MR's target on origin. Throws when the local copy is missing or out of date. */
@@ -254,36 +256,48 @@ async function shownParent(
 ): Promise<MR | null> {
   const target = await targetOnOrigin(forge, trunk, layer);
   const range = await must(["rev-list", "--reverse", head, "--not", target, `origin/${trunk}`]);
-  const shown = range.split("\n").filter((c) => c !== "");
-  if (shown.length > LOOKUP_LIMIT) {
-    throw new Error(`${shown.length} commits are too many to look up`);
-  }
-  const iids = new Set<number>();
-  for (let i = 0; i < shown.length; i += LOOKUPS_AT_ONCE) {
-    const batch = shown.slice(i, i + LOOKUPS_AT_ONCE);
+  let queue = range.split("\n").filter((c) => c !== "");
+  const seen = new Set([layer.iid]);
+  for (let looked = 0; queue.length > 0; looked += LOOKUPS_AT_ONCE) {
+    if (looked >= LOOKUP_LIMIT) {
+      throw new Error(`${queue.length} commits are left after ${looked} lookups`);
+    }
+    const batch = queue.slice(0, LOOKUPS_AT_ONCE);
+    queue = queue.slice(LOOKUPS_AT_ONCE);
     // oxlint-disable-next-line no-await-in-loop
     const links = await Promise.all(batch.map((sha) => linkedTo(forge, sha)));
-    for (const m of links.flat()) {
-      if (m.iid !== layer.iid && m.state === "merged") {
-        iids.add(m.iid);
+    for (const { iid, state } of links.flat()) {
+      if (state !== "merged" || seen.has(iid)) {
+        continue;
+      }
+      seen.add(iid);
+      // oxlint-disable-next-line no-await-in-loop
+      const parent = await forge.get(iid);
+      // oxlint-disable-next-line no-await-in-loop
+      const held = await heldBy(head, landings(parent));
+      // A trunk commit is outside the diff only when the target holds it too. An MR that merged
+      // within the stack is part of the layer's own changes.
+      const viaTrunk = layer.target_branch !== trunk && parent.target_branch === trunk;
+      // oxlint-disable-next-line no-await-in-loop
+      const covering = viaTrunk ? await heldBy(target, held) : held;
+      if (covering.length === 0) {
+        return parent;
+      }
+      // Everything the parent's head contains reached the trunk with it.
+      if (parent.target_branch === trunk && parent.sha != null) {
+        // oxlint-disable-next-line no-await-in-loop
+        queue = await outside(parent.sha, queue);
       }
     }
   }
-  for (const iid of iids) {
-    // oxlint-disable-next-line no-await-in-loop
-    const parent = await forge.get(iid);
-    // oxlint-disable-next-line no-await-in-loop
-    const held = await heldBy(head, landings(parent));
-    // A trunk commit is outside the diff only when the target holds it too. An MR that merged
-    // within the stack is part of the layer's own changes.
-    const viaTrunk = layer.target_branch !== trunk && parent.target_branch === trunk;
-    // oxlint-disable-next-line no-await-in-loop
-    const covering = viaTrunk ? await heldBy(target, held) : held;
-    if (covering.length === 0) {
-      return parent;
-    }
-  }
   return null;
+}
+
+/** The commits among `shas` that `head` doesn't contain, all of them when `head` isn't local. */
+async function outside(head: string, shas: string[]): Promise<string[]> {
+  const r = await git(["rev-list", ...shas, "--not", head]);
+  const left = new Set(r.out.split("\n"));
+  return r.ok ? shas.filter((s) => left.has(s)) : shas;
 }
 
 /** The MRs whose diff includes this commit, none when GitLab has never seen it. */

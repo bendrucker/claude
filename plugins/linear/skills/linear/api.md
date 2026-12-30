@@ -1,6 +1,6 @@
 # Linear GraphQL API via CLI
 
-Use raw GraphQL through `linear api` for operations the connector and MCP tools do not cover, per [Tool Selection](SKILL.md#tool-selection). The `linear-cli:linear-cli` skill covers all CLI subcommands and GraphQL mechanics (`--description-file`, schema introspection, pagination). Schema docs: [linear.app/developers/graphql](https://linear.app/developers/graphql).
+Use raw GraphQL through `linear api` for operations the connector and MCP tools do not cover, per [Tool Selection](SKILL.md#tool-selection). `linear skill show` covers all CLI subcommands and GraphQL mechanics (`--description-file`, schema introspection, pagination). Schema docs: [linear.app/developers/graphql](https://linear.app/developers/graphql).
 
 Install with `brew install schpet/tap/linear` and authenticate once with `linear auth login`.
 

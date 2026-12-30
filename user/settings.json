@@ -85,7 +85,6 @@
     "writing@bendrucker": true,
     "type-ignore@bendrucker": true,
     "worktrunk@worktrunk": true,
-    "linear-cli@linear-cli": true,
     "bun@bendrucker": true,
     "mermaid@bendrucker": true,
     "typescript-lsp@claude-plugins-official": true,
@@ -122,13 +121,6 @@
         "source": "github",
         "repo": "max-sixty/worktrunk",
         "ref": "v0.80.0"
-      }
-    },
-    "linear-cli": {
-      "source": {
-        "source": "github",
-        "repo": "schpet/linear-cli",
-        "ref": "v4.2.2"
       }
     },
     "mddog": {

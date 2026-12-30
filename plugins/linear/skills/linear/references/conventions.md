@@ -50,7 +50,7 @@ The CLI addresses the same fields with flags instead of connector JSON:
 - **State** by name or type: `--state Todo` or `--state started`.
 - **Labels**: one `--label` per entry, repeated.
 
-Pass body text through `--description-file <path>` so it stays out of context and `!` survives the shell. See [Saving a Structured Issue File](structured-file.md) and the `linear-cli:linear-cli` skill.
+Pass body text through `--description-file <path>` so it stays out of context and `!` survives the shell. See [Saving a Structured Issue File](structured-file.md) and `linear skill show`.
 
 ## Querying Issues
 

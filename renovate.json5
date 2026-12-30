@@ -83,14 +83,14 @@
     },
     {
       // `claude plugin update` moves a payload only when the declared version
-      // string changes. These two track it to the release tag, so a merged bump
-      // reaches the install on its own. worktrunk declares no version, so its
+      // string changes. plannotator tracks it to the release tag, so a merged
+      // bump reaches the install on its own. worktrunk declares no version, so its
       // PRs stay manual as the reminder that only a forced reinstall will move
       // it.
       matchManagers: ["custom.regex"],
       matchFileNames: ["user/settings.json"],
       matchDatasources: ["github-releases"],
-      matchDepNames: ["backnotprop/plannotator", "schpet/linear-cli"],
+      matchDepNames: ["backnotprop/plannotator"],
       automerge: true,
     },
     {

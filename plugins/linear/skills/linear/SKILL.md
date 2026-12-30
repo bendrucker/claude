@@ -13,7 +13,7 @@ allowed-tools:
 
 ## Environment
 
-The connector and MCP paths need no CLI. Before a CLI-only operation (relations without the connector, bulk work), run `linear --version`, and stay on the connector when it fails. Check CLI subcommands and flags with `linear <cmd> --help` or the `linear-cli:linear-cli` skill.
+The connector and MCP paths need no CLI. Before a CLI-only operation (relations without the connector, bulk work), run `linear --version`, and stay on the connector when it fails. Check CLI subcommands and flags with `linear <cmd> --help` or `linear skill show`.
 
 ## Arguments
 
@@ -23,7 +23,7 @@ The connector and MCP paths need no CLI. Before a CLI-only operation (relations 
 
 1. **Claude.ai connector** (`mcp__claude_ai_Linear__*`) is the primary path. `save_issue` creates or updates, and takes relations (`blocks`, `blockedBy`, `relatedTo`, `duplicateOf`), `parentId`, `project`, `milestone`, `cycle`, `estimate`, `dueDate`, and `links` as params.
 2. **Local or plugin MCP** splits `save_issue` into `create_issue` and `update_issue` with the same flat fields. Use it when the connector is unavailable.
-3. **`linear` CLI and GraphQL** covers bulk work, complex queries, and relations without the connector. Defer to the `linear-cli:linear-cli` skill for the CLI surface and [api.md](api.md) for raw GraphQL.
+3. **`linear` CLI and GraphQL** covers bulk work, complex queries, and relations without the connector. Run `linear skill show` for the CLI surface and [api.md](api.md) for raw GraphQL.
 
 ## Saving an Issue
 

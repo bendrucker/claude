@@ -17,7 +17,7 @@ runs:
       if: runner.environment == 'self-hosted'
       uses: actions/setup-node@v7.2.0
       with:
-        node-version: 24.24.0
+        node-version: 26.15.1
 
     # No dependency cache: restoring the ~900 MB store takes longer than
     # installing from the registry.

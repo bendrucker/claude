@@ -4,8 +4,8 @@
   "type": "module",
   "dependencies": {
     "@bendrucker/claude-vale-runner": "0.1.2212",
-    "@commander-js/extra-typings": "~15.0.0",
-    "commander": "~15.0.0",
+    "@commander-js/extra-typings": "~15.1.0",
+    "commander": "~15.1.0",
     "mdast-util-from-markdown": "^2.0.2",
     "table": "^6.9.0",
     "unist-util-visit": "^5.1.0",

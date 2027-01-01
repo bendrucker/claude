@@ -10,8 +10,9 @@ allowed-tools:
   - WebFetch
   - Agent
   - Write
-  - Skill(things:url)
-  - mcp__claude_ai_Zapier__things_create_to-do
+  - Skill(things:things)
+  - mcp__claude_ai_Things__CreateOrUpdateItems
+  - mcp__claude_ai_Things_2__CreateOrUpdateItems
   - mcp__claude-in-chrome__tabs_context_mcp
   - mcp__claude-in-chrome__tabs_create_mcp
   - mcp__claude-in-chrome__navigate
@@ -62,7 +63,7 @@ Keep the digest in this session's context as well. The local phase reads it from
 
 Skip this section on a local on-demand run. The doorway exists only to bridge the headless weekly routine to a local terminal; `claude --teleport ${CLAUDE_SESSION_ID}` minted from a session you are already in points at itself. When the browser and Things are reachable (you invoked the skill yourself), go straight from Synthesize to [Fill the X-Only Gap](#fill-the-x-only-gap). The doorway is the remote routine's handoff, nothing more.
 
-For the weekly routine, create exactly one Things inbox item. It is the routine's only notification, so make its notes self-sufficient:
+For the weekly routine, create exactly one Things inbox item with `CreateOrUpdateItems`. Either Things server works, and the remote one works while the Mac is asleep. It is the routine's only notification, so make its notes self-sufficient:
 
 - **Title**: `[agent-ideas] Weekly digest: N ideas (YYYY-Www)`
 - **Notes**: the top-line summary, then the teleport command on its own line so it's tappable:
@@ -71,12 +72,7 @@ For the weekly routine, create exactly one Things inbox item. It is the routine'
   claude --teleport ${CLAUDE_SESSION_ID}
   ```
 
-Pick the delivery path by environment:
-
-- **Local** (Things reachable on this Mac): use the `things:url` skill's inbox capture. Leave it untagged, since the local phase adds `claude-code` per keeper later.
-- **Remote** (headless routine, no local MCPs): use the Zapier connector tool `mcp__claude_ai_Zapier__things_create_to-do`. It reaches Things through Anthropic's proxy. Tags aren't available remotely, which is fine: the doorway item is intentionally untagged.
-
-Do not tag the doorway item `claude-code`. Tagging happens per keeper in the local phase, so the whole digest doesn't land in the `improve-claude-code` backlog as one blob.
+Leave the doorway item untagged. Tagging happens per keeper in the local phase, so the whole digest doesn't land in the `improve-claude-code` backlog as one blob.
 
 ## Local Phase
 
@@ -90,11 +86,10 @@ The digest is already in this session's context. After a teleport into a fresh t
 
 ## Capture Keepers
 
-For each keeper card, create one Things todo via the `things:url` skill's inbox capture, tagged `claude-code` so `improve-claude-code` picks it up:
+For each keeper card, create one Things todo per the `things:things` skill, tagged `claude-code` so `improve-claude-code` picks it up:
 
 - **Title**: `[agent-idea] <card title>`
-- **Notes**: the pitch, then the source URL, then the suggested `artifactType`. This is the shape `improve-claude-code` consumes (short title, full notes).
-- Pass `--tag claude-code` and `--session-id ${CLAUDE_SESSION_ID}` so the capture carries the right tag and session attribution.
+- **Notes**: the pitch, then the source URL, then the suggested `artifactType`, then the `Session:` line. This is the shape `improve-claude-code` consumes (short title, full notes).
 
 Capture one todo per keeper, not one blob. Each becomes an independently triageable backlog item. Don't re-capture the feed cards as new ideas; the digest already framed them. The local phase adds the X-only cards and tags everything.
 

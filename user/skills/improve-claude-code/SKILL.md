@@ -7,8 +7,7 @@ description: |
 argument-hint: "[discover | watch | sweep]"
 allowed-tools:
   - Read(${CLAUDE_SKILL_DIR}/references/*)
-  - Skill(things:jxa)
-  - Skill(things:url)
+  - Skill(things:things)
   - Skill(observability:session)
   - Skill(pull-request:create)
   - Skill(code-review)
@@ -22,9 +21,9 @@ Work through the `claude-code` Things backlog: fetch todos, triage with the user
 
 The backlog has two sources. The user files todos tagged `claude-code` by hand (and `agent-ideas` files external-harvest ideas in the same shape). Discover mode mines session history for config-change candidates and files the keepers as `claude-code` todos. Both sources feed the one implement loop below.
 
-In every mode, the loop itself is in scope: this skill's own SKILL.md, the `observability:session` skill's queries and views, and the Things scripts the loop depends on. Findings in that class may be dispatched to background worktree agents immediately, even when everything else routes to planning or triage discussion.
+In every mode, the loop itself is in scope: this skill's own SKILL.md and the `observability:session` skill's queries and views. Findings in that class may be dispatched to background worktree agents immediately, even when everything else routes to planning or triage discussion.
 
-All Things interaction goes through the `things:jxa` and `things:url` skills (never inline JXA). PRs go through `pull-request:create` (never `gh pr create`).
+Load the `things:things` skill before touching Things. Reading the backlog needs the Mac server it describes. PRs go through `pull-request:create` (never `gh pr create`).
 
 ## Arguments
 
@@ -36,7 +35,7 @@ All Things interaction goes through the `things:jxa` and `things:url` skills (ne
 
 ## Fetch and Triage
 
-Use `things:jxa` to find all open todos tagged `claude-code`. Display a numbered table:
+Call `FindItems` with `tags: ["claude-code"]` and `types: ["to-do"]`, following `nextCursor` to the end. Skip trashed items, and items whose own `tags` lack `claude-code`, which match through their project or area. Display a numbered table, with each `list-id` resolved to its name:
 
 | # | Title | Notes (first line) | List |
 |---|-------|--------------------|------|
@@ -71,10 +70,10 @@ The `ciGate` stage already ran a fast initial check with one trivial-failure fix
 
 ## Annotate Things
 
-Use `things:url` to update each todo based on its PR outcome:
+Update each todo with `CreateOrUpdateItems` based on its PR outcome:
 
-- **Passing**: Append PR link to notes, add `review` tag, remove `claude-code` tag, move to Anytime
-- **Failing**: Append PR link and failure summary to notes. Leave `claude-code` tag so it resurfaces next run.
+- **Passing**: `append-notes` with the PR link, `tags` as its current ones with `review` in place of `claude-code`, and `when: "anytime"`
+- **Failing**: `append-notes` with the PR link and failure summary. Leave `claude-code` tag so it resurfaces next run.
 
 ## Summary
 

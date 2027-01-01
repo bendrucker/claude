@@ -115,11 +115,6 @@
       "source": "./plugins/type-ignore"
     },
     {
-      "name": "x-callback-url",
-      "description": "Call x-callback-url schemes from the CLI and receive responses",
-      "source": "./plugins/x-callback-url"
-    },
-    {
       "name": "mermaid",
       "description": "Create, validate, and render Mermaid diagrams",
       "source": "./plugins/mermaid"

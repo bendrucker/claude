@@ -18,7 +18,7 @@ Mandatory. Grounding agents re-check every candidate against the live config in 
 
 Fingerprint each candidate (see [Fingerprint](#fingerprint)), then check both ledgers for the fingerprint: Things todos and the config repo's PR bodies. Direct-Implementation PRs carry the marker only in the PR body, so the Things scan alone misses them. Things and the PR history are the ledgers: no separate dedup store.
 
-For Things, query via `things:jxa` for every `claude-code`-tagged todo and recently-completed (logbook) todo, and scan their notes for `Discovery: <fp>`.
+For Things, call the Mac server's `FindItems` with `notes: "Discovery: "`, `types: ["to-do"]`, and `status: ["open", "completed", "canceled"]`, following `nextCursor` to the end, and read each `Discovery: <fp>` from the notes.
 
 For PR bodies:
 
@@ -32,7 +32,7 @@ Paginate rather than `gh pr list --limit <n>`, which silently drops every PR pas
 
 Build a fingerprint-to-state map, strongest state wins (`MERGED` over `OPEN`), then mark each candidate:
 
-- `already-shipped`: fingerprint in a `MERGED` PR body, or in a completed todo (annotate removes the `claude-code` tag on a shipped todo, so the marker persists in notes or the logbook).
+- `already-shipped`: fingerprint in a `MERGED` PR body, or in a completed or canceled todo (annotate removes the `claude-code` tag on a shipped todo, so the marker persists in notes or the logbook).
 - `already-filed`: fingerprint in an `OPEN` PR body, or in an open `claude-code` todo.
 - `new`: fingerprint not found. A `CLOSED` unmerged PR does not count, so a finding abandoned that way resurfaces as `new`.
 
@@ -44,7 +44,7 @@ The only guaranteed output. Write `tmp/claude-discovery-digest-<YYYY-Www>.md`, r
 
 ## File the Keepers
 
-Present the actionable (new, grounded) candidates and ask the user which to file (numbers, ranges like `1-3`, or `all`), mirroring the triage UX in `SKILL.md`. For each selected candidate, create one Things todo via `things:url`, tagged `claude-code`:
+Present the actionable (new, grounded) candidates and ask the user which to file (numbers, ranges like `1-3`, or `all`), mirroring the triage UX in `SKILL.md`. For each selected candidate, create one Things todo per the `things:things` skill, tagged `claude-code`:
 
 - **Title**: `[discovery] <finding title>`
 - **Notes**: the pitch, then the SQL/evidence, then `Discovery: <fingerprint>` on its own line.

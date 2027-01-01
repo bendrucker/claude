@@ -8,7 +8,7 @@ Walk every open tracked PR once and handle its state:
 
 - CI red: launch a worktree agent with the failing logs and branch to fix, test, and push.
 - A reviewer thread requests a change: launch a worktree agent to implement it, run `bun test` and `bun run check`, then commit and push. Reply to the thread naming the change and its commit. Leave the thread unresolved for the reviewer, and do not merge.
-- Merged: close the backing Things todo via `things:url`. Append the PR link, mark it completed, and remove the `claude-code` tag.
+- Merged: close the backing Things todo in one `CreateOrUpdateItems` update: `append-notes` with the PR link, `completed: true`, and `tags` without `claude-code`.
 - Closed without merging: leave the todo tagged `claude-code` with a note so it resurfaces next run.
 
 Fetch reviewer threads with the `github:pr-comments` script (`--role reviewer --include-resolved`), never a hand-authored GraphQL query. Report one status line per PR each tick.

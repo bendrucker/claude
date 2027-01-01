@@ -5,12 +5,11 @@
     "name": "Ben Drucker",
     "email": "bvdrucker@gmail.com"
   },
-  "dependencies": ["mac"],
   "userConfig": {
     "link_base": {
       "type": "string",
       "title": "Todo link base",
-      "description": "Prefix for the todo links the scripts print, followed by the todo id.",
+      "description": "Prefix for the todo links Claude writes, followed by the todo id.",
       "default": "things:///show?id="
     }
   }

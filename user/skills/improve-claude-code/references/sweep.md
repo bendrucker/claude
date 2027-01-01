@@ -27,7 +27,7 @@ A feedback memory graduates once its lesson is enforced by a rule or hook, at wh
 
 ## Encode Todos
 
-When a feedback memory is encodable but unenforced, file a Things todo via `things:url`, tagged `claude-code`, so the lesson can become a rule later:
+When a feedback memory is encodable but unenforced, file a Things todo per the `things:things` skill, tagged `claude-code`, so the lesson can become a rule later:
 
 - **Title**: `[encode] <memory title>`
 - **Notes**: the lesson, then the candidate target (the rule file or hook that should carry it), then a `Discovery: <fingerprint>` line so Dedup suppresses a duplicate on the next Discover or Sweep run. Compute the fingerprint per [discover.md](discover.md) with `finding_type` = `encode-lesson` and `normalized_target` = the memory's basename (for example `encode-lesson|feedback_prefer_headers`), keeping the identity stable across runs.

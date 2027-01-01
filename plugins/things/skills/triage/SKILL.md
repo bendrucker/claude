@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Group, prioritize, defer, and reorder the Things Today list.
 
-Every step runs through the tools of the Things MCP server, served by `thingscli mcp` inside Things.app. When those tools are absent, say so rather than falling back to the CLI scripts, which reach Things only from the machine running it.
+Every step runs through the Mac server, the Things MCP server that has `GetListContents`. When it's absent, say so and stop, because the remote server can't read. The `things:things` skill covers both.
 
 ## Query
 
@@ -41,7 +41,7 @@ Per group, use `AskUserQuestion`:
 
 One `CreateOrUpdateItems` call contains every decision, one item per to-do, each `{"type": "to-do", "operation": "update", "id": ..., "attributes": {...}}`. The call applies all of them or none.
 
-- Defer: `when` as `tomorrow`, `someday`, `yyyy-mm-dd`, or English like `next friday`
+- Defer: `when` as `yyyy-mm-dd` or `someday`
 - Complete: `completed: true`
 - Drop: `when: "someday"`
 

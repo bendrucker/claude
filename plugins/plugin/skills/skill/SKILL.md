@@ -77,7 +77,7 @@ hooks:
 
 #### Naming
 
-Plugin skills use `plugin-name:skill-name` with a colon namespace (e.g., `gitlab:ci`, `things:url`). The part after the colon should not repeat the plugin name. Skip the prefix when name equals plugin name. For standalone skills, use a specific gerund form (verb + -ing): `processing-pdfs`, `analyzing-data`.
+Plugin skills use `plugin-name:skill-name` with a colon namespace (e.g., `gitlab:ci`, `things:triage`). The part after the colon should not repeat the plugin name. Skip the prefix when name equals plugin name. For standalone skills, use a specific gerund form (verb + -ing): `processing-pdfs`, `analyzing-data`.
 
 #### Storage
 

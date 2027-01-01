@@ -80,7 +80,6 @@
     "prompting@bendrucker": true,
     "evals@bendrucker": true,
     "pull-request@bendrucker": true,
-    "x-callback-url@bendrucker": true,
     "research@bendrucker": true,
     "writing@bendrucker": true,
     "type-ignore@bendrucker": true,
@@ -293,11 +292,7 @@
       "claude-dispatch-close:*",
       "session-index-pull:*",
       "prompt-scan-edit:*",
-      "jxa-run:*",
-      "things-url:*",
-      "things-inbox:*",
-      "things-reorder:*",
-      "xcall-run:*"
+      "jxa-run:*"
     ]
   },
   "skipAutoPermissionPrompt": true,

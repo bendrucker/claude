@@ -5,7 +5,6 @@
     "**/fixtures/**",
     "**/evals/**/examples/**",
     "**/*.d.ts",
-    "**/jxa/**/*.js",
     ".claude/workflows/**",
     ".worktrees/**",
     "tmp/**"

@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@commander-js/extra-typings": "~15.0.0",
-    "commander": "~15.0.0",
+    "@commander-js/extra-typings": "~15.1.0",
+    "commander": "~15.1.0",
     "table": "^6.9.0",
     "tree-sitter": "0.25.1",
     "tree-sitter-bash": "0.25.1",

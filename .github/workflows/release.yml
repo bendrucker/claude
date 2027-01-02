@@ -64,7 +64,7 @@ jobs:
       # The job runs no tests: the required `validate` check runs every package's
       # tests, with the Vale setup some of them need, before a change reaches main.
       # Trusted publishing needs a newer npm than the runner image carries.
-      - uses: jdx/mise-action@v5.6.0
+      - uses: jdx/mise-action@v5.7.1
         if: steps.changed.outputs.skip != 'true'
         with:
           working_directory: packages

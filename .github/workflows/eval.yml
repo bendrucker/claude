@@ -123,7 +123,7 @@ jobs:
           sandbox: true
 
       # The adapter suite's uv stub hands every call but the run command to the real uv.
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
 
       # --threshold 0 leaves the exit code to runner errors. Scores are read
       # from aggregate-result.json, where a case below 1.0 is the normal state.
@@ -271,7 +271,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version: 1.4.4
+          bun-version: 1.5.0
 
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts

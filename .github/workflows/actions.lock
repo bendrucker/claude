@@ -16,13 +16,17 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'astral-sh/setup-uv@v10.3.3'
+        - 'astral-sh/setup-uv@v10.4.2'
         - 'oven-sh/setup-bun@v2.2.0'
     '.github/workflows/hook-e2e.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
         - 'oven-sh/setup-bun@v2.2.0'
+    '.github/workflows/release.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'jdx/mise-action@v5.7.1'
+    '.github/workflows/rerun-unacquired.yml': []
     '.github/workflows/session-bench.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
@@ -33,18 +37,14 @@ workflows:
         - 'actions/setup-node@v7.2.0'
         - 'aws-actions/configure-aws-credentials@v5.1.1'
         - 'oven-sh/setup-bun@v2.2.0'
-    '.github/workflows/release.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'jdx/mise-action@v5.6.0'
-    '.github/workflows/rerun-unacquired.yml': []
     '.github/workflows/terraform.yml': []
     '.github/workflows/test.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.2.0'
-        - 'astral-sh/setup-uv@v10.3.3'
+        - 'astral-sh/setup-uv@v10.4.2'
         - 'gaurav-nelson/github-action-markdown-link-check@v1'
-        - 'jdx/mise-action@v5.6.0'
+        - 'jdx/mise-action@v5.7.1'
         - 'oven-sh/setup-bun@v2.2.0'
 dependencies:
     'actions/cache@v6.1.0':
@@ -67,9 +67,9 @@ dependencies:
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'astral-sh/setup-uv@v10.3.3':
-        ref: 'v10.3.3'
-        commit: 'sha1-68559e99cc807c1eb7e9238fd43a15bba460eec2'
+    'astral-sh/setup-uv@v10.4.2':
+        ref: 'v10.4.2'
+        commit: 'sha1-36300bab3f61b84e19f32b6bd26b7897f3c7e951'
         owner_id: 115962839
         repo_id: 846733598
     'aws-actions/configure-aws-credentials@v5.1.1':
@@ -87,9 +87,9 @@ dependencies:
         commit: 'sha1-5fa07d19c267d19e29f4341f10fdf7f516375038'
         owner_id: 9919
         repo_id: 1217640442
-    'jdx/mise-action@v5.6.0':
-        ref: 'v5.6.0'
-        commit: 'sha1-138657d3802327733c2c415677eb495ff96a46ca'
+    'jdx/mise-action@v5.7.1':
+        ref: 'v5.7.1'
+        commit: 'sha1-a5ec3d509d64a7ab52a24d42140b1d69468bb72d'
         owner_id: 216188
         repo_id: 738284564
     'oven-sh/setup-bun@v2.2.0':

@@ -77,7 +77,7 @@ jobs:
           echo "$HOME/.duckdb/cli/$DUCKDB_VERSION" >> "$GITHUB_PATH"
 
       # The adapter suite's tests hand rescore calls to the real uv.
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.2
 
       - name: Run tests
         run: bun test ./evals/
@@ -103,7 +103,7 @@ jobs:
 
       # prose-lab lints against the writing plugin's Vale config and its synced packages.
       - name: Install Vale
-        uses: jdx/mise-action@v5.6.0
+        uses: jdx/mise-action@v5.7.1
         with:
           working_directory: plugins/writing
           cache: false
@@ -250,7 +250,7 @@ jobs:
 
       # The evals adapter suite's tests hand rescore calls to the real uv.
       - if: matrix.plugin.name == 'evals'
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Validate plugin
         run: claude plugin validate "plugins/${{ matrix.plugin.name }}"
@@ -307,7 +307,7 @@ jobs:
 
       - name: Install plugin tools
         if: hashFiles(format('plugins/{0}/mise.toml', matrix.plugin.name)) != ''
-        uses: jdx/mise-action@v5.6.0
+        uses: jdx/mise-action@v5.7.1
         with:
           working_directory: plugins/${{ matrix.plugin.name }}
           # The cache key globs every file in the workspace (~24s), while a cold install takes ~3s.
